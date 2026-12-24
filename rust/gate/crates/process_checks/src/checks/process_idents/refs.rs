@@ -126,6 +126,7 @@ impl<'a> Scan<'a> {
         let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(&args))
             .map(|o| o.stdout)
             .unwrap_or_default();
+        let known: BTreeSet<&str> = names.iter().copied().collect();
         for record in String::from_utf8_lossy(&out).lines() {
             let mut parts = record.splitn(3, '\0');
             let (Some(file), Some(line), Some(text)) = (parts.next(), parts.next(), parts.next())
@@ -136,20 +137,16 @@ impl<'a> Scan<'a> {
                     .and_then(|r| r.strip_suffix(" matches"));
                 for file in binary.iter().copied() {
                     let bytes = std::fs::read(root.join(file)).unwrap_or_default();
-                    for name in names {
-                        if whole(&bytes, name) {
-                            self.named(name, file);
-                        }
+                    for name in held(&bytes, &known) {
+                        self.named(name, file);
                     }
                 }
                 continue;
             };
-            for name in names {
-                if whole(text.as_bytes(), name) {
-                    self.named(name, file);
-                }
+            for name in held(text.as_bytes(), &known) {
+                self.named(name, file);
                 let found = super::rules::in_line(name, text);
-                if let Some(refs) = self.rules.get_mut(*name) {
+                if let Some(refs) = self.rules.get_mut(name) {
                     refs.extend(found.into_iter().map(|rule| Reference {
                         file: file.to_owned(),
                         line: line.to_owned(),
@@ -173,8 +170,13 @@ impl<'a> Scan<'a> {
     // ident whose lists that moves, which is one the file begins or stops naming, or names other rules of.
     fn wrote(&mut self, file: &str, text: &str) -> (bool, Vec<String>) {
         let mut moved = Vec::new();
+        let known: BTreeSet<&str> = self.rules.keys().map(String::as_str).collect();
+        let holds: BTreeSet<String> = held(text.as_bytes(), &known)
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
         for (name, files) in &mut self.named_by {
-            let named = whole(text.as_bytes(), name);
+            let named = holds.contains(name);
             let was = files.contains(file);
             if named {
                 files.insert(file.to_owned());
@@ -188,7 +190,8 @@ impl<'a> Scan<'a> {
             };
             let before = rules(refs);
             refs.retain(|r| r.file != file);
-            for (at, line) in text.lines().enumerate() {
+            // a rule is named only where its ident is
+            for (at, line) in text.lines().enumerate().filter(|_| named) {
                 let found = super::rules::in_line(name, line);
                 refs.extend(found.into_iter().map(|rule| Reference {
                     file: file.to_owned(),
@@ -248,30 +251,35 @@ fn paths_of(files: &[String]) -> BTreeSet<String> {
     paths
 }
 
-// Whether `hay` holds `word` as a whole word: no letter, digit or `_` either side, git's `-w`.
-fn whole(hay: &[u8], word: &str) -> bool {
-    let w = word.as_bytes();
-    let part = |b: &u8| b.is_ascii_alphanumeric() || *b == b'_';
-    !w.is_empty()
-        && hay.windows(w.len()).enumerate().any(|(at, s)| {
-            s == w && (at == 0 || !part(&hay[at - 1])) && !hay.get(at + w.len()).is_some_and(part)
+// Each of `known` that `hay` holds as a whole word: no letter, digit or `_` either side, git's `-w`. The text's words are looked up,
+// each once, since searching it for every ident in turn cost more than the grep itself.
+fn held<'n>(hay: &[u8], known: &BTreeSet<&'n str>) -> BTreeSet<&'n str> {
+    hay.split(|b| !(b.is_ascii_alphanumeric() || *b == b'_'))
+        .filter_map(|w| known.get(std::str::from_utf8(w).ok()?).copied())
+        .collect()
+}
+
+// Each path outside `own` that `text` names: a word holding a `/`, a trailing `/` or `.` dropped.
+fn named_paths<'t>(
+    text: &'t str,
+    paths: &'t BTreeSet<String>,
+    own: &'t str,
+) -> impl Iterator<Item = &'t str> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c)))
+        .map(|w| w.trim_end_matches(['.', '/']))
+        .filter(move |w| {
+            w.contains('/')
+                && paths.contains(*w)
+                && !w.starts_with(own)
+                && *w != own.trim_end_matches('/')
         })
 }
 
 // What `text` names: each word holding a `/` that is a path outside `own`, a trailing `/` or `.` dropped, and each id.
 fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
-    let mut out = BTreeSet::new();
-    let word = |c: char| c.is_ascii_alphanumeric() || "_./-".contains(c);
-    for w in text.split(|c: char| !word(c)) {
-        let w = w.trim_end_matches(['.', '/']);
-        if w.contains('/')
-            && paths.contains(w)
-            && !w.starts_with(own)
-            && w != own.trim_end_matches('/')
-        {
-            out.insert(Named::Path(w.to_owned()));
-        }
-    }
+    let mut out: BTreeSet<Named> = named_paths(text, paths, own)
+        .map(|w| Named::Path(w.to_owned()))
+        .collect();
     for caps in ID.captures_iter(text).map_while(Result::ok) {
         let num = |i: usize| caps.get(i).and_then(|m| m.as_str().parse().ok());
         if let (Some(feature), Some(task), Some(all)) = (num(1), num(2), caps.get(0)) {

@@ -17,6 +17,7 @@ fn change(old: &str, fresh: &str) -> Change {
 
 const MARK: &str = r#"<sup class="fn" data-note="k"></sup>"#;
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_footnote_marker_a_link_or_a_comment_is_cleared_by_the_tool() {
     let old = format!("<p>The bed was 8 shaku long.{MARK}</p>\n<p>A gate.</p>");
@@ -32,6 +33,7 @@ fn a_footnote_marker_a_link_or_a_comment_is_cleared_by_the_tool() {
 
 // An original-language quotation or term on a question page is not cleared: a corrected character changes what the page says a source
 // says.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn an_original_language_quotation_or_term_goes_to_the_agent() {
     let c = change(
@@ -82,6 +84,7 @@ fn a_block_of_only_markup_is_cleared_new_or_removed() {
     assert_eq!(c.cleared, 1);
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_split_with_its_pointer_re_owes_nothing() {
     let moved = "Staff lived in the town at one domain's distant office.";
@@ -130,6 +133,7 @@ fn a_pointer_carrying_a_figure_or_a_long_claim_goes_to_the_agent() {
     }
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_block_moved_with_no_pointer_is_a_removal_named_with_its_page() {
     let old = "<p>Kept.</p><p>Moved away.</p>";
@@ -190,6 +194,7 @@ fn a_claims_triage_reads_what_a_pointer_reaches() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn the_echo_rule_fires_only_on_changed_words_the_pop_up_repeats() {
     let none = none();
@@ -374,6 +379,7 @@ fn added_to(page: &str, block: &str) -> (Change, Vec<String>) {
 
 // A block new outright that bears on what a pop-up states is sent on - the stables' Depiction ("the door at its end") and the new
 // one-gable-door GUESS - while one that shares no subject with it is still cleared.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_pure_addition_that_bears_on_a_pop_up_s_statement_is_sent() {
     let (c, now) = added_to(STABLE_PAGE, ONE_DOOR);

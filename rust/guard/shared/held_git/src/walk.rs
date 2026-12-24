@@ -109,18 +109,21 @@ impl Repo {
         Some(all)
     }
 
-    // `each` as `--cherry-pick --right-only` leaves it: without the left side's of the `...` in `args`, and without a commit whose change
-    // the left side holds too.
+    // `each` as `--right-only` leaves it: without the left side's of the `...` in `args`, and with `--cherry-pick` without a commit whose
+    // change the left side holds too.
     pub fn picked<'a>(&self, args: &[&str], each: Vec<&'a Commit>) -> Vec<&'a Commit> {
         let Some((a, _)) = args.iter().find_map(|a| a.split_once("...")) else {
             return each;
         };
-        let both = args.contains(&"--cherry-pick") && args.contains(&"--right-only");
-        assert!(both, "two sides listed so: {args:?}");
+        let known = args.contains(&"--right-only");
+        assert!(known, "two sides listed so: {args:?}");
         let of_left = self.commit_of(a).unwrap();
         let (left, mut right): (Vec<_>, Vec<_>) =
             each.into_iter().partition(|c| self.within(c, of_left));
         let id = |c: &Commit| (c.parents.len() < 2).then(|| changes_id(&self.before(c), &c.tree));
+        if !args.contains(&"--cherry-pick") {
+            return right;
+        }
         let there: Vec<_> = left.into_iter().filter_map(id).collect();
         right.retain(|c| id(c).is_none_or(|own| !there.contains(&own)));
         right
@@ -167,7 +170,7 @@ impl Repo {
     }
 
     // The files `c` changes on `parent` under `specs`, or everywhere where none is named, a moved one by its new path.
-    fn between(&self, parent: Option<&Commit>, c: &Commit, specs: &[String]) -> Vec<String> {
+    pub fn between(&self, parent: Option<&Commit>, c: &Commit, specs: &[String]) -> Vec<String> {
         let was = parent.map_or_else(Tree::new, |p| p.tree.clone());
         let found = changes(&was, &c.tree, specs.is_empty())
             .into_iter()

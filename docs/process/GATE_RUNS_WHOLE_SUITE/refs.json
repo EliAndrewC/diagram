@@ -50,6 +50,8 @@
     "docs/guidance/engine/loop.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/NO_LOCAL_BRANCHES/history.md",
+    "docs/process/NO_LOCAL_BRANCHES/refs.json",
     "docs/process/audits/citation-trials/522-T03.md",
     "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",

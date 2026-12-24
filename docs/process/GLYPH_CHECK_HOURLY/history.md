@@ -94,3 +94,12 @@
 - **Taken**: the text stands, decided before the conversion (the guard judges by the session's own tree, found through `Session::clone_dir` in `rust/guard/shared/base/src/session.rs`, never by the directory its shell stands in), and the code is to follow, filed as 523 T17.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session with no clone is judged by the owed units and feature of whatever tree its shell stands in, so an early glyph dispatch can pass, or a due one be refused.
 - **Reopens**: a session with no tree of its own has its glyph hour judged rightly only because the guard read the work tree its shell stood in (523 T17).
+
+## The hourly checkpoint has its owner (2026-12-24, 522 T69)
+
+- **Weighed**: `checkpoint_holds_tick` kept here, or moved to a decision that owns the feature's hourly checkpoint.
+- **Rejected**: keeping it: it holds `make tick` for a step-back over the session's work and is suspended by a switch of its own,
+  while this decision says when a glyph check may be dispatched, and stands.
+- **Taken**: `SESSION_STEPS_BACK_HOURLY`, which holds it as `SESSION_STEPS_BACK_HOURLY.tick_held`, with what the idle-time entry above
+  took; no behavior changed.
+- **Reopens**: a glyph check held or let through by the checkpoint and not by a rule of this card.

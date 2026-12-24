@@ -3,28 +3,37 @@
   "citations": [
     {
       "file": "docs/process/conversion-sites.md",
-      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->"
+      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.placed_by_checklist -->"
+    },
+    {
+      "file": "docs/process/placement-checklist.md",
+      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.placed_by_checklist -->"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->"
-    },
-    {
-      "file": "docs/process/process-idents/part-1.md",
-      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->"
     }
   ],
   "named_by": [
     "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/citation-trials/519-T87.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",
+    "docs/process/placement-checklist.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -43,7 +52,7 @@
     },
     {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
-      "name": "docs/process/measurement.md"
+      "name": "docs/process/placement-checklist.md"
     },
     {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
@@ -67,11 +76,75 @@
     },
     {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "492 T26"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "495 T23"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "495 T99"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
       "name": "519 T87"
     },
     {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "522 T50"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/ident.json",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "481 T02"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "485 T113"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "490 T25"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "490 T49"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "495 T23"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "495 T69"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "495 T98"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "495 T99"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+      "name": "519 T61"
+    },
+    {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/why.md",
-      "name": "docs/process/measurement.md"
+      "name": "docs/process/placement-checklist.md"
     }
   ],
   "rules": [
@@ -81,23 +154,19 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONCERN_FITS_EXISTING_IDENT.session_judges"
+      "rule": "CONCERN_FITS_EXISTING_IDENT.placed_by_checklist"
     },
     {
       "file": "docs/process/conversion-sites.md",
-      "rule": "CONCERN_FITS_EXISTING_IDENT.session_judges"
+      "rule": "CONCERN_FITS_EXISTING_IDENT.placed_by_checklist"
+    },
+    {
+      "file": "docs/process/placement-checklist.md",
+      "rule": "CONCERN_FITS_EXISTING_IDENT.placed_by_checklist"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "CONCERN_FITS_EXISTING_IDENT.existing_ident_used"
-    },
-    {
-      "file": "docs/process/process-idents/part-1.md",
-      "rule": "CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure"
     }
   ]
 }

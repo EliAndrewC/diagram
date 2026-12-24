@@ -27,8 +27,12 @@
     }
   ],
   "named_by": [
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
     "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
     "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs"
   ],

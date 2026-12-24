@@ -99,43 +99,6 @@ fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
     assert_eq!(at_tip(&w, "docs/y.md"), "y");
 }
 
-// A pick that refuses to start - an untracked file in its way in the scratch tree, here a post-checkout hook's - stops the filing,
-// `staging` unmoved, the commit and git's words named.
-#[test]
-fn a_pick_that_refuses_to_start_stops_the_filing_with_staging_unmoved() {
-    let w = World::new("file-staged-replay-refused", STAGED);
-    let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, "docs/x.md", "x\n");
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the clone's x"]);
-    let hooks = w.dir.join("hooks");
-    put(
-        &hooks,
-        "post-checkout",
-        "#!/bin/sh\ngit ls-files --error-unmatch docs/x.md >/dev/null 2>&1 || echo x > docs/x.md\n",
-    );
-    {
-        use std::os::unix::fs::PermissionsExt as _;
-        let hook = hooks.join("post-checkout");
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
-    git(
-        &w.root,
-        &["config", "core.hooksPath", &hooks.to_string_lossy()],
-    );
-    let said = file(&w.root, "", &[], None);
-    git(&w.root, &["config", "--unset", "core.hooksPath"]);
-    assert_eq!(said.code, 1, "{}", said.stdout);
-    assert!(
-        said.stderr
-            .contains("the replay onto refs/heads/staging stops on")
-            && said.stderr.contains("docs/x.md"),
-        "{}",
-        said.stderr
-    );
-    assert_eq!(w.rev(STAGING), handed);
-}
-
 // One commit of the clone's laid on the tip a hand-in moved, the clone moved there and the reply saying so.
 #[test]
 fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
@@ -285,3 +248,5 @@ fn nothing_to_file_off_the_clone_s_own_head_says_the_clone_was_not_moved() {
     );
     assert_eq!(w.rev("HEAD"), sha);
 }
+
+mod e2e;

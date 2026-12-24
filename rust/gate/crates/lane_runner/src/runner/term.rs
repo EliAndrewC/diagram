@@ -30,6 +30,7 @@ fn whole(signum: i32, pgrp: i32, pid: u32) -> bool {
     signum == SIGTERM && i32::try_from(pid).is_ok_and(|p| p == pgrp)
 }
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.term_ends_group
 // Passes a TERM on to the group this process leads, ignored here from then on. The handler that calls this then exits 143.
 fn stopped(signum: i32) {
     // SAFETY: getpgrp(2) only reads the caller's process group id

@@ -207,6 +207,8 @@ fn the_first_dispatch_snapshots_and_a_history_says_so() {
 
 #[test]
 fn a_later_round_is_rewritten_with_the_diff_and_the_verdict() {
+    // Asserts LATER_ROUND_READS_DIFF.later_round_rewritten.
+    // Asserts LATER_ROUND_READS_DIFF.routed_to_verify.
     let d = world("later");
     let c = plain(&d);
     spec("MODE 2 of specs/301-x", &d, &c);
@@ -368,6 +370,7 @@ fn an_old_value_refuses_the_round_before_it_is_spent() {
 
 #[test]
 fn the_escape_refreshes_the_snapshot_and_needs_a_reason() {
+    // Asserts LATER_ROUND_READS_DIFF.full_read_escapes.
     let d = world("escape");
     let c = plain(&d);
     assert!(refused(

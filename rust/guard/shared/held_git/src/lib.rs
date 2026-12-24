@@ -7,8 +7,8 @@
 // gives [`output`] to `l7r_base::spawn::answering`. This is a crate of its own, naming none of ours, so that both can reach it.
 //
 // A test thread with no such repository asks the real git. A subcommand not known here goes to the real git where it is started through
-// `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` runs three
-// scripts of these commands on both and compares each answer, and `rust/gate/crates/task_tree/src/told/tests.rs` two more on a pool's layout.
+// `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` and
+// the files beside it run scripts of these commands on both and compare each answer, and `rust/gate/crates/task_tree/src/told/tests.rs` two more on a pool's layout.
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 mod dates;
 mod extended;
+mod filing;
 mod lines;
 mod list;
 mod merge;
@@ -31,6 +32,7 @@ mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
 mod state;
+mod store;
 mod trees;
 mod walk;
 mod write;
@@ -103,11 +105,6 @@ pub struct Said {
 }
 
 impl Said {
-    // The same exit with `out` printed.
-    fn saying(self, out: String) -> Self {
-        Self { out, ..self }
-    }
-
     // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {
@@ -252,13 +249,14 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         return repo.git(&from, words);
     }
     let (refs, head) = (repo.refs.clone(), repo.head.clone());
-    let held = (repo.commits.len(), repo.written.len());
+    let count = |r: &Repo| (r.commits.len(), r.written.len(), r.files.len());
+    let held = count(repo);
     let said = repo.git(&from, words);
     repo.moves(&refs);
     if repo.mirrored {
         repo.mirror(&refs, &head);
     }
-    let same = held == (repo.commits.len(), repo.written.len()) && refs == repo.refs;
+    let same = held == count(repo) && refs == repo.refs;
     if !same || sub == "config" {
         shared(repos, at);
     }
@@ -277,13 +275,20 @@ fn shared(repos: &mut [Repo], at: &Path) {
     let (own, common) = (from.own.clone(), from.common.clone());
     let (commits, refs) = (from.commits.clone(), from.refs.clone());
     let (written, config) = (from.written.clone(), from.config.clone());
+    let files = from.files.clone();
     let moved = from.moved.clone();
+    // but for the refs each tree has of its own
+    let own_ref = |name: &str| name.starts_with(state::OF_ONE_TREE);
     let others = repos.iter_mut();
     for tree in others.filter(|r| r.common == common && r.own != own) {
         tree.commits.clone_from(&commits);
-        tree.refs.clone_from(&refs);
+        let mut kept = refs.clone();
+        kept.retain(|name, _| !own_ref(name));
+        tree.refs.retain(|name, _| own_ref(name));
+        tree.refs.append(&mut kept);
         tree.moved.clone_from(&moved);
         tree.written.clone_from(&written);
+        tree.files.clone_from(&files);
         tree.config.clone_from(&config);
     }
 }
@@ -309,7 +314,13 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
     let when = date_of(cmd).or(GIVEN.get());
-    dated(when, || given(dir, &words, input))
+    let own = cmd.get_envs().find(|(k, _)| *k == "GIT_INDEX_FILE");
+    let own = own.and_then(|(_, at)| Some(at?.to_string_lossy().into_owned()));
+    let told = || given(dir, &words, input);
+    dated(when, || match own {
+        Some(index) => store::on_index(dir, &words, &index, told),
+        None => told(),
+    })
 }
 
 // [`output`]'s answer to `git <words>` started in `dir`.
@@ -327,8 +338,21 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             placed_in(dir, words, remote::remote)?
         }
         ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
+        | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
+        ["cat-file", "commit", _]
+        | ["hash-object", "-w", "--stdin"]
+        | ["hash-object", "-t", "commit", "-w", "--stdin"]
+        | ["mktree", "-z"]
+        | ["update-index", "-z", "--index-info"] => placed_in(dir, words, |repos, at, words| {
+            let Some(repo) = innermost(repos, at) else {
+                return outside();
+            };
+            let said = repo.stored(words, input);
+            shared(repos, at);
+            said
+        })?,
         // the revisions on its stdin are read as those it names
         ["rev-list", "--stdin", ..] => {
             let named = words.iter().copied().filter(|w| *w != "--stdin");
@@ -339,18 +363,23 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             asked(dir, words)?
         }
     };
-    let mut out = said.out;
     // a file's text stands as it is; the rest is lines
     let text = matches!(rest, ["merge-file", ..] | ["cat-file", "blob", _])
         || matches!(rest, ["show", spec] if spec.contains(':'));
+    Some(printed(said, text))
+}
+
+// `said` as a program's output: `text` as it stands, or lines, the last one ended.
+fn printed(said: Said, text: bool) -> Output {
+    let mut out = said.out;
     if !text && !out.is_empty() && !out.ends_with(['\n', '\0']) {
         out.push('\n');
     }
-    Some(Output {
+    Output {
         status: ExitStatus::from_raw(said.code << 8),
         stdout: out.into_bytes(),
         stderr: said.err.into_bytes(),
-    })
+    }
 }
 
 // The answer of a command that reads `input` on its stdin, as [`asked`] gives another command's.
@@ -365,6 +394,7 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         match words[0] {
             "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
             "cat-file" => said(repo.batch_check(input)),
+            "diff-tree" => said(repo.changed_by_each(words, input)),
             "hash-object" => repo.hash_each(&from, input),
             _ => repo.index_info(input),
         }

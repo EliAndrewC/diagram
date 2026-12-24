@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher as _};
 use std::path::Path;
 
+use super::filing::parted;
 use super::runs::{runs, Run};
 use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
@@ -34,6 +35,19 @@ pub(super) fn id_of(what: &impl Hash) -> String {
 pub(super) fn tree_id(files: &Tree) -> String {
     let each: Vec<(&str, &str)> = files.iter().map(|(p, t)| (&p[..], &t[..])).collect();
     id_of(&each)
+}
+
+// The id `ls-tree` and `rev-parse` give the directory `dir` of `files`; none where there is no such directory.
+pub(super) fn dir_id(files: &Tree, dir: &str) -> Option<String> {
+    let below = below(files, dir);
+    (!below.is_empty()).then(|| id_of(&below))
+}
+
+// The files of `files` under `dir`, each by the rest of its path, from its `/` on.
+pub(super) fn below<'a>(files: &'a Tree, dir: &str) -> Vec<(&'a str, &'a str)> {
+    let rest = files.iter();
+    let rest = rest.filter_map(|(p, text)| Some((p.strip_prefix(dir)?, &text[..])));
+    rest.filter(|(p, _)| p.starts_with('/')).collect()
 }
 
 // One side of a hunk's place: the line it starts at and its count, the count left out where it is one.
@@ -197,10 +211,12 @@ impl Repo {
         said(out.join("\n"))
     }
 
-    // The id of what `rev` names: a commit, a commit's tree (`^{tree}`) or a file (`<rev>:<path>`).
+    // The id of what `rev` names: a commit, a commit's tree (`^{tree}`), or a file or a directory (`<rev>:<path>`).
     fn object(&self, rev: &str) -> Option<String> {
-        if rev.contains(':') {
-            return self.blob(rev).map(|text| blob_id(&text));
+        if let Some((of, path)) = rev.split_once(':') {
+            let file = self.blob(rev).map(|text| blob_id(&text));
+            let dir = || self.files_of(of).and_then(|tree| dir_id(&tree, path));
+            return file.or_else(dir);
         }
         if rev.ends_with("^{tree}") {
             return self.files_of(rev).map(|t| tree_id(&t));
@@ -243,8 +259,9 @@ impl Repo {
         if !revs && !(w.has("--cached") && named) {
             self.settled("diff");
         }
-        let sides = self.sides(w).zip(self.specs(from, &w.paths));
-        let Some(((a, b), specs)) = sides else {
+        let (left, taken) = parted(&w.paths);
+        let specs = self.specs(from, &taken).zip(self.specs(from, &left));
+        let Some(((a, b), (specs, left))) = self.sides(w).zip(specs) else {
             return refused(128, "fatal: bad revision");
         };
         let (mut a, b) = (limited(&a, &specs), limited(&b, &specs));
@@ -263,6 +280,7 @@ impl Repo {
                     path: p.clone(),
                 }),
         );
+        found.retain(|c| !under(&left, &c.path));
         found.sort_by(|x, y| x.path.cmp(&y.path));
         let mut flags = w.flags.iter();
         if let Some(letters) = flags.find_map(|f| f.strip_prefix("--diff-filter=")) {
@@ -506,8 +524,7 @@ impl Repo {
 
     pub fn cat_file(&self, w: &Words) -> Said {
         if let ["blob", id] = w.free[..] {
-            let mut all = self.commits.iter().flat_map(|c| c.tree.values());
-            let text = all.find(|t| blob_id(t) == id);
+            let text = self.text_of(id);
             return text.map_or_else(|| refused(128, format!("fatal: bad file {id}")), said);
         }
         let named = w.free[0];
@@ -523,6 +540,7 @@ impl Repo {
             held.any(|p| p.starts_with(&below)).then_some("tree")
         };
         let commit = || self.commit_of(named).map(|_| "commit");
+        let text = text.or_else(|| self.files.get(named).cloned());
         let kind = text.as_ref().map(|_| "blob").or_else(dir);
         let Some(kind) = kind.or_else(commit) else {
             return refused(128, format!("fatal: Not a valid object name {named}"));
@@ -540,7 +558,7 @@ impl Repo {
     // `ls-tree` of a revision, or of a directory at one (`<rev>:<dir>`), whose files are named from there.
     pub fn ls_tree(&self, w: &Words) -> Said {
         let (rev, dir) = w.free[0].split_once(':').unwrap_or((w.free[0], ""));
-        let below = |tree: Cow<'_, Tree>| -> Tree {
+        let from_dir = |tree: Cow<'_, Tree>| -> Tree {
             let held = tree.iter();
             let held = held.filter_map(|(p, text)| {
                 let name = p.strip_prefix(dir)?.strip_prefix('/')?;
@@ -549,7 +567,7 @@ impl Repo {
             held.collect()
         };
         let tree = match self.files_of(rev) {
-            Some(tree) if !dir.is_empty() => Some(Cow::Owned(below(tree))),
+            Some(tree) if !dir.is_empty() => Some(Cow::Owned(from_dir(tree))),
             tree => tree,
         };
         let Some(tree) = tree.filter(|t| dir.is_empty() || !t.is_empty()) else {
@@ -569,9 +587,7 @@ impl Repo {
         let mut found: BTreeMap<&str, (bool, Vec<(&str, &str)>)> = BTreeMap::new();
         if w.has("-d") {
             for dir in &specs {
-                let below = tree.iter();
-                let below = below.filter_map(|(p, t)| Some((p.strip_prefix(&**dir)?, &t[..])));
-                let below: Vec<_> = below.filter(|(p, _)| p.starts_with('/')).collect();
+                let below = below(&tree, dir);
                 if !below.is_empty() {
                     found.insert(dir, (true, below));
                 }
@@ -589,6 +605,9 @@ impl Repo {
         }
         let end = if w.has("-z") { '\0' } else { '\n' };
         let mut all = String::new();
+        // git sorts a directory as if its name ended in a slash
+        let mut found: Vec<_> = found.into_iter().collect();
+        found.sort_by_key(|(name, (dir, _))| format!("{name}{}", if *dir { "/" } else { "" }));
         for (name, (dir, held)) in found {
             all += &match dir {
                 _ if w.has("--name-only") => String::new(),

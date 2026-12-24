@@ -19,6 +19,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 #[test]
 fn every_spelling_of_making_a_branch_is_refused() {
     for cmd in [
@@ -34,6 +35,7 @@ fn every_spelling_of_making_a_branch_is_refused() {
 }
 
 // The refusal names the session's own tree of the develop branch layout, not a clone, which a session there does not have.
+// Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 #[test]
 fn the_refusal_names_the_sessions_tree_not_a_clone() {
     let got = run("git checkout -b x");
@@ -42,6 +44,8 @@ fn the_refusal_names_the_sessions_tree_not_a_clone() {
     assert!(tree && !clone, "{got:?}");
 }
 
+// Asserts NO_LOCAL_BRANCHES.creation_alone.
+// Asserts NO_LOCAL_BRANCHES.other_repository_passes.
 #[test]
 fn what_is_not_branch_creation_and_another_repository_pass() {
     assert!(
@@ -52,6 +56,7 @@ fn what_is_not_branch_creation_and_another_repository_pass() {
     assert!(run("git -C /host-l7r-repo checkout -b w").is_empty());
 }
 
+// Asserts NO_LOCAL_BRANCHES.escape_with_reason.
 #[test]
 fn the_escape_needs_a_reason() {
     assert!(run("git checkout -b t  # NO_BRANCH_OK: a throwaway bisect").is_empty());
@@ -440,6 +445,8 @@ fn a_hand_move_of_a_tip_carries_the_old_value_git_swaps_on() {
 
 // A branch-making word inside another command's quoted argument is a mention, not a move, such as a `make task-add` TITLE naming
 // `git checkout -B`; each invocation is still refused, past a leader or after `&&`.
+// Asserts NO_LOCAL_BRANCHES.mention_passes.
+// Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 #[test]
 fn a_mover_named_inside_a_quoted_argument_is_no_move() {
     for cmd in [
@@ -657,6 +664,8 @@ fn every_refusal_spells_its_escape_whole() {
 
 // A `task/` branch is a handout's, made by `make builder-tree` alone - every hand spelling that makes one is refused naming
 // that maker, and the escape still lets one through.
+// Asserts NO_LOCAL_BRANCHES.task_branch_by_handout.
+// Asserts NO_LOCAL_BRANCHES.escape_with_reason.
 #[test]
 fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
     let (whose, maker) = (
@@ -696,6 +705,9 @@ fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
 
 // The tools, a mention in a quoted argument, a read, a delete and another repository pass; a branch of another name made by
 // hand keeps the feature-branch refusal.
+// Asserts NO_LOCAL_BRANCHES.creation_alone.
+// Asserts NO_LOCAL_BRANCHES.mention_passes.
+// Asserts NO_LOCAL_BRANCHES.other_repository_passes.
 #[test]
 fn the_tools_a_mention_a_read_and_a_delete_of_a_task_branch_pass() {
     for cmd in [

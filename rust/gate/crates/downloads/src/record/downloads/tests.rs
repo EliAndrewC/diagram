@@ -621,6 +621,7 @@ fn a_held_lock_is_a_refusal_naming_the_file() {
     drop(held);
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.both_links.
 #[test]
 fn a_draft_is_checked_for_its_parts() {
     let root = repo("drafts");

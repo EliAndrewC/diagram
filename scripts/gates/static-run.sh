@@ -66,6 +66,7 @@ step "check spec-lint --selftest"     "$G" check spec-lint --selftest
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 step "check spec-lint --delta"        "$G" check spec-lint --delta .
 step "check audit-register --selftest" "$G" check audit-register --selftest
+# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 step "check audit-register --delta"   "$G" check audit-register --delta "$ROOT"
 # PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
 step "check conflict --selftest"      "$G" check conflict --selftest

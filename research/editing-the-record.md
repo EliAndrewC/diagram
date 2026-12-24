@@ -98,6 +98,8 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
 
 - **A title names the topic in plain English** ([`STYLE.md`](STYLE.md), section 1). The
   bookkeeping (date, feature, task) is an HTML comment on the next line, never in the heading.
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared -->
 - **An anchor is stable**: a renamed heading owes its inbound links - the class entries' `Entry:` tags
   (`l7r-gate check entry-headings`, `rust/gate/crates/registry/src/headings.rs`, fails the gate on one that resolves to nothing). A section deliberately not
   written is `research/contents.json#<section> (no dedicated entry - recorded as silent)`.

@@ -32,6 +32,7 @@ fn judged(dir: &Path) -> Outcome {
     delta(dir, None, &dir.join(".git/log"))
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.guard_module.
 #[test]
 fn a_guard_added_without_its_entry_is_refused_and_with_it_passes() {
     let dir = base("guard");
@@ -56,6 +57,7 @@ fn a_guard_added_without_its_entry_is_refused_and_with_it_passes() {
     assert!(said.stdout.contains("1 mechanism"), "{}", said.stdout);
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.delta_alone.
 #[test]
 fn a_renamed_guard_and_a_guards_own_part_add_nothing() {
     let dir = base("rename");
@@ -71,6 +73,7 @@ fn a_renamed_guard_and_a_guards_own_part_add_nothing() {
     assert_eq!(judged(&dir).code, 0, "{:?}", judged(&dir));
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant.
 #[test]
 fn a_new_constant_name_is_refused_a_moved_or_local_one_is_not() {
     let dir = base("consts");
@@ -117,6 +120,7 @@ fn a_new_constant_name_is_refused_a_moved_or_local_one_is_not() {
     );
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.chain_target.
 #[test]
 fn a_target_wired_into_the_chain_is_refused_one_beside_it_is_not() {
     let dir = base("make");
@@ -132,6 +136,7 @@ fn a_target_wired_into_the_chain_is_refused_one_beside_it_is_not() {
     assert!(said.stderr.contains("`make other`"), "{}", said.stderr);
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.agent_file.
 #[test]
 fn an_agent_file_added_is_refused() {
     let dir = base("agent");
@@ -145,6 +150,7 @@ fn an_agent_file_added_is_refused() {
     );
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.entry_whole.
 #[test]
 fn an_entry_must_be_whole_and_its_dates_and_cadence_read() {
     assert!(problems(&parse("e.md", ENTRY)).is_empty());
@@ -173,6 +179,7 @@ fn an_entry_must_be_whole_and_its_dates_and_cadence_read() {
     );
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.agent_file.
 #[test]
 fn the_escape_passes_with_a_reason_and_is_recorded() {
     let dir = base("escape");
@@ -191,6 +198,7 @@ fn the_escape_passes_with_a_reason_and_is_recorded() {
     assert!(text.contains("escaped") && text.contains("blocked"));
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed.
 #[test]
 fn the_list_puts_the_overdue_first() {
     let late = parse(
@@ -273,6 +281,7 @@ fn the_command_line_and_the_replay() {
     assert_eq!(l7r_base::untracked::scans(), 1);
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant.
 #[test]
 fn a_threshold_is_read_by_its_names_words_a_unit_or_a_display_size_is_not() {
     for name in [
@@ -298,6 +307,7 @@ fn a_threshold_is_read_by_its_names_words_a_unit_or_a_display_size_is_not() {
     assert_eq!(super::detect::const_name("const LARGEST: usize = 4;"), None);
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.delta_alone.
 #[test]
 fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
     let dir = repo("origin");
@@ -321,6 +331,7 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
 
 // At a hand-in the delta is read from the base it names: a staged batch's guard below that base is not the work's, and the work's own,
 // uncommitted on the base, is.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.delta_alone.
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let dir = base("hand-in");
@@ -338,6 +349,7 @@ fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     assert!(said.stderr.contains("new_hooks.rs") && !said.stderr.contains("staged_hooks.rs"));
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_landing_step_newly_named_is_refused() {
     let dir = base("steps");
@@ -379,6 +391,7 @@ fn a_landing_step_newly_named_is_refused() {
     assert!(!said.stderr.contains("push check old"));
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_landing_refusal_added_is_refused_by_its_number() {
     let dir = base("refusals");
@@ -400,6 +413,7 @@ fn a_landing_refusal_added_is_refused_by_its_number() {
 
 // A base from before the landing's files moved out of the one `land` crate is read at the old paths, so the steps and refusals it already
 // held are not new, and one added after the move still is.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.delta_alone.
 #[test]
 fn a_landing_file_moved_out_of_the_one_land_crate_is_read_at_its_old_path_in_the_base() {
     let dir = base("refusals-moved");
@@ -435,6 +449,7 @@ fn a_landing_file_moved_out_of_the_one_land_crate_is_read_at_its_old_path_in_the
     );
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {
     // the refusal of an unfinished carry-over stands in a file of its own, before the first pass, so reading `cheap.rs` alone misses it
@@ -465,6 +480,7 @@ const LAND: &str = "LAND_RUN = \"$$(git rev-parse --show-toplevel)/scripts/gates
 const LAND_END: &str = "\t  $(SCRATCH_TREES); exit $$rc\n";
 const T258: &str = "\t  if [ $$rc = 0 ] || [ $$rc = 3 ]; then \"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh\" push --detach || :; fi; \\\n";
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_script_newly_called_from_make_lands_recipe_is_refused_until_an_entry_covers_it() {
     let dir = base("callee");
@@ -498,6 +514,7 @@ fn a_script_newly_called_from_make_lands_recipe_is_refused_until_an_entry_covers
     assert_eq!(judged(&dir).code, 0);
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_landing_script_is_read_through_a_variable_and_the_push_scripts_by_name_over_them_all() {
     let dir = base("callee-forms");
@@ -546,6 +563,7 @@ fn a_landing_script_is_read_through_a_variable_and_the_push_scripts_by_name_over
     assert_eq!(named.join(" "), want, "{}", said.stderr);
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant.
 #[test]
 fn a_tooling_crates_threshold_is_read() {
     let dir = base("tooling-const");
@@ -557,6 +575,7 @@ fn a_tooling_crates_threshold_is_read() {
     assert!(judged(&dir).stderr.contains("`BUNDLE_TOKENS`"));
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant.
 #[test]
 fn a_duration_threshold_in_the_landing_crates_is_read() {
     assert_eq!(
@@ -572,6 +591,7 @@ fn a_duration_threshold_in_the_landing_crates_is_read() {
     assert!(judged(&dir).stderr.contains("`COMMIT_TRIES`"));
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.entry_whole.
 #[test]
 fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
     let declined = parse(
@@ -590,6 +610,7 @@ fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
 
 // The landing's first pass shows only a long refusal's first three lines and its last, and the lane finds the change to blame by a path
 // there. So the refusal ends with the constant and the file adding it, not with the skeleton of the entry to write.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last.
 #[test]
 fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
     let dir = base("tries");
@@ -643,6 +664,7 @@ fn scripts_asked(said: &Outcome) -> String {
 
 const GATES: &str = "  local gates=(entry-gate claims-gate) gdir g failed=()\n  [ \"$route\" = GATED ] && gates+=(cohort-gate)\n  for g in \"${gates[@]}\"; do ( \"$ROOT/scripts/gates/$g.sh\" > \"$gdir/$g.log\" ) & done\n";
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_gate_added_to_the_pushs_gates_array_is_a_landing_script() {
     // `scripts/gates/$g.sh` names no one script: the gates are the words of `gates=(...)` and `gates+=(...)`
@@ -674,6 +696,7 @@ fn a_gate_added_to_the_pushs_gates_array_is_a_landing_script() {
     );
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
     // `"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"` is no path written `scripts/...`
@@ -704,6 +727,7 @@ fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
     assert_eq!(scripts_asked(&judged(&dir)), "scripts/gates/l7r-gate.sh");
 }
 
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_script_a_called_script_calls_is_a_landing_script() {
     // what a landing script calls in its turn, to any depth, a cycle read once

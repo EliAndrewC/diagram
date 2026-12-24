@@ -265,8 +265,9 @@ fn the_walk_judges_a_python_program_a_read_or_a_write() {
     let h = "/home/u";
     // a program that only reads stays a target marked "read" (its own `;` and `|` do not split the walk), while one that can
     // write and an unquoted one are "shell"; the flags before `-c` and a minor version are read through
+    // The shell stands in the test's own empty directory: the walk reads the file a `cat p.py` names, and `/tmp` is every session's.
     let hows = |cmd: &str| -> Vec<&'static str> {
-        walk_judged(cmd, Some("/tmp"), &m, h)
+        walk_judged(cmd, Some(&m), &m, h)
             .targets
             .iter()
             .map(|t| t.how)
@@ -287,7 +288,7 @@ fn the_walk_judges_a_python_program_a_read_or_a_write() {
         ["shell"]
     );
     assert!(hows("python3 -m json.tool x; python3 --version; python3 - <<<x").is_empty());
-    assert!(walk("python3 x.py", Some("/tmp"), &m, h).targets.is_empty());
+    assert!(walk("python3 x.py", Some(&m), &m, h).targets.is_empty());
     // a stdin program is judged by its own body. A `-c` read beside one the walk can read is a read; beside one it cannot read (a
     // missing file, any other upstream) it counts as a write where the shell stands
     let heredoc =

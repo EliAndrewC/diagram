@@ -258,6 +258,7 @@ fn events_load_deduplicated_and_in_time_order() {
 
 // A `BgEnd` and a `Phase` line are set aside and come back in time order, the one outside the window left out. Two `Phase` lines of one
 // session and second are both kept, where the stream's key would make them one, and a line read twice is kept once.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn the_new_line_kinds_are_set_aside_from_the_stream() {
     let d = crate::checks::scratch("measure-events-aside");

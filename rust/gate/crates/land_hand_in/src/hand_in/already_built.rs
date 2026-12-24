@@ -39,7 +39,7 @@ use l7r_gate_task_tree::builder_tree;
 
 use super::super::branches::{self, Swap, STAGING};
 use super::staged::{self, HAND_IN_TRIES};
-use super::{followed, git, git_dir, must, said};
+use super::{followed, git, git_dir, must, said, staging};
 
 mod moot;
 use moot::moot_ticked;
@@ -218,7 +218,7 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
             }
         };
         super::io(std::fs::write(&file, message))?;
-        must(tree, &["add", "-A"])?;
+        staging::all(tree)?;
         let committed = must(tree, &["commit", "-q", "-F", &file.to_string_lossy()]);
         if let Err(why) = committed {
             back(tree, &head)?;

@@ -8,9 +8,11 @@ use super::top;
 use crate::{output, run, Said};
 
 mod carries;
+mod filing;
 mod picks;
 mod pool;
 mod remotes;
+mod store;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.
 enum Step {
@@ -301,19 +303,31 @@ const SCRIPT: &[Step] = &[
     Git("-C none rev-parse --git-dir"),
 ];
 
+// `text` with each commit's id taken out, a shortened one (`1234567...`) too: the two repositories' commits have their own.
+fn unnamed(text: &str) -> String {
+    let short = |w: &str| w.len() == 7 && w.bytes().all(|b| b.is_ascii_hexdigit());
+    let id = |w: &str| is_commit(w) || w.strip_suffix("...").is_some_and(short);
+    let word = |w: &str| if id(w) { "<id>" } else { w }.to_owned();
+    text.split(' ').map(word).collect::<Vec<_>>().join(" ")
+}
+
 // What a git said, comparable between the two: its own directory taken out, and of a patch the lines a guard reads.
 fn plain(said: &Said, top: &str) -> (bool, Vec<String>) {
-    let text = said.out.replace(top, "<top>");
+    let mut text = said.out.replace(top, "<top>");
+    // the words `merge-tree` ends a stop with, past its rows and a blank line, are prose no reader asks
+    if let Some((rows, _)) = text.split_once("\n\n").filter(|(r, _)| r.contains(" 2\t")) {
+        text = rows.to_owned();
+    }
+    // a listing in full: a directory's id is masked, which the repository in memory does not work out as git does
+    let entry = |entry: &str| match entry.split_once('\t') {
+        Some((what, path)) if what.contains(" tree ") => format!("tree {path}"),
+        _ => entry.to_owned(),
+    };
     if text
         .split_once('\0')
         .is_some_and(|(first, _)| first.contains('\t'))
     {
-        // a listing in full: a directory's id is masked, which the repository in memory does not work out
-        let of = |entry: &str| match entry.split_once('\t') {
-            Some((what, path)) if what.contains(" tree ") => format!("tree {path}"),
-            _ => entry.to_owned(),
-        };
-        return (said.ok(), text.split('\0').map(of).collect());
+        return (said.ok(), text.split('\0').map(entry).collect());
     }
     let patch = text.contains("diff --git");
     let kept = text
@@ -326,10 +340,12 @@ fn plain(said: &Said, top: &str) -> (bool, Vec<String>) {
     };
     let line = |l: &str| match l.match_indices("@@").nth(1) {
         _ if timed(l) => "<time>".to_owned(),
+        // a reflog's row naming a commit, whose id the two do not share
+        _ if l.starts_with("reset: moving to ") && l.len() > 40 => "<reset>".to_owned(),
         // a commit's id before its message
         None if l.contains('\0') => l.split_once('\0').unwrap().1.to_owned(),
         Some((at, _)) if l.starts_with("@@") => l[..at].to_owned(),
-        _ => l.to_owned(),
+        _ => entry(l),
     };
     let mut out: Vec<String> = kept.map(line).collect();
     if !patch {
@@ -413,7 +429,13 @@ fn compared(script: &[Step]) {
                 {
                     ours.out.clone_from(&theirs.out);
                 }
-                let same = plain(&ours, &held) == plain(theirs, &real);
+                // why an add, a checkout or a commit was refused is read: each line is one of git's own, whose hints are left out
+                let read = ["add ", "checkout ", "commit "];
+                let read = read.iter().any(|w| words.starts_with(w));
+                let told = unnamed(&theirs.err.replace(real.as_str(), &held));
+                let told: Vec<&str> = told.lines().collect();
+                let same = plain(&ours, &held) == plain(theirs, &real)
+                    && (!read || unnamed(&ours.err).lines().all(|l| told.contains(&l)));
                 if !same && !(is_commit(&ours.out) && is_commit(&theirs.out)) {
                     wrong.push(format!("{words}\n  held {ours:?}\n  real {theirs:?}"));
                 }

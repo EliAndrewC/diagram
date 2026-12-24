@@ -636,6 +636,7 @@ pub fn addition(c: &Change, reader: &str) -> Option<(String, String)> {
 // names gone from the page (so the agent's rule (C) is still reached), an echo ([`echo`]), or an addition ([`addition`]). `_found`,
 // the new findings' headlines, is not read, since the addition rule already reads every new block against what the pop-up states; the
 // parameter stands because the claims crate's caller passes it.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first
 #[must_use]
 pub fn fires<S: std::hash::BuildHasher>(
     c: &Change,

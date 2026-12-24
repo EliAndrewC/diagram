@@ -157,17 +157,17 @@ pub const WRITTEN: &str = "check-process-idents: written: ";
 // A base git cannot read, or a `refs.json` that could not be written.
 pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     let mut changed = git_lines(root, &["diff", "--name-only", "--no-renames", base])?;
-    changed
-        .extend(l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?);
-    refresh_work(root, &changed)
+    // the untracked files read once for every reader below: each has read before the first list is written
+    l7r_base::untracked::held(|| {
+        let new = l7r_base::untracked::files(root);
+        changed.extend(new.ok_or("git could not list the untracked files")?);
+        refresh_work(root, &changed)
+    })
 }
 
 // `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
 fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
-    let out = Command::new("git")
-        .current_dir(root)
-        .args(args)
-        .output()
+    let out = l7r_base::spawn::output(Command::new("git").current_dir(root).args(args))
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);

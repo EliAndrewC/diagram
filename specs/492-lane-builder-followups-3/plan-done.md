@@ -31,3 +31,51 @@
 **Decided by a measurement?** no
 
 <!-- plan-archive: 477 T733 to 477 T753 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-24 -->
+### T40 (477 T486's after-reading, filed as 477 T490)
+
+- **Approach**: no code changes. 477 T459's method (`wakes.sh`, unchanged) is run over 2026-12-13T16:24:20Z, when the landing tier's
+  runner first ran T486's rules, to 2026-12-15T05:33:35Z, when 477 T546 changed them, and over the part of it after T486 reached
+  origin/main (2026-12-14T10:09:42Z). The figures, measured 2026-12-24 (after.sh over the transcript, the lane log and git): 4.9 wakes per task
+  ticked on origin/main (296 wakes, 60 tasks) and 2.4 (119, 49), against T459's 1.5, and 19 of 234 lines that would have woken were
+  silenced (8%), against the replay's 18%. The record is `docs/records/measurements/2026-12-24/492-t40-owed-wakes-after/results.md`.
+- **Decision**: T486's rules and `run-dispatch=runner` stay, though T486's falsifier (1.5 or more) is met by its number: each rule
+  only takes wakes away, and the rise is the GM's messages and the landing and correctness tiers' own lines. The falsifier becomes
+  waking run-list lines a run-list end above T459's 0.67 (0.62 here), or a wake the session owed missed.
+
+### T40 Approach (checklist part A)
+
+1. **The goal, in the world.** Whether the coordinating session is woken less for what owes it nothing is known, not guessed.
+2. **The constraints.** Read-only; T459's method unchanged, so the two readings compare; no code changes.
+3. **Where each comes from.** G: RN-191 (the session woken only for what it owes); O: 477 T459's reading and 477 T486's replay.
+4. **Do they describe the world here?** Yes: the same transcript and lane log hold both windows, and the script re-run over T459's
+   window gives its wakes again.
+5. **The order.** After T486 landed and the runner restarted on it; before nothing.
+6. **The exits.** Green: the reading recorded and its decision entry written. Red: what failed recorded and the task set
+   down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The record's Figures table answers the line's question against both earlier figures.
+10. **Before moving a constant.** n/a: the falsifier's line moves, no setting does.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a fix: a measurement.
+
+### T40 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** The after-reading, measured 2026-12-24 (after.sh over the transcript, the lane log and git): 4.9 and
+   2.4 wakes per task (the record's Figures), against 477 T459's 1.5: the
+   same script over its own window gives 23 wakes and 16 ticks, 1.4, one tick more than T459 counted, and against T486's replay (13 of 71,
+   18%): 19 of 234, 8%, its rules' table.
+2. **The population and the share sampled.** All of it: every wake of the coordinator's transcript, every `owed` line and `run-` move
+   of the lane log, and every tick on origin/main in each window. The window is the whole time the rules ran before the next change.
+3. **What it must run before.** Nothing waits for it; it waited for T486 to land and the runner and lane wait to restart on it.
+4. **What is left and where filed.** `Nothing left.`
+
+**Found and left?** none - the two owed lines said again for each snapshot in that window (`check-red`, `reverts-develop`) no longer
+repeat in the lane log, observed 2026-12-24, method: `jq` over its owed lines of 2026-12-17 to 24.
+
+**Performance work?** no
+
+**Decided by a measurement?** kept as they are, the falsifier restated: `docs/process/audits/run-dispatch.md`, its 492 T40 paragraph,
+naming `docs/records/measurements/2026-12-24/492-t40-owed-wakes-after/results.md`.
+

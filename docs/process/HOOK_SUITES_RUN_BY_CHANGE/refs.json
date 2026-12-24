@@ -55,10 +55,15 @@
     "docs/guidance/engine/test-cost.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/audits/citation-trials/522-T66.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+    "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/src/suite_tools/deps.rs",
     "rust/guard/src/suite_tools/deps/own.rs",
     "rust/guard/src/suite_tools/deps/own/readers.rs",
@@ -71,6 +76,18 @@
     "tests/hooks/test-parts.3.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "docs/process/process-decisions/part-6.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "specs/501-lane-builder-followups-8/archive/plan-done/025-T60-T60.md"
+    },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "383 T28"
@@ -132,6 +149,10 @@
       "name": "523 T57"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "523 T76"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "rust/guard/src/suite_tools/deps.rs"
     },
@@ -154,6 +175,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+      "name": "scripts/hooks"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
@@ -180,6 +205,30 @@
     {
       "file": "docs/guidance/engine/test-cost.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
       "file": "rust/guard/src/suite_tools/deps.rs",

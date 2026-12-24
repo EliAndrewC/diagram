@@ -27,6 +27,7 @@ fn free(tree: &Path, wait: f64) -> bool {
 #[test]
 fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
     let w = World::new("file-staged-locked", STAGED);
+    crate::held::locks_real();
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, TASKS_MD, &super::with_task("T10"));
     let (root, seen) = (w.root.clone(), Cell::new(None));

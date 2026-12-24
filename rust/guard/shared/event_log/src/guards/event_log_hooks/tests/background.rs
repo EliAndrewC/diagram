@@ -59,6 +59,7 @@ fn ends(log: &Path) -> Vec<Value> {
 // A shell's notice writes a `BgEnd` beside its launch, in the log of the launch's feature and not of feature.json's, with the
 // launching call's id, the run's id, its status and exit code, and the launch's `make`, `cat`, `task` and start (`t0`). The
 // prompt's own line is written too.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn a_shell_notice_writes_its_end_beside_its_launch() {
     let b = Builders::new("bg-shell");
@@ -118,6 +119,7 @@ fn a_shell_notice_writes_its_end_beside_its_launch() {
 
 // Every form of a notice's summary. The exit code is the last `exit code N`, since the description quoted before it is free text;
 // there is none where the run was stopped or the session ended.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
     let b = Builders::new("bg-forms");
@@ -172,6 +174,7 @@ fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
 // An agent's notice writes no end, though it names its launching call: its `SubagentStop` is its end. Nor is one written for a
 // notice quoted inside an agent's `<result>`, a notice whose launch was an Agent call, a prompt the GM typed that quotes a notice,
 // or a notice that names no launching call (a Monitor's event).
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn an_agent_notice_and_a_quoted_one_write_none() {
     let b = Builders::new("bg-agent");
@@ -235,6 +238,7 @@ fn a_stop_names_the_runs_in_flight() {
 // `append_row`, by which a gate tool writes a line in its own process: filed by the task it carries as a hook's line is, stamped
 // now and given the session's id from `CLAUDE_CODE_SESSION_ID` where it has neither, and under `L7R_EVENTS_DIR` where that is set.
 // A row that names no event writes nothing.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     let b = Builders::new("bg-append-row");
@@ -298,6 +302,7 @@ fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
 // A row whose feature the tool names, as a landing does by its `F=`, is filed in that feature's log whatever its task's starts say,
 // since the task may never have been started in this clone; its task is kept and it is not marked. A word that names no one feature
 // leaves the row to be filed as any other.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn a_gate_tools_row_names_its_feature() {
     let b = Builders::new("bg-append-row-for");

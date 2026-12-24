@@ -1,0 +1,122 @@
+// The fifth script: files, trees and a commit written into the object store alone, through an index of the caller's own, asked of the real
+// git and of the one in memory. The ids of trees and commits differ between the two, so each is read back by what it holds.
+
+use std::path::Path;
+use std::process::Command;
+
+use super::super::top;
+use super::real_git;
+use crate::{output, run, Said};
+
+// `git <words>` in `at` on the index `<at>/.git/own`, `input` on its stdin: whether it succeeded, and what it printed.
+fn asked(at: &str, words: &[&str], input: &str) -> (bool, String) {
+    let mut cmd = Command::new("git");
+    cmd.args(["-C", at])
+        .args(words)
+        .env("GIT_INDEX_FILE", format!("{at}/.git/own"));
+    let done = match output(&cmd, input) {
+        Some(done) => done,
+        None => l7r_base::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
+    };
+    let text = String::from_utf8(done.stdout).unwrap();
+    (done.status.success(), text)
+}
+
+// What each step of the script says in the repository at `at`, whose fixture is made by `git`.
+fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
+    let mut said = Vec::new();
+    let mut ask = |words: &[&str], input: &str| {
+        let (ok, text) = asked(at, words, input);
+        said.push(format!("{ok} {text}"));
+        text.trim().to_owned()
+    };
+    assert!(git(at, &["init", "-q", "-b", "main"]).ok());
+    for (path, text) in [("a.md", "a\n"), ("d/x.md", "x\n"), ("d/e/y.md", "y\n")] {
+        let path = Path::new(at).join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    assert!(git(at, &["add", "-A"]).ok());
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    assert!(git(at, &[&who[..], &["commit", "-qm", "one\n\nmore"]].concat()).ok());
+
+    let new = ask(&["hash-object", "-w", "--stdin"], "new, no last newline");
+    ask(&["cat-file", "blob", &new], "");
+    ask(&["cat-file", "blob", "HEAD:d/x.md"], "");
+    ask(&["cat-file", "blob", "HEAD:none"], "");
+    ask(&["cat-file", "commit", "none"], "");
+    ask(&["read-tree", "none"], "");
+    // a tree of one new file and of a directory the commit has, under another name
+    let (_, dir) = asked(at, &["rev-parse", "HEAD:d"], "");
+    let (_, listed) = asked(at, &["ls-tree", "HEAD"], "");
+    assert!(listed.contains(&format!("040000 tree {}\td\n", dir.trim())));
+    let rows = format!(
+        "100644 blob {new}\tn.md\0040000 tree {}\tmoved\0",
+        dir.trim()
+    );
+    let (_, tree) = asked(at, &["mktree", "-z"], &rows);
+    ask(&["ls-tree", "-r", "--name-only", tree.trim()], "");
+    // one path put in it and one taken out, on the index apart
+    ask(&["read-tree", tree.trim()], "");
+    let rows = format!("100644 {new}\tmoved/e/z.md\x000 {}\tn.md\0", "0".repeat(40));
+    ask(&["update-index", "-z", "--index-info"], &rows);
+    ask(&["ls-files"], "");
+    let (_, tree) = asked(at, &["write-tree"], "");
+    // the repository's own index stands
+    said.push(git(at, &["ls-files"]).out);
+
+    // the commit written out again on that tree, twice
+    let (_, raw) = asked(at, &["cat-file", "commit", "HEAD"], "");
+    let own = raw.split_once('\n').unwrap().1;
+    let words: Vec<&str> = own.lines().map(|l| l.split(' ').next().unwrap()).collect();
+    said.push(words.join(" "));
+    let head = git(at, &["rev-parse", "HEAD"]).out;
+    let author = "author t <t@t> 5 +0000\ncommitter t <t@t> 6 +0000\n\ntwo\n\nlines\n";
+    let text = format!("tree {}\nparent {}\n{author}", tree.trim(), head.trim());
+    let commit = ["hash-object", "-t", "commit", "-w", "--stdin"];
+    let (_, made) = asked(at, &commit, &text);
+    said.push(format!("{}", asked(at, &commit, &text).1 == made));
+    let made = made.trim();
+    for words in [
+        &["log", "-1", "--format=%an %at %ct %B", made][..],
+        &[
+            "diff-tree",
+            "-r",
+            "--name-status",
+            "--no-renames",
+            "HEAD",
+            made,
+        ],
+        &["cat-file", "blob", &format!("{made}:moved/e/z.md")],
+    ] {
+        let (ok, text) = asked(at, words, "");
+        said.push(format!("{ok} {text}"));
+    }
+    let parent = asked(at, &["rev-parse", &format!("{made}^")], "").1;
+    said.push(format!("{}", parent.trim() == head.trim()));
+    said.push(format!(
+        "{}",
+        asked(at, &["cat-file", "commit", made], "").1 == text
+    ));
+    said
+}
+
+#[test]
+fn it_writes_into_the_object_store_as_the_real_git_does() {
+    let (real, held) = (top("store-real"), top("store-held"));
+    let theirs = told(&real, &real_git);
+    assert_eq!(told(&held, &run), theirs);
+}
+
+// A directory that stands in no repository holds no index and no object, and a command with no index of its own finds the repository's.
+#[test]
+fn the_store_of_no_repository_refuses() {
+    let held = top("store-outside");
+    run(&held, &["init", "-q", "-b", "main"]);
+    let outside = Path::new(held.as_str()).parent().unwrap();
+    let outside = outside.to_str().unwrap();
+    assert!(!asked(outside, &["read-tree", "HEAD"], "").0);
+    assert!(!asked(outside, &["write-tree"], "").0);
+    assert!(!asked(outside, &["mktree", "-z"], "").0);
+    assert_eq!(asked(&held, &["ls-files"], ""), (true, String::new()));
+}

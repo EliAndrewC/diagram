@@ -57,7 +57,7 @@ mod tests {
     fn a_log_is_a_settling_s_only_where_done_rows_alone_are_appended() {
         let dir = TempDir::new("done-rows-grounds");
         let tree = dir.path();
-        git(tree, &["init", "-q", "-b", "main"]);
+        crate::held::init(tree);
         assert_eq!(settled_s(tree, "docs/arbiter.jsonl"), Ok(false));
         assert_eq!(settled_s(tree, "specs/451-x/sub/arbiter.jsonl"), Ok(false));
         assert_eq!(settled_s(tree, LOG), Ok(false));

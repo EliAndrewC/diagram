@@ -11,6 +11,7 @@ use super::{clear, commit, handed, handed_out, landed, DONE};
 
 const AT: &str = "specs/9001-x/tasks.md";
 
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn two_hand_ins_ticking_one_tasks_md_meet_at_the_carry_s_rules() {
     let (_dir, root, t01, t02) = super::staged::two("hand-in-two-ticks");
@@ -46,7 +47,56 @@ fn two_hand_ins_ticking_one_tasks_md_meet_at_the_carry_s_rules() {
     );
 }
 
+// The fault of 2026-12-24: the winner of the race also cut a tasks.md that has parts, moving the loser's open box into a new part. The
+// loser's commit, its tick already in it, is carried onto that tip, and its box stands once, ticked, the part's other box untouched.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn a_box_moved_into_a_new_part_under_a_carried_tick_stands_once() {
+    use l7r_records::features::archive::tasks_parts::{END, MARK};
+    use l7r_records::features::tasks::{all_text_at, archived, taken};
+    let (_dir, root, t01, t02) = super::staged::two("hand-in-tick-moved");
+    let line = "      research: rendering\n";
+    let boxes = format!("- [ ] T01 one\n{line}- [ ] T03 three\n{line}");
+    let (first, part) = ("tasks/01-t05-to-t05.md", "tasks/02-t01-to-t03.md");
+    let split = |list: &str, open: &str| {
+        format!("# Tasks\n\n{POINTER}\n\n{MARK}\n\n{list}\n{END}\n\n{open}- [ ] T02 two\n{line}- [ ] T04 four\n{line}")
+    };
+    let tasks = split(&format!("- `{first}`\n"), &boxes);
+    let first_at = format!("specs/9001-x/{first}");
+    let five = format!("- [ ] T05 five\n{line}");
+    commit(&root, "the tasks", &[(AT, &tasks), (&first_at, &five)]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    handed_out(&root, &t01);
+    handed_out(&root, &t02);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    put(&t02, "rust/b.rs", "fn b() {}\n");
+    let cut = split(&format!("- `{first}`\n- `{part}`\n"), "");
+    put(&t02, AT, &cut);
+    let part_at = format!("specs/9001-x/{part}");
+    put(&t02, &part_at, &boxes);
+    let once = std::rc::Rc::new(std::cell::Cell::new(false));
+    let (t02_, once_) = (t02.clone(), std::rc::Rc::clone(&once));
+    let _seam = super::staged::Seam::set(move || {
+        if !once_.replace(true) {
+            landed(&super::staged::second(&t02_));
+        }
+    });
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    super::has(&said.stdout, "after a lost swap");
+    super::has(
+        &said.stdout,
+        &format!("T01 stood ticked, and open in {part} too"),
+    );
+    let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
+    let all = all_text_at(&root, &tip, "9001");
+    assert!(taken(&all).is_empty() && archived(&all, "T01"), "{all}");
+    let left = git(&root, &["show", &format!("{tip}:{part_at}")]);
+    assert_eq!(left, format!("- [ ] T03 three\n{line}").trim_end());
+}
+
 // A hand-in whose message builds another task inside it (`make builder-done ALSO=`'s `Built here:` line) ticks that task too.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     let (_dir, root, tree) = super::pool("hand-in-tick-inside");
@@ -75,6 +125,7 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
 
 // A hand-in of a feature's last open task writes the report its closing tick asks (by the writer of `make feature-report WRITE=1`) into
 // its one commit, beside its work and its tick.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let (_dir, root, tree) = super::pool("hand-in-tick-closing");
@@ -96,6 +147,7 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
 // A hand-in whose tick refuses commits nothing: the work stands applied and uncommitted, and the tick's words are said. A task that its
 // message builds inside it and its tasks.md does not hold is such a refusal.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_hand_in_whose_tick_refuses_commits_nothing() {
     let (_dir, root, tree) = super::pool("hand-in-tick-refused");
@@ -155,6 +207,7 @@ fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, S
     (ticked, git(&root, &["log", "-1", "--format=%B", DONE]))
 }
 
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_waits() {
     let msg = "9001 T01: the work";

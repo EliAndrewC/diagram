@@ -1,0 +1,36 @@
+{
+  "label": "RULED",
+  "summary": "A session steps back over each hour it works on one feature, and an outside reviewer rules on it",
+  "values": [
+    {"name": "GLYPH_HOUR_S", "value": 3600, "date": "2026-10-12", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/glyph.rs:GLYPH_HOUR_S"},
+    {"name": "IDLE_S", "value": 20, "date": "2026-10-19", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/checkpoint.rs:IDLE_S#1"},
+    {"name": "SAME_MESSAGE_S", "value": 5, "date": "2026-10-18", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/checkpoint.rs:SAME_MESSAGE_S"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM's word to resume the step-back or remove it; or, while the switch is on, a step-back whose window is over twice the hour"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/checkpoint.rs keeps the hour, the opening, the hold of make tick and the switch"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/run_state/src/guards/pair_hooks.rs refuses a gate or a dispatch past the hour, asking checkpoint.rs"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "every specs/*/arbiter.jsonl read by jq for the hours ruled, by ruling and by month, beside the switch's state and the guard log's step-back-due refusals, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs", "why": "how the event log and the common git directory are read, the readers that wrap one another and the command line, plumbing no card rule states"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY, ROUND_ARBITER_RULES_AT_TRIPWIRE), not the hour of the step-back"},
+    {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY, ROUND_ARBITER_RULES_AT_TRIPWIRE), not the hour of the step-back"}
+  ]
+}

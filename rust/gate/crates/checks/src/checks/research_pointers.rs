@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
+use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 use l7r_base::layout::WORKTREES;
@@ -85,6 +86,9 @@ struct Forms {
     source_block: Regex,
     quoted: Regex,
 }
+
+// Built once a process, since a filing asks them of several trees and each is slow to build.
+static FORMS: LazyLock<Forms> = LazyLock::new(Forms::new);
 
 impl Forms {
     fn new() -> Self {
@@ -522,10 +526,10 @@ pub(super) fn check_files(root: &Path, paths: &[String]) -> Vec<String> {
     if !record.is_dir() {
         return Vec::new();
     }
-    let (forms, mapping) = (Forms::new(), Mapping::new(&record));
+    let (forms, mapping) = (&*FORMS, Mapping::new(&record));
     let asked = paths.iter().filter(|p| !exempt(p));
     asked
-        .flat_map(|p| file_problems(root, p, &forms, &mapping))
+        .flat_map(|p| file_problems(root, p, forms, &mapping))
         .collect()
 }
 
@@ -536,7 +540,7 @@ fn check(root: &Path) -> Vec<String> {
     if !record.is_dir() {
         return Vec::new();
     }
-    let (forms, mapping) = (Forms::new(), Mapping::new(&record));
+    let (forms, mapping) = (&*FORMS, Mapping::new(&record));
     let listed = git_text(root, &["ls-files"]);
     let paths: Vec<&str> = listed
         .lines()
@@ -545,7 +549,7 @@ fn check(root: &Path) -> Vec<String> {
     let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let scan = |part: &[&str]| -> Vec<String> {
         part.iter()
-            .flat_map(|p| file_problems(root, p, &forms, &mapping))
+            .flat_map(|p| file_problems(root, p, forms, &mapping))
             .collect()
     };
     std::thread::scope(|s| {

@@ -1,0 +1,76 @@
+window 2026-12-14T10:09:42Z .. 2026-12-15T05:33:35Z (19.39 h)
+-- wakes by kind
+     34 GM message
+      1 compaction continuation
+      4 stop-hook feedback
+      7 tn agent: builder report, owes
+     19 tn agent: other agent
+      5 tn background: lane wait
+     40 tn background: other
+      9 tn other: Stop hook feedback
+   total 119
+-- origin/main: 14 ticked commits, 53 tasks
+-- develop: 14 ticked commits, 53 tasks
+-- background and hook notices by summary
+     37 Background command "Restart the stall watchdog" completed (exit code N)
+      9 Stop hook feedback
+      4 Background command "Keep the lane wake-up running" completed (exit code N)
+      2 Background command "Wait for N's queue N to end" failed with exit code N
+      1 Background command "Run TN's checks in bN" completed (exit code N)
+      1 Background command "Restart the lane wake-up past the stale record" completed (exit code N
+-- distinct tasks ticked on origin/main, by subjects that are a tick
+   49 tasks; 48 the runner dispatched; 8 of them dispatched inside the window
+-- owed lines: waking or info, by why
+     30 WAKE run
+     23 info run
+     21 WAKE a batch line
+      6 info a batch line
+      3 info heartbeat
+      3 WAKE reverts-develop
+      3 WAKE owed-tick
+      3 WAKE other-route-tick
+      3 WAKE main
+      3 WAKE frozen
+      3 WAKE check-red
+      2 WAKE stalled
+      2 WAKE promotion-tick
+      2 WAKE heartbeat
+      2 WAKE fixup-unbuilt
+      1 WAKE declines
+-- the run list's own lines by form
+     28 WAKE end, owes
+     18 info end, nothing owed
+      4 info brief refused
+      2 WAKE list ticked whole
+      1 info end, owes
+-- run moves
+     49 run-dispatch
+     18 run-ended owes false
+     29 run-ended owes true
+      2 run-landed
+     31 run-listed
+     17 run-refused
+-- refused tasks: refusals, and whether dispatched after the last (any later time)
+   477 T515 x8, last 2026-12-14T10:39:53Z, next dispatch: 2026-12-14T14:40:33Z
+   477 T527 x2, last 2026-12-14T17:16:20Z, next dispatch: 2026-12-14T17:21:46Z
+   486 T08 x6, last 2026-12-14T10:45:54Z, next dispatch: 2026-12-14T10:54:05Z
+   main r517 (repair r517) x1, last 2026-12-14T10:09:50Z, next dispatch: none
+-- the lane's wakes (lane wait or watchdog), each by the whys of the waking owed lines since the one before
+     16 run
+      9 (no waking line)
+      6 batch+run
+      5 batch
+      2 other-route-tick+owed-tick
+      1 reverts-develop
+      1 promotion-tick+run
+      1 main+owed-tick+promotion-tick
+      1 main+other-route-tick
+      1 main
+      1 frozen+run
+      1 frozen+reverts-develop
+      1 frozen
+      1 check-red+run
+      1 check-red+reverts-develop
+      1 batch+heartbeat+stalled
+      1 batch+heartbeat+run+stalled
+      1 batch+check-red+declines+fixup-unbuilt+run

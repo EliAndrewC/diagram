@@ -7,6 +7,9 @@ use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
 use l7r_gate_core::write_executable;
 
+// The repositories in memory.
+pub mod held;
+
 // The registry's entry for a fixture, under the module name the tests ask it by.
 pub mod layout {
     pub use super::coordinator;

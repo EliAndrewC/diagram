@@ -8,7 +8,7 @@ omitClaudeMd: true
 ---
 
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
-<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks -->
 
 ## When to dispatch this agent
 

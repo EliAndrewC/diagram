@@ -52,6 +52,7 @@ fn delta(dir: &Path) -> serde_json::Value {
 
 #[test]
 fn every_path_kind_is_pinned() {
+    // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     for path in [
         "pool/hamlets/i/i.spec.json",
         "pool/hamlets/i/i.json",
@@ -101,6 +102,7 @@ fn every_path_kind_is_pinned() {
 
 #[test]
 fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
+    // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta");
     assert_eq!(delta(&dir)["files"], serde_json::json!([]));
     put(&dir, "docs/a.md", "b\n");
@@ -122,6 +124,7 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
 // longer than the tenth of a second a test may take.
 #[test]
 fn the_delta_names_each_engine_path_that_changed_and_its_base() {
+    // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta-engine");
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    2\n}\n");
     put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
@@ -252,6 +255,7 @@ docs/b.md
 
 #[test]
 fn the_route_and_its_reason() {
+    // Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
     use super::Delta;
     let files: Vec<String> = (0..6).map(|n| format!("l7r/{n}.py")).collect();
     let d = Delta {

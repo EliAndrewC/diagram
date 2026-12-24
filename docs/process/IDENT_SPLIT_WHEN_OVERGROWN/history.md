@@ -11,12 +11,20 @@
 
 ## The conversion: a listing for the self-assessment, a fault of the code filed (2026-12-24, 522 T70)
 
-- **Weighed**: `successors_named` as it was decided, every new ident named, against the check, which reads one; and a
-  self-assessment left at none against one that lists the signs of a case.
-- **Taken**: the decision as made, the check's reading filed as a fault of the code (523 T66); and a listing as the
-  self-assessment, since the format's `measured_runs` standard (483 US5 scenarios 7, 10 and 11) refuses one of none.
+- **Weighed**: a self-assessment left at none against one that lists the signs of a case.
+- **Taken**: a listing as the self-assessment, since the format's `measured_runs` standard (483 US5 scenarios 7, 10 and 11)
+  refuses one of none; and, until 523 T66 lands, every new ident named in the `why` of `retired` too, for the
+  reason `why.md`'s `successors_named` gives.
 - **Rejected**: one successor written as the rule: no ruling and no task weighed it, and a split has several by its nature.
 - **Reopens**: the first decision proposed for a split.
 - **Measurements**: whether a case has come
   - `measurements/results/2026-12-24T11-42-27Z/`: none has; of 161 idents 6 are retired, none naming a successor, and the one archived plan
     that names this decision proposes no split; the converted card with the most rules holds 18 (`COORDINATOR_ONLY_ORCHESTRATES`)
+
+## Where the code and the text disagreed at the close-out (522 T70, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for the fault `why.md`'s `successors_named` describes
+  (523 T66).
+- **Taken**: `successors_named` stands as decided and the code is to follow (523 T66), for the reason `why.md` gives.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a `retired` whose list names successors with no directory, or a split's `retired` naming only one of them, is accepted, and with a list the old ident's citers are told it was retired for "no ident".
+- **Reopens**: a split lands whose old citations all move to one of its new idents, the others holding only rules nothing cited, so that naming the one successor led every reader right (523 T66).

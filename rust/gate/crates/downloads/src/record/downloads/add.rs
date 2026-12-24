@@ -149,6 +149,7 @@ fn has(pattern: &Regex, body: &str) -> bool {
     pattern.is_match(body).unwrap_or(false)
 }
 
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links
 // The draft's entries as (title, body lines), each checked for its parts; refuses naming what is missing.
 fn drafts(text: &str, record: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
     let mut out = Vec::new();

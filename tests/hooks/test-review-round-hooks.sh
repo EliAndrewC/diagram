@@ -52,6 +52,7 @@ state() { "$HOOK" state "$FIX" "$1"; }
 prompt_of() { jq -r '.["hookSpecificOutput"]["updatedInput"]["prompt"]'; }
 
 echo "1. what passes untouched"
+# Asserts LATER_ROUND_READS_DIFF.mode_told_apart.
 out=$(printf '{"session_id":"t-review-round","tool_name":"Bash","tool_input":{"command":"make done"}}' | ( cd "$FIX" && "$HOOK" pretool 2>/dev/null )); rc=$?
 [ "$rc" -eq 0 ] && [ -z "$out" ] && ok "a Bash call is ignored" || no "a Bash call was not ignored" "(rc=$rc out=${out:0:40})"
 out=$(agent settlement-review "review Inashiro, see specs/301-fixture")
@@ -67,6 +68,7 @@ out=$(agent spec-fidelity "MODE 2 review of specs/999-nowhere")
 logged no-feature && ok "...recorded permitted/no-feature" || no "no-feature not recorded"
 
 echo "2. the first dispatch takes the snapshot silently"
+# Asserts LATER_ROUND_READS_DIFF.snapshot_base.
 out=$(agent spec-fidelity "MODE 2: SPECIFICATION REVIEW of specs/301-fixture against request.md")
 [ "$(rc)" -eq 0 ] && [ -z "$out" ] && ok "the first spec review is silent" || no "the first spec review emitted something" "(out=${out:0:60})"
 [ "$(state 301-fixture)" = "round=1 snapshot=yes" ] && ok "...and left a snapshot at round 1" || no "no snapshot after the first dispatch" "($(state 301-fixture))"
@@ -74,6 +76,7 @@ logged first-round && ok "...recorded permitted/first-round" || no "first-round 
 [ -d "$FIX/.git/review-round/301-fixture/snapshot" ] && ok "...under the clone's .git" || no "the state is not under .git"
 
 echo "3. the second dispatch is REWRITTEN into MODE 3 with the verdict and the diff"
+# Asserts LATER_ROUND_READS_DIFF.later_round_rewritten.
 # a NEWER review of another feature that only MENTIONS this one (2026-10-24: 412's round 1 named 413's directory as context,
 # and 413's next round was handed 412's verdict) is never this feature's previous verdict
 transcript "$SUB/agent-0.jsonl" "MODE 2 review of specs/303-other; its sibling is specs/301-fixture" "SIBLING-VERDICT for 303.\n\n**CHANGES REQUIRED**"
@@ -97,6 +100,7 @@ logged mode-3-preamble && ok "...recorded rewrote/mode-3-preamble" || no "mode-3
 seen P -q 'plan review' && ok "the MODE 3 prompt that mentions plan review, exception and plan.md was still rewritten (round 2's own shape)" || no "the mention-words case did not carry through"
 
 echo "4. the snapshot advances: a third dispatch diffs against the second, not the first"
+# Asserts LATER_ROUND_READS_DIFF.snapshot_base.
 printf '\n**FR-003 - the third.**\n' >> "$FIX/specs/301-fixture/spec.md"
 out=$(agent spec-fidelity "MODE 3 round 3 of specs/301-fixture")
 P=$(printf '%s' "$out" | prompt_of 2>/dev/null)
@@ -105,6 +109,7 @@ seen P -q '^+\*\*FR-002' && no "FR-002 is still in the diff - the snapshot did n
 [ "$(state 301-fixture)" = "round=3 snapshot=yes" ] && ok "...round 3" || no "round did not advance to 3" "($(state 301-fixture))"
 
 echo "5. a recovered FAITHFUL starts a new pass at round 1"
+# Asserts LATER_ROUND_READS_DIFF.pass_restarted.
 transcript "$SUB/agent-2.jsonl" "MODE 3 round 3 of specs/301-fixture" "Items confirmed; CHANGES REQUIRED nowhere remains.\n\n## FAITHFUL\n\nAside: none."
 printf '\n**FR-004 - an amendment after acceptance.**\n' >> "$FIX/specs/301-fixture/spec.md"
 out=$(agent spec-fidelity "MODE 3 amendment review of specs/301-fixture")
@@ -117,6 +122,7 @@ V=$("$HOOK" verdict-of "$(printf '%b' '**Verdict: CHANGES REQUIRED.** Three item
 [ "$V" = "CHANGES REQUIRED" ] && ok "an explicit Verdict line wins over a later mention of FAITHFUL" || no "the verdict was misread" "(got $V)"
 
 echo "6. no transcript answers: the Review history is the fallback, marked as the session's summary"
+# Asserts LATER_ROUND_READS_DIFF.verdict_recovered.
 agent spec-fidelity "MODE 2 review of specs/302-history" "$T/other.jsonl" >/dev/null   # first sight, with history
 logged history-without-snapshot && ok "a spec with history and no snapshot is told (reminded/history-without-snapshot)" || no "history-without-snapshot not recorded"
 out=$(agent spec-fidelity "MODE 2 review of specs/302-history" "$T/other.jsonl")
@@ -128,6 +134,7 @@ seen P -q "as the SESSION recorded it" && ok "the fallback is marked as the sess
 seen P -q 'FR-001 restated' && ok "...and carries the history entry" || no "the history entry is missing"
 
 echo "7. the first dispatch on a spec WITH history carries the context line"
+# Asserts LATER_ROUND_READS_DIFF.snapshot_base.
 out=$(agent spec-fidelity "MODE 2 review of specs/302-history" "$T/third.jsonl")
 rm -rf "$FIX/.git/review-round/302-history"
 out=$(agent spec-fidelity "MODE 2 review of specs/302-history" "$T/third.jsonl")
@@ -135,6 +142,7 @@ seen out -q 'no earlier snapshot' && ok "...the line names the missing snapshot"
 seen out -q '"updatedInput"' && no "the history-without-snapshot case rewrote the prompt" || ok "...and does not rewrite"
 
 echo "8. the escape"
+# Asserts LATER_ROUND_READS_DIFF.full_read_escapes.
 out=$(agent spec-fidelity 'MODE 3 of specs/301-fixture REVIEW_ROUND_OK="the spec was restructured, read it whole"')
 [ "$(rc)" -eq 0 ] && [ -z "$out" ] && ok "REVIEW_ROUND_OK with a reason passes the dispatch untouched" || no "the escape did not pass untouched" "(rc=$(rc) out=${out:0:60})"
 logged review-round-ok && ok "...recorded escaped/review-round-ok" || no "the escape was not recorded"
@@ -150,6 +158,7 @@ logged REVIEW_ROUND_OK-no-reason && ok "...recorded blocked/REVIEW_ROUND_OK-no-r
 # GUARD_EDIT_OK: feature 251 - two new cases for the routing the guard gained (a rewritten round goes to the
 # medium-effort twin; a hand dispatch of the twin is a round of the same review); no existing case changes.
 echo "9. a rewritten round is ROUTED to spec-fidelity-verify, and a hand dispatch of the twin is the same review"
+# Asserts LATER_ROUND_READS_DIFF.routed_to_verify.
 type_of() { jq -r '.hookSpecificOutput.updatedInput.subagent_type // ""'; }
 printf '\n**FR-006**\n' >> "$FIX/specs/301-fixture/spec.md"
 out=$(agent spec-fidelity "MODE 3 of specs/301-fixture")
@@ -169,6 +178,7 @@ out=$(agent settlement-review "look at specs/301-fixture")
 # GUARD_EDIT_OK: feature 253 - new cases for the operation the guard gained (the old value is looked for before
 # a later round is spent); no existing case changes.
 echo "10. a value changed and its OLD value still stands beside its subject: the round is refused before it is spent"
+# Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
 # GUARD_EDIT_OK: feature 253 - the fixture spec ends in its Review history, which the search rightly skips, so
 # the new lines open a section of their own.
 printf '\n## More requirements\n\n| `gizmo` | sonnet | high |\n\n**FR-009** `gizmo` runs on Sonnet at high effort.\n' >> "$FIX/specs/301-fixture/spec.md"
@@ -192,6 +202,7 @@ out=$(agent spec-fidelity "MODE 3 of specs/301-fixture")
 
 # GUARD_EDIT_OK: feature 266 - a new case for the rule the guard gained (a NOT-REVIEWABLE first reading is not a round)
 echo "8. a first reading that came back NOT-REVIEWABLE: the next dispatch is a first reading, not a later round"
+# Asserts LATER_ROUND_READS_DIFF.pass_restarted.
 mkdir -p "$FIX/specs/302-fixture"
 printf '# Feature 302\n\n**FR-001 - one requirement.**\n' > "$FIX/specs/302-fixture/spec.md"
 out=$(agent spec-fidelity "MODE 2: SPECIFICATION REVIEW of specs/302-fixture against request.md")
@@ -205,6 +216,7 @@ logged first-reading-after-not-reviewable && ok "...recorded permitted/first-rea
 
 # GUARD_EDIT_OK: feature 295 item 2 - the session's own MODE line decides; the 2026-09-30 exception check, replayed
 echo "9. an exception check named on the dispatch's MODE line passes untouched, even with a snapshot (feature 295)"
+# Asserts LATER_ROUND_READS_DIFF.mode_told_apart.
 B9=$(state 301-fixture)
 out=$(agent spec-fidelity "MODE: a proposed EXCEPTION during implementation (docs/process/feature-work/part-1.md), feature 301 (specs/301-fixture/). Rule on it: FAITHFUL or NOT FAITHFUL.")
 [ "$(rc)" -eq 0 ] && [ -z "$out" ] && ok "the 2026-09-30 exception shape passes untouched (not rewritten, not routed)" || no "the exception check was rewritten" "(out=${out:0:60})"
@@ -218,6 +230,7 @@ MODE: the earlier exception was ruled FAITHFUL; confirm the items.")
 
 # GUARD_EDIT_OK: feature 379 amendment 2 (the GM 2026-10-10) - past five rounds a spec review goes to the round arbiter, not the GM
 echo "10. a spec review's sixth round waits for the round arbiter (feature 379, FR-007)"
+# Asserts LATER_ROUND_READS_DIFF.pass_restarted.
 mkdir -p "$FIX/.tooling"; printf '{"feature_directory": "specs/301-fixture"}' > "$FIX/.tooling/feature.json"
 SR="$FIX/.git/review-round/301-fixture/round"
 transcript "$SUB/agent-10.jsonl" "MODE 3 of specs/301-fixture" "## round\n\n1. still vague.\n\n**CHANGES REQUIRED**"

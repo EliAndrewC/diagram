@@ -12,6 +12,7 @@ pub struct FeatureStatus {
 }
 
 impl FeatureStatus {
+    // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
     #[must_use]
     pub fn complete(&self) -> bool {
         self.exists && self.faithful && self.open_tasks.is_empty()

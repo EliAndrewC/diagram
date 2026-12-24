@@ -101,7 +101,9 @@ round limit. Give no MODE 2 verdict without it; if you cannot read it, say so in
 
 ## MODE 3: VERIFY (a round after the first) - it is `spec-fidelity-verify`'s
 
-<!-- PROCESS: LATER_ROUND_READS_DIFF -->
+<!-- PROCESS: LATER_ROUND_READS_DIFF.changes_read_alone -->
+<!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->
+<!-- PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes -->
 
 Every round after a spec's first reading - the first round after an amendment included - is a narrower
 job: the previous verdict's items and the diff, nothing else (the GM, feature 236 item 6 and
