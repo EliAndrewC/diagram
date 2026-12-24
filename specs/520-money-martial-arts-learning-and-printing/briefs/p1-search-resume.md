@@ -1,3 +1,4 @@
+<!-- page-load: kind=assertions -->
 # 520, queue A: finish `p1-search.md`, stopped part way
 
 An earlier session began `/diagram/.worktrees/pages8/specs/520-money-martial-arts-learning-and-printing/briefs/p1-search.md` and stopped when the GM paused the research on 2026-12-23 at 4:36 PM ET. The GM lifted the pause
