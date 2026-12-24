@@ -8,6 +8,9 @@
 - [x] T02 [kind: docs/map] 0263: its 1736 Beijing wages converted at Gao 2022's 800 cash a tael where Gao's page bears the rate, or left with the reason - S1's second item, under make research-claim Q=0263 (D2)
       research: rendering
       verify: DONE. 0263 gives the 1736 wages in silver at Gao 2022's 800 cash a tael, written and checked with T01 on 2026-12-14 (briefs/handoff-1-queue-1.md, briefs/c1-checks.md); make record-owed names no unit of 0263
+- [x] T03 [kind: docs/map] The reply on diagram#26, after queue 1 lands: each part and figure of US1, Japan then China, its fragment file, verdict and what is still open, the canon beside (D7; FR-001, FR-002, FR-006)
+      research: rendering
+      verify: DONE. the reply is on diagram#26: issuecomment-7720051140, 2026-12-15, corrected by issuecomment-7956083492, 2026-12-22
 - [x] T08 [kind: local/tooling] specs/413-money-tooltip-on-the-record/backfill.md (108,952 bytes, appended to by the record's money tooltip backfill, rust/gate/crates/record/src/record/money.rs) is not declared in docs/settings/md-rolling.jsonl, so every money write session's filing is refused by md-size (487's S1/C1 queue run-ead0cd69, 2026-12-14): declare it rolling and make its appender roll it into parts as tasks-done.md does
       research: rendering
       verify: DONE. reached develop 69ca4f25a0 by the correctness tier's promotion (check-2624), its checks green - ticked there (477 T198, the GM 2026-12-08)
