@@ -296,7 +296,7 @@ fn a_git_fed_by_hand_is_answered_from_memory() {
     };
     assert_eq!(git(&dir, &["init", "-q"], "").0, 0);
     let empty = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
-    let rows = format!("100644 {empty}\tfull/1\n100644 {empty}\tfull/2\n");
+    let rows = format!("100644 {empty}\tfull/1\n100644 blob {empty}\tfull/2\n");
     let index = ["update-index", "--add", "--index-info"];
     assert_eq!(git(&dir, &index, &rows).0, 0);
     assert_eq!(git(&dir, &["ls-files"], "").1, "full/1\nfull/2\n");
