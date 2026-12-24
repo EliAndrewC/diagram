@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T05:08:37+00:00",
+ "final_url": "https://web.archive.org/web/20241214175039id_/https://rekihaku.repo.nii.ac.jp/record/1276/files/kenkyuhokoku_115_15.pdf",
+ "first": "31/315a1ed9757c/20261224T050835Z",
+ "gm_copies": [],
+ "keys": [
+  "sugane-2004-oyama-shinko"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "31/315a1ed9757c/20261224T050835Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "814f48635ceb9658217fb31a21ff9f044cf5323127c451fd0de9d7c86b874a6d",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/1276/files/kenkyuhokoku_115_15.pdf"
+}
