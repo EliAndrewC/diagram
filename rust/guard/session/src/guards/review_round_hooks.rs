@@ -637,6 +637,8 @@ fn first_chars(text: &str, n: usize) -> String {
 
 // A later round's check for stale terms: the note that a `STALE_TOKEN` with its reason leaves, or the refusal - a token with no
 // reason, or the stale candidates that the gate names in the feature directory since the snapshot.
+// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
+// PROCESS: STALE_TERMS_SEARCHED.reason_passes
 fn stale_check(
     prompt: &str,
     feature: &str,

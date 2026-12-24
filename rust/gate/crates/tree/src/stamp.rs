@@ -571,7 +571,7 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
             Ok(key) => say(format!("{key}\n"), String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },
-        (Some("--check"), _) => match refusals(root, args.get(1).map_or("origin/main", String::as_str)) {
+        (Some("--check"), _) => match refusals(root, args.get(1).map_or_else(|| l7r_gate_core::delta_base::against(root), String::as_str)) {
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
             Ok(bad) if bad.is_empty() => say(String::new(), String::new(), 0),
             Ok(bad) => {

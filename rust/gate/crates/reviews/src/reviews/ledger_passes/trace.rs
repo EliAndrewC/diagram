@@ -5,6 +5,7 @@
 // the active one, by one of the clone's own bundles. The rest stay owed for the feature that ran them.
 
 use std::collections::BTreeSet;
+use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -120,15 +121,26 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
     Ok(out)
 }
 
-// The JSON values among a transcript's first five lines; a line that is no JSON is skipped.
+// How many of a transcript's opening lines hold its prompt.
+// PROCESS: NONE (a record's reading, no process decision)
+const OPENING: usize = 5;
+
+// The JSON values among a transcript's first [`OPENING`] lines; a line that is no JSON is skipped. The rest of the file, megabytes
+// that a hand-in would read for every owed pass, is never read.
 fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
     let Some(path) = path.filter(|p| p.is_file()) else {
         return Ok(Vec::new());
     };
-    let body = read(path)?;
-    Ok(py_lines(&body)
+    let unread = |e: std::io::Error| format!("{}: {e}", path.display());
+    let mut lines = BufReader::new(std::fs::File::open(path).map_err(unread)?);
+    // a line of the text ends at a newline or sooner (`py_lines`), so its first lines stand in as many of the file's
+    let mut opening = String::new();
+    for _ in 0..OPENING {
+        lines.read_line(&mut opening).map_err(unread)?;
+    }
+    Ok(py_lines(&opening)
         .into_iter()
-        .take(5)
+        .take(OPENING)
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect())
 }

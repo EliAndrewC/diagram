@@ -1,0 +1,227 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/src/lib.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: `WAKEUP_ONLY_FOR_LIVE_LOOP`"
+    }
+  ],
+  "named_by": [
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/src/lib.rs",
+    "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+    "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+    "tests/hooks/test-wakeup-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "263 T03"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "379 T11"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "449 T038"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "451 T183"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "477 T288"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "477 T627"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "526 T56"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "526 T77"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/ident.json",
+      "name": "rust/guard/src/lib.rs"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/ident.json",
+      "name": "tests/hooks/test-wakeup-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/src/lib.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end"
+    },
+    {
+      "file": "tests/hooks/test-wakeup-hooks.sh",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ use super::direct::handed_in;
 use super::*;
 
 // `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
-fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
+pub(super) fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
     keyed(w, &format!("77 {task}"), None, files, built_on)
 }
 
@@ -66,11 +66,11 @@ fn checks(tree: &Path, _: &str) -> i32 {
     ) * 2
 }
 
-fn step_once(w: &World) -> bool {
+pub(super) fn step_once(w: &World) -> bool {
     super::direct::stepped(w, &checks, &|_, _| Ok(()), &|_| Ok(()))
 }
 
-fn ejected(w: &World) -> Vec<String> {
+pub(super) fn ejected(w: &World) -> Vec<String> {
     of(w, "eject")
         .iter()
         .filter_map(|l| l["change"].as_str().map(str::to_owned))
@@ -78,7 +78,7 @@ fn ejected(w: &World) -> Vec<String> {
 }
 
 // The world with feature 77's tasks file on `staging` and `develop`, so a hand-in's box reads; `main` lacks it, as nothing has landed.
-fn world(tag: &str) -> World {
+pub(super) fn world(tag: &str) -> World {
     based(World::new(tag))
 }
 

@@ -37,6 +37,7 @@ use std::fmt;
 use std::path::Path;
 
 use l7r_base::names::own;
+use l7r_lane_facts::runner::OPEN_FIELD;
 use serde_json::Value;
 
 pub mod kept;
@@ -466,11 +467,6 @@ fn mentions(line: &Value, commit: &str) -> bool {
 // The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (`lane_snapshot::run::snapshot::review`): a
 // batch with such a line reads [`BatchState::Reviewing`].
 pub const REVIEW_FIELD: &str = "review";
-
-// The `stop` line's field, `true`, that marks a stop which holds a change and not its batch: a change of a snapshot batch that the round
-// arbiter holds (`lane_snapshot::run::snapshot::red`) leaves the batch, and the rest runs again. Such a stop reads [`BatchState::Gating`],
-// never [`BatchState::Stopped`].
-pub const OPEN_FIELD: &str = "open";
 
 // A batch's state.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

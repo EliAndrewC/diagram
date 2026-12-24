@@ -127,6 +127,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
 }
 
 // Why the feature may not be set down yet - an open task owes a part B the round arbiter has not ruled on since - or none.
+// PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling
 fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
     // `except (OSError, ValueError)`: unreadable, not UTF-8 or not JSON reads as nothing owed; no git directory, nothing owed
     let owed = git_dir(root)

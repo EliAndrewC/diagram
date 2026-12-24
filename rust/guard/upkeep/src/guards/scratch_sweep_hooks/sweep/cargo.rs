@@ -29,7 +29,7 @@ use l7r_base::layout;
 use super::{children, Config};
 
 // The stores where cargo keeps one entry a variant.
-const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "build"];
+pub(super) const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "build"];
 // The names a current code path builds into whatever tree last used them. `clone` is the hooks suites' fixture clones, which run the
 // real wrapper. `land-head` is the tree in which the landing lane runs `make lint-fix` on a batch's red crates while the batch's
 // review still runs, its head start (`SIDE` in the lane crate's `lane_batch/src/run/fixup/head.rs`). Its worktree is made anew and
@@ -228,7 +228,7 @@ pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
 // `cover-gate/target`'s, never a store): each source path's part before `/rust/`. None where none reads, so a build directory that
 // cannot be proven dead is kept.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_directory
-fn built_from(target: &Path) -> Option<Vec<PathBuf>> {
+pub(super) fn built_from(target: &Path) -> Option<Vec<PathBuf>> {
     let mut deps = Vec::new();
     dep_info(target, 3, &mut deps);
     let mut trees: Vec<PathBuf> = Vec::new();

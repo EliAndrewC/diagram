@@ -34,7 +34,7 @@ static TASK_ID: LazyLock<Regex> =
 pub fn builder_brief(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     let description = dispatched(dir, id)?;
     let prompt = prompt_text(&dir.join(format!("agent-{id}.jsonl")));
-    if let Some(marker) = l7r_lane::builder_brief::parse(&prompt) {
+    if let Some(marker) = l7r_lane_facts::builder_brief::parse(&prompt) {
         let tasks = task_ids(&marker.task);
         if !tasks.is_empty() {
             return Some((marker.feature, tasks));
@@ -168,7 +168,7 @@ pub fn task_ids(text: &str) -> Vec<String> {
 // An agent's prompt, the text of the first record of its own transcript; "" where it has none.
 #[must_use]
 pub fn prompt_text(transcript: &Path) -> String {
-    l7r_lane::builder_brief::live::prompt(transcript)
+    l7r_lane_facts::builder_brief::live::prompt(transcript)
 }
 
 #[cfg(test)]

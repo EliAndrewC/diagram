@@ -14,6 +14,7 @@ fn run_printed(line: &str, after: &str) {
 
 #[test]
 fn a_revert_a_rebase_and_a_mailbox_apply_are_each_named_with_their_command() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.finishing_command.
     // Asserts HISTORY_NEVER_REWRITTEN.rebase_abort_passes.
     let (_dir, root) = repo("unfinished-revert");
     git(&root, &["checkout", "-q", "-b", "side"]);
@@ -70,6 +71,7 @@ fn a_revert_a_rebase_and_a_mailbox_apply_are_each_named_with_their_command() {
 
 #[test]
 fn a_pick_of_several_commits_paused_between_two_is_refused() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused.
     // the first commit's conflict resolved and committed by a plain `git commit`: no CHERRY_PICK_HEAD, a clean status, the second commit's
     // file not in the tree; only `sequencer/todo` tells that something is unfinished
     let (_dir, root) = repo("unfinished-sequencer");

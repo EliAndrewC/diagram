@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::switches::DEFERRED_ANSWER;
+use l7r_lane_facts::switches::DEFERRED_ANSWER;
 
 use super::{re, read};
 

@@ -397,7 +397,7 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     let (_develop, at) = repo(&t, 0);
     let mut child = Command::new("sh")
         .args(["-c", "sleep 300 & wait"])
-        .env(super::super::agent::ENV, "lane-469")
+        .env(l7r_lane_facts::agent::ENV, "lane-469")
         .stdin(std::process::Stdio::null())
         .process_group(0)
         .spawn()
@@ -407,7 +407,7 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
     let ms = std::time::Duration::from_millis;
     let _ = l7r_base::poll::until(ms(5_000), ms(5), || {
-        super::super::agent::lives(proc, u64::from(pid), "lane-469")
+        l7r_lane_facts::agent::lives(proc, u64::from(pid), "lane-469")
     });
     let home = t.path().join("home");
     l7r_base::env::set("HOME", &home);
@@ -447,7 +447,11 @@ fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_
     assert!(stall(&common, at + 7200.0, 3600.0).is_some());
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": utc(at)}});
-    std::fs::write(t.path().join(crate::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        t.path().join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
     assert_eq!(stall(&common, at + 7200.0, 3600.0), None);
     // staging ahead of develop is the promotion's, which goes on: it stands, the switch said beside it
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "f"]);

@@ -1,3 +1,4 @@
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command
 // `l7r-gate land --carry <tree> [<commit>]` (`make carry FROM=<tree> [COMMIT=<sha>]`): a builder worktree's commit reaches the current
 // tree by one command that carries it and verifies it. A `git cherry-pick` run by hand can be left unfinished on a conflict and landed
 // over ([`super::unfinished`]), and side-by-side tasks conflict in the same few files, each time settled the same way.
@@ -522,6 +523,7 @@ fn ruled(
     Ok((text, "the record's merge"))
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
 // The carried commit's files outside `specs/`: how many there are, and those the tree does not hold. A file is held where it has changed
 // since `before`, stands at the commit's content, or holds the commit's change among others ([`change_held`]); and also where:
 //
@@ -811,6 +813,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
         )?;
         Ok(code)
     };
+    // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
     // a pick that stopped, said with what stopped it and what the tree still holds unfinished
     let stopped = |said: &mut Said, what: &str| -> Result<i32, String> {
         said.warn(&format!(
@@ -851,6 +854,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
     }
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
 // The carry's end, verified and never assumed: nothing in progress, unmerged or staged, and the carried commit's non-spec files in HEAD.
 fn end(
     root: &Path,

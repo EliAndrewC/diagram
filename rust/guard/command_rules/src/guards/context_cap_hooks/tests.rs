@@ -850,11 +850,11 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
         Some(Said::Handoff(handoff.display().to_string()))
     );
     // A session another session started (`claude -p --agent builder`, no lane marker) is held the same.
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     assert_eq!(at(&quick, &|k| builder.var(k)), at(&quick, &lane));
     drop(builder);
     // The main session's hook carries the variable too, and is held as none.
-    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let main = l7r_lane_facts::agent::testkit::hook(false);
     assert_eq!(at(&quick, &|k| main.var(k)), None);
     drop(main);
     // The main session, for which nothing is read, and a lane agent whose first prompt holds no marker: both pass.

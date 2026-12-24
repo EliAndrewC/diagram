@@ -20,6 +20,7 @@ fn words(list: &[&str]) -> Vec<String> {
 const OLD: &str = "the `tier` runs on Sonnet here\n";
 const NEW: &str = "the `tier` runs on Opus here\n";
 
+// Asserts STALE_TERMS_SEARCHED.old_value_beside_subject.
 #[test]
 fn a_line_naming_the_subject_with_the_old_value_is_a_candidate() {
     let old = files(&[("spec.md", OLD), ("plan.md", "keep `tier` on Sonnet\n")]);
@@ -38,6 +39,7 @@ fn a_line_naming_the_subject_with_the_old_value_is_a_candidate() {
     assert!(render(&found, "").contains("plan.md:1  `tier` still with sonnet\n      keep `tier` on Sonnet\n      (changed in spec.md to: the `tier` runs on Opus here)"));
 }
 
+// Asserts STALE_TERMS_SEARCHED.old_value_beside_subject.
 #[test]
 fn no_subject_no_value_or_a_pure_insertion_yields_nothing() {
     let one = |a: &str, b: &str| {
@@ -52,6 +54,7 @@ fn no_subject_no_value_or_a_pure_insertion_yields_nothing() {
     assert!(stale_candidates(&files(&[]), &files(&[("s.md", NEW)])).is_empty());
 }
 
+// Asserts STALE_TERMS_SEARCHED.records_not_searched.
 #[test]
 fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
     assert!(watched_lines("request.md", "x\n").is_empty());
@@ -71,6 +74,7 @@ fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
     assert!(stale_candidates(&old, &new).is_empty());
 }
 
+// Asserts STALE_TERMS_SEARCHED.rewritten_line_spared.
 #[test]
 fn a_line_rewritten_from_one_naming_the_subject_was_revisited_on_purpose() {
     let old = files(&[("s.md", OLD), ("p.md", "about `tier` before\n")]);
@@ -80,6 +84,7 @@ fn a_line_rewritten_from_one_naming_the_subject_was_revisited_on_purpose() {
     assert_eq!(stale_candidates(&fresh, &new).len(), 1);
 }
 
+// Asserts STALE_TERMS_SEARCHED.old_value_beside_subject.
 #[test]
 fn a_subjects_own_words_are_no_old_value_and_each_line_is_named_once() {
     let old = files(&[(
@@ -104,6 +109,7 @@ const SPEC_A: &str =
 const SPEC_B: &str =
     "- **FR-001**: must do two\n  and more\n- **SC-001** (FR-001, FR-002): holds\n";
 
+// Asserts STALE_TERMS_SEARCHED.criterion_left_behind.
 #[test]
 fn a_criterion_citing_a_rewritten_requirement_and_left_untouched_is_named() {
     let found = criteria_left_behind(
@@ -139,6 +145,7 @@ fn lines(one: impl Fn(usize) -> String) -> String {
 }
 
 // The listing asked for by hand prints every candidate, however many: it is the command the shortened report names.
+// Asserts STALE_TERMS_SEARCHED.searched_by_hand.
 #[test]
 fn the_report_says_none_and_lists_every_candidate() {
     assert!(render(&[], "").starts_with("stale-terms: no candidate"));
@@ -201,6 +208,7 @@ fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
+// Asserts STALE_TERMS_SEARCHED.searched_by_hand.
 #[test]
 fn a_ref_a_snapshot_and_their_absence_are_each_answered() {
     let root = clone("stale-cli");
@@ -223,6 +231,7 @@ fn a_ref_a_snapshot_and_their_absence_are_each_answered() {
     assert_eq!(cli(&words(&["449", "--clone", "/nonexistent/c"])).code, 2);
 }
 
+// Asserts STALE_TERMS_SEARCHED.searched_before_sent.
 #[test]
 fn the_guards_question_gives_the_count_and_the_report_or_nothing() {
     let root = crate::checks::scratch("stale-dirs");
@@ -292,6 +301,7 @@ const HISTORY: &str = "  - the unit figure's unit is the clause, cut at `;` too 
 ";
 const CONTRACT: &str = "| FR-007 | `static_runs_hooks` (new guard), PreToolUse Bash | the third `make static` of a task since its last landing that succeeded (D5's `end` line of code 0 naming it), or since its first start if it has never landed |\n";
 
+// Asserts STALE_TERMS_SEARCHED.subject_in_its_sense.
 #[test]
 fn a_plain_word_subject_is_named_only_as_its_code_span_and_the_real_catch_stands() {
     let old = files(&[
@@ -315,6 +325,7 @@ fn a_plain_word_subject_is_named_only_as_its_code_span_and_the_real_catch_stands
 
 // What a rule that read code spans alone would lose: a phrase (`780 sq ft`) and a capitalized name (`GUESS`) left standing as
 // bare text. Both lines were real catches.
+// Asserts STALE_TERMS_SEARCHED.subject_in_its_sense.
 #[test]
 fn a_phrase_or_a_capitalized_name_is_named_bare_but_not_inside_a_longer_word() {
     let size = (
@@ -354,6 +365,7 @@ fn a_phrase_or_a_capitalized_name_is_named_bare_but_not_inside_a_longer_word() {
 
 // A line the change rewrote from one that wrote "the split" in prose now names `split` with its new list. It was revisited on
 // purpose, so it is no candidate, though its old text never wrote the span.
+// Asserts STALE_TERMS_SEARCHED.rewritten_line_spared.
 #[test]
 fn a_line_rewritten_from_one_writing_the_word_in_any_form_was_revisited_on_purpose() {
     let before = "  counting more than four, or counting none without an exempt kind, naming the split and the escape. Only three named\n  kinds are exempt, and feature 250's `brief.py` MUST declare them on the briefs that are those kinds.\n";
@@ -385,6 +397,7 @@ fn a_line_rewritten_from_one_writing_the_word_in_any_form_was_revisited_on_purpo
 
 // A line that opens inside a span wrapped from the line before: pairing its backticks in order reads its `end` as prose, so the
 // plain word is looked for as the literal `` `end` ``.
+// Asserts STALE_TERMS_SEARCHED.subject_in_its_sense.
 #[test]
 fn a_plain_words_span_is_read_on_a_line_that_opens_inside_a_wrapped_span() {
     let wrapped = "done`), `cohort` (`make cohort-landing`), `claims` (the wait), `push` - and a last `end` line with its exit code and `tasks`, the task\n";
@@ -409,6 +422,7 @@ const DEFINED_NEW: &str = "- **A landing** (one definition, D11's too) is a `mak
 const BETWEEN: &str = "`spec-fidelity-verify` dispatches after its first).\n";
 const PLAN_TAIL: &str = "  booked to the runs its `Stop` line names `inflight`, else to the launch whose span holds it. Red first: a background `make land`, its\n  landing `end` with code 1 and a second `spec-fidelity` dispatch count as rework.\n";
 
+// Asserts STALE_TERMS_SEARCHED.touched_words_alone.
 #[test]
 fn a_word_re_wrapped_onto_the_next_line_is_no_old_value_and_the_real_catches_stand() {
     let unchanged = [
@@ -457,6 +471,7 @@ fn a_word_re_wrapped_onto_the_next_line_is_no_old_value_and_the_real_catches_sta
 
 // The review-round guard snapshots the feature into the common git directory, so `--clone` naming a linked worktree must read the
 // snapshot from there and not from `<tree>/.git`, which is a file.
+// Asserts STALE_TERMS_SEARCHED.searched_by_hand.
 #[test]
 fn a_linked_worktree_reads_the_clones_snapshot() {
     let root = clone("stale-linked");

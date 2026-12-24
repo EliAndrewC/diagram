@@ -380,24 +380,28 @@ pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
         ),
         _ => (None, args),
     };
-    let top = std::process::Command::new("git")
-        .arg("-C")
-        .arg(cwd)
-        .args(["rev-parse", "--show-toplevel"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .ok_or_else(|| "CalledProcessError: git rev-parse --show-toplevel failed".to_owned())?;
+    let top = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(cwd)
+            .args(["rev-parse", "--show-toplevel"]),
+    )
+    .ok()
+    .filter(|o| o.status.success())
+    .ok_or_else(|| "CalledProcessError: git rev-parse --show-toplevel failed".to_owned())?;
     let root = String::from_utf8_lossy(&top.stdout).trim().to_owned();
     for m in maps {
         let map: Value = match rev.filter(|r| !r.is_empty()) {
             Some(r) => {
-                let shown = std::process::Command::new("git")
-                    .args(["-C", &root, "show", &format!("{r}:{OLD_POOL}/{m}/{m}.json")])
-                    .output()
-                    .ok()
-                    .filter(|o| o.status.success())
-                    .ok_or_else(|| format!("CalledProcessError: git show {r}"))?;
+                let shown = l7r_base::spawn::output(std::process::Command::new("git").args([
+                    "-C",
+                    &root,
+                    "show",
+                    &format!("{r}:{OLD_POOL}/{m}/{m}.json"),
+                ]))
+                .ok()
+                .filter(|o| o.status.success())
+                .ok_or_else(|| format!("CalledProcessError: git show {r}"))?;
                 serde_json::from_slice(&shown.stdout)
                     .map_err(|e| format!("JSONDecodeError: {e}"))?
             }

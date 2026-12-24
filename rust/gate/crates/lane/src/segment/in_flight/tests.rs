@@ -104,7 +104,7 @@ fn a_batch_parked_by_the_validation_switch_loses_nothing() {
         utc: "2026-12-20T10:00:00Z",
     };
     let common = dir.path().join(".git");
-    let home = l7r_lane::tiers::clone_of(&common);
+    let home = l7r_lane_facts::knobs::clone_of(&common);
     l7r_lane::tiers::set(&home, l7r_lane::tiers::VALIDATION, "off", by).unwrap();
     assert_eq!(
         validation(&common, 0.0),

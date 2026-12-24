@@ -21,9 +21,8 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use l7r_gate_core::cohort::truthy;
@@ -70,28 +69,18 @@ pub fn commits(repo: &Path, shas: &[&str]) -> HashMap<String, Commit> {
         .collect()
 }
 
-// `git log`'s output over the named commits, fed on its standard input. Writing them all before reading cannot deadlock: git reads its
-// input whole before it writes.
+// `git log`'s output over the named commits, fed on its standard input.
 fn log(repo: &Path, shas: &[&str]) -> Option<Vec<u8>> {
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args([
-            "log",
-            "--no-walk=unsorted",
-            "--ignore-missing",
-            "--stdin",
-            "--format=%H%x00%P%x00%s",
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let mut input = child.stdin.take()?;
-    let _ = input.write_all(format!("{}\n", shas.join("\n")).as_bytes());
-    drop(input);
-    Some(child.wait_with_output().ok()?.stdout)
+    let mut ask = Command::new("git");
+    ask.arg("-C").arg(repo).args([
+        "log",
+        "--no-walk=unsorted",
+        "--ignore-missing",
+        "--stdin",
+        "--format=%H%x00%P%x00%s",
+    ]);
+    let asked = format!("{}\n", shas.join("\n"));
+    Some(l7r_base::spawn::fed(&mut ask, asked).ok()?.stdout)
 }
 
 // A change's kind, and for the other kind its subject cut short.

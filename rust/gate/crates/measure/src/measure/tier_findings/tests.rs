@@ -1,6 +1,6 @@
 // The figures' command over a scratch clone.
 
-use l7r_gate_core::ci::fixtures::{put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{held_repo as repo, put, scratch};
 
 use super::cli;
 

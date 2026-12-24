@@ -31,6 +31,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/hold_mark.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/light.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/nice.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/lend.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/ninth.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/orphan.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/orphan/", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},

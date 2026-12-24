@@ -20,7 +20,7 @@ fn at_staged(tree: &Path) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).ok();
     Layout::of(tree).is_some_and(|l| {
         canon(&l.coordinator()).is_some_and(|c| canon(tree) == Some(c))
-            && l7r_lane::tiers::hand_in_base(l.common()) == Ok(Base::Staged)
+            && l7r_lane_facts::knobs::hand_in_base(l.common()) == Ok(Base::Staged)
     })
 }
 

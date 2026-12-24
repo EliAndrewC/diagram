@@ -167,7 +167,7 @@ fn minutes(at: f64, now: f64) -> i64 {
 #[must_use]
 pub(crate) fn line(common: &Path, cwd: &Path, asks: &dyn Asks) -> String {
     let fields = fields(common, cwd, asks);
-    let (line, note) = format::line(&l7r_lane::tiers::clone_of(common), common, &fields);
+    let (line, note) = format::line(&l7r_lane_facts::knobs::clone_of(common), common, &fields);
     match note {
         Some(n) => format!("{line}{SEP}{n}"),
         None => line,
@@ -699,7 +699,9 @@ fn validating(
         let event = x["event"].as_str().unwrap_or_default();
         match event {
             // a stop marked open holds one change and not the batch: the rest is gated again
-            "stop" if x[l7r_lane::lane_log::OPEN_FIELD] == true => (r.gate, r.end) = (true, None),
+            "stop" if x[l7r_lane_facts::runner::OPEN_FIELD] == true => {
+                (r.gate, r.end) = (true, None)
+            }
             "landed" | "stop" => return None,
             "carry" | "again" => (r.gate, r.end) = (true, None),
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),

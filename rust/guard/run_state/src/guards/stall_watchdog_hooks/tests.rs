@@ -79,6 +79,7 @@ fn the_environment_sets_the_paths_and_the_pace() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.loop_outside_sessions.
 #[test]
 fn a_prompt_starts_the_loop_only_when_none_is_alive() {
     let (root, c) = world("prompt");
@@ -106,6 +107,7 @@ fn a_prompt_starts_the_loop_only_when_none_is_alive() {
     assert!(judge(&e, &s, &on).is_empty());
 }
 
+// Asserts STALLED_SESSION_MARKED.loop_outside_sessions.
 #[test]
 fn the_loop_passes_each_period_and_holds_the_host_to_one() {
     let (root, c) = world("loop");
@@ -124,6 +126,7 @@ fn the_loop_passes_each_period_and_holds_the_host_to_one() {
     assert!(flock(&held, "-u"));
 }
 
+// Asserts STALLED_SESSION_MARKED.loop_outside_sessions.
 #[test]
 fn the_loop_ends_with_its_state_directory_and_fails_without_one() {
     let (root, c) = world("gone");

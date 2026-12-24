@@ -333,13 +333,13 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
     let path = transcript(&clone, "<task-notification>", 6);
     assert!(!pre(&clone, &path, "u6").is_empty());
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = pre(&clone, &path, "u6");
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let (child, child_stop) = (pre(&clone, &path, "u6"), ask(&clone, "Stop", &stop));
     drop(builder);
     assert!(said.is_empty(), "{said:?}");
@@ -351,7 +351,7 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     // as the coordinator - in a clone where its wake is not yet told.
     let (_other, clone) = world("main-session");
     let path = transcript(&clone, "<task-notification>", 6);
-    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let main = l7r_lane_facts::agent::testkit::hook(false);
     let own = pre(&clone, &path, "u6");
     drop(main);
     assert!(!own.is_empty());

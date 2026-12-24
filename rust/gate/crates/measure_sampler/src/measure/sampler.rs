@@ -96,7 +96,7 @@ pub struct Env {
     // The detached sampler's program and arguments.
     pub worker: Vec<String>,
     // The tenths of a second a start waits for its sampler to name itself.
-    pub wait_tenths: u32,
+    pub wait_ms: u64,
     // The program this sampler runs, where it re-runs itself once rebuilt (none: never).
     pub exe: Option<PathBuf>,
     // When the first sampler of this run began, where this one is its re-run (`--first`).
@@ -138,7 +138,7 @@ impl Env {
             ]
             .map(str::to_owned)
             .to_vec(),
-            wait_tenths: 30,
+            wait_ms: 3_000,
             exe: Some(exe),
             first: None,
             exec: exec_live,
@@ -712,15 +712,14 @@ fn start(env: &Env) -> Reply {
     if let Err(e) = spawned {
         return reply(format!("{said}sampler: not started ({e})\n"), 1);
     }
-    for _ in 0..env.wait_tenths {
-        if running(env).is_some() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
+    let until = std::time::Instant::now() + std::time::Duration::from_millis(env.wait_ms);
+    let mut looks = others::looks(100);
+    while running(env).is_none() && std::time::Instant::now() < until {
+        std::thread::sleep(looks());
     }
     match running(env) {
         Some(pid) => reply(format!("{said}sampler: started (pid {pid}), a sample every {} s to {} for at most {} h - make sampler-stop ends it, make sampler-report reads it\n", env.every_s, file.display(), env.max_s / 3600), 0),
-        None => reply(format!("{said}sampler: started, but it has not written {} after {} s - make sampler says whether it runs\n", env.common.join(PID).display(), env.wait_tenths / 10), 1),
+        None => reply(format!("{said}sampler: started, but it has not written {} after {} s - make sampler says whether it runs\n", env.common.join(PID).display(), env.wait_ms / 1_000), 1),
     }
 }
 

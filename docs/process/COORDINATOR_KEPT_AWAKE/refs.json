@@ -278,6 +278,14 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
       "file": "rust/guard/shared/lane/src/deliberate.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`"
     },
@@ -394,8 +402,10 @@
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
-    "docs/process/STALLED_SESSION_MARKED/decision.md",
+    "docs/process/STALLED_SESSION_MARKED/CLAUDE.md",
     "docs/process/STALLED_SESSION_MARKED/history.md",
+    "docs/process/STALLED_SESSION_MARKED/refs.json",
+    "docs/process/STALLED_SESSION_MARKED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/lane-promotion-heartbeat.md",
     "docs/process/audits/run-dispatch.md",
@@ -463,6 +473,8 @@
     "rust/guard/questions/src/guards/escalation_hooks/promise/landing/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/tests.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
     "rust/guard/shared/lane/src/deliberate.rs",
     "rust/guard/shared/lane/src/deliberate/tests.rs",
     "rust/guard/shared/lane/src/lane_wake.rs",
@@ -482,6 +494,7 @@
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/lane/src/wait_for/tests.rs",
+    "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
     "tests/hooks/test-escalation-hooks.sh",
     "tests/hooks/test-pool-idle-hooks.sh"
   ],
@@ -816,6 +829,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/guard/shared/lane/src/lane_wake/tests.rs"
     },
     {
@@ -837,6 +854,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "tests/hooks/test-stall-watchdog-hooks.sh"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -1218,6 +1239,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/CLAUDE.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
@@ -1609,6 +1638,14 @@
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
       "file": "rust/guard/shared/lane/src/deliberate.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
     },
@@ -1690,6 +1727,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/wait_for/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {

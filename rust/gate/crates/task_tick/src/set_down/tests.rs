@@ -95,6 +95,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
     assert_eq!(git_dir(Path::new("/nonexistent/x")), None);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.set_down_waits_ruling.
 #[test]
 fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
     let dir = held_repo("set-down-owed");

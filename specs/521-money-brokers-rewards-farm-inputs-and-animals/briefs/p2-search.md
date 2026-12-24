@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 521, rewards, bounties and the watch (diagram#63 Q1, diagram#63 Q2, diagram#63 Q3 and diagram#63 Q4). Session P2: search
 
-You are a FRESH session for one queue's searches: queue B. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for one queue's searches: queue B. Work in this tree (`/diagram/.worktrees/pages5`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#63, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`. The write sessions that follow you in this tree read only what you save.
 

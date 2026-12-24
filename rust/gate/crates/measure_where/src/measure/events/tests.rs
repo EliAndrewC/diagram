@@ -15,16 +15,17 @@ fn ev(v: &Value) -> Event {
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let run = |args: &[&str]| {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(&*d)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
+        assert!(l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&*d)
+                .args(args)
+        )
+        .unwrap()
+        .status
+        .success());
     };
-    run(&["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&d, &[]);
     run(&[
         "-c",
         "user.name=a",

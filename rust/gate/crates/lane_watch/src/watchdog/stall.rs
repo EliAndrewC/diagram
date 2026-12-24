@@ -168,7 +168,7 @@ pub fn said(log: &[Value], kind: &str, key: &str) -> bool {
 }
 
 // The key of a stall whose clock started at `since`, in its `n`th period.
-fn key(since: f64, n: u64) -> String {
+pub(super) fn key(since: f64, n: u64) -> String {
     format!("{}#{n}", super::stamp(since))
 }
 

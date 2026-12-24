@@ -88,7 +88,7 @@ pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Home
     row.insert("feature".to_owned(), feature.into());
     row.insert("tasks".to_owned(), json!(tasks));
     let spent = homes.projects.as_deref().and_then(|p| {
-        let index = Index::new(p, 0.0);
+        let index = Index::of_task(p, briefed(common, feature, tasks));
         let found = index.of(feature, tasks);
         // up to the line's own second: an `after` line takes what began past it
         let range = (f64::MIN, secs(now));
@@ -99,6 +99,35 @@ pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Home
         unknown(&keys)
     }));
     append(&common.join(FILE), row);
+}
+
+// When the pool's log first names one of `tasks` of `feature` (epoch seconds), before which none of their transcripts was last
+// written: a builder starts once its brief is logged, a close-out after its task. The start of time where one of them is not named.
+fn briefed(common: &Path, feature: &str, tasks: &[String]) -> f64 {
+    let log = std::fs::read(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
+    let log = String::from_utf8_lossy(&log);
+    let words = |t: &str| -> Vec<String> {
+        let split = t.split(|c: char| !c.is_ascii_alphanumeric());
+        split.filter(|w| !w.is_empty()).map(str::to_owned).collect()
+    };
+    let first = |task: &String| {
+        let mut asked = words(task);
+        asked.push(feature.to_owned());
+        // a row is parsed only where the words stand somewhere in it: the log holds tens of megabytes
+        let rows = log.lines().filter(|l| asked.iter().all(|w| l.contains(w)));
+        let rows = rows.filter_map(|l| serde_json::from_str::<Value>(l).ok());
+        rows.filter(|r| {
+            // the hand-in's own rows, written after the builder's last word, are no brief
+            if matches!(r["event"].as_str(), Some("done" | "release")) {
+                return false;
+            }
+            let named = words(r["detail"].as_str().unwrap_or_default());
+            asked.iter().all(|w| named.contains(w))
+        })
+        .find_map(|r| iso::parse(r["utc"].as_str()?))
+        .unwrap_or(0.0)
+    };
+    tasks.iter().map(first).reduce(f64::min).unwrap_or(0.0)
 }
 
 // What the transcripts `found` of `tasks` say inside `range` ([`parts::fields`]), with `for` where they mended another's; none where

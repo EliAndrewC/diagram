@@ -262,6 +262,8 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/ident.json",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-blocks.json",
@@ -304,6 +306,7 @@
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/tests/develop.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs",
@@ -951,6 +954,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests/develop.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {

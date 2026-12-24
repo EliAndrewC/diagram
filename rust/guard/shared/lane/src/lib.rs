@@ -1,11 +1,9 @@
-// The lane's log, wakes and holds, the tiers and switches, and the pool's hold, read by the lane, the hand-in and the Stop rules.
+// The lane's log, wakes and holds, the tiers' knobs, and the pool's hold, read by the lane, the hand-in and the Stop rules.
 
 pub mod builder_auto;
-pub mod builder_brief;
 pub mod class_tags;
 pub mod clone_refused;
 pub mod compiler_places;
-pub mod context;
 pub mod fix_task;
 pub mod handover;
 pub mod lane_hold;
@@ -19,7 +17,6 @@ pub mod pool_hold;
 pub mod queue_line;
 pub mod repair_type;
 pub mod respawn;
-pub mod switches;
 pub mod task_refs;
 pub mod tiers;
 pub mod validation;

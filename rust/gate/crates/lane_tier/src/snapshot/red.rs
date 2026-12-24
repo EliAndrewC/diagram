@@ -31,6 +31,10 @@
 //     (`check-<n>-p<k>-alone.log`). Where it is not red alone, the red comes from the blocking change (the oldest, where there
 //     are several), which is then the one ejected and not the change before it.
 //
+//     A prefix may lack a change the blocking one was built on, and be red with it for that absence alone. Such a red prefix is
+//     run without any cure at once, and that run is its answer: the search goes on past it where it is not red alone, and a
+//     blocking change red itself is found at its own place in the chain (`red/cures.rs`).
+//
 // 2b. A prefix between a dependent and its dependency's repair (`super::waits::repaired`). A hand-in built on a change ejected
 //     since waits for that change's repair, but once the repair is on the chain a red for another change bisects prefixes that
 //     end at the dependent or after it and before the repair, and those lack the dependency. Such a prefix is run with the repair
@@ -840,6 +844,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 
 mod bisect;
 mod contested;
+mod cures;
 mod fixed;
 mod hand_ins;
 mod known;

@@ -28,6 +28,7 @@ fn runs(seconds: i64) -> Asked<'static> {
     }
 }
 
+// Asserts TARGET_TIME_RATCHETED.ceiling_derived.
 #[test]
 fn the_derivation_reproduces_the_gm_s_own_numbers_and_never_passes_them() {
     assert_eq!(derive_ceiling(11, Some(15)), 15);
@@ -38,6 +39,7 @@ fn the_derivation_reproduces_the_gm_s_own_numbers_and_never_passes_them() {
     assert_eq!(derive_ceiling(100, None), 130);
 }
 
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
 #[test]
 fn quick_is_judged_on_the_run_itself_at_the_gm_s_fifteen_seconds() {
     let r = real("quick");
@@ -46,6 +48,7 @@ fn quick_is_judged_on_the_run_itself_at_the_gm_s_fifteen_seconds() {
     assert!(!ok && msg.contains("15s ceiling"));
 }
 
+// Asserts TARGET_TIME_RATCHETED.quick_net_of_load.
 #[test]
 fn quick_is_judged_net_of_the_host_s_measured_slowdown() {
     let r = real("quick");
@@ -74,6 +77,7 @@ fn quick_is_judged_net_of_the_host_s_measured_slowdown() {
     );
 }
 
+// Asserts TARGET_TIME_RATCHETED.done_on_the_median.
 #[test]
 fn done_uses_the_median_until_its_baseline_reaches_thirty_five() {
     let done = real("done");
@@ -102,6 +106,8 @@ fn done_uses_the_median_until_its_baseline_reaches_thirty_five() {
     assert_eq!(ceiling_for(&pinned(25)).0, 45);
 }
 
+// Asserts TARGET_TIME_RATCHETED.baseline_pinned.
+// Asserts TARGET_TIME_RATCHETED.target_is_a_row.
 #[test]
 fn every_pinned_baseline_carries_its_own_written_reason_and_the_aws_row_is_off() {
     let data: Value = serde_json::from_str(
@@ -121,6 +127,7 @@ fn every_pinned_baseline_carries_its_own_written_reason_and_the_aws_row_is_off()
     assert!(find(Path::new("/nonexistent"), "done").is_none());
 }
 
+// Asserts TARGET_TIME_RATCHETED.slower_fails.
 #[test]
 fn a_failure_says_what_to_do() {
     let (_, msg) = verdict("quick", Some(&real("quick")), runs(99), 1.0);
@@ -134,6 +141,7 @@ fn a_failure_says_what_to_do() {
     }
 }
 
+// Asserts TARGET_TIME_RATCHETED.warm_and_cold_apart.
 #[test]
 fn warm_and_cold_are_separate_populations() {
     let r = real("done");
@@ -203,6 +211,7 @@ fn ask(root: &Path, words: &[&str], run: &dyn Fn(usize) -> f64) -> crate::Reply 
     decide(&owned, root, 6, run)
 }
 
+// Asserts TARGET_TIME_RATCHETED.quick_net_of_load.
 #[test]
 fn the_command_line_judges_says_and_measures_only_at_the_ceiling() {
     let root = tree(
@@ -240,6 +249,7 @@ fn the_command_line_judges_says_and_measures_only_at_the_ceiling() {
     );
 }
 
+// Asserts TARGET_TIME_RATCHETED.class_median_warns.
 #[test]
 fn a_class_median_over_its_ceiling_is_printed_and_does_not_refuse() {
     let done = real("done");

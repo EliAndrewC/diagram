@@ -19,6 +19,7 @@ All four read `shared.md` first. Each queue is expected to run one continuation 
 
 - **Other trees' questions** (`git -C /diagram worktree list`; the newest files of each `pages*` tree's `research/questions/`). On 2026-12-22, about 2 PM Eastern: `pages2` 0369 to 0372 (horses), `pages` 0373 to 0376 (swords, armor), `pages3` 0377 to 0379 (street food, fruit), all of feature 488; `pages4` 0380 to 0382 (servants, 504's queue A); `pages5` runs 504's queue B (carriers). None landed. `make reserve` keeps the numbers of every tree apart.
 - **The archive searches owed: all nine** (observed 2026-12-22, method: both passes' last files read; neither pass ran one).
+  - **The word half ran 2026-12-24**: one pass of every key's TERMS over all 7,175 archived texts (a set's words within 120 characters of each other). The hits beside a sum of money in sources the pages do not cite were skimmed, two to a source; three finds are on the pages: a betrothal gift fixed by custom in Penghu (0417), what a stranger's burial cost in Xiamen (0416), a samurai house's gifts at a seventh night (0393). **The meaning half has not run**: the brief of this close forbade it, for memory (observed 2026-12-24, method: the pass's log and hit file).
   - **HOLD: OFF for running queues since 2026-12-22, 1:40 PM Eastern** (the coordinating session). One at a time across every tree, by the lock below. Only the coordinating session changes this line; a session killed for memory, or told to stop, runs no more and says so in its handoff.
   - **Memory was short again that afternoon** (observed 2026-12-22, 1:47 PM Eastern, method: the memory watch's notice): the container stood at its 11 GB cap and the search program was killed in two trees. Before starting a queue the coordinating session looks at the container's memory.
   - **The queue's first session runs its own queue's searches FIRST**, one at a time, in the background, each as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>` (the export stops a rebuild of the search program while the lock is held). It reads the result and settles each "nothing found" verdict of that question; it may write other questions meanwhile. One not ended when it stops is its continuation's; the check session runs none.
@@ -28,15 +29,15 @@ All four read `shared.md` first. Each queue is expected to run one continuation 
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 506a-1 | #34 Q1, funerals | owed |
-| A | 506a-2 | #34 Q2, graves | owed |
-| A | 506a-3 | #34 Q3, names and services | owed |
-| A | 506a-4 | #34 Q4, temple dues | owed |
-| A | 506a-5 | #34 Q1 and Q2, China's charity coffins | owed |
-| B | 506b-1 | #35 Q1, weddings | owed |
-| B | 506b-2 | #35 Q2, dowries | owed |
-| B | 506b-3 | #35 Q3, the other rites | owed |
-| B | 506b-4 | #35 Q4, prayers, amulets, diviners | owed |
+| A | 506a-1 | #34 Q1, funerals | word half read 2026-12-24; meaning half owed |
+| A | 506a-2 | #34 Q2, graves | word half read 2026-12-24; meaning half owed |
+| A | 506a-3 | #34 Q3, names and services | word half read 2026-12-24; meaning half owed |
+| A | 506a-4 | #34 Q4, temple dues | word half read 2026-12-24; meaning half owed |
+| A | 506a-5 | #34 Q1 and Q2, China's charity coffins | word half read 2026-12-24; meaning half owed |
+| B | 506b-1 | #35 Q1, weddings | word half read 2026-12-24; meaning half owed |
+| B | 506b-2 | #35 Q2, dowries | word half read 2026-12-24; meaning half owed |
+| B | 506b-3 | #35 Q3, the other rites | word half read 2026-12-24; meaning half owed |
+| B | 506b-4 | #35 Q4, prayers, amulets, diviners | word half read 2026-12-24; meaning half owed |
 
 **Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED; the passes wrote alternatives with `|`, which would find almost nothing. The words are both passes', set right.
 

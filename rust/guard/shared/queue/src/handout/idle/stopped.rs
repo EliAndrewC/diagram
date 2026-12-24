@@ -159,11 +159,11 @@ fn marked(l: &Value) -> bool {
 }
 
 // Whether a run-list builder was started in `s`'s tree since its last brief and the lane's log holds its start. The time is the launch
-// record's (`l7r_lane::lane_wake::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
+// record's (`l7r_lane_facts::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
 // brief.
 fn launched(common: &Path, s: &Stopped) -> bool {
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
-    let record = l7r_lane::lane_wake::launched::path(common);
+    let record = l7r_lane_facts::launched::path(common);
     let mut starts = l7r_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
     starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
     let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);

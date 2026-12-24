@@ -61,9 +61,9 @@ the push still asks.
 **`landed_spec_delta`.** A rule added after a spec landed would turn a sweep through old specs into a rewrite of them. Findings are compared without
 their locations and counted, so a moved line is not new and a second copy of an old fault is. The base is main
 at the push. In a builder's checks the named base only picks the touched files, so that a builder is not refused for another staged task's
-finding in a file it leaves alone. In a file it does touch, `touched_files_whole` decides, and only main's findings are set aside.
+finding in a file it leaves alone. In a file it does touch, `touched_files_whole` decides, and only `develop`'s findings are set aside.
 Where there is no base to compare with, the spec is judged whole.
 
-**`touched_files_whole`.** Only what main holds is set aside, because the push sets aside no more. A spec file the work leaves alone is not its to mend.
+**`touched_files_whole`.** Only what `develop` holds is set aside: it was judged there, and work is compared with `develop`, never with main. A spec file the work leaves alone is not its to mend.
 
 The same lint asks for the GM's approval line, which is `docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`'s rule.

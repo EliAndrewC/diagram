@@ -89,7 +89,7 @@ fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
     assert_eq!(reaps(&made)[0]["pid"], b);
     assert_eq!(reaps(&made)[0]["signal"], "TERM");
-    assert!(!l7r_lane::lane_wake::agent::lives(
+    assert!(!l7r_lane_facts::agent::lives(
         &crate::dispatch::proc(),
         u64::from(b),
         "run-494-T83"

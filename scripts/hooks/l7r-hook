@@ -16,8 +16,8 @@
 #   dispatcher's (l7r-kept.sh) own exit is never this file's. It runs as a child and says what its guard answered: 80 a pass, 82 a block, 99 a guard
 #   that crashed. Anything else is a broken script, and like a crash it leaves the call to the main checkout's copy, given the same
 #   input (so the input is read here first, by `cat` from fd 0: a hook's is a socket, which /dev/stdin cannot open).
-#   NOT the kept copy: while develop's last tools build stands failed (`failed`; HOOK_AND_GUARD_BRANCH.failed_build_falls_back), or
-#   where the build is another tree's or serves another main checkout (its file `main-checkout`; a suite's).
+#   NOT the kept copy: where the build is another tree's or serves another main checkout (its file `main-checkout`; a suite's). While
+#   develop's newest tools build stands failed, the kept copy is the last that passed (HOOK_AND_GUARD_BRANCH.failed_build_falls_back).
 #   This file is the project tree's own, found by $CLAUDE_PROJECT_DIR, which the harness sets for every hook. Test seams: CLONE_MAIN,
 #   the main checkout, as in scripts/sync-with-main.sh; L7R_TOOLS_DIR, the tools' directory.
 # - <event>: the Rust guards' one dispatcher, scripts/hooks/l7r-guard.sh (feature 449 T005). Each entry's timeout (60 s; PreToolUse
@@ -46,7 +46,7 @@
 # The choice still asks the exec bit, so a copy not executable is passed over as before.
 d=${0%/*} m=${CLONE_MAIN:-/diagram} t=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=
 # k: the kept copy, where it may be used. No process, on every hook call
-if [ ! -e "$t/failed" ] && [ -x "$t/good/scripts/hooks/l7r-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \
+if [ -x "$t/good/scripts/hooks/l7r-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \
   && read -r at < "$t/good/clone" && [ "$at" = "$on" ] && read -r at < "$t/good/main-checkout" && [ "$at" = "$m" ]; then
   k=$t/good/scripts
 fi 2>/dev/null

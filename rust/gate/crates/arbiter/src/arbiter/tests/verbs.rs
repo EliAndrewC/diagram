@@ -187,7 +187,7 @@ fn fixes_are_settled_and_nits_answered() {
         std::fs::write(&p, "x").unwrap();
         let out = run(&root, &["fix", "done", "ask:f1", "a note here", path]);
         assert_eq!(
-            out.stderr.contains("is not on main as it is here"),
+            out.stderr.contains("is not on origin/main as it is here"),
             taken,
             "{path}: {}",
             out.stderr
@@ -198,7 +198,9 @@ fn fixes_are_settled_and_nits_answered() {
         &["fix", "done", "ask:f1", "a note here", "tests/t.sh"],
     );
     assert!(
-        not_main.stderr.contains("is not on main as it is here"),
+        not_main
+            .stderr
+            .contains("is not on origin/main as it is here"),
         "{}",
         not_main.stderr
     );

@@ -45,6 +45,18 @@ pub(super) fn all_on(tree: &Path, index: Option<&Path>) -> Result<(), String> {
     ran(tree, index, &whole).map(drop)
 }
 
+// `paths` of `tree` alone staged in the index at `index`, each a file or a directory that stands on disk; nothing else is read.
+pub(super) fn only(tree: &Path, index: &Path, paths: &[String]) -> Result<(), String> {
+    if paths.len() > PATHS {
+        return Err(format!("{} paths to name in one command", paths.len()));
+    }
+    let mut args = ["--literal-pathspecs", "add", "-A", "--"]
+        .map(OsStr::new)
+        .to_vec();
+    args.extend(paths.iter().map(OsStr::new));
+    ran(tree, Some(index), &args).map(drop)
+}
+
 // The path of a `status` row the index does not hold as the tree does: its second letter says so. A row staged whole is left out, since
 // `git add` refuses a path that neither the index nor the tree holds, as a staged deletion's is.
 fn unstaged(row: &[u8]) -> Option<&OsStr> {

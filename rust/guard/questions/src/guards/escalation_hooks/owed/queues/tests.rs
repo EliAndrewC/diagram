@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use crate::guards::escalation_hooks::owed::arbiter;
-use l7r_lane::lane_wake::agent::PROC_ENV;
+use l7r_lane_facts::agent::PROC_ENV;
 
 fn put(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();

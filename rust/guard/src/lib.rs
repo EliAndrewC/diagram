@@ -2,9 +2,10 @@
 // protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard.
 
 pub mod guards;
-// The hook protocol and what every guard reads live in the ten crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
-// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_paths`, `l7r_queue`, `l7r_records`, `l7r_set_down`, `l7r_tree_walk`), so that the
-// gate's crates can build on them and not on this crate. A guard names the piece it reads; the protocol alone is re-exported here.
+// The hook protocol and what every guard reads live in the eleven crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
+// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_lane_facts`, `l7r_paths`, `l7r_queue`, `l7r_records`, `l7r_set_down`,
+// `l7r_tree_walk`), so that the gate's crates can build on them and not on this crate. A guard names the piece it reads; the protocol
+// alone is re-exported here.
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
 // PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
@@ -211,6 +212,7 @@ fn decide(event: &str, stdin: &str, guards: &[Guard]) -> Reply {
         }
         // An input that is not JSON is nothing to judge: no guard runs and the call goes on. A guard run on a guessed empty input
         // would act on it, as the event log would write a line for a call nobody can name.
+        // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes
         Err(_) => Reply {
             stdout: String::new(),
             stderr: String::new(),
@@ -375,6 +377,7 @@ mod tests {
 
     #[test]
     fn the_command_line_answers_each_form() {
+        // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes.
         let g = [Guard {
             name: "x-hooks",
             events: &["PreToolUse"],

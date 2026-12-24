@@ -40,8 +40,8 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by).unwrap();
     let moving = w.root.parent().unwrap().join("moving");
     let at = moving.to_string_lossy().into_owned();
     git(

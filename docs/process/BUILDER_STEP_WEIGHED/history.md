@@ -41,3 +41,16 @@
 - **Reopens**: a hand-in that passed where this refused, or `STAGING_CONFLICT_OK` taken in more than 5 of the last 50 landed tasks (a GUESS).
 - **Measurements**: of 74 hand-ins from 19:58Z on 2026-12-23 to 00:23Z, 18 were refused for a conflict, in 13 of 40 tasks; 7 of those
   compiled and tested again (the coordinating session's count).
+
+## 2026-12-24: every compile of a builder's refuses it, and the answer comes in time
+
+- **Weighed**: the GM's words of 2026-12-24: "the fix was to make it so that prior to running any compilation within a builder, we would
+  immediately check whether or not there would be a merge conflict with ... the staging branch, so that we would not waste time compiling
+  something that we would definitely need to recompile anyway".
+- **Taken**: `make rust-test` and `make crate-checks` refuse as `make builder-checks` does, with the same escape; the
+  entry above had rejected that. A tree that is resolving a conflict is told of the next one in one line and compiles, so that the
+  resolution can be tested; `make builder-checks` refuses there as well. Only the paths both sides changed are read.
+- **Rejected**: the one line in place of the refusal: 784 of the day's 785 runs of `make rust-test` cut their output or sent it to a file.
+- **Reopens**: what reopens the entry above.
+- **Measurements**: of 118 asks replayed against `staging`, 49 conflicted in code when they were asked; of the 69 that did not, 15 did within 10
+  minutes and 42 within 30.

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 
-use crate::record::testkit::record_at;
+use crate::record::testkit::held_at;
 
 use super::super::answers::store_given;
 
@@ -37,7 +37,7 @@ fn registered(common: &Path, coordinator: &Path) {
 
 // A record committed at `<base>/diagram`, the main checkout of the develop branch layout, for the answer tests' worlds.
 pub(super) fn checkout_at(base: &Path) -> PathBuf {
-    let root = record_at(&base.join("diagram"));
+    let root = held_at(&base.join("diagram"));
     registered(
         &root.join(".git"),
         &root.join(".worktrees").join(builder_pool::COORDINATOR),

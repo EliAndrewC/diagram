@@ -52,6 +52,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
 
 #[test]
 fn a_carry_whose_ledger_rows_head_already_holds_among_others_is_verified() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, builder, _) = world("carry-held-rows");
     let (code, out, err) = carried(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""));
@@ -64,6 +65,7 @@ fn a_carry_whose_ledger_rows_head_already_holds_among_others_is_verified() {
 
 #[test]
 fn a_file_whose_change_head_holds_is_held_and_one_head_lacks_still_is_not() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, _builder, sha) = world("carry-held-missing");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let lacks = Ok((2, vec!["rust/held.rs".to_owned()]));
@@ -117,6 +119,7 @@ fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
 // commit edits and the base still holds, dropped from the working tree, is not.
 #[test]
 fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, builder) = super::trees("held-base-deleted");
     commit(
         &builder,
@@ -156,6 +159,7 @@ fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
 // `before` and the commit lacks the file, so its absence is no deletion that was kept, and the file is not held.
 #[test]
 fn a_deletion_the_base_never_made_is_not_held() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, builder) = super::trees("held-never-based");
     commit(
         &builder,
@@ -227,6 +231,7 @@ fn dropped() -> Result<usize, Vec<String>> {
 // deletion. The deletion is found at the path that the work moved the file from, so the file is held and not read as dropped.
 #[test]
 fn a_file_the_work_moved_and_the_base_deleted_is_held() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let text = module("l7r_lane", "rust/shared/queue");
     let (_dir, root, sha) = moved_away("held-moved-deleted", &text, true);
     assert_eq!(verified(&root, &sha, &[]), Ok(Ok(2)));
@@ -235,6 +240,7 @@ fn a_file_the_work_moved_and_the_base_deleted_is_held() {
 // Where the work also changed the moved file beyond its paths, that change is lost with the deletion: refused, and named.
 #[test]
 fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let text = module("l7r_lane", "rust/shared/queue").replace("(line)\n", "(line) || true\n");
     let (_dir, root, sha) = moved_away("held-moved-changed", &text, true);
     assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));

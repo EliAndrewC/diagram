@@ -104,7 +104,11 @@ impl World {
 fn the_counts_are_the_recorded_ones_and_an_empty_tree_carries_its_hold() {
     let w = World::new("line-live-counts");
     let count = json!({"builders": {"state": "9", "why": "w", "who": "E", "utc": SINCE}, "builders-light": {"state": "7"}});
-    put(w.dir.path(), l7r_lane::switches::FILE, &count.to_string());
+    put(
+        w.dir.path(),
+        l7r_lane_facts::switches::FILE,
+        &count.to_string(),
+    );
     w.held(&[
         ("b1", "505-comments", "T80"),
         ("b2", "505-comments", "T81"),
@@ -188,7 +192,11 @@ fn validation_switched_off_is_named_by_what_switched_it() {
     );
     assert_eq!(got.idle, []);
     let off = json!({"validation": {"state": "off", "why": "w", "who": "E", "utc": SINCE}});
-    put(w.dir.path(), l7r_lane::switches::FILE, &off.to_string());
+    put(
+        w.dir.path(),
+        l7r_lane_facts::switches::FILE,
+        &off.to_string(),
+    );
     assert_eq!(
         w.ask(&shown, &[], &[]).off.as_deref(),
         Some("make tiers SET=validation=off")
@@ -201,7 +209,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
     let w = World::new("line-live-priorities");
     let root = w.dir.path();
     let count = json!({"builders": {"state": "2", "why": "w", "who": "E", "utc": SINCE}});
-    put(root, l7r_lane::switches::FILE, &count.to_string());
+    put(root, l7r_lane_facts::switches::FILE, &count.to_string());
     let boxes = [
         (1, 'x'),
         (2, ' '),
@@ -293,7 +301,7 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
     let w = World::new("line-live-run");
     let root = w.dir.path();
     let count = json!({"builders": {"state": "1", "why": "w", "who": "E", "utc": SINCE}});
-    put(root, l7r_lane::switches::FILE, &count.to_string());
+    put(root, l7r_lane_facts::switches::FILE, &count.to_string());
     put(
         root,
         "specs/9001-x/tasks.md",

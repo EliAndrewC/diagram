@@ -2,59 +2,268 @@
   "label": "RULED",
   "summary": "A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it",
   "values": [],
-  "triggers": [{"kind": "event", "case": "the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short, or a free tree's pick left unbriefed past the watchdog's wake (GUESS)"}],
-  "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog.rs cites it: the watchdog wakes an idle session naming a free tree's pick"},
-    {"kind": "tool", "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"},
-    {"kind": "tool", "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: each entry's state and the idle rule"},
-    {"kind": "tool", "what": "rust/guard/shared/lane/src/queue_line.rs cites it: the queue file's one format"},
-    {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short, or a free tree's pick left unbriefed past the watchdog's wake (GUESS)"
+    }
   ],
-  "self_assessment": [{"kind": "tool", "what": "make watchdog-report judges the watchdog's pick wakes (the share the session acted on), and the held Stops and what followed each, 2026-12-10 to 2026-12-17, are recorded under measurements/results/2026-12-17T02-45-00Z/"}],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog.rs cites it: the watchdog wakes an idle session naming a free tree's pick"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: each entry's state and the idle rule"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/lane/src/queue_line.rs cites it: the queue file's one format"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_brief/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make watchdog-report judges the watchdog's pick wakes (the share the session acted on), and the held Stops and what followed each, 2026-12-10 to 2026-12-17, are recorded under measurements/results/2026-12-17T02-45-00Z/"
+    }
+  ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs", "why": "the one repair opened where develop's shared tools do not build (the GM, 2026-12-23), docs/process/worktrees/part-4.md's; the run list hands it out as any owed repair, and no rule of this card is asserted"},
-    {"tests": "tests/hooks/test-pool-idle-hooks.sh::a second make watchdog is not refused, got rc=$RC: $OUT", "why": "a hand start of make watchdog beside a running one refused (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
-    {"tests": "tests/hooks/test-pool-idle-hooks.sh::make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT", "why": "make watchdog-stop passing beside a running watchdog (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
-    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs::the_session_is_restarted_only_where_the_record_says_on", "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs", "why": "the correctness tier's repair builder started, joined, restarted and reaped, the lane's own dispatch and no run list; the two that assert runner_dispatches say so in their comments"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_environment_names_nothing_but_the_program_and_the_shell", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_prompt_marker_and_brief_are_the_tier_s_own", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runner", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none", "why": "the tier's repair builder's end waking the session; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_started_builder_runs_until_its_process_ends", "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_joined_ejection_rides_a_builder_handing_in", "why": "a later ejection joined to the tier's repair (468 T200, T201); the repair's bookkeeping, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_restart_waits_for_the_stopped_builder_to_end", "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep", "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_joined_ejection_rides_no_builder_that_handed_in_its_tasks", "why": "a later ejection joined to the tier's repair (468 T200, T201); the repair's bookkeeping, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in", "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open", "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped", "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_long_line_is_carried_cut_with_where_the_whole_one_stands", "why": "the repair prompt's bound on a long lane line (477 T586); no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and_once", "why": "a run builder's end waking the session, the wake being COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_report_owes_nothing_only_where_it_handed_in_and_says_nothing_owed", "why": "the run builder's report read for what it owes the session; COORDINATOR_KEPT_AWAKE's wake, no rule of this card"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so", "why": "the run builder's process ended past its report; plumbing under runner_dispatches"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out", "why": "the run builder's process ended once its message is out; plumbing under runner_dispatches"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs", "why": "the session told once that the run list is running dry (489 T73); the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/empty.rs", "why": "a run builder's end and its report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
-    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs", "why": "a run builder's report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"},
-    {"tests": "rust/gate/crates/lane/src/segment/tests/outside.rs", "why": "the status line's marks for the builders outside the count (489 T72), how the line reads and not which work is handed out; no rule of this card"},
-    {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs::a_blame_whose_git_did_not_start_ages_no_line", "why": "a seam: the line's age read through git blame"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs::a_priority_with_no_run_standing_ranks_first_after_an_owed_repair", "why": "the priority's ranking, BUILDER_SCHEDULING_POLICY's; no rule of this card"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::an_open_performance_task_s_entry_is_offered_before_an_earlier_one", "why": "the ranking, BUILDER_SCHEDULING_POLICY's"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_counts_are_the_record_s_whatever_the_environment_says", "why": "the builder count, MEASURED_MAX_BUILDERS's knob"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests/kept.rs", "why": "the ranking's cache across stops; plumbing under the ranking, no rule of the card"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests/scale.rs", "why": "the board's cost reading the lane log; a speed bound, no rule of the card"},
-    {"tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_that_cannot_be_written_or_removed_is_an_error_naming_its_file", "why": "a seam: the priority file's write failing"},
-    {"tests": "rust/guard/shared/lane/src/pool_hold/tests.rs::a_damaged_file_holds_nothing", "why": "a parser's corner: a damaged hold file"},
-    {"tests": "rust/guard/shared/lane/src/pool_hold/tests.rs::a_session_s_usage_reading_is_read_as_the_hook_reads_it", "why": "a seam: the session's usage read for the soft cap"},
-    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"},
-    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs", "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"},
-    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs", "why": "the shared Stop guard's deliberate stop, COORDINATOR_KEPT_AWAKE's, cited there"},
-    {"tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error", "why": "the priority file's own removal, plumbing; what is picked under a list is run_list's, which its neighbors assert"},
-    {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_command_runs_a_stand_in_by_its_variable", "why": "the watchdog's stand-in while no session's own runs (502 T36), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no rule of this card"},
-    {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::a_session_s_own_takes_a_stand_in_s_lock_over", "why": "the watchdog's stand-in while no session's own runs (502 T36), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no rule of this card"},
-    {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks", "why": "the watchdog's stand-in while no session's own runs (502 T36), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no rule of this card"},
-    {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_command_wakes_over_a_command_that_stands_still_in_the_clone", "why": "the watchdog command's wake over a session's command that stands still (489 T78), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no pick, no rule of this card"},
-    {"tests": "rust/gate/crates/lane/src/segment/tests/outside.rs::the_light_builders_stand_after_the_rust_ones", "why": "the status line's mark for the light builders (497 T07), how the line reads and not which work is handed out; no rule of this card"}
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
+      "why": "the one repair opened where develop's shared tools do not build (the GM, 2026-12-23), docs/process/worktrees/part-4.md's; the run list hands it out as any owed repair, and no rule of this card is asserted"
+    },
+    {
+      "tests": "tests/hooks/test-pool-idle-hooks.sh::a second make watchdog is not refused, got rc=$RC: $OUT",
+      "why": "a hand start of make watchdog beside a running one refused (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-pool-idle-hooks.sh::make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT",
+      "why": "make watchdog-stop passing beside a running watchdog (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/tiers/tests.rs::the_session_is_restarted_only_where_the_record_says_on",
+      "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
+      "why": "the correctness tier's repair builder started, joined, restarted and reaped, the lane's own dispatch and no run list; the two that assert runner_dispatches say so in their comments"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_environment_names_nothing_but_the_program_and_the_shell",
+      "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_prompt_marker_and_brief_are_the_tier_s_own",
+      "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runner",
+      "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none",
+      "why": "the tier's repair builder's end waking the session; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_started_builder_runs_until_its_process_ends",
+      "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_joined_ejection_rides_a_builder_handing_in",
+      "why": "a later ejection joined to the tier's repair (468 T200, T201); the repair's bookkeeping, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_restart_waits_for_the_stopped_builder_to_end",
+      "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep",
+      "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_joined_ejection_rides_no_builder_that_handed_in_its_tasks",
+      "why": "a later ejection joined to the tier's repair (468 T200, T201); the repair's bookkeeping, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in",
+      "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open",
+      "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped",
+      "why": "the correctness tier's repair builder ended, restarted or reaped (468 T201, 477 T09, T12); process plumbing, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::a_long_line_is_carried_cut_with_where_the_whole_one_stands",
+      "why": "the repair prompt's bound on a long lane line (477 T586); no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and_once",
+      "why": "a run builder's end waking the session, the wake being COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_report_owes_nothing_only_where_it_handed_in_and_says_nothing_owed",
+      "why": "the run builder's report read for what it owes the session; COORDINATOR_KEPT_AWAKE's wake, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so",
+      "why": "the run builder's process ended past its report; plumbing under runner_dispatches"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out",
+      "why": "the run builder's process ended once its message is out; plumbing under runner_dispatches"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs",
+      "why": "the session told once that the run list is running dry (489 T73); the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/empty.rs",
+      "why": "a run builder's end and its report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",
+      "why": "a run builder's report read for what it owes; the wake is COORDINATOR_KEPT_AWAKE's (wake_elsewhere)"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests/outside.rs",
+      "why": "the status line's marks for the builders outside the count (489 T72), how the line reads and not which work is handed out; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs::a_blame_whose_git_did_not_start_ages_no_line",
+      "why": "a seam: the line's age read through git blame"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs::a_priority_with_no_run_standing_ranks_first_after_an_owed_repair",
+      "why": "the priority's ranking, BUILDER_SCHEDULING_POLICY's; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::an_open_performance_task_s_entry_is_offered_before_an_earlier_one",
+      "why": "the ranking, BUILDER_SCHEDULING_POLICY's"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_counts_are_the_record_s_whatever_the_environment_says",
+      "why": "the builder count, MEASURED_MAX_BUILDERS's knob"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/kept.rs",
+      "why": "the ranking's cache across stops; plumbing under the ranking, no rule of the card"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/scale.rs",
+      "why": "the board's cost reading the lane log; a speed bound, no rule of the card"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_that_cannot_be_written_or_removed_is_an_error_naming_its_file",
+      "why": "a seam: the priority file's write failing"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/pool_hold/tests.rs::a_damaged_file_holds_nothing",
+      "why": "a parser's corner: a damaged hold file"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/pool_hold/tests.rs::a_session_s_usage_reading_is_read_as_the_hook_reads_it",
+      "why": "a seam: the session's usage read for the soft cap"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+      "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs",
+      "why": "the shared Stop guard's deliberate stop, COORDINATOR_KEPT_AWAKE's, cited there"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error",
+      "why": "the priority file's own removal, plumbing; what is picked under a list is run_list's, which its neighbors assert"
+    },
+    {
+      "tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_command_runs_a_stand_in_by_its_variable",
+      "why": "the watchdog's stand-in while no session's own runs (502 T36), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::a_session_s_own_takes_a_stand_in_s_lock_over",
+      "why": "the watchdog's stand-in while no session's own runs (502 T36), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks",
+      "why": "the watchdog's stand-in while no session's own runs (502 T36), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_command_wakes_over_a_command_that_stands_still_in_the_clone",
+      "why": "the watchdog command's wake over a session's command that stands still (489 T78), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no pick, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests/outside.rs::the_light_builders_stand_after_the_rust_ones",
+      "why": "the status line's mark for the light builders (497 T07), how the line reads and not which work is handed out; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/agents.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/at_base.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/branch.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/delta.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/ejected.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/found.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/marks.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/repair_held.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/subset.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/unread.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/whole.rs",
+      "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    }
   ]
 }

@@ -1,7 +1,41 @@
 {
   "label": "RULED",
+  "summary": "A timed wakeup is set only by a live loop",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a turn ended with a stale wakeup pending, or a reminder the GM asked for was refused or named"
+    },
+    {
+      "kind": "event",
+      "case": "the guard refused a live loop's own wakeup, as make guard-log GUARD=wakeup shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs refuses the call and the turn end, with no escape"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/lib.rs passes an input that is not JSON, for every guard alike"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's refusals of the wakeup guard over a window, by rule, with those naming no session counted apart, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "tests/hooks/test-wakeup-hooks.sh",
+      "why": "section 3 asks that a refusal reaches the guard log, which no rule here states; sections 1 and 2 name their rules"
+    },
+    {
+      "tests": "rust/guard/src/lib.rs",
+      "why": "the guard binary's command line, its links and the idle check, which every guard shares; the one test of an input that is not JSON names its rule"
+    }
+  ]
 }

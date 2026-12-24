@@ -5,8 +5,9 @@
 // - The merge is git's own of the two commits (`merge-tree`), its base the commit's parent, as a cherry-pick's is, and with the two
 //   drivers failing that the apply fails. Most asks end here, with no conflict.
 // - The rules read an unmerged index and the files beside each path. So the conflicted paths' stages stand in the index of a scratch tree
-//   under the temporary directory, HEAD at the commit applied onto, with the directories the rules read checked out. It is a linked
-//   worktree by its two files alone, and the repository's list of worktrees never names it.
+//   under the temporary directory, HEAD at the commit applied onto, with what the rules read ([`beside`]) checked out. Its index holds
+//   nothing else: the whole tree's is 39,000 files, read and written again at each command. It is a linked worktree by its two files
+//   alone, and the repository's list of worktrees never names it.
 //
 // The generated page is no conflict: the apply regenerates it.
 
@@ -18,7 +19,13 @@ use l7r_gate_core::spawn;
 use super::super::unfinished::{git, git_apart, lines};
 use super::super::{common_dir, io};
 use super::ledger::NO_UNION;
-use super::{feature_dir, ident_json, refs_ident, resolve_all, Form, NO_DRIVER, PAGE};
+use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form, NO_DRIVER, PAGE};
+
+// A plan's driver set to its own fallback (`scripts/container/setup-dev-env.sh`): outside a `git merge` it leaves every plan to that
+// (`pull_plan.rs`), after a start of the gate for each.
+const PLAN_AS_TEXT: &str = "merge.plan.driver=git merge-file --diff-algorithm histogram %A %O %B";
+// Which merge a file takes, asked of the scratch index (`ledger::is_union`).
+const ATTRIBUTES: &str = ".gitattributes";
 
 // Each path that applying `sha` onto the commit `onto` would stop on, `<path> (<why>)`; empty where it would not stop.
 //
@@ -34,6 +41,8 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
         "-c",
         NO_UNION,
         "-c",
+        PLAN_AS_TEXT,
+        "-c",
         "core.quotePath=false",
         "merge-tree",
         "--write-tree",
@@ -42,7 +51,7 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
         onto,
         sha,
     ];
-    // stdout alone is the stages: a feature's plan, both sides changed, has its driver say on stderr that it leaves it to git's merge
+    // stdout alone is the stages: a merge driver's words are on stderr
     let (rc, out, err) = git_apart(root, &args)?;
     if rc == 0 {
         return Ok(Vec::new());
@@ -82,26 +91,38 @@ fn scratch(root: &Path, dir: &Path, onto: &str) -> Result<PathBuf, String> {
     Ok(tree)
 }
 
-// `tree`'s index as the stopped apply leaves it: the tree `merged` with each of `paths` at its `stages` (merge-tree's lines, which are
-// `update-index`'s own), and the directories the paths' rules read written out.
+// `tree`'s index as the stopped apply leaves it at `paths` and at what their rules read, which is written out: of the tree `merged`, but
+// each of `paths` at its `stages` (merge-tree's lines, which are `update-index`'s own).
 pub(super) fn stopped_index(
     tree: &Path,
     merged: &str,
     stages: &str,
     paths: &[String],
 ) -> Result<(), String> {
-    let ran = |args: &[&str]| match git(tree, args)? {
-        (0, _) => Ok(()),
-        (_, why) => Err(format!("git {} said: {}", args[0], why.trim())),
-    };
-    ran(&["read-tree", merged])?;
-    let mut read: Vec<String> = paths.iter().filter_map(|p| beside(p)).collect();
+    let mut read: Vec<String> = paths.iter().flat_map(|p| beside(p)).collect();
     read.sort();
     read.dedup();
+    let mut args = vec!["ls-tree", "-r", merged, "--", ATTRIBUTES];
+    args.extend(read.iter().map(String::as_str));
+    // its rows are `update-index`'s own too
+    let (rc, rows, err) = git_apart(tree, &args)?;
+    if rc != 0 {
+        return Err(format!("git ls-tree said: {}", lines(&err).join(" | ")));
+    }
+    let held = |at: &String| {
+        let mut paths = rows.lines().filter_map(|l| l.split_once('\t'));
+        paths.any(|(_, p)| Path::new(p).starts_with(at))
+    };
+    // git refuses to check out a path the index has nothing at
+    read.retain(held);
+    indexed(tree, &rows)?;
     if !read.is_empty() {
         let mut args = vec!["checkout", "-q", "--"];
         args.extend(read.iter().map(String::as_str));
-        ran(&args)?;
+        let (rc, said) = git(tree, &args)?;
+        if rc != 0 {
+            return Err(format!("git checkout said: {}", lines(&said).join(" | ")));
+        }
     }
     // a rule writes the file it resolves, and the scratch tree holds only the directories read out above
     for dir in paths.iter().filter_map(|p| Path::new(p).parent()) {
@@ -110,11 +131,16 @@ pub(super) fn stopped_index(
     let gone = "0".repeat(merged.trim().len());
     let mut info: String = paths.iter().map(|p| format!("0 {gone}\t{p}\n")).collect();
     info += stages;
+    indexed(tree, &info)
+}
+
+// `rows` put in `tree`'s index.
+fn indexed(tree: &Path, rows: &str) -> Result<(), String> {
     let mut set = Command::new("git");
     set.arg("-C")
         .arg(tree)
         .args(["update-index", "--index-info"]);
-    let done = spawn::fed_bytes(&mut set, info.into_bytes()).map_err(io)?;
+    let done = spawn::fed_bytes(&mut set, rows.as_bytes().to_vec()).map_err(io)?;
     if done.status.success() {
         return Ok(());
     }
@@ -125,11 +151,22 @@ pub(super) fn stopped_index(
     ))
 }
 
-// The directory `path`'s rule reads files of beside the path itself: its feature's, or its process ident's.
-fn beside(path: &str) -> Option<String> {
-    let of_ident = refs_ident(path).or_else(|| ident_json(path)).is_some();
-    if of_ident {
-        return path.rsplit_once('/').map(|(dir, _)| dir.to_owned());
+// What `path`'s rule reads beside the path itself, each a file or a directory: its feature's directory, its process ident's, or the other
+// file of the process claims.
+#[must_use]
+pub fn beside(path: &str) -> Vec<String> {
+    if path == claims_rows::INDEX || path == claims_rows::BLOCKS {
+        return [claims_rows::INDEX, claims_rows::BLOCKS]
+            .map(str::to_owned)
+            .to_vec();
     }
-    l7r_gate_core::spec_dir::feature_of(path).map(|_| feature_dir(path))
+    let of_ident = refs_ident(path).or_else(|| ident_json(path)).is_some();
+    let dir = if of_ident {
+        path.rsplit_once('/').map(|(dir, _)| dir.to_owned())
+    } else {
+        l7r_gate_core::spec_dir::feature_of(path).map(|_| feature_dir(path))
+    };
+    dir.into_iter()
+        .map(|d| d.trim_end_matches('/').to_owned())
+        .collect()
 }

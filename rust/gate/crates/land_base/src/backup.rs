@@ -1,3 +1,5 @@
+// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck
+// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing
 // The backup push of `staging` and `develop`. The two branches stand only in the clone's repository, so work stuck on them would be
 // lost with the disk; while work flows to main nothing is pushed. After each swap of either ref ([`super::branches::advance`], the
 // one function that moves them) [`after_swap`] asks [`due`] whether the branch has stood ahead of `origin/main` (as last fetched:
@@ -34,16 +36,19 @@ use serde_json::{json, Map, Value};
 use super::branches::{tip, MAIN};
 use super::unfinished::git;
 
+// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck
 // A branch that has stood ahead of main this long is pushed (a GUESS knob, `docs/process/audits/backup-push.md`).
 pub const STAGE_BACKUP_S: u64 = 3600;
+// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck
 // ... or one that holds more than this many commits main lacks, whichever comes first (a GUESS knob,
-// `docs/process/audits/backup-push.md`). It is about three hours of hand-ins at the rate measured, so the time fires as a rule and
-// the count only in a burst.
+// `docs/process/audits/backup-push.md`). It was about three hours of hand-ins when it was set (2026-11-28); at the
+// pace of 2026-12-24 it fires before the time does (the decision's history.md).
 pub const STAGE_BACKUP_COMMITS: usize = 20;
 // The pushes kept, one entry a branch: `{"<branch>": {"at": <unix s>, "commit": "<sha>"}}`.
 pub const STATE: &str = "backup-push.json";
 // The child's lock, taken without waiting past [`LOCK_WAIT_S`].
 pub const LOCK: &str = "backup-push.lock";
+// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing
 // The child waits this long for the lock before it reads it as another child's (a GUESS knob). A lock can read as held a moment after
 // its holder let it go, since any process another thread forked keeps its open file until its exec; a single try would then read
 // `Busy` on a lock no one holds. A real holder pushes for longer, and [`due`] is asked again under the lock, so a child that waits
@@ -197,6 +202,7 @@ fn due_as(root: &Path, name: &str, now: u64, wait: Option<f64>) -> Result<Option
     Ok(fire.then_some(at))
 }
 
+// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing
 // After a swap of `name`: the detached child started where [`due`] says the branch is past its bound. It never fails the swap: a check
 // that could not be made, or a child that could not start, pushes nothing, and the next swap asks again.
 pub fn after_swap(root: &Path, name: &str) {

@@ -1,5 +1,5 @@
 // PROCESS: `RESEARCH_WAITS_ON_SWITCH`
-// `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`docs/settings/switches.json`, read by `l7r_lane::switches`), NO SEARCH
+// `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`docs/settings/switches.json`, read by `l7r_lane_facts::switches`), NO SEARCH
 // PASS AND NO PAGE SESSION STARTS UNASKED, since the project's own procedures would otherwise start research the GM has put off. A
 // `research-pass` dispatch (a `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session`
 // invocation are refused, naming the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While
@@ -15,7 +15,7 @@ use l7r_base::make::targets;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::switches::{research, Research};
+use l7r_lane_facts::{switches::research, switches::Research};
 
 // The guard.
 pub const GUARD: Guard = Guard {

@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{bundle, cli, default_out, pending, record, refusal, touched, triage_only};
 use crate::record::modals;
 use crate::record::owed::{merge_base, store, write_answer};
-use crate::record::testkit::{put, record as fixture, DRAWING, PAGE, WELL};
+use crate::record::testkit::{held as fixture, put, DRAWING, PAGE, WELL};
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -19,7 +19,7 @@ fn echoing(tag: &str) -> l7r_gate_core::checks::TempDir {
     put(&root, "l7r/diagram/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: Both kinds, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim of the page stands here.</p>\n");
     let base = crate::record::testkit::commit(&root, "echoing");
-    put(&root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
+    crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     root
 }
 
@@ -403,7 +403,7 @@ fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
     put(&root, "l7r/diagram/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: The first wells were dug here.\nEntry: research/questions/0094-trade.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>The well was dug of stone by the elders.<sup class=\"fn\" data-note=\"k2\"></sup></p>\n<p>The yard well was lined with cedar planks long ago.</p>\n<p>The first wells were dug of whatever stone lay near.</p>\n");
     let base = crate::record::testkit::commit(&root, "before the split");
-    put(&root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
+    crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>Its account is now at <a class=\"moved\" href=\"0331-where.html\">Where</a>.</p>\n");
     put(&root, SPLIT_TO, "<h2 id=\"w\">Where</h2>\n<p>The well was dug of stone by the elders.<sup class=\"fn\" data-note=\"k2\"></sup></p>\n<p>The yard well was lined with cedar planks in old times.</p>\n<p>The first wells (ido) were dug of whatever stone lay near.</p>\n");
     root

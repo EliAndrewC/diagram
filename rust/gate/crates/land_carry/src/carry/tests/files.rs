@@ -42,6 +42,7 @@ fn target(name: &str) -> String {
 
 #[test]
 fn the_generated_page_is_regenerated_from_the_merged_makefile_never_merged() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // each tree adds a target's block at one place of the Makefile and regenerates the page from its own Makefile. This test catches a
     // carry that stops on the page. The right page can only be generated, since no merge of the two gives it
     let (ours, theirs) = (target("sampler"), target("builder-brief"));
@@ -111,6 +112,7 @@ fn a_page_regenerated_to_the_clones_own_text_is_still_verified() {
 
 #[test]
 fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // a row of a crate table, a Makefile help line and a comment line, each one long line to which both sides add words
     let row = "| crate | what |\n|---|---|\n| `task` | the task gate: `tick` (`tick.rs`) and `task-add` (`add.rs`) |\n| `land` | the landing |\n";
     let help = "builder-tree:   ## [project] a builder's worktree from the pool: a free tree held by the task   T=<task>\n\t@true\n";
@@ -200,6 +202,7 @@ fn lines_one_side_added_beside_a_line_the_other_reworded_are_merged_by_words_and
 
 #[test]
 fn words_both_sides_changed_stop_and_nothing_is_resolved() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let row = "| `task` | the task gate: `tick` (`tick.rs`) |\n";
     let list = "- one\n";
     let (_dir, root, (code, out, err)) = met(
@@ -224,6 +227,7 @@ fn words_both_sides_changed_stop_and_nothing_is_resolved() {
 
 #[test]
 fn a_line_per_record_file_keeps_both_sides_appended_records_and_drops_what_either_pruned() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // in one file each tree appends records, one of the clone's being the very line the builder appended; in the other each tree prunes
     // records of its own from one stretch
     let line = |n: u32| format!("{{\"n\": {n}}}\n");
@@ -254,6 +258,7 @@ fn a_line_per_record_file_keeps_both_sides_appended_records_and_drops_what_eithe
 
 #[test]
 fn a_page_that_cannot_be_regenerated_and_a_file_with_no_rule_stop_with_the_pick_standing() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // no Makefile to generate the page from
     let (_dir, root, (code, out, err)) = met(
         "carry-page-stop",
@@ -470,6 +475,7 @@ fn lines_that_only_name_a_rule_are_kept_from_both_sides_each_once() {
 
 #[test]
 fn a_record_changed_in_place_or_added_inside_the_file_stops() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let stop = Err("a record changed in place or added inside the file, not appended".to_owned());
     assert_eq!(
         records::merged("1\n2\n3\n", "1\n2\n3\n4\n", "1\ntwo\n3\n"),

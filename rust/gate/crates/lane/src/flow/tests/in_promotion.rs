@@ -8,7 +8,8 @@ use std::time::Duration;
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::tiers::{set, By, BUILDER_COUNT, HAND_IN_BASE, RUN_DISPATCH};
+use l7r_lane::{tiers::set, tiers::By, tiers::BUILDER_COUNT, tiers::RUN_DISPATCH};
+use l7r_lane_facts::knobs::HAND_IN_BASE;
 use serde_json::{json, Value};
 
 use super::{World, SPEC, STAGING};
@@ -57,7 +58,13 @@ impl Promoting {
             who: "test",
             utc: "2026-12-23T12:00:00Z",
         };
-        set(&l7r_lane::tiers::clone_of(&self.w.common), knob, to, by).unwrap();
+        set(
+            &l7r_lane_facts::knobs::clone_of(&self.w.common),
+            knob,
+            to,
+            by,
+        )
+        .unwrap();
     }
 
     // The two trees held by `held`, each a task and since when, free where empty.

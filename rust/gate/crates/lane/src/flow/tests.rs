@@ -21,6 +21,7 @@ mod briefing;
 mod claims_owed;
 mod closing;
 mod cut_call;
+mod develop_fix;
 mod dispatch;
 mod draft;
 mod eject;
@@ -51,6 +52,7 @@ mod replay;
 mod rows_again;
 mod run_dry;
 mod run_stop;
+mod shelved;
 mod soft_cap;
 mod standalone;
 // the world's repository, made once
@@ -134,8 +136,8 @@ impl World {
             who: "t",
             utc: "2026-12-14T00:00:00Z",
         };
-        let clone = l7r_lane::tiers::clone_of(&self.common);
-        l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
+        let clone = l7r_lane_facts::knobs::clone_of(&self.common);
+        l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by).unwrap();
     }
 
     // T01's builder writes its work and runs `make builder-done T=T01 F=900 MSG=...`: the real hand-in, its variables its own.

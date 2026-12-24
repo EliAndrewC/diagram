@@ -32,6 +32,7 @@ l7r_records = { path = "../shared/records" }
 l7r_tree_walk = { path = "../shared/tree_walk" }
 l7r_hooks = { path = "../shared/hooks" }
 l7r_lane = { path = "../shared/lane" }
+l7r_lane_facts = { path = "../shared/lane_facts" }
 l7r_queue = { path = "../shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
 l7r_set_down = { path = "../shared/set_down" }
@@ -48,6 +49,7 @@ l7r_check_rounds = { path = "../shared/check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "../shared/tree_walk", features = ["test-env"] }
 l7r_hooks = { path = "../shared/hooks", features = ["test-env"] }
 l7r_lane = { path = "../shared/lane", features = ["test-env"] }
+l7r_lane_facts = { path = "../shared/lane_facts", features = ["test-env"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

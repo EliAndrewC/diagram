@@ -4,7 +4,7 @@
 // remembering it, so this guard counts and says it.
 //
 // WHO: the coordinating session alone - a payload with no `agent_id`, in no session that the lane's runner started and in no
-// child session (`l7r_lane::lane_wake::agent::headless_here`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
+// child session (`l7r_lane_facts::agent::headless_here`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
 // whose builder pool holds a tree that is not the coordinator's own entry, as `coordinator_hooks` tells it. Everyone else passes
 // before the transcript is read.
 //
@@ -189,7 +189,7 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
 // Whether this is the coordinating session in `clone` (the module's doc).
 fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
     field(&event.input, "agent_id").is_empty()
-        && !l7r_lane::lane_wake::agent::headless_here()
+        && !l7r_lane_facts::agent::headless_here()
         && clone.is_some_and(|c| {
             l7r_base::builder_pool::read_all(&common_git_dir(c))
                 .iter()

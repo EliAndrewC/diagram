@@ -196,12 +196,12 @@ mod tests {
     fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
         // a directory with no list of its own reads the built-in one
         let at = Path::new("/nowhere");
-        let knob = crate::tiers::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
+        let knob = l7r_lane_facts::knobs::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
         assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
         assert_eq!(l7r_base::builder_pool::CAP, BUILDERS);
         assert_eq!(recorded(None, 9), 9);
         let t = TempDir::new("builder-auto-recorded");
-        let file = t.path().join(crate::switches::FILE);
+        let file = t.path().join(l7r_lane_facts::switches::FILE);
         std::fs::create_dir_all(t.path().join(".git")).unwrap();
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(file, r#"{"builders": {"state": "6"}}"#).unwrap();

@@ -16,7 +16,7 @@ covers: JOBS_MAX
 covers: rule of scripts/container/builder-brief.md: the standing part of a brief made by make builder-brief and pasted at its head, the task's own text after it
 ---
 
-451 T334 (`rust/gate/crates/task_brief/src/builder_brief.rs`, `rust/guard/shared/lane/src/builder_brief.rs`,
+451 T334 (`rust/gate/crates/task_brief/src/builder_brief.rs`, `rust/guard/shared/lane_facts/src/builder_brief.rs`,
 `rust/guard/session/src/guards/builder_brief_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder is dispatched through the tooling (451 T334)". `make builder-brief T= F= KIND=` sizes a brief, takes the pool tree and prints the standing block, whose first
 line is a marker; the guard refuses a builder's dispatch - an ad-hoc agent whose prompt names a pool tree - without it.
 

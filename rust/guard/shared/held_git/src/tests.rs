@@ -97,6 +97,17 @@ fn an_option_it_does_not_know_stops_the_test() {
     run(&held, &["status", "--short"]);
 }
 
+#[test]
+#[should_panic(expected = "past a marked path")]
+fn a_command_that_writes_the_index_past_a_marked_path_stops_the_test() {
+    let held = top("marked");
+    run(&held, &["init", "-q"]);
+    std::fs::write(format!("{}/a.md", *held), "a\n").unwrap();
+    run(&held, &["add", "-A"]);
+    run(&held, &["update-index", "--assume-unchanged", "a.md"]);
+    run(&held, &["add", "-A"]);
+}
+
 // A linked tree is listed beside its checkout, on a branch or at a commit alone, and is gone once removed.
 #[test]
 fn the_linked_trees_are_listed_until_they_are_removed() {
@@ -296,7 +307,7 @@ fn a_git_fed_by_hand_is_answered_from_memory() {
     };
     assert_eq!(git(&dir, &["init", "-q"], "").0, 0);
     let empty = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
-    let rows = format!("100644 {empty}\tfull/1\n100644 {empty}\tfull/2\n");
+    let rows = format!("100644 {empty}\tfull/1\n100644 blob {empty}\tfull/2\n");
     let index = ["update-index", "--add", "--index-info"];
     assert_eq!(git(&dir, &index, &rows).0, 0);
     assert_eq!(git(&dir, &["ls-files"], "").1, "full/1\nfull/2\n");

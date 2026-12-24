@@ -52,6 +52,7 @@ pub mod untracked;
 pub mod url_host;
 pub mod usage;
 pub mod wait;
+pub mod work_base;
 
 // The suites' tooling the gate's `registry` tests read: what a Python file imports and quotes.
 pub mod suite_tools {

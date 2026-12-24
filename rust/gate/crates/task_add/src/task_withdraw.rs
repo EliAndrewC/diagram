@@ -119,7 +119,7 @@ fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
         read.own.is_some() && git(root, &ask).0 == Some(0)
     };
     if let Some(Commit { subject, .. }) = code.iter().find(|c| !staged(c)) {
-        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since origin/main): a task with code closes by a landing - make land F={number} T={task}"));
+        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", l7r_base::work_base::word(l7r_base::work_base::of(root))));
     }
     if let Some(Commit { sha, subject }) = code.first() {
         let message = git(root, &["log", "-1", "--format=%B", sha]).1;
@@ -272,14 +272,15 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     } else {
         String::new()
     };
-    // A withdrawal asks the commits not on main yet. A builder closing its own task asks every one of the feature's in the history,
-    // since a commit is what the task was built by whether or not main has it already.
+    // A withdrawal asks the commits not on `develop` yet (`l7r_base::work_base`). A builder closing its own task asks every one of the feature's in the history,
+    // since a commit is what the task was built by whether or not `develop` has it already.
     let subjects = format!("--grep=^{number}[^0-9]");
+    let unlanded = format!("{}..HEAD", l7r_base::work_base::of(root));
     let mut log = vec!["log", "--format=%x01%H %s", "--name-only"];
     if own.is_some() {
         log.push(&subjects);
     } else {
-        log.push("origin/main..HEAD");
+        log.push(&unlanded);
     }
     Ok(Read {
         // the whole open tasks, those in a rolled-over part too, where such a box is ticked

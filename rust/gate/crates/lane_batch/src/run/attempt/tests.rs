@@ -192,7 +192,11 @@ fn a_stop_at_the_runner_s_dispatch_says_the_batch_parked_and_the_runner_on() {
         if let Some(to) = knob {
             std::fs::create_dir_all(b.clone.join("docs/settings")).unwrap();
             let record = json!({"run-dispatch": {"state": to, "why": "a test", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
-            std::fs::write(b.clone.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+            std::fs::write(
+                b.clone.join(l7r_lane_facts::switches::FILE),
+                record.to_string(),
+            )
+            .unwrap();
         }
         let err = ended(&b, -1, false, "", None).err().unwrap();
         assert!(err.contains(says) && !err.contains(never), "{err}");
@@ -348,6 +352,7 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
             "NOTE= - landed by the lane, batch lane-1"
         ]
     );
+    // Asserts UNLANDED_WORK_BACKED_UP.off_in_tool_trees.
     let env = |k: &str| {
         let of = c.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v);
         of.map(|v| v.map(|v| v.to_string_lossy().into_owned()))

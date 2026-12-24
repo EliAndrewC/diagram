@@ -236,13 +236,14 @@ fn ranks_of_houses() {
     assert!(groups(&[json!("a")]).is_err());
     let root = crate::checks::scratch("spec-row-spread");
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&*root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
+        let out = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&*root)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
         assert!(out.status.success());
     };
     let houses = json!({"houses": [{"x": 0, "y": 0}, {"x": 20, "y": 1}, {"x": 40, "y": 2.5}, {"x": 500, "y": 900}]});
@@ -251,7 +252,7 @@ fn ranks_of_houses() {
         .0
         .unwrap_err()
         .starts_with("CalledProcessError"));
-    git(&["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&root, &[]);
     let (ran, out) = run(row_spread, &["a"], &root);
     assert_eq!(ran, Ok(0));
     assert_eq!(out, "a rows [(3, 2.5)] columns [(3, 40)]\n");

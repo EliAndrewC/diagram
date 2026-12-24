@@ -20,7 +20,7 @@ const STEPS: [&str; 6] = [
 // The kind of a repair of what the lane's tools could not merge, revert or land by themselves; its `why` says which.
 pub const INTEGRATE: &str = "integrate";
 // The kind of a red batch's one fix-up entry (`KIND` in `rust/gate/crates/lane_batch/src/run/fixup.rs`), and its brief's.
-pub const FIXUP: &str = crate::builder_brief::FIXUP;
+pub const FIXUP: &str = l7r_lane_facts::builder_brief::FIXUP;
 // How many conflicting files an integrate entry's reading names before "+k more, in the log", so that the brief stays under its
 // 2,000 characters.
 // PROCESS: GUESS

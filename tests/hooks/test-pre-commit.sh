@@ -128,6 +128,19 @@ ok "HEAD holds it as staged" '[ "$(at_head k/src/main.rs)" = "$UNFORMATTED" ]'
 ok "it names both places it looked" \
    'grep -Fx "pre-commit: no rustfmt in $T/nohome/.cargo/bin or on the PATH - 1 staged Rust file(s) committed unformatted; make format FILE=<path> formats one" "$T/err" >/dev/null'
 
+echo "case 12: many staged files, formatted at once, each keep their own text, and the one rustfmt cannot read is named alone"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+setup
+for i in $(seq 20); do printf 'fn  f%s( ){}\n' "$i" > "$R/k/src/m$i.rs"; done
+printf 'fn (\n' > "$R/k/src/m7.rs"; g -C "$R" add k/src; commit twelve
+ok "the commit went through" '[ "$RC" = 0 ]'
+ok "each file holds its own text formatted" \
+   'for i in $(seq 20); do [ "$i" = 7 ] || [ "$(at_head "k/src/m$i.rs")" = "fn f$i() {}" ] || { false; break; }; done'
+ok "the unreadable one is committed as staged" '[ "$(at_head k/src/m7.rs)" = "fn (" ]'
+ok "it alone is named unformatted" '[ "$(grep -c "rustfmt cannot format it" "$T/err")" = 1 ] && grep -F "k/src/m7.rs: rustfmt" "$T/err" >/dev/null'
+ok "the 19 are named in their order" 'grep -F "staged again: k/src/m1.rs k/src/m10.rs " "$T/err" >/dev/null'
+ok "the tree is clean after" '[ -z "$(git -C "$R" status --porcelain)" ]'
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

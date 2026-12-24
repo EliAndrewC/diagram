@@ -13,6 +13,8 @@ fn put(root: &Path, name: &str, row: &serde_json::Value) {
 }
 
 // Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
+// Asserts TARGET_TIME_RATCHETED.done_on_the_median.
+// Asserts TARGET_TIME_RATCHETED.full_runs_only.
 #[test]
 fn the_median_ignores_short_circuits_failures_and_other_scopes() {
     let root = crate::checks::scratch("gatecost");
@@ -43,6 +45,7 @@ fn the_median_ignores_short_circuits_failures_and_other_scopes() {
     assert_eq!(median_seconds(&root, "nothing", None, None), None);
 }
 
+// Asserts TARGET_TIME_RATCHETED.warm_and_cold_apart.
 #[test]
 fn a_class_median_excludes_entries_that_carry_no_class() {
     let root = crate::checks::scratch("gatecost-class");
@@ -86,6 +89,7 @@ fn worktree(tree: &Path, common: &Path, role: &str) {
 // Every tree (`<checkout>/.worktrees/<role>`) writes to the one store of the common directory it shares with the main checkout, so
 // a builder's tree and the checkout read the same runs, the last 25 only.
 // Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
+// Asserts TARGET_TIME_RATCHETED.done_on_the_median.
 #[test]
 fn a_tree_and_the_main_checkout_read_the_one_store_and_only_the_last_25() {
     let main = crate::checks::scratch("gatecost-layouts");
@@ -132,6 +136,7 @@ fn the_command_line_prints_the_figure_or_nothing() {
     assert_eq!(ask(&root, &["--count", "done", "reference", "cold"]), "0\n");
 }
 
+// Asserts TARGET_TIME_RATCHETED.warm_and_cold_apart.
 #[test]
 fn a_class_in_the_third_word_filters_the_median() {
     let root = crate::checks::scratch("gatecost-third");

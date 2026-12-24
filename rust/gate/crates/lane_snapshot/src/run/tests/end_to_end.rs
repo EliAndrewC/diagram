@@ -16,6 +16,7 @@ use l7r_base::builder_pool::{self, Base, Started, Tree};
 use l7r_base::layout::{Layout, Shape, WORKTREES};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::tiers::{self, Start};
+use l7r_lane_facts::knobs;
 
 use super::*;
 use l7r_gate_lane_batch::run::done_refs;
@@ -45,7 +46,7 @@ fn new_shape(w: &World) -> PathBuf {
         who: "t",
         utc: "2026-12-02T00:00:00Z",
     };
-    tiers::set(&coordinator, tiers::REVIEW_TIER, "builder", by).unwrap();
+    tiers::set(&coordinator, knobs::REVIEW_TIER, "builder", by).unwrap();
     let said = l7r_gate_lane_tier::tiers::switch::staged(
         &w.common,
         &coordinator,
@@ -290,7 +291,7 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
 fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     let work = git(tree, &["rev-parse", "HEAD"]);
     let from_develop = builder_pool::started(&w.common, tree).is_some_and(|s| s.start == "develop");
-    let staged = from_develop || matches!(tiers::hand_in_base(&w.common), Ok(Base::Staged));
+    let staged = from_develop || matches!(knobs::hand_in_base(&w.common), Ok(Base::Staged));
     git(&w.clone, &["fetch", "-q", "origin"]);
     let base = if staged {
         git(&w.clone, &["rev-parse", "refs/heads/staging"])

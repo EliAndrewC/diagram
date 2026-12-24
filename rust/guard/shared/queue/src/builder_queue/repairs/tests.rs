@@ -790,7 +790,7 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     // the knob in the coordinator's tree, the registry's, never the checkout
     registry(&common, &[]);
     put(
-        &coordinator(&common).join(l7r_lane::switches::FILE),
+        &coordinator(&common).join(l7r_lane_facts::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     // staged, the change only reverted on staging: its apply brings it back - offered
@@ -837,7 +837,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     // the knob in the coordinator's tree, the registry's, never the checkout
     registry(&common, &[]);
     put(
-        &coordinator(&common).join(l7r_lane::switches::FILE),
+        &coordinator(&common).join(l7r_lane_facts::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     let entry = |id: &str, task: &str, change: &str, why: &str, unit: &str| {

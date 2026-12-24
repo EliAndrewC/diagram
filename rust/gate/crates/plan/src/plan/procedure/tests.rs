@@ -248,7 +248,7 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     let (root, dir) =
         reviewed("# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
     let tiers = json!({"review-tier": {"state": "develop-to-main"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), tiers.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane_facts::switches::FILE), tiers.to_string()).unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the tier"]);
     let base = git(&root, &["rev-parse", "HEAD"]);

@@ -4,7 +4,7 @@
 //
 // - A call that runs a target of [`SLOW`] starts with `run_in_background`, its `timeout` dropped: in the background a `timeout` is how
 //   long the call may live, so a kept one would stop the run it was meant to wait for.
-// - Any other foreground call has its `timeout` lowered to the cap, the knob `coordinator-foreground-s` (`l7r_lane::tiers`), an unset
+// - Any other foreground call has its `timeout` lowered to the cap, the knob `coordinator-foreground-s` (`l7r_lane_facts::knobs`), an unset
 //   one (the harness's own 120 s) with it. Past its timeout Claude Code moves a call to the background, still running, and wakes the
 //   session at its end; it does not kill it. A `timeout` at or under the cap stands.
 //
@@ -26,7 +26,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::tiers::{foreground_s, COORDINATOR_FOREGROUND_S};
+use l7r_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
 
 // The guard.
 pub const GUARD: Guard = Guard {

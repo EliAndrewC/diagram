@@ -4,7 +4,7 @@
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
-use l7r_lane::builder_brief::parse;
+use l7r_lane_facts::builder_brief::parse;
 use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
@@ -43,7 +43,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     // a fix-up's builder is fresh whatever builder-reuse says
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let ask = |repair: &str| {

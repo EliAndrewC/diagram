@@ -1,0 +1,518 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_owes -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.where_section_owed -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED -->"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/known.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.asked_where_written"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.asked_where_written"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.every_task_in_flight"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.one_checklist"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.one_section_a_gate"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.one_section_a_gate"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: `TASK_APPROACH_ANSWERED`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/decisions.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-52-30Z/grades.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/approach-checklist.md",
+    "docs/process/audits/doc-rules-engine-and-map-steps.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/feature-work/part-3.md",
+    "docs/process/map-work-checklist.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/arbiter/src/arbiter/commands.rs",
+    "rust/gate/crates/cohort/src/cohort/known.rs",
+    "rust/gate/crates/cohort/src/cohort/tests.rs",
+    "rust/gate/crates/plan/src/plan.rs",
+    "rust/gate/crates/plan/src/plan/approach.rs",
+    "rust/gate/crates/plan/src/plan/approach/tests.rs",
+    "rust/gate/crates/plan/src/plan/record.rs",
+    "rust/gate/crates/plan/src/plan/record/tests.rs",
+    "rust/gate/crates/plan/src/plan/tests.rs",
+    "rust/gate/crates/plan/src/plan/tests/bundle.rs",
+    "rust/gate/crates/task_tick/src/set_down.rs",
+    "rust/gate/crates/task_tick/src/set_down/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/refusal.rs",
+    "rust/gate/crates/task_tick/src/tick/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "specs/385-approach-checklist/request.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "specs/485-task-procedures-by-kind/spec.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "385 T02"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "385 T11"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "385 T27"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "385 T50"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "385 T54"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "449 T196"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "451 T141"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "451 T307"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "451 T419"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "451 T442"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "451 T472"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "461 T44"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "461 T75"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "461 T84"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "461 T87"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "461 T171"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "461 T173"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "485 T04"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "526 T52"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/approach.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/approach/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/record/tests"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/record/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/set_down.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/set_down/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/results/2026-12-24T20-41-49Z/commands.txt",
+      "name": "462 T22"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "Makefile",
+      "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.asked_where_written"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/known.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.asked_where_written"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.every_task_in_flight"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.one_section_a_gate"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.asked_where_written"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.every_task_in_flight"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.one_section_a_gate"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/bundle.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    }
+  ]
+}

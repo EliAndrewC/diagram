@@ -170,7 +170,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     let proc = std::path::Path::new("/proc");
     // given the time a stop would take to land, the builder at work still lives
     std::thread::sleep(std::time::Duration::from_millis(300));
-    let alive = l7r_lane::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1");
+    let alive = l7r_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1");
     let lines = log::read(&w.common).to_vec();
     let owed = lines
         .iter()
@@ -195,7 +195,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands
     let ended = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
-        !l7r_lane::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")
+        !l7r_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1")
     });
     let more = ["lib lint".to_owned()];
     wake(&l, "lane-1", "r1", (&more, "its gate's end"), None).unwrap();

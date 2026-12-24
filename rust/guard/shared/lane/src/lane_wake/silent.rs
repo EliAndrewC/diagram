@@ -13,7 +13,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::agent::{self, LOG, MOVED, PID};
+use super::agent::{LOG, MOVED, PID};
 use crate::lane_log::{Batch, BatchState};
 
 // GUESS knob (`LANE_RUN_SILENT_S`; unresearched): the seconds a live builder's transcript may stand unwritten before it reads as
@@ -211,7 +211,7 @@ pub fn silent(
 ) -> Vec<Silent> {
     builders(lines, batches)
         .into_iter()
-        .filter(|b| agent::lives(proc, u64::from(b.pid), &b.marker))
+        .filter(|b| l7r_lane_facts::agent::lives(proc, u64::from(b.pid), &b.marker))
         .map(|b| {
             let since = transcript_written(home, &b.tree).map_or(b.started, |t| t.max(b.started));
             Silent { builder: b, since }

@@ -171,6 +171,7 @@ a token back". At 03:54Z that day promotion's check-3636 compiled on one place f
 borrowed three. Cargo gives a borrowed place back only when it has no crate ready, so the pool cannot take one back. Now `token-0` and
 `token-1` are no ordinary build's to borrow, at any time (`KEPT` in `rustc/slot/policy.rs`, `_build_slot_grown` in `build-slot.sh`), the
 remedy part 5 names for the case. The lane's two are lent as before.
+Since 2026-12-24 `token-1` may be a waiting build's first where both stand idle (part 8).
 
 Weighed in a replay of two days:
 

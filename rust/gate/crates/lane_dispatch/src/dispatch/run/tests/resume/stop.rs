@@ -148,7 +148,7 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
         "T" => Some("T16".to_owned()),
         "F" => Some("477".to_owned()),
         "REASON" => Some(WHY.to_owned()),
-        l7r_lane::lane_wake::agent::ENV => Some("run-477-T17".to_owned()),
+        l7r_lane_facts::agent::ENV => Some("run-477-T17".to_owned()),
         _ => None,
     };
     let r = cli(&h.common, &runner_s, NOW, &proc);

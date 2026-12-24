@@ -69,7 +69,7 @@ pub fn checked_at(
             return sha.clone();
         }
     }
-    "origin/main".to_owned()
+    l7r_gate_core::delta_base::against(root).to_owned()
 }
 
 // The hunks of `git diff base -- path` whose new lines overlap [lo, hi].
@@ -469,7 +469,7 @@ fn manifest(g: &Gathered, cur: &Cur, index: &Index) -> String {
             continue;
         }
         parts.push(format!(
-            "## {uid} (a unit of code; its diff against origin/main)\n\n```diff\n{}\n```\n",
+            "## {uid} (a unit of code; its diff against develop)\n\n```diff\n{}\n```\n",
             hunks.join("\n")
         ));
         parts.push("Claims in it:\n".to_owned());

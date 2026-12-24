@@ -5,9 +5,9 @@
 // - HELD by `make pool-hold TASKS=r<n>` (`l7r_lane::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it; or
 // - SET ASIDE by a `SCHED_OK` that named it, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
 //   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold; or
-// - WAITING ON A ROUND-ARBITER TOOLING FIX open on `origin/main` in its own feature's `arbiter.jsonl`
+// - WAITING ON A ROUND-ARBITER TOOLING FIX open on `staging` in its own feature's `arbiter.jsonl`
 //   (`checks::arbiter::open_fixes_in`), whether made and pending on another task's hand-in or not made yet, since its builder's
-//   hand-in would be refused at its tick the same way until that fix's done row is on main.
+//   hand-in would be refused at its tick the same way until that fix's done row is on `staging`.
 //
 // The task a fix is pending on is named by the fix's last `pending` row (`make arbiter-fix-done LANDING=`'s) in that
 // `arbiter.jsonl` on `staging`, else `develop`. These carry the fix themselves and are not held for it:
@@ -37,7 +37,7 @@ use l7r_lane::pool_hold::{self, Held};
 use crate::sched_pass::{self, Pass};
 
 // The readings one offer shares: the holds and passes, and for each feature, read once asked, its open fixes and its rows on
-// `origin/main`, its pending and done rows on `staging` and `develop`, its tasks' lines and whether a fix's task is being worked.
+// `staging`, its pending and done rows on `staging` and `develop`, its tasks' lines and whether a fix's task is being worked.
 pub(in crate::builder_queue) struct Reader<'a> {
     common: &'a Path,
     hold: Vec<Held>,
@@ -66,10 +66,10 @@ impl<'a> Reader<'a> {
     }
 
     // `r`'s state as a remembered `SCHED_OK` stands over it: [`Repair::state`], then the triggers of its feature's tooling fixes
-    // open on `origin/main` - so the pass ends when such a fix lands, which the entry alone would not show.
+    // open on `staging` - so the pass ends when such a fix lands, which the entry alone would not show.
     pub(in crate::builder_queue) fn state(&mut self, r: &Repair) -> String {
         let fixes: Vec<String> = self
-            .open_on_main(&r.key)
+            .open_fixes(&r.key)
             .into_iter()
             .map(|(t, _)| t)
             .collect();
@@ -100,12 +100,12 @@ impl<'a> Reader<'a> {
         self.waits(&r.key, &r.tasks, ruled, false)
     }
 
-    // Why work of `tasks` of feature `key` waits on a round-arbiter tooling fix open on `origin/main` (the module's doc): its
+    // Why work of `tasks` of feature `key` waits on a round-arbiter tooling fix open on `staging` (the module's doc): its
     // hand-in would be refused at its tick for it. None where no fix is open, or each open one is the work's own - `ruled` (an
     // arbiter's entry's trigger) is it, a task's line cites it, it is made and pending on one of `tasks`, a done row names one of
     // them - or its task is being worked and none of `tasks` is the ruling's own ([`Self::spared`]). `staged` (a task's handout,
     // applied onto `staging`'s tip, whose `arbiter.jsonl` its tick reads) asks only the fixes `staging` holds open too: one a
-    // hand-in settled there refuses no tick, while a repair waits until main holds it settled.
+    // hand-in settled there refuses no tick.
     pub(in crate::builder_queue) fn waits(
         &mut self,
         key: &str,
@@ -130,14 +130,14 @@ impl<'a> Reader<'a> {
         ruled: Option<&str>,
         staged: bool,
     ) -> Vec<(String, Option<(String, String)>)> {
-        let mut fixes = self.open_on_main(key);
+        let mut fixes = self.open_fixes(key);
         if staged && !fixes.is_empty() {
             if let Some((_, rows)) = rows_at(self.common, key, STAGING) {
                 let there = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
                 fixes.retain(|(t, _)| there.iter().any(|(x, _)| x == t));
             }
         }
-        // no fix open on main: the done rows on develop and staging are not read
+        // no fix open: the done rows on develop and staging are not read
         if fixes.is_empty() {
             return Vec::new();
         }
@@ -200,10 +200,10 @@ impl<'a> Reader<'a> {
         worked && !fix_task::concerns(fix, tasks)
     }
 
-    // Whether one of `tasks` of feature `key` builds a tooling fix open on `origin/main` - its line cites the fix's trigger - so
+    // Whether one of `tasks` of feature `key` builds a tooling fix open on `staging` - its line cites the fix's trigger - so
     // its handout passes the builder count (`handout::refusal_in`): other tasks' hand-ins wait on it ([`Self::waits`]).
     pub(in crate::builder_queue) fn builds_fix(&mut self, key: &str, tasks: &[String]) -> bool {
-        let fixes = self.open_on_main(key);
+        let fixes = self.open_fixes(key);
         if fixes.is_empty() {
             return false;
         }
@@ -265,13 +265,18 @@ impl<'a> Reader<'a> {
             .clone()
     }
 
-    // Feature `key`'s open tooling fixes as `origin/main` holds its `arbiter.jsonl`, read in the coordinator's tree; none where it
-    // cannot be read.
-    fn open_on_main(&mut self, key: &str) -> Vec<(String, String)> {
+    // Feature `key`'s open tooling fixes as `staging` (`l7r_base::work_base::handed_in`) holds its `arbiter.jsonl`, read in the coordinator's tree; none where it
+    // cannot be read. A hand-in's tick reads it there, and an ejection reopens a fix there that `develop` may still hold settled.
+    fn open_fixes(&mut self, key: &str) -> Vec<(String, String)> {
         if let Some(read) = self.open.get(key) {
             return read.clone();
         }
-        let rows = rows_at(self.common, key, "origin/main").map_or_else(String::new, |(_, r)| r);
+        let rows = rows_at(
+            self.common,
+            key,
+            l7r_base::work_base::handed_in(self.common),
+        )
+        .map_or_else(String::new, |(_, r)| r);
         let open = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
         self.rows.insert(key.to_owned(), rows);
         self.open.insert(key.to_owned(), open.clone());

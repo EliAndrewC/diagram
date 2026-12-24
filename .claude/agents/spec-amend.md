@@ -37,7 +37,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
    - A new feature's first spec carries its `**Approved**:` and `**Affects**:` lines as the dispatch gives them; without them, stop and report that they are missing.
    - House style: hyphens only, American spellings, "domain", gender-neutral office-holders.
 <!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round -->
-<!-- PROCESS: STALE_TERMS_SEARCHED -->
+<!-- PROCESS: STALE_TERMS_SEARCHED.searched_by_hand -->
 3. Run, in the tree (`cd <tree> && ...` in the one command), `make stale-terms F=<feature>` where a value changed, and the spec lint, `scripts/gates/l7r-gate.sh check spec-lint --delta .`; fix what they name in your own text.
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
 4. Commit in the tree, your files only: `git -C <tree> add specs/<feature>/spec.md` (or `plan.md`), then `git -C <tree> commit -m "<feature>: <the amendment in a line>" -- specs/<feature dir>/`: the pathspec commits your own paths alone, since another spec cycle in the tree may have staged its files at the same moment (467 T32; `spec_commit_hooks.rs` refuses a commit carrying a path outside them, and one whose added lines hold a British spelling outside a quotation, 477 T512 - text you copy in, a research pass among it, is your prose unless quoted). Never push, land, rebase or amend.

@@ -7,7 +7,7 @@
 //   headless one briefed by hand or for a repair, the end recorded at its stop ([`hand`]);
 // - no brief of the tree was made since: the `brief` line of the pool's log, which every `make builder-brief` writes, the runner's resume
 //   and a hand brief alike. So the task's next brief makes its tree count again;
-// - no builder is alive in it, by the runner's launch record (`lane_wake::launched::working`) or by a live `claude` in the tree.
+// - no builder is alive in it, by the runner's launch record (`l7r_lane_facts::launched::working`) or by a live `claude` in the tree.
 //
 // A RESTART UNDER REVIEW KEEPS ITS PLACE: an end whose restart the runner is having reviewed is no idle hold ([`restarting`]), until the
 // review's verdict is STOP or SPLIT. Given away meanwhile, the place would be filled, and the resume on CONTINUE would make a builder
@@ -125,7 +125,7 @@ pub fn held_idle<'a>(
     (lane, pool): (&[Value], &[Value]),
     trees: &'a [Tree],
 ) -> Vec<(&'a Tree, String)> {
-    let record = l7r_lane::lane_wake::launched::path(common);
+    let record = l7r_lane_facts::launched::path(common);
     let dirs = at_work::dirs(proc);
     let inside = |t: &Tree| dirs.iter().any(|d| d.starts_with(&t.tree));
     trees
@@ -135,7 +135,7 @@ pub fn held_idle<'a>(
             let own = || hand::ended(pool, t).filter(|_| !by_run_list(lane, pool, t));
             Some((t, ended(lane, pool, t).or_else(own)?))
         })
-        .filter(|(t, _)| l7r_lane::lane_wake::launched::working(&record, proc, &t.tree).is_none())
+        .filter(|(t, _)| l7r_lane_facts::launched::working(&record, proc, &t.tree).is_none())
         .filter(|(t, _)| !inside(t))
         .collect()
 }

@@ -28,6 +28,7 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
         format!(" of {}", at.display())
     };
     let mut out = format!("arbiter-ruled: {t} - {} (binding; recorded in {}'s arbiter.jsonl{tree}; a for_gm question goes to escalation-check: make gm-review)\n", text(&row, "ruling"), home::name_of(&d));
+    // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
     let owed = crate::plan::approach_ruled_for(root, t, &d, &landing_tasks(&row));
     out.push_str(&plan_accept(&d, &row));
     let claims_review = text(&row, "review");
@@ -128,6 +129,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
         let _ = writeln!(out, "arbiter-ruled: {t} - {}", text(row, "ruling"));
         // a batch's plan-review accept is that review's verdict, as a single ruling's is
         out.push_str(&plan_accept(d, row));
+        // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
         out.push_str(&owed_line(crate::plan::approach_ruled_for(
             root,
             t,

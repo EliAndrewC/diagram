@@ -47,7 +47,7 @@ fn refused(r: &l7r_gate_core::Reply, task: &str, why: &str) {
     let head = format!("builder-brief: refused - 9001 {task}'s opening check (procedure process-decision-conversion): {why}. ");
     assert!(r.stderr.starts_with(&head), "{}", r.stderr);
     let first = r.stderr.lines().next().unwrap();
-    assert!(l7r_lane::builder_brief::stands(first), "{first}");
+    assert!(l7r_lane_facts::builder_brief::stands(first), "{first}");
     assert!(
         r.stderr
             .contains("so it runs the default: re-file it without the tag"),
@@ -200,7 +200,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     // each is one no time clears, told by its first line
     for r in [&mixed, &half] {
         let first = r.stderr.lines().next().unwrap();
-        assert!(l7r_lane::builder_brief::stands(first), "{first}");
+        assert!(l7r_lane_facts::builder_brief::stands(first), "{first}");
     }
     // a procedure file missing one of its three parts is refused by the shared reader, naming its headings
     put(

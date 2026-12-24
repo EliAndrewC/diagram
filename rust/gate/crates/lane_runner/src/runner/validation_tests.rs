@@ -13,7 +13,11 @@ use super::{log, work, Run};
 fn switch(clone: &Path, to: &str) {
     std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(clone.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        clone.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
 }
 
 #[test]

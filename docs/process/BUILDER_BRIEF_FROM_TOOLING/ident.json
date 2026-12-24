@@ -7,14 +7,14 @@
       "value": 3,
       "date": "2026-12-22",
       "measurement": 1,
-      "at": "rust/guard/shared/lane/src/builder_brief.rs:JOBS_MAX"
+      "at": "rust/guard/shared/lane_facts/src/builder_brief.rs:JOBS_MAX"
     },
     {
       "name": "MEASURES_MAX",
       "value": 6,
       "date": "2026-12-07",
       "measurement": 2,
-      "at": "rust/guard/shared/lane/src/builder_brief.rs:MEASURES_MAX"
+      "at": "rust/guard/shared/lane_facts/src/builder_brief.rs:MEASURES_MAX"
     }
   ],
   "triggers": [
@@ -38,7 +38,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane/src/builder_brief.rs holds the marker, the two bounds and the mechanism test"
+      "what": "rust/guard/shared/lane_facts/src/builder_brief.rs holds the marker, the two bounds and the mechanism test"
     }
   ],
   "self_assessment": [
@@ -145,7 +145,7 @@
       "why": "a workflow script's other rules (models, agent types, waves); the one brief case is asserted"
     },
     {
-      "tests": "rust/guard/shared/lane/src/builder_brief.rs",
+      "tests": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "why": "a parser's corner of a task's line: which kind a line implies, or that it is a tick"
     },
     {

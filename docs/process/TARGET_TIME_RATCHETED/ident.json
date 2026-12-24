@@ -1,7 +1,19 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/tree/src/measure/ratchet.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A make target that gets slower fails at its ceiling, and its baseline moves only with a written reason",
+  "values": [
+    {"name": "RECENT", "value": 25, "date": "2026-08-30", "measurement": null, "at": "rust/gate/crates/measure/src/measure/gatecost.rs:RECENT"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "a baseline of docs/settings/ratchets.json is moved, or the Makefile judges make quick or make done again"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "l7r-gate measure ratchet (rust/gate/crates/tree/src/measure/ratchet.rs), which the Makefile's done asks after a green run"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "how many green runs of make done and make quick since the last verdict could have been judged, how many quick runs took 15 s or more, and how many verdicts were recorded, by the commands in a run's commands.txt; recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/measure/src/measure/gatecost/tests.rs::the_command_line_prints_the_figure_or_nothing", "why": "the command line's plumbing: what it prints where the log cannot answer"}
+  ]
 }

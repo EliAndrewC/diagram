@@ -10,6 +10,7 @@ use super::{
     RECORD,
 };
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
 // The stopped pick's conflicts resolved where each has a rule that resolves it, all of them or none (but the archive's rule, which runs
 // first and may have staged what it resolved before another path stops, [`resolve_parts`]): each path resolved with its rule's name, or
 // each path that stops with why. `sha` is the commit picked, the side a cleanly merged tasks.md's boxes are restored from; it is named by

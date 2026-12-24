@@ -115,7 +115,8 @@ cp "$C/scripts/container/setup-dev-env.sh" "$G/scripts/container/"
 
 echo "4. where the kept copy is not run"
 aside() { hook PreToolUse; is "$1" "main PreToolUse|$IN 0" "$OUT $RC"; }
-echo x > "$TOOLS/failed"; aside "develop's last tools build failed"; rm "$TOOLS/failed"
+echo x > "$TOOLS/failed"; hook PreToolUse
+is "develop's last tools build failed: the last that passed runs still" "develop PreToolUse|$IN|$M 0" "$OUT $RC"; rm "$TOOLS/failed"
 chmod -x "$D"; aside "a dispatcher not executable"; chmod +x "$D"
 echo /other > "$G/clone"; aside "another tree's build"; echo "$C" > "$G/clone"
 echo /other > "$G/main-checkout"; aside "a build that serves another main checkout"

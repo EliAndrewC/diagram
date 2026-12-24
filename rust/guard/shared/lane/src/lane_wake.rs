@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use l7r_base::names::{lane_dir, LANE_LOG, POOL_LOG};
 use l7r_base::tool::{flock, flock_within};
+use l7r_lane_facts::runner::{lock_held, runner_lives};
 
 // The read mark: the byte offset into [`LANE_LOG`] up to which every `owed` line was shown.
 pub const MARK: &str = "read-mark";
@@ -156,15 +157,6 @@ fn owed(bytes: &[u8]) -> Vec<(String, bool)> {
 //   ([`serves_hand_ins`]) it counts whether the runner lives or not: every hand-in starts the runner there, so one no runner serves
 //   is a start that failed, and the wait this rule keeps armed says that death once (`wake::unserved`).
 
-// The runner's lock, in the lane's directory (the `lane_base` crate's `locks::LOCK`): held by `flock` while a runner lives.
-pub const RUNNER_LOCK: &str = "lane.lock";
-
-// Whether a runner holds the lane's lock: the file opened (never made) and the lock asked for at once, let go at once.
-#[must_use]
-pub fn runner_lives(common: &Path) -> bool {
-    lock_held(common, RUNNER_LOCK)
-}
-
 // A runner its supervisor restarts: each runner runs under a supervisor holding `supervise-<lane|check>.lock` in the lane's
 // directory (the `lane_base` crate's `supervised::lock_path`) for its whole life; after its child dies it waits `LANE_DEAD_GRACE_S`
 // and starts it again where work waits. So the supervisor's lock held with the runner's free is a restart, not a dead runner: the
@@ -205,19 +197,7 @@ pub const WATCHDOG_LOCK: &str = "watchdog.lock";
 // The correctness tier's runner's lock, in the lane's directory (the `lane_base` crate's `check_lock::LOCK`).
 pub const CHECK_LOCK: &str = "check.lock";
 
-// Whether a process holds the lock file `name` of the lane's directory (the lane's [`RUNNER_LOCK`], the correctness tier's
-// [`CHECK_LOCK`]).
-#[must_use]
-pub fn lock_held(common: &Path, name: &str) -> bool {
-    std::fs::File::open(lane_dir(common).join(name)).is_ok_and(|f| {
-        let free = flock(&f, "-n");
-        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor
-        let _ = free && flock(&f, "-u");
-        !free
-    })
-}
-
-// Whether the lane serves hand-ins, asked in one place: whether `base`, the hand-in base as `crate::tiers::hand_in_base` read it,
+// Whether the lane serves hand-ins, asked in one place: whether `base`, the hand-in base as `l7r_lane_facts::knobs::hand_in_base` read it,
 // has every hand-in start the runner. `origin` and `staged` do; `clone` (the coordinator lands by hand) and a value the reader
 // refuses, whose hand-in starts nothing, do not. The Stop rule ([`holds`]), `make lane-wait` (the `lane_watch` crate's `wake.rs`)
 // and the hand-in's runner start (the `land` crate's `lane_door::land_or_hand_in`) all ask it, here because the guard reaches no
@@ -231,7 +211,7 @@ pub fn serves_hand_ins(base: &Result<l7r_base::builder_pool::Base, String>) -> b
 
 // What the lane under the git common directory `common` holds for its coordinator, said in a few words: its first open batch, else
 // its first waiting hand-in ([`holds_at`]); none where it holds neither. The base is the clone's record's
-// (`crate::tiers::hand_in_base`), asked by [`serves_hand_ins`].
+// (`l7r_lane_facts::knobs::hand_in_base`), asked by [`serves_hand_ins`].
 #[must_use]
 pub fn holds(common: &Path) -> Option<String> {
     holds_in(&Reading::new(common.to_path_buf()))
@@ -240,7 +220,10 @@ pub fn holds(common: &Path) -> Option<String> {
 // [`holds`] asked of the reading `r`, the Stop's one reading of the lane.
 #[must_use]
 pub fn holds_in(r: &Reading) -> Option<String> {
-    holds_at_in(r, serves_hand_ins(&crate::tiers::hand_in_base(r.common())))
+    holds_at_in(
+        r,
+        serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(r.common())),
+    )
 }
 
 // [`holds`] on the base given, `origin` true where it serves hand-ins ([`serves_hand_ins`]). Where it does not, a lane with no log
@@ -310,11 +293,8 @@ pub mod heartbeat;
 
 pub mod silent;
 
-pub mod launched;
-
 pub mod briefing;
 
-pub mod session_proc;
 pub mod watchdog;
 
 #[cfg(test)]

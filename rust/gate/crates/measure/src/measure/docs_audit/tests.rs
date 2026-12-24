@@ -6,12 +6,13 @@ use std::path::Path;
 use super::{cli, glob};
 
 fn git(dir: &Path, args: &[&str]) {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
+    let done = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args),
+    )
+    .unwrap();
     let (ok, said) = (
         done.status.success(),
         String::from_utf8_lossy(&done.stderr).into_owned(),
@@ -31,7 +32,7 @@ const TASKS: &str = "# Tasks\n- [x] T1 closed, naming old.md\n- [ ] T2 open, nam
 fn every_section_reads_its_paths_by_their_live_citations() {
     let dir = crate::checks::scratch("docs-audit");
     let root: &Path = &dir;
-    git(root, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(root, &[]);
     for (path, text) in [
         ("docs/records/session-records/s1/a.md", "x"),
         ("docs/records/session-records/s1/b.md", "x"),
@@ -114,7 +115,7 @@ docs/records/run-log.md\t1\tkeep\tnamed by docs/records/bypass-log.md
 
 #[test]
 fn it_takes_no_arguments_and_needs_a_work_tree() {
-    let dir = crate::checks::scratch("docs-audit-door");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("docs-audit-door");
     assert_eq!(cli(&["--x".to_owned()], &dir).code, 2);
     let got = cli(&[], &dir.join("none"));
     let said = (got.code, got.stderr.contains("is no git work tree"));
