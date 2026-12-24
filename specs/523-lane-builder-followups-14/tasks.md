@@ -44,3 +44,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T78 [kind: local/tooling] [procedure: process-decision-conversion] conversion 71 of the rollout: `PLAN_READ_BY_SECTION` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T79 [kind: local/tooling] [procedure: process-decision-conversion] conversion 72 of the rollout: `POOL_TREE_PREWARMED` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
