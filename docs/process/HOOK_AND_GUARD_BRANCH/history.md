@@ -38,6 +38,6 @@
 - **Taken**: `guard_from_develop` for every call and for the gate's tools, on the GM's words of 2026-11-29 and 2026-12-20 to 24. A copy
   older than the code of the tree it runs in says so in one line.
 - **Taken**: `failed_build_falls_back` gives the last good build of `develop`, in place of `main`'s guard, which had to be compiled.
-- **Rejected**: the tree's own build where a reader is older than the data it reads (477 T72): the compile cost more than the misread, and
+- **Rejected**: the tree's own build where a reader is older than the data it reads (477 T72): it is a second place that compiles, and
   the line names the setting that asks for it.
 - **Reopens**: a record misread by an older copy and acted on, or `develop`'s refresh failing for long stretches.
