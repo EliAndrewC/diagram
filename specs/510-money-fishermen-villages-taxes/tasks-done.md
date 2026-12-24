@@ -4,3 +4,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0437 to 0440 on staging, last checked at 6cb0284e33, 0b2620f9be and 10be5f0236; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
+- [x] T02 [kind: docs/map] The reply on diagram#42, after queue A lands: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on a question of another tree named by file or answered here first (D2, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
+      research: rendering
+      verify: DONE. the reply posted on diagram#42 on 2026-12-23 (issuecomment-7989637107), taken in by gm-assistant
