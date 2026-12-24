@@ -19,11 +19,35 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
       "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
       "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
@@ -72,6 +96,7 @@
     "docs/records/review-ledger/2026-12-99.md",
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
     "scripts/container/builder/common-end.md",
     "tests/hooks/test-discard-hooks.sh"
   ],
@@ -221,6 +246,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
     },
     {
       "file": "scripts/container/builder/common-end.md",

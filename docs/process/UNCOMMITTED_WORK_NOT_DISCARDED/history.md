@@ -56,9 +56,10 @@
 ## Where the code falls short of the rule (519 T54, 2026-12-24)
 
 - **Weighed**: writing the card to what the code does, against keeping the rule as 133 T33 decided it.
-- **Taken**: the rule is kept. The commands the code gets wrong are named in `why.md`, under the rule each breaks, and filed for the
-  code as 519 T62 (the forced switch among them), 509 T49 (`git restore -S` among them), 519 T89 (a git option before the
-  subcommand) and 519 T96 (the same option before a worktree's removal).
+- **Taken**: the rule is kept. The commands the code got wrong were filed as 519 T62 (the forced switch among them), 509 T49
+  (`git restore -S` among them), 519 T89 (a git option before the subcommand) and 519 T96 (the same option before a worktree's
+  removal). All were mended together on 2026-12-24, by reading a command as the conflict-marker guard does. That reading follows a
+  string given to a shell too, which the entry on spellings above had left unread.
 - **Rejected**: calling the missed commands limits of the rule: no ruling and no task ever weighed leaving them out.
 - **Reopens**: any of these, once: one of the four tasks closed with one of its commands still judged wrongly; sessions found to
   put a git option before checkout or restore only on files with no uncommitted changes (519 T89); a multi-line, parenthesized or
