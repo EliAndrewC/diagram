@@ -5123,6 +5123,7 @@ rolling hooks	rolling hook
 rolls	rolled
 ronin	ronin
 ronins	ronin
+rooster year	year of the tiger
 root-cut	root-cut
 root-cutting	root-cut
 rosca	ROSCA
