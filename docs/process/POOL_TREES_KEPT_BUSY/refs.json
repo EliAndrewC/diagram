@@ -207,6 +207,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/early.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/launch.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/open.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
@@ -1723,6 +1724,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/launch.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/open.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
