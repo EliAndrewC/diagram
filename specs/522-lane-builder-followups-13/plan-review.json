@@ -334,6 +334,15 @@
     "ruled": "ask:HOOK_SUITES_RUN_BY_CHANGE-format-close",
     "waived": []
    }
+  },
+  "T72": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:44:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T72-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T72-triage3/reply.md"
+   }
   }
  }
 }

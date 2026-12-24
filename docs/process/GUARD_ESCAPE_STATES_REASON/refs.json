@@ -125,6 +125,8 @@
     "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
+    "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -292,6 +294,14 @@
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
       "file": "docs/process/claims-blocks.json",

@@ -28,12 +28,15 @@
       research: rendering
 - [x] T61 [kind: local/tooling] make doc-checks is red on develop at 0d910a0766: docs/settings/process-citation-baseline.jsonl line 280 lists rust/gate/crates/task/src/builder_done/trailer.rs TAIL (4 << 20), and the file now stands at rust/gate/crates/task_brief/src/builder_done/trailer.rs - prune the row (scripts/gates/l7r-gate.sh check process-idents --prune), so a conversion's builder can run doc-checks past process-idents; found by 522 T67 Withdrawn 2026-12-24: done by hand: the stale row pruned
       research: rendering
-- [x] T70 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T70, the conversion of `IDENT_SPLIT_WHEN_OVERGROWN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
-      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T62 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T66, the conversion of `HOOK_SUITES_RUN_BY_CHANGE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T64 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T67, the conversion of `HOST_REPO_NO_GIT_WRITES`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T70 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T70, the conversion of `IDENT_SPLIT_WHEN_OVERGROWN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T74 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T72, the conversion of `LANE_STOPPED_BY_COMMAND`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

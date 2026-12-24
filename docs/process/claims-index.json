@@ -5235,6 +5235,88 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "Makefile::lane-stop#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command",
+  "code": "f1b7efc30e13a586",
+  "note": "the target is the command, NOW and TIER passed through",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::lane-stop#LANE_STOPPED_BY_COMMAND@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: LANE_STOPPED_BY_COMMAND.tier_named",
+  "code": "f1b7efc30e13a586",
+  "note": "NOW=1 with no TIER stops neither",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::lane-wait#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -15748,6 +15830,129 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/lane/src/lane/stop.rs::now#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.tier_named",
+  "code": "e7a958666ce0c731",
+  "note": "refused while either runs, each loss said, exit 2",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/lane/stop.rs::outcome#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND",
+  "code": "351b44374d50e7b3",
+  "note": "says what the command did to each runner",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane/src/lane/stop.rs::stop#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command",
+  "code": "28cf87f8eb1a461c",
+  "note": "the named runner or both, the other left running",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/lane_batch/src/run/gm_later.rs::settled_later#GM_REVIEW_AFTER_LANDING": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds",
@@ -15787,6 +15992,129 @@
    }
   },
   "research": "41667a82da3d654f",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane_runner/src/runner.rs::stop#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command",
+  "code": "75bd6a57221b79fb",
+  "note": "ends after the batch, or the group at once with NOW",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane_runner/src/runner/check.rs::stop#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command",
+  "code": "abe6bbe480de4736",
+  "note": "ends after the snapshot, or at once with its stop line written",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane_runner/src/runner/term.rs::stopped#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.term_ends_group",
+  "code": "4fdbc9817b52669d",
+  "note": "TERM passed to the group the runner leads",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs::pushed#SYNC_IN_LOCK_BOUNDED": {
@@ -34474,6 +34802,166 @@
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs::(file)#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND",
+  "code": "8540dff0a17604d4",
+  "note": "the header states the decision's two refusals and their escape",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs::gate_refusal#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern",
+  "code": "546e2e04107e5882",
+  "note": "names the gate's process the pattern reaches",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs::refusal#LANE_STOPPED_BY_COMMAND": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused",
+  "code": "e880a8ef34a61444",
+  "note": "a fault that neither why.md nor the last verdict names, beside those filed as 523 T92 (`-<pgid>` only past `--`, last word only, a held or `-0` pkill refused): `reaches` (lines 143-153) ignores the options that change how a pattern matches, so `killall -r 'l7r-gate.*'` is compared as an exact name and `pkill -fi 'LANE --WORK'` with its case kept, and both pass, though the header says each pattern \"is matched as each would match it\" (why.md's \"`killall` against the exact name\" leaves out `-r` too); decided: \"a `kill`, `pkill` or `killall` reaching a live `l7r-gate lane --work` process is refused\"; fix: code; effect: a wrong write passes, a `killall -r` or a `pkill -i` ends the runner by hand with no stop line; reopens: a `killall -r` or `pkill -i` that matched a runner's name was refused, and the runner it would have ended proved to be one `make lane-stop` could not find",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs::refusal#LANE_STOPPED_BY_COMMAND@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern",
+  "code": "e880a8ef34a61444",
+  "note": "a fault that neither why.md nor the last verdict names, beside those filed as 523 T92 (`held` passing a `killall -s`/`-g` and a pkill held to the gate's own parent, group or session; last word only): `matched` through `reaches` (lines 143-163) ignores `killall -r` and `-i` and `pkill -i`, so `killall -r 'mak.*'` is compared as the exact name `mak.*` and `pkill -fi FEE` misses `feed`, and both pass while reaching the gate's processes; decided: \"A `pkill` or `killall` pattern reaching a process of its gate is refused too\"; fix: code; effect: a wrong write passes, the kill ends a recipe of the running gate, which goes red with its failures unread; reopens: a `killall -r` or `pkill -i` pattern ended a process under a runner's gate and the gate still finished with every suite's result read",
+  "pages": {
+   "LANE_STOPPED_BY_COMMAND": {
+    "blocks": [
+     "f0726c798384553c",
+     "cc2c9675ad5ba9cc",
+     "97f12e6604a302ba",
+     "b1f78049e2ab9f89",
+     "9076285ae477394b",
+     "090283e52a7f69ad",
+     "c26cc4ff1304e9c3",
+     "57efeb0ef42733aa",
+     "2f3a9c1c59f6e2e4",
+     "434600fcea89b514",
+     "993facf4e96490a9",
+     "391b534939a18baa",
+     "d3d02ad450ef76db",
+     "cccc8d00b55d31b3",
+     "0817523c34fb1e49",
+     "f5c022283770c241",
+     "918bd98262d8ef3b",
+     "ce48b302881ecfcc",
+     "78e306e2cbd58b59",
+     "7624f3bc94d2ca64",
+     "e0034e00385d3b07",
+     "b6f43fbf00f6da88",
+     "42c6bd3eb9519146",
+     "c9b816a9d2c10f53",
+     "081ec03ef324791a"
+    ],
+    "ident": "ac7936134512160d"
+   }
+  },
+  "research": "86afafe9c291088a",
+  "verdict": "DRIFTED"
  },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::Ctx.stale#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",

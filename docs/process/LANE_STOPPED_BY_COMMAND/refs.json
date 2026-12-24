@@ -55,15 +55,20 @@
     "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/ident.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/audits/citation-trials/522-T72.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/records/measurements/2026-12-24/citation-trials/LANE_STOPPED_BY_COMMAND.md",
+    "docs/records/review-ledger/2026-12-108.md",
     "rust/gate/crates/lane/src/lane/stop.rs",
     "rust/gate/crates/lane/src/lane/stop/tests.rs",
     "rust/gate/crates/lane_runner/src/runner.rs",
@@ -77,6 +82,10 @@
     "tests/hooks/test-builder-pool-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "rust/guard/shared/base/src/names.rs"
+    },
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
       "name": "464 T89"
@@ -104,6 +113,18 @@
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
       "name": "523 T67"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "523 T80"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "523 T92"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "523 T97"
     },
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
@@ -149,6 +170,26 @@
     },
     {
       "file": "Makefile",
+      "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_STOPPED_BY_COMMAND.kill_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_STOPPED_BY_COMMAND.term_ends_group"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
     },
     {
