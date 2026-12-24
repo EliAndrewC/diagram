@@ -21,6 +21,7 @@ mod gm_attributions;
 mod guard_deps;
 mod house_style_delta;
 mod ledger_readers;
+mod main_refs;
 mod md_size;
 mod measurement_doc;
 mod partial_citations;

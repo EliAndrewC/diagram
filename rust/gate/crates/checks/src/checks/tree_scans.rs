@@ -17,7 +17,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-tree-scans";
 // A scan: its name, and what it asks of the tree at a root.
 type Scan = (&'static str, fn(&Path) -> Vec<String>);
 
-pub(super) const SCANS: [Scan; 23] = [
+pub(super) const SCANS: [Scan; 24] = [
     ("agent-models", documents::agent_models::scan),
     ("agent-waves", documents::agent_waves::scan),
     ("citation-inventory", documents::citation_inventory::scan),
@@ -27,6 +27,7 @@ pub(super) const SCANS: [Scan; 23] = [
     ("dry-run-floor", super::run_plausible::history::scan),
     ("feature-sets", guard_deps::feature_sets::scan),
     ("item-labels", documents::item_labels::scan),
+    ("main-refs", super::main_refs::scan),
     ("md-links", documents::md_links::scan),
     ("measurement-doc", super::measurement_doc::scan),
     ("modal-files", l7r_gate_registry::scan::files),
