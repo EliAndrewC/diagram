@@ -88,6 +88,8 @@
     {"tests": "rust/guard/shared/check_rounds/src/checks/arbiter/tests.rs::a_plan_review_s_trigger_names_the_builder_s_tree_that_holds_its_task", "why": "which builder's tree a plan review's trigger is judged in (494 T63); no message of the card is what it asserts"},
     {"tests": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs", "why": "the blocked-fetch guard's own refusals and record; the card is cited for its attempts list, asserted by the tests below"},
     {"tests": "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs", "why": "the discard guard's own refusals; the card is cited for its file list, asserted by the test below"},
+    {"tests": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs", "why": "the discard guard's own refusals, asked of real git; no rule of the card is what these assert"},
+    {"tests": "tests/hooks/test-discard-hooks.sh", "why": "the discard guard's own refusals and passes; no rule of the card is what these assert"},
     {"tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs", "why": "the finished-run guard's own refusals and notices, FINISHED_RUN_REPORTED's; the card is cited for its wording, which no budget test here asserts"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs", "why": "whose run the lane runner's make is, FINISHED_RUN_REPORTED's; no rule of this card"},
