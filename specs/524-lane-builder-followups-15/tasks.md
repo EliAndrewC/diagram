@@ -90,3 +90,13 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T90, the conversion of `RECORD_CHECKS_OWED_BY_WORDS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T69 [bugfix] [kind: local/tooling] a script written and run from the shell that edits a guard's crate (rust/guard/shared/held_git, 491 T56, 2026-12-24) passes the guard-edit check with no GUARD_EDIT_OK: the check reads the command's words, not what the script it starts writes; it judges the tree's change after the command instead, or the script's text where it stands in the call
+      research: rendering
+- [ ] T79 [bugfix] [kind: local/tooling] the staging-conflict check of make rust-test and make builder-checks gives up in a tree with uncommitted work: 'git update-index refused the stages' (rust/gate/crates/land_carry/src/carry/foresee.rs:114) and once exit 124, in b6 on 2026-12-24 (491 T52's report); the checks then go on with the conflict unasked
+      research: rendering
+- [ ] T82 [bugfix] [kind: local/tooling] the pair guard's cached engine key never refreshes: engine_key (rust/guard/run_state/src/guards/pair_hooks/state.rs) keeps <tree git dir>/pairing-key until a .py under l7r/ or pool/ is newer, and git ls-files counts 0 such files (2026-12-24), so a review of a unit with no snapshot is recorded at an old key; ask the engine's Rust sources and specs instead
+      research: rendering
+- [ ] T83 [kind: docs/tooling] two texts still say neither the gate nor the review runs alone, against REVIEW_ON_GREEN_GATE.gate_as_typed (383 FR-003): the printf opening make verify's recipe (Makefile) and docs/guidance/engine/loop.md, The paired gate
+      research: rendering
+- [ ] T85 [kind: docs/tooling] no card names the review prerequisites a dispatch is refused for (REVIEW_PREREQ_OK; prerequisites in rust/guard/run_state/src/guards/pair_hooks/review.rs, check in rust/gate/crates/reviews/src/reviews/prereq.rs; feature 240's: a finding with no record, a stale or partial map, a figure with no record): name its rule on REVIEW_ON_GREEN_GATE or rule it another ident's by docs/process/placement-checklist.md
+      research: rendering
