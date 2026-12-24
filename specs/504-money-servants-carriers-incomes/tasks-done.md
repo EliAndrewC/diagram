@@ -14,6 +14,10 @@
 - [x] T04 [kind: docs/map] The reply on diagram#33, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D3, D7; FR-001, FR-002, FR-006, FR-009, FR-011)
       research: rendering
       verify: DONE. the reply posted on diagram#33 on 2026-12-23 (issuecomment-7985585581), taken in by gm-assistant
+- [x] T05 [kind: docs/map] S3+C3, queue C: what a year brought in, diagram#39 Q1-Q4 (D1, D4-D7; FR-001 to FR-009, FR-011) - briefs/s3-write.md, then briefs/c3-check.md, in a free page tree, after 488's queue 3 has landed or, where it does not land, with the peddler's day searched and answered here (a continuation and its checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0424 to 0427 and 0445 on staging, their second round of checks at 3a6b483d9d; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [x] T08 [kind: docs/map] The correction of 0115 and 0361, after queue A has landed and outside it: read Isoda 2002, pp. 88-104, on the page images first (key isoda-2002-tsuyama-chugen); where the page bears it, 0115 says that some of Tsuyama's samurai service was done by villagers who came in from their homes, and 0361 that the domain's own chugen were largely such men - the pass's explanation of the pay gap left out unless the author gives it; done once with feature 487's T10, which rewords the registry entry 0361 cites: together, or whichever is second reading the first (D8)
       research: physical
       - [x] research pass  - [x] source passages confirmed on the page images by the session and by quote-check (the source-reader itself did not run)  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
