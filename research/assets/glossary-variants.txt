@@ -803,6 +803,7 @@ chinquapin	chinquapin
 chinquapins	chinquapin
 cho	cho
 cho-bu	cho
+cho-han	cho-han
 cho-hanare	machi-hanare
 chobu	cho
 chochin	chochin
@@ -1373,6 +1374,7 @@ dozo-zukuri	dozo-zukuri
 dozō	kura
 dqhd	DQHD
 draft history of qing	Draft History of Qing
+dragon year	year of the dragon
 dragon-bone water wheel	chain pump
 dragon-bone water wheels	chain pump
 dragon-bone wheel	chain pump
@@ -1624,6 +1626,8 @@ facing stones	facing stone
 fair market rent	fair market rent
 fairway	fairway
 fall line	fall line
+false mother	false mother
+false mothers	false mother
 fan foot	fan foot
 fan head	alluvial fan
 fan middle	fan middle
@@ -2659,6 +2663,7 @@ house chancellery	House Chancellery
 house lamb	house lamb
 house manager	yamori
 house manager's	yamori
+house of assignation	assignation house
 house of correction	house of correction
 house pad	house pad
 house pads	house pad
@@ -2671,6 +2676,7 @@ household-register district	household-register district
 household-register districts	household-register district
 houseman	gokenin
 housemen	gokenin
+houses of assignation	assignation house
 houses of correction	house of correction
 houzhaofang	houzhaofang
 hsien	hsien
@@ -3125,6 +3131,8 @@ kaki	Diospyros kaki
 kaki-ire	kaki-ire
 kakiire	kaki-ire
 kakiyaku	kakiyaku
+kakoi	kakoi
+kakoi's	kakoi
 kakoigura	kakoigura
 kalgan	Kalgan
 kamado	kamado
@@ -3897,6 +3905,8 @@ matsutake	matsutake
 mature harappan	Harappan
 mayasaki	mayasaki
 mead	mead
+meal-selling	meshimori
+meal-serving	meshimori
 meander	meander
 meandering	meander
 medake	medake
@@ -3918,6 +3928,8 @@ meitoku	Meitoku
 meiwa	Meiwa
 meiwa era	Meiwa
 mejika	mejika
+mekuri	mekuri
+mekuri cards	mekuri
 melon on the vine	melon-on-the-vine
 melon-on-the-vine	melon-on-the-vine
 memorial	memorial
@@ -4054,6 +4066,7 @@ mizugashira	mizugashira
 mizuguchi	mizuguchi
 mizujiri	mizujiri
 mizuka	mizuya
+mizukin	mizukin
 mizunara	mizunara
 mizunoe	mizunoe
 mizunomi	mizunomi
@@ -4089,6 +4102,7 @@ money shops	money shop
 mongol yam	yam
 monk outlet	monk outlet
 monk-style outlet	monk outlet
+monkey year	year of the dragon
 monme	monme
 monospecific	monospecific
 monsoon	monsoon
@@ -4912,6 +4926,7 @@ raper	raper
 rapeseed	rape
 rapeseed cake	rapeseed cake
 rapeseed cakes	rapeseed cake
+rat year	year of the dragon
 rat-guard	nezumi-gaeshi
 rat-guards	nezumi-gaeshi
 rations for 6	rations for two
@@ -5122,6 +5137,7 @@ rolling hooks	rolling hook
 rolls	rolled
 ronin	ronin
 ronins	ronin
+rooster year	year of the tiger
 root-cut	root-cut
 root-cutting	root-cut
 rosca	ROSCA
@@ -5385,6 +5401,8 @@ seed's	seed
 seeds	seed
 segaki	segaki
 segi-ita	segi-ita
+segment house	segment house
+segment houses	segment house
 seigaiha	seigaiha
 seijoue	seijoue
 seine	seine
@@ -5767,6 +5785,7 @@ smoke louvres	kemuridashi
 smoked fillet	fish fillet
 smoked fillets	fish fillet
 smyrna raisins	Smyrna raisins
+snake year	year of the dragon
 snow-viewing lantern	yukimi
 so village	so village
 so villages	so village
@@ -6307,6 +6326,7 @@ tensuioke	tensuioke
 tera-machi	teramachi
 terakoya	terakoya
 teramachi	teramachi
+terasen	terasen
 terauke	terauke
 terauke seido	terauke
 terihaboku	Alexandrian laurel
