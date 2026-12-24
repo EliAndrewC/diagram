@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T06 [kind: docs/map] The reply on diagram#45, after queue C lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on feature 504's fishermen question named by file or answered here first, the comparative question named as comparative (D4, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
+- [x] T06 [kind: docs/map] The reply on diagram#45, after queue C lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on feature 504's fishermen question named by file or answered here first, the comparative question named as comparative (D4, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
       research: rendering
-      verify: the reply is on diagram#45
+      verify: DONE. the reply posted on diagram#45 on 2026-12-23 (issuecomment-7986076648), taken in by gm-assistant
 - [ ] T07 [kind: docs/map] The close, once all three queues, T08 and T09 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, with a line for each question T08 and T09 changed, and make impl-check F=508 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=508` reports nothing missing
