@@ -14,7 +14,9 @@
 // task, and a build half, a batch's fix-up and an integrate repair do not go onto the tip this way (`onto_staging::refused`).
 
 use std::collections::HashSet;
-use std::path::Path;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 use l7r_base::builder_pool::{self, Base};
 use l7r_base::tempdir::TempDir;
@@ -39,6 +41,23 @@ const SHOWN: usize = 5;
 const USAGE: &str =
     "usage: l7r-gate meets-staging refuse|compile   (scripts/gates/meets-staging.sh asks it)\n";
 
+// The file each step of the ask is written to as it begins, `<seconds since 1970> <step>`: the script that asks ends an ask past its time
+// and says from it what the time went to. None where it is not named.
+#[derive(Default)]
+pub(super) struct Steps(pub(super) Option<PathBuf>);
+
+impl Steps {
+    // The variable `scripts/gates/meets-staging.sh` names the file in.
+    const VAR: &str = "L7R_MEETS_STEPS";
+
+    fn begin(&self, step: &str) {
+        let Some(at) = &self.0 else { return };
+        let now = UNIX_EPOCH.elapsed().unwrap_or_default().as_secs_f64();
+        let file = std::fs::File::options().append(true).open(at);
+        let _ = file.and_then(|mut f| writeln!(f, "{now:.3} {step}"));
+    }
+}
+
 // The conflict of one tree's work with `staging`.
 struct Met {
     found: Found,
@@ -50,21 +69,23 @@ struct Met {
 }
 
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
-    cli_at(args, cwd, &base)
+    let steps = Steps(std::env::var_os(Steps::VAR).map(PathBuf::from));
+    cli_at(args, cwd, &base, &steps)
 }
 
-// [`cli`], the knob `hand-in-base` read by `knob`.
+// [`cli`], the knob `hand-in-base` read by `knob`, its steps written by `steps`.
 pub(super) fn cli_at(
     args: &[String],
     cwd: &Path,
     knob: &dyn Fn(&Path) -> Result<Base, String>,
+    steps: &Steps,
 ) -> Reply {
     let refuse = match args {
         [form] if form == "refuse" => true,
         [form] if form == "compile" => false,
         _ => return said(USAGE.to_owned(), 2),
     };
-    match met(cwd, knob) {
+    match met(cwd, knob, steps) {
         Ok(None) => said(String::new(), 0),
         Ok(Some(met)) if met.resolving && !refuse => said(notice(&met), 0),
         Ok(Some(met)) => said(refusal(&met), CONFLICT),
@@ -72,7 +93,12 @@ pub(super) fn cli_at(
     }
 }
 
-fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Option<Met>, String> {
+fn met(
+    cwd: &Path,
+    knob: &dyn Fn(&Path) -> Result<Base, String>,
+    steps: &Steps,
+) -> Result<Option<Met>, String> {
+    steps.begin("the tree's hold and base");
     let top = l7r_gate_task_base::place::repo_root(cwd);
     let held = |t: &builder_pool::Tree| !t.free() && t.tree == top;
     let common = common_of(cwd)?;
@@ -84,23 +110,28 @@ fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Optio
     }
     let tip = branches::tip(&top, STAGING)?.ok_or(format!("{STAGING} does not exist"))?;
     let head = must(&top, &["rev-parse", "HEAD"])?;
-    // asked last where it can be: it reads the pool's whole log
+    // asked last, and once, where it can be: it reads the pool's log and every task's ref
     let args = [hold.tasks.join(","), hold.feature.clone()];
     let found = || {
+        steps.begin("the pool's log and the tasks' refs");
         builder_done::found(&args, &top, Words::plain("asked before the checks", ""))
             .map_err(|no| no.stderr)
     };
     let onto = ["merge-base", "--is-ancestor", &head, &tip];
+    let mut asked = None;
     let from = if git(&top, &onto)?.0 == 0 {
         // nothing is folded: `staging` holds every commit of the tree
         head
     } else {
-        since_base::folds_to(&found()?, &top, Base::Staged)?.map_or(head, |(_, to)| to)
+        let to = since_base::folds_to(asked.insert(found()?), &top, Base::Staged)?;
+        to.map_or(head, |(_, to)| to)
     };
+    steps.begin("what the work and staging each changed");
     let both = both_changed(&top, &from, &tip)?;
     if both.is_empty() {
         return Ok(None);
     }
+    steps.begin("the work written as a commit");
     let dir = TempDir::new("l7r-meets-staging");
     let index = dir.path().join("index");
     // a file the work deleted may stand elsewhere under another name, which git finds among the new files
@@ -116,6 +147,7 @@ fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Optio
     };
     let commit = ["commit-tree", &work, "-p", &from, "-m", "asked of staging"];
     let sha = must(&top, &commit)?;
+    steps.begin("the merge and the rules of its conflicts");
     let files = foresee::stops(&top, &sha, &tip)?;
     if files.is_empty() {
         return Ok(None);
@@ -125,7 +157,7 @@ fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Optio
         Ok::<_, String>(git(&top, &["rev-parse", "-q", "--verify", &at])?.0 == 0)
     };
     let resolving = hold.tasks.first().map_or(Ok(false), standing)?;
-    let found = found()?;
+    let found = asked.map_or_else(found, Ok)?;
     Ok(onto_staging::refused(&found).is_none().then_some(Met {
         found,
         tip,
