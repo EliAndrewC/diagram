@@ -7,3 +7,4 @@ T53 fix crates=- files=docs/process/TOOL_CALLS_BATCHED procedure=process-decisio
 T54 fix crates=- files=docs/process/UNCOMMITTED_WORK_NOT_DISCARDED procedure=process-decision-conversion
 T55 fix crates=- files=docs/process/GUARD_EDIT_STATES_REASON procedure=process-decision-conversion
 T56 fix crates=- files=docs/process/SPEC_REVIEWED_BEFORE_BUILD procedure=process-decision-conversion
+T85 fix crates=- files=docs/process/AGENT_WAVE_THROUGH_WORKFLOW procedure=process-decision-conversion
