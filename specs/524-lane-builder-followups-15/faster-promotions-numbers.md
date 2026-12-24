@@ -46,3 +46,20 @@ For the talk with the GM that sets the strategy; no spec, plan or build of 525 b
 3. One bad change does not hold the others: the good part of a batch goes on first.
 4. A red batch retests only what failed.
 5. Finer crates, so that a batch compiles less.
+
+## Added 2026-12-24, 4:13 PM ET
+
+**A cheap failure told last (check-3890).** 36.5 minutes, red on one test of `rust/gate/crates/core` that reads the crates' manifests against a table and takes seconds. It ran last, after every compile. Failures of this kind (tables, lists, manifests) could be told in the first minute. Mended and moved to develop by hand; the mend's own test waited about 12 minutes to compile.
+
+**Tool builds (builds / minutes).**
+
+| who | Dec 22 | Dec 23 | Dec 24 to about 3 PM |
+|---|---|---|---|
+| builders changing that tool or a library of it | 401 / 1889 | 247 / 1620 | 10 / 72 |
+| builders changing neither, or unknown | 33 / 117 | 14 / 98 | 1 / 8 |
+| develop's shared copy | 75 / 267 | 180 / 967 | 114 / 339 |
+| coordinator, research, review and fix folders | 28 / 191 | 72 / 371 | 36 / 252 |
+| promotion | 4 / 17 | 40 / 106 | 20 / 44 |
+| all | 541 / 2480 | 553 / 3162 | 181 / 716 |
+
+The shared copy takes about 3 minutes each time: how often it is rebuilt is a question for the talk.

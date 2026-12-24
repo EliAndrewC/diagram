@@ -68,3 +68,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T85 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T55, the conversion of `UNRELATED_HISTORY_REFUSED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T90 [blocking] [bugfix] [kind: local/tooling] a task's line that names only a bare folder of crates (rust/gate, rust/guard) as where a search ran is held behind any tree that works under it: on 2026-12-24 498 T22, 499 T65 and 491 T54, the first a priority of the GM's, stood 78 minutes behind 526 T59's tree for the words 'git grep over rust/gate', and make builder-next printed that rewording the line frees it, which nobody read. A folder that holds crates and is no crate is read as evidence, not as a file to edit; one test for each of the two folders
+      research: rendering
