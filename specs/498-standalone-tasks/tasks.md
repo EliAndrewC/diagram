@@ -39,3 +39,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T26 [kind: local/tooling] the stale-terms header repeats the refusal it is printed under: 'each names a subject whose value CHANGED and still carries the old value' cut to 'stale-terms: N candidate(s):' in rust/gate/crates/record/src/record/stale_terms.rs line 406 and its worst case in rust/guard/src/suite_tools/messages/worst.rs line 79, its wordings reviewed again (message-check, 2026-12-24, on T21)
       research: rendering
+- [ ] T27 [kind: local/tooling] the lane's copy of a commit cut before the move is tested on a tip that holds the move (lands before T13): pick_copy (rust/gate/crates/land_carry/src/carry/taken.rs) asks relaid::onto, and its tests in carry/taken/tests.rs and the lane crates all pick on a tip without the move, so the copy written again in the new layout has never been run (498 T11's report, 2026-12-24)
+      research: rendering
