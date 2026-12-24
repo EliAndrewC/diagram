@@ -47,14 +47,22 @@ pub fn task_for(text: &str, feature: &str, task: &str) -> Option<String> {
 }
 
 // The features a close-out of one of `feature`'s conversions may stand in: its own, first, then the successors its spec under `root`
-// names, which take the tasks a feature at its task cap can no longer hold.
+// names, theirs and so on, nearest first, each once: a successor at its own task cap names the next.
 #[must_use]
 pub fn keys(root: &Path, feature: &str) -> Vec<String> {
-    let spec = at(root, feature)
-        .and_then(|d| std::fs::read_to_string(d.join("spec.md")).ok())
-        .unwrap_or_default();
     let mut all = vec![feature.to_owned()];
-    all.extend(successors(&spec));
+    let mut read = 0;
+    while let Some(key) = all.get(read).cloned() {
+        let spec = at(root, &key)
+            .and_then(|d| std::fs::read_to_string(d.join("spec.md")).ok())
+            .unwrap_or_default();
+        for next in successors(&spec) {
+            if !all.contains(&next) {
+                all.push(next);
+            }
+        }
+        read += 1;
+    }
     all
 }
 
@@ -103,6 +111,27 @@ mod tests {
         assert_eq!(keys(&dir, "500"), ["500", "503", "504"]);
         assert_eq!(keys(&dir, "777"), ["777"]);
         assert_eq!(homes(&dir, "500").len(), 2);
+    }
+
+    // 502 named 511, 511 named 516 and 516 named 519, where the close-out of 502 T61 stood unfound (2026-12-24)
+    #[test]
+    fn a_close_out_is_found_at_the_end_of_a_chain_of_successors_and_a_ring_of_them_ends() {
+        let dir = l7r_base::tempdir::TempDir::new("close-out-chain");
+        let put = |p: &str, text: &str| {
+            let to = dir.join("specs").join(p);
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::write(to, text).unwrap();
+        };
+        put("502-a/spec.md", "**Successors**: 511\n");
+        put("511-b/spec.md", "**Successors**: 516\n");
+        put("516-c/spec.md", "**Successors**: 502, 519\n");
+        let own = title("502", "T61", "SOME_RULE");
+        put("519-d/tasks.md", &format!("- [ ] T39 {own}\n"));
+        assert_eq!(keys(&dir, "502"), ["502", "511", "516", "519"]);
+        assert_eq!(
+            open_task(&dir, "502", "T61"),
+            Some(("519".into(), "T39".into()))
+        );
     }
 
     #[test]
