@@ -419,15 +419,21 @@ fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> 
 
 // The [`DISPATCHED`] moves of `lines` no [`ENDED`] move answers (by its output file).
 fn open(lines: &[Value]) -> Vec<&Value> {
-    let is = |l: &Value, m: &str| l["event"] == moves::MOVE && l["move"] == m;
+    unanswered(lines, DISPATCHED, ENDED)
+}
+
+// The `asked` moves of `lines` that no `answer` move answers, by the output file both name. The answers are gathered in one pass: the
+// runner asks this several times a poll, and a search of the whole log for each move asked cost it seconds a time, more as the log grew.
+fn unanswered<'a>(lines: &'a [Value], asked: &str, answer: &str) -> Vec<&'a Value> {
+    let is = |l: &&Value, m: &str| l["event"] == moves::MOVE && l["move"] == m;
+    let answered: std::collections::HashSet<Option<&str>> = lines
+        .iter()
+        .filter(|l| is(l, answer))
+        .map(|l| l["agent_log"].as_str())
+        .collect();
     lines
         .iter()
-        .filter(|l| is(l, DISPATCHED))
-        .filter(|d| {
-            !lines
-                .iter()
-                .any(|e| is(e, ENDED) && e["agent_log"] == d["agent_log"])
-        })
+        .filter(|l| is(l, asked) && !answered.contains(&l["agent_log"].as_str()))
         .collect()
 }
 
