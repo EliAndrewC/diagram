@@ -864,6 +864,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T30 (the tests that read the whole repository)": {
+   "sha256": "f3d7d30544751349f8f2d5a9f39f52c4946a373abd4539b123da98e58a925e36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "b4535d013d5b63bb0d18fad35219a47c3b074510901ad257994efb9af588af1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "807fc105416ab5b528f599c37936c42a656eb542bf613207b7834eb78bc08c53",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6018,6 +6036,65 @@
      "why": "Matches the task line and the GM's bars, which the section cites. The section does not claim to replace FR-002's branch coverage or FR-006's tier minutes and split; those still bind."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T30 (the tests that read the whole repository)",
+    "### T30 Approach (checklist part A)",
+    "### T30 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30.2",
+     "summary": "Each real-tree scan becomes a function of the tree's root, run by a new `check tree-scans`, one new step of `make static`, asked by the landing's gate",
+     "class": "within",
+     "why": "The GM named a test scanning the entire repo as one to optimize (2026-12-21) and wants builders' tests fast; the task line asks for each scan to become a check run where the tree's checks run. Every scan is still asked of the whole tree."
+    },
+    {
+     "id": "T30.2b",
+     "summary": "A scan that an existing step already runs over the real tree is not added twice; its test goes and the table names the step (items 2 and 4)",
+     "class": "within",
+     "why": "The scan still runs before a landing by the named step, and FR-004's map names the replacement; nothing is dropped."
+    },
+    {
+     "id": "T30.3",
+     "summary": "Which scans move into tree-scans, the measurement document included, which only `make quick` asks today",
+     "class": "within",
+     "why": "It enumerates the task's class of tests; the measurement document gains a landing check, so nothing is lost."
+    },
+    {
+     "id": "T30.5",
+     "summary": "The guard's real-tree derivation tests become `l7r-guard deps --check`, a second make static step",
+     "class": "within",
+     "why": "The same treatment in another binary, because no gate crate may depend on the guard; the scan is kept."
+    },
+    {
+     "id": "T30.6",
+     "summary": "Each rule keeps or gains a fixture unit test; fixture tests over 100 ms are made faster, those over 10 ms where the fix is mechanical",
+     "class": "within",
+     "why": "The GM: definitely fix anything over 100 ms and probably anything over 10 ms if that seems doable. The condition on the lower bar is his own."
+    },
+    {
+     "id": "T30.7",
+     "summary": "A tree fault is found at the landing's make static and no longer in the correctness tier's or a builder's run of the crate; no builder step is added",
+     "class": "within",
+     "why": "Follows from the task line's direction and serves the purpose, iteration not bottlenecked on tests. Every rule is still asked before anything reaches main, so no protection is removed, only its time changed."
+    },
+    {
+     "id": "T30.8",
+     "summary": "The map of removed and kept tests is kept-slow/T30.tsv, with a reason for each test kept over the lower bar",
+     "class": "within",
+     "why": "Meets FR-004 and SC-002; only the file's place differs from D4's plan/map-<module>.tsv, and every kept test over 10 ms is still named with its reason."
+    },
+    {
+     "id": "T30.A5",
+     "summary": "Order: after T24 and T38, before T09's closing census",
+     "class": "within",
+     "why": "Sequencing only; the before and after are still measured (FR-006)."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -8201,6 +8278,62 @@
      "summary": "Green is every test under the bar or named with its reason; before and after are the tests' serial seconds by the census's scripts",
      "class": "within",
      "why": "Matches the task line and the GM's bars, which the section cites. The section does not claim to replace FR-002's branch coverage or FR-006's tier minutes and split; those still bind."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "13e587edd54229c0f0d6bef5253f42aa7164762f73f68f2c5f47ff614bdca63c",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T30.2",
+     "summary": "Each real-tree scan becomes a function of the tree's root, run by a new `check tree-scans`, one new step of `make static`, asked by the landing's gate",
+     "class": "within",
+     "why": "The GM named a test scanning the entire repo as one to optimize (2026-12-21) and wants builders' tests fast; the task line asks for each scan to become a check run where the tree's checks run. Every scan is still asked of the whole tree."
+    },
+    {
+     "id": "T30.2b",
+     "summary": "A scan that an existing step already runs over the real tree is not added twice; its test goes and the table names the step (items 2 and 4)",
+     "class": "within",
+     "why": "The scan still runs before a landing by the named step, and FR-004's map names the replacement; nothing is dropped."
+    },
+    {
+     "id": "T30.3",
+     "summary": "Which scans move into tree-scans, the measurement document included, which only `make quick` asks today",
+     "class": "within",
+     "why": "It enumerates the task's class of tests; the measurement document gains a landing check, so nothing is lost."
+    },
+    {
+     "id": "T30.5",
+     "summary": "The guard's real-tree derivation tests become `l7r-guard deps --check`, a second make static step",
+     "class": "within",
+     "why": "The same treatment in another binary, because no gate crate may depend on the guard; the scan is kept."
+    },
+    {
+     "id": "T30.6",
+     "summary": "Each rule keeps or gains a fixture unit test; fixture tests over 100 ms are made faster, those over 10 ms where the fix is mechanical",
+     "class": "within",
+     "why": "The GM: definitely fix anything over 100 ms and probably anything over 10 ms if that seems doable. The condition on the lower bar is his own."
+    },
+    {
+     "id": "T30.7",
+     "summary": "A tree fault is found at the landing's make static and no longer in the correctness tier's or a builder's run of the crate; no builder step is added",
+     "class": "within",
+     "why": "Follows from the task line's direction and serves the purpose, iteration not bottlenecked on tests. Every rule is still asked before anything reaches main, so no protection is removed, only its time changed."
+    },
+    {
+     "id": "T30.8",
+     "summary": "The map of removed and kept tests is kept-slow/T30.tsv, with a reason for each test kept over the lower bar",
+     "class": "within",
+     "why": "Meets FR-004 and SC-002; only the file's place differs from D4's plan/map-<module>.tsv, and every kept test over 10 ms is still named with its reason."
+    },
+    {
+     "id": "T30.A5",
+     "summary": "Order: after T24 and T38, before T09's closing census",
+     "class": "within",
+     "why": "Sequencing only; the before and after are still measured (FR-006)."
     }
    ],
    "verdict": "CLEAR"

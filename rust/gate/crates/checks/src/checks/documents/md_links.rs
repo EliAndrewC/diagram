@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use super::{files_under, re, read, rel, root};
+use super::{files_under, re, read, rel};
 
 // The directories whose `.md` files are checked, at every depth: the guidance and process pages, and the pool's notes.
 const TREES: [&str; 2] = ["docs", "pool"];
@@ -19,7 +19,7 @@ const NOT_RELATIVE: &str = r"^(?:/|#|[A-Za-z][A-Za-z0-9+.-]*:)";
 
 // Each relative link target in each `.md` file under `docs/` and `pool/` of `root` that resolves to no file or directory from that
 // file's own directory, as `<file>:<line>: <target> ...`, naming its fix.
-fn dead(root: &Path) -> Vec<String> {
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let (link, not_relative) = (re(LINK), re(NOT_RELATIVE));
     let mut out = Vec::new();
     for page in TREES.iter().flat_map(|t| files_under(&root.join(t), ".md")) {
@@ -41,42 +41,42 @@ fn dead(root: &Path) -> Vec<String> {
     out
 }
 
-#[test]
-fn every_relative_md_link_under_docs_and_pool_resolves() {
-    assert_eq!(dead(&root()), Vec::<String>::new());
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn a_link_one_level_off_or_to_a_deleted_file_is_caught() {
-    let dir = crate::checks::scratch("md-links");
-    crate::checks::tests::put(&dir, "docs/process/worktrees.md", "");
-    crate::checks::tests::put(&dir, "tests/hooks/test-x.sh", "");
-    std::fs::create_dir_all(dir.join("rust/guard")).unwrap();
-    crate::checks::tests::put(
+    #[test]
+    fn a_link_one_level_off_or_to_a_deleted_file_is_caught() {
+        let dir = crate::checks::scratch("md-links");
+        crate::checks::tests::put(&dir, "docs/process/worktrees.md", "");
+        crate::checks::tests::put(&dir, "tests/hooks/test-x.sh", "");
+        std::fs::create_dir_all(dir.join("rust/guard")).unwrap();
+        crate::checks::tests::put(
         &dir,
         "docs/process/guards/01-guard-table.md",
         "| a | [w](worktrees.md#top) [r](../rust/guard/) [u](https://x.org/) [h](#here) [abs](/etc) []() |\n\
          | b | [w](../worktrees.md) [r](../../../rust/guard/) [f](../worktrees.md#top) |\n",
     );
-    crate::checks::tests::put(
-        &dir,
-        "docs/process/X/history.md",
-        "[t](../../tests/hooks/test-x.sh) [t](../../../tests/hooks/test-x.sh)\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        "pool/m/m.notes.md",
-        "[p](../../l7r/diagram/tools/pack_audit/CLAUDE.md)\n",
-    );
-    crate::checks::tests::put(&dir, "elsewhere/x.md", "[n](nowhere.md)\n");
-    let fix = "resolves to no file from the page's own directory - repoint it at the file's present path, counting the ../ levels from this page, or drop the link where the file is gone";
-    assert_eq!(
-        dead(&dir),
-        [
-            format!("docs/process/X/history.md:1: ../../tests/hooks/test-x.sh {fix}"),
-            format!("docs/process/guards/01-guard-table.md:1: worktrees.md#top {fix}"),
-            format!("docs/process/guards/01-guard-table.md:1: ../rust/guard/ {fix}"),
-            format!("pool/m/m.notes.md:1: ../../l7r/diagram/tools/pack_audit/CLAUDE.md {fix}"),
-        ]
-    );
+        crate::checks::tests::put(
+            &dir,
+            "docs/process/X/history.md",
+            "[t](../../tests/hooks/test-x.sh) [t](../../../tests/hooks/test-x.sh)\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            "pool/m/m.notes.md",
+            "[p](../../l7r/diagram/tools/pack_audit/CLAUDE.md)\n",
+        );
+        crate::checks::tests::put(&dir, "elsewhere/x.md", "[n](nowhere.md)\n");
+        let fix = "resolves to no file from the page's own directory - repoint it at the file's present path, counting the ../ levels from this page, or drop the link where the file is gone";
+        assert_eq!(
+            scan(&dir),
+            [
+                format!("docs/process/X/history.md:1: ../../tests/hooks/test-x.sh {fix}"),
+                format!("docs/process/guards/01-guard-table.md:1: worktrees.md#top {fix}"),
+                format!("docs/process/guards/01-guard-table.md:1: ../rust/guard/ {fix}"),
+                format!("pool/m/m.notes.md:1: ../../l7r/diagram/tools/pack_audit/CLAUDE.md {fix}"),
+            ]
+        );
+    }
 }

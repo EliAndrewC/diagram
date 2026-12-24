@@ -1,35 +1,26 @@
-// The checks of the documents and the agent files, run as tests over the real tree. They live in the `checks` crate because its tests
-// declare the whole tree as what they read (`reads = ["."]` in its `Cargo.toml`), so `make rust-test` runs them again whenever a file they
-// read changes.
+// The scans of the documents and the agent files, each asked of the real tree by `l7r-gate check tree-scans` (`tree_scans.rs`).
 //
-// Most checks are a function that returns its problems, each one naming its fix, and a real-tree test that asserts the list is empty, so a
-// failure prints every problem with its fix. A second test seeds the defects, to prove that the messages fire. `item_labels` and
-// `source_tags_file` only run a check of another crate over the real tree.
+// A scan is a function of the tree's root that returns its problems, each one naming its fix. Its unit tests seed the defects in a scratch
+// tree, to prove that the messages fire, and read nothing of the real one. `item_labels` and `source_tags_file` only ask another crate.
 
 pub(super) mod agent_models;
-mod agent_waves;
-mod citation_inventory;
-mod claude_md_quotes;
-mod derived_quick;
-mod docs_mechanism;
-mod item_labels;
-mod md_links;
-mod modal_split_pointer;
-mod one_root_claude_md;
-mod regex_scans;
-mod research_boxes;
-mod settlement_review_contract;
-mod source_tags_file;
+pub(super) mod agent_waves;
+pub(super) mod citation_inventory;
+pub(super) mod claude_md_quotes;
+pub(super) mod derived_quick;
+pub(super) mod docs_mechanism;
+pub(super) mod item_labels;
+pub(super) mod md_links;
+pub(super) mod modal_split_pointer;
+pub(super) mod one_root_claude_md;
+pub(super) mod regex_scans;
+pub(super) mod research_boxes;
+pub(super) mod settlement_review_contract;
+pub(super) mod source_tags_file;
 
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
-
-// The repository the tests check. It is read from the environment at run time, which `cargo test` and the coverage run both set, and not
-// baked in by `env!`, so that a built test binary can be pointed at another copy of the tree.
-fn root() -> PathBuf {
-    PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../..")
-}
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap()
@@ -90,18 +81,23 @@ fn files_under(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     out
 }
 
-#[test]
-fn the_walks_find_files_at_every_depth_and_skip_a_linked_directory() {
-    let dir = crate::checks::scratch("documents-walk");
-    crate::checks::tests::put(&dir, "a.sh", "");
-    crate::checks::tests::put(&dir, "x/b.sh", "");
-    crate::checks::tests::put(&dir, "x/c.py", "");
-    std::os::unix::fs::symlink(dir.join("x"), dir.join("linked")).unwrap();
-    let found: Vec<String> = files_under(&dir, ".sh")
-        .iter()
-        .map(|p| rel(p, &dir))
-        .collect();
-    assert_eq!(found, ["a.sh", "x/b.sh"]);
-    assert_eq!(rel(Path::new("/elsewhere/f"), &dir), "/elsewhere/f");
-    assert_eq!(read(&dir.join("absent")), "");
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_walks_find_files_at_every_depth_and_skip_a_linked_directory() {
+        let dir = crate::checks::scratch("documents-walk");
+        crate::checks::tests::put(&dir, "a.sh", "");
+        crate::checks::tests::put(&dir, "x/b.sh", "");
+        crate::checks::tests::put(&dir, "x/c.py", "");
+        std::os::unix::fs::symlink(dir.join("x"), dir.join("linked")).unwrap();
+        let found: Vec<String> = files_under(&dir, ".sh")
+            .iter()
+            .map(|p| rel(p, &dir))
+            .collect();
+        assert_eq!(found, ["a.sh", "x/b.sh"]);
+        assert_eq!(rel(Path::new("/elsewhere/f"), &dir), "/elsewhere/f");
+        assert_eq!(read(&dir.join("absent")), "");
+    }
 }

@@ -121,3 +121,12 @@
   helper, or whose code names a script directly in `scripts/` or `scripts/hooks/` or a `*-gate.sh`, keeps its key when that source
   changes and is skipped as green.
 - **Reopens**: an edit of the guard's Rust turns red a suite that names l7r-guard or l7r-gate only in a comment, so the comment was the one sign of a real dependency (523 T76).
+
+## The real tree asked by a check (2026-12-24, 491 T30)
+
+- **Weighed**: the four tests that held the derivation to the real tree read every script in an unoptimized build, so each builder's run
+  of the guard's tests paid for the size of the repository. Either make them faster or ask the same rules once a landing.
+- **Taken**: in `derivation_tested`, `l7r-guard deps --check` as a step of `make static`, with a unit test of it on a small tree.
+- **Rejected**: a scan inside the gate's `check tree-scans`, since no gate crate may depend on the guard. The test 523 T57 is about was not
+  carried over: over a list of one guard its floor held nothing.
+- **Reopens**: a derivation broken on `staging` that is met only at the landing, and costs more there than the tests did.

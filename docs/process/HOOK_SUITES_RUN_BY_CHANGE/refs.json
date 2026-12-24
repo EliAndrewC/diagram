@@ -38,6 +38,14 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
     },
     {
+      "file": "rust/guard/src/suite_tools/deps/check.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/check.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
       "file": "rust/guard/src/suite_tools/deps/own.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
@@ -48,6 +56,10 @@
     {
       "file": "rust/guard/src/suite_tools/trace.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     }
   ],
   "named_by": [
@@ -65,12 +77,14 @@
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
     "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/src/suite_tools/deps.rs",
+    "rust/guard/src/suite_tools/deps/check.rs",
     "rust/guard/src/suite_tools/deps/own.rs",
     "rust/guard/src/suite_tools/deps/own/readers.rs",
     "rust/guard/src/suite_tools/deps/own/tests.rs",
     "rust/guard/src/suite_tools/deps/tests.rs",
     "rust/guard/src/suite_tools/trace.rs",
     "rust/guard/src/suite_tools/trace/tests.rs",
+    "scripts/gates/static-run.sh",
     "tests/hooks/hookrun.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh"
@@ -131,6 +145,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "477 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "491 T30"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -243,6 +261,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
     },
     {
+      "file": "rust/guard/src/suite_tools/deps/check.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
       "file": "rust/guard/src/suite_tools/deps/own.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
@@ -285,6 +307,10 @@
     {
       "file": "rust/guard/src/suite_tools/trace/tests.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
       "file": "tests/hooks/hookrun.sh",

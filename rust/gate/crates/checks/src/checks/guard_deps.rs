@@ -208,9 +208,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     Outcome::refuse(err)
 }
 
-#[cfg(test)]
-mod feature_sets;
-#[cfg(test)]
-mod outside_sets;
+pub(super) mod feature_sets;
+pub(super) mod outside_sets;
 #[cfg(test)]
 mod tests;

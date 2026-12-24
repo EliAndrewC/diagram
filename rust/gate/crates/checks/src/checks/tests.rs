@@ -128,7 +128,7 @@ fn a_refused_check_is_recorded_refused_and_a_failed_self_test_refuses() {
 // Asserts GUARD_CRATE_NOT_DEPENDED_ON.no_dependent.
 // Asserts GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead.
 #[test]
-fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tree_passes() {
+fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_does_not_passes() {
     let dir = repo("guard-deps");
     let tree = super::scratch("guard-deps-tree");
     put(
@@ -159,11 +159,12 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tre
         "{}",
         refused.stderr
     );
-    let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let passed = cli(
-        &owned(&["guard-deps", "--root", &real.display().to_string()]),
-        &dir,
+    put(
+        &tree,
+        "rust/gate/crates/fixture/Cargo.toml",
+        "[package]\nname = \"l7r_gate_fixture\"\n",
     );
+    let passed = cli(&owned(&["guard-deps", "--root", &at]), &dir);
     assert_eq!(passed.code, 0, "{}", passed.stderr);
     let usage = std::fs::read_to_string(dir.join(".git/tool-usage.jsonl")).unwrap();
     assert!(

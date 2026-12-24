@@ -1,8 +1,5 @@
 // The bar, its carve-out, and the directory ceiling.
 
-use std::fmt::Write as _;
-use std::path::Path;
-
 use super::super::scratch;
 use super::super::tests::{commit, git, put, repo};
 use super::{
@@ -172,48 +169,20 @@ fn the_ceiling_fires_past_the_limit_and_counts_each_file_in_its_own_directory() 
 
 #[test]
 fn a_crowded_directory_fails_the_check() {
-    let dir = repo("crowded");
-    put(&dir, "a.rs", "x = 1\n");
-    // one past the ceiling, placed in git's index by one `update-index` rather than written as 5,001 files: the check counts what git
-    // lists, and writing them would take most of the test's time
-    let entries = (0..=super::MAX_DIR_FILES).fold(String::new(), |mut all, i| {
-        let _ = writeln!(
-            all,
-            "100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\tfull/{i}"
-        );
-        all
-    });
-    let mut index = std::process::Command::new("git");
-    index
-        .arg("-C")
-        .arg(&*dir)
-        .args(["update-index", "--add", "--index-info"]);
-    let done = l7r_base::spawn::fed(&mut index, entries).unwrap();
-    assert!(done.status.success());
-    let refused = ask(&[&dir.display().to_string()]);
+    let dir = scratch("crowded");
+    for i in 0..4 {
+        put(&dir, &format!("full/{i}.rs"), "x = 1\n");
+    }
+    // the ceiling given is 3, so that the case need not write 5,001 files; the command's own is the one `--list` prints
+    let refused = super::check(&dir, "x", &|p| p.to_owned(), 3);
     assert_eq!(refused.code, 1);
-    assert!(
-        refused
-            .stderr
-            .contains("1 director(ies) past the 5,000-file ceiling")
-            && refused.stderr.contains("(+1)  full/")
-    );
-    assert_eq!(ask(&["--list", &dir.display().to_string()]).code, 0);
-}
-
-// FR-008's one end-to-end test (ask:449-T167-realtree): the real tree's files and directories, read several times over; its time grows
-// with the repository.
-// Asserts FILE_LINE_CAP.over_bar_refused.
-#[test]
-fn the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths() {
-    let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    assert_eq!(run(&real).over, Vec::new());
-    assert_eq!(crowded(&real, super::MAX_DIR_FILES), Vec::new());
-    assert!(ask(&["--selftest"]).stdout.contains("selftest ok"));
-    let listed = ask(&["--list"]);
-    assert_eq!(listed.code, 0);
-    assert!(listed.stdout.contains("JUSTIFIED") || listed.stdout.contains("every one of"));
-    assert_eq!(ask(&[]).code, 0);
+    let said = "1 director(ies) past the 3-file ceiling";
+    assert!(refused.stderr.contains(said) && refused.stderr.contains("(+1)  full/"));
+    let at = dir.display().to_string();
+    assert_eq!(ask(&[&at]).code, 0);
+    let list = ask(&["--list", &at]);
+    assert_eq!(list.code, 0);
+    assert!(list.stdout.contains("(ceiling 5,000)"), "{}", list.stdout);
 }
 
 // Asserts FILE_LINE_CAP.over_bar_refused.
@@ -391,4 +360,12 @@ fn the_words_name_every_kind_the_bar_reads() {
     let listed = ask(&["--list", &dir.display().to_string()]).stdout;
     assert!(listed.contains("every one of 1 source files is at or under 1,000 lines"));
     assert!(GUIDANCE.contains("A shell suite") && GUIDANCE.contains("Makefile"));
+}
+
+// Asserts FILE_LINE_CAP.over_bar_refused.
+#[test]
+fn the_self_test_passes_and_a_path_is_shown_under_the_root_the_caller_named() {
+    assert!(ask(&["--selftest"]).stdout.contains("selftest ok"));
+    assert_eq!(super::shown_path(".", "a/b.rs"), "a/b.rs");
+    assert_eq!(super::shown_path("x", "a/b.rs"), "x/a/b.rs");
 }

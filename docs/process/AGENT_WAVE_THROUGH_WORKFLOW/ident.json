@@ -14,7 +14,7 @@
     {"kind": "tool", "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it: the fourth hand launch of a type within ten seconds is refused"},
     {"kind": "tool", "what": "rust/guard/session/src/guards/workflow_hooks.rs cites it: a Workflow call's types and units are held to it"},
     {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs cites it: how long a wave's dispatch waits for its agent"},
-    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs cites it: its tests fail where the authorized jobs and the guard's list differ, or check-wave.js loses its shape"}
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs cites it: its scan, run by `l7r-gate check tree-scans` in make static, fails where the authorized jobs and the guard's list differ, or check-wave.js loses its shape"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "make guard-log over the span of the last 200 landed tasks, the hand waves refused and what the Workflow guard refused (measurements/results/<run>/commands.sh), recorded under measurements/results/"}

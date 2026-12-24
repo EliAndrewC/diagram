@@ -103,19 +103,16 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
 fn a_sheet_kind_is_checked_and_named_apart_from_the_hamlet_kind_of_its_key() {
     let root = engine("registry-sheet", &real_page());
     put(&root, &real_page(), "<h2>Q</h2>");
-    assert!(broken(&root).unwrap().is_empty());
     let gone = format!("{Q}/{}-gone.html", "0002");
     put(
         &root,
         &crate::about::modal_rel(&crate::kinds::SHEET_REGISTRY, "well"),
         &crate::testkit::modal("well", &gone),
     );
-    assert_eq!(
-        broken(&root).unwrap(),
-        [format!("sheet/well: Entry names {gone}")]
-    );
+    // asked by the command alone: each question put to the tree reads every kind of both registries again
     let said = cli_(&args(&[&root.to_string_lossy()]), &root);
     assert!(said.code == 1 && said.stderr.contains("\n  sheet/well: Entry names "));
+    assert_eq!(said.stderr.matches(": Entry names ").count(), 1);
     // the hamlet's well broken too: named by its bare key, and first
     put(
         &root,

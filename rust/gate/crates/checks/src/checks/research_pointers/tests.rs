@@ -144,21 +144,6 @@ fn a_line_with_no_pointer_but_an_old_number_is_still_asked() {
     assert_eq!(refused.stderr.matches("docs/a.md:1:").count(), 1);
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the check run on the live repository, every pointer in it resolving to a
-// fragment; its time grows with the tree.
-//
-// It is a check of the tree rather than of the code, and the coverage build leaves it out: there the regular expressions it runs over
-// every file are instrumented, which makes it many times slower, and the fixture tests reach every line it does
-// (`the_alternation_puts_a_longer_name_first`). The plain run runs it: `make rust-test` owes this crate one after every coverage pass, since
-// such a pass stands for the tests only of a crate that does not read `cfg(coverage)`.
-#[cfg(not(coverage))]
-#[test]
-fn every_pointer_in_the_repository_resolves_to_a_fragment() {
-    let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let done = cli(&[real.display().to_string()]);
-    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
-}
-
 #[test]
 fn a_record_with_no_moved_files_has_no_old_names_to_refuse() {
     let dir = repo("nomap");

@@ -139,20 +139,6 @@ fn no_inventory_names_nothing_and_the_command_line_says_how_to_add_a_row() {
     );
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the check's detector over the live repository's tracked files, which must find
-// a real reader of source (`tests/hooks/test-make-only-hooks.sh`'s `*.rs` find); its time grows with the tree.
-#[test]
-fn the_detector_finds_a_real_reader_on_the_real_tree() {
-    let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let listed = super::super::git_text(&real, &["ls-files"]);
-    let files: Vec<&str> = listed.split_whitespace().collect();
-    let found = super::readers(&real, &files);
-    let pinned = found
-        .iter()
-        .any(|f| f == "tests/hooks/test-make-only-hooks.sh");
-    assert!(pinned, "{found:?}");
-}
-
 // The "Proven on the fixture" table stands in the inventory's part, read after it; a row proven there alone clears it, and with the part
 // gone the row is unproven again.
 #[test]
@@ -170,4 +156,19 @@ fn the_proven_table_is_read_from_the_inventory_s_part() {
     std::fs::remove_file(dir.join(PROVEN)).unwrap();
     assert!(say(&dir)[0]
         .contains("the row `one` of docs/guidance/engine/rust-tooling.md is not proven"));
+}
+
+// Would catch a scan that was green over a detector that found nothing.
+#[test]
+fn the_scan_finds_the_known_reader_or_says_the_detector_lost_it() {
+    let dir = repo("tooling-known-reader");
+    put(
+        &dir,
+        super::KNOWN_READER,
+        "find rust -name '*.rs' | xargs grep x\n",
+    );
+    commit(&dir);
+    assert_eq!(super::scan(&dir), Vec::<String>::new());
+    put(&dir, super::KNOWN_READER, "echo\n");
+    assert!(super::scan(&dir)[0].contains("does not find"));
 }

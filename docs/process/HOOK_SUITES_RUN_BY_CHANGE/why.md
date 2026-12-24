@@ -42,10 +42,11 @@ see what comes through git. Nor is one that read a file git ignores, since the r
 it, and an ignored file has none, so a change to it would not show. Both keep the derived answer. A record made by an older recorder is
 not believed, and the derived answer stands.
 
-`derivation_tested` exists because a wrong derivation looks right: it prints a plausible list. The tests assert that a helper
-reached only through another counts, that every shared helper on disk is known, and that the widely shared ones still reach nearly every
-suite. A number there that falls is the warning, not a gain. The code falls short on the last: that test reads one guard and passes even
-where none reaches the helper, a fault that is filed. A failing one is answered by mending the derivation, never by lowering the test.
+`derivation_tested` exists because a wrong derivation looks right: it prints a plausible list. Unit tests assert on
+small trees that a helper reached only through another counts. `deps --check` asks the real tree, once a landing: every shared helper on
+disk is known, the suite that copies `scripts/` is held to it, and no small suite is held to the whole tree. What nothing asks yet is that
+the widely shared helpers still reach nearly every suite, a fault that is filed. A red one is answered by mending the derivation, never by
+lowering the check.
 
 **Whose green counts.** The greens stand in the git directory that all trees share. `green_kept_by_content` keeps 6 a suite, since
 trees of different content would otherwise replace each other's green: one for each tree thought to run suites at once (a GUESS; nothing

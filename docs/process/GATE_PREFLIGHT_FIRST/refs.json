@@ -38,6 +38,10 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
+      "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
+    },
+    {
       "file": "rust/gate/crates/measure/src/preflight.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },

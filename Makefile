@@ -1773,7 +1773,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 
 # make quick's checks, timed whole by `quick` into its Phase line (feature 451 T153)
 # THE DERIVED FILES (451 T198): each file `make done`'s preflight regenerates is checked here too, so a stale one fails a builder's
-# closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`).
+# closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`, a scan of `check tree-scans`).
 # PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick
 # PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round

@@ -197,86 +197,97 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
     out
 }
 
-#[test]
-fn every_test_build_under_rust_compiles_a_library_with_one_feature_set() {
-    let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let crates = read_all(&real.canonicalize().unwrap());
-    assert!(crates.len() > 30);
-    assert_eq!(problems(&crates), Vec::<String>::new());
+// The scan over every manifest under `root/rust`.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let crates = read_all(root);
+    let mut bad = problems(&crates);
+    if crates.len() <= 30 {
+        bad.push(format!(
+            "only {} crates found under rust/ - the repository's root resolved wrong",
+            crates.len()
+        ));
+    }
+    bad
 }
 
-// A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
-fn seeded() -> BTreeMap<String, Crate> {
-    let low = "[package]\nname = \"low\" # the base\n\n[features]\nkit = []\n";
-    let mid = "[package]\nname = \"mid\"\n[features]\nkit = [\"dep:low\", \"low/kit\", \"more\", \"gone/kit\"]\nmore = []\n[dependencies]\n\
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
+    fn seeded() -> BTreeMap<String, Crate> {
+        let low = "[package]\nname = \"low\" # the base\n\n[features]\nkit = []\n";
+        let mid = "[package]\nname = \"mid\"\n[features]\nkit = [\"dep:low\", \"low/kit\", \"more\", \"gone/kit\"]\nmore = []\n[dependencies]\n\
                serde = { workspace = true }\nlow = { path = \"../low\" }\n[dev-dependencies]\nfar = { path = \"../far\", features = [\"kit\"] }\n";
-    let top = "[package]\nname = \"top\"\n[dependencies]\nmid = { path = \"../mid\" }\nout = { path = \"../../out\" }\n\
+        let top = "[package]\nname = \"top\"\n[dependencies]\nmid = { path = \"../mid\" }\nout = { path = \"../../out\" }\n\
                [dev-dependencies]\nmid = { path = \"./../mid\", features = [\"kit\"] }\n[[bin]]\npath = \"src/main.rs\"\n";
-    let other = "[package]\nname = \"other\"\n[dependencies]\nmid = { path = \"../../x/mid\" }\n";
-    let far = "[package]\nname = \"far\"\n[features]\nkit = []\n";
-    [
-        ("rust/x/low", low),
-        ("rust/x/mid", mid),
-        ("rust/x/top", top),
-        ("rust/y/other", other),
-        ("rust/x/far", far),
-    ]
-    .into_iter()
-    .map(|(dir, text)| (dir.to_owned(), parse(dir, text)))
-    .collect()
-}
+        let other =
+            "[package]\nname = \"other\"\n[dependencies]\nmid = { path = \"../../x/mid\" }\n";
+        let far = "[package]\nname = \"far\"\n[features]\nkit = []\n";
+        [
+            ("rust/x/low", low),
+            ("rust/x/mid", mid),
+            ("rust/x/top", top),
+            ("rust/y/other", other),
+            ("rust/x/far", far),
+        ]
+        .into_iter()
+        .map(|(dir, text)| (dir.to_owned(), parse(dir, text)))
+        .collect()
+    }
 
-#[test]
-fn a_root_that_gets_fewer_features_is_told_its_line() {
-    let mut crates = seeded();
-    let top = resolved(&crates, "rust/x/top");
-    let on = |dir: &str| top[dir].iter().map(String::as_str).collect::<Vec<_>>();
-    // a feature turns on its own and its dependency's, a `dep:` none; a dev-dependency below the root (`far`) and a path outside are not followed
-    assert_eq!(on("rust/x/mid"), ["kit", "more"]);
-    assert_eq!(on("rust/x/low"), ["kit"]);
-    assert_eq!(top.len(), 3);
-    let got = problems(&crates);
-    assert_eq!(got.len(), 8, "{got:#?}");
-    let line = "rust/y/other/Cargo.toml: its test build compiles low without `kit`, and another crate's compiles it with - add `low = \
+    #[test]
+    fn a_root_that_gets_fewer_features_is_told_its_line() {
+        let mut crates = seeded();
+        let top = resolved(&crates, "rust/x/top");
+        let on = |dir: &str| top[dir].iter().map(String::as_str).collect::<Vec<_>>();
+        // a feature turns on its own and its dependency's, a `dep:` none; a dev-dependency below the root (`far`) and a path outside are not followed
+        assert_eq!(on("rust/x/mid"), ["kit", "more"]);
+        assert_eq!(on("rust/x/low"), ["kit"]);
+        assert_eq!(top.len(), 3);
+        let got = problems(&crates);
+        assert_eq!(got.len(), 8, "{got:#?}");
+        let line = "rust/y/other/Cargo.toml: its test build compiles low without `kit`, and another crate's compiles it with - add `low = \
                 { path = \"../../x/low\", features = [\"kit\"] }` to its [dev-dependencies], so the library is built once for both (one \
                 feature set a library in every test and coverage build, feature 451 T325)";
-    assert!(got.iter().any(|p| p == line), "{got:#?}");
-    // the crate that is the root names itself
-    assert!(got.iter().any(|p| p.starts_with("rust/x/low/Cargo.toml:")
-        && p.contains("`low = { path = \".\", features = [\"kit\"] }`")));
-    assert!(got.iter().any(|p| p.starts_with("rust/x/far/Cargo.toml:")));
-    assert!(!got.iter().any(|p| p.starts_with("rust/x/top/Cargo.toml:")));
-    for (dir, line) in [
-        ("rust/x/low", "low = { path = \".\", features = [\"kit\"] }"),
-        ("rust/x/far", "far = { path = \".\", features = [\"kit\"] }"),
-        ("rust/x/mid", "mid = { path = \".\", features = [\"kit\"] }"),
-        (
-            "rust/y/other",
-            "mid = { path = \"../../x/mid\", features = [\"kit\"] }",
-        ),
-    ] {
-        let krate = parse(dir, &format!("[dev-dependencies]\n{line}\n"));
-        crates.get_mut(dir).unwrap().deps.extend(krate.deps);
+        assert!(got.iter().any(|p| p == line), "{got:#?}");
+        // the crate that is the root names itself
+        assert!(got.iter().any(|p| p.starts_with("rust/x/low/Cargo.toml:")
+            && p.contains("`low = { path = \".\", features = [\"kit\"] }`")));
+        assert!(got.iter().any(|p| p.starts_with("rust/x/far/Cargo.toml:")));
+        assert!(!got.iter().any(|p| p.starts_with("rust/x/top/Cargo.toml:")));
+        for (dir, line) in [
+            ("rust/x/low", "low = { path = \".\", features = [\"kit\"] }"),
+            ("rust/x/far", "far = { path = \".\", features = [\"kit\"] }"),
+            ("rust/x/mid", "mid = { path = \".\", features = [\"kit\"] }"),
+            (
+                "rust/y/other",
+                "mid = { path = \"../../x/mid\", features = [\"kit\"] }",
+            ),
+        ] {
+            let krate = parse(dir, &format!("[dev-dependencies]\n{line}\n"));
+            crates.get_mut(dir).unwrap().deps.extend(krate.deps);
+        }
+        assert_eq!(problems(&crates), Vec::<String>::new());
     }
-    assert_eq!(problems(&crates), Vec::<String>::new());
-}
 
-#[test]
-fn a_feature_held_apart_is_one_set_in_its_own_family_alone() {
-    let shared = "[package]\nname = \"l7r_base\"\n[features]\ntest-env = []\n";
-    let guard = "[package]\nname = \"l7r_guard\"\n[dev-dependencies]\nl7r_base = { path = \"shared/base\", features = [\"test-env\"] }\n";
-    let gate = "[package]\nname = \"l7r_gate\"\n[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n";
-    let crates: BTreeMap<String, Crate> = [
-        ("rust/guard/shared/base", shared),
-        ("rust/guard", guard),
-        ("rust/gate", gate),
-    ]
-    .into_iter()
-    .map(|(dir, text)| (dir.to_owned(), parse(dir, text)))
-    .collect();
-    let got = problems(&crates);
-    assert_eq!(got.len(), 1, "{got:#?}");
-    assert!(got[0].starts_with(
+    #[test]
+    fn a_feature_held_apart_is_one_set_in_its_own_family_alone() {
+        let shared = "[package]\nname = \"l7r_base\"\n[features]\ntest-env = []\n";
+        let guard = "[package]\nname = \"l7r_guard\"\n[dev-dependencies]\nl7r_base = { path = \"shared/base\", features = [\"test-env\"] }\n";
+        let gate = "[package]\nname = \"l7r_gate\"\n[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n";
+        let crates: BTreeMap<String, Crate> = [
+            ("rust/guard/shared/base", shared),
+            ("rust/guard", guard),
+            ("rust/gate", gate),
+        ]
+        .into_iter()
+        .map(|(dir, text)| (dir.to_owned(), parse(dir, text)))
+        .collect();
+        let got = problems(&crates);
+        assert_eq!(got.len(), 1, "{got:#?}");
+        assert!(got[0].starts_with(
         "rust/guard/shared/base/Cargo.toml: its test build compiles l7r_base without `test-env`"
     ));
+    }
 }

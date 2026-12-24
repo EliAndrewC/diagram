@@ -13,7 +13,9 @@
 // whose Depiction states a moved block, mechanically and owing nothing (`make modal-triage`, `record::modals::split_links`). Without the
 // rule, `modal-depiction` would read the target as a link that is missing.
 
-use super::{read, root};
+use std::path::Path;
+
+use super::read;
 
 #[cfg(test)]
 mod tests;
@@ -63,4 +65,14 @@ pub(super) fn missing(texts: &[(&str, String)]) -> Vec<String> {
         }
     }
     bad
+}
+
+// The scan over the guidelines and the agents' files.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let texts: Vec<(&str, String)> = M14
+        .iter()
+        .chain(&D5)
+        .map(|f| (*f, read(&root.join(f))))
+        .collect();
+    missing(&texts)
 }
