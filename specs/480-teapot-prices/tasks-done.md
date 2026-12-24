@@ -4,6 +4,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0359 written and checked 2026-12-07 to 2026-12-13 (95465de927, 6fd1a19d2d, 988018dd67; briefs/c1-checks.md, c2-checks.md): source-reader, quote-check, source-applicability answered; no unit of 0359 owed 2026-12-24
+- [x] T02 [kind: docs/map] The implementation check, the reply on #25 and the report (D2; FR-001, FR-003, FR-004)
+      research: rendering
+      verify: DONE. the reply is on diagram#25: issuecomment-7720050528, 2026-12-15; make impl-check F=480 reports nothing missing, 2026-12-24
 - [x] T03 write the settle briefs s2-write.md and c2-check.md (+ c2-checks.md stub) for one page-session queue in /diagram/.worktrees/pages, in the shape of s1-write.md and c1-check.md: S2 settles C1's STILL OWED (briefs/c1-checks.md line 7: round 3 with the round arbiter first on round 2's own edits - record-format 0359, translation-check 0359 handa and oishi, source-reader 0359#oishi-1966-tenpo13-bukka-kakiage-2; oishi-2's translation 'the people's response' for 諸民 against the caste rule; 'fire-colored' (火色) undefined; the 0273/Takabe date question), C2 checks what S2 moved
       research: rendering
       verify: DONE. landed in batch 477:T91+477:T97+477:T96+477:T100+477:T98+477:T101+477:T103+477:T105+477:T95+477:T107+477:T108+477:T102+477:T104+477:T110+477:T112+477:T118+477:T115+477:T114+477:T116+477:T117+477:T113+477:T120+477:T119+477:T123+477:T125+480:T03+454:T08+454:T09+479:T38+479:T36+481:T01+481:T11+481:T04+481:T02: 480 T03: the settle briefs s2-write.md and c2-check.md (+ c2-checks.md stub) for one page-session queue in the pages tree - landed by the lane, batch lane-281
