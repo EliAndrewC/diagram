@@ -39,6 +39,7 @@ pub const PERF: &str = "perf-log";
 pub const COHORT: &str = "cohort-log";
 // The Rust stage gate's records, read by the cohort's `rust_refusal`. Nothing writes one.
 pub const RUST_GATE: &str = "rust-gate";
+// PROCESS: IDLE_SESSION_RUNS_TESTS.verdict_told
 // The idle runs' verdicts (`idle_tests_hooks.rs`): when, session, commit, target, exit code, seconds, suspends and deferrals, the failing
 // checks and the log's path. The next prompt prints the newest once, and the session acts on a red one, which is a regression.
 pub const IDLE: &str = "idle-log";

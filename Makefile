@@ -1854,6 +1854,8 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 _reference:
 	@:
 
+# PROCESS: IDLE_SESSION_RUNS_TESTS.own_record
+# PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate
 IDLE_CTX = $(eval IDLE_CTX := $(shell $(SWITCH) idle 2>/dev/null || echo unreadable))$(IDLE_CTX)
 DONE_NAME = $(if $(filter 0,$(IDLE_CTX)),done,idle-done)
 idle-tests:     ## [tests] {inactive: arming is disabled - the GM turned it off 2026-09-06; the target still runs by hand} what an idle session runs unattended (feature 136): the whole gate, never FULL, recorded as `idle-done`

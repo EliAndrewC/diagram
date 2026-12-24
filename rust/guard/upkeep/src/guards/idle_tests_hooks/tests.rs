@@ -98,6 +98,9 @@ fn timer_of<'a>(c: &'a Config, clone: &'a Path) -> Timer<'a> {
     }
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.wait_staggered.
+// Asserts IDLE_SESSION_RUNS_TESTS.one_runner.
+// Asserts IDLE_SESSION_RUNS_TESTS.arming_off.
 #[test]
 fn the_hash_is_posix_cksum_and_the_stagger_stays_in_its_band() {
     assert_eq!(
@@ -111,6 +114,7 @@ fn the_hash_is_posix_cksum_and_the_stagger_stays_in_its_band() {
     assert!((5..=15).contains(&c.deferral("anything")));
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.seams_fixture_only.
 #[test]
 fn the_seams_are_honored_only_in_a_fixture_outside_this_tree() {
     let var = |k: &str, v: &str| (k.to_owned(), v.to_owned());
@@ -155,6 +159,7 @@ fn the_seams_are_honored_only_in_a_fixture_outside_this_tree() {
     );
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 #[test]
 fn only_a_session_clone_is_located() {
     let (clone, _) = world("locate");
@@ -170,6 +175,9 @@ fn only_a_session_clone_is_located() {
     assert_eq!(locate("/"), None);
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.stop_arms.
+// Asserts IDLE_SESSION_RUNS_TESTS.arming_off.
+// Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 #[test]
 fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
     let (clone, mut c) = world("arm");
@@ -197,6 +205,8 @@ fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
     assert_eq!(state_of(&sf, "session"), "sess");
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.prompt_ends_it.
+// Asserts IDLE_SESSION_RUNS_TESTS.verdict_told.
 #[test]
 fn a_prompt_disarms_and_says_the_last_verdict_once() {
     let (clone, c) = world("prompt");
@@ -224,6 +234,7 @@ fn a_prompt_disarms_and_says_the_last_verdict_once() {
     assert!(judge(&event("UserPromptSubmit", &clone), &c, "/").is_empty());
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.prompt_ends_it.
 #[test]
 fn a_prompt_during_a_run_aborts_it_and_records_that() {
     let (clone, c) = world("abort");
@@ -241,6 +252,7 @@ fn a_prompt_during_a_run_aborts_it_and_records_that() {
     assert_eq!(state_of(&records(&clone)[0], "rc"), "-1");
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.verdict_told.
 #[test]
 fn each_verdict_has_its_words() {
     let d = dir("verdict");
@@ -259,6 +271,7 @@ fn each_verdict_has_its_words() {
     assert!(verdict(&d.join("missing.json")).is_none());
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.gone_session.
 #[test]
 fn a_session_is_live_by_its_json_and_its_process() {
     let d = dir("live");
@@ -285,6 +298,7 @@ fn a_session_is_live_by_its_json_and_its_process() {
     );
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.suspend_restarts.
 #[test]
 fn the_wait_restarts_on_a_suspend_and_ends_when_the_arming_goes() {
     let (clone, mut c) = world("wait");
@@ -310,6 +324,8 @@ fn the_wait_restarts_on_a_suspend_and_ends_when_the_arming_goes() {
     assert!(!gone.wait_ms(1000) && !gone.alive());
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.one_runner.
+// Asserts IDLE_SESSION_RUNS_TESTS.make_waited_out.
 #[test]
 fn a_held_lock_or_a_running_make_defers_the_run() {
     let (clone, mut c) = world("lock");
@@ -341,6 +357,7 @@ fn a_held_lock_or_a_running_make_defers_the_run() {
     assert!(!timer_of(&c, &clone).busy());
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.once_an_idle.
 #[test]
 fn the_timer_runs_records_and_consumes_the_arming() {
     let (clone, mut c) = world("run");
@@ -361,6 +378,7 @@ fn the_timer_runs_records_and_consumes_the_arming() {
     assert!(failures(Path::new("/no/such/log")).is_empty());
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.unchanged_skipped.
 #[test]
 fn an_unchanged_clone_after_a_green_run_is_skipped() {
     let (clone, c) = world("skip");
@@ -429,6 +447,7 @@ fn the_timer_stops_when_its_home_cannot_hold_the_lock_or_the_wait_ends_early() {
     assert!(records(&clone3).is_empty());
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.whole_gate.
 #[test]
 fn the_timer_runs_make_by_default_and_stops_if_the_arming_went_under_the_lock() {
     let (clone, mut c) = world("default-run");
@@ -504,6 +523,7 @@ fn a_state_file_being_rewritten_is_read_whole() {
 // A session standing in a linked worktree of its clone (a pool tree, its `.git` a file) is located at its clone, the common git
 // directory's tree, so the arming, the timer's run and a prompt's disarming are the clone's from either tree, under the clone's
 // session name.
+// Asserts IDLE_SESSION_RUNS_TESTS.coordinator_tree.
 #[test]
 fn a_linked_worktree_is_located_at_its_clone() {
     let (sess, mut c) = world("linked");
@@ -537,6 +557,8 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
 // coordinator's a worktree whose `.git` is a file. A session in the coordinator's tree or a builder's is located at the coordinator's
 // tree (the registry's word, `layout.rs`), its arming kept in the common directory; the main checkout itself locates nothing; and
 // until the registry names the coordinator nothing under `.worktrees/` is located.
+// Asserts IDLE_SESSION_RUNS_TESTS.coordinator_tree.
+// Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 #[test]
 fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree() {
     let (sess, mut c) = world("layout");
