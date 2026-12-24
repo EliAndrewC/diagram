@@ -7,7 +7,7 @@ first-audit: owed since the GM turned research back on (make research-open, 2026
 measurement: none of its cost or saving measured; the GM's ruling of 2026-11-25 that none of the queued research was blocking or likely to change the scripted generation much (`specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)")
 command: make switches; make research-backlog; make guard-log GUARD=research-switch
 falsifier: the deferred guesses, once searched, change what maps show often enough that drawing them as guesses cost more rework than the research would have
-threshold: more than 1 in 5 deferred UNRESEARCHED decisions changing a map visibly once searched, or RESEARCH_OK escapes past 1 in 3 of the guard's refusals (GUESS)
+threshold: more than 1 in 5 of the last deferral's UNRESEARCHED decisions changing a map visibly once searched, or RESEARCH_OK used more than 2 times over the span of the last 100 tasks landed while research was deferred (2%, each use taken as a task of its own) (GUESS)
 cost: make task-time's research-pass and page-session rows (the minutes not spent while deferred); the guard's refusals in make guard-log
 last-audited: never
 cadence-days: 7

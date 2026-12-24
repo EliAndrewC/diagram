@@ -12,8 +12,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/06-t75-to-t73.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T77 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T48, the conversion of `RESEARCH_WAITS_ON_SWITCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T79 [bugfix] [kind: local/tooling] the staging-conflict check of make rust-test and make builder-checks gives up in a tree with uncommitted work: 'git update-index refused the stages' (rust/gate/crates/land_carry/src/carry/foresee.rs:114) and once exit 124, in b6 on 2026-12-24 (491 T52's report); the checks then go on with the conflict unasked
       research: rendering
 - [ ] T82 [bugfix] [kind: local/tooling] the pair guard's cached engine key never refreshes: engine_key (rust/guard/run_state/src/guards/pair_hooks/state.rs) keeps <tree git dir>/pairing-key until a .py under l7r/ or pool/ is newer, and git ls-files counts 0 such files (2026-12-24), so a review of a unit with no snapshot is recorded at an old key; ask the engine's Rust sources and specs instead

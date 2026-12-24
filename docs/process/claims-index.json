@@ -8293,6 +8293,36 @@
   "research": "db37a1496191dd82",
   "verdict": "IN-STEP"
  },
+ "Makefile::switches#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason",
+  "code": "b6175b271c29958e",
+  "note": "both targets refuse an empty REASON and commit the change",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
  "Makefile::task-start#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
@@ -9458,6 +9488,97 @@
   "research": "80ee0b6ffa9a7f50",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/research/research-doctrine.md::The research doctrine, as the GM ruled it#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->",
+  "code": "09a2131539f07f19",
+  "note": "the same two starts refused, UNRESEARCHED and the backlog instead",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine.md::The research doctrine, as the GM ruled it#RESEARCH_WAITS_ON_SWITCH@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason -->",
+  "code": "09a2131539f07f19",
+  "note": "both throws named with REASON",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine.md::The research doctrine, as the GM ruled it#RESEARCH_WAITS_ON_SWITCH@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->",
+  "code": "09a2131539f07f19",
+  "note": "the escape takes a reason and is recorded; foundational decisions wait too, as CLAUDE.md now says",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine/part-1.md::Every cited source is archived, privately (feature 309, GM 2026-10-02)#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -9794,6 +9915,66 @@
    }
   },
   "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->",
+  "code": "66cf3b9a1776f545",
+  "note": "no search unasked while deferred, drawn UNRESEARCHED instead",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#RESEARCH_WAITS_ON_SWITCH@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->",
+  "code": "66cf3b9a1776f545",
+  "note": "runs only with RESEARCH_OK and a reason; every new decision waits, as CLAUDE.md now says",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
   "verdict": "IN-STEP"
  },
  "docs/guidance/research/research-record-rules/part-2.md::A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)#DOWNLOAD_COPY_MARKED_BY_GM": {
@@ -13762,6 +13943,67 @@
   },
   "research": "bbc3ef816c7a8372",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/switches.md::What they are#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent -->",
+  "code": "0fdfd708644df877",
+  "note": "a malformed research entry reads open",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/switches.md::What they are#RESEARCH_WAITS_ON_SWITCH@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason -->",
+  "code": "0fdfd708644df877",
+  "note": "a reason is required with no override, and each throw is committed",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-1.md::The layout#LARGE_FILE_EDITED_BY_TOOL": {
@@ -18044,6 +18286,36 @@
   },
   "research": "bbc3ef816c7a8372",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/switches.rs::write#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason",
+  "code": "bde1b0c91ee20393",
+  "note": "an empty reason is refused; who and when are written",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/ci/src/ci/via_make.rs::refusal#EVERYTHING_RUNS_THROUGH_MAKE": {
@@ -60522,6 +60794,67 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/lane/src/switches.rs::research#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused",
+  "code": "f1557b9695736ebb",
+  "note": "a file missing from a project tree sets missing, any other reads open",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/switches.rs::research_of#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent",
+  "code": "8d766d3ffbb5fe2d",
+  "note": "a missing or malformed entry reads open",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/lane/src/tiers.rs::RUN_DISPATCH#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -66025,6 +66358,188 @@
    }
   },
   "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::(file)#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`",
+  "code": "0a88702738bfb70d",
+  "note": "the header states the decision's refusals, silence and escape",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::decide#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.coordinator_record",
+  "code": "534023b3952a94d3",
+  "note": "`session.clone_dir().map_or_else(..)` takes the session's clone before any layout test, where CLAUDE.md says that in the develop branch layout every session reads the coordinator's record; the two agree only if `clone_dir()` is None for a session working in a pool tree of that layout, and the bundle does not hold its source; needed: the body of `Session::clone_dir`, or a test of `decide` with a pool-tree session in the develop branch layout",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "CANNOT-TELL"
+ },
+ "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::escaped#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason",
+  "code": "a3d3ccef1f28040c",
+  "note": "a reason in the prompt or command passes, the bare token is refused",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::judge#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent",
+  "code": "4b294bd954939f05",
+  "note": "silent while open",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::judge#RESEARCH_WAITS_ON_SWITCH@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused",
+  "code": "4b294bd954939f05",
+  "note": "a missing record refuses the same starts",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::starts#RESEARCH_WAITS_ON_SWITCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused",
+  "code": "1b9030614170d895",
+  "note": "an Agent research-pass and a Bash make page-session, no others",
+  "pages": {
+   "RESEARCH_WAITS_ON_SWITCH": {
+    "blocks": [
+     "a49f7c4dc79d4e9e",
+     "a27a9c283db0b806",
+     "e719dd0af1c1963d",
+     "9f764fddc7133589",
+     "7a7210c3ba0cd16c",
+     "39f1feeb1f7d3ab9",
+     "9a3778abf10f7f02",
+     "42d7053b40ab4c24",
+     "d43c15079a34e0cd",
+     "467d3067c9aa7d30",
+     "5f6742e630733cbe",
+     "59157704d178c212",
+     "403c6906f976db07",
+     "66d3ea74cb0363f4",
+     "35f097ff9f7b940f"
+    ],
+    "ident": "422f4594b209aa0b"
+   }
+  },
+  "research": "71ae96ed448316fc",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/source_block_hooks.rs::(file)#GM_SOURCE_BLOCKS_UNEDITABLE": {
