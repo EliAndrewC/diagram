@@ -13,11 +13,11 @@ Read it by line (`make lines`), write it with `make append`.
 
 ### Q1 verdicts: Japan in 0555, China in 0558
 
-- Brush: ATTESTED. Nara about 758, 760, 761, 762, 770; 1387; Edo 1711, 1715, late 1780s, 1812, 1836-37, 1856; Nagoya 1768; Kii 1845, 1852. China: Beijing about 1590 and 1736.
-- Ink stick, ordinary: ATTESTED. Nara about 758 to 762; 1387; Nagoya 1768; Edo late 1780s, 1812, 1836-37, 1856; Fushimi 1835; Kii 1852; Beijing about 1590.
+- Brush: ATTESTED. Nara about 758, 760, 761, 762, 770; 1387; Edo 1711, 1715, 1788, 1812, 1836-37, 1856; Nagoya 1768; Kii 1845, 1852. China: Beijing about 1590 and 1736.
+- Ink stick, ordinary: ATTESTED. Nara about 758 to 762; 1387; Nagoya 1768; Edo 1788, 1812, 1836-37, 1856; Fushimi 1835; Kii 1852; Beijing about 1590.
 - By grade, Japan: ATTESTED ONLY FOR the Edo magistrates' supplies of 1812: brushes 0.4, 0.3 and 0.2 monme a pair, ink 0.8, 0.6 and 0.4 a stick.
 - Ink stick, fine, by a named maker: Japan SILENT. China: 1736 by the jin only (0264); 0558 gives a stick by arithmetic, marked so. The late Ming makers' prices (五雜俎) wait for the continuation.
-- Inkstone, Japan: ATTESTED ONLY FOR pottery bowls at Nara (773, 4 mon), one with its writing box at Edo (1790, 3.9 monme) and one at Fushimi (1839, 370 mon). China: office stones at Beijing about 1590 (0.08 tael) and 1736 (0.03, 0.1, 0.22 tael), and Suzhou stones of the later 1600s (0.2 to 0.3 tael).
+- Inkstone, Japan: ATTESTED ONLY FOR pottery bowls at Nara (773, 4 mon), one with its writing box at Edo (1790, 3.9 monme) and one at Fushimi (1839, 370 mon). China: stones bought by officials at Beijing about 1590 (0.08 tael; the pass's "inkstone tile", 砚瓦, is only a word for an inkstone) and 1736 (0.03, 0.1, 0.22 tael), and Suzhou stones of the later 1600s (0.2 to 0.3 tael).
 - **What the pass missed, found by S5**: `gao-shouxian-jiuqing-wuliao`, Table 13, prices six kinds of brush and three stone inkstones in 1736 (the pass had a Qing brush SILENT); `kanjo-ukecho-1790-ndl-2548339`, frame 61, the writing box with its inkstone (the pass had Japan's 1700s SILENT), and frame 62, a marking stamp; `dai-nihon-komonjo-14-ndl-1909013`, frame 191, the brushes and ink of 760.
 
 | Q1 grid | before 1603 | 1600s | 1700s | 1800-1868 |
@@ -32,7 +32,7 @@ Read it by line (`make lines`), write it with `make append`.
 - Japan, wood: ATTESTED ONLY FOR an Edo cutter's undated receipt (cherry 200 mon; boxwood 3.2 monme for two).
 - Japan, horn: the same receipt (13 monme; 10 for three) and a second one, which the pass missed: ONE horn seal, 10 monme (Chiba 2020, p. 2).
 - Japan, stone: only the redressing of one, inside a lump sum of 1857. Carving in stone, and ivory: SILENT.
-- Japan, a business seal: ATTESTED ONLY FOR three accounts seals of the late Edo period, 4.5 to 13 monme.
+- Japan, a business seal: ATTESTED ONLY FOR the late Edo period: three accounts seals, 4.5 to 13 monme, and a merchant house's seal at 1 bu of gold, about 15 monme (Chiba 2024, p. 38; the pass missed it).
 - Japan, a neighbor: an office's one-character marking stamp for timber, 4.5 monme (Honjo, 1790). It is the only dated price before 1800, and it is not a seal for papers.
 - Japan, a registered seal: how one was changed is ATTESTED (Kogure village, 1737); a fee is SILENT.
 - China, stone and ivory: ATTESTED (about 1660; lists of 1881 to 1902). Wood: ATTESTED ONLY FOR named Shanghai cutters' lists (1881, 1882, 1902). A stall in Fujian in the 1600s, by the character, material not said.
@@ -46,7 +46,7 @@ Read it by line (`make lines`), write it with `make append`.
 | China, country | empty | empty | empty | empty | empty |
 
 - "Invoice seal" in the pass is 仕切判, which Chiba takes for a seal used at the closing of account books: 0556 says "accounts seal".
-- The date "about 1850" for the receipts is this project's, from the cutter's job of 1848. Chiba leaves the year unknown. "About 1660" for Lu Liuliang's list is the pass's.
+- The date "about 1850" for the receipts is this project's, from the cutter's job of 1848. Chiba leaves the year unknown. Lu Liuliang's list has no date in the essay: 0556 says "the mid-1600s".
 
 ### The canon beside the history (for the reply only)
 
@@ -68,8 +68,8 @@ The ledger's unskilled day is 12-13 sen. The conversions below are this project'
 
 - New keys, ten (the cap): `tamagawa-josui-dome-57-ndl-2587392`, `tokyo-shishiko-hensai-3-ndl-1915649`, `nihon-keizaishi-8-ndl-930917`, `sohaku-jisshu-2-ndl-1767733`, `hidaka-gunshi-ndl-978627`, `chiba-2020-edo-inbanshi`, `chiba-2024-edo-inbanshi`, `shenbao-1881-10-10`, `zhou-lianggong-yinren-zhuan`, `sohu-qing-seal-market`.
 - Entries edited (no other tree held them when they were edited): `shen-bang-wanshu-zaji`, `ye-mengzhu-yueshibian`, `nerima-rekishihen-noka-keiei`, `inari-jinja-shiryo-7-ndl`, `rinseishi-booklet-9-kashimo`, `nansen-yoruishu-1812-ndl-2550421`, `dai-nihon-komonjo-14-ndl-1909013`, `todaiji-bukka-shokko-ndl-2552103`, `kanjo-ukecho-1790-ndl-2548339`.
-- Scans a check must see, with the archive hash: pid 2587392 frames 29 (cc2c658fa388) and 50 (3799d4b6d723); 1915649 frame 454 (f8f99c931e23); 930917 frames 101 (6868b7b4fc64), 102 (4d89a9a70fc4), 104 (36cc3339c4f3); 1767733 frames 221 (2042b3a15896) and 234 (826a7552bd38); 978627 frame 398 (255548a3bc2d); 1230204 frames 265 (eba9928991c6) and 229 (ab4ca05fca87); 1909013 frames 22 and 191; 2548339 frames 1, 23, 61 and 62; 2550421 frames 19 to 21; 2552103 frame 24 (their hashes: `make archive-find URL=https://dl.ndl.go.jp/pid/<pid>/1/<frame>`). A page image is `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2400,/0/default.jpg`; this session's are in `/tmp/l7r-pass/520c-s5/img/<pid>-<frame>.jpg`.
-- Vertical print whose text layer is out of order, so read the page image: Chiba 2020 pp. 1-4 (88bcd0681e6d), Chiba 2024 p. 36, PDF page 4 (5d91202ff57c). The booklet of Kashimo, PDF p. 83 (c47e027b4ab9).
+- Scans a check must see, with the archive hash: pid 2587392 frames 29 (cc2c658fa388) and 50 (3799d4b6d723); 1915649 frame 454 (f8f99c931e23); 930917 frames 101 (6868b7b4fc64), 102 (4d89a9a70fc4), 104 (36cc3339c4f3); 1767733 frames 221 (2042b3a15896) and 234 (826a7552bd38); 978627 frame 398 (255548a3bc2d); 1230204 frames 265 (eba9928991c6) and 229 (ab4ca05fca87); 1909013 frames 22 and 191; 2548339 frames 1, 22, 23, 61 and 62; 2550421 frames 19 to 21; 2552103 frame 24 (their hashes: `make archive-find URL=https://dl.ndl.go.jp/pid/<pid>/1/<frame>`). A page image is `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2400,/0/default.jpg`; this session's are in `/tmp/l7r-pass/520c-s5/img/<pid>-<frame>.jpg`.
+- Vertical print whose text layer is out of order, so read the page image: Chiba 2020 pp. 1-4 (88bcd0681e6d), Chiba 2024 pp. 36 and 38, PDF pages 4 and 6 (5d91202ff57c). The booklet of Kashimo, PDF p. 83 (c47e027b4ab9).
 - `sohu-qing-seal-market`: the `text.txt` of its archive copy (c324ca070bd3) stops at the page's "show more" fold. Read its `served.html` or `page.mhtml`, which hold the whole essay.
 
 IMPLEMENTATION-CHECK LINES:
@@ -83,3 +83,16 @@ WAITS ON: none. 0515 (mending a brush case, feature 515) prices no brush.
 
 FOR A CORRECTION TASK:
 - `0264-what-did-paper-and-ink-cost.html`: it says that no price for an ink stick was found in Japan or China (its opening, "And an ink stick?", "Edo Japan" and the note `ink-stick-absence`). 0555 and 0558 now give both. It should point there.
+
+### The checks run, and those owed
+
+- **Run**: source-reader on every note of 0555, 0556 and 0558 that S5 wrote (four readers, 2026-12-24): three sentences or clauses contradicted, about a dozen too wide, all corrected, and recorded with `make record-checked`.
+- **Recorded but NOT read this round**: the notes copied from standing questions, `kashimo-hand`, `tobi-wage`, `mitsui-wage`, `copper-rate`, `carpenter-pay`, `delta-wage` and `shanghai-barrow`. They stand word for word as on 0273, 0523, 0275, 0250 and 0483. A bundle's record answers all its notes, so the record shows them answered.
+- **Changed or added after the readers replied, so read by S5 alone**: `ebihara-receipt` (new), the last quotation of `edo-1711`, the heading in `edo-1780s`, the last quotation of `suzhou-stones` and of `inaba-house`.
+- **Owed**: quote-check, record-format, intro-check, translation-check and source-applicability on the ten new entries and the nine edited ones, all for C3.
+- Two readers on one bundle at one time: the freeze guard keeps the edits of only one of them. Record the round first, then make the other's edits by hand.
+
+### A lead for S6
+
+- Q3: `chiba-2020-edo-inbanshi`, pp. 2-3 (page image): in 1848 a village in Shimosa paid the seal cutter Morita Yoshichi 11 monme for cutting a printing block, 456 mon for paper and 1 monme for printing, for the leaflet of a temple's showing of its image: 「版木の彫り代銀一一匁、紙代銭四五六文、摺り代銀一匁が村から支払われた」. The key stands now, so citing it costs none.
+- Q4: `kanjo-ukecho-1790-ndl-2548339`, frame 62, ends on a line about hire for help with drawings and papers (絵図書物手伝雇賃), its sum on the next frame, not read.
