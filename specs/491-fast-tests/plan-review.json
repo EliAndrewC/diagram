@@ -672,6 +672,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T47 (lane_runner, lane_base, lane_batch and lane_snapshot's tests outside T09, T13, T14 and T23)": {
+   "sha256": "7539ba2efe20b2b5496b6ea0fa2e2bf3b2481b13ad86bc7fc1150bdc7e11e36e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "339345ca4ad0f5e29515b25d50c5bc7c232036b12555f5b428a627e00c58463b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "4498b4b8bd25c06a70d169d32d4bf3265f4d5c33c4886429b3943d8881e8a7cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4851,6 +4869,78 @@
      "why": "It is FR-006's before-and-after record; no target is set and none is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T47 (lane_runner, lane_base, lane_batch and lane_snapshot's tests outside T09, T13, T14 and T23)",
+    "### T47 Approach (checklist part A)",
+    "### T47 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach head",
+     "summary": "T47 covers lane_runner's tests and the lane_base change they need; the tests of lane_base, lane_batch and lane_snapshot go to a task of their own",
+     "class": "within",
+     "why": "A split of the work, not a carve-out: the section says the rest is filed, and FR-005 works the modules one at a time. It holds only while that task exists; the section names no id for it."
+    },
+    {
+     "id": "2a-2b,2d",
+     "summary": "Doors, spawn and Clock handed in; tests stand on answered programs, a moved clock and the described repository",
+     "class": "within",
+     "why": "FR-001 and the GM's 2026-12-21 ask: slow tests rewritten."
+    },
+    {
+     "id": "2c+3",
+     "summary": "The probe asks flock(2) instead of starting flock(1); its retry for a child that gave no answer goes, with that retry's test",
+     "class": "within",
+     "why": "Same lock tried and let go, a failed call still reads as held; the retry's only cause was the child. FR-004's unchanged behavior holds in outcome, and the removed test's decision no longer exists."
+    },
+    {
+     "id": "4-git",
+     "summary": "Seven real-git tests kept over the runner's modules (three, two under check, two), at most five a module, each with a reason",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E a module, each named with its reason; the cap is read per source module, as FR-005 uses the word."
+    },
+    {
+     "id": "4-place",
+     "summary": "Four of the kept real-git tests stay outside an e2e module, beside the tests that share their fixtures",
+     "class": "within",
+     "why": "Departs from the plan's own D4 on placement only; FR-003 asks for the cap, the reason and that they run where they run today."
+    },
+    {
+     "id": "4-process",
+     "summary": "Tests of 100 ms or more are kept where a real process is signaled or replaced",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words carry the exception: 'in most cases, without extremely special circumstances' and 'not every test will be that quick'. Where the signal to or replacement of a real process is what is tested, a stand-in would not test it. Covers that class only, each test named with its reason in the map; not a test kept because rewriting it is awkward."
+    },
+    {
+     "id": "5",
+     "summary": "Two tests folded into others that now check their decisions",
+     "class": "within",
+     "why": "FR-004: each removed test is named against the one that checks its decision."
+    },
+    {
+     "id": "6",
+     "summary": "A test holding the lock in its own process is passed over at the fixture's drop",
+     "class": "within",
+     "why": "Test safety; narrows nothing asked."
+    },
+    {
+     "id": "Left-1",
+     "summary": "with_beside_as in lane_dispatch leaves a runner hung where its work panics: not fixed here, handed over to be filed",
+     "class": "within",
+     "why": "A real defect, but in a crate T47 does not name, and neither the request nor the spec asks this test-speed work to fix it. It must be filed, not only reported."
+    },
+    {
+     "id": "Left-2",
+     "summary": "tool.rs's taken still starts flock(1): not changed here, handed over to be filed",
+     "class": "within",
+     "why": "Another crate's cost, not a defect and not one of this task's tests."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6315,6 +6405,75 @@
      "summary": "Before and after by the census's script, three passes, one test at a time, load beside them, against the binary built before the first edit",
      "class": "within",
      "why": "It is FR-006's before-and-after record; no target is set and none is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T47": {
+   "section_sha256": "91c7965a77a0bb4930c61af296119e0c157f841bc70df2ff64307c8f6c983ab2",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach head",
+     "summary": "T47 covers lane_runner's tests and the lane_base change they need; the tests of lane_base, lane_batch and lane_snapshot go to a task of their own",
+     "class": "within",
+     "why": "A split of the work, not a carve-out: the section says the rest is filed, and FR-005 works the modules one at a time. It holds only while that task exists; the section names no id for it."
+    },
+    {
+     "id": "2a-2b,2d",
+     "summary": "Doors, spawn and Clock handed in; tests stand on answered programs, a moved clock and the described repository",
+     "class": "within",
+     "why": "FR-001 and the GM's 2026-12-21 ask: slow tests rewritten."
+    },
+    {
+     "id": "2c+3",
+     "summary": "The probe asks flock(2) instead of starting flock(1); its retry for a child that gave no answer goes, with that retry's test",
+     "class": "within",
+     "why": "Same lock tried and let go, a failed call still reads as held; the retry's only cause was the child. FR-004's unchanged behavior holds in outcome, and the removed test's decision no longer exists."
+    },
+    {
+     "id": "4-git",
+     "summary": "Seven real-git tests kept over the runner's modules (three, two under check, two), at most five a module, each with a reason",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E a module, each named with its reason; the cap is read per source module, as FR-005 uses the word."
+    },
+    {
+     "id": "4-place",
+     "summary": "Four of the kept real-git tests stay outside an e2e module, beside the tests that share their fixtures",
+     "class": "within",
+     "why": "Departs from the plan's own D4 on placement only; FR-003 asks for the cap, the reason and that they run where they run today."
+    },
+    {
+     "id": "4-process",
+     "summary": "Tests of 100 ms or more are kept where a real process is signaled or replaced",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words carry the exception: 'in most cases, without extremely special circumstances' and 'not every test will be that quick'. Where the signal to or replacement of a real process is what is tested, a stand-in would not test it. Covers that class only, each test named with its reason in the map; not a test kept because rewriting it is awkward."
+    },
+    {
+     "id": "5",
+     "summary": "Two tests folded into others that now check their decisions",
+     "class": "within",
+     "why": "FR-004: each removed test is named against the one that checks its decision."
+    },
+    {
+     "id": "6",
+     "summary": "A test holding the lock in its own process is passed over at the fixture's drop",
+     "class": "within",
+     "why": "Test safety; narrows nothing asked."
+    },
+    {
+     "id": "Left-1",
+     "summary": "with_beside_as in lane_dispatch leaves a runner hung where its work panics: not fixed here, handed over to be filed",
+     "class": "within",
+     "why": "A real defect, but in a crate T47 does not name, and neither the request nor the spec asks this test-speed work to fix it. It must be filed, not only reported."
+    },
+    {
+     "id": "Left-2",
+     "summary": "tool.rs's taken still starts flock(1): not changed here, handed over to be filed",
+     "class": "within",
+     "why": "Another crate's cost, not a defect and not one of this task's tests."
     }
    ],
    "verdict": "CLEAR"

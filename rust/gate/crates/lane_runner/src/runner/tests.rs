@@ -5,7 +5,6 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::repo;
 use serde_json::json;
 
 use super::{
@@ -16,6 +15,7 @@ use crate::built::built_line;
 use crate::locks::STOP;
 use crate::log::{self, BatchState};
 use crate::probe::free;
+use crate::runner::stand_in::{holding, on_clock, repo};
 
 // A stand-in for `l7r-gate`. Called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
 // sleeps holding it; where the lock is held already it exits 0, as a runner that lost the race does.
@@ -107,20 +107,19 @@ fn a_start_that_cannot_spawn_or_whose_runner_takes_no_lock_is_an_error() {
     assert!(gone.stderr.starts_with("lane: /no/such/setsid: "));
     let idle = dir.path().join("idle-exe");
     l7r_gate_core::write_executable(&idle, "#!/bin/sh\nexit 0\n");
-    let none = start(&common, &idle, "setsid", 0.2);
+    let none = start(&common, &idle, "setsid", 0.0);
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("holds no lock"));
 }
 
 #[test]
 fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
-    let dir = repo("lane-stop-soft");
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-stop-soft");
     let common = common_of(dir.path());
-    let exe = fake_exe(dir.path());
-    assert_eq!(start(&common, &exe, "setsid", 5.0).code, 0);
-    let pid = holder(&common).unwrap();
+    let runner = holding(&lock_path(&common));
+    let pid = std::process::id();
     // The stand-in never reads the request, so the stop says that it is asked and leaves it.
-    let asked = stop(&common, false, 0.2);
+    let asked = stop(&common, false, 0.0);
     assert_eq!(asked.code, 0);
     assert!(asked.stdout.contains(&format!("pid {pid}")));
     assert!(asked.stdout.contains("ends after the batch in flight"));
@@ -128,7 +127,26 @@ fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
         std::fs::read_to_string(stop_path(&common)).unwrap(),
         pid.to_string()
     );
-    assert_eq!(stop(&common, true, 5.0).code, 0);
+    // A request that cannot be written is an error naming the file.
+    std::fs::remove_file(stop_path(&common)).unwrap();
+    std::fs::create_dir(stop_path(&common)).unwrap();
+    let unwritten = stop(&common, false, 0.0);
+    assert_eq!(unwritten.code, 1);
+    assert!(unwritten.stderr.contains(STOP));
+    std::fs::remove_dir(stop_path(&common)).unwrap();
+    // One that reads the request ends, and the stop that waited says so.
+    let ended = std::thread::scope(|s| {
+        s.spawn(|| {
+            let asked = || stop_path(&common).exists();
+            assert!(crate::locks::within(30.0, asked));
+            release(runner);
+        });
+        stop(&common, false, 30.0)
+    });
+    assert_eq!(
+        ended.stdout,
+        format!("lane: the runner (pid {pid}) stopped after its batch in flight\n")
+    );
 }
 
 // A stand-in runner that takes the lock, writes its pid and then runs `body`.
@@ -140,21 +158,15 @@ fn runner_like(dir: &Path, name: &str, body: &str) -> PathBuf {
 }
 
 #[test]
-fn a_runner_deaf_to_term_is_killed_and_one_that_reads_the_request_ends_after_its_batch() {
+fn a_runner_deaf_to_term_is_killed() {
     let dir = repo("lane-stop-hard");
     let common = common_of(dir.path());
     let deaf = runner_like(dir.path(), "deaf", "trap '' TERM\nexec sleep 30\n");
     assert_eq!(start(&common, &deaf, "setsid", 5.0).code, 0);
     let pid = holder(&common).unwrap();
-    // A request that cannot be written is an error naming the file.
-    std::fs::create_dir_all(stop_path(&common)).unwrap();
-    let unwritten = stop(&common, false, 0.2);
-    assert_eq!(unwritten.code, 1);
-    assert!(unwritten.stderr.contains(STOP));
-    std::fs::remove_dir(stop_path(&common)).unwrap();
     // A `stop` line that cannot be written is said on stderr, and the runner is ended all the same.
     std::fs::create_dir_all(log::path(&common)).unwrap();
-    let killed = stop(&common, true, 0.3);
+    let killed = stop(&common, true, 0.02);
     assert!(killed.stderr.starts_with("lane: "));
     std::fs::remove_dir(log::path(&common)).unwrap();
     assert_eq!(
@@ -162,18 +174,6 @@ fn a_runner_deaf_to_term_is_killed_and_one_that_reads_the_request_ends_after_its
         format!("lane: the runner (pid {pid}) stopped at once (NOW=1)\n")
     );
     assert!(!held(&common));
-    let polite = runner_like(
-        dir.path(),
-        "polite",
-        "while [ -d \"$3\" ] && [ ! -f \"$3/l7r-lane/stop-request\" ]; do sleep 0.05; done\n",
-    );
-    assert_eq!(start(&common, &polite, "setsid", 5.0).code, 0);
-    let pid = holder(&common).unwrap();
-    let asked = stop(&common, false, 5.0);
-    assert_eq!(
-        asked.stdout,
-        format!("lane: the runner (pid {pid}) stopped after its batch in flight\n")
-    );
 }
 
 // A runner holds the lock before it writes its pid, and in that window the file still names the last runner, which is dead. The
@@ -197,7 +197,7 @@ fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     name(&mut lock, dead.id());
     assert_eq!(holder(&common), None);
     // A stop in the window signals nothing and says that the lock is held.
-    let stopped = stop(&common, true, 0.2);
+    let stopped = super::stop_within(&common, true, 0.0, 0.0);
     assert_eq!(stopped.code, 0);
     assert!(stopped.stdout.contains("names no live holder"));
     assert!(log::read(&common).to_vec().is_empty());
@@ -428,28 +428,25 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
     assert_eq!(log::read(common).to_vec().pop().unwrap()["pid"], 12);
 }
 
-// The detached runner's real sleep between polls. With a very short idle a slow first step would outlast it, and the loop would end
-// before it ever slept. So the idle is a minute here, and a stop request naming this process ends the loop once it has polled for a
-// while.
+// The detached runner sleeps its poll between steps, and the request it reads after one ends it. The clock is the test's, which leaves
+// the request at the third sleep.
 #[test]
 fn the_detached_runner_sleeps_between_polls_until_its_stop_request() {
     let dir = repo("lane-work-sleeps");
     let common = common_of(dir.path());
-    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "60" } else { "0.01" }.to_owned());
-    let asked = std::thread::scope(|s| {
-        s.spawn(|| {
-            // Waits for the runner's first line, at most the test's 60 s idle (3,000 looks of 20 ms). The sleep comes before each
-            // look, so that every line of the wait runs whatever the timing.
-            let _ = (0..3000).find(|_| {
-                std::thread::sleep(std::time::Duration::from_millis(20));
-                !log::read(&common).to_vec().is_empty()
-            });
-            std::thread::sleep(std::time::Duration::from_millis(300));
+    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "60" } else { "5" }.to_owned());
+    let slept = Cell::new(0.0);
+    let at = |gone: f64| {
+        slept.set(gone);
+        if gone >= 15.0 {
             std::fs::write(stop_path(&common), std::process::id().to_string()).unwrap();
-        });
-        work_cli(&common, &env)
+        }
+    };
+    let asked = on_clock(&at, |clock| {
+        super::work_cli_with(&common, &env, super::exec_live, clock)
     });
     assert_eq!(asked.stdout, "lane: the runner stopped (make lane-stop)\n");
+    assert!((slept.get() - 15.0).abs() < 1e-9);
     assert!(!held(&common));
 }
 
@@ -513,7 +510,9 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     let lock = l7r_base::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
-    let quiet = work_cli(&common, &no_env);
+    let quiet = on_clock(&|_| {}, |clock| {
+        super::work_cli_with(&common, &no_env, super::exec_live, clock)
+    });
     assert_eq!((quiet.code, quiet.stdout.as_str()), (0, ""));
     assert_eq!(log::read(&common).to_vec().len(), lines.len());
     drop(lock);
@@ -638,7 +637,7 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     let dir = repo("lane-work-real");
     let root = dir.path();
     let common = common_of(root);
-    git(root, &["checkout", "-qb", "side"]);
+    git(root, &["checkout", "-q", "-b", "side"]);
     commit(root, "w.txt", "w");
     let sha = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "main"]);

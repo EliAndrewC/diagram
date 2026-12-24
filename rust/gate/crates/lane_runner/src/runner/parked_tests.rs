@@ -38,7 +38,7 @@ fn owed(common: &Path) -> Vec<Value> {
 // asks for it to be taken up, as `make lane-start` would. The seventh asks the runner to stop.
 #[test]
 fn a_failing_step_parks_its_batch_and_the_runner_lives_on_until_it_is_taken_up() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-parked");
+    let dir = super::stand_in::repo("lane-parked");
     let common = dir.path().join(".git");
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     dispatch(dir.path(), "runner");
@@ -126,7 +126,7 @@ fn a_failing_step_parks_its_batch_and_the_runner_lives_on_until_it_is_taken_up()
 // A resume that fails at the start is parked too, and the parked batch holds the idle clock.
 #[test]
 fn a_failing_resume_at_the_start_parks_its_batch_and_holds_the_idle_clock() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-parked-start");
+    let dir = super::stand_in::repo("lane-parked-start");
     let common = dir.path().join(".git");
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     dispatch(dir.path(), "runner");

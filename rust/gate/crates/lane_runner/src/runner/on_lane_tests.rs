@@ -1,18 +1,16 @@
-// Where the runner reads its hand-ins: `on_lane` over a real git common directory, a hand-in counted while a ref keeps its commit
+// Where the runner reads its hand-ins: `on_lane` over a described repository's common directory, a hand-in counted while a ref keeps its commit
 // and off the lane once that ref is gone.
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::on_lane;
+use super::stand_in::repo;
 
 #[test]
 fn a_handed_in_line_whose_done_ref_names_its_commit_is_on_the_runner_s_lane() {
-    let dir = scratch("lane-runner-on-lane");
+    let dir = repo("lane-runner-on-lane");
     let clone = dir.path();
-    git(clone, &["init", "-q", "-b", "main"]);
-    git(clone, &["config", "user.email", "t@t"]);
-    git(clone, &["config", "user.name", "t"]);
     put(clone, "x.txt", "x\n");
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-qm", "461 T01: the hand-in"]);
@@ -32,11 +30,8 @@ fn a_handed_in_line_whose_done_ref_names_its_commit_is_on_the_runner_s_lane() {
 // A hand-in kept by its task branch alone, with no done ref beside it, is on the lane.
 #[test]
 fn a_handed_in_line_whose_task_branch_names_its_commit_is_on_the_runner_s_lane() {
-    let dir = scratch("lane-runner-on-lane-branch");
+    let dir = repo("lane-runner-on-lane-branch");
     let clone = dir.path();
-    git(clone, &["init", "-q", "-b", "main"]);
-    git(clone, &["config", "user.email", "t@t"]);
-    git(clone, &["config", "user.name", "t"]);
     put(clone, "x.txt", "x\n");
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-qm", "461 T01: the hand-in"]);
