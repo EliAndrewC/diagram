@@ -115,6 +115,7 @@ fn review(prompt: &str) -> Value {
     json!({"subagent_type": "settlement-review", "prompt": prompt})
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 #[test]
 fn a_gate_is_an_invocation_not_a_mention() {
     assert!(is_gate_invocation("make done"));
@@ -134,6 +135,7 @@ fn a_gate_is_an_invocation_not_a_mention() {
     ));
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 #[test]
 fn a_gate_runs_as_typed_with_its_key_kept() {
     let f = Fixture::new("gate", "Bash", &json!({"command": "make done"}));
@@ -325,6 +327,8 @@ fn a_closed_unit_is_not_re_asked() {
     assert!(said.contains("the round arbiter closed"), "{said}");
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.green_first.
+// Asserts REVIEW_ON_GREEN_GATE.fallback_told.
 #[test]
 fn a_review_needs_a_green_gate_unless_pair_ok() {
     let f = Fixture::new("green", "Agent", &review("m1"));
@@ -351,6 +355,8 @@ fn a_review_needs_a_green_gate_unless_pair_ok() {
 // Apart from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under a tenth of a second, since each judgment starts the fake
 // tools.
 // Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
+// Asserts REVIEW_ON_GREEN_GATE.one_sided_escape.
+// Asserts REVIEW_ON_GREEN_GATE.green_first.
 #[test]
 fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
@@ -366,6 +372,7 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
 
 // Judged by the clone's stamp, a snapshotted unit would be held whenever another builder's edit turned the clone red, its rounds counted
 // at the clone's key.
+// Asserts REVIEW_ON_GREEN_GATE.snapshot_judged.
 #[test]
 fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
     let f = Fixture::new("snap", "Agent", &review("m1"));
@@ -390,6 +397,7 @@ fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
     assert_eq!(super::state::snapshot_key(&f.clone, ""), None);
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.red_refused.
 #[test]
 fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
     let both = r#"m1 PAIR_OK REVIEW_PREREQ_OK="the earlier rounds were not reviewable""#;
@@ -571,6 +579,7 @@ fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
 // A gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review checks: the glyph hour,
 // the prerequisites, the clone's green stamp and a snapshot's gate. The units named still come from the lookup, so each check is reached.
 // Asserts GLYPH_CHECK_HOURLY.early_refused.
+// Asserts REVIEW_ON_GREEN_GATE.unbuilt_passes.
 #[test]
 fn a_gate_not_built_skips_the_review_checks() {
     let unbuilt = |f: &Fixture| {

@@ -30,7 +30,7 @@ Send the reads, greps and fetches you already know you need in ONE message.
 
 ## First stage
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 From the root of the tree the dispatch names (the snapshots are in `<git common dir>/review-snapshot/`; never `/diagram`, the one
 checkout, landed `main` only):

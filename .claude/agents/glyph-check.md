@@ -30,7 +30,7 @@ greps and fetches you already know you need in ONE message.
 
 ## First stage - before you look at the element
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 The tree is the worktree the dispatch names, under `/diagram/.worktrees/` (the snapshots are in `<git common dir>/review-snapshot/`,
 the git directory every tree shares); run `make` targets from its root, never in `/diagram` (the one checkout, landed `main`

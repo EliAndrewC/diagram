@@ -78,3 +78,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T86 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T50, the conversion of `REVIEW_ONE_UNIT_PER_DISPATCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T90 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T51, the conversion of `REVIEW_ON_GREEN_GATE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

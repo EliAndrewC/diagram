@@ -203,6 +203,7 @@ _switch:
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before
 # `make map` redrew it held none of the units its new elements owe; the snapshot took that list and dropped the genkan's glyph-check
 # and size-audit and the round-trip's ten. Don't snapshot the first reading once a map was redrawn.
+# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares
 # THE REVIEW TREE (451 T164, 2026-11-22): the gate and the snapshot judged the coordinator's shared working tree, so three builders' half-done
 # edits turned the 449 T312 bundle's gate red or "tree moved" four times and seven finished verdicts NOT-REVIEWABLE. Both build in a
 # worktree at a temporary commit of the bundle's own files on HEAD (scripts/gates/review-tree.sh, which keeps the redraw rule above);

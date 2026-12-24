@@ -22,7 +22,7 @@ already know you need in ONE message.
 
 ## First stage
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 Run `make review-paired-gate UNIT=<your unit>` from the root of the tree the dispatch names (never `/diagram`): it must print `green`; otherwise
 write NOT-REVIEWABLE and stop. Re-run it immediately before your verdict.

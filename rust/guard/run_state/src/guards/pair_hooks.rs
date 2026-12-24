@@ -192,6 +192,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
             ))];
         }
     }
+    // PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed
     if gate {
         let key = state::engine_key(&cx.clone);
         if !key.is_empty() {

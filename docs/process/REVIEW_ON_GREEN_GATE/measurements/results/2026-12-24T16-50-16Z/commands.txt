@@ -1,0 +1,3 @@
+{ for f in ~/.claude/guard-log/archive/*.tar.gz; do tar -xzOf "$f"; done; cat ~/.claude/guard-log/2026*.json; } | jq -r 'select(.guard=="pair")|[.event,.rule]|@tsv' | sort | uniq -c    # the archives of 2026-11-24 to 2026-12-23 and the live day
+for f in /diagram/.git/review-verdicts/*.json; do jq -r '[.verdict,.gate]|@tsv' "$f"; done | sort | uniq -c
+for f in /diagram/.git/review-trees/*.json; do jq -r .state "$f"; done | sort | uniq -c

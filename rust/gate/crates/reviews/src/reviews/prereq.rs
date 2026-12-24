@@ -547,6 +547,7 @@ fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
     })
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
 // The paired gate of `unit`: its snapshot's gate where the review tree took it (`tree.rs`), else the clone's.
 fn unit_gate_state(clone: &Path, unit: &str, by: &Readings) -> &'static str {
     tree::of_unit(clone, unit).map_or_else(|| (by.gate)(), |snap| tree::gate(clone, &snap))
@@ -563,6 +564,7 @@ pub const PROBE_FIX: &str = "the paired gate is unknown, not red: the finished-r
 `L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 scripts/hooks/l7r-guard.sh </dev/null` in the tree - or, in a fixture that copies \
 scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask again (474 T02)\n";
 
+// PROCESS: REVIEW_ON_GREEN_GATE.state_named
 // `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe of
 // live runs failed to run) or `red`.
 pub(super) fn gate_state(clone: &Path) -> &'static str {
@@ -712,6 +714,7 @@ fn write_verdict(
         // what the review read, kept: a later change-scoped round pairs it with the sheet as edited
         scoped::keep(clone, name, &folder, &on);
     }
+    // PROCESS: REVIEW_ON_GREEN_GATE.red_voids
     if verdict != NR && state == "red" {
         rec.insert("verdict".to_owned(), json!(NR));
         rec.insert("concluded".to_owned(), json!(verdict));

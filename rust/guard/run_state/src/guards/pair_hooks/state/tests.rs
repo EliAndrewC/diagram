@@ -155,6 +155,7 @@ fn the_engine_key_is_the_cache_until_a_py_is_newer_and_then_makes_asks() {
     assert_eq!(engine_key(&c), "", "make answered nothing: nothing kept");
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.green_first.
 #[test]
 fn a_green_gate_is_the_stamp_else_the_recorded_key() {
     let c = clone("green");

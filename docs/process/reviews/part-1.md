@@ -54,6 +54,7 @@ needs and when its answer changes, and what a placer or a test now holds instead
 
 <!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 <!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.green_first -->
 **The shape, enforced** (the pair guard): one owed UNIT per agent (`<check>:<subject>`), each dispatched from the prompt file
 `make verify T=<task(s)>` writes (`.git/review-snapshot/<unit>/dispatch.md`, with its `UNIT:` line); dispatched once the gate is GREEN for the
 content - the REVIEW TREE's gate (feature 451 T164): the gate and the snapshot build in the review tree `/diagram/.worktrees/review`, set to a temporary
@@ -92,6 +93,7 @@ The other checks are owed on their occasion, as the table says.
 
 <!-- PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held -->
 <!-- PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed -->
 **The hourly checkpoint** (feature 383, the GM 2026-10-12, `specs/383-tooling-caches-and-hourly-step-back/request.md`, "Feature 383 - the GM's request"). The glyph
 clock is the feature's checkpoint. When its hour is up, `make tick` refuses until `make step-back` has opened the checkpoint
 and the round arbiter has ruled on its step-back bundle (a loop, packing against an unresearched number, a slow step or a

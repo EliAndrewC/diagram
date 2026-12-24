@@ -144,6 +144,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         .map(ToString::to_string)
         .unwrap_or_default();
     // PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
+    // PROCESS: REVIEW_ON_GREEN_GATE.one_sided_escape
     if prompt.contains("PAIR_OK") {
         if let Some(refused) = gate_red(cx, atype, ptext, unit) {
             return vec![refused];
@@ -158,6 +159,8 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         dispatched(cx, atype, &named, &key, glyph_escaped);
         return Vec::new();
     }
+    // PROCESS: REVIEW_ON_GREEN_GATE.green_first
+    // PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
     let green = if snap.is_some() {
         snap_gate(cx, unit) == "green"
     } else {
@@ -174,6 +177,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
          make verify T=<task(s)>   # the gate and the owed prompts, in the review tree (451 T164); dispatch when it reports green\n\n\
          Deliberately one-sided? Put PAIR_OK and the reason in the dispatch prompt.\n"
     );
+    // PROCESS: REVIEW_ON_GREEN_GATE.fallback_told
     if cx.fell_back {
         text += "NOTE: this session's clone could not be resolved (an unnamed session, or a clone claimed but never created), so this verdict was judged against MAIN's tree, where the shell is standing - not against your work. Ask the GM to /rename this session, or run from your clone, and the pairing will read the right tree.\n";
     }
@@ -181,6 +185,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
     vec![Answer::Refuse(text)]
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.red_refused
 // A review beside a RED paired gate is thrown away: `reviews prereq verdict` records any verdict NOT-REVIEWABLE while `gate-state`
 // reads red. So `PAIR_OK`, which lets a review go without a green gate, lets none go on a red one unless `GATE_RED_OK="<why>"` stands
 // beside it.
@@ -298,6 +303,7 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
     Ok(false)
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes
 // The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's; `green`
 // where the gate is not built (`tool::UNBUILT`), so neither the green check nor the red one holds the dispatch.
 fn snap_gate(cx: &Ctx, unit: &str) -> String {
@@ -313,6 +319,7 @@ fn snap_gate(cx: &Ctx, unit: &str) -> String {
     said.out.trim().to_owned()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE
 // The refusal of a round that would be spent on unverified work (`reviews prereq check`), unless `REVIEW_PREREQ_OK="<why>"`.
 fn prerequisites(
     cx: &Ctx,

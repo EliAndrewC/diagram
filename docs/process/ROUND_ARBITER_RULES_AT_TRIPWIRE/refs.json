@@ -246,6 +246,10 @@
     "docs/process/REVIEWER_CALIBRATION/why.md",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
@@ -766,6 +770,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",

@@ -63,7 +63,7 @@ the ceiling.
 
 ## First stage
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 From the root of the tree the dispatch names (never `/diagram`, the one checkout, landed `main` only): `make review-paired-gate UNIT=<your unit>` must print
 `green`, else write NOT-REVIEWABLE and stop; re-run it before your verdict.
