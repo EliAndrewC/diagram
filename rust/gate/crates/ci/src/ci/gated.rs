@@ -1,5 +1,3 @@
-// PROCESS: `PAID_CI_RUN_CONDITIONS`
-//
 // The route and a gated push's conditions. Engine code in the delta makes the route GATED, and it lands only on a green local
 // `make done` of exactly the engine content that the merge with main would land, in a complete feature, unless `EXPEDITE_OK` excuses
 // the green. A merge that conflicts is refused at once; otherwise every condition is evaluated and printed even after one fails, so
@@ -20,6 +18,7 @@ struct Condition {
     why: String,
 }
 
+// PROCESS: PAID_CI_RUN_CONDITIONS.green_since_edit
 fn green_since_edit(st: Option<&State>, now: &str) -> Condition {
     let (passed, why) = match st {
         None => (false, "no local check recorded - run `make done` first".to_owned()),
@@ -34,6 +33,7 @@ fn green_since_edit(st: Option<&State>, now: &str) -> Condition {
     }
 }
 
+// PROCESS: PAID_CI_RUN_CONDITIONS.merged_engine_green
 // A green local `make done` vouches for the engine content it tested, so it counts where the merge with main lands the same content.
 fn merged_engine_green(st: Option<&State>, key: &str) -> Condition {
     let vouched = st.is_some_and(|s| {
@@ -71,6 +71,7 @@ fn excused(c: Condition, expedite: Option<&str>) -> Condition {
     }
 }
 
+// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
 fn feature_complete(f: &FeatureStatus) -> Condition {
     Condition {
         name: "feature-complete",
@@ -108,6 +109,7 @@ fn verdict_of(conditions: &[Condition]) -> String {
     }
 }
 
+// PROCESS: PAID_CI_RUN_CONDITIONS.all_conditions_shown
 // The whole picture: the text, and the verdict (`PUSH`, or `REFUSE(<the first failing condition>)`).
 fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), String> {
     let delta_now = delta::compute_delta(root, "origin/main")?;
@@ -120,6 +122,7 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
         delta_now.route(),
         delta_now.reason()
     );
+    // PROCESS: PAID_CI_RUN_CONDITIONS.conflict_refused_first
     let tree = match would_be_tree(root) {
         Ok(tree) => tree,
         Err(why) => {

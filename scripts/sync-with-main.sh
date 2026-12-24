@@ -499,6 +499,7 @@ push_cmd() {
   if [ -n "$seams" ] && [ -n "${CI_ROUTE:-}" ]; then route=$CI_ROUTE
   elif [ -f "$ROOT/Makefile" ]; then
     route=$( { cd "$ROOT" && make --no-print-directory ci-status ROUTE=1; } 2>/dev/null | tail -1 || true)
+    # PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused
     # AN UNDECIDED ROUTE IS NOT A DIRECT ROUTE. If the dispatcher could not answer, engine code
     # could be sitting in the delta; falling through to the free push would land it ungated.
     case "$route" in DIRECT|GATED) ;; *) die "could not decide the route ('make ci-status ROUTE=1' said '${route:-nothing}') - not pushing. Run it by hand to see why." ;; esac
@@ -532,6 +533,7 @@ push_cmd() {
   # it - the GM's words through `make budget-change` do. CI_WORK_BUDGET_REVIEW is its fixture seam.
   if [ -n "$seams" ] && [ -n "${CI_WORK_BUDGET_REVIEW:-}" ]; then bash -c "$CI_WORK_BUDGET_REVIEW"; elif [ -f "$ROOT/Makefile" ]; then ( cd "$ROOT" && make --no-print-directory work-budget-review ROUTE="$route" ); else true; fi \
     || die "make work-budget-review refused (or failed to run) - a held stage's work above grew past its figure, or a counting run failed (its reason above); make the stage do less work, or only the GM's words through make budget-change raise it (feature 443)"
+  # PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta
   # TWO ROUTES TO MAIN, CHOSEN BY THE DELTA, NEVER BY THE SESSION (feature 130, FR-002). The delta
   # is inspected against the LATEST GitHub main (fetched above). DIRECT: no diagram engine code in
   # our own commits - a locked pull+push, free. GATED: engine code - it lands only when `make gated-check`'s conditions hold, a green
