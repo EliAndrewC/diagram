@@ -259,6 +259,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T65": {
+   "section_sha256": "c9c2cc37257cfd89c63e359685c98bc99f41e2fa58f3916b7b4499ab478eef79",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "The two tests start no process by l7r_base::spawn::answering, not the testkit::launcher the task line names",
+     "class": "within",
+     "why": "The task's outcome is that the tests start no process; launcher stands in only for bash <gate script>, which the plan says this command is not. The means differs, the whole outcome is delivered for both tests."
+    },
+    {
+     "id": "1-coverage",
+     "summary": "The answer is given to the exact words and tree alone, the command itself is exit 2, and the real shell stays run by tests/hooks/test-workflow-hooks.sh section 2",
+     "class": "within",
+     "why": "Keeps what the shell fixture caught (a replay with other words or under the wrong tree is refused); no coverage is given up."
+    },
+    {
+     "id": "2-lazy",
+     "summary": "The call scanner's two patterns are built once each, in the guard itself as well as in the tests",
+     "class": "within",
+     "why": "A fix of a cause the asked-for profile found; no verdict or message changes."
+    },
+    {
+     "id": "2-others-stay",
+     "summary": "Other per-call patterns of the crate, made from the text judged, are left as they are",
+     "class": "within",
+     "why": "The task names three tests, not every pattern in the crate; what is left is not a wrong outcome, and the reason is stated."
+    },
+    {
+     "id": "3-test-env",
+     "summary": "The test build's env::opt gives a sessions directory that does not exist where a test names neither it nor HOME, for every guard crate's tests",
+     "class": "within",
+     "why": "Removes the profiled cost and a test's dependence on the machine's session files; the real build is untouched and a test that names a directory still gets it."
+    },
+    {
+     "id": "exits-and-done",
+     "summary": "Done is process starts by strace -f and the least of ten passes before and after, with no target time; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The same measure the task line uses; the task sets no target, and the red exit does not let the session excuse itself."
+    },
+    {
+     "id": "gate-wait-unmeasured",
+     "summary": "Whether the batch gate waits on these three tests is stated as not measured",
+     "class": "within",
+     "why": "The task's benefit is itself marked unknown, GUESS; the plan discloses the gap and drops no work over it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -270,6 +320,18 @@
   },
   "### T34 Approach (checklist part A)": {
    "sha256": "88e0151741230fedc89bc2a60f46325b909f245e4f47ceb78467cbe0c2636c74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T65 (the workflow guard's slow tests that 491 T48 kept: some start processes, another had a cost not profiled)": {
+   "sha256": "dc0b8d404ad64045fd4754389a18b455bf8cc8d9c307cf56088a9ef644673fda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "cfd3de5c041398f00228c0560bd703885e4314a1b873f5478ef6c535c1116453",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -332,6 +394,58 @@
      "summary": "Exit and proof: the same answers on real past messages, a check that changes an answer is widened; tests per branch and a count of patterns built in a process of its own",
      "class": "within",
      "why": "It shows the guards still do their job after a change meant to alter time only; not an output-exactness standard, as an answer lost to a too-narrow check would be a rule failing to catch what it is for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T65 (the workflow guard's slow tests that 491 T48 kept: some start processes, another had a cost not profiled)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "The two tests start no process by l7r_base::spawn::answering, not the testkit::launcher the task line names",
+     "class": "within",
+     "why": "The task's outcome is that the tests start no process; launcher stands in only for bash <gate script>, which the plan says this command is not. The means differs, the whole outcome is delivered for both tests."
+    },
+    {
+     "id": "1-coverage",
+     "summary": "The answer is given to the exact words and tree alone, the command itself is exit 2, and the real shell stays run by tests/hooks/test-workflow-hooks.sh section 2",
+     "class": "within",
+     "why": "Keeps what the shell fixture caught (a replay with other words or under the wrong tree is refused); no coverage is given up."
+    },
+    {
+     "id": "2-lazy",
+     "summary": "The call scanner's two patterns are built once each, in the guard itself as well as in the tests",
+     "class": "within",
+     "why": "A fix of a cause the asked-for profile found; no verdict or message changes."
+    },
+    {
+     "id": "2-others-stay",
+     "summary": "Other per-call patterns of the crate, made from the text judged, are left as they are",
+     "class": "within",
+     "why": "The task names three tests, not every pattern in the crate; what is left is not a wrong outcome, and the reason is stated."
+    },
+    {
+     "id": "3-test-env",
+     "summary": "The test build's env::opt gives a sessions directory that does not exist where a test names neither it nor HOME, for every guard crate's tests",
+     "class": "within",
+     "why": "Removes the profiled cost and a test's dependence on the machine's session files; the real build is untouched and a test that names a directory still gets it."
+    },
+    {
+     "id": "exits-and-done",
+     "summary": "Done is process starts by strace -f and the least of ten passes before and after, with no target time; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The same measure the task line uses; the task sets no target, and the red exit does not let the session excuse itself."
+    },
+    {
+     "id": "gate-wait-unmeasured",
+     "summary": "Whether the batch gate waits on these three tests is stated as not measured",
+     "class": "within",
+     "why": "The task's benefit is itself marked unknown, GUESS; the plan discloses the gap and drops no work over it."
     }
    ]
   }
