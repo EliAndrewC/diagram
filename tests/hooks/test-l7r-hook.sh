@@ -62,6 +62,7 @@ GUARD_RC=2 hook PreToolUse
 is "a block is its answer" "develop PreToolUse|$IN|$M 2" "$OUT $RC"
 hook Idle; is "the idle check" "develop --idle-check|$IN|$M 0" "$OUT $RC"
 hook Watchdog; is "the watchdog" "develop --watchdog-start|$IN|$M 0" "$OUT $RC"
+hook WatchdogGuard; is "the watchdog's guard" "develop --watchdog-guard|$IN|$M 0" "$OUT $RC"
 hook setup; is "the container's setup" "develop-setup --ensure" "$OUT"
 is "a call that is no hook's gets the guard itself, its exit untouched" "develop --finished-run alive /x||$M 7" \
   "$(GUARD_RC=7 "$TOOLS/good/scripts/hooks/l7r-guard.sh" --finished-run alive /x < /dev/null; echo " $?")"
