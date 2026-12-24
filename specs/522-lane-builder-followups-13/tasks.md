@@ -29,3 +29,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T15 [kind: local/tooling] the coordinator's notice of a message the GM typed mid-turn has no process decision: the gm-mid-turn branch of judge in rust/guard/questions/src/guards/wake_calls_hooks.rs cites none, and TOOL_CALLS_BATCHED lists it as not its own (519 T61's report, 186 firings 2026-12-10 to 2026-12-24)
       research: rendering
+- [ ] T16 [bugfix] [kind: local/tooling] check process-idents and doc-checks are red on develop: 10 tests of rust/gate/crates/lane_tier/src/snapshot/tests/known.rs and mends.rs name no rule of TASK_TICK_BRANCH, and CONFLICT in land_hand_in/src/hand_in/foreseen.rs has no PROCESS citation; first look whether they still stand (519 T85's and T86's reports, 2026-12-24)
+      research: rendering
