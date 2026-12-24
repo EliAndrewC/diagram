@@ -96,3 +96,13 @@ bad if it makes compiles take longer".)
 (the GM, 2026-12-22, as T91's task line quotes him, the ellipsis its own)
 
 > Surely there's a better way to protect unsaved work, right? ... why would a builder be finished but then have unsaved work that we need to protect?
+
+## 2026-12-23: a crate is split by who uses its parts, not by its lines (RN-251)
+
+"And also, when it comes to crate splitting, I do hope that we are doing the splitting in a somewhat intelligible way. For example, let's say that we have crate number zero.
+
+So crate zero is currently used by crates one through 20. But then if it turned out that half of the functions and data types and whatnot in crate zero were actually used by crates one through 10, and the other half were used by crates 11 through 20, then it makes so much sense to split those up into two crates, right? And then similarly, if you have a version where crate zero is used by crates one through 20, and like, most of it is used by crates one through 17, but then a few functions are only used by crates 18 through 20, then it might make sense to split it up there as well, right? I mean, basically, like, we've been looking at lines of code, and I understand that splitting up a crate based on lines of code does not necessarily help, even though there probably will be some kind of best practices around this or whatever. But like, really if you have a crate that is where like every single thing in it is being used by the same other dependent crates, then splitting it up doesn't really do that much for you. I mean, it actually can do a little bit, but that's what you're talking about with the savings being small. But when you have kind of disjoint dependencies, then it can make sense to split it up even if it's already small and even if, like, the number of dependencies won't change, you know? Because then you are saving some amount of time there, right?
+
+So I haven't looked at the code, so I don't actually know what's true, but this is the kind of thing that I think we should hand off to our process reviewer notes for a start, and then think about a little ourselves in order to see whether we actually do want to do any more crate splitting. Because it sounds like, as of now, the answer is that we don't think that we do, but I just wanna make sure that we're asking the right questions."
+
+(Copied whole from 519's request.md: 501 T56's plan cites these words.)
