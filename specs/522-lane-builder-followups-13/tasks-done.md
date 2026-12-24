@@ -23,6 +23,8 @@
 - [x] T40 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T90, the conversion of `CONTAINER_MISSING_PROGRAM_SUDO`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T41 [detection] [bugfix] [kind: local/tooling] download-copy-hooks misses shell writes that DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes refuses: truncate, dd of=, sed -E -i, perl -pi, cp of two files, rsync, >|, rm, and a redirect named in 519 T92's report (/diagram/.git/l7r-reports/519-T92.md, CANDIDATES) Withdrawn 2026-12-24: the same fault as 522 T89, which history.md of the decision cites
+      research: rendering
 - [x] T44 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T93, the conversion of `EVERYTHING_RUNS_THROUGH_MAKE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
