@@ -60,8 +60,9 @@ fn run_off(
         log: lane,
         batches: &batches,
     };
+    let rows = pool.to_vec().into();
     let built_on = |c: &str| -> Vec<String> {
-        crate::snapshot::waits::built_on(pool, c)
+        crate::snapshot::waits::built_on(&rows, c)
             .into_iter()
             .map(str::to_owned)
             .collect()
@@ -137,7 +138,8 @@ fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
         done("484 T13", R369, &[B39, FC8]),
     ];
     let all = log::hand_ins(&pool);
-    let kept = super::carried_ahead(&all, &|c| crate::snapshot::waits::built_on(&pool, c));
+    let rows = pool.to_vec().into();
+    let kept = super::carried_ahead(&all, &|c| crate::snapshot::waits::built_on(&rows, c));
     assert_eq!(kept, [B39]);
 }
 
