@@ -82,6 +82,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "646e13910513cbae7e626e06859cbe33ba3c384d9a349cff7fd1ec90066b779e",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Comments and one record only, no code change",
+     "class": "within",
+     "why": "The task asks for citations, Asserts lines and an untested_by_design record; none of it needs a change of behavior."
+    },
+    {
+     "id": "D2",
+     "summary": "The owner's rule is put above the pointer's at the two citations and three tests found by grep; the pointer rule's own directory and generated records are left",
+     "class": "within",
+     "why": "These are the start and line sites and the three tests the task names, all of them; what is left out is the pointer's own card and generated files, not code citing it alone."
+    },
+    {
+     "id": "D3",
+     "summary": "The pointer's lines stay beneath the owner's",
+     "class": "within",
+     "why": "The task says to cite the owner's rule first, not instead."
+    },
+    {
+     "id": "D4",
+     "summary": "One untested_by_design entry naming the test file in place of 29 entries, narrowed if a later case there asserts the rule",
+     "class": "within",
+     "why": "It covers the same 29 cases the task asks to have listed, in the form the plan cites process-format.md as allowing. The count of entries is the session's wording of the task, not the GM's, and the stated bound keeps the entry from covering a case that does assert the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "Exits: green on make builder-checks; red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "No part of the work is dropped by it: a failure is recorded and an impossibility claim is ruled on by another."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -153,6 +191,18 @@
   },
   "### T46 Approach (checklist part A)": {
    "sha256": "82859b80843d621621ab39e81a00d69ede279e534678443b64957494627d176a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (526 T49's finding: the watch on the lane's watchdog cited a pointer rule alone)": {
+   "sha256": "d8fb16a10770fe51b3b01c390062da624133ba9d24daccccc62d1b18700c6d2a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "4d2942fbd4d69cd74540fe4cf0eaf4c992373930ac621e0103ebe8916fabbf1a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -676,6 +726,46 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Against the block's own goal (item 1) this leaves a wrong charge, so it is judged as a narrowing. The task line asks that the cure not be charged for the absence, and that holds here too: the one charged is the prefix's last change, not the cure. The line's own first way (left out there) has the same residue, so nothing it asked for is withheld. The two runs hold nothing that tells this case from a change red by itself, the wrong charge is not one this block introduces (a red prefix was charged before it), and it is named and filed as its own task with an order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (526 T49's finding: the watch on the lane's watchdog cited a pointer rule alone)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Comments and one record only, no code change",
+     "class": "within",
+     "why": "The task asks for citations, Asserts lines and an untested_by_design record; none of it needs a change of behavior."
+    },
+    {
+     "id": "D2",
+     "summary": "The owner's rule is put above the pointer's at the two citations and three tests found by grep; the pointer rule's own directory and generated records are left",
+     "class": "within",
+     "why": "These are the start and line sites and the three tests the task names, all of them; what is left out is the pointer's own card and generated files, not code citing it alone."
+    },
+    {
+     "id": "D3",
+     "summary": "The pointer's lines stay beneath the owner's",
+     "class": "within",
+     "why": "The task says to cite the owner's rule first, not instead."
+    },
+    {
+     "id": "D4",
+     "summary": "One untested_by_design entry naming the test file in place of 29 entries, narrowed if a later case there asserts the rule",
+     "class": "within",
+     "why": "It covers the same 29 cases the task asks to have listed, in the form the plan cites process-format.md as allowing. The count of entries is the session's wording of the task, not the GM's, and the stated bound keeps the entry from covering a case that does assert the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "Exits: green on make builder-checks; red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "No part of the work is dropped by it: a failure is recorded and an impossibility claim is ruled on by another."
     }
    ]
   }

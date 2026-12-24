@@ -47,6 +47,7 @@
     {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs::a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due", "why": "POOL_TREES_KEPT_BUSY's pool rules of the shared Stop guard, cited there"},
     {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs::a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted", "why": "POOL_TREES_KEPT_BUSY's pool rules of the shared Stop guard, cited there"},
     {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs::the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in", "why": "POOL_TREES_KEPT_BUSY's pool rules of the shared Stop guard, cited there"},
-    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/retired.rs", "why": "the pool rule's Stop demand retired, POOL_TREES_KEPT_BUSY.wake_elsewhere's; asserts no rule of this card"}
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/retired.rs", "why": "the pool rule's Stop demand retired, POOL_TREES_KEPT_BUSY.wake_elsewhere's; asserts no rule of this card"},
+    {"tests": "tests/hooks/test-stall-watchdog-hooks.sh", "why": "the stall watchdog's own rules, STALLED_SESSION_MARKED's: no case has a lane whose watchdog is down, which rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs asserts"}
   ]
 }
