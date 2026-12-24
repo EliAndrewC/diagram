@@ -237,7 +237,9 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     for named in ["461 T92", "461 T93", "999 T1"] {
         let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", named]);
         assert_eq!(code, 2, "{named}");
-        assert!(err.contains("names no open task"), "{err}");
+        let of = named.split(' ').next().unwrap();
+        let said = format!("names no open task (no open box in feature {of})");
+        assert!(err.contains(&said), "{err}");
         assert!(err.contains("make task-add F="), "{err}");
     }
     // a title, or a bare id: refused with the filing and the re-run

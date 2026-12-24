@@ -17,4 +17,4 @@
 {"ident":"WAIT_BOUNDED_BY_PRODUCER","file":"tests/hooks/test-set-down-hooks.sh","unstated":46}
 {"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-builder-confine-hooks.sh","unstated":37}
 {"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":20}
-{"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-spec-commit-hooks.sh","unstated":37}
+{"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-spec-commit-hooks.sh","unstated":28}

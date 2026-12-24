@@ -84,6 +84,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T21 (the guards' nine messages that name a feature as a path name it by its number: T18's sibling over `rust/guard`)": {
+   "sha256": "f172ce4e42d3ddb485e11dd3a6ef36263ab92187a7399625af4afb29c7c2a3e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "ed7718389570c1c97fbe0a35f46d8a32fba95b6ef38a2573057e547ec0a0ce73",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -995,6 +1007,46 @@
      "summary": "Standalone tasks, the other half of T07's line, go to T24, before T10",
      "class": "within",
      "why": "FR-005 and SC-001 still owe standalone tasks worked by the same tools, and T24 carries that whole within this feature. A split of landings; its size would not justify dropping it, and it is not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T21 (the guards' nine messages that name a feature as a path name it by its number: T18's sibling over `rust/guard`)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-name-not-path",
+     "summary": "Seven of the nine messages say `feature <name>`, the directory's name with its number first, in place of a path",
+     "class": "within",
+     "why": "The request says features are referred to by number, never by path, and that the directory keeps its short description; the name carries the number and stays right when the directory moves."
+    },
+    {
+     "id": "T21-path-in-commands",
+     "summary": "The two commit commands to type keep a path, taken from the lookup where the directory stands",
+     "class": "within",
+     "why": "A git pathspec has to be a path; it is found when the message is printed, so it is not a stored reference that goes stale on a close, which is what the GM's concern was. The task line allows it (where it stands, or its number)."
+    },
+    {
+     "id": "T21-no-glob",
+     "summary": "Where no directory is found, or no feature opened the message, angle-bracket words stand for the directory instead of a glob",
+     "class": "within",
+     "why": "The old glob names the layout the GM replaced; the words say what to fill in and leave no asked-for behavior out."
+    },
+    {
+     "id": "T21-dispatch-prompts",
+     "summary": "The session's own dispatch prompt, from which review_round_hooks.rs reads the feature, is left as it is",
+     "class": "within",
+     "why": "The task is the guards' messages, the words alone. A prompt is typed for one dispatch and is not a reference kept in a document or code, and the block leaves the patterns that read paths to T22, so nothing asked for is dropped."
+    },
+    {
+     "id": "T21-class-and-order",
+     "summary": "The class is the nine messages in rust/guard; the gate's are T18's and the patterns T22's; no rule, count or parse changes; after T05, before T09",
+     "class": "within",
+     "why": "It divides the work among tasks and leaves none of it out, and it lands before the check that would refuse these forms."
     }
    ]
   }
