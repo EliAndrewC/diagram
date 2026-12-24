@@ -4,3 +4,11 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0399 to 0402 on staging at f26fdee563; make record-owed owed nothing before the filing, its archive searches owed and their verdicts provisional
+- [x] T08 [kind: docs/map] The correction of 0357, after queue A has landed and outside it: read Kumai Riemon's answer of 1844 first, on its page images (東京市史稿 港灣篇 2, NDL 1915641 koma 405-407); where the page bears it, 0357 gives this dated, itemized estimate for a 1,500-koku ship beside its undated summaries, as what it is, with its split of hull and gear, and its words that a ship of 1789 is the one build cost found with a size and a year are made to agree; done once with feature 504's T09, which corrects 0357's crew pay: together, or whichever is second reading the first (D8)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0357 gives the Edo headmen's itemized estimate of 1844 (NDL 1915641 koma 405-411, read on images), its 1789 sentence made to agree; quote-check, record-format, translation-check and source-reader answered
+- [x] T09 [kind: docs/map] The correction of 0301, after queue C has landed and outside it: read the sources behind the dated city prices queue C's handoff lists under `FOR T09:` first, on their page images (pass c's: Yamagata 1841-42, NDL 969719 koma 45; the Kamo shrine, Kyoto, by 1866, NDL 2540601 koma 13; dried bonito at Edo, 1842 and 1848, NDL 2548857 koma 300); where a page bears it, 0301's two sentences on fish prices say what was found and point to queue C's question on what fish cost; the modeled prices of its baskets, and 0249's, stand as they are (D9)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0301's two fish sentences say no series was found and point to 0413, 0414 and 0420; the three sources read on images; checks answered
