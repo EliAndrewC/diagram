@@ -18,9 +18,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [x] T08 [kind: docs/map] The reply on diagram#63, after T02 and T07: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a reward by crime, a ransom by class and a household's share of the watch among them, and what is still open, the canon beside (D1, D3, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-013)
-      research: rendering
-      verify: DONE. the reply is on diagram#63: issuecomment-8047391617, 2026-12-24; taken in by gm-assistant (issuecomment-8047499039)
 - [ ] T09 [kind: docs/map] What of diagram#64 waited, after T03: each `WAITS ON:` line that bears on it in the qc handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
