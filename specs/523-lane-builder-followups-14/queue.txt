@@ -22,3 +22,4 @@ T85 fix crates=- files=docs/process/PYTHON_TYPECHECK_ONE_SHOT procedure=process-
 T86 fix crates=- files=docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX procedure=process-decision-conversion
 T87 fix crates=- files=docs/process/README_WRITTEN_BY_GM procedure=process-decision-conversion
 T88 fix crates=- files=docs/process/RECIPE_COMMENT_NEVER_RUNS procedure=process-decision-conversion
+T90 fix crates=- files=docs/process/RECORD_CHECKS_OWED_BY_WORDS procedure=process-decision-conversion
