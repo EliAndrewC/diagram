@@ -256,3 +256,5 @@
 {"id": "RN-256", "source": "docs/process/reviewer-notes.md", "anchor": "Work that meets what was already ruled to be high priority is given it when it is found, without the GM naming it", "status": "UNCOVERED", "returns": []}
 {"id": "RN-257", "source": "docs/process/reviewer-notes.md", "anchor": "A limit that a command keeps passing is a sign that something is wrong with the command, and raising the limit hides it", "status": "UNCOVERED", "returns": []}
 {"id": "RN-258", "source": "docs/process/reviewer-notes.md", "anchor": "A speed-up is measured against what the work should take from first principles, and what stays far above that is still broken", "status": "UNCOVERED", "returns": []}
+{"id": "RN-259", "source": "docs/process/reviewer-notes.md", "anchor": "A rule the GM and the session agreed on is carried through to every place it reaches, and an exception that is kept is told to the GM", "status": "UNCOVERED", "returns": []}
+{"id": "RN-260", "source": "docs/process/reviewer-notes.md", "anchor": "A hand edit answers a checklist of its own, apart from the one a planned task answers", "status": "UNCOVERED", "returns": []}
