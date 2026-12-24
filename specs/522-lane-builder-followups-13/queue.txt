@@ -12,3 +12,4 @@ T06 fix crates=- files=docs/process/GM_ASSISTANT_TREE_UNWRITTEN procedure=proces
 T07 fix crates=- files=docs/process/GM_ESCALATIONS_FILTERED procedure=process-decision-conversion
 T08 fix crates=- files=docs/process/GM_REVIEW_AFTER_LANDING procedure=process-decision-conversion
 T09 fix crates=- files=docs/process/GM_SOURCE_BLOCKS_UNEDITABLE procedure=process-decision-conversion
+T10 fix crates=- files=docs/process/GUARD_CRATE_NOT_DEPENDED_ON procedure=process-decision-conversion
