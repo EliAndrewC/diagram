@@ -70,3 +70,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T72 [kind: local/tooling] [procedure: process-decision-conversion] conversion 60 of the rollout: `LANE_STOPPED_BY_COMMAND` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T79 [bugfix] [kind: mechanism/tooling] the lane's runner starts no task of the measurement class: its last such dispatch is 495 T87 on 2026-12-20, while make builder-next names one first (501 T40 stood 2016 minutes and 502 T35 stands today, neither with a refusal in the log, both startable at once by hand on 2026-12-24); find what leaves them out (no queue line, the KIND=measurement MEASURES= brief, or a structural task whose words class it as a measurement) and have the runner start or state a reason for each task the policy picks first
+      research: rendering
