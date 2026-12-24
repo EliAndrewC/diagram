@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use super::super::tests::{dir, put, sh};
+use super::super::tests::{dir, gits, held, put};
 use super::{cli, passes_cli, resolve, Env};
 
 mod recipe;
@@ -56,7 +56,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_base::tempdir::Held<PathB
     let (repo, tree) = (d.join("repo"), d.join("tree"));
     for r in [&repo, &tree] {
         std::fs::create_dir_all(r).unwrap();
-        sh(r, "git init -q");
+        held(r);
     }
     put(&repo, "docs/records/review-ledger.md", HEAD);
     put(&repo, "specs/449-x/plan-review.json", &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
@@ -656,11 +656,8 @@ fn a_pass_logged_under_the_harness_frame_is_taken_by_its_task_head() {
 
 // `git <args>` in `root`, its stdout.
 fn git_out(root: &Path, args: &[&str]) -> String {
-    let o = std::process::Command::new("git")
-        .args(args)
-        .current_dir(root)
-        .output()
-        .unwrap();
+    let mut ask = std::process::Command::new("git");
+    let o = l7r_base::spawn::output(ask.args(args).current_dir(root)).unwrap();
     String::from_utf8_lossy(&o.stdout).into_owned()
 }
 
@@ -678,7 +675,10 @@ fn a_commit_carries_only_its_own_rows() {
     ];
     let (_d, env) = world("own-commit", &log);
     let repo = env.cwd.clone();
-    sh(&repo, "git -c user.name=t -c user.email=t@t add docs/records/review-ledger.md && git -c user.name=t -c user.email=t@t commit -qm base");
+    gits(
+        &repo,
+        "git add docs/records/review-ledger.md && git commit -qm base",
+    );
     let other = cli(
         &args(
             &[
@@ -690,7 +690,6 @@ fn a_commit_carries_only_its_own_rows() {
         &env,
     );
     assert_eq!(other.stdout, "ledger-owed: 1 row(s) written for every session; 1 pass(es) outside --subject/--agent stay owed for their own writes (464 T87)\n");
-    sh(&repo, "git config user.name t && git config user.email t@t");
     let got = cli(
         &args(
             &[

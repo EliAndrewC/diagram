@@ -38,6 +38,8 @@ fn read(dir: &std::path::Path, name: &str) -> String {
     std::fs::read_to_string(dir.join(name)).unwrap_or_default()
 }
 
+// Asserts PLAN_READ_BY_SECTION.review_cut.
+// Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
 fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() {
     let root = repo();

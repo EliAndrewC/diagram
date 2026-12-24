@@ -1,0 +1,53 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
+    "docs/process/PERF_AB_QUICK_FIRST/refs.json",
+    "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/CLAUDE.md",
+      "name": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/history.md",
+      "name": "specs/427-call-volume-refactors/request.md"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/history.md",
+      "name": "427 T03"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/history.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/history.md",
+      "name": "449 T223"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/ident.json",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/ident.json",
+      "name": "449 T223"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/measurements/results/2026-12-24T14-40-32Z/commands.txt",
+      "name": "523 T18"
+    },
+    {
+      "file": "docs/process/PERF_CALL_COUNTS_GATED/why.md",
+      "name": "docs/process/PERF_BOOKENDS_REQUIRED"
+    }
+  ],
+  "rules": []
+}

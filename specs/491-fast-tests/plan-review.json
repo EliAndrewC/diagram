@@ -828,6 +828,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T51 (task_add)": {
+   "sha256": "d6e9a3d5a51fbfae8102cb06d2ec3a36607e1481f176de41b9fb311f1f41abb1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "823a68f103e3edce49ad3da0f05886d57eeeb2cecde9ced27aa857d0027d3998",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "078cd5499111901a4a55aa52f8c356033592d181325b650dd82a1225db5c86ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "d23089654eaf07fc9fe53feff622897c3be9ec461528a757f6d5d4febeb15be0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T53 (reviews' owed and ledger_passes)": {
+   "sha256": "26617a89b809ed18b4f4b9e03fd368fe03734ca3fec3750845bc87c16c3dd43f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "64824e85bca88298dfaaf3c6d63bd62fc55ae18994ee168f7733e7fb2eb7b42e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5844,6 +5880,144 @@
      "why": "The GM's own words condition the lower bar: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already moved off git; a further split repeats the fixture and earlier asks in every test, adding total time against the request's purpose. Each is named with its reason."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T51 (task_add)",
+    "### T51 Approach (checklist part A)",
+    "### T51 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-1",
+     "summary": "The two shared fixtures move to an in-memory repository (held.rs, told.rs); make's listing, the checks and the gate's doors are answered by functions the test describes; an undescribed check stops the test",
+     "class": "within",
+     "why": "This is what FR-001 and the task line ask for: git output and files as values. It fixes the cause across all the tests, as the GM's 2026-12-21 words ask."
+    },
+    {
+     "id": "T51-2",
+     "summary": "Product code: quick.rs's checks and released.rs's land door start through l7r_base::spawn, which gains `started`; a start failing for a passing reason is retried",
+     "class": "within",
+     "why": "A seam so that a test can answer the start. The commands and their running side by side are kept, so FR-004's unchanged behavior holds in substance; the retry gives up nothing that was asked."
+    },
+    {
+     "id": "T51-3",
+     "summary": "held_git learns five more answers; all but the missing-HEAD tree are compared with real git by its e2e script",
+     "class": "within",
+     "why": "Supports FR-001. No requirement cited asks that every in-memory answer be compared with real git, and the one uncompared case is stated openly."
+    },
+    {
+     "id": "T51-4",
+     "summary": "The same fixtures in task_brief, task_tick and lane are left to the census tasks that name those modules",
+     "class": "within",
+     "why": "FR-005 takes modules one at a time; the other sites are named and have their own tasks."
+    },
+    {
+     "id": "T51-5",
+     "summary": "No test is removed; names and assertions stand except where a script's words became a function's",
+     "class": "within",
+     "why": "Meets FR-004 and D4: no decision loses its check."
+    },
+    {
+     "id": "T51-6",
+     "summary": "Filings on the real programs are kept only in task_add/tests/e2e.rs, at D4's cap: a refused then kept filing, filings at once on the real lock, and a test holding held.rs to the real make and sh",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E real end-to-end tests a module, each with its reason, and the reasons are given."
+    },
+    {
+     "id": "T51-7a",
+     "summary": "quick.rs's tests of the listing keep the real make and sh, outside the e2e module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows FR-001's words (unit tests run no make). What these tests check is what the real make lists, so a described listing would only check itself. FR-003 and SC-001 already provide for kept tests that need git or make, and the GM allows special circumstances (2026-12-21) and said not every test will be that quick (2026-12-16). Holds only as kept tests, each with its reason, within KEPT_E2E for quick's own module; the section does not state their number."
+    },
+    {
+     "id": "T51-7b",
+     "summary": "quick.rs's tests of the base handed to a check keep the real make and sh, outside the e2e module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same narrowing, judged apart. The subject is what reaches the check through the real make and shell; a function in their place shows only what the caller set. The weaker of the two cases, since the base set on the command could be read as a value, but it is a named keep with a recorded reason, as FR-003 and the task line allow, and leaves the purpose (the crate's serial time) intact. Same condition on number as 7a."
+    },
+    {
+     "id": "T51-7c",
+     "summary": "The withdrawal's test of a bad config keeps git's own words",
+     "class": "within",
+     "why": "One real-git test, in the withdrawal's own module and under its cap, with its reason: git's own message is what is checked (FR-003). That it is not in an e2e module departs from D4's placement, a plan choice, not from what was asked."
+    },
+    {
+     "id": "T51-7d",
+     "summary": "The claim's test keeps the real start of its script",
+     "class": "within",
+     "why": "It starts a script, not git or make, so FR-001 is not touched; the task line allows a kept test named with its reason, and it has its row."
+    },
+    {
+     "id": "T51-8",
+     "summary": "Measured by the tests' serial seconds before and after, both binaries in alternate passes, with each test still over a bar listed in kept-slow/T51.tsv",
+     "class": "within",
+     "why": "Gives FR-006's per-module serial seconds with load. The section does not say the tier's test minutes and split are dropped; they stay owed at the landing under FR-006 and SC-003."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T53 (reviews' owed and ledger_passes)",
+    "### T53 Approach (checklist part A)",
+    "### T53 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "2a",
+     "summary": "repo(), world() and the tests' git steps use the in-memory l7r_held_git in place of the real git",
+     "class": "within",
+     "why": "The tests take their git output as values and start no process: what FR-001, SC-001 and the GM's 100 ms / 10 ms words ask for. It covers all of owed's and ledger_passes' tests, not only those over 100 ms."
+    },
+    {
+     "id": "2b",
+     "summary": "reviews::git, the git callers in ledger_passes, on_staging and own_commit, and the launcher start through l7r_base::spawn, which also retries a start a loaded host refused",
+     "class": "within",
+     "why": "This is the seam the in-memory answer needs. The retry is disclosed, touches only a start that would have failed, and changes no decision, message or exit, so FR-004 holds in substance."
+    },
+    {
+     "id": "2c",
+     "summary": "The stand-in engine launcher is answered in the test's process by the rule its stub script holds",
+     "class": "within",
+     "why": "The script was already a stand-in, so no real program's check is lost; it removes a process start."
+    },
+    {
+     "id": "2d-lock",
+     "summary": "own_commit::commit takes its lock through commit_under, and the test hands in a lock that moves HEAD while it is being taken",
+     "class": "within",
+     "why": "Replaces a sleep with a value and keeps the outcome tested: the rows land on the moved HEAD."
+    },
+    {
+     "id": "2d-search",
+     "summary": "The linear-search test's text is cut to a size at which a search that tries every word still fails, shown in the same test",
+     "class": "within",
+     "why": "The test still catches what it exists to catch, and has to show it."
+    },
+    {
+     "id": "4",
+     "summary": "Three kinds of end-to-end test kept on the real programs: month files committed, the real Makefile's ledger-owed recipe, one owed run on a real repository; the map in kept-slow/T53.tsv",
+     "class": "within",
+     "why": "D4 and FR-003 allow up to KEPT_E2E (5) a module, each named with its reason, run where they run today; the GM's words leave room for special cases. The bound is restated as a constraint."
+    },
+    {
+     "id": "5",
+     "summary": "T44's the_helpers_read_as_python_did is answered in memory here too; other crates' modules stay with their own tasks",
+     "class": "within",
+     "why": "Widens the work to what SC-001's run without git needs. The other crates are covered by T25 to T72, not dropped."
+    },
+    {
+     "id": "exits-and-measure",
+     "summary": "Green is every test under the bar or named with its reason; before and after are the tests' serial seconds by the census's scripts",
+     "class": "within",
+     "why": "Matches the task line and the GM's bars, which the section cites. The section does not claim to replace FR-002's branch coverage or FR-006's tier minutes and split; those still bind."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7895,6 +8069,138 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The GM's own words condition the lower bar: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already moved off git; a further split repeats the fixture and earlier asks in every test, adding total time against the request's purpose. Each is named with its reason."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T51": {
+   "section_sha256": "81f90173196e9e93806ed216828b56e76a03871f810f6d76556daad52e6682ef",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T51-1",
+     "summary": "The two shared fixtures move to an in-memory repository (held.rs, told.rs); make's listing, the checks and the gate's doors are answered by functions the test describes; an undescribed check stops the test",
+     "class": "within",
+     "why": "This is what FR-001 and the task line ask for: git output and files as values. It fixes the cause across all the tests, as the GM's 2026-12-21 words ask."
+    },
+    {
+     "id": "T51-2",
+     "summary": "Product code: quick.rs's checks and released.rs's land door start through l7r_base::spawn, which gains `started`; a start failing for a passing reason is retried",
+     "class": "within",
+     "why": "A seam so that a test can answer the start. The commands and their running side by side are kept, so FR-004's unchanged behavior holds in substance; the retry gives up nothing that was asked."
+    },
+    {
+     "id": "T51-3",
+     "summary": "held_git learns five more answers; all but the missing-HEAD tree are compared with real git by its e2e script",
+     "class": "within",
+     "why": "Supports FR-001. No requirement cited asks that every in-memory answer be compared with real git, and the one uncompared case is stated openly."
+    },
+    {
+     "id": "T51-4",
+     "summary": "The same fixtures in task_brief, task_tick and lane are left to the census tasks that name those modules",
+     "class": "within",
+     "why": "FR-005 takes modules one at a time; the other sites are named and have their own tasks."
+    },
+    {
+     "id": "T51-5",
+     "summary": "No test is removed; names and assertions stand except where a script's words became a function's",
+     "class": "within",
+     "why": "Meets FR-004 and D4: no decision loses its check."
+    },
+    {
+     "id": "T51-6",
+     "summary": "Filings on the real programs are kept only in task_add/tests/e2e.rs, at D4's cap: a refused then kept filing, filings at once on the real lock, and a test holding held.rs to the real make and sh",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E real end-to-end tests a module, each with its reason, and the reasons are given."
+    },
+    {
+     "id": "T51-7a",
+     "summary": "quick.rs's tests of the listing keep the real make and sh, outside the e2e module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows FR-001's words (unit tests run no make). What these tests check is what the real make lists, so a described listing would only check itself. FR-003 and SC-001 already provide for kept tests that need git or make, and the GM allows special circumstances (2026-12-21) and said not every test will be that quick (2026-12-16). Holds only as kept tests, each with its reason, within KEPT_E2E for quick's own module; the section does not state their number."
+    },
+    {
+     "id": "T51-7b",
+     "summary": "quick.rs's tests of the base handed to a check keep the real make and sh, outside the e2e module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same narrowing, judged apart. The subject is what reaches the check through the real make and shell; a function in their place shows only what the caller set. The weaker of the two cases, since the base set on the command could be read as a value, but it is a named keep with a recorded reason, as FR-003 and the task line allow, and leaves the purpose (the crate's serial time) intact. Same condition on number as 7a."
+    },
+    {
+     "id": "T51-7c",
+     "summary": "The withdrawal's test of a bad config keeps git's own words",
+     "class": "within",
+     "why": "One real-git test, in the withdrawal's own module and under its cap, with its reason: git's own message is what is checked (FR-003). That it is not in an e2e module departs from D4's placement, a plan choice, not from what was asked."
+    },
+    {
+     "id": "T51-7d",
+     "summary": "The claim's test keeps the real start of its script",
+     "class": "within",
+     "why": "It starts a script, not git or make, so FR-001 is not touched; the task line allows a kept test named with its reason, and it has its row."
+    },
+    {
+     "id": "T51-8",
+     "summary": "Measured by the tests' serial seconds before and after, both binaries in alternate passes, with each test still over a bar listed in kept-slow/T51.tsv",
+     "class": "within",
+     "why": "Gives FR-006's per-module serial seconds with load. The section does not say the tier's test minutes and split are dropped; they stay owed at the landing under FR-006 and SC-003."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T53": {
+   "section_sha256": "18473e0bed22190600b6664fdc0f3f7dd4c6f9cd43698909412d4f4fc1eab0a1",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "2a",
+     "summary": "repo(), world() and the tests' git steps use the in-memory l7r_held_git in place of the real git",
+     "class": "within",
+     "why": "The tests take their git output as values and start no process: what FR-001, SC-001 and the GM's 100 ms / 10 ms words ask for. It covers all of owed's and ledger_passes' tests, not only those over 100 ms."
+    },
+    {
+     "id": "2b",
+     "summary": "reviews::git, the git callers in ledger_passes, on_staging and own_commit, and the launcher start through l7r_base::spawn, which also retries a start a loaded host refused",
+     "class": "within",
+     "why": "This is the seam the in-memory answer needs. The retry is disclosed, touches only a start that would have failed, and changes no decision, message or exit, so FR-004 holds in substance."
+    },
+    {
+     "id": "2c",
+     "summary": "The stand-in engine launcher is answered in the test's process by the rule its stub script holds",
+     "class": "within",
+     "why": "The script was already a stand-in, so no real program's check is lost; it removes a process start."
+    },
+    {
+     "id": "2d-lock",
+     "summary": "own_commit::commit takes its lock through commit_under, and the test hands in a lock that moves HEAD while it is being taken",
+     "class": "within",
+     "why": "Replaces a sleep with a value and keeps the outcome tested: the rows land on the moved HEAD."
+    },
+    {
+     "id": "2d-search",
+     "summary": "The linear-search test's text is cut to a size at which a search that tries every word still fails, shown in the same test",
+     "class": "within",
+     "why": "The test still catches what it exists to catch, and has to show it."
+    },
+    {
+     "id": "4",
+     "summary": "Three kinds of end-to-end test kept on the real programs: month files committed, the real Makefile's ledger-owed recipe, one owed run on a real repository; the map in kept-slow/T53.tsv",
+     "class": "within",
+     "why": "D4 and FR-003 allow up to KEPT_E2E (5) a module, each named with its reason, run where they run today; the GM's words leave room for special cases. The bound is restated as a constraint."
+    },
+    {
+     "id": "5",
+     "summary": "T44's the_helpers_read_as_python_did is answered in memory here too; other crates' modules stay with their own tasks",
+     "class": "within",
+     "why": "Widens the work to what SC-001's run without git needs. The other crates are covered by T25 to T72, not dropped."
+    },
+    {
+     "id": "exits-and-measure",
+     "summary": "Green is every test under the bar or named with its reason; before and after are the tests' serial seconds by the census's scripts",
+     "class": "within",
+     "why": "Matches the task line and the GM's bars, which the section cites. The section does not claim to replace FR-002's branch coverage or FR-006's tier minutes and split; those still bind."
     }
    ],
    "verdict": "CLEAR"

@@ -10,6 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::io::BufRead as _;
 use std::path::Path;
 
 pub use l7r_lane::lane_log::{
@@ -35,6 +36,24 @@ pub fn read(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
 #[must_use]
 pub fn pool(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
     l7r_lane::lane_log::tail::rows(&common.join(l7r_base::names::POOL_LOG))
+}
+
+// The pool's log under `common`, read a line at a time and each line kept without its `built_on`: for a reader that never asks what a
+// hand-in was built on. Those lists of commits are most of the log's bytes, so with them a reading held over 130 MB (2026-12-24).
+#[must_use]
+pub fn pool_lean(common: &Path) -> Vec<Value> {
+    let Ok(f) = std::fs::File::open(common.join(l7r_base::names::POOL_LOG)) else {
+        return Vec::new();
+    };
+    std::io::BufReader::new(f)
+        .lines()
+        .map_while(Result::ok)
+        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
+        .filter_map(|mut v| {
+            v.as_object_mut()?.shift_remove("built_on");
+            Some(v)
+        })
+        .collect()
 }
 
 // The commits of `hand_ins` that have landed on `rev`: those `rev` holds, and those whose every task `rev` ticks, whether it

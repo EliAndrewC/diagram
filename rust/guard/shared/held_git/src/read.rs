@@ -179,6 +179,8 @@ impl Repo {
                 | "--abbrev-ref"
                 | "--short" => continue,
                 "--show-toplevel" => shown(&self.top),
+                "--show-prefix" if from.is_empty() => String::new(),
+                "--show-prefix" => format!("{from}/"),
                 // `.git` where it is asked from the top, as git says it
                 "--git-dir" if from.is_empty() && self.own == self.common => ".git".to_owned(),
                 "--git-dir" | "--absolute-git-dir" => shown(&self.own),
@@ -471,8 +473,14 @@ impl Repo {
         listed(w, &each)
     }
 
-    pub fn show(&self, spec: &str) -> Said {
+    pub fn show(&self, from: &str, spec: &str) -> Said {
         let none = || refused(128, format!("fatal: path '{spec}' does not exist"));
+        // `<rev>:./<path>` is read from the directory git is asked in
+        let here = spec.split_once(":./").and_then(|(rev, path)| {
+            let path = self.spec(from, path)?;
+            Some(format!("{rev}:{path}"))
+        });
+        let spec = here.as_deref().unwrap_or(spec);
         self.blob(spec).map_or_else(none, said)
     }
 

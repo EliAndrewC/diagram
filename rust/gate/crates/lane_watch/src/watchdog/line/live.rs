@@ -146,7 +146,7 @@ fn priorities(
     shown: &Shown,
     count: usize,
 ) -> Vec<Waiting> {
-    let pool = crate::log::pool(common);
+    let pool = crate::log::pool_lean(common);
     let marks = pool_hold::named::read(common);
     let listed = match pool_hold::run::read(common) {
         Some(r) => r.priority,

@@ -140,10 +140,10 @@ pub(super) fn commit(
     let gate_tree =
         env(l7r_gate_core::build::TREE).map_or_else(|| root.to_path_buf(), PathBuf::from);
     let exe = answering_in(&exe, LAND, &gate_tree);
-    let ran = Command::new(&exe)
-        .args(["land", "--file-onto-staging", "HEAD"])
-        .current_dir(root)
-        .output();
+    let mut land = Command::new(&exe);
+    land.args(["land", "--file-onto-staging", "HEAD"])
+        .current_dir(root);
+    let ran = l7r_base::spawn::output(&mut land);
     let (code, out) = ran.map_or_else(
         |e| (2, format!("{} could not run: {e}\n", exe.display())),
         |o| {

@@ -81,18 +81,47 @@ pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
 //
 // The start's ([`retried`]), or the wait's, which is never retried: the child ran.
 pub fn output(cmd: &mut Command) -> io::Result<Output> {
+    started(cmd)?.ended()
+}
+
+// A command [`started`]: its child running, or the answer given in place of one ([`answering`]).
+pub enum Started {
+    Running(Child),
+    Given(Output),
+}
+
+impl Started {
+    // What the command printed and its exit, its child waited for.
+    //
+    // # Errors
+    //
+    // The wait's.
+    pub fn ended(self) -> io::Result<Output> {
+        match self {
+            Self::Running(child) => child.wait_with_output(),
+            Self::Given(output) => Ok(output),
+        }
+    }
+}
+
+// `cmd` started as [`output`] starts it and not waited for, so that a caller runs several side by side.
+//
+// # Errors
+//
+// The start's ([`retried`]).
+pub fn started(cmd: &mut Command) -> io::Result<Started> {
     if let Some(given) = answered(cmd, "") {
-        return Ok(given);
+        return Ok(Started::Given(given));
     }
     // a test's repository in memory answers here as it does through `tool`, since some readers ask git through this function
     #[cfg(any(test, feature = "testkit"))]
     if let Some(given) = crate::testkit::git::output(cmd, "") {
-        return Ok(given);
+        return Ok(Started::Given(given));
     }
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    spawn(cmd)?.wait_with_output()
+    spawn(cmd).map(Started::Running)
 }
 
 // `cmd`'s output with `input` on its stdin, its start retried ([`spawn`]): stdout captured, stderr dropped. The input is written

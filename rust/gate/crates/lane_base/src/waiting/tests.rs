@@ -20,6 +20,11 @@ fn a_hand_in_waits_until_a_batch_takes_it_or_main_holds_it() {
     run(&dir, &["update-ref", "refs/l7r/done/461-T01", &one]);
     let waits: Vec<String> = waiting_on(&common).into_iter().map(|h| h.commit).collect();
     assert_eq!(waits, [one.clone()]);
+    // a later look starts from the fold this one kept, and so does not parse the pool's log again
+    let kept = std::fs::read_dir(common.join(l7r_base::kept_file::CACHE)).unwrap();
+    let fold = |n: &str| n.starts_with(&format!("fold-{}-", l7r_base::names::POOL_LOG));
+    let names = kept.flatten().map(|e| e.file_name().into_string().unwrap());
+    assert_eq!(names.filter(|n| fold(n)).count(), 1);
     run(&dir, &["update-ref", "refs/remotes/origin/main", &one]);
     assert_eq!(waiting_on(&common), []);
 }

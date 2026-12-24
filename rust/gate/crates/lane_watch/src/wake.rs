@@ -379,17 +379,10 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
 // log.
 fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
     let d = l7r_base::names::lane_dir(common);
-    let Ok(bytes) = std::fs::read(d.join(l7r_base::names::LANE_LOG)) else {
+    let Some((unread, _)) = l7r_lane::lane_wake::past_mark(&d) else {
         return Vec::new();
     };
-    let from = std::fs::read_to_string(d.join(l7r_lane::lane_wake::MARK))
-        .ok()
-        .and_then(|t| t.trim().parse::<usize>().ok())
-        .filter(|m| *m <= bytes.len())
-        .unwrap_or(0);
-    let rest = &bytes[from..];
-    let end = rest.iter().rposition(|b| *b == b'\n').map_or(0, |e| e + 1);
-    String::from_utf8_lossy(&rest[..end])
+    String::from_utf8_lossy(&unread)
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
         // a line that owes nothing, or one the runner gave to an agent of its own, asks nothing of the session, so it neither keeps
@@ -591,8 +584,10 @@ fn clock_now() -> f64 {
         .as_secs_f64()
 }
 
-// The real clock's sleep of `s` seconds, none below zero; a function for the same reason as [`clock_now`].
-fn clock_sleep(s: f64) {
+// The real clock's sleep of `s` seconds, none below zero; a function for the same reason as [`clock_now`]. The memory a poll freed is
+// given back first: glibc keeps it otherwise, and the watchdog slept on over 400 MB of it.
+pub(crate) fn clock_sleep(s: f64) {
+    l7r_base::arena::settle();
     std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
 }
 
@@ -607,6 +602,8 @@ pub fn live<R>(
     env: &dyn Fn(&str) -> Option<String>,
     f: &mut dyn FnMut(&Wait) -> R,
 ) -> Result<R, String> {
+    // a log is parsed on several threads, and each new thread's own arena would keep what its part took
+    l7r_base::arena::cap();
     let knobs = locks::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
         Ok((
             poll,

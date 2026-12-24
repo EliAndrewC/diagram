@@ -446,6 +446,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     }
     // Where the feature's records are split into parts (`make archive-split`), what this tick archived joins the parts. A flat record past
     // `archive::TRIGGER`, the md-size bar, is split here unasked.
+    // PROCESS: PLAN_READ_BY_SECTION.cut_when
     match l7r_records::features::archive::fold(dir, false) {
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(

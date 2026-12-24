@@ -23,7 +23,7 @@ use crate::kept_text::{kept, Last};
 pub const FILE: &str = "builder-pool.json";
 // The builder count that the pool's cap is built on where the clone records none (the cap is this plus [`SPARE`]). A GUESS: the
 // most builders that had been run at once when it was set, each tree's cache taking about 9 GB.
-// PROCESS: `MEASURED_MAX_BUILDERS`
+// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count
 pub const CAP: usize = 4;
 
 // The trees past the builder count, where the clone records no `tree-spare` (`l7r_lane::tiers::TREE_SPARE`): room for two repairs
@@ -37,6 +37,7 @@ pub const SPARE: usize = 3;
 // The pool's cap: the builder count `recorded` in the clone (`make builders-set`; else [`CAP`]) plus the `spare` trees it records
 // (else [`SPARE`]). The caller reads both records (`l7r_lane::tiers::builders_at`, `tree_spare_at`). No environment variable moves it:
 // one shell's exported count would stand over the recorded one for every program it starts.
+// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count
 #[must_use]
 pub fn cap(recorded: Option<usize>, spare: Option<usize>) -> usize {
     recorded.unwrap_or(CAP) + spare.unwrap_or(SPARE)
@@ -98,7 +99,7 @@ pub fn pages_nth(n: usize) -> String {
 pub const LIGHT_NAME: &str = "light";
 // The light builders at once where the clone records no `builders-light`. A GUESS: more than one was wanted, and two is the least
 // that is. At 0 no task is light, and every handout, count and line is as if there were no such set.
-// PROCESS: GUESS
+// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 pub const LIGHT: usize = 2;
 
 // Whether the tree at `path` is a light builder's, by its directory's name: `light<N>`, or `<clone>-light<N>` beside an old clone
@@ -781,6 +782,7 @@ mod tests {
     }
 
     // The cap is the builder count plus the spare trees, each the recorded one else its default.
+    // Asserts MEASURED_MAX_BUILDERS.cap_follows_count.
     #[test]
     fn the_cap_is_the_recorded_count_and_spare_trees_else_the_defaults() {
         assert_eq!(cap(Some(2), None), 2 + SPARE);

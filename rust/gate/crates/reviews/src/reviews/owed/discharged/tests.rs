@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::Held;
 
-use super::super::super::tests::{commit, compound, drawn, hamlet, put, redraw, repo, sh};
+use super::super::super::tests::{commit, compound, drawn, gits, hamlet, put, redraw, repo};
 use super::super::{all_owed, cli as owed_cli};
 use super::*;
 
@@ -21,7 +21,7 @@ fn world(name: &str) -> Held<PathBuf> {
     compound(&r, "c", &["hall"]);
     hamlet(&r, "h", &["paddy"]);
     commit(&r, "the maps");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     redraw(&r, "c", NOW);
     drawn(&r, "h", &["paddy", "weir"]);
     put(
@@ -156,7 +156,7 @@ fn a_record_that_does_not_stand_discharges_nothing() {
 #[test]
 fn a_develop_branch_layout_tree_records_its_discharge_in_the_common_dir() {
     let r = repo("discharge-layout");
-    sh(&r, "git worktree add -q --detach .worktrees/b1");
+    gits(&r, "git worktree add -q --detach .worktrees/b1");
     let wt = r.join(".worktrees/b1");
     assert_eq!(
         record_of(&wt, KILN),

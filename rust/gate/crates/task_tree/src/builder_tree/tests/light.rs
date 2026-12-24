@@ -10,6 +10,7 @@ use crate::builder_tree::{pool, run};
 const TASKS: &str = "# Tasks\n\n- [ ] T01 [kind: local/tooling] code\n- [ ] T02 [kind: docs/tooling] a guide\n- [ ] T03 [kind: docs/tooling] another\n- [ ] T04 [kind: local/tooling] more code\n";
 
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does() {
     let (dir, root) = layout_world("pool-light");
@@ -76,6 +77,7 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
 }
 
 // The handout's count leaves the light builders out; `make builder-next`'s line is `task_brief`'s `tree_tests/in_flight.rs`.
+// Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn the_take_s_count_leaves_the_light_trees_out() {
     let (dir, root) = layout_world("pool-light-count");

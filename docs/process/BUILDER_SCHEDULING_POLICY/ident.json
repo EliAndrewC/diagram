@@ -348,6 +348,10 @@
       "why": "a [detection] box tagged and held by no filing hold, the filing's; its rank is policy/tests/detection.rs's (rank_order)"
     },
     {
+      "tests": "rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
+      "why": "whole filings on the real programs and filings made at once: ids, locks and the checks of quick, no rule of the ranking"
+    },
+    {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/follow.rs",
       "why": "a filing joining a follow run and its kind recorded, POOL_TREES_KEPT_BUSY.run_list's; the kind's depth and cap are change_kind's tests' (follow_by_kind)"
     },

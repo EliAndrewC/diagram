@@ -9,9 +9,13 @@ use l7r_base::tempdir::TempDir;
 use l7r_records::features::archive::request;
 use serde_json::{json, Value};
 
+use crate::held::unborn;
+
 use super::fill::{assign, limit, units};
 use super::rewrite::{self, Moved};
 use super::{further_slug, gather, mapped, run, Settings};
+
+mod e2e;
 
 fn ids(n: usize) -> Vec<String> {
     (1..=n).map(|k| format!("T{k}")).collect()
@@ -209,7 +213,7 @@ const SPLIT: &str = "<!-- tasks split into tasks/ (477 T330): the open tasks tha
 // an unlisted part whose task is archived. The GM review box is no task.
 #[test]
 fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
-    let dir = TempDir::new("task-move-gather");
+    let dir = unborn("task-move-gather");
     let d = dir.join("specs/9001-x");
     put(
         &d.join("tasks/01-t01.md"),
@@ -293,7 +297,7 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
 // gate asks for found for the moved section.
 #[test]
 fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
-    let dir = TempDir::new("task-move-run");
+    let dir = unborn("task-move-run");
     let (root, d, common) = world(&dir);
     let to = root.join("specs/9002-y-2");
     let claimed: std::cell::RefCell<Vec<String>> = std::cell::RefCell::default();
@@ -372,7 +376,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
 // A request part that cannot be copied (a directory under a part's name) fails the move, the part named.
 #[test]
 fn a_request_part_that_cannot_be_copied_is_named() {
-    let dir = TempDir::new("task-move-part");
+    let dir = unborn("task-move-part");
     let (first, further) = (dir.join("specs/9002-y-2"), dir.join("specs/9003-y-3"));
     put(&first.join("request/01-a.md/held"), "x");
     std::fs::create_dir_all(&further).unwrap();
@@ -383,7 +387,7 @@ fn a_request_part_that_cannot_be_copied_is_named() {
 // A box the move cannot place refuses the whole move, nothing written.
 #[test]
 fn a_refused_move_writes_nothing() {
-    let dir = TempDir::new("task-move-refused");
+    let dir = unborn("task-move-refused");
     let (root, d, common) = world(&dir);
     put(&d.join("tasks/09-stale.md"), "- [ ] T01 done\n");
     let before = read(&d.join("tasks.md"));
@@ -411,7 +415,7 @@ fn words(a: &[&str]) -> Vec<String> {
 // closing spec's `**Successors**:` line names.
 #[test]
 fn the_command_reads_its_successors_from_the_spec() {
-    let dir = crate::tests::repo("move-cli");
+    let dir = crate::held::repo("move-cli");
     let root = crate::tests::root_of(&dir);
     let env = crate::tests::env_of(&[]);
     let cli = |a: &[&str]| super::cli_with(&words(a), &root, &env);
@@ -464,38 +468,13 @@ fn the_command_reads_its_successors_from_the_spec() {
     );
     assert!(cli(&["9001", "9006"]).stderr.contains("l7r-gate.sh"));
     // another filing of the feature holding its lock refuses the move
-    let wait = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0.2")]);
-    let held = crate::task_add::lock(&root, &root.join("specs/9001-x"), &env).ok();
-    assert!(held.is_some());
+    let wait = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
+    dir.held_lock(0, usize::MAX, || {});
     let refused = super::cli_with(&words(&["9001", "9006"]), &root, &wait);
     assert!(refused.stderr.contains("still holds"), "{}", refused.stderr);
-    drop(held);
+    dir.held_lock(0, 0, || {});
     assert_eq!(super::cli(&[], &root).code, 2);
     assert_ne!(super::cli(&words(&["9001", "9006"]), &root).code, 0);
-}
-
-// A further successor is claimed through the tree's `l7r-gate.sh claim` and the directory it made found; a claim that made none is
-// said.
-#[test]
-fn a_further_successor_is_claimed_through_the_gate() {
-    let dir = TempDir::new("task-move-claim");
-    let root = dir.join("repo");
-    let gate = root.join("scripts/gates/l7r-gate.sh");
-    put(&gate, "#!/bin/sh\n[ \"$3\" = none ] && { echo nothing >&2; exit 2; }\nmkdir -p \"specs/9100-$3\"\n");
-    std::process::Command::new("chmod")
-        .arg("+x")
-        .arg(&gate)
-        .status()
-        .unwrap();
-    std::fs::create_dir_all(root.join("specs")).unwrap();
-    assert_eq!(
-        super::claim_in(&root, "z-3").unwrap(),
-        root.join("specs/9100-z-3")
-    );
-    assert!(super::claim_in(&root, "none")
-        .unwrap_err()
-        .contains("made no directory: nothing"));
-    assert!(super::claim_in(&dir.join("nowhere"), "z").is_err());
 }
 
 // The fill's edges: a named successor left empty still has its list; a review entry with no decisions moves; a done task of a
@@ -539,7 +518,7 @@ fn the_edges_of_the_fill_and_the_rewrite() {
 // entry larger than the fill is refused, nothing written. With no hold file there is no run list, so the queue's entry goes first.
 #[test]
 fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
-    let dir = TempDir::new("task-move-full");
+    let dir = unborn("task-move-full");
     let (root, d, _) = world(&dir);
     let common = dir.join("bare-common");
     let to = root.join("specs/9002-y-2");
@@ -604,7 +583,7 @@ fn a_trigger_s_and_a_unit_s_references_are_not_bare() {
 // A map that does not read refuses the move before anything is written, and so does a line that would close a loop.
 #[test]
 fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
-    let dir = TempDir::new("task-move-map-refused");
+    let dir = unborn("task-move-map-refused");
     let (root, d, common) = world(&dir);
     let to = root.join("specs/9002-y-2");
     let before = (read(&d.join("tasks.md")), read(&to.join("tasks.md")));
@@ -648,7 +627,7 @@ fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
 // name a moved task are renamed to its successor; an answered one, another feature's and one naming none are left.
 #[test]
 fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
-    let dir = TempDir::new("task-move-records");
+    let dir = unborn("task-move-records");
     let (root, d, common) = world(&dir);
     let to = root.join("specs/9002-y-2");
     let arbiter = [
@@ -751,7 +730,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
 #[test]
 fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     use l7r_gate_reviews::reviews::closing::open_fixes;
-    let dir = TempDir::new("task-move-fixes");
+    let dir = unborn("task-move-fixes");
     let (root, d, _) = world(&dir);
     let to = root.join("specs/9002-y-2");
     let ruling = |t: &str| json!({"trigger": t, "why": "T02 is held", "tooling_fix": "mend it", "fix": "open"});

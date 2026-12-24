@@ -8,7 +8,8 @@ Engine code lands only when the gated route's conditions pass
 - `conflict_refused_first`: a gated push whose merge with `main` conflicts is refused before any condition is asked. Merge `main` in the
   tree, resolve, commit.
 - `feature_complete`: a gated push names its feature, and that feature is complete: its directory holds a `tasks.md`, its spec is
-  reviewed FAITHFUL, and no task of it holds the landing.
+  reviewed FAITHFUL, and no task of it holds the landing. Write the `tasks.md`, have the spec reviewed to FAITHFUL, or finish and tick
+  the task being worked, then push again.
 - `green_since_edit`: the last check recorded is a green one, of exactly the code as it stands. After a failed gate or an edit, run a
   green check again.
 - `merged_engine_green`: a green local `make done` ran on exactly the engine content the merge would land. Where `main` moved it, merge

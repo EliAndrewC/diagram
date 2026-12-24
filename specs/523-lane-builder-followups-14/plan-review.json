@@ -148,6 +148,33 @@
     "ruled": "ask:IDLE_SESSION_RUNS_TESTS-drift-d10",
     "waived": []
    }
+  },
+  "T11": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T14:26:23Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T11-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T14": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T14:26:23Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T14-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T14-triage3/reply.md"
+   }
+  },
+  "T10": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T14:29:47Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T10-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
   }
  }
 }

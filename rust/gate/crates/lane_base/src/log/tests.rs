@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use serde_json::{json, Value};
 
-use super::{append, path, read, repairs_open};
+use super::{append, path, pool, pool_lean, read, repairs_open};
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
 const B: &str = "bbbbbbbbbb2222222222222222222222222222222";
@@ -159,4 +159,21 @@ fn the_pool_s_log_is_read_from_the_common_directory() {
     let file = dir.path().join(l7r_base::names::POOL_LOG);
     std::fs::write(file, format!("{line}\n")).unwrap();
     assert_eq!(super::pool(dir.path()).to_vec(), [line]);
+}
+
+// The lean reading of the pool's log is the whole one less `built_on`, and no more is left out of it.
+#[test]
+fn the_pool_s_lean_reading_leaves_out_built_on_alone() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-pool-lean");
+    let common = dir.path();
+    assert!(pool_lean(common).is_empty());
+    let plain = done("2026-12-24T03:00:00Z", "461 T01", A);
+    let mut long = done("2026-12-24T03:01:00Z", "461 T02", B);
+    long["built_on"] = json!([A, C]);
+    let log = common.join(l7r_base::names::POOL_LOG);
+    std::fs::write(log, format!("{plain}\n[1]\n{long}\n{{\"utc\": \"torn")).unwrap();
+    let mut whole = pool(common).to_vec();
+    assert_eq!(whole[1]["built_on"], json!([A, C]));
+    whole[1].as_object_mut().unwrap().shift_remove("built_on");
+    assert_eq!(pool_lean(common), whole);
 }

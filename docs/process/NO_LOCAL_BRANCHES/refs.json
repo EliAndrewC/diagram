@@ -57,7 +57,9 @@
     "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
+    "docs/process/audits/citation-trials/523-T11.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/worktrees/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -65,6 +67,9 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+    "docs/records/review-ledger/2026-12-112.md",
+    "docs/records/review-ledger/2026-12-114.md",
     "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
@@ -105,7 +110,19 @@
     },
     {
       "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "481 T16"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
       "name": "523 T11"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "524 T09"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "524 T10"
     },
     {
       "file": "docs/process/NO_LOCAL_BRANCHES/ident.json",
@@ -125,6 +142,30 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"

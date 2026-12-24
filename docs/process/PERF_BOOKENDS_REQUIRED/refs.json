@@ -1,0 +1,48 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/PERF_CALL_COUNTS_GATED/why.md",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
+      "name": "specs/375-enforced-wave-process/request.md"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
+      "name": "449 T218"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
+      "name": "449 T228"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
+      "name": "524 T21"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/ident.json",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/PERF_BOOKENDS_REQUIRED/measurements/results/2026-12-24T14-39-15Z/commands.txt",
+      "name": "docs/process/efficiency-tooling"
+    }
+  ],
+  "rules": []
+}

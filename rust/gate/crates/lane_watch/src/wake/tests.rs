@@ -731,3 +731,56 @@ fn the_live_wait_s_seams_each_answer() {
     });
     assert_eq!(asked.unwrap(), (true, true, false, Some(0), Some(false)));
 }
+
+// The resident anonymous memory of this process, in MB.
+fn resident_mb() -> usize {
+    let text = std::fs::read_to_string("/proc/self/status").unwrap();
+    let line = text.lines().find(|l| l.starts_with("RssAnon")).unwrap();
+    line.split_whitespace()
+        .nth(1)
+        .unwrap()
+        .parse::<usize>()
+        .unwrap()
+        / 1024
+}
+
+// What a poll freed is given back before the wait sleeps, or the watchdog would hold it from one poll to the next.
+#[test]
+fn a_sleep_gives_back_what_the_poll_freed() {
+    let held: Vec<Vec<u8>> = (0..100_000).map(|_| vec![1; 1000]).collect();
+    // a block above them, so that the freed run is no arena top, which a free gives back itself
+    let pin = std::hint::black_box(vec![1_u8; 1000]);
+    let before = resident_mb();
+    drop(held);
+    super::clock_sleep(0.0);
+    let after = resident_mb();
+    drop(pin);
+    assert!(after + 50 < before, "{after} of {before}");
+}
+
+// The unread `owed` lines are those past the mark: a line before it is not read again, and an unended one not yet.
+#[test]
+fn the_owed_lines_are_read_from_the_mark_on() {
+    let t = TempDir::new("lane-wake-from-mark");
+    let d = l7r_base::names::lane_dir(t.path());
+    assert!(super::unread_owed(t.path()).is_empty());
+    std::fs::create_dir_all(&d).unwrap();
+    let owed = |n: usize| format!("{}\n", json!({"event": "owed", "line": n}));
+    let log = d.join(l7r_base::names::LANE_LOG);
+    std::fs::write(
+        &log,
+        format!("{}{}{}", owed(1), owed(2), owed(3).trim_end()),
+    )
+    .unwrap();
+    let said = || -> Vec<u64> {
+        let owed = super::unread_owed(t.path());
+        owed.iter().filter_map(|l| l["line"].as_u64()).collect()
+    };
+    assert_eq!(said(), [1, 2]);
+    let mark = d.join(l7r_lane::lane_wake::MARK);
+    std::fs::write(&mark, owed(1).len().to_string()).unwrap();
+    assert_eq!(said(), [2]);
+    // a mark past the log's end reads it from its start
+    std::fs::write(&mark, "100000").unwrap();
+    assert_eq!(said(), [1, 2]);
+}

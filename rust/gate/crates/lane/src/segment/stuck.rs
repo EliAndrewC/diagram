@@ -147,7 +147,7 @@ impl<'a> Repairs<'a> {
         let common = self.common;
         let pool = self
             .pool
-            .get_or_insert_with(|| crate::log::pool(common).to_vec());
+            .get_or_insert_with(|| crate::log::pool_lean(common));
         // the newest of its own lines: (utc, what, tree)
         let mut newest: Option<(String, &str, String)> = None;
         let mut see = |utc: &Value, what: &'static str, tree: &Value| {
@@ -165,7 +165,7 @@ impl<'a> Repairs<'a> {
         }
         let lane = self
             .lane
-            .get_or_insert_with(|| crate::log::read(common).to_vec());
+            .get_or_insert_with(|| l7r_lane::lane_log::lines_of(&crate::log::path(common)));
         for l in lane.iter() {
             if l["event"] == crate::moves::MOVE
                 && l["move"] == crate::dispatch::WOKE

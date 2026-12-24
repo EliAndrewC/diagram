@@ -31,11 +31,11 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     );
     put(&r, "rust/mode_a/src/compound/gen_tests.rs", "fn t() {}\n");
     commit(&r, "stages");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     let reset = || {
-        sh(
+        gits(
             &r,
-            "git checkout -q -- rust && git clean -qfd rust specs .tooling",
+            "git checkout -q -- rust && git clean -fdq rust specs .tooling",
         );
     };
     swap(
@@ -81,7 +81,7 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
         .unwrap()
         .contains("(rust/mode_a/src/compound/layout.rs)"));
     reset();
-    sh(
+    gits(
         &r,
         "git mv rust/phases/src/seat.rs rust/phases/src/seats.rs",
     );
@@ -97,7 +97,7 @@ fn a_declaration_naming_no_element_is_refused_with_its_form() {
     let r = repo("no-element");
     hamlet(&r, "kuwabata", &["marsh"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     feature(
         &r,
         "900-x",
@@ -166,8 +166,8 @@ fn a_tweaks_commit_line_is_never_refused_with_its_form() {
     hamlet(&r, "kuwabata", &["marsh"]);
     put(&r, "rust/phases/src/seat.rs", SEAT);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
-    sh(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: - on kuwabata' -m 'Occasion: bogus: x'");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: - on kuwabata' -m 'Occasion: bogus: x'");
     let (_, units, problems) = all_owed(&r);
     assert!(units.is_empty());
     assert!(problems[0].starts_with(
@@ -177,10 +177,10 @@ fn a_tweaks_commit_line_is_never_refused_with_its_form() {
     let r = repo("tweak-blank");
     put(&r, "rust/phases/src/seat.rs", SEAT);
     commit(&r, "stage");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     commit(&r, "the gap");
-    sh(
+    gits(
         &r,
         "git commit -q --allow-empty -m tweak -m 'Occasion: none:'",
     );
@@ -199,7 +199,7 @@ fn a_misformed_commit_line_answers_no_undeclared_code() {
     hamlet(&r, "kuwabata", &["marsh"]);
     put(&r, "rust/phases/src/seat.rs", SEAT);
     commit(&r, "stage");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     commit(&r, "the gap");
     for line in [
@@ -207,7 +207,7 @@ fn a_misformed_commit_line_answers_no_undeclared_code() {
         "Occasion: placement-changed: - on kuwabata",
         "Occasion: placement-changed: marsh on nowhere",
     ] {
-        sh(
+        gits(
             &r,
             &format!("git commit -q --allow-empty -m tweak -m '{line}'"),
         );
@@ -215,7 +215,7 @@ fn a_misformed_commit_line_answers_no_undeclared_code() {
             .unwrap()
             .starts_with("drawing or placement code moved (rust/phases/src/seat.rs)"));
     }
-    sh(
+    gits(
         &r,
         "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: marsh on kuwabata - the gap'",
     );
@@ -257,7 +257,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
          - none: T234 - the sluice's frame, set aside\n",
     );
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(
         &r,
         "rust/phases/src/waterward.rs",
@@ -325,7 +325,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     assert_eq!(check_declared(&r), None);
     // and so does a line already on main (a declaration pushed with the spec, before the code)
     commit(&r, "declared");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/waterward.rs", "w - 1.0", "w - 2.0");
     assert_eq!(check_declared(&r), None);
     // and a commit's `Occasion:` line, with no task started
@@ -356,7 +356,7 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
     put(&r, "specs/449-r/tasks-done.md", "- [x] T234 the sluice\n");
     l7r_records::features::archive::fold(&r.join("specs/449-r"), true).unwrap();
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(
         &r,
         "rust/phases/src/waterward.rs",
@@ -383,7 +383,7 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     hamlet(&r, "inashiro", &["paddy"]);
     sheet(&r, "pool", "ochiba", &["gate"]);
     commit(&r, "maps");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     feature(
         &r,
         "900-x",
@@ -423,8 +423,8 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     assert_eq!(check_declared(&r), None);
     assert!(check_drawn(&r).is_some());
     // a tweak's commit line naming no map owes no unit and is a problem line, never refused
-    sh(&r, "rm -rf specs .tooling");
-    sh(
+    cleared(&r, &["specs", ".tooling"]);
+    gits(
         &r,
         "git commit -q --allow-empty -m tweak -m 'Occasion: glyph-redrawn: well on nowhere'",
     );
@@ -462,7 +462,7 @@ fn a_line_answers_only_for_its_own_task() {
         "- [ ] T236 the strip\n- [ ] T239 the seat\n- [ ] T234 the sluice\n- [ ] T16 the field\n",
     );
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     let with = |lines: &str| {
         feature(
@@ -509,7 +509,7 @@ fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     hamlet(&r, "kuwabata", &["marsh", "sluice gate"]);
     sheet(&r, "pool", "ochiba", &["gate"]);
     commit(&r, "maps");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     let drawn_check = |r: &Path| check_drawn(r);
     assert_eq!(drawn_check(&r), None);
     feature(
@@ -546,8 +546,9 @@ fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     );
     assert_eq!(drawn_check(&r), None);
     // a tweak's commit line is a problem line, never refused
-    sh(&r, "git checkout -q -- pool && rm -rf specs .tooling");
-    sh(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: glyph-redrawn: sluice gat on kuwabata - the frame'");
+    gits(&r, "git checkout -q -- pool");
+    cleared(&r, &["specs", ".tooling"]);
+    gits(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: glyph-redrawn: sluice gat on kuwabata - the frame'");
     let (_, units, problems) = all_owed(&r);
     assert!(units.is_empty(), "{:?}", slugs(&units));
     assert!(
@@ -570,7 +571,7 @@ fn a_commit_line_naming_an_undrawn_element_answers_nothing_once_drawn() {
     hamlet(&r, "kuwabata", &["marsh", "sluice gate"]);
     put(&r, "rust/phases/src/seat.rs", SEAT);
     commit(&r, "stage");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     commit(
         &r,
@@ -591,13 +592,13 @@ fn a_commit_line_naming_an_undrawn_element_answers_nothing_once_drawn() {
         "{\"seed\": 2}",
     );
     assert_eq!(check_drawn(&r), None);
-    sh(&r, "git checkout -q -- pool");
+    gits(&r, "git checkout -q -- pool");
     // a line of another kind answers it, as does one naming what the drawing holds
-    sh(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: none: the gap, nothing drawn re-placed'");
+    gits(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: none: the gap, nothing drawn re-placed'");
     assert_eq!(check_drawn(&r), None);
-    sh(&r, "git reset -q --soft HEAD~1");
+    gits(&r, "git reset -q --soft HEAD~1");
     assert!(check_drawn(&r).is_some());
-    sh(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: sluice gate on kuwabata - the gap'");
+    gits(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: sluice gate on kuwabata - the gap'");
     assert_eq!(check_drawn(&r), None);
 }
 
@@ -610,7 +611,7 @@ fn a_drawing_by_an_older_engine_refuses_no_declared_new_element() {
     let r = repo("older-engine");
     hamlet(&r, "kuwabata", &["marsh"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     feature(
         &r,
         "900-x",
@@ -640,7 +641,7 @@ fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
     hamlet(&r, "kuwabata", &["marsh", "sluice gate"]);
     put(&r, "rust/phases/src/seat.rs", SEAT);
     commit(&r, "stage");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     commit(
         &r,
@@ -657,9 +658,9 @@ fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
         "{\"seed\": 2}",
     );
     assert_eq!(check_drawn(&r), None);
-    sh(&r, "git checkout -q -- pool");
+    gits(&r, "git checkout -q -- pool");
     // some legend holds the element: it answers
-    sh(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: sluice gate - the gap'");
+    gits(&r, "git commit -q --allow-empty -m tweak -m 'Occasion: placement-changed: sluice gate - the gap'");
     assert_eq!(check_drawn(&r), None);
 }
 
@@ -676,7 +677,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     feature(&r, "449-r", "- [ ] T236 the strip\n- [ ] T239 the seat\n");
     std::fs::remove_file(r.join(".tooling/feature.json")).unwrap();
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     put(
         &r,
@@ -705,14 +706,12 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     assert_eq!(verify("449 T236"), (0, String::new()));
     // another active feature's tasks, the mark's or not, are passed over for the bundle's
     put(&r, "specs/300-o/tasks.md", "- [ ] T1 another builder's\n");
-    sh(&r, "git add -N specs/300-o");
+    gits(&r, "git add specs/300-o");
     started(&r, "300-o", "T1");
     assert!(verify("").1.contains("the started task, specs/300-o T1"));
     assert_eq!(verify("449 T236"), (0, String::new()));
-    sh(
-        &r,
-        "git rm -q --cached specs/300-o/tasks.md && rm -r specs/300-o",
-    );
+    gits(&r, "git rm -q --cached specs/300-o/tasks.md");
+    cleared(&r, &["specs/300-o"]);
     // the bundle's first task is the started one, as the mark's is: a line naming only another of its tasks answers nothing
     let (code, said) = verify("449 T239,T236");
     assert_eq!(code, 1);
@@ -735,7 +734,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
         "- [x] T236 the strip\n- [ ] T239 the seat\n",
     );
     commit(&r, "ticked");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "8.0", "9.0");
     assert!(verify("449 T236")
         .1

@@ -124,13 +124,12 @@ impl Env {
 
     // The common git directory as git gives it for the working directory; "" where git says nothing.
     fn common_dir(&self) -> String {
-        l7r_base::spawn::output(
-            Command::new("git")
-                .args(["rev-parse", "--git-common-dir"])
-                .current_dir(&self.cwd),
-        )
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-        .unwrap_or_default()
+        let mut ask = Command::new("git");
+        ask.args(["rev-parse", "--git-common-dir"])
+            .current_dir(&self.cwd);
+        l7r_base::spawn::output(&mut ask)
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+            .unwrap_or_default()
     }
 
     // The pass log, under the common git directory (`.git` where git names none).

@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tests::{landed, quick_repo, words};
+use crate::held::one_check;
 use crate::tests::env_of;
 
 const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
@@ -74,7 +75,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
 
 #[test]
 fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_cut() {
-    let dir = crate::tests::repo("task-add-fold-told");
+    let dir = crate::held::repo("task-add-fold-told");
     let root = crate::tests::root_of(&dir);
     let d = root.join("specs/9001-x");
     let mut boxes = String::new();
@@ -197,19 +198,21 @@ fn a_folded_note_is_checked_as_a_box_is() {
 // that is said.
 #[test]
 fn a_note_or_a_box_gone_while_quick_ran_is_said() {
-    for (edit, said_) in [
-        (
-            "sed -i '/folded in/d' specs/9001-x/tasks.md",
-            "cannot be taken out",
-        ),
-        (
-            "grep -q 'folded in' specs/9001-x/tasks.md || sed -i '/T02/d' specs/9001-x/tasks.md",
-            "box is gone",
-        ),
-    ] {
+    let without = |text: &str, word: &str| {
+        let left = text.lines().filter(|l| !l.contains(word));
+        left.map(|l| format!("{l}\n")).collect::<String>()
+    };
+    for (gone, said_) in [("folded in", "cannot be taken out"), ("T02", "box is gone")] {
         let (_dir, root) = quick_repo("task-add-fold-gone");
-        put(&root, "Makefile", "quick:\n\t@sh edit.sh\n");
-        put(&root, "edit.sh", &format!("{edit}\necho red\nexit 1\n"));
+        // the note goes in the run with it, the box in the run without it
+        one_check("edit", move |at| {
+            let path = at.join("specs/9001-x/tasks.md");
+            let text = std::fs::read_to_string(&path).unwrap();
+            if gone == "folded in" || !text.contains("folded in") {
+                std::fs::write(&path, without(&text, gone)).unwrap();
+            }
+            (1, "red\n".to_owned())
+        });
         put(&root, "specs/9001-x/tasks.md", "- [ ] T02 two\n");
         landed(&root);
         let said = super::super::cli_with(

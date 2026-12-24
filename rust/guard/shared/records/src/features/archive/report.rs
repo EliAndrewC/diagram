@@ -24,6 +24,7 @@ pub const DIR: &str = "report";
 // A section larger than this moves to parts; a smaller one stays inline in the index. 16 KiB is a guess: a report's sections
 // run to about 24,000 bytes at most but for its few large tables, which run to hundreds of thousands.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.large_report_cut
+// PROCESS: PLAN_READ_BY_SECTION.report_elsewhere
 pub const INLINE: usize = 16_384;
 // The line a split report's index carries, so a second split leaves it as it stands.
 pub const MARK: &str = "<!-- report split into report/ (462 T555): what is where is below -->";

@@ -1,13 +1,17 @@
-// `make task-add` beside other writers: filings at once, a withdrawal that keeps another writer's lines, the lock, and an id no
+// `make task-add` beside other writers (two filings at once are in `e2e.rs`): a withdrawal that keeps another writer's lines, the lock, and an id no
 // other tree or branch holds.
+
+use std::cell::Cell;
+use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::super::{next_id, Insert};
 use super::{archived_first, bytes, cli, common_of, landed, quick_repo, tree, words};
+use crate::held::{inited, lint, one_check};
 
 // Each filing's own text read back: its box in tasks.md and its section's heading in plan.md, by its id.
-fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
+pub(super) fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     let d = root.join("specs/9001-x");
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
@@ -17,45 +21,33 @@ fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     )
 }
 
-// Two `make task-add` of one feature at once, its quick red already and slow. The second starts a tenth of a second into the
-// first's run of quick, which takes three tenths: both are kept, the second under the next id. The second waits on the feature's
-// filing lock until the first's end; without it, each could write over the other's box and section.
-#[test]
-fn two_filings_at_once_keep_both_boxes_and_both_sections() {
-    let (_dir, root) = quick_repo("task-add-two-at-once");
-    put(&root, "Makefile", "quick:\n\t@sh slow.sh\n");
-    put(
-        &root,
-        "slow.sh",
-        "touch running; sleep 0.3; echo 'l7r/a.py:3:1: F401 unused import'; exit 1\n",
-    );
-    let first = {
-        let root = root.clone();
-        std::thread::spawn(move || cli(&words(&["9001"]), &root, "the first filing"))
-    };
-    let started = std::time::Instant::now();
-    while !root.join("running").exists() {
-        assert!(started.elapsed().as_secs() < 20, "quick never ran");
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
-    std::thread::sleep(std::time::Duration::from_millis(100));
-    let second = cli(&words(&["9001"]), &root, "the second filing");
-    let first = first.join().unwrap();
-    assert_eq!(first.code, 0, "{}", first.stderr);
-    assert_eq!(second.code, 0, "{}", second.stderr);
-    assert!(first.stdout.contains("T10 filed"), "{}", first.stdout);
-    assert!(second.stdout.contains("T11 filed"), "{}", second.stdout);
-    let (first_own, second_own) = (
-        own_lines(&root, "T10", "the first filing"),
-        own_lines(&root, "T11", "the second filing"),
-    );
-    assert_eq!(first_own, (1, 1), "the first filing lost");
-    assert_eq!(second_own, (1, 1), "the second filing lost");
-}
-
 // The other writer of [`a_refused_line_is_withdrawn_and_another_writer_s_lines_stay`] and its red-already twin: each run of quick
 // appends its own line to tasks.md and to plan.md, numbered by the run, as a session's edit landing while quick runs would.
-const OTHER: &str = "n=$(( $(cat runs 2>/dev/null || echo 0) + 1 )); echo $n > runs\necho \"- another writer's line $n\" >> specs/9001-x/tasks.md\necho \"## another writer's section $n\" >> specs/9001-x/plan.md\n";
+fn other_writer() -> impl Fn(&Path) {
+    let runs = Cell::new(0);
+    move |at| {
+        runs.set(runs.get() + 1);
+        let n = runs.get();
+        appended(
+            at,
+            "tasks.md",
+            format!("- another writer's line {n}\n").as_bytes(),
+        );
+        appended(
+            at,
+            "plan.md",
+            format!("## another writer's section {n}\n").as_bytes(),
+        );
+    }
+}
+
+// `text` at the end of the feature's `file` in the tree `at`, the file made where it is missing.
+fn appended(at: &Path, file: &str, text: &[u8]) {
+    let path = at.join("specs/9001-x").join(file);
+    let mut was = std::fs::read(&path).unwrap_or_default();
+    was.extend_from_slice(text);
+    std::fs::write(&path, was).unwrap();
+}
 
 // A line quick refuses is withdrawn by taking out its own box and section, never by writing back the files as they were before it,
 // which would throw away the lines another writer added while quick ran. The other writer writes from the red check, which the run
@@ -63,12 +55,11 @@ const OTHER: &str = "n=$(( $(cat runs 2>/dev/null || echo 0) + 1 )); echo $n > r
 #[test]
 fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
     let (_dir, root) = quick_repo("task-add-withdrawn-other");
-    put(
-        &root,
-        "Makefile",
-        "quick:\n\t@sh other.sh; sh lint.sh specs/9001-x/tasks.md\n",
-    );
-    put(&root, "other.sh", OTHER);
+    let other = other_writer();
+    one_check("other", move |at| {
+        other(at);
+        lint(at)
+    });
     let (tasks, plan) = archived_first(&root);
     let refused = cli(&words(&["9001"]), &root, "cite FR-404 bare");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
@@ -104,12 +95,11 @@ fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
 #[test]
 fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
     let (_dir, root) = quick_repo("task-add-already-other");
-    put(&root, "Makefile", "quick:\n\t@sh other.sh\n");
-    put(
-        &root,
-        "other.sh",
-        &format!("{OTHER}echo 'l7r/a.py:3:1: F401 unused import'\nexit 1\n"),
-    );
+    let other = other_writer();
+    one_check("other", move |at| {
+        other(at);
+        (1, "l7r/a.py:3:1: F401 unused import\n".to_owned())
+    });
     let kept = cli(&words(&["9001"]), &root, "a clean line");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stderr.contains("already red"), "{}", kept.stderr);
@@ -156,10 +146,10 @@ fn lock_of(root: &std::path::Path) -> std::path::PathBuf {
 // a lock file that cannot be opened raises, nothing written either.
 #[test]
 fn a_filing_that_cannot_take_the_lock_writes_nothing() {
-    let (_dir, root) = quick_repo("task-add-lock-held");
+    let (dir, root) = quick_repo("task-add-lock-held");
     let before = bytes(&root);
     let lock = lock_of(&root);
-    let held = l7r_base::tool::flock_within(&lock, 0.0).unwrap().unwrap();
+    dir.held_lock(0, usize::MAX, || {});
     let env = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0.05")]);
     let refused = super::super::cli_with(&words(&["9001"]), &root, "a line", &env);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
@@ -173,7 +163,7 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     );
     assert!(refused.stderr.contains("fuser -v"), "{}", refused.stderr);
     assert_eq!(bytes(&root), before);
-    drop(held);
+    dir.held_lock(0, 0, || {});
     std::fs::remove_file(&lock).unwrap();
     std::fs::create_dir_all(&lock).unwrap();
     let raised = cli(&words(&["9001"]), &root, "a line");
@@ -191,11 +181,13 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
 #[test]
 fn a_withdrawal_whose_own_text_is_gone_raises() {
     let (_dir, root) = quick_repo("task-add-own-gone");
-    put(
-        &root,
-        "Makefile",
-        "quick:\n\t@sed -i '/^- \\[ \\] T10 /d' specs/9001-x/tasks.md; exit 1\n",
-    );
+    one_check("gone", |at| {
+        let path = at.join("specs/9001-x/tasks.md");
+        let tasks = std::fs::read_to_string(&path).unwrap();
+        let left = tasks.lines().filter(|l| !l.starts_with("- [ ] T10 "));
+        std::fs::write(&path, left.collect::<Vec<_>>().join("\n") + "\n").unwrap();
+        (1, String::new())
+    });
     let gone = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(gone.code, 1, "{}", gone.stderr);
     assert!(
@@ -206,13 +198,10 @@ fn a_withdrawal_whose_own_text_is_gone_raises() {
     );
     // the section is taken out all the same
     assert_eq!(own_lines(&root, "T10", "a line"), (0, 0));
-    // a script, as a recipe line opening with `printf` is quick's closing line and never run
-    put(&root, "Makefile", "quick:\n\t@sh unreadable.sh\n");
-    put(
-        &root,
-        "unreadable.sh",
-        "printf '\\377' >> specs/9001-x/plan.md; exit 1\n",
-    );
+    one_check("unreadable", |at| {
+        appended(at, "plan.md", &[0xff]);
+        (1, String::new())
+    });
     let unreadable = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(unreadable.code, 1, "{}", unreadable.stderr);
     assert!(
@@ -222,11 +211,11 @@ fn a_withdrawal_whose_own_text_is_gone_raises() {
     );
     // a plan.md something else removed while quick ran
     std::fs::write(root.join("specs/9001-x/plan.md"), "").unwrap();
-    put(
-        &root,
-        "Makefile",
-        "quick:\n\t@rm specs/9001-x/plan.md; exit 1\n",
-    );
+    // gone at the first run, so that the run without the filing finds none to remove
+    one_check("removed", |at| {
+        let _ = std::fs::remove_file(at.join("specs/9001-x/plan.md"));
+        (1, String::new())
+    });
     let removed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(removed.code, 1, "{}", removed.stderr);
     assert!(
@@ -239,11 +228,13 @@ fn a_withdrawal_whose_own_text_is_gone_raises() {
 // A tree git does not know: the lock goes in `<root>/.git`, the filing goes ahead.
 #[test]
 fn a_tree_outside_git_locks_in_its_own_git_directory() {
+    // the tree stands outside the one repository in memory
+    let (_dir, _) = inited("task-add-no-git-beside");
     let dir = l7r_base::tempdir::TempDir::new("task-add-no-git");
     let root = dir.path().to_path_buf();
     let outside = l7r_gate_core::codeid::common_git_dir(&root).is_none();
     assert!(outside, "the scratch is inside a repository");
-    put(&root, "Makefile", "quick:\n\t@true\n");
+    one_check("true", |_| (0, String::new()));
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     let filed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
@@ -258,7 +249,7 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
 #[test]
 fn two_worktrees_never_take_one_id() {
     let (_dir, root) = quick_repo("task-add-two-trees");
-    put(&root, "Makefile", "quick:\n\t@true\n");
+    one_check("true", |_| (0, String::new()));
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "quick"]);
     let other = tree(&root, "b1");
@@ -281,7 +272,7 @@ fn two_worktrees_never_take_one_id() {
 #[test]
 fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory() {
     let (_dir, root) = quick_repo("task-add-tree-unanswered");
-    put(&root, "Makefile", "quick:\n\t@true\n");
+    one_check("true", |_| (0, String::new()));
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "quick"]);
     let other = tree(&root, "b1");
@@ -300,43 +291,13 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
 // written refuses the filing by its path.
 #[test]
 fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() {
+    let (_dir, root) = quick_repo("task-add-unwritable");
     let outside = l7r_gate_core::ci::fixtures::scratch("task-add-no-git");
     assert_eq!(super::super::reserve(&outside, "T1"), Ok(()));
     super::super::release(&outside, "T1");
-    let (_dir, root) = quick_repo("task-add-unwritable");
     std::fs::create_dir_all(common_of(&root).join(super::super::RESERVED)).unwrap();
     let refused = super::super::reserve(&root.join("specs/9001-x"), "T1").unwrap_err();
     assert!(refused.contains(super::super::RESERVED), "{refused}");
-}
-
-// Two trees of one checkout filing AT ONCE, the second starting while the first holds the filing lock through its slow quick, take
-// two ids, and each writes its box and its section into its own tree only: the lock and the reservations are both in the git common
-// directory.
-#[test]
-fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
-    let (_dir, root) = quick_repo("task-add-two-trees-at-once");
-    put(&root, "Makefile", "quick:\n\t@sh slow.sh\n");
-    put(&root, "slow.sh", "touch running; sleep 0.3\n");
-    crate::git(&root, &["add", "-A"]);
-    crate::git(&root, &["commit", "-qm", "a slow quick"]);
-    let other = tree(&root, "b1");
-    let first = {
-        let root = root.clone();
-        std::thread::spawn(move || cli(&words(&["9001"]), &root, "the first tree's"))
-    };
-    let started = std::time::Instant::now();
-    while !root.join("running").exists() {
-        assert!(started.elapsed().as_secs() < 20, "quick never ran");
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
-    let second = cli(&words(&["9001"]), &other, "the second tree's");
-    let first = first.join().unwrap();
-    assert!(first.stdout.contains("T10 filed"), "{}", first.stdout);
-    assert!(second.stdout.contains("T11 filed"), "{}", second.stdout);
-    assert_eq!(own_lines(&root, "T10", "the first tree's"), (1, 1));
-    assert_eq!(own_lines(&other, "T11", "the second tree's"), (1, 1));
-    assert_eq!(own_lines(&root, "T11", "the second tree's"), (0, 0));
-    assert_eq!(own_lines(&other, "T10", "the first tree's"), (0, 0));
 }
 
 // A filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging`, or one `develop` took since
@@ -351,7 +312,7 @@ fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     // the fixture's plan.md holds T09: the tree and main alone give T10
     assert_eq!(next_id(&d).unwrap(), "T10");
     let on = |branch: &str, tasks: &str| {
-        crate::git(&root, &["checkout", "-qb", branch]);
+        crate::git(&root, &["checkout", "-q", "-b", branch]);
         put(&root, "specs/9001-x/tasks.md", tasks);
         crate::git(&root, &["commit", "-qam", branch]);
         crate::git(&root, &["checkout", "-q", "main"]);

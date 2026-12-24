@@ -56,6 +56,16 @@ pub(super) fn cases() -> Vec<Case> {
         // (7) A `sed -i` SCRIPT OPENING ON A VARIABLE: an empty one leaves no address, so the edit runs on every line
         ("an address that may be empty", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n}s/$/ y/\" f"), "blocked"),
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),
+        // (8) A SEARCH OF THE WHOLE CONTAINER, which pushes the sessions' programs out of memory
+        // Asserts SHELL_COMMAND_CHECKED_FIRST: its eighth rule, `whole-disk`.
+        ("a find from the root", cmd("cd /tmp && timeout 60 find / -name 'l7r_gate_reviews-*' 2>/dev/null"), "blocked"),
+        ("...of plain words alone", cmd("find / -name x"), "blocked"),
+        ("a recursive grep of the root", cmd("grep -rn pat / | head"), "blocked"),
+        ("a pkill by the name find does not run under", cmd("pkill -f \"find / -name\""), "blocked"),
+        ("a find of a folder", cmd("find /diagram/rust -name x"), "ok"),
+        ("a shallow find", cmd("find / -maxdepth 2 -name x"), "ok"),
+        ("a mention in a message", cmd("git commit -m \"no find / walks\""), "ok"),
+        ("the escape on it", cmd("find / -name x  # SHELL_CHECK_OK: the file may be anywhere"), "ok"),
         // the escape, and the reason floor on it
         ("the documented escape", cmd("echo \"a `deliberate` span\"  # SHELL_CHECK_OK: quoting a transcript verbatim"), "ok"),
         ("a bare escape token", cmd("echo \"a `span`\"  # SHELL_CHECK_OK"), "blocked"),

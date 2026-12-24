@@ -4,7 +4,8 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{class, refusal, ESCAPE};
-use crate::tests::{env_of, repo, root_of};
+use crate::held::repo;
+use crate::tests::{env_of, root_of};
 
 const T96: &str = "clippy doc_markdown red in rust/guard/shared/queue/src/builder_queue/gm.rs lines 19 and 118 (GUARD_EDIT_OK unbackticked in doc comments, from T90 f341a4eae2)";
 const T36: &str = "unused #[must_use] return of marks::end_in at rust/gate/crates/task_brief/src/builder_done/withdrawn.rs:26 (468 T104, ba9424f8a6) warns at every build of the task crate";

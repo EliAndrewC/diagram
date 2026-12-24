@@ -8,7 +8,7 @@ use fancy_regex::Regex;
 use serde_json::json;
 
 use super::super::owed::Unit;
-use super::super::tests::{commit, feature, hamlet, put, repo};
+use super::super::tests::{commit, feature, hamlet, put, real_repo};
 use super::Readings;
 
 // The figure pattern the `tools` stub prints, as [`super::super::prereq::figure_pattern`] builds it.
@@ -76,7 +76,7 @@ mod e2e {
     // Kept on real commands: the one test that every reading asks what its decisions' tests stand in for.
     #[test]
     fn each_reading_asks_the_tree_by_command() {
-        let r = repo("readings");
+        let r = real_repo("readings");
         let by = Readings::of(&r);
         hamlet(&r, "m", &["well"]);
         let slugs: Vec<String> = (by.owed)().iter().map(Unit::slug).collect();

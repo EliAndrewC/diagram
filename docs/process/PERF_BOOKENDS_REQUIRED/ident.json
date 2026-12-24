@@ -1,18 +1,22 @@
 {
   "label": "CONVENTION",
+  "summary": "A performance change carried a measurement from before it and one from after it (RETIRED)",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a slowdown landed with its counted work unchanged, so that only a timing from before would have shown it"
     }
   ],
   "enforcement": {
-    "none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"
+    "none": "retired: its guard, make perf-gate, was deleted with no successor"
   },
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  },
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "what is left of the retired gate, its calls and the texts that still say the pair is taken, counted by the searches in a run's commands.txt"
+    }
+  ],
   "retired": {
     "date": "2026-11-07",
     "replaced_by": null,

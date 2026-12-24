@@ -1,0 +1,3 @@
+  builders           5                      since 2026-12-24T10:28:40Z by Eli Courtwright: memory back to 10 GB at 6 AM ET: the GM's night setting ends
+  tree-spare         3                      (default)
+  builders-light     9                      since 2026-12-23T14:30:00Z by 511 T23's builder: 511 T23: the count the session's launcher ran the documents' and measurements' builders at since 2026-12-22, put on the record as the environment variable that held it goes

@@ -741,6 +741,7 @@ fn answer(
                         Err(why) => return fail(format!("plan-archive: {why}\n"), 1),
                     };
                     // Folded into parts and staged, as the tick does both.
+                    // PROCESS: PLAN_READ_BY_SECTION.cut_when
                     if let Err(why) = l7r_records::features::archive::fold(&dir, false)
                         .and_then(|_| l7r_records::features::archive::stage(&dir))
                     {
