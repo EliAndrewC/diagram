@@ -11,6 +11,7 @@ use super::{re, read, root};
 
 // The jobs the GM approved for a wave. The authorization may name these, and the agents that replaced a wave of general-purpose ones
 // (`REPLACED_GP`); any other needs the GM's approval first.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
 const DRAFT_JOBS: [&str; 15] = [
     "source-applicability",
     "quote-check",
@@ -51,6 +52,7 @@ fn wave_jobs(text: &str) -> Option<Vec<String>> {
     )
 }
 
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
 fn wave_problems(text: &str, defined: &BTreeSet<String>, decider: &[String]) -> Vec<String> {
     let Some(jobs) = wave_jobs(text) else {
         return vec![MISSING.to_owned()];
@@ -100,6 +102,7 @@ fn wave_decider(text: &str) -> Option<Vec<String>> {
 
 // What `check-wave.js` lost of the saved workflow's shape: it types every `agent()` call from its args, returns a schema object, launches a
 // unit that came back null once more, and runs each declared verify step after its unit with the reply appended.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave
 fn check_wave(js: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for (needle, what) in [
@@ -159,6 +162,7 @@ fn decider() -> Vec<String> {
     .unwrap_or_default()
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized.
 #[test]
 fn the_workflow_authorization_names_only_defined_wave_jobs() {
     let text = read(&root().join("scripts/container/append-system-prompt.md"));
@@ -171,6 +175,7 @@ fn the_workflow_authorization_names_only_defined_wave_jobs() {
     assert_eq!(unauthorized(&text), Vec::<String>::new());
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized.
 #[test]
 fn a_seeded_authorization_is_caught() {
     let text = read(&root().join("scripts/container/append-system-prompt.md"));
@@ -201,12 +206,14 @@ fn a_seeded_authorization_is_caught() {
     assert_eq!(wave_decider("no list"), None);
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.
 #[test]
 fn check_wave_types_every_agent_and_carries_its_follow_up() {
     let js = read(&root().join(".claude/workflows/check-wave.js"));
     assert_eq!(check_wave(&js), Vec::<String>::new());
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.
 #[test]
 fn a_seeded_check_wave_is_caught() {
     let bad = check_wave("x.agent(y) agent(a) agent(b)");

@@ -33,3 +33,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T18 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T87, the conversion of `CONCERN_FITS_EXISTING_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T20 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T85, the conversion of `AGENT_WAVE_THROUGH_WORKFLOW`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

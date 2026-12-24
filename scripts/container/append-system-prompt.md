@@ -20,6 +20,8 @@ conversation.
 
 ## Workflow, for waves of typed checks only
 
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->
 **Workflow is pre-authorized for recurring waves of typed agents** (the GM, 2026-10-17, feature 383 amendment 7). When a
 documented job launches 4 or more agents of one of these definitions - WAVE JOBS: `source-applicability`, `quote-check`,
 `settlement-review`, `entry-drift`, `modal-depiction`, `record-format`, `impl-drift`, `modal-research`, `building-review`,

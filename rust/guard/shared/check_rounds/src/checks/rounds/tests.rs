@@ -423,6 +423,7 @@ fn a_later_batch_starts_its_own_count() {
     );
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits.
 #[test]
 fn a_round_running_refuses_the_same_check_and_a_batch_is_one_round() {
     let mut running_state = json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": "running", "t": 1000.0, "manifest": "/m/MANIFEST.md"}}});
@@ -560,6 +561,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
 // The harness's frame line, which a workflow agent's task follows with every line indented (`l7r_base::harness`).
 const FRAME: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits.
 #[test]
 fn a_wave_agent_is_paired_by_its_prompt() {
     let d = dir("wave");
@@ -682,6 +684,7 @@ fn a_wave_applies_its_reading_marks_once_for_its_run() {
     assert_eq!(state["notes_read"][unit], json!(["n1", "n2", "n3"]));
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 #[test]
 fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     let root = clone_at("drop");

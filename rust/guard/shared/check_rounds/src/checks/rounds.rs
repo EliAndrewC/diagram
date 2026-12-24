@@ -40,12 +40,13 @@ const STALE_S: f64 = 90.0 * 60.0;
 const PENDING_S: f64 = 120.0;
 // A `check-wave` unit's dispatch waits longer for its agent, since a long wave queues behind the workflow's cap on agents at once. A
 // guess.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits
 const WAVE_PENDING_S: f64 = 30.0 * 60.0;
 // How long after its dispatch a `check-wave` row still waits for an agent to pair (`pair_wave`), pending or returned with no reply. A
 // guess: the queue above plus the longest wave agent's run, about 10 minutes, many times over. Without a bound, a row returned empty
 // would wait forever, and every agent's stop would read and rewrite the whole state for it. A reply later than this is not paired: its
 // round is not counted and its blocks are not booked as the row's edits, as for any agent no row names.
-// PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits
 const WAVE_WAIT_S: f64 = 6.0 * 3600.0;
 
 // Whether a wave row in `state`, with or without a `reply`, dispatched at `t`, still waits for an agent at `now`.
@@ -379,6 +380,7 @@ fn same_run(a: &str, b: &str) -> bool {
 }
 
 // Drops the dispatches of a refused `check-wave` run: it launches nothing, so none of them may freeze a page.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded
 pub fn drop_run(cwd: &str, prefix: &str) {
     let Some(path) = super::state_path(cwd).filter(|p| p.is_file()) else {
         return;

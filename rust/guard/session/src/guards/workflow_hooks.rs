@@ -45,6 +45,7 @@ pub const GUARD: Guard = Guard {
 // The jobs that the appended system prompt authorizes a workflow for;
 // `rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal. Spec-fidelity is not among them: its round
 // hook rewrites the prompt, which a workflow cannot carry.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
 pub(crate) const WAVE_JOBS: [&str; 17] = [
     "source-applicability",
     "quote-check",
@@ -75,6 +76,7 @@ const WAVE: &str = "check-wave";
 //
 // Spec-fidelity is here for the plan review of a fix round's builder, which has no Agent tool inside the workflow. It takes one
 // round, and a BLOCKED stops the close-out, so the round hook's rewriting of later rounds is never needed there.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused
 const CLOSE_OUT: &str = "close-out";
 const CLOSE_OUT_TYPES: [&str; 9] = [
     "close-out-runner",
@@ -93,6 +95,7 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused
 static GP_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"GP_OK\s*[=:]\s*["']?\S+\s+\S+"#));
 static AGENT_TYPE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\bagentType\s*:\s*(?:(['"`])([\w-]+)\1|(\S))"#));
@@ -266,6 +269,8 @@ fn short(call: &str) -> String {
 
 // Why an inline or file script is refused, or "". `own` holds the defined types that the script may dispatch in spite of the
 // GUARDED rule: the saved close-out's list for that script, none for any other.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused
 fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
     if calls(script, "workflow")
         .iter()
@@ -536,11 +541,14 @@ fn launches(args: &Value, kind: &str) -> Result<Vec<Launch>, String> {
 }
 
 // A refused run launches nothing, so the dispatches that the check tracking recorded for its units are dropped.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded
 fn drop_run(event: &Event, prefix: &str, _ctx: &Ctx) {
     l7r_check_rounds::checks::rounds::drop_run(field(&event.input, "cwd"), prefix);
 }
 
 // Why a `check-wave` run is refused, or "": the form of its args, then each unit through the Agent hooks.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded
 fn wave_verdict(event: &Event, ctx: &Ctx) -> String {
     let null = Value::Null;
     let args = event.input.pointer("/tool_input/args").unwrap_or(&null);

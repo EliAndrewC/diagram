@@ -76,6 +76,10 @@ $C"
 [ "$(rc)" -eq 2 ] && grep -q "Block C line 0" "$T/err" && ok "a shorter repeated block is refused on its own" || no "it was allowed" "(rc=$(rc)) $(head -3 "$T/err")"
 
 echo "4. a 4th launch of one type within seconds goes through the check-wave workflow (amendment 7)"
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused.
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason.
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes.
 for n in 1 2 3; do dispatch s4 quote-check "Read /tmp/l7r-check/q$n/MANIFEST.md and rule on it." 1; done
 [ "$(rc)" -eq 0 ] && ok "three quote-checks a second apart go by hand (the stagger is gone: the 2nd and 3rd pass)" || no "the 3rd was refused" "(rc=$(rc)) $(head -3 "$T/err")"
 dispatch s4 quote-check "Read /tmp/l7r-check/q4/MANIFEST.md and rule on it." 1
