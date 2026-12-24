@@ -802,6 +802,7 @@ chikuzen province	Chikuzen
 chimei	chimei
 china merchants	China Merchants
 china merchants'	China Merchants
+chinese milk vetch	milk vetch
 chinese rhubarb	rhubarb
 chinese toon	toon
 chinese turkestan	Chinese Turkestan
@@ -898,6 +899,7 @@ clay mill	clay mill
 clay mills	clay mill
 clay-mill	clay mill
 clayed sugar	clayed sugar
+cleaning money	cleaning money
 clear width	clear width
 clear widths	clear width
 clearance	clearance
@@ -3106,6 +3108,8 @@ jizō-bon	Jizo-bon
 jiégāo	jiegao
 jo	jo
 jo-gokusoroi	gokusoroi
+jobber	jobber
+jobbers	jobber
 jobikeshi	jobikeshi
 jobo	jobo
 jobo system	jobo
@@ -3580,6 +3584,8 @@ kurayashiki	kurayashiki
 kure-mutsu	kure-mutsu
 kuri	kuri
 kurikara	kurikara
+kuroda house	Kuroda house
+kuroda house's	Kuroda house
 kuromatsu	kuromatsu
 kuruwa	kuruwa
 kusa-no-ma	kusa-no-ma
@@ -4025,6 +4031,8 @@ meiji teens	Meiji teens
 meiji thirties	Meiji 30s
 meio	Meio
 meireki	Meireki
+meisaicho	meisaicho
+meisaichō	meisaicho
 meisho zue	meisho zue
 meisho-zue	meisho zue
 meitoku	Meitoku
@@ -4111,6 +4119,7 @@ military farm colonies	military farm colony
 military farm colony	military farm colony
 military farm-colonies	military farm colony
 military farm-colony	military farm colony
+milk vetch	milk vetch
 milling rate	milling rate
 milling rates	milling rate
 million btu	BTU
@@ -4494,6 +4503,7 @@ nogu benriron	Nogu benriron
 nogyo zensho	Nogyo Zensho
 noh	noh
 nokaji	nokaji
+nomi-gun taue-tsuke, tsuchikai hakari	Nomi-gun taue-tsuke, tsuchikai hakari
 nominal wage	nominal wage
 nominal wages	nominal wage
 nominal weekly wages	nominal wage
@@ -5594,6 +5604,7 @@ sendai plain	Sendai
 sengisho	sengisho
 sengoku	Sengoku
 sengoku house	Sengoku house
+sengoku mikawa no kami	Sengoku Mikawa no kami
 senior councilor	Roju
 senior councilors	Roju
 senior retainer	retainer

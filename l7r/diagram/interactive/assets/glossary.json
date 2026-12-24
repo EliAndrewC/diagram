@@ -8145,7 +8145,7 @@
   ]
  },
  "seed": {
-  "def": "The number a map is generated from: every choice the map rolls, such as which form a town's inn takes, follows from it, so the same seed always draws the same map, settling each choice a real place could have made either way.",
+  "def": "What a crop is sown from; seed rice was sown in the husk. Of a map, it is the number the map is generated from: every choice the map rolls, such as which form a town's inn takes, follows from it, so the same seed always draws the same map, settling each choice a real place could have made either way.",
   "variants": [
    "seed",
    "seeds",
@@ -12355,7 +12355,7 @@
   ]
  },
  "Seki": {
-  "def": "A post town on the Tokaido whose street of Edo-period houses is preserved today as a preservation district. (Written seki, the same romanization is also the Japanese word for a weir: a low dam placed across a stream to hold it back and raise its level, so water can be taken off into an irrigation ditch.)",
+  "def": "A post town on the Tokaido whose street of Edo-period houses is preserved today as a preservation district. Seki village in Musashi, a farm village west of Edo, is another place of the same name. (Written seki, the same romanization is also the Japanese word for a weir: a low dam placed across a stream to hold it back and raise its level, so water can be taken off into an irrigation ditch.)",
   "variants": [
    "Seki",
    "Seki-juku"
@@ -27514,6 +27514,52 @@
   "def": "The castle town that is now the city of Shizuoka, southwest of Edo, where Tokugawa Ieyasu kept his residence after he had handed on the office of shogun.",
   "variants": [
    "Sunpu"
+  ]
+ },
+ "meisaicho": {
+  "def": "A village's detailed return: the account of its land, crops, manure and other affairs that a village in Edo-period Japan wrote out for the lord or office that taxed it.",
+  "variants": [
+   "meisaicho",
+   "meisaichō"
+  ]
+ },
+ "Nomi-gun taue-tsuke, tsuchikai hakari": {
+  "def": "A reckoning of 1678 from Nomi county in Kaga, on the planting of rice and the manure given to it; \"gun\" is a county.",
+  "variants": [
+   "Nomi-gun taue-tsuke, tsuchikai hakari"
+  ]
+ },
+ "milk vetch": {
+  "def": "A legume (renge in Japanese) grown in the paddy over the winter as a green manure, which feeds the soil nitrogen for the rice that follows.",
+  "variants": [
+   "milk vetch",
+   "Chinese milk vetch"
+  ]
+ },
+ "Kuroda house": {
+  "def": "The family of lords that ruled the Fukuoka domain, in Chikuzen province in northern Kyushu.",
+  "variants": [
+   "Kuroda house",
+   "Kuroda house's"
+  ]
+ },
+ "Sengoku Mikawa no kami": {
+  "def": "A samurai of the Sengoku house, whose Edo mansion's night soil was sold by the year in 1843. Mikawa no kami, \"governor of Mikawa\", is an honorary court title that carried no duty in that province; the family name is not the Sengoku age of civil wars.",
+  "variants": [
+   "Sengoku Mikawa no kami"
+  ]
+ },
+ "cleaning money": {
+  "def": "In Edo, what a farmer or dealer paid for the right to empty a building's or a mansion's privies and carry off the night soil, usually reckoned by the year. It went to the house or the building's manager, and could be paid in gold, silver, copper or vegetables.",
+  "variants": [
+   "cleaning money"
+  ]
+ },
+ "jobber": {
+  "def": "A dealer who buys goods up from those who have them and sells them on at a profit. Osaka's urine jobbers bought urine from the city's households and sold it as fertilizer.",
+  "variants": [
+   "jobber",
+   "jobbers"
   ]
  }
 }
