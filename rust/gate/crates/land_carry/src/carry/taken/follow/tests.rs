@@ -1,6 +1,8 @@
 // A file that a pick adds follows its directory where a held-out change moved that directory.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+
+use crate::held::begun as repo;
 
 use super::super::pick_copy;
 use super::{follow, went};

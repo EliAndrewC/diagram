@@ -1,20 +1,26 @@
 // The checks of a spec, each case written by breaking its rule.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::super::scratch;
+use super::super::tests::git;
 use super::{
     at_base, bare, check_approval, check_archive_parts, check_duplicate_tasks, check_figures,
     check_orphans, check_stale_tasks, checks_one_to_four, cli, defined, introduced, lint, read,
     touched_spec_dirs, wrong_rows, Row, CHECK6_MARK, GOOD, ID, POINTER, TASK,
 };
 
+thread_local! {
+    // held to the thread's end, so a feature outside any repository is answered as such with no `git` started
+    static OUTSIDE: l7r_base::tempdir::TempDir = l7r_base::testkit::git::elsewhere();
+}
+
 fn feature(
     spec: &str,
     tasks: Option<&str>,
     research: Option<&str>,
 ) -> (l7r_base::tempdir::TempDir, PathBuf) {
+    OUTSIDE.with(|_| ());
     let root = scratch("spec-lint-test");
     let dir = root.join("specs/999-a-feature");
     std::fs::create_dir_all(&dir).unwrap();
@@ -182,13 +188,7 @@ fn check_2_reads_the_tracked_tree_when_it_is_a_repository_and_only_a_marker_that
         "docs/outside.md",
         "<text> like this.\na figure of ours here\n",
     );
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    git(&root, &["init", "-q"]);
     let got = checks_one_to_four(&dir);
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(
@@ -409,18 +409,6 @@ fn the_multiset_of_what_a_push_introduced() {
     assert_eq!(bare("a.md:3: same"), "same");
 }
 
-fn git(dir: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
-}
-
 // Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn a_landed_spec_is_judged_on_what_the_push_introduces() {
@@ -543,6 +531,7 @@ fn a_delta_narrowed_to_one_feature_judges_its_every_changed_file() {
 
 #[test]
 fn the_command_line_names_directories_a_self_test_and_the_one_figure() {
+    OUTSIDE.with(|_| ());
     assert!(cli(&owned(&["--selftest"])).stdout.contains("selftest ok"));
     assert!(cli(&owned(&["--figure-pattern"]))
         .stdout

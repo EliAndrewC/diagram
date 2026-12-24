@@ -23,6 +23,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
+use std::time::Duration;
 
 use l7r_base::tempdir::TempDir;
 
@@ -81,6 +82,8 @@ pub(super) struct Tmpfs {
     program: String,
     // The probe's answer once asked: `None` where it passed, else why not.
     pub(super) probed: OnceLock<Option<String>>,
+    // How long a process the tests left gets to end on its own before it is named (`left.rs`).
+    pub(super) grace: Duration,
 }
 
 impl Tmpfs {
@@ -90,13 +93,17 @@ impl Tmpfs {
             wanted: var(KNOB).as_deref() != Some("0"),
             program: UNSHARE.to_owned(),
             probed: OnceLock::new(),
+            grace: super::left::GRACE,
         }
     }
 
-    // Off: every run on the disk, for the checks' own tests over a fake cargo.
+    // Off: every run on the disk, for the checks' own tests over a fake cargo, a process they left given no time to end.
     #[cfg(test)]
     pub(super) fn off() -> Self {
-        Self::of(&|_| Some("0".to_owned()))
+        Self {
+            grace: Duration::ZERO,
+            ..Self::of(&|_| Some("0".to_owned()))
+        }
     }
 
     // On, probed by `program` (a test's stand-in for `unshare`).
@@ -106,6 +113,7 @@ impl Tmpfs {
             wanted: true,
             program: program.to_owned(),
             probed: OnceLock::new(),
+            grace: super::left::GRACE,
         }
     }
 

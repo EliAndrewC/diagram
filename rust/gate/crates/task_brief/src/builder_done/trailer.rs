@@ -12,8 +12,10 @@ use std::path::{Path, PathBuf};
 
 // The variable a launch names its model in.
 const MODEL: &str = "L7R_SESSION_MODEL";
-// The transcript's tail read for its last assistant turn: a long session's file runs to hundreds of MiB.
-const TAIL: u64 = 4 << 20;
+// The transcript's tails read for its last assistant turn, the next only where the one before holds none: a long session's file runs to
+// hundreds of MiB, and the turn that runs this command stands near its end.
+// PROCESS: GUESS.
+const TAILS: [u64; 2] = [64 << 10, 4 << 20];
 
 // The trailer for the model the session runs, read through `var` (the process's environment in use).
 pub fn of(var: &dyn Fn(&str) -> Option<String>) -> String {
@@ -71,9 +73,14 @@ fn transcript(var: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
 
 // The model of the last assistant turn in the transcript `file`'s tail.
 fn last_model(file: &Path) -> Option<String> {
+    TAILS.iter().find_map(|tail| model_in(file, *tail))
+}
+
+// The model of the last assistant turn in the last `tail` bytes of the transcript `file`.
+fn model_in(file: &Path, tail: u64) -> Option<String> {
     let mut f = std::fs::File::open(file).ok()?;
     let len = f.metadata().ok()?.len();
-    f.seek(SeekFrom::Start(len.saturating_sub(TAIL))).ok()?;
+    f.seek(SeekFrom::Start(len.saturating_sub(tail))).ok()?;
     let mut bytes = Vec::new();
     f.read_to_end(&mut bytes).ok()?;
     String::from_utf8_lossy(&bytes)

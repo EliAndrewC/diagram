@@ -372,6 +372,7 @@ fn held(root: &Path, full: bool) -> R<Vec<String>> {
 }
 
 // The whole queue, or one feature's rows.
+// PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first
 pub(super) fn listing(ctx: &Ctx, feat: &str) -> R<String> {
     let width = i128::try_from((ctx.columns)(140).max(80)).unwrap_or(i128::MAX);
     let features = open_rows(ctx.root)?;

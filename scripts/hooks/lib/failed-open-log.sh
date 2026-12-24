@@ -127,6 +127,7 @@ _fo_utf8() {
   ! grep -q $'\xef\xbf\xbd' < <(jq -c '..|strings' 2>/dev/null <<< "$1")
 }
 
+# PROCESS: GUARD_FIRINGS_LOGGED.act_logged
 # failed_open_log <detail> <tree>: the entry, as `guard_log l7r-guard failed-open <detail> failed-open` wrote it with $INPUT and $SID
 failed_open_log() {
   local detail=$1 tree=$2 dir ts f name payload utc text sidenv=${SID:-unknown}

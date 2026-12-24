@@ -198,7 +198,7 @@ fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     let done = stated(
-        Command::new("git").arg("-C").arg(root).args(args).output(),
+        l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
         "cannot start git",
     )?;
     if done.status.success() {

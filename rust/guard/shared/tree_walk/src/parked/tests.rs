@@ -8,7 +8,6 @@ use super::{
     common_of, held_task, record, refusal, resumed, shell_hits, stage_of, stages, words,
     write_hits, Hit,
 };
-use l7r_base::tool::ask;
 
 // A checkout with `rust/parked/src/` holding homesteads (a file and its directory), track and the crate's own lib.rs.
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
@@ -19,13 +18,8 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     for f in ["homesteads.rs", "track.rs", "lib.rs", "notes.txt"] {
         std::fs::write(c.join("rust/parked/src").join(f), "").unwrap();
     }
-    let made = ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &c.to_string_lossy()],
-        "",
-    );
-    assert!(made.ok());
+    // held in memory (`testkit::git`): each question a move asks of git is answered with no process
+    assert!(l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
     (d, c)
 }
 

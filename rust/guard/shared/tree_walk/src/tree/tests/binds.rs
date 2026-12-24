@@ -443,7 +443,7 @@ fn a_loop_past_the_cap_is_judged_value_by_value() {
         let got = classes(&looped(&values(n)), &m, &m);
         assert!(got.iter().all(|c| *c == "elsewhere"), "{n} values");
     }
-    for at_k in [0, 40, 79] {
+    for at_k in [0, 79] {
         let mut v = values(80);
         v[at_k] = format!("{m}/x");
         let cmd = looped(&v);

@@ -3283,7 +3283,7 @@
   ]
  },
  "ryo": {
-  "def": "The gold coin of Edo Japan, the largest unit of its money, far above the copper mon.",
+  "def": "The gold coin of Edo Japan, the largest unit of its money, far above the copper mon. In weighing drugs a ryo is a weight, not a coin.",
   "variants": [
    "ryo",
    "ryō",
@@ -26364,6 +26364,108 @@
   "variants": [
    "peck-sugar",
    "peck-sugars"
+  ]
+ },
+ "kiogan": {
+  "def": "A Japanese ready-made medicine in very small pills, sold under the same name by many makers, from the peddlers of Toyama to authors who kept shops in Edo, at widely different prices.",
+  "variants": [
+   "kiogan"
+  ]
+ },
+ "shaqi": {
+  "def": "In Chinese medicine, a name for sudden sickness, mostly of hot weather, with cramps, vomiting or fainting; shaqi pills were a ready-made remedy for it.",
+  "variants": [
+   "shaqi"
+  ]
+ },
+ "rhubarb": {
+  "def": "As a drug, the dried root of Chinese rhubarb, taken as a purgative; not the stalk of the garden plant eaten as food.",
+  "variants": [
+   "rhubarb",
+   "Chinese rhubarb"
+  ]
+ },
+ "musk": {
+  "def": "A strong-smelling substance from a gland of the male musk deer of inner Asia, used in medicine and perfume; among the dearest drugs by weight.",
+  "variants": [
+   "musk"
+  ]
+ },
+ "betel nut": {
+  "def": "The nut of the areca palm, a tropical tree; chewed as a stimulant in southern China and Southeast Asia, and sold in Japan as a drug.",
+  "variants": [
+   "betel nut",
+   "betel nuts"
+  ]
+ },
+ "aconite": {
+  "def": "The root of monkshood, a strong poison when raw; treated to weaken it, it was a common drug of Chinese medicine.",
+  "variants": [
+   "aconite",
+   "aconite root"
+  ]
+ },
+ "cinnabar": {
+  "def": "A bright red ore of mercury, ground for use as a drug and as a red pigment.",
+  "variants": [
+   "cinnabar"
+  ]
+ },
+ "Borneo camphor": {
+  "def": "Fragrant white crystals from the wood of a tall tree of Borneo and Sumatra, used as a drug and in incense; far dearer than ordinary camphor, which comes from a different tree.",
+  "variants": [
+   "Borneo camphor"
+  ]
+ },
+ "ephedra": {
+  "def": "A shrub of the dry lands of north China whose stems were dried as a drug for colds, coughs and asthma.",
+  "variants": [
+   "ephedra"
+  ]
+ },
+ "atractylodes": {
+  "def": "A plant of the daisy family whose dried underground stem is a common drug in Chinese medicine, taken mostly for the stomach and digestion.",
+  "variants": [
+   "atractylodes"
+  ]
+ },
+ "croton beans": {
+  "def": "The seeds of a small Asian tree, used in Chinese medicine as a violent purgative, and poisonous.",
+  "variants": [
+   "croton beans",
+   "croton bean"
+  ]
+ },
+ "hangontan": {
+  "def": "A Japanese ready-made medicine in pills, one of those the peddlers of Toyama left in country houses by the packet.",
+  "variants": [
+   "hangontan"
+  ]
+ },
+ "mankintan": {
+  "def": "A Japanese ready-made medicine; the peddlers of Toyama sold one of this name.",
+  "variants": [
+   "mankintan"
+  ]
+ },
+ "red-lead pill": {
+  "def": "A costly elixir of Ming China; in spite of its name it was not made from the lead pigment.",
+  "variants": [
+   "red-lead pill",
+   "red-lead pills"
+  ]
+ },
+ "foot-masseur": {
+  "def": "A masseur of old Japan who worked on the customer with the feet as well as the hands; the name is for how they worked, not for massage of the feet.",
+  "variants": [
+   "foot-masseur",
+   "foot-masseurs"
+  ]
+ },
+ "Heavenly Learning": {
+  "def": "A Chinese name for the Catholic faith and the teaching its missionaries brought, used in the late Ming and early Qing. A brother of the Heavenly Learning was a member of a Catholic religious order.",
+  "variants": [
+   "Heavenly Learning"
   ]
  },
  "Anhui": {

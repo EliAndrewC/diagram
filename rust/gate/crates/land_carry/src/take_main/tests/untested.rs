@@ -2,13 +2,11 @@
 // neighbors. A conflict in the ident's `ident.json` and `refs.json` would keep main from being taken until a repair merged it by hand.
 // So the list is merged by whole entry, the rest of the file as text, and the ident's `refs.json` is written again.
 
-use std::path::PathBuf;
-
-use super::{git, repo, take_main, write, TempDir, World, NOW};
+use super::{git, repo, take_main, write, World, NOW};
 use crate::take_main::Took;
 
-pub(super) const JSON: &str = "docs/process/TICK_RULE/ident.json";
-pub(super) const REFS: &str = "docs/process/TICK_RULE/refs.json";
+const JSON: &str = "docs/process/TICK_RULE/ident.json";
+const REFS: &str = "docs/process/TICK_RULE/refs.json";
 const WHY: &str = "the runner's mechanics, {braces} and \\\"quotes\\\" in it";
 
 fn entry(tests: &str) -> String {
@@ -16,7 +14,7 @@ fn entry(tests: &str) -> String {
 }
 
 // The ident's `ident.json`, its summary `summary` and its list the entries of `tests`.
-pub(super) fn json(summary: &str, tests: &[&str]) -> String {
+fn json(summary: &str, tests: &[&str]) -> String {
     let list: Vec<String> = tests.iter().map(|t| entry(t)).collect();
     format!(
         "{{\n  \"summary\": \"{summary}\",\n  \"values\": [],\n  \"untested_by_design\": [\n{}\n  ]\n}}\n",
@@ -26,13 +24,8 @@ pub(super) fn json(summary: &str, tests: &[&str]) -> String {
 
 // A world holding the new-layout ident with `base` its `ident.json`.
 fn world(tag: &str, base: &str) -> World {
-    world_in(repo(tag), base)
-}
-
-// The same in a repository given: the real git's (`e2e`) or one held in memory.
-pub(super) fn world_in(made: (TempDir, PathBuf), base: &str) -> World {
     World::of(
-        made,
+        repo(tag),
         &[
             ("docs/process/TICK_RULE/CLAUDE.md", "the summary\n"),
             ("docs/process/TICK_RULE/why.md", "Why.\n"),
@@ -91,4 +84,24 @@ fn an_entry_both_sides_changed_differently_stops_and_files_the_repair() {
             repair
         })
     );
+}
+
+#[test]
+fn the_rest_of_the_file_is_merged_as_text_and_a_refs_json_git_merged_is_written_again() {
+    // neither side touched refs.json: it lists what ident.json names, so the merged list's paths are written into it
+    let w = world("take-main-untested-rest", &json("s", &["docs/a.md"]));
+    w.on_staging(&[(JSON, &json("s", &["docs/b.md"])), ("docs/b.md", "b\n")]);
+    w.on_main(&[
+        (JSON, &json("new", &["docs/a.md", "docs/c.md"])),
+        ("docs/c.md", "c\n"),
+    ]);
+    let took = take_main(&w.tree, NOW).unwrap();
+    assert!(matches!(took, Took::Merged { .. }), "{took:?}");
+    assert_eq!(w.text(JSON), json("new", &["docs/b.md", "docs/c.md"]));
+    let refs = w.text(REFS);
+    assert!(
+        refs.contains("docs/b.md") && refs.contains("docs/c.md"),
+        "{refs}"
+    );
+    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
 }

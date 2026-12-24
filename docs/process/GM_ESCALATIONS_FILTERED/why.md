@@ -1,0 +1,66 @@
+An item sent to the GM that turns out to be nothing costs more than his minute: it teaches him to doubt his reading of the ones
+that matter, so the turn's end holds the rule. The filter is an agent apart because it looks up each norm the draft cites, which the session that did the
+work cannot do honestly about its own draft.
+
+`review_filtered` reads the dispatch, which a hook can see, and not the prose, so a review with nothing to relay costs one cheap
+filter pass, the accepted price. The three agents are a stated roster, so that a new reviewer is added on purpose; `source-reader`
+and `quote-check` arm nothing, their output not being relayed. It is asked of the coordinating session alone: a builder's review is
+the builder's to dispose of, and a session the lane's runner started shares the state but never talks to the GM. A Stop while the
+review is out passes, since its return wakes the session. The refusal comes once, never a loop. Its escape is for a review whose
+findings will not be relayed, a confirmation run say. The code falls short of the card here twice: it takes the bare token with no reason,
+and so a prompt that only mentions it; and it holds one armed review at a time, so a second dispatch replaces the first, which is
+then never held for.
+
+`question_filtered`, `offer_significant`, `one_off_owed` and `standing_change_ruled` hold the coordinating session's Stop alone too.
+A session the lane's runner started, or another session's child, passes every rule the Stop holds, because it never talks to the GM.
+Such a child is a session of its own that another session's shell started, as a builder dispatched by `claude -p --agent builder`
+is; its hooks carry no `agent_id` and no runner's marker. The guard knows it by `CLAUDE_CODE_CHILD_SESSION` in the environment of
+its own `claude` process.
+A builder run as a subagent is not held by these four: its end is a `SubagentStop`, at which its message is not read for them. Why
+its own promises go unread is unexplained.
+
+`disposed_review_passes` exists because a finding fixed, verified, accepted or filed is not going to the GM. The rows read are
+the review's own since its dispatch; none written, or one left open, still owes the filter. The date is where the ledger began to
+ask for the words, older rows having been written before.
+
+`question_filtered` is needed beside the review's rule because questions reached the GM with no review behind them. It reads the final
+message's own lines, outside code, quotations and `>` lines, for an ask's words or a `?` line that names him or the session. On an
+independently labeled sample it caught 9 of 11 asks with no false alarm in 89 messages: a missed one costs what it did before, a
+false one a filter pass. A statement is no ask: that nothing waits on him, a count of the minutes spent waiting, a list's heading,
+a checklist's own questions, a report of an ask, or a request that he finish a message that cut off. That a kept
+question must then be named to him is `docs/process/GM_REVIEW_AFTER_LANDING/`'s; named in the turn of its filter, it meets both. Where the refused line puts nothing to him, the session goes on and says nothing of it
+to him. The code falls short of the card here: while a review is armed, out or already refused for, no question or offer is read.
+
+`question_filtered` and `offer_significant` ask a filter again for a question or an offer kept before his last message. The code goes past
+the card here: a line that names the id of a kept row (`<feature>#<row>`) passes with no new filter, a question's or an offer's, and the
+refusals say so. No ruling was found that allows the pass, so it is no rule of the card until one does.
+
+`offer_significant` is refused in words of its own because the filter judges it otherwise: a question by its five tests, an offer
+by whether it changes what ships or what he will see and he could want it the other way. An offer of every decision made is
+overwhelming; there is no cap on their count, and a line that both asks and offers is a question. The code falls short of the card
+here: its refusal says only to dispatch the filter and names no significance test.
+
+`required_fix_cut` covers a round arbiter's `process-fault` or `continue` ruling and a red the lane needs fixed. The fix's cost, and an
+earlier general instruction of the GM's, shape how it is done, never whether. It stops at the fix: a choice of taste or
+canon that the record cannot settle stays his, and so does a cost only he can price, money or a tier's scope, though never a
+required fix's own cost.
+
+`one_off_owed` reads the whole turn, since a promise is as often said in the middle and not repeated at the end. It reads a short
+list of bookkeeping verbs with a trigger beside them, the one-offs a session defers and drops: file, tag, add, record, write, note,
+update, document, amend, fix, log, raise, rename, remove, delete, and `bring` only as `bring <it> in line`. The list is a GUESS,
+fitted to one day's messages and read against two more. `write` is not read of ledger rows, a task list or a plan, each the next
+step of the work in hand, but is read of a plan's section or a note. The verbs of the work in hand (restart, land, brief, carry,
+run) are never read, since the lane's rule at the Stop and the watchdog's wakes cover that step; nor is what waits on the GM's word,
+since his reply opens the turn that does it. Each line
+put off owes an item of its own, unless an open item already holds it: named by its id, or sharing 3 significant words
+(a GUESS; one promise and its item shared five). `I'll file X` followed in that turn by its filing owes nothing; the other verbs have no
+command that shows them done, so `OWED_OK` is their answer. Only a due item is named, since nothing can be done yet about the
+others; where an item's machine date and the day stated in it disagree, the stated day is honored. An event in words is not seen by the hook, so `make owed` alone lists it. The hour is a GUESS, about a
+landing's gate, the wait most items are owed across. An item whose work a running agent holds passes. When an item may wait on a
+condition is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`.
+
+`standing_change_ruled` asks a check, because a promise nothing enforces is forgotten, and the check rules which promises deserve
+enforcement: the ruling is that a guard already holds it, that a named one is extended, that a task is filed (and ranked `[bugfix]`, so that it does not wait for days), or that nothing should. It stays open
+across turns until ruled. The hold matches no wording, so one recorded ruling ends it for every promise then open. A Stop passes while the check is out, for 10 minutes (a GUESS, about five times its longest run found,
+110 s), and is then held until it is sent again. A ruling recorded with no check dispatched counts for nothing, only the check's own
+being a judgment. The escape is for a line that promises no change, as one describing a rule that stands.

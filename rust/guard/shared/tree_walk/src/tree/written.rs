@@ -406,7 +406,7 @@ pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
 }
 
 // The files `command` may change the standing text of: each it writes but by an append alone or a git discard alone.
-// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 #[must_use]
 pub fn changes(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)
@@ -422,6 +422,7 @@ mod tests {
 
     // An append and a git discard change no standing text; a truncation beside an append does.
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_discards: the committed text put back is a discard, an older commit's is not.
+    // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
     #[test]
     fn an_append_or_a_discard_alone_changes_no_standing_text() {
         // a real directory: where git runs is itself named as a file where it is none on disk

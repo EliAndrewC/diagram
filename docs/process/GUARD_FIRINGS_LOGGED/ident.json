@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "summary": "Every acting branch of a guard records what it did, naming its rule, so what a guard costs is a total",
   "values": [
     {
       "name": "TOLD_ENOUGH",
@@ -12,20 +13,53 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a guard acts and the guard log holds no entry of it, or make audit prints a guard's escape rate as 100% though it refuses"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/hooks/lib/guardlog.sh cites it"
+      "what": "rust/guard/shared/base/src/log.rs writes each entry, for the guards and, by l7r-gate log guard, for the shell's guard_log"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/measure/src/measure/audit/fixtures.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/measure/src/measure/audit.rs prints the census with the escape rates, and measure_session's guard_log.rs the listing"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's entries, live and archived, counted by event, the escape rate of each guard and the entries lacking a rule, a session or a detail, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/base/src/log/tests.rs",
+      "why": "an entry's text for a byte that is not UTF-8, the writer's plumbing; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/core/src/logs/guard/tests.rs",
+      "why": "the shell door's reading of its arguments: bytes that are not UTF-8 and a call with the wrong arguments; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/measure/src/measure/audit/tests.rs",
+      "why": "make audit's other sections (the gate runs, the bypasses, the feature numbers claimed) and its number formats; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+      "why": "which class of recorded runs a median is taken over; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
+      "why": "the listing's index and a blank field's text, plumbing that keeps the listing fast; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "why": "the idle runner's own behavior (IDLE_SESSION_RUNS_TESTS); that it writes no entry is asserted by none"
+    },
+    {
+      "tests": "tests/hooks/test-idle-tests-hooks.sh",
+      "why": "the idle runner's arming, runs and restarts (IDLE_SESSION_RUNS_TESTS); no rule of this card"
+    }
+  ]
 }

@@ -7,3 +7,9 @@ T05 fix crates=- files=docs/process/LARGE_FILE_EDITED_BY_TOOL procedure=process-
 T07 fix crates=- files=docs/process/LATER_ROUND_READS_DIFF procedure=process-decision-conversion
 T08 fix crates=- files=docs/process/MEASURED_MAX_BUILDERS procedure=process-decision-conversion
 T09 fix crates=- files=docs/process/MECHANISM_ARRIVES_WITH_AUDIT procedure=process-decision-conversion
+T10 fix crates=- files=docs/process/MODAL_ENTRY_DRIFT_CHECKED procedure=process-decision-conversion
+T11 fix crates=- files=docs/process/NO_LOCAL_BRANCHES procedure=process-decision-conversion
+T14 fix crates=- files=docs/process/PAID_CI_RUN_CONDITIONS procedure=process-decision-conversion
+T15 fix crates=- files=docs/process/PERF_AB_QUICK_FIRST procedure=process-decision-conversion
+T16 fix crates=- files=docs/process/PERF_BOOKENDS_REQUIRED procedure=process-decision-conversion
+T18 fix crates=- files=docs/process/PERF_CALL_COUNTS_GATED procedure=process-decision-conversion

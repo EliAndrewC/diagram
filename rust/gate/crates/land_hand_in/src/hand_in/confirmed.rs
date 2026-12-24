@@ -89,6 +89,10 @@ fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<Str
         if crates.is_empty() {
             break;
         }
+        // one that names none of the crates still owed settles none, whatever its tree holds
+        if !green.crates.iter().any(|c| crates.contains(c)) {
+            continue;
+        }
         // a green whose tree git no longer holds stands for nothing
         let same = code(tree, &green.tree, now).is_ok_and(|moved| moved.is_empty());
         if same {

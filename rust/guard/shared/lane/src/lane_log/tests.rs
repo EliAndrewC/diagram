@@ -725,7 +725,7 @@ fn a_repair_spanning_features_answers_the_other_feature_s_ejected_task() {
 }
 
 // A JSON-lines text past two parts: objects, a torn line, a line not an object, a blank, CRLF ends and a multi-byte character.
-fn log_text(lines: usize) -> String {
+fn log_text(lines: usize, wide: usize) -> String {
     let mut text = String::new();
     for i in 0..lines {
         let line = match i % 7 {
@@ -735,7 +735,7 @@ fn log_text(lines: usize) -> String {
             6 => format!("{{\"i\": {i}, \"why\": \"stra\u{df}e\"}}\r"),
             _ => format!(
                 "{{\"i\": {i}, \"event\": \"done\", \"detail\": \"461 T{i:02}\", \"pad\": \"{}\"}}",
-                "x".repeat(i % 40)
+                "x".repeat(i % 40 * wide)
             ),
         };
         text.push_str(&line);
@@ -752,14 +752,14 @@ fn the_split_parse_reads_the_lines_and_their_order_the_one_thread_reads() {
             .filter(Value::is_object)
             .collect()
     };
-    let text = log_text(20_000);
+    let text = log_text(700, 100);
     assert!(text.len() > 4 * super::PART_BYTES, "{}", text.len());
     assert!(super::parts(&text, super::PART_BYTES, 8).len() > 2);
     let got = super::parse_lines(&text);
-    assert_eq!(got.len(), 11_429);
+    assert_eq!(got.len(), 400);
     assert_eq!(got, one(&text));
     // below two parts' bytes, the caller's thread alone
-    let small = log_text(50);
+    let small = log_text(50, 1);
     assert_eq!(super::parts(&small, super::PART_BYTES, 8).len(), 1);
     assert_eq!(super::parse_lines(&small), one(&small));
     assert!(super::parse_lines("").is_empty());

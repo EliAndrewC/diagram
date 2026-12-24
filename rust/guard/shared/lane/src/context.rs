@@ -3,7 +3,7 @@
 // guard.
 
 use std::fs::File;
-use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
+use std::io::{BufRead as _, BufReader, Read, Seek};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -98,35 +98,18 @@ pub fn own_transcript(session_transcript: &str, agent: &str) -> Option<PathBuf> 
 // [`TAIL_BYTES`] deep; None where none is found.
 #[must_use]
 pub fn context(path: &Path) -> Option<u64> {
-    let mut f = File::open(path).ok()?;
-    let mut pos = f.metadata().ok()?.len();
-    // the bytes from `pos` to the end of what is not yet scanned
-    let mut buf: Vec<u8> = Vec::new();
-    let mut read = 0;
-    loop {
-        // each line after a newline in `buf` is whole: scanned from the last back
-        while let Some(i) = buf.iter().rposition(|&b| b == b'\n') {
-            let line = buf.split_off(i + 1);
-            buf.pop();
-            if let Some(n) = usage_of(&line) {
-                return Some(n);
-            }
-        }
-        if pos == 0 {
-            return usage_of(&buf);
-        }
-        if read >= TAIL_BYTES {
-            return None;
-        }
-        let step = CHUNK.min(pos);
-        pos -= step;
-        f.seek(SeekFrom::Start(pos)).ok()?;
-        let mut chunk = vec![0; usize::try_from(step).ok()?];
-        f.read_exact(&mut chunk).ok()?;
-        chunk.extend_from_slice(&buf);
-        buf = chunk;
-        read += step;
-    }
+    context_of(File::open(path).ok()?, CHUNK, TAIL_BYTES)
+}
+
+// [`context`] of an open transcript, read `chunk` bytes a step at most `deep` bytes back.
+fn context_of(from: impl Read + Seek, chunk: u64, deep: u64) -> Option<u64> {
+    let mut found = None;
+    l7r_base::transcript::backward::lines_of(from, chunk, deep, &mut |line| {
+        found = usage_of(line);
+        found.is_some()
+    })
+    .ok()?;
+    found
 }
 
 // The context one transcript row reports: the input, cache read and cache creation of an `assistant` row; None for any other row or a sum

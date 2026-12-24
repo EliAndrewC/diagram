@@ -34,6 +34,7 @@ fn last(r: &crate::Reply) -> String {
     r.stdout.trim().lines().last().unwrap().to_owned()
 }
 
+// Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn lists_every_firing_with_name_cwd_and_the_first_line() {
     let got = ask(&log(&rows()), &[]);
@@ -49,6 +50,7 @@ fn lists_every_firing_with_name_cwd_and_the_first_line() {
     assert!(lines[3].contains("01234567") && !lines[3].contains("0123456789abcdef"));
 }
 
+// Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn filters_by_guard_since_and_event() {
     let d = log(&rows());
@@ -81,6 +83,7 @@ fn filters_by_guard_since_and_event() {
     assert_eq!(last(&ask(&d, &["--event", "passed"])), "2 firing(s)");
 }
 
+// Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn full_form_prints_the_whole_command_and_the_context() {
     let out = ask(&log(&rows()), &["--full"]).stdout;

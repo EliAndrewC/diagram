@@ -12,11 +12,15 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/audits/citation-trials/519-T90.md",
+    "docs/process/claims-index.json",
     "docs/process/container.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
     "docs/records/review-ledger/2026-12-102.md"
   ],
   "names": [
@@ -41,6 +45,14 @@
     {
       "file": "Makefile",
       "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder"
     },
     {
       "file": "docs/process/container.md",

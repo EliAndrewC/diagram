@@ -4,7 +4,8 @@ A background run that has finished is reported to the session once, so it is nev
   again: its target, its result, its seconds, how long ago it ended, and that it is not still running. Instead of repeating
   "still running": read what the run said, then report that.
 - `own_tree_run`: the run is the session's own tree's, the tree holding its working directory; another tree's run is never
-  said, and a session outside any tree, or in one that has recorded no run, is told nothing.
+  said, and a session outside any tree, or in one that has recorded no run, is told nothing. Once is per
+  tree: the first session to prompt or end a turn there is told, and no later one.
 - `report_only`: the report refuses nothing, a failed run's included; the prompt goes on and the turn may end.
 
 **Escapes**: none, since nothing is refused.

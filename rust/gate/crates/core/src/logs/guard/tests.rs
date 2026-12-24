@@ -25,6 +25,7 @@ fn only(dir: &std::path::Path) -> (Value, String) {
     (serde_json::from_str(&text).unwrap_or(Value::Null), text)
 }
 
+// Asserts GUARD_FIRINGS_LOGGED.audit_fields.
 #[test]
 fn an_entry_takes_the_shells_arguments_and_the_input_on_stdin() {
     let d = TempDir::new("core-guard-log");

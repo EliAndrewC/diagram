@@ -88,10 +88,14 @@
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/guidance/research/research-record-rules/part-2.md",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/audits/citation-trials/519-T92.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
     "docs/records/review-ledger/2026-12-102.md",
     "research/citing.md",
     "research/downloads.md",
@@ -127,6 +131,10 @@
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
       "name": "519 T92"
+    },
+    {
+      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
+      "name": "522 T89"
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
@@ -208,6 +216,22 @@
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {

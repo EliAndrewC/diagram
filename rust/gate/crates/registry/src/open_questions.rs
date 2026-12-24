@@ -383,11 +383,12 @@ fn outside_guesses(files: &[(String, String)]) -> Vec<(String, usize, String)> {
 
 // The tracked files, as `git ls-files -z` lists them.
 fn tracked(root: &Path) -> Vec<String> {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["ls-files", "-z"])
-        .output();
+    let done = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["ls-files", "-z"]),
+    );
     done.map(|d| {
         String::from_utf8_lossy(&d.stdout)
             .split('\0')

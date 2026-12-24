@@ -1,4 +1,4 @@
-// The switch on a real repository: every ground refused together, nothing written; a record part-way met as it stands; both
+// The switch on a repository described (`task_tree`'s `told`): every ground refused together, nothing written; a record part-way met as it stands; both
 // directions, each knob's line on the lane's log in the order set; a log that cannot be written said, exit 1. Every world is in the
 // develop branch layout: the main checkout holding the common directory, the coordinator's tree under its `.worktrees/` named in
 // the registry, where the switch is run and its record written.
@@ -6,7 +6,8 @@
 use std::path::PathBuf;
 
 use l7r_base::builder_pool::{self, Tree, CHECK, LANE};
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_hold::{self, Hold};
 use l7r_lane::tiers::{self, HAND_IN_BASE, START_BASE};
 use serde_json::json;
@@ -31,7 +32,7 @@ fn reserved(dir: &std::path::Path, holder: &str) -> Tree {
 
 // A repository with both branches at origin/main and both tool trees in the pool, so every ground of the staged switch stands; with
 // the coordinator's tree it is set from.
-fn ready(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn ready(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     git(dir.path(), &["config", "user.name", "Tester"]);
     for b in ["staging", "develop"] {

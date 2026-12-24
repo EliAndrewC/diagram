@@ -24,6 +24,7 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-guard-deps";
 // The guard's package, which no crate but its own may name.
 const GUARD: &str = "l7r_guard";
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The crates the guard is split into, so that an edit of one guard rebuilds its family and not them all. Only the guard and one another
 // may name them.
 const FAMILIES: [&str; 7] = [
@@ -52,6 +53,7 @@ enum Section {
     Other,
 }
 
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read
 // Every `Cargo.toml` under `dir`, in order; a `target` or hidden directory and a symbolic link are not walked.
 fn manifests(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -111,6 +113,7 @@ fn is_guard(name: &str) -> bool {
     rest.is_some_and(|r| r.is_empty() || r.strip_prefix('_').is_some_and(|f| FAMILIES.contains(&f)))
 }
 
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt
 // Is `rel` the manifest of the guard or of a family? Those alone are exempt: the guard is built of them.
 fn own(rel: &str) -> bool {
     let dir = rel
@@ -129,6 +132,7 @@ fn section(header: &str) -> Section {
     }
 }
 
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The 1-based lines of `text` that make its crate depend on the guard.
 fn guard_lines(text: &str) -> Vec<usize> {
     let mut now = Section::Other;
@@ -155,6 +159,7 @@ fn guard_lines(text: &str) -> Vec<usize> {
     out
 }
 
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead
 // The shared crates' directory from the crate whose manifest is `rel` (relative to the tree), as its manifest would name it.
 fn shared_path(rel: &Path) -> String {
     let depth = rel.components().count().saturating_sub(2);
@@ -180,6 +185,8 @@ fn problems(root: &Path) -> (usize, Vec<(String, usize, String)>) {
     (found.len(), out)
 }
 
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead
 // `l7r-gate check guard-deps [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = args

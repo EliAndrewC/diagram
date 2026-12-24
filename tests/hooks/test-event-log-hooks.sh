@@ -31,6 +31,10 @@ field() { last | jq -r --arg k "$1" '.[$k] // "" | if type == "boolean" then (to
 
 echo "event-log-hooks:"
 
+# --- a call is a line, silently, with its category and target
+# Asserts HOOK_EVENTS_LOGGED.event_a_line.
+# Asserts HOOK_EVENTS_LOGGED.never_refuses.
+# Asserts HOOK_EVENTS_LOGGED.line_fields.
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'/sub/dir","tool_name":"Bash","tool_use_id":"tu1","tool_input":{"command":"cd x && make quick ALL=1"}}'
 rc=$?
 [ "$rc" = 0 ] && [ ! -s "$T/out" ] && ok "a call is logged silently, exit 0" || no "silent exit 0" "rc=$rc out=$(cat "$T/out")"
@@ -54,6 +58,8 @@ fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Bash","tool_use_id":"tu4","tool_input":{"command":"grep -n make Makefile"}}'
 [ "$(field cat)" = "other tool" ] && [ -z "$(field make)" ] && ok "a mention of make is not a make run" || no "mention" "$(last)"
 
+# --- an Edit's digests, by which a reversal is seen
+# Asserts HOOK_EVENTS_LOGGED.line_fields.
 # a reversal owes a ruling only on a file some check has rounds on (477 T726): a page with a dispatch on its subject
 printf '{"dispatches": {"x": {"check": "quote-check", "subjects": ["q:0001"], "t": 1}}}\n' > "$CLONE/.git/checks-open.json"
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Edit","tool_use_id":"tu5","tool_input":{"file_path":"/x/research/questions/0001-a.html","old_string":"A","new_string":"B"}}'
@@ -69,6 +75,9 @@ fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool
 jq -e 'has("reversal:/x/b.rs") | not' "$CLONE/.git/arbiter-owed.json" >/dev/null 2>&1 \
   && ok "a reversal on a file no check has rounds on owes no ruling (477 T726: its bundle is refused as empty)" || no "reversal without rounds" "$(cat "$CLONE/.git/arbiter-owed.json" 2>&1)"
 
+# --- an agent's dispatch, launch and return, and a prompt
+# Asserts HOOK_EVENTS_LOGGED.line_fields.
+# Asserts HOOK_EVENTS_LOGGED.event_a_line.
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu7","tool_input":{"subagent_type":"quote-check","prompt":"read /tmp/l7r-check/0100-quote-check/MANIFEST.md"}}'
 [ "$(field cat)" = "record check" ] && [ "$(field agent)" = quote-check ] && [ "$(field manifest)" = /tmp/l7r-check/0100-quote-check/MANIFEST.md ] \
   && ok "a record check keeps its type and MANIFEST" || no "record check" "$(last)"
@@ -83,12 +92,16 @@ fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool
 fire '{"hook_event_name":"UserPromptSubmit","session_id":"s1","cwd":"'"$CLONE"'","prompt":"go"}'
 [ "$(field ev)" = UserPromptSubmit ] && ok "a prompt is logged" || no "prompt" "$(last)"
 
+# --- a payload that cannot be read or filed
+# Asserts HOOK_EVENTS_LOGGED.never_refuses.
 n=$(wc -l < "$LOG")
 fire 'not json at all'; rc=$?
 [ "$rc" = 0 ] && [ "$(wc -l < "$LOG")" = "$n" ] && ok "a payload that does not parse exits 0 and writes nothing" || no "garbage" "rc=$rc"
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"/","tool_name":"Bash","tool_input":{"command":"ls"}}'; rc=$?
 [ "$rc" = 0 ] && ok "a call outside any clone exits 0" || no "outside a clone" "rc=$rc"
 
+# --- no feature named
+# Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 rm -f "$CLONE/.tooling/feature.json"
 fire '{"hook_event_name":"Stop","session_id":"s1","cwd":"'"$CLONE"'"}'
 [ -s "$CLONE/.git/l7r-events/_unassigned.jsonl" ] && ok "no active feature: the unassigned log" || no "unassigned"

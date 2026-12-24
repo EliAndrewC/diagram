@@ -58,7 +58,7 @@ fn a_launch_line_at_or_after_the_owed_line_naming_the_bundle_is_the_mark() {
 fn a_log_is_read_back_chunk_by_chunk_and_stops_at_lines_older_than_the_owed_line() {
     let d = TempDir::new("t85-owed-chunks");
     let log = d.path().join("461-x.jsonl");
-    let pad = row("2026-11-30T03:00:00.000Z", "PostToolUse", "");
+    let pad = row("2026-11-30T03:00:00.000Z", &"x".repeat(9_000), "");
     let count = usize::try_from(3 * CHUNK).unwrap() / pad.len();
     // the mark sits at the start of a log three chunks long, every later line after the owed line: found by reading back
     let mut lines = vec![row("2026-11-30T02:07:00.000Z", "PostToolUse", BUNDLE)];
@@ -66,7 +66,7 @@ fn a_log_is_read_back_chunk_by_chunk_and_stops_at_lines_older_than_the_owed_line
     put(&log, &lines);
     assert!(logged(d.path(), BUNDLE, SINCE));
     // the same mark behind a chunk of older lines is never reached
-    let old = row("2026-11-30T01:00:00.000Z", "PostToolUse", "");
+    let old = row("2026-11-30T01:00:00.000Z", &"x".repeat(9_000), "");
     let mut lines = vec![row("2026-11-30T02:07:00.000Z", "PostToolUse", BUNDLE)];
     lines.extend(std::iter::repeat_n(old, count));
     lines.push(pad);
@@ -208,8 +208,8 @@ fn the_dispatch_is_read_from_the_transcript_s_end_back_to_the_owed_line() {
     use super::dispatched_read;
     let d = TempDir::new("t323-dispatched-end");
     let t = d.path().join("t.jsonl");
-    let old: Vec<String> = (0..8_000)
-        .map(|_| stamped("2026-11-30T01:00:00.000Z", &"x".repeat(500)))
+    let old: Vec<String> = (0..150)
+        .map(|_| stamped("2026-11-30T01:00:00.000Z", &"x".repeat(30_000)))
         .collect();
     let mut lines = old.clone();
     lines.push(stamped(

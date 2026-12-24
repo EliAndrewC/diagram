@@ -164,6 +164,7 @@ fn a_new_feature_keeps_the_counts_their_home_and_the_dispatches() {
     assert!(s["dispatches"].get("a").is_some() && s["dispatches"].get("tx").is_some());
 }
 
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
 #[test]
 fn escapes_and_their_rules() {
     let (root, manifest) = setup("escapes");
@@ -500,6 +501,7 @@ fn a_popup_batch_refuses_one_agent_on_one_popup() {
 }
 
 // Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
 #[test]
 fn check_closed_needs_a_reason_and_saves_what_it_closed() {
     let (root, _) = setup("close");

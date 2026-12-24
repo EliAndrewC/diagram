@@ -13,6 +13,7 @@ fn v(cmd: &str) -> Option<&'static str> {
 
 #[test]
 fn a_force_push_is_refused_however_it_is_prefixed() {
+    // Asserts HISTORY_NEVER_REWRITTEN.force_push_refused.
     for cmd in [
         "git push --force origin main",
         "git push -f origin main",
@@ -28,6 +29,8 @@ fn a_force_push_is_refused_however_it_is_prefixed() {
 
 #[test]
 fn a_history_rewrite_is_refused_and_the_flag_forbidding_it_is_not() {
+    // Asserts HISTORY_NEVER_REWRITTEN.rewrite_refused.
+    // Asserts HISTORY_NEVER_REWRITTEN.rebase_abort_passes.
     for cmd in [
         "git rebase main",
         "git -C x rebase main",
@@ -64,6 +67,7 @@ fn a_history_rewrite_is_refused_and_the_flag_forbidding_it_is_not() {
 
 #[test]
 fn a_git_write_at_the_mount_is_refused_a_read_is_not_and_the_escape_lifts_it() {
+    // Asserts HISTORY_NEVER_REWRITTEN.no_escape.
     assert_eq!(v("git -C /host-l7r-repo commit -a"), Some("host-git-write"));
     assert_eq!(
         v("cd /host-l7r-repo/setting && git add x"),
@@ -76,6 +80,7 @@ fn a_git_write_at_the_mount_is_refused_a_read_is_not_and_the_escape_lifts_it() {
 
 #[test]
 fn payload_is_not_a_command() {
+    // Asserts HISTORY_NEVER_REWRITTEN.mention_passes.
     assert_eq!(v("git commit -m \"never git push --force\""), None);
     assert_eq!(v("git commit -m 'no git commit --amend'"), None);
     assert_eq!(v("cat <<'EOF'\ngit push --force\nEOF"), None);
@@ -101,6 +106,8 @@ fn an_escape_is_recorded_with_its_reason() {
 
 #[test]
 fn the_refusals_and_the_escape() {
+    // Asserts HISTORY_NEVER_REWRITTEN.force_push_refused.
+    // Asserts HISTORY_NEVER_REWRITTEN.rewrite_refused.
     l7r_base::log::quiet();
     let run = |cmd: &str| {
         let e = Event {
@@ -136,6 +143,7 @@ fn the_refusals_and_the_escape() {
 // Git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
 #[test]
 fn git_is_read_however_it_is_spelled() {
+    // Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
     for s in [
         "/usr/bin/",
         "\\",
@@ -176,6 +184,8 @@ fn git_is_read_however_it_is_spelled() {
 // A quoted git is git (`"git" push -f`), not a payload to blank; a quoted `git` that is not the command word stays payload.
 #[test]
 fn a_quoted_git_is_read_as_git() {
+    // Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
+    // Asserts HISTORY_NEVER_REWRITTEN.mention_passes.
     for (cmd, rule) in [
         ("\"git\" push --force origin main", "force-push"),
         ("'git' rebase main", "history-rewrite"),

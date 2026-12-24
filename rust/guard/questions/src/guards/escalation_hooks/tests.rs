@@ -64,6 +64,7 @@ fn back(kind: &str, id: &str, depth: u64, d: &Path) -> Vec<Answer> {
 // A builder's own building-review (its dispatch carries the builder's `agent_id`) neither arms nor disarms the session's filter; the
 // session's own review is out until it returns - a sub-agent's of its type, another type's, or one with no meta does not end it - and
 // its return, read from the agent's own transcript path too, is refused once.
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 #[test]
 fn only_the_session_s_own_review_arms_and_only_once_it_has_returned() {
     let d = world("own");
@@ -146,6 +147,8 @@ fn filter_dispatch() -> Value {
     json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "escalation-check"}}]}})
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+// Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
 #[test]
 fn a_review_arms_the_filter_disarms_and_the_refusal_comes_once() {
     let d = world("arm");
@@ -176,6 +179,7 @@ fn a_review_arms_the_filter_disarms_and_the_refusal_comes_once() {
     assert!(judge(&bash, &Session::from_input(&bash.input), &d).is_empty());
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
 #[test]
 fn a_disposed_review_owes_nothing_and_a_failed_count_is_zero() {
     let d = world("disposed");
@@ -192,6 +196,8 @@ fn a_disposed_review_owes_nothing_and_a_failed_count_is_zero() {
     );
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+// Asserts GM_ESCALATIONS_FILTERED.offer_significant.
 #[test]
 fn asks_and_offers_are_told_apart() {
     let (asks, offers) = classify("Should I go on?\nDo the thing.\n```\nshall I?\n```\n> should I?\nI can revert it.\nWhat do you think?\n`should I` is named\n\"should I\"");
@@ -202,6 +208,7 @@ fn asks_and_offers_are_told_apart() {
 
 // Statements that speak of waiting on the GM or of a decision and put nothing to him are no ask, since each taken for one costs a whole
 // escalation-check run; the asks and offers beside them must still fire.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn a_statement_that_nothing_waits_on_the_gm_is_no_ask() {
     let statements = [
@@ -258,6 +265,7 @@ fn a_statement_that_nothing_waits_on_the_gm_is_no_ask() {
 
 // `what's waiting on you` as one item of a list of contents names a kind of content and puts nothing to the GM; the same words naming
 // the thing that waits still do, and so does a statement marked `for you to confirm`.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn what_is_waiting_on_the_gm_as_a_listed_content_is_no_ask() {
     let statements = [
@@ -287,6 +295,7 @@ fn what_is_waiting_on_the_gm_as_a_listed_content_is_no_ask() {
 
 // Asking the GM to finish a message of his that cut off, quoting where it stopped, puts nothing to him; a real question beside the
 // cut-off, or a resend asked with no quote of his words, still fires.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn asking_the_gm_to_finish_his_cut_off_message_is_no_ask() {
     let statements = [
@@ -313,6 +322,7 @@ fn asking_the_gm_to_finish_his_cut_off_message_is_no_ask() {
 
 // A report that describes an ask's wording, a check described by the question it asks, a checklist's own questions listed, and a figure
 // of the time spent waiting on the GM put nothing to him; the ask beside each still fires.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn a_report_of_an_ask_a_check_s_question_or_a_figure_is_no_ask() {
     const CHECKLIST: &str = "`docs/process/performance-checklist.md`, from late October. It has six questions that a performance change answers in its plan:\n1. Where does the time go?\n2. Does the change remove work, or only move it?\n3. What do you expect to save?\n4. How does the work grow?\n\nEvery task marked as performance work gets those questions.";
@@ -385,6 +395,7 @@ fn a_report_of_an_ask_a_check_s_question_or_a_figure_is_no_ask() {
     }
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn a_question_owes_the_filter_once_and_a_dispatch_since_the_gm_answers_it() {
     let d = world("ask");
@@ -409,6 +420,8 @@ fn a_question_owes_the_filter_once_and_a_dispatch_since_the_gm_answers_it() {
     assert!(judge_ask(&json!({"last_assistant_message": "All done."}), &d).is_none());
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.kept_named.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
     let d = world("kept");
@@ -444,6 +457,7 @@ fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
 
 // An offer the escalation-check kept, restated in a later turn of the session, names its kept id and is not owed the filter again; a
 // number that only ends or begins with the id's digits (`1432#0`, `432#01`) is not that id.
+// Asserts GM_ESCALATIONS_FILTERED.offer_significant.
 #[test]
 fn a_kept_offer_restated_by_its_id_is_no_new_offer() {
     let d = world("kept-offer");
@@ -583,6 +597,7 @@ fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
 // A session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) shares the clone's state but is not the
 // coordinator: its Stop is not refused for the coordinator's returned review - nor spends that one refusal - and its own review
 // dispatch arms nothing.
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 #[test]
 fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s_refusal() {
     let d = world("runner-agent");

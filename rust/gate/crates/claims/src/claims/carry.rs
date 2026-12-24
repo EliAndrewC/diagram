@@ -682,6 +682,7 @@ pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fai
 
 // `make claims-known`: each known drift the gate would refuse unrecorded, written as a row of its task's feature's
 // `gm-review.jsonl` with the GM's box, by the one writer of the GM-review queue; the lines written.
+// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
     let (refuse, _) = gate(root, at)?;
     let mut written = Vec::new();

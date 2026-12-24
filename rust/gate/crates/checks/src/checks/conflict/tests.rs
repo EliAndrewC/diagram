@@ -10,6 +10,7 @@ fn owned(args: &[&str]) -> Vec<String> {
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned.
 #[test]
 fn every_content_case_and_command_shape_holds() {
+    let _none = l7r_base::testkit::git::elsewhere();
     assert_eq!(cases().len(), 12);
     assert_eq!(command_shapes(), Vec::<&str>::new());
     assert!(cli(&owned(&["--selftest"]))

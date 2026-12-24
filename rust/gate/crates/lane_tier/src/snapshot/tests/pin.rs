@@ -101,7 +101,7 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
 // one repair lays back both.
 #[test]
 fn a_later_commit_on_a_held_change_s_lines_is_held_with_it() {
-    let w = based(World::real("check-pin-with"));
+    let w = based(World::new("check-pin-with"));
     let m = ByFile::new(&["bad.txt", "bad2.txt"]);
     hand_in_as(&w, "T02", "bad.txt");
     assert!(step_by(&w, &m, &mut None));

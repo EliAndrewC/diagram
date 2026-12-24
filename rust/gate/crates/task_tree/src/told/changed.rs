@@ -1,41 +1,10 @@
-// What the described repository answers of its commits' changes: the paths a commit or two trees differ in, the lines they add and
-// drop, the names a file went by, and which file holds a line. A take that files the clone's own commits onto `staging` asks these
-// (`builder_tree/settled.rs`).
+// What the described repository answers of its commits' changes: the paths a commit or two trees differ in, the names a file went
+// by, and which file holds a line. A take that files the clone's own commits onto `staging` asks these (`builder_tree/settled.rs`), and
+// the lines a file gained and lost too, which `told/differ.rs` answers.
 
 use std::process::Output;
 
 use super::{ended, id_of, said, Repo};
-
-// The lines `old` holds and `new` does not, each after `-`, then those only `new` holds, each after `+`: what stands outside their
-// longest common run of lines. A reader of `diff -U0` reads the marked lines alone, so its headers are left out.
-fn marked_lines(old: &str, new: &str) -> String {
-    let (a, b): (Vec<&str>, Vec<&str>) = (old.lines().collect(), new.lines().collect());
-    // `run[i][j]`: how many lines `a[i..]` and `b[j..]` share in order
-    let mut run = vec![vec![0; b.len() + 1]; a.len() + 1];
-    for i in (0..a.len()).rev() {
-        for j in (0..b.len()).rev() {
-            run[i][j] = if a[i] == b[j] {
-                run[i + 1][j + 1] + 1
-            } else {
-                run[i + 1][j].max(run[i][j + 1])
-            };
-        }
-    }
-    let (mut i, mut j) = (0, 0);
-    let (mut gone, mut come) = (String::new(), String::new());
-    while i < a.len() || j < b.len() {
-        if i < a.len() && j < b.len() && a[i] == b[j] {
-            (i, j) = (i + 1, j + 1);
-        } else if j == b.len() || (i < a.len() && run[i + 1][j] >= run[i][j + 1]) {
-            gone += &format!("-{}\n", a[i]);
-            i += 1;
-        } else {
-            come += &format!("+{}\n", b[j]);
-            j += 1;
-        }
-    }
-    gone + &come
-}
 
 impl Repo {
     // A question of what commits changed; none where it is no such question.
@@ -52,10 +21,6 @@ impl Repo {
             ["diff", "--no-renames", "--name-only", "-z", from, to, "--", paths @ ..] => {
                 let all = self.changed(files(from)?, files(to)?, paths);
                 said(all.iter().fold(String::new(), zeroed))
-            }
-            ["diff", "--no-renames", "-U0", from, to, "--", path] => {
-                let text = |rev: &str| Some(files(rev)?.get(*path).map_or("", String::as_str));
-                said(marked_lines(text(from)?, text(to)?))
             }
             ["log", "--raw", "--no-abbrev", "--format=", rev, "--", path] => {
                 said(self.blobs_of(i, rev, path))

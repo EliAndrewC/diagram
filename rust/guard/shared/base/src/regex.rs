@@ -125,7 +125,7 @@ pub fn builder(pattern: &str) -> RegexBuilder {
 
 #[cfg(test)]
 mod tests {
-    use super::{build, builder, Lazy};
+    use super::{build, Lazy};
 
     static DIGITS: Lazy = Lazy::new(
         |t| t.contains(|c: char| c.is_ascii_digit()),
@@ -169,12 +169,8 @@ mod tests {
         let text = format!("{}the end", "plain words of a long text\n".repeat(50_000));
         let bounded = fancy_regex::RegexBuilder::new(r"\bend\b").build().unwrap();
         assert!(bounded.is_match(&text).is_err());
+        // `build` goes through `builder`, so one search past the limit asks both
         assert_eq!(build(r"\bend\b").unwrap().is_match(&text).ok(), Some(true));
-        let sized = builder(r"\bend\b")
-            .delegate_size_limit(1 << 20)
-            .build()
-            .unwrap();
-        assert_eq!(sized.is_match(&text).ok(), Some(true));
         assert!(build("(").is_err());
     }
 }

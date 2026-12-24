@@ -268,6 +268,7 @@ pub fn plan(
             );
             std::fs::create_dir_all(&log).map_err(|e| Stop::Raised(format!("{log}: {e}")))?;
             let write = brief_load::declared(&read_lossy(Path::new(brief))).is_empty();
+            // PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
             let returned = watch::returned_file(&log, &watch::undelivered(projects, sid))
                 .map_err(Stop::Raised)?;
             let cmd = retry::resume_command(&command(ctx, brief, sid), sid, returned.as_deref());

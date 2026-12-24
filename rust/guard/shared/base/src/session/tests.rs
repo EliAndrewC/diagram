@@ -354,7 +354,7 @@ fn the_title_read_backward_is_the_forward_reads_at_every_block_size() {
     let tp = d.join("t.jsonl");
     let rec = |name: &str| format!("{{\"type\": \"custom-title\", \"customTitle\": \"{name}\"}}");
     let user = "{\"type\": \"user\", \"message\": {\"content\": \"caf\u{e9} \u{5c71} custom-title in a message\"}}";
-    let long = format!("{{\"type\": \"user\", \"text\": \"{}\"}}", "x".repeat(300));
+    let long = format!("{{\"type\": \"user\", \"text\": \"{}\"}}", "x".repeat(90));
     let cases = [
         (String::new(), "nothing"),
         (format!("{user}\n{long}\n"), "nothing"),

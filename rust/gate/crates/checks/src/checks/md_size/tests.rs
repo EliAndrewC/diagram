@@ -1,23 +1,10 @@
 // The size bar on the .md a change touches.
 
-use std::process::Command;
-
-use super::super::tests::{based, commit, put, repo};
+use super::super::tests::{based, commit, git, put, repo};
 use super::{cli, BASELINE, CAP, ROLLING};
 
 fn run(dir: &std::path::Path) -> super::Outcome {
     cli(&[], dir)
-}
-
-fn git(dir: &std::path::Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
 }
 
 fn bytes(n: usize) -> String {

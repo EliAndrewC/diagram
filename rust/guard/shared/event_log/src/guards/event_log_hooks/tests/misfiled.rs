@@ -49,6 +49,7 @@ impl Builders {
 }
 
 // A subagent's first start is filed by the dispatch it came from, and not by feature.json.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_subagent_start_before_its_meta_file_is_filed_by_its_dispatch() {
     let b = Builders::new("t53-start");
@@ -138,6 +139,7 @@ fn a_subagent_start_before_its_meta_file_is_filed_by_its_dispatch() {
 }
 
 // A start is filed only by a call that could have started it: of its type, or the review-round twin, inside the window.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_start_is_filed_only_by_a_call_of_its_type_inside_the_window() {
     let b = Builders::new("t53-window");
@@ -198,6 +200,7 @@ fn a_start_is_filed_only_by_a_call_of_its_type_inside_the_window() {
 
 // A builder's make call that names another feature's `F=` with no `T=` is still the builder's own work, so its feature and its task
 // both come from its brief. A call that carries its own `T=` keeps its `F=`.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_builders_f_without_its_own_t_is_filed_by_its_brief() {
     let b = Builders::new("t53-brief");
@@ -220,6 +223,7 @@ fn a_builders_f_without_its_own_t_is_filed_by_its_brief() {
 }
 
 // A heredoc's body is text written to a file, never the command's own words: an `F=` or `T=` quoted in it names nothing.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn an_f_or_t_inside_a_heredoc_names_nothing() {
     let b = Builders::new("t53-heredoc");
@@ -248,6 +252,7 @@ fn an_f_or_t_inside_a_heredoc_names_nothing() {
 
 // A brief that names only a task (`T47 plan review`) is not filed by a start of that number made weeks before, which is another
 // feature's.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_task_only_brief_is_not_filed_by_a_stale_start() {
     let b = Builders::new("t53-stale");

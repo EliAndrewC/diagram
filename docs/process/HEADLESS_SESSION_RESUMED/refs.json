@@ -1,0 +1,239 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/FINISHED_RUN_REPORTED/history.md",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/NO_POLLING/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/audits/citation-trials/522-T61.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
+    "docs/records/review-ledger/2026-12-107.md",
+    "rust/gate/crates/pages/src/runner.rs",
+    "rust/gate/crates/pages/src/runner/retry.rs",
+    "rust/gate/crates/pages/src/runner/retry/tests.rs",
+    "rust/gate/crates/pages/src/runner/watch.rs",
+    "rust/gate/crates/pages/src/runner/watch/tests.rs",
+    "rust/gate/crates/pages/src/runner/work.rs",
+    "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "scripts/container/page-session-rules.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+      "name": "295 T03"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+      "name": "449 T137"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+      "name": "522 T61"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+      "name": "523 T12"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+      "name": "523 T13"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/retry.rs"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/retry/tests.rs"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/tests.rs"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/watch.rs"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work.rs"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/watch/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    }
+  ]
+}

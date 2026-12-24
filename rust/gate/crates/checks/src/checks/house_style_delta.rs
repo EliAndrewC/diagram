@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
+use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::layout::WORKTREES;
@@ -36,20 +37,26 @@ fn british() -> Vec<&'static str> {
         .collect()
 }
 
-// `mimetypes.tsv` is CPython's media-type table copied verbatim for the archive crate: a registered name such as
-// `application/vnd.piaccess.application-licence` is a quotation that keeps its own spelling.
+// The files whose words are not this change's.
+static EXEMPT_NAMES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
+    [
+        // `mimetypes.tsv` is CPython's media-type table copied verbatim for the archive crate: a registered name such as
+        // `application/vnd.piaccess.application-licence` is a quotation that keeps its own spelling.
+        pattern(
+            r"(^|/)(CLAUDE\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
+        ),
+        // a request split into parts is still the GM's own words
+        pattern(r"specs/(?:(?:open|closed)/features/)?[^/]+/request(?:/[^/]+)?\.md$"),
+        pattern(
+            r"(^|/)specs/(?:(?:open|closed)/features/)?[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$",
+        ),
+    ]
+});
+
 // PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 fn exempt_path(path: &str) -> bool {
-    let names = pattern(
-        r"(^|/)(CLAUDE\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
-    );
-    // a request split into parts is still the GM's own words
-    let verbatim = pattern(r"specs/(?:(?:open|closed)/features/)?[^/]+/request(?:/[^/]+)?\.md$");
-    let dump = pattern(
-        r"(^|/)specs/(?:(?:open|closed)/features/)?[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$",
-    );
     let slashed = format!("/{path}");
-    [names, verbatim, dump]
+    EXEMPT_NAMES
         .iter()
         .any(|p| p.is_match(path).unwrap_or(false))
         || EXEMPT_DIRS.iter().any(|d| slashed.contains(d))
@@ -58,32 +65,37 @@ fn exempt_path(path: &str) -> bool {
             .is_some_and(|(dirs, _)| dirs.split('/').any(|d| TREE_DIRS.contains(&d)))
 }
 
+const SPAN_TEXTS: &str = "```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q(?:[^\\w>][^>]*)?>.*?</q>|<blockquote(?:[^\\w>][^>]*)?>.*?</blockquote>|<!--\\s*SOURCE: GM NOTES.*?<!--\\s*END SOURCE\\s*-->";
+static SPANS: LazyLock<Regex> = LazyLock::new(|| pattern(&format!("(?si){SPAN_TEXTS}")));
+// In prose a straight quote holds someone's words too.
+static SPANS_AND_QUOTES: LazyLock<Regex> =
+    LazyLock::new(|| pattern(&format!("(?si){SPAN_TEXTS}|{}", "\"[^\"\n]*\"")));
+
 // The byte ranges of the whole file a house-style rule does not reach.
 // PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
 fn exempt_spans(text: &str, path: &str) -> Vec<(usize, usize)> {
-    let mut body = "```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q(?:[^\\w>][^>]*)?>.*?</q>|<blockquote(?:[^\\w>][^>]*)?>.*?</blockquote>|<!--\\s*SOURCE: GM NOTES.*?<!--\\s*END SOURCE\\s*-->".to_owned();
-    if super::has_ext(path, "md") || super::has_ext(path, "html") || super::has_ext(path, "txt") {
-        body += "|\"[^\"\n]*\"";
-    }
-    pattern(&format!("(?si){body}"))
+    let quoting =
+        super::has_ext(path, "md") || super::has_ext(path, "html") || super::has_ext(path, "txt");
+    let spans: &Regex = if quoting { &SPANS_AND_QUOTES } else { &SPANS };
+    spans
         .find_iter(text)
         .map_while(Result::ok)
         .map(|m| (m.start(), m.end()))
         .collect()
 }
 
+static HUNK: LazyLock<Regex> = LazyLock::new(|| pattern(r"\+(\d+)"));
 type Added = BTreeMap<String, Vec<(usize, String)>>;
 
 // Each path's added lines with their numbers, and every removed line's text, for the delta and untracked files.
 fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     let (mut added, mut removed): (Added, BTreeSet<String>) = (BTreeMap::new(), BTreeSet::new());
     let (mut path, mut line_no) = (String::new(), 0_usize);
-    let hunk = pattern(r"\+(\d+)");
     for raw in git_text(root, &["diff", "-U0", base]).split('\n') {
         if let Some(rest) = raw.strip_prefix("+++ b/") {
             rest.clone_into(&mut path);
         } else if raw.starts_with("@@") {
-            line_no = hunk
+            line_no = HUNK
                 .captures(raw)
                 .ok()
                 .flatten()
@@ -122,17 +134,21 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     let stripped = line.trim();
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["grep", "-h", "-F", "--", stripped, base])
-        .output()
-        .is_ok_and(|o| {
-            String::from_utf8_lossy(&o.stdout)
-                .lines()
-                .any(|held| held.trim() == stripped)
-        })
+    l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["grep", "-h", "-F", "--", stripped, base]),
+    )
+    .is_ok_and(|o| {
+        String::from_utf8_lossy(&o.stdout)
+            .lines()
+            .any(|held| held.trim() == stripped)
+    })
 }
+
+static NAME_BEFORE: LazyLock<Regex> = LazyLock::new(|| pattern(r"^[A-Z][\w'-]*$"));
+static NAME_AFTER: LazyLock<Regex> = LazyLock::new(|| pattern(r"^[A-Z][\w'-]*"));
 
 // A capitalized word with a capitalized word on each side: the middle of a proper name.
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
@@ -156,19 +172,26 @@ fn inside_a_name(text: &str, start: usize, end: usize) -> bool {
             .next()
             .unwrap_or_default()
     });
-    pattern(r"^[A-Z][\w'-]*$").is_match(before).unwrap_or(false)
-        && pattern(r"^[A-Z][\w'-]*").is_match(after).unwrap_or(false)
+    NAME_BEFORE.is_match(before).unwrap_or(false) && NAME_AFTER.is_match(after).unwrap_or(false)
 }
 
-// Any British spelling of the guard's table, as a whole word in any case.
-fn words() -> Regex {
-    pattern(&format!(r"(?i)\b({})\b", british().join("|")))
+static BRITISH: LazyLock<Vec<&'static str>> = LazyLock::new(british);
+
+// Where any British spelling of the guard's table stands in `text`, as a whole word in any case. Looked up word by word: the table as one
+// pattern took about 200 of the engine's steps for each character of a line.
+fn british_in(text: &str) -> Vec<(usize, usize)> {
+    text.split(|c: char| !c.is_alphanumeric() && c != '_')
+        .filter(|w| BRITISH.iter().any(|b| w.eq_ignore_ascii_case(b)))
+        .map(|w| {
+            let at = w.as_ptr() as usize - text.as_ptr() as usize;
+            (at, at + w.len())
+        })
+        .collect()
 }
 
 // Every British spelling this change wrote, as `path:line: word`.
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn findings(root: &Path) -> Vec<String> {
-    let words = words();
     let base_text = l7r_gate_core::delta_base::of(root);
     let base = if base_text.is_empty() {
         "HEAD"
@@ -192,8 +215,8 @@ fn findings(root: &Path) -> Vec<String> {
             at += text.len() + 1;
         }
         for (n, text) in lines.iter().filter(|(_, t)| !removed.contains(t.trim())) {
-            for hit in words.find_iter(text).map_while(Result::ok) {
-                let start = offsets.get(n.wrapping_sub(1)).copied().unwrap_or(0) + hit.start();
+            for (from, to) in british_in(text) {
+                let start = offsets.get(n.wrapping_sub(1)).copied().unwrap_or(0) + from;
                 let exempt: &Vec<(usize, usize)> = spans.get_or_init(|| exempt_spans(&body, path));
                 if exempt.iter().any(|(a, b)| *a <= start && start < *b) {
                     continue;
@@ -201,10 +224,10 @@ fn findings(root: &Path) -> Vec<String> {
                 let copied = *known
                     .entry(text.clone())
                     .or_insert_with(|| already_in_base(root, text, base));
-                if !copied && !inside_a_name(text, hit.start(), hit.end()) {
+                if !copied && !inside_a_name(text, from, to) {
                     out.push(format!(
                         "{path}:{n}: '{}' - CLAUDE.md: American spellings, project-wide",
-                        hit.as_str()
+                        &text[from..to]
                     ));
                 }
             }
@@ -217,7 +240,7 @@ fn findings(root: &Path) -> Vec<String> {
 fn selftest() -> Outcome {
     let root = super::scratch("house-style");
     let git = |args: &[&str]| {
-        let _ = Command::new("git").arg("-C").arg(&root).args(args).output();
+        let _ = l7r_base::spawn::output(Command::new("git").arg("-C").arg(&root).args(args));
     };
     let write = |name: &str, text: &str| {
         let _ = std::fs::write(root.join(name), text);

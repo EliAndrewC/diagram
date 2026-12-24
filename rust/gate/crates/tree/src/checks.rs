@@ -65,11 +65,7 @@ impl Outcome {
 // `git <args>`'s NUL-separated output, or None where git cannot answer (not a repository).
 #[must_use]
 pub fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())?;
     Some(
