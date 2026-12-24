@@ -33,9 +33,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
-- [x] T07 [kind: docs/map] The reply on diagram#57, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, a household's year, a course without the visit, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
-      research: rendering
-      verify: DONE. the reply is on diagram#57: issuecomment-8029492818, 2026-12-24; taken in by gm-assistant (issuecomment-8029548819)
 - [ ] T08 [kind: docs/map] What of diagram#58 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
