@@ -6,7 +6,7 @@ use std::path::Path;
 use super::{apply, owed_links, with_links};
 use crate::record::modals::{depiction_fingerprint, modals_now, owed, Modal, DEPICTION_CHECK};
 use crate::record::owed::answers;
-use crate::record::testkit::{commit, git, put, record};
+use crate::record::testkit::{commit, git, held, put};
 
 const PADDY: &str = "l7r/diagram/interactive/assets/modals/hamlet/paddy.md";
 const STRIP: &str = "l7r/diagram/interactive/assets/modals/choice/plot_size--strip.md";
@@ -30,14 +30,14 @@ fn strip() -> String {
 }
 
 fn scene(tag: &str) -> crate::checks::TempDir {
-    let root = record(tag);
+    let root = held(tag);
     put(&root, SOURCE, SOURCE_AFTER);
     put(&root, TARGET, TARGET_TEXT);
     put(&root, PADDY, &paddy(SOURCE));
     put(&root, STRIP, &strip());
     commit(&root, "the split");
     let head = git(&root, &["rev-parse", "HEAD"]);
-    put(&root, ".git/refs/remotes/origin/main", &format!("{head}\n"));
+    git(&root, &["update-ref", "refs/remotes/origin/main", &head]);
     root
 }
 

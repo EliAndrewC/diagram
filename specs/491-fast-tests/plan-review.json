@@ -1170,6 +1170,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T69 (owed)": {
+   "sha256": "5131f9b2713b12bcb02d0ddeed9de4fbeb210933435cc406c66e49624ad86938",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "f4d79bf572c68ee6b9206da805d553fab4c1fc6a287b97099e8c02a1365be83d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8241,6 +8253,78 @@
      "why": "The census divides the work by crate; this is the task's own scope, not work dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T69 (owed)",
+    "### T69 Approach (checklist part A)",
+    "### T69 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-fixture",
+     "summary": "The fixtures' git world (commits, refs, index) is held in memory by `held`/`held_at`; the fixture's files stay on disk, though the task line says files as values",
+     "class": "within",
+     "why": "The GM asked for the time bars, not a technique; FR-001 asks that unit tests run no git or make subprocess, which this gives. The task line's wording is the session's build, and a test the disk files keep over a bar must be measured and named."
+    },
+    {
+     "id": "T69-fixtures-not-tests",
+     "summary": "The shared cause is fixed in the fixtures, for all of the crate's tests, entry's and leaves' own fixtures included",
+     "class": "within",
+     "why": "Reaches every test of the crate at both bars, as the GM's 2026-12-21 words ask (not only the slowest 20)."
+    },
+    {
+     "id": "T69-spawn",
+     "summary": "Delta's diff, and any other bare git start these tests reach in a crate below, goes through l7r_base::spawn; a start failing for a passing reason is now retried",
+     "class": "within",
+     "why": "Needed for the tests to be answered in memory; the command and its refusal stay the same (FR-004), and the retry takes nothing away from what was asked."
+    },
+    {
+     "id": "T69-held-git-gaps",
+     "summary": "Questions the in-memory git lacks are added there, each compared with real git by its e2e scripts; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the checks honest while removing the processes; narrows nothing."
+    },
+    {
+     "id": "T69-kept-e2e",
+     "summary": "The two tests that corrupt the index file on disk to see git diff fail stay on real git, in e2e, under the cap of five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'definitely fixing anything over 100ms' this leaves two tests, but the GM's own words allow extremely special circumstances and the accepted spec (FR-003, D4) allows up to five named kept tests a module. Their subject is real git's failure on a damaged on-disk index, which a git with its index in memory does not have. Two of the crate's tests do not defeat the purpose. D4 still owes each a comment naming why no description stands in for it."
+    },
+    {
+     "id": "T69-lower-bar",
+     "summary": "A test left over 10 ms after the fixtures move gets a row and its reason in kept-slow/T69.tsv",
+     "class": "within",
+     "why": "The GM's words for 10 ms are 'probably' and 'if that seems doable'; the fix is tried on every test first and what remains is measured and named."
+    },
+    {
+     "id": "T69-upper-bar",
+     "summary": "Done when no test is over 100 ms without its reason",
+     "class": "within",
+     "why": "Read with the Approach, the only tests exempted are the two e2e ones ruled on above; every other test is moved and item_relabel's is mended. It is a reporting rule and grants no further exemption."
+    },
+    {
+     "id": "T69-names-kept",
+     "summary": "Every other test keeps its name and its assertions; none is removed",
+     "class": "within",
+     "why": "FR-004's aim, no decision left unchecked, is met without a removal map."
+    },
+    {
+     "id": "T69-other-sites",
+     "summary": "The other crates that build on record (bundle, record, claims) keep the real fixture here and are T71's and T72's",
+     "class": "within",
+     "why": "T69 is the owed crate's task; the same cause elsewhere is owned by named tasks, so nothing is dropped."
+    },
+    {
+     "id": "T69-record",
+     "summary": "Before and after are taken by the census's scripts with the host's load, kept in kept-slow/T69.tsv and the report, with no results file of its own",
+     "class": "within",
+     "why": "FR-006 asks for a written record of the serial seconds before and after with the load, not for a file of a given name; the block waives none of FR-006's other figures."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -11687,6 +11771,75 @@
      "summary": "Other crates' fixtures with the same cause are left to the census's other tasks",
      "class": "within",
      "why": "The census divides the work by crate; this is the task's own scope, not work dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T69": {
+   "section_sha256": "409545e31bff200a3ee74fe678d63f7cb3aeac62b3b532120a95e930e972acc3",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T69-fixture",
+     "summary": "The fixtures' git world (commits, refs, index) is held in memory by `held`/`held_at`; the fixture's files stay on disk, though the task line says files as values",
+     "class": "within",
+     "why": "The GM asked for the time bars, not a technique; FR-001 asks that unit tests run no git or make subprocess, which this gives. The task line's wording is the session's build, and a test the disk files keep over a bar must be measured and named."
+    },
+    {
+     "id": "T69-fixtures-not-tests",
+     "summary": "The shared cause is fixed in the fixtures, for all of the crate's tests, entry's and leaves' own fixtures included",
+     "class": "within",
+     "why": "Reaches every test of the crate at both bars, as the GM's 2026-12-21 words ask (not only the slowest 20)."
+    },
+    {
+     "id": "T69-spawn",
+     "summary": "Delta's diff, and any other bare git start these tests reach in a crate below, goes through l7r_base::spawn; a start failing for a passing reason is now retried",
+     "class": "within",
+     "why": "Needed for the tests to be answered in memory; the command and its refusal stay the same (FR-004), and the retry takes nothing away from what was asked."
+    },
+    {
+     "id": "T69-held-git-gaps",
+     "summary": "Questions the in-memory git lacks are added there, each compared with real git by its e2e scripts; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the checks honest while removing the processes; narrows nothing."
+    },
+    {
+     "id": "T69-kept-e2e",
+     "summary": "The two tests that corrupt the index file on disk to see git diff fail stay on real git, in e2e, under the cap of five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'definitely fixing anything over 100ms' this leaves two tests, but the GM's own words allow extremely special circumstances and the accepted spec (FR-003, D4) allows up to five named kept tests a module. Their subject is real git's failure on a damaged on-disk index, which a git with its index in memory does not have. Two of the crate's tests do not defeat the purpose. D4 still owes each a comment naming why no description stands in for it."
+    },
+    {
+     "id": "T69-lower-bar",
+     "summary": "A test left over 10 ms after the fixtures move gets a row and its reason in kept-slow/T69.tsv",
+     "class": "within",
+     "why": "The GM's words for 10 ms are 'probably' and 'if that seems doable'; the fix is tried on every test first and what remains is measured and named."
+    },
+    {
+     "id": "T69-upper-bar",
+     "summary": "Done when no test is over 100 ms without its reason",
+     "class": "within",
+     "why": "Read with the Approach, the only tests exempted are the two e2e ones ruled on above; every other test is moved and item_relabel's is mended. It is a reporting rule and grants no further exemption."
+    },
+    {
+     "id": "T69-names-kept",
+     "summary": "Every other test keeps its name and its assertions; none is removed",
+     "class": "within",
+     "why": "FR-004's aim, no decision left unchecked, is met without a removal map."
+    },
+    {
+     "id": "T69-other-sites",
+     "summary": "The other crates that build on record (bundle, record, claims) keep the real fixture here and are T71's and T72's",
+     "class": "within",
+     "why": "T69 is the owed crate's task; the same cause elsewhere is owned by named tasks, so nothing is dropped."
+    },
+    {
+     "id": "T69-record",
+     "summary": "Before and after are taken by the census's scripts with the host's load, kept in kept-slow/T69.tsv and the report, with no results file of its own",
+     "class": "within",
+     "why": "FR-006 asks for a written record of the serial seconds before and after with the load, not for a file of a given name; the block waives none of FR-006's other figures."
     }
    ],
    "verdict": "CLEAR"

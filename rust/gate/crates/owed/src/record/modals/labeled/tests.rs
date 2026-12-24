@@ -3,7 +3,7 @@
 
 use super::{fingerprint, of_modal, LABELS};
 use crate::record::modals::{fingerprints, modals_now, owed};
-use crate::record::testkit::{commit, git, put, record, DRAWING, WELL};
+use crate::record::testkit::{commit, git, held, put, DRAWING, WELL};
 use crate::record::triage::triage_only;
 
 fn page(blocks: &str) -> String {
@@ -27,7 +27,7 @@ fn form_rows(root: &std::path::Path, base: &str, uid: &str) -> Vec<(String, Stri
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
 #[test]
 fn a_new_labeled_item_on_a_drawing_page_owes_its_readers_form_check_triaged_first() {
-    let root = record("modals-labeled-new");
+    let root = held("modals-labeled-new");
     let base = git(&root, &["rev-parse", "HEAD"]);
     put(
         &root,
@@ -75,7 +75,7 @@ fn a_new_labeled_item_on_a_drawing_page_owes_its_readers_form_check_triaged_firs
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
 #[test]
 fn attested_referenced_and_mere_tagging_owe_nothing() {
-    let root = record("modals-labeled-none");
+    let root = held("modals-labeled-none");
     let standing = "<p>The line is a GUESS.</p>\n";
     put(&root, DRAWING, &page(standing));
     let base = commit(&root, "standing");
@@ -116,7 +116,7 @@ fn attested_referenced_and_mere_tagging_owe_nothing() {
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
 #[test]
 fn a_relabel_owes_and_a_moved_text_owes_its_form_check_once() {
-    let root = record("modals-labeled-relabel");
+    let root = held("modals-labeled-relabel");
     put(
         &root,
         DRAWING,

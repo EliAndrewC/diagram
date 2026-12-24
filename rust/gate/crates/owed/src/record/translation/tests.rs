@@ -1,7 +1,7 @@
 // The translated quotations a delta owes, read in process by the `research` crate.
 
 use super::{cli, language_of, owed, report};
-use crate::record::testkit::{commit, edit_everything, git, put, record, PAGE};
+use crate::record::testkit::{commit, edit_everything, git, held, put, PAGE};
 use std::os::unix::fs::PermissionsExt as _;
 
 fn args(list: &[&str]) -> Vec<String> {
@@ -13,7 +13,7 @@ const TRANSLATED: &str = "<li data-note=\"t\">\u{300c}the hedges\u{300d} (transl
 
 #[test]
 fn a_new_pair_or_gloss_is_owed_and_a_kept_one_is_not() {
-    let root = record("translation-owed");
+    let root = held("translation-owed");
     assert!(owed(&root).unwrap().is_empty());
     translated(&root);
     let rows = owed(&root).unwrap();
@@ -54,7 +54,7 @@ fn translated(root: &std::path::Path) {
 // again, even where the file of kept parses is damaged.
 #[test]
 fn a_pair_the_base_holds_is_owed_no_more() {
-    let root = record("translation-kept");
+    let root = held("translation-kept");
     translated(&root);
     let rows = owed(&root).unwrap();
     let kept = commit(&root, "the pairs");
@@ -84,7 +84,7 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
     use crate::record::owed::answers::{store, write_answer};
     use crate::record::owed::units;
     use l7r_gate_core::build::with;
-    let root = record("translation-answered");
+    let root = held("translation-answered");
     translated(&root);
     // a notes file that belongs to no question: its pair owes no unit, so no answer is asked of it
     put(&root, "research/questions/zz.notes.html", "<li data-note=\"x\">\u{300c}a\u{300d} (translated; original: \u{300c}\u{4e00}\u{300d})</li>\n");
@@ -201,7 +201,7 @@ fn a_tree_that_is_no_repository_and_a_root_that_is_not_there() {
 // place in the record would miss it. A gloss is still one across the record.
 #[test]
 fn a_quotation_copied_into_another_note_is_owed_there() {
-    let root = record("translation-copied");
+    let root = held("translation-copied");
     translated(&root);
     let kept = commit(&root, "the pairs");
     git(&root, &["update-ref", "refs/remotes/origin/main", &kept]);

@@ -1,8 +1,13 @@
 // One computation's shared reads against the narrow git calls that would each answer one question.
 
+use std::os::unix::process::ExitStatusExt as _;
+use std::process::{Command, ExitStatus, Output};
+
 use super::Delta;
 use crate::record::repo::git;
-use crate::record::testkit::{commit, edit_everything, put, record, PAGE};
+use crate::record::testkit::{commit, edit_everything, held, put, PAGE};
+
+mod e2e;
 
 // What `git diff --name-only` prints when it is asked about `specs` alone.
 fn narrow(root: &std::path::Path, base: &str, head: Option<&str>, specs: &[&str]) -> String {
@@ -31,7 +36,7 @@ fn every_family_s_pathspec_lies_under_the_shared_ones() {
 
 #[test]
 fn the_shared_diff_prints_what_each_narrow_diff_printed() {
-    let root = record("delta-diff");
+    let root = held("delta-diff");
     edit_everything(&root);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let base = base.trim();
@@ -73,7 +78,7 @@ fn the_shared_diff_prints_what_each_narrow_diff_printed() {
 
 #[test]
 fn the_revisions_the_listing_and_the_blobs_are_read_once() {
-    let root = record("delta-revs");
+    let root = held("delta-revs");
     let head = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     let mut delta = Delta::new(&root);
     assert_eq!(delta.merge_base(), head);
@@ -103,7 +108,7 @@ fn the_revisions_the_listing_and_the_blobs_are_read_once() {
 fn a_one_page_delta_asks_git_for_that_page_alone() {
     // Only the edited page is asked of git: an unchanged page reads the same in the working tree, and asking git for every page at the base
     // would slow each computation.
-    let root = record("delta-one-page");
+    let root = held("delta-one-page");
     let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
     put(
         &root,
@@ -121,7 +126,7 @@ fn a_one_page_delta_asks_git_for_that_page_alone() {
 #[test]
 fn a_file_read_from_the_tree_is_the_blob_git_would_give() {
     // Every state a page can be in against the base, each file's text equal to what `cat-file` reads of it.
-    let root = record("delta-same-bytes");
+    let root = held("delta-same-bytes");
     put(&root, "research/questions/0095-crlf.html", "a\r\nb\r\n");
     put(&root, "research/questions/0096-sparse.html", "kept\n");
     put(&root, "research/questions/0097-staged.html", "staged\n");
@@ -192,37 +197,10 @@ fn a_file_read_from_the_tree_is_the_blob_git_would_give() {
 }
 
 #[test]
-fn a_diff_git_cannot_run_reads_every_base_file_from_git() {
-    // A corrupt index fails the diff and `ls-files -v` while `cat-file` still reads the base. Were the diff's silence taken for no change, every
-    // page would be read from the tree and the record would owe nothing.
-    let root = record("delta-diff-fails");
-    let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
-    let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
-    put(
-        &root,
-        PAGE,
-        &text.replace("A short way apart.", "A long way apart."),
-    );
-    std::fs::write(root.join(".git/index"), "corrupt").unwrap();
-    let mut delta = Delta::new(&root);
-    let names: Vec<String> = delta
-        .listing(&base, &["research/questions"])
-        .lines()
-        .map(str::to_owned)
-        .collect();
-    let objects: Vec<String> = names.iter().map(|n| format!("{base}:{n}")).collect();
-    assert_eq!(
-        delta.texts(&base, &names),
-        crate::record::repo::cat_blobs(&root, &objects)
-    );
-    assert_eq!(delta.blobs_asked(), names.len(), "{names:?}");
-}
-
-#[test]
 fn a_diff_git_cannot_run_is_refused_not_read_as_nothing_changed() {
     // Were a failed `git diff` read as an empty delta, the pop-ups that cite a reworded page would go unowed. It refuses with git's error, and
     // does not owe everything instead.
-    let root = record("delta-diff-refused");
+    let root = held("delta-diff-refused");
     let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
     put(
         &root,
@@ -233,13 +211,22 @@ fn a_diff_git_cannot_run_is_refused_not_read_as_nothing_changed() {
     let whole =
         crate::record::owed::units_in(&mut Delta::new(&root), None, None, &families, "").unwrap();
     assert!(whole.iter().any(|u| u.slug.starts_with("modal-")));
-    std::fs::write(root.join(".git/index"), "corrupt").unwrap();
+    // git's own words for a corrupt index (`e2e.rs` corrupts a real one)
+    let corrupt = |cmd: &Command, _: &str| {
+        cmd.get_args().any(|a| a == "diff").then(|| Output {
+            status: ExitStatus::from_raw(128 << 8),
+            stdout: Vec::new(),
+            stderr: b"fatal: index file corrupt\n".to_vec(),
+        })
+    };
+    let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(corrupt)));
     let repair = format!(
         "; repair the index, e.g. git -C {} reset -q",
         root.display()
     );
     let refused = crate::record::owed::units_in(&mut Delta::new(&root), None, None, &families, "")
         .unwrap_err();
+    l7r_base::spawn::answering(before);
     let said = refused.starts_with("cannot tell what changed: git diff failed: ")
         && refused.contains("index")
         && refused.ends_with(&repair);
@@ -261,7 +248,7 @@ fn a_tree_with_no_repository_has_nothing_changed() {
 // batch below it.
 #[test]
 fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
-    let root = record("delta-hand-in");
+    let root = held("delta-hand-in");
     edit_everything(&root);
     let base = commit(&root, "another task's staged batch");
     put(&root, "scripts/work.sh", "true\n");
@@ -280,7 +267,7 @@ fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
 // What was read once is not asked for again.
 #[test]
 fn the_touched_paths_hold_a_rename_s_two_sides() {
-    let root = record("delta-touched");
+    let root = held("delta-touched");
     let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     let to = "research/questions/9990-trade.html";
     git(&root, &["mv", PAGE, to]);

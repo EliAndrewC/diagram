@@ -462,8 +462,8 @@ impl Repo {
             }
             return listed(w, &each);
         }
-        if w.has("-s") {
-            self.settled("ls-files -s");
+        for flag in ["-s", "-v"].into_iter().filter(|f| w.has(f)) {
+            self.settled(flag);
         }
         let (both, others) = (
             w.has("-co") || w.has("-coz"),
@@ -502,6 +502,8 @@ impl Repo {
             let name = below.trim_start_matches('/');
             if w.has("-s") {
                 format!("100644 {} 0\t{name}", blob_id(&self.index[p]))
+            } else if w.has("-v") {
+                format!("{} {name}", self.marked.get(p).unwrap_or(&'H'))
             } else {
                 name.to_owned()
             }

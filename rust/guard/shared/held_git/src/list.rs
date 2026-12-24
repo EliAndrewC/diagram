@@ -226,13 +226,13 @@ fn second(value: &str) -> Option<u64> {
     })
 }
 
-// `each` left with the commits from `--since=` on and up to `--until=`, where `w` gives a [`second`] for one.
+// `each` left with the commits from `--since=` on and up to `--until=` or `--before=`, where `w` gives a [`second`] for one.
 fn within(each: &mut Vec<&Commit>, w: &Words) {
     let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
     if let Some(from) = option("--since=").and_then(second) {
         each.retain(|c| c.when >= from);
     }
-    if let Some(to) = option("--until=").and_then(second) {
+    if let Some(to) = option("--until=").or(option("--before=")).and_then(second) {
         each.retain(|c| c.when <= to);
     }
     if let Some(from) = option("--max-age=") {
@@ -241,7 +241,7 @@ fn within(each: &mut Vec<&Commit>, w: &Words) {
     }
 }
 
-// Whether a `--since=` value is a day with its time, not a window (`7.days`).
+// Whether a `--since=` or `--before=` value is a day with its time, not a window (`7.days`).
 pub fn of_a_day(value: &str) -> bool {
     value.as_bytes().get(10) == Some(&b'T')
 }
@@ -309,6 +309,9 @@ impl Repo {
         let picks = letter.is_some() || sought.is_some();
         let first = w.has("--first-parent") && w.has("-m");
         let first = first || w.has("--diff-merges=first-parent");
+        // git lists such a merge once for each parent, which nothing has asked here
+        let each_parent = w.has("-m") && !first && c.parents.len() > 1;
+        assert!(!each_parent, "`-m` alone over a merge is not known here");
         if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
         }
@@ -372,7 +375,7 @@ impl Repo {
         if w.has("--count") {
             return said(each.len().to_string());
         }
-        if w.has("-n1") {
+        if w.has("-n1") || w.has("-1") {
             each.truncate(1);
         }
         if w.has("--reverse") {
