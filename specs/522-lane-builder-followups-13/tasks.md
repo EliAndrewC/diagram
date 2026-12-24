@@ -63,3 +63,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T40 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T90, the conversion of `CONTAINER_MISSING_PROGRAM_SUDO`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T41 [detection] [bugfix] [kind: local/tooling] download-copy-hooks misses shell writes that DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes refuses: truncate, dd of=, sed -E -i, perl -pi, cp of two files, rsync, >|, rm, and a redirect named in 519 T92's report (/diagram/.git/l7r-reports/519-T92.md, CANDIDATES)
+      research: rendering
