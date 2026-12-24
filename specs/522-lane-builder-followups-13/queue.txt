@@ -22,3 +22,4 @@ T66 fix crates=- files=docs/process/HOOK_SUITES_RUN_BY_CHANGE procedure=process-
 T67 fix crates=- files=docs/process/HOST_REPO_NO_GIT_WRITES procedure=process-decision-conversion
 T70 fix crates=- files=docs/process/IDENT_SPLIT_WHEN_OVERGROWN procedure=process-decision-conversion
 T71 fix crates=- files=docs/process/IDLE_SESSION_RUNS_TESTS procedure=process-decision-conversion
+T72 fix crates=- files=docs/process/LANE_STOPPED_BY_COMMAND procedure=process-decision-conversion
