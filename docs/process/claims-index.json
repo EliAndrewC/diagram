@@ -9246,6 +9246,34 @@
   "research": "5d64309514c038b9",
   "verdict": "IN-STEP"
  },
+ "docs/process/process-idents/part-1.md::`ident.json`#IDENT_SPLIT_WHEN_OVERGROWN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->",
+  "code": "74e0012c112099a8",
+  "note": "the event trigger, never due by any tool, is the first case that arises",
+  "pages": {
+   "IDENT_SPLIT_WHEN_OVERGROWN": {
+    "blocks": [
+     "e6e53a623a9fd772",
+     "2d5280ee65866fa5",
+     "7200db11623ae0d2",
+     "db7cf6975aa63064",
+     "82b0b2197f02e58c",
+     "ce8ffed1697bcb01",
+     "59612759b6c99be3",
+     "960cd9d02b181690",
+     "80ec876ddec9fb61",
+     "54ebb17672339547",
+     "ef21e463f69fa437",
+     "cf5365b9a19430ae",
+     "e0adacd1a1f47d02"
+    ],
+    "ident": "3f6fcae5eec602e8"
+   }
+  },
+  "research": "ab9180072b501074",
+  "verdict": "IN-STEP"
+ },
  "docs/process/reviews/escalation-check-promise.md::escalation-check's MODE: PROMISE, the ruling on a promise made to the GM#GM_ESCALATIONS_FILTERED": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->",
@@ -21076,6 +21104,62 @@
   "research": "264492b194ac12a3",
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/process_checks/src/checks/process_idents.rs::judge_for#IDENT_SPLIT_WHEN_OVERGROWN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.citations_moved",
+  "code": "c38037a1e432287a",
+  "note": "every citation of a retired ident is listed as owed, none refused",
+  "pages": {
+   "IDENT_SPLIT_WHEN_OVERGROWN": {
+    "blocks": [
+     "e6e53a623a9fd772",
+     "2d5280ee65866fa5",
+     "7200db11623ae0d2",
+     "db7cf6975aa63064",
+     "82b0b2197f02e58c",
+     "ce8ffed1697bcb01",
+     "59612759b6c99be3",
+     "960cd9d02b181690",
+     "80ec876ddec9fb61",
+     "54ebb17672339547",
+     "ef21e463f69fa437",
+     "cf5365b9a19430ae",
+     "e0adacd1a1f47d02"
+    ],
+    "ident": "3f6fcae5eec602e8"
+   }
+  },
+  "research": "ab9180072b501074",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs::retired#IDENT_SPLIT_WHEN_OVERGROWN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.successors_named",
+  "code": "efe3139f30ce4e66",
+  "note": "`text(r, \"replaced_by\")` reads one name, so a list of a split's new idents is taken as none, with no problem raised and no directory asked of any; decided: \"the old ident's `retired` naming them\" (the new idents, several); fix: code; effect: a wrong write passes, a `retired` whose list names successors with no directory, or a split's `retired` naming only one of them, is accepted, and with a list the old ident's citers are told it was retired for \"no ident\"; reopens: a split lands whose old citations all move to one of its new idents, the others holding only rules nothing cited, so that naming the one successor led every reader right",
+  "pages": {
+   "IDENT_SPLIT_WHEN_OVERGROWN": {
+    "blocks": [
+     "e6e53a623a9fd772",
+     "2d5280ee65866fa5",
+     "7200db11623ae0d2",
+     "db7cf6975aa63064",
+     "82b0b2197f02e58c",
+     "ce8ffed1697bcb01",
+     "59612759b6c99be3",
+     "960cd9d02b181690",
+     "80ec876ddec9fb61",
+     "54ebb17672339547",
+     "ef21e463f69fa437",
+     "cf5365b9a19430ae",
+     "e0adacd1a1f47d02"
+    ],
+    "ident": "3f6fcae5eec602e8"
+   }
+  },
+  "research": "ab9180072b501074",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/process_checks/src/checks/process_idents/review.rs::WAVE#AGENT_WAVE_THROUGH_WORKFLOW": {
   "checked": "2026-12-24",
