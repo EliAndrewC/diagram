@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "memguard's third kill at 11:24 PM ET on 2026-12-23, 8.2 GB in use; five until the memory cap rises at 1 AM",
+    "state": "7",
+    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T04:25:00Z"
+    "utc": "2026-12-24T06:01:58Z"
   },
   "builders-light": {
     "state": "9",
