@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
+use super::read::changes_id;
 use super::state::{changes, under, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
 use crate::Said;
@@ -58,7 +59,7 @@ impl Repo {
     }
 
     // The commits `log` and `rev-list` go over by `args`: from the revisions named, without what those a `--not` turns over, after a `^` or
-    // before `..` hold. HEAD's where none is named. With `--ignore-missing` a revision that names nothing is passed over; without it,
+    // before `..` hold, or both sides of a `...`. HEAD's where none is named. With `--ignore-missing` a revision that names nothing is passed over; without it,
     // none is answered, nor where a path leaves the repository.
     pub fn walked(&self, from: &str, args: &[&str]) -> Option<Vec<&Commit>> {
         let w = Words::of(args);
@@ -72,6 +73,13 @@ impl Repo {
                 continue;
             }
             named = true;
+            if let Some((a, b)) = word.split_once("...") {
+                let (a, b) = (self.commit_of(a)?, self.commit_of(b)?);
+                let both = self.bases(a, b).into_iter().flat_map(|c| self.history(c));
+                left.extend(both.map(|c| &c.id[..]));
+                tips.extend([a, b]);
+                continue;
+            }
             let (word, not) = word
                 .strip_prefix('^')
                 .map_or((*word, without), |r| (r, !without));
@@ -99,6 +107,23 @@ impl Repo {
         let line = !w.has("--topo-order") || all.iter().all(|c| c.parents.len() < 2);
         assert!(line, "the test's git in memory: --topo-order past a merge");
         Some(all)
+    }
+
+    // `each` as `--cherry-pick --right-only` leaves it: without the left side's of the `...` in `args`, and without a commit whose change
+    // the left side holds too.
+    pub fn picked<'a>(&self, args: &[&str], each: Vec<&'a Commit>) -> Vec<&'a Commit> {
+        let Some((a, _)) = args.iter().find_map(|a| a.split_once("...")) else {
+            return each;
+        };
+        let both = args.contains(&"--cherry-pick") && args.contains(&"--right-only");
+        assert!(both, "two sides listed so: {args:?}");
+        let of_left = self.commit_of(a).unwrap();
+        let (left, mut right): (Vec<_>, Vec<_>) =
+            each.into_iter().partition(|c| self.within(c, of_left));
+        let id = |c: &Commit| (c.parents.len() < 2).then(|| changes_id(&self.before(c), &c.tree));
+        let there: Vec<_> = left.into_iter().filter_map(id).collect();
+        right.retain(|c| id(c).is_none_or(|own| !there.contains(&own)));
+        right
     }
 
     // The commits under `waiting` that `left` does not hold: the newest first, two of one second in the order git meets them. With

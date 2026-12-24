@@ -53,10 +53,9 @@ fn sent_after(g: &Given, last: &str) -> (String, String) {
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &dir.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\ntrue\n",
-    );
+    l7r_base::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
+        l7r_base::testkit::says(0, "")
+    });
     if !g.what.is_empty() {
         rule(&dir, g.what);
     }

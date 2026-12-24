@@ -756,6 +756,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "e8f004a4c6812514fa1dc760a99bd5f87bb66d42ca3a3aa1ecd3d33f7415d524",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T48 (the guard session crate's other hooks)": {
+   "sha256": "a70dda9900268646f5cdc02656be6817d13c1858f24dcc737fb445b2d1955fd2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "6419d9f7ee59a119fe25d8ee6372632c4e632a13d77e000cc01056407558de01",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5345,6 +5363,66 @@
      "why": "The task concerns the tests' git in memory only; FR-004 wants behavior unchanged."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T48 (the guard session crate's other hooks)",
+    "### T48 Approach (checklist part A)",
+    "### T48 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "All three crates the session crate was split into (session, builders, questions) are done here; last_run_hooks is left to T25.",
+     "class": "within",
+     "why": "The task is the guard session crate's OTHER hooks; following the split keeps every test the census named in reach, and last_run_hooks has its own task."
+    },
+    {
+     "id": "2a",
+     "summary": "Fixtures use the in-memory testkit git (T58) and a new held_linked_worktree; what it lacks is added to held_git, checked against real git in its e2e.",
+     "class": "within",
+     "why": "The tests start no git, which is what FR-001 and SC-001 ask of unit tests and what the GM's 10 ms / 100 ms bars need; the task line asks for git output as values."
+    },
+    {
+     "id": "2b-2c",
+     "summary": "testkit::launcher answers for the gate; owed::cli, the watchdog's cli, stand_by and watched take clock, pause and gate run as values.",
+     "class": "within",
+     "why": "The task line's files, git output and clock as values; the callers hand in the real ones, so the shipped behavior stands."
+    },
+    {
+     "id": "2d",
+     "summary": "The Stop rules' pattern build (about a second, once a process) is not fixed here; filed as 523 T34, to land before 491 T09.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', and tests that pay this build may stay over it when T48 lands. Nothing is let off: the work is a filed task with an order, the tests left over the bar are named with their reason in kept-slow/T48.tsv as the task line allows, and FR-004 bars this task from changing what a rule matches. It does not gut the purpose: the process starts and waits, the bulk of the time, go here. It holds only while 523 T34 stands and is worked before T09."
+    },
+    {
+     "id": "3",
+     "summary": "promise/defer.rs asks merge-base through l7r_base::tool; owed/built_inside.rs lists plan files by two fixed strings in place of its pattern.",
+     "class": "within",
+     "why": "Stated as another way to the same answer, with the wider listing filtered by the section reader; FR-004's behavior is kept as described."
+    },
+    {
+     "id": "4",
+     "summary": "At most one real-git test a module, in e2e; the turn's end test keeps its real process and /proc; every kept test over 10 ms and every removed or merged test has a row in kept-slow/T48.tsv.",
+     "class": "within",
+     "why": "Tighter than D4's KEPT_E2E of 5; FR-003 and FR-004 ask for the reason and the map, and the GM allowed for special circumstances."
+    },
+    {
+     "id": "5",
+     "summary": "Every test of the crates is timed again and any at the upper bar mended or named; linked_worktree's callers in run_state and upkeep are left to the census tasks that own them.",
+     "class": "within",
+     "why": "Wider than the census's list, in line with the GM's refusal to stop at the slowest 20; the other callers are already other tasks' work."
+    },
+    {
+     "id": "exits-measure",
+     "summary": "Done is measured by the census's scripts before and after, side by side; no test is moved to a later tier.",
+     "class": "within",
+     "why": "The GM's stopping point rests on measurements, and the saving comes from work removed, not moved."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7127,6 +7205,63 @@
      "summary": "No product code and no guard's test is changed",
      "class": "within",
      "why": "The task concerns the tests' git in memory only; FR-004 wants behavior unchanged."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "ae6ada4b28315f0b8c9883175df20b77d050e175f7b9b76a9288e6a3ffb752c9",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "All three crates the session crate was split into (session, builders, questions) are done here; last_run_hooks is left to T25.",
+     "class": "within",
+     "why": "The task is the guard session crate's OTHER hooks; following the split keeps every test the census named in reach, and last_run_hooks has its own task."
+    },
+    {
+     "id": "2a",
+     "summary": "Fixtures use the in-memory testkit git (T58) and a new held_linked_worktree; what it lacks is added to held_git, checked against real git in its e2e.",
+     "class": "within",
+     "why": "The tests start no git, which is what FR-001 and SC-001 ask of unit tests and what the GM's 10 ms / 100 ms bars need; the task line asks for git output as values."
+    },
+    {
+     "id": "2b-2c",
+     "summary": "testkit::launcher answers for the gate; owed::cli, the watchdog's cli, stand_by and watched take clock, pause and gate run as values.",
+     "class": "within",
+     "why": "The task line's files, git output and clock as values; the callers hand in the real ones, so the shipped behavior stands."
+    },
+    {
+     "id": "2d",
+     "summary": "The Stop rules' pattern build (about a second, once a process) is not fixed here; filed as 523 T34, to land before 491 T09.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', and tests that pay this build may stay over it when T48 lands. Nothing is let off: the work is a filed task with an order, the tests left over the bar are named with their reason in kept-slow/T48.tsv as the task line allows, and FR-004 bars this task from changing what a rule matches. It does not gut the purpose: the process starts and waits, the bulk of the time, go here. It holds only while 523 T34 stands and is worked before T09."
+    },
+    {
+     "id": "3",
+     "summary": "promise/defer.rs asks merge-base through l7r_base::tool; owed/built_inside.rs lists plan files by two fixed strings in place of its pattern.",
+     "class": "within",
+     "why": "Stated as another way to the same answer, with the wider listing filtered by the section reader; FR-004's behavior is kept as described."
+    },
+    {
+     "id": "4",
+     "summary": "At most one real-git test a module, in e2e; the turn's end test keeps its real process and /proc; every kept test over 10 ms and every removed or merged test has a row in kept-slow/T48.tsv.",
+     "class": "within",
+     "why": "Tighter than D4's KEPT_E2E of 5; FR-003 and FR-004 ask for the reason and the map, and the GM allowed for special circumstances."
+    },
+    {
+     "id": "5",
+     "summary": "Every test of the crates is timed again and any at the upper bar mended or named; linked_worktree's callers in run_state and upkeep are left to the census tasks that own them.",
+     "class": "within",
+     "why": "Wider than the census's list, in line with the GM's refusal to stop at the slowest 20; the other callers are already other tasks' work."
+    },
+    {
+     "id": "exits-measure",
+     "summary": "Done is measured by the census's scripts before and after, side by side; no test is moved to a later tier.",
+     "class": "within",
+     "why": "The GM's stopping point rests on measurements, and the saving comes from work removed, not moved."
     }
    ],
    "verdict": "CLEAR"

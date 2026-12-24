@@ -1,4 +1,4 @@
-// Two sides' trees joined over their base, and what stands on it: `merge`, `revert`, `cherry-pick -n` and `merge-file`.
+// Two sides' trees joined over their base, and what stands on it: `merge`, `revert`, `cherry-pick` and `merge-file`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;

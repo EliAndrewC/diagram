@@ -2,13 +2,11 @@
 // `WHEN=` - recorded, read at once, and waited on; the list, the prompt and the Stop naming an item whose condition holds as due.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
-use super::{cli, list, note, remind};
+use super::{cli_held, list, note, remind};
 
 fn git(repo: &Path, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    l7r_base::testkit::git::run(&repo.to_string_lossy(), args).out
 }
 
 // A repository with two commits, `develop` at the first: the clone, and the commits.
@@ -17,13 +15,9 @@ fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, String, String) {
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-owed-wait-{tag}"));
     let at = d.canonicalize().unwrap();
     git(&at, &["init", "-q"]);
-    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let mut shas = Vec::new();
     for s in ["a", "b"] {
-        git(
-            &at,
-            &[&who[..], &["commit", "-q", "--allow-empty", "-m", s][..]].concat(),
-        );
+        git(&at, &["commit", "-q", "--allow-empty", "-m", s]);
         shas.push(git(&at, &["rev-parse", "HEAD"]));
     }
     git(&at, &["update-ref", "refs/heads/develop", &shas[0]]);
@@ -35,8 +29,13 @@ fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, String, String) {
 }
 
 fn run(words: &[&str]) -> (String, String, i32) {
+    run_while(words, &|| ())
+}
+
+// [`run`], each sleep of its wait running `meanwhile`.
+fn run_while(words: &[&str], meanwhile: &dyn Fn()) -> (String, String, i32) {
     let args: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
-    let r = cli(&args).unwrap();
+    let r = cli_held(&args, meanwhile).unwrap();
     (r.stdout, r.stderr, r.code)
 }
 
@@ -74,17 +73,13 @@ fn a_wait_on_a_condition_that_holds_ends_at_once_and_one_that_does_not_at_its_ce
 fn a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already() {
     let (d, _, b) = world("later");
     let at = d.to_string_lossy().into_owned();
-    // develop reaches b after the wait's first reading, by one of its one-second polls; the ceiling is a minute, not world()'s
-    // second, so an update or reading slowed by load is read at a later poll, not taken for the ceiling. The wait ends at the
-    // poll that reads it, so the minute is never waited.
+    // develop reaches b in the wait's first sleep, after its first reading; the ceiling stands past that sleep
     l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "60");
-    let (repo, tip) = (PathBuf::from(&at), b.clone());
-    let thread = std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        git(&repo, &["update-ref", "refs/heads/develop", &tip]);
-    });
-    let (out, _, code) = run(&["wait-for", &at, &format!("ref:develop {b}")]);
-    thread.join().unwrap();
+    let lands = || {
+        git(&d, &["update-ref", "refs/heads/develop", &b]);
+    };
+    let words = ["wait-for", &at, &format!("ref:develop {b}")];
+    let (out, _, code) = run_while(&words, &lands);
     assert_eq!(code, 0, "{out}");
     opens(&out, &format!("ref:develop {b} HOLDS: develop is at "));
 }

@@ -137,7 +137,8 @@ pub(super) fn judge_lane_in(
         // Timed as a part of its own, so that `stop-timing.tsv` tells a wait for the watchdog from the rule's own work.
         *seen.get_or_init(|| {
             l7r_hooks::protocol::timing::part("watchdog-wait", || {
-                super::starting::watched(read.common(), clone, proc, super::starting::START_WAIT_S)
+                use super::starting::{watched, REAL, START_WAIT_S};
+                watched(read.common(), clone, proc, START_WAIT_S, REAL)
             })
         })
     };

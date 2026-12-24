@@ -89,6 +89,15 @@ fn hunks(a: &str, b: &str, around: usize) -> String {
     out
 }
 
+// Every change of one tree to another as git knows it when it looks for the same change under another commit: each file's patch with
+// three lines around, but where its hunks stand.
+pub(super) fn changes_id(a: &Tree, b: &Tree) -> String {
+    let each = changes(a, b, false).into_iter();
+    let patches: String = each.map(|c| patch(&c, a, b, 3)).collect();
+    let kept = patches.lines().filter(|l| !l.starts_with("@@"));
+    kept.flat_map(|l| [l, "\n"]).collect()
+}
+
 // How many lines `w` asks a diff to show around a change.
 fn about(w: &Words) -> usize {
     let asked = w.flags.iter().find_map(|f| f.strip_prefix("-U"));
@@ -285,18 +294,26 @@ impl Repo {
         listed(w, &each)
     }
 
-    // `show --format= --first-parent -p <rev>`: the commit's change of its first parent, as `diff` prints it.
-    pub fn show_change(&self, w: &Words) -> Said {
-        let known = w.has("--format=") && w.has("--first-parent");
-        assert!(known, "the test's git in memory shows no such patch");
+    // `show --format= --first-parent -p <rev>`, or with `-U0` and no merge named: the commit's change of its first parent, as `diff`
+    // prints it, under the paths named.
+    pub fn show_change(&self, from: &str, w: &Words) -> Said {
         let Some(c) = self.commit_of(w.free[0]) else {
             return refused(128, format!("fatal: bad object {}", w.free[0]));
         };
-        let was = c.parents.first().and_then(|p| self.commit_of(p));
-        let was = was.map_or_else(Tree::new, |p| p.tree.clone());
-        let found = changes(&was, &c.tree, true);
+        let known = w.has("--format=") && (w.has("--first-parent") || c.parents.len() < 2);
+        assert!(known, "the test's git in memory shows no such patch");
+        let was = self.before(c);
+        let specs = self.specs(from, &w.paths).unwrap();
+        let mut found = changes(&was, &c.tree, !w.has("--no-renames"));
+        found.retain(|f| specs.is_empty() || under(&specs, &f.path));
         let each = found.iter().map(|f| patch(f, &was, &c.tree, about(w)));
         said(each.collect::<String>())
+    }
+
+    // The files of `c`'s first parent; none where it has no parent.
+    pub fn before(&self, c: &Commit) -> Tree {
+        let parent = c.parents.first().and_then(|p| self.commit_of(p));
+        parent.map_or_else(Tree::new, |p| p.tree.clone())
     }
 
     // `ls-files`, each tracked file - with `-s`, its blob too - or `ls-files --others`, each untracked one, but with `--exclude-standard` none
@@ -459,14 +476,13 @@ impl Repo {
         out
     }
 
-    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit by a name of its own.
+    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one.
     pub fn batch_check(&self, asks: &str) -> String {
         let told = |ask: &str| {
-            let c = self.commit_of(ask);
-            c.map_or_else(
-                || format!("{ask} missing\n"),
-                |c| format!("{} commit\n", c.id),
-            )
+            let file = self.blob(ask).map(|t| format!("{} blob\n", blob_id(&t)));
+            let commit = || Some(format!("{} commit\n", self.commit_of(ask)?.id));
+            let found = file.or_else(commit);
+            found.unwrap_or_else(|| format!("{ask} missing\n"))
         };
         asks.lines().map(told).collect()
     }
@@ -496,6 +512,10 @@ impl Repo {
         }
         let named = w.free[0];
         let text = self.blob(named);
+        if w.has("-p") {
+            // a file's text, by where it stands or by its id
+            return text.map_or_else(|| self.cat_file(&Words::of(&["blob", named])), said);
+        }
         let dir = || {
             let (rev, path) = named.split_once(':')?;
             let below = format!("{path}/");

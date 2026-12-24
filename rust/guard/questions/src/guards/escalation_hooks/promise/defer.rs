@@ -84,12 +84,8 @@ fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
 
 // Does `rev` exist and hold `commit`?
 fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["merge-base", "--is-ancestor", commit, rev])
-        .output()
-        .is_ok_and(|o| o.status.success())
+    let asked = ["merge-base", "--is-ancestor", commit, rev];
+    l7r_base::tool::ask(clone, "git", &asked, "").ok()
 }
 
 // THE TASKS OF [`FEATURES`] ALREADY BUILT, as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on origin/main,

@@ -58,6 +58,7 @@ and the rest with git's own words, and every `git` the guard then asks through `
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
 git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs`, `e2e/picks.rs` or `e2e/pool.rs`,
 which hold both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
+`testkit::held_linked_worktree` is a clone and its linked tree held so, and `git::dated(<seconds>, ..)` dates the commits made in it.
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
 <!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->

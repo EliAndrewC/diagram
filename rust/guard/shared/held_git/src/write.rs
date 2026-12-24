@@ -171,7 +171,7 @@ impl Repo {
         self.move_head(id);
     }
 
-    // A commit of `tree` on `parents`, no ref moved: its id.
+    // A commit of `tree` on `parents`, no ref moved: its id. Its time is [`crate::dated`]'s, or now.
     fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
         // no two are alike in any repository: a fetch tells the commits of two apart by their ids
         let id = id_of(&MADE.fetch_add(1, Ordering::Relaxed));

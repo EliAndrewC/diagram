@@ -9,8 +9,8 @@ use super::{answer, classify_mode, cli, decide, plan_rounds, verdict, verdict_of
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
-pub(super) const NO_STALE: &str = "true";
-const NO_ACTIVE: &str = "true";
+pub(super) const NO_STALE: &str = "";
+const NO_ACTIVE: &str = "";
 
 pub(super) fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     l7r_base::log::quiet();
@@ -24,15 +24,22 @@ pub(super) fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     d.hold(held)
 }
 
-// The gate stub: `plan door active-task` answers `active`, every other call `stale`.
+// The gate answered in memory: `plan door active-task` prints `active`, every other call `stale`.
 pub(super) fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
-    std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &d.join("scripts/gates/l7r-gate.sh"),
-        &format!(
-            "#!/bin/sh\nif [ \"$1 $2 $3\" = \"plan door active-task\" ]; then\n{active}\nelse\n{stale}\nfi\n"
-        ),
-    );
+    ctx_ending(d, stale, (0, active))
+}
+
+// [`ctx`], `plan door active-task` ending with the exit given beside its text.
+fn ctx_ending(d: &Path, stale: &str, (code, active): (i32, &str)) -> Ctx {
+    let (stale, active) = (stale.to_owned(), active.to_owned());
+    let gate = d.join("scripts/gates/l7r-gate.sh");
+    l7r_base::testkit::launcher(&gate, move |words| {
+        if words.starts_with(&["plan", "door", "active-task"]) {
+            l7r_base::testkit::says(code, &active)
+        } else {
+            l7r_base::testkit::says(0, &stale)
+        }
+    });
     Ctx {
         tree: d.to_path_buf(),
     }
@@ -333,7 +340,7 @@ fn the_history_is_the_fallback_and_nothing_is_said_as_much() {
 #[test]
 fn an_old_value_refuses_the_round_before_it_is_spent() {
     let d = world("stale");
-    let c = ctx(&d, "echo 2; echo the rendered lines", NO_ACTIVE);
+    let c = ctx(&d, "2\nthe rendered lines", NO_ACTIVE);
     spec("MODE 2 of specs/301-x", &d, &c);
     let o = spec("MODE 3 of specs/301-x", &d, &c);
     assert_eq!(o.rule, "stale-terms");
@@ -575,7 +582,7 @@ fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
 fn the_third_plan_round_goes_to_the_arbiter() {
     let d = world("plancap");
     let dir = d.join("specs/301-x");
-    let active = format!("echo '[\"{}\", \"T14\"]'", dir.display());
+    let active = format!("[\"{}\", \"T14\"]", dir.display());
     let c = ctx(&d, NO_STALE, &active);
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     std::fs::write(
@@ -609,15 +616,15 @@ fn the_third_plan_round_goes_to_the_arbiter() {
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
     // A gate that fails, a null directory, an empty task or output that is not JSON holds nothing.
     let dir_s = dir.display().to_string();
-    for active in [
-        format!("echo '[\"{dir_s}\", \"T14\"]'; exit 1"),
-        "echo '[null, \"T14\"]'".to_owned(),
-        format!("echo '[\"{dir_s}\", \"\"]'"),
-        "echo not json".to_owned(),
+    for (code, active) in [
+        (1, format!("[\"{dir_s}\", \"T14\"]")),
+        (0, "[null, \"T14\"]".to_owned()),
+        (0, format!("[\"{dir_s}\", \"\"]")),
+        (0, "not json".to_owned()),
     ] {
         ruled(&d, &[]);
         assert_eq!(
-            spec(plan, &d, &ctx(&d, NO_STALE, &active)).rule,
+            spec(plan, &d, &ctx_ending(&d, NO_STALE, (code, &active))).rule,
             "other-mode"
         );
     }
@@ -629,7 +636,7 @@ fn the_third_plan_round_goes_to_the_arbiter() {
 fn a_section_dispatch_counts_the_section_it_names() {
     let d = world("plansection");
     let dir = d.join("specs/301-x");
-    let other = format!("echo '[\"{}\", \"T01\"]'", dir.display());
+    let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
     let r = json!({"verdict": "BLOCKED", "blocks": ["## T14 the toe"], "tasks": ["T14"]});
     std::fs::write(
@@ -728,7 +735,7 @@ fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     assert_eq!(spec(&delta("T01-T02-T03-T14"), &d, &c).rule, "other-mode");
     assert_eq!(reads() - before, 1);
     let before = reads();
-    let none = format!("echo '[\"{}\", \"\"]'", dir.display());
+    let none = format!("[\"{}\", \"\"]", dir.display());
     assert_eq!(
         spec("MODE 4: PLAN REVIEW", &d, &ctx(&d, NO_STALE, &none)).rule,
         "other-mode"
@@ -879,7 +886,7 @@ fn inside_a_repository_the_clone_is_its_top_level() {
 #[test]
 fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&d);
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&d);
     std::fs::create_dir_all(tree.join("specs/301-x")).unwrap();
     std::fs::write(tree.join("specs/301-x/spec.md"), "# 301\n").unwrap();
     let c = plain(&tree);
@@ -957,7 +964,7 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
 fn t87_s_five_rounds_count_through_their_clears() {
     let d = world("plan-t87");
     let dir = d.join("specs/301-x");
-    let other = format!("echo '[\"{}\", \"T01\"]'", dir.display());
+    let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
     let stub = format!("### T87 {}", l7r_base::plan_text::STUB_TITLE);
     let accept = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T79"], "blocks": ["### T79 D", stub, "### T87 Approach (checklist part A)"]});

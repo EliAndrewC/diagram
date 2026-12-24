@@ -11,11 +11,7 @@ use super::tests::{ctx, refused, ruled, spec, world, NO_STALE};
 fn a_capped_round_the_arbiter_ruled_is_not_held_as_owed() {
     let d = world("plancap-ruled");
     let dir = d.join("specs/301-x");
-    let c = ctx(
-        &d,
-        NO_STALE,
-        &format!("echo '[\"{}\", \"T14\"]'", dir.display()),
-    );
+    let c = ctx(&d, NO_STALE, &format!("[\"{}\", \"T14\"]", dir.display()));
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
     std::fs::write(

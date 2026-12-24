@@ -47,3 +47,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T64 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T67, the conversion of `HOST_REPO_NO_GIT_WRITES`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T34 [perf] [kind: speed/tooling] [benefit: unknown, GUESS] the Stop rules' patterns of rust/guard/questions (escalation_hooks.rs, promise.rs and promise/: defer, underway, landing, estimate) are built at every Stop whose message reaches them: 28 patterns, 1.08 s of building one after another in a dev test build at load 92, twelve of them 22 to 229 ms each (491 T48, 2026-12-24, method: each pattern of l7r_base::regex::BUILT built again and timed) - build a pattern only where its trigger words stand in the text (regex::Lazy's could), or write the heaviest as word lists
+      research: rendering
+- [ ] T65 [perf] [kind: speed/tooling] [benefit: unknown, GUESS] two tests of rust/guard/session/src/guards/workflow_hooks/tests.rs still start gate scripts (each_unit_meets_the_agent_hooks_and_the_first_refusal_refuses_the_run 24 starts, 72 ms; the_answers 5 starts) and a_builder_s_agent_call_is_held_to_the_builder_brief takes 164 ms for a cause not profiled: answer the gate by testkit::launcher, profile the third (milliseconds the least of ten passes, 2026-12-24, 491 T48)
+      research: rendering

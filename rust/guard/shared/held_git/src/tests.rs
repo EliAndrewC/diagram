@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_base::tempdir::{Held, TempDir};
 
-use super::{answer, given, mirrored, output, run, sharing, stage};
+use super::{answer, dated, given, mirrored, output, run, sharing, stage};
 
 mod e2e;
 
@@ -37,6 +37,33 @@ fn a_linked_tree_stands_at_its_commit() {
     std::fs::write(format!("{tree}/f.md"), "changed\n").unwrap();
     assert_eq!(run(&tree, &["status", "--porcelain"]).out, " M f.md");
     assert_eq!(run(at, &["status", "--porcelain"]).out, "");
+}
+
+// A file's text is found by its id, as `rev-parse` gives it.
+#[test]
+fn a_file_s_text_is_found_by_its_id() {
+    let held = top("by-id");
+    run(&held, &["init", "-q"]);
+    std::fs::write(format!("{}/f.md", *held), "one\ntwo\n").unwrap();
+    run(&held, &["add", "f.md"]);
+    run(&held, &["commit", "-q", "-m", "x"]);
+    let id = run(&held, &["rev-parse", "HEAD:f.md"]).out;
+    assert_eq!(run(&held, &["cat-file", "-p", &id]).out, "one\ntwo");
+}
+
+// A commit made under a date bears it, one made after it is made now, and a date inside another ends at its own.
+#[test]
+fn a_dated_commit_bears_its_date() {
+    let held = top("dated");
+    let commit = || {
+        run(&held, &["commit", "-q", "--allow-empty", "-m", "x"]);
+        let said = run(&held, &["show", "-s", "--format=%ct", "HEAD"]).out;
+        said.parse::<u64>().unwrap()
+    };
+    run(&held, &["init", "-q"]);
+    let (inner, outer) = dated(Some(1_000), || (dated(Some(2_000), commit), commit()));
+    assert_eq!((inner, outer), (2_000, 1_000));
+    assert!(commit() > 1_700_000_000);
 }
 
 #[test]

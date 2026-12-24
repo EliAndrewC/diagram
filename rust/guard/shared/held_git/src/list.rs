@@ -108,6 +108,7 @@ impl Repo {
         let Some(mut each) = self.walked(from, &args) else {
             return refused(128, "fatal: bad revision");
         };
+        each = self.picked(&args, each);
         let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
         each.retain(|c| says(c, &w));
         if let Some(from) = option("--since=@") {
@@ -337,25 +338,31 @@ impl Repo {
         fails(i32::from(out.is_empty())).saying(out)
     }
 
-    // `diff-tree`: the files a commit changed on its one parent, nothing of a merge or a first commit, or what changed between two.
+    // `diff-tree`: the files a commit changed on its one parent, nothing of a merge, or of a first commit but with `--root`, or what
+    // changed between two.
     pub fn diff_tree(&self, from: &str, w: &Words) -> Said {
+        let none = Tree::new();
         let sides = match w.free[..] {
             [one] => {
                 let Some(c) = self.commit_of(one) else {
                     return fails(128);
                 };
                 match &c.parents[..] {
-                    [parent] => Some((self.commit_of(parent).unwrap(), c)),
+                    [parent] => Some((&self.commit_of(parent).unwrap().tree, &c.tree)),
+                    [] if w.has("--root") => Some((&none, &c.tree)),
                     _ => return said(""),
                 }
             }
-            _ => self.commit_of(w.free[0]).zip(self.commit_of(w.free[1])),
+            _ => {
+                let of = |rev: &str| self.commit_of(rev).map(|c| &c.tree);
+                of(w.free[0]).zip(of(w.free[1]))
+            }
         };
         let Some((a, b)) = sides else {
             return fails(128);
         };
         let specs = self.specs(from, &w.paths).unwrap();
-        let (a, b) = (limited(&a.tree, &specs), limited(&b.tree, &specs));
+        let (a, b) = (limited(a, &specs), limited(b, &specs));
         let mut found = changes(&a, &b, w.has("-M"));
         let mut flags = w.flags.iter();
         if let Some(letter) = flags.find_map(|f| f.strip_prefix("--diff-filter=")) {

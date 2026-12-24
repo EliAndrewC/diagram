@@ -42,8 +42,16 @@ type Repos = Arc<Mutex<Vec<Repo>>>;
 thread_local! {
     // The repositories this test thread made, or was given by [`sharing`].
     static REPOS: RefCell<Repos> = RefCell::default();
-    // The time a command's `GIT_COMMITTER_DATE` gives, while that command is answered.
+    // The time a command's `GIT_COMMITTER_DATE` gives, while that command is answered, or [`dated`] a run of them.
     static GIVEN: Cell<Option<u64>> = const { Cell::new(None) };
+}
+
+// `make` run with each commit it makes dated `when`, as `GIT_COMMITTER_DATE` and `GIT_AUTHOR_DATE` date the real git's; none is now.
+pub fn dated<T>(when: Option<u64>, make: impl FnOnce() -> T) -> T {
+    let before = GIVEN.replace(when);
+    let made = make();
+    GIVEN.set(before);
+    made
 }
 
 // The time a commit or a ref's move is made at, in seconds: the one its command gives, else the clock's.
@@ -53,7 +61,7 @@ fn now() -> u64 {
 }
 
 // The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>`; None where it sets none.
-fn dated(cmd: &Command) -> Option<u64> {
+fn date_of(cmd: &Command) -> Option<u64> {
     let mut set = cmd.get_envs().filter(|(k, _)| *k == "GIT_COMMITTER_DATE");
     let date = set.next()?.1?.to_str()?;
     date.strip_prefix('@')?.split(' ').next()?.parse().ok()
@@ -300,10 +308,8 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<_> = cmd.get_args().map(OsStr::to_string_lossy).collect();
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
-    GIVEN.set(dated(cmd));
-    let told = given(dir, &words, input);
-    GIVEN.set(None);
-    told
+    let when = date_of(cmd).or(GIVEN.get());
+    dated(when, || given(dir, &words, input))
 }
 
 // [`output`]'s answer to `git <words>` started in `dir`.

@@ -440,6 +440,7 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
         let text = String::from_utf8(done.stdout).unwrap();
         (done.status.code(), text.replace(at, "<top>"))
     };
+    let kinds = "--batch-check=%(objectname) %(objecttype)";
     let asks = "HEAD:a.md\nHEAD:none.md\nnowhere:a.md\nHEAD:whole.md\n";
     let questions = |at: &str| {
         [
@@ -451,6 +452,7 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
             given(at, &["ls-files", "--", "none"], None),
             given(at, &["rev-parse", "--show-toplevel"], None),
             given(at, &["cat-file", "--batch"], Some(asks)),
+            given(at, &["cat-file", kinds], Some(asks)),
         ]
     };
     let mut said = Vec::new();
