@@ -21,3 +21,7 @@ Findings, questions and offers reach the GM only after an independent check has 
   (`MODE: PROMISE`) has ruled it and `make promise-ruled` recorded that, one recorded ruling ending the hold for every
   promise then open; ruled NOT ENFORCED, the message says it is an intention and no guarantee. No such change in
   the line: `PROMISE_OK: <why>`.
+- `lapse_mended`: a final message that answers the GM, admits a lapse of the session's own and says nothing that mends it is held, once a
+  message, some seconds after the turn's end: the session is woken with the sentence. A small model reads for it. Tell him the fix in hand,
+  the task that holds it, or why nothing is owed; where the reader is wrong, go on and say nothing of it. No escape, since it holds
+  nothing back.

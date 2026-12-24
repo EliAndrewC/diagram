@@ -97,3 +97,14 @@
 - **Measurements**: what was owed and what was written.
   - `2026-12-24T20-41-49Z`: 318 owings ever, 165 of them by red gates, the last on 2026-11-29; 198 part B headings and 5,544 Approach headings in
     `specs/`; one owing withdrawn.
+
+## 2026-12-24: the questions of map work are this decision's (526 T78)
+
+- **Weighed**: whose rule it is that map work answers `docs/process/map-work-checklist.md`, a list 503 T44 wrote and no rule named:
+  this decision, `PLAN_LINTED_BEFORE_REVIEW`, `MAP_RULE_KEPT_BY_ITS_PLACER`, or an ident of its own.
+- **Taken**: `map_work_questioned`, here. The placement checklist's first question is a yes: the same rule, an approach answered in the
+  plan, for the same reason, that no check can judge it.
+- **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`: it holds what a script can find, and no script asks these. It keeps question 16 alone.
+- **Rejected**: `MAP_RULE_KEPT_BY_ITS_PLACER`: its rule is one of those asked (question 3), not the asking.
+- **Rejected**: an ident of its own: one that stands fits.
+- **Reopens**: a map task lands with a question of its occasion unanswered, and the fault it asks about is found after.

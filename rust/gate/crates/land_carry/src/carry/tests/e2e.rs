@@ -89,15 +89,20 @@ fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
 #[test]
 fn a_merge_drivers_words_are_no_stage_and_a_refused_stage_is_in_gits_words() {
     let (_dir, root, builder) = trees_in(repo("foresee-loud"));
-    let loud = "echo left to git >&2; true %O %A %B";
-    git(&root, &["config", "merge.loud.driver", loud]);
+    // it writes down where it ran too: git's files for a driver stand there, and an ask ended at its limit left them in the root
+    let at = root.with_file_name("ran-in");
+    let loud = format!(
+        "ls -a > '{}'; pwd >> '{0}'; echo left to git >&2; true %O %A %B",
+        at.display()
+    );
+    git(&root, &["config", "merge.loud.driver", &loud]);
     let base = [
         (".gitattributes", "loud.txt merge=loud\n"),
         ("loud.txt", "base\n"),
     ];
     commit(&root, "base", &base);
-    let at = git(&root, &["rev-parse", "HEAD"]);
-    git(&builder, &["checkout", "-q", "--detach", &at]);
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    git(&builder, &["checkout", "-q", "--detach", &first]);
     let side = |t: &str| (format!("{t}\n"), format!("fn {t}() {{}}\n"));
     for (tree, t) in [(&root, "theirs"), (&builder, "mine")] {
         let (text, code) = side(t);
@@ -108,6 +113,9 @@ fn a_merge_drivers_words_are_no_stage_and_a_refused_stage_is_in_gits_words() {
     let met = stops(&root, &sha, &onto).unwrap();
     assert_eq!(met.len(), 1, "{met:?}");
     has(&met[0], "rust/lib.rs (");
+    let ran = std::fs::read_to_string(&at).unwrap();
+    has(&ran, ".merge_file_");
+    has(&ran, "/l7r-l7r-foresee-p");
     let refused = stopped_index(&root, &onto, "no stage\n", &[]).unwrap_err();
     has(
         &refused,

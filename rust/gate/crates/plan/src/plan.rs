@@ -50,6 +50,7 @@ use l7r_base::log::{civil, write as log_write, Entry};
 use l7r_base::{escape, sha256};
 use serde_json::{json, Value};
 
+pub use history::blobs;
 use history::History;
 pub use procedure::{
     gate_in as procedure_gate_in, procedure_of, AS as PROCEDURE_ROW, HAND_IN_MARK,

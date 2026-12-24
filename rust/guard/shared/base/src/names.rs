@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 pub const QUEUE_FILE: &str = "queue.txt";
 // The pool's log, in the git common directory, where `make builder-done` writes a `done` line.
 pub const POOL_LOG: &str = "builder-pool.log";
+// The hand-ins' `built_on` lists, beside [`POOL_LOG`] and out of its lines: a `done` line's commit and the commits its base held.
+pub const POOL_BUILT: &str = "builder-pool-built.jsonl";
 // Where a done commit is kept until it is carried: `refs/l7r/done/<feature>-<task>`.
 pub const DONE_REFS: &str = "refs/l7r/done/";
 // A paperwork tree's name before its dispatch's (`make paperwork-tree`).

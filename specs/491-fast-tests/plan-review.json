@@ -1182,6 +1182,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T70 (trials, tree and diffrun)": {
+   "sha256": "6342606691379d49eb304166982919ad3cf626ad14d86a2d794245a169b14162",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "8d2acee403d5a5e14773753aee613482d8ba37838e6d1f4c2f4292fd390ed950",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "3ecd2bec38f70d6c4fbdac11c01aa31d2cd4427b64e129ef67c2e3e14788ae5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T77 (no-poll quotes what follows an unquoted `pgrep -f` pattern: 491 T58's finding, 2026-12-22)": {
+   "sha256": "5bb5c57ec4c3fd27eba9c112b5519228b0d7b3c1c10131c96d02c3a1191ce2a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "c3de21b41979a7ada01772ca0eab09b74dbcc9241c1a41ec19324028951970f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8325,6 +8355,123 @@
      "why": "FR-006 asks for a written record of the serial seconds before and after with the load, not for a file of a given name; the block waives none of FR-006's other figures."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T70 (trials, tree and diffrun)",
+    "### T70 Approach (checklist part A)",
+    "### T70 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A2",
+     "summary": "tree and trials fixtures' git helpers ask the in-memory repository instead of real git; no product line changes for it",
+     "class": "within",
+     "why": "FR-001 asks that unit tests run no git subprocess; the GM asked for slow tests to be rewritten, which this does at the cause."
+    },
+    {
+     "id": "A3",
+     "summary": "What the git in memory lacks is added to it, each addition held to the real git by a step in its own e2e",
+     "class": "within",
+     "why": "Needed for A2, and the check against the real git keeps the tests meaning what they meant (FR-004)."
+    },
+    {
+     "id": "A4a",
+     "summary": "diffrun's run::command asks a test-build stand-in first, for the fixture's side, setup, true and cat only; one test runs every mode both ways and compares",
+     "class": "within",
+     "why": "Takes the started programs out of the tests; only in a test build, and the real path is still checked in every mode."
+    },
+    {
+     "id": "A4b",
+     "summary": "A signal's death, a missing program and a timeout still start real programs in diffrun's tests",
+     "class": "within",
+     "why": "Not git or make, so FR-001 is untouched; any at the lower bar or over still owes its row and reason (A7), as the task line allows."
+    },
+    {
+     "id": "A4c",
+     "summary": "keys.rs asks its revision's tree through l7r_base::spawn",
+     "class": "within",
+     "why": "A routing change that lets tests answer it from values; the behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "A5",
+     "summary": "diffrun's clone, sparse checkout and reset tests stay on the real git in e2e modules, at most five a module; the reset module's sixth case runs in another case's world",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to KEPT_E2E (5) real-git tests a module, each with its reason. The reason given is that git's effect on disk is the thing tested. The module over the cap is brought to it by merging a case, not by raising the cap."
+    },
+    {
+     "id": "A6",
+     "summary": "derivation.rs finds a section by its lines instead of a regex, with each edge stated in a test",
+     "class": "within",
+     "why": "Removes a cause of slow tests that is not git; the answer is the same (FR-004)."
+    },
+    {
+     "id": "A7",
+     "summary": "Every kept test at the lower bar or over has a row with times and reason in kept-slow/T70.tsv, and the merged test is mapped to the one now checking its decision",
+     "class": "within",
+     "why": "The GM: definitely over 100 ms and probably over 10 ms if doable; the task line and FR-004 ask for a kept test's reason and a removed test's successor. A file at another path than D4's map file cuts nothing asked."
+    },
+    {
+     "id": "A8",
+     "summary": "Other crates' tests that start git are left to their own tasks in this feature",
+     "class": "within",
+     "why": "The task line names three crates; the rest remains in the feature's work and is not dropped."
+    },
+    {
+     "id": "C9",
+     "summary": "Done when all tests pass, none is over the upper bar without a reason, and every one over the lower bar has its row",
+     "class": "within",
+     "why": "Matches the GM's two bars and the task line's allowance for a kept test named with its reason."
+    },
+    {
+     "id": "P5",
+     "summary": "Before and after measured as serial seconds of the old and new binaries, with the host's load, in the report and the TSV",
+     "class": "within",
+     "why": "This is FR-006's serial-seconds half. The section does not say the tier's test minutes and split are left out, so FR-006 still owes them in the landing's record."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T77 (no-poll quotes what follows an unquoted `pgrep -f` pattern: 491 T58's finding, 2026-12-22)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Fix the shared pattern PROCMATCH in wait.rs, not the path the task line names, so an unquoted pattern ends where the shell ends its words",
+     "class": "within",
+     "why": "It fixes the task's reported fault, the parenthesis taken into the quotes, at its cause, and covers the backtick, redirect, new line, option and trailing space forms of the same fault. The path is a correction of the session's own task line, not of the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "Plain words after an unquoted pattern stay in it, as before (make done becomes '[m]ake done')",
+     "class": "within",
+     "why": "Existing behavior held by an older case, outside the reported fault, and stated openly. It leaves none of the reported forms unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "A backslash-escaped character belongs to the word and the rewrite drops the backslash",
+     "class": "within",
+     "why": "The added quotes would otherwise keep a backslash the shell removes, so dropping it keeps the pattern the session asked for."
+    },
+    {
+     "id": "D4",
+     "summary": "self_matching reads the same shorter pattern, so an unquoted pattern that matches its own command is now refused where the over-read had hidden it; no message changes",
+     "class": "within",
+     "why": "The standing rule WAIT_BOUNDED_BY_PRODUCER.no_self_match applied to the true pattern; nothing asked for is lost, and a check catching what it is meant to catch is expected."
+    },
+    {
+     "id": "D5",
+     "summary": "MAKEWAIT, beside it, and quoted patterns are left as they are",
+     "class": "within",
+     "why": "The section says MAKEWAIT's character set already ends before a parenthesis and the reported fault is in unquoted patterns only, so no defect is left."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -11840,6 +11987,118 @@
      "summary": "Before and after are taken by the census's scripts with the host's load, kept in kept-slow/T69.tsv and the report, with no results file of its own",
      "class": "within",
      "why": "FR-006 asks for a written record of the serial seconds before and after with the load, not for a file of a given name; the block waives none of FR-006's other figures."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T70": {
+   "section_sha256": "0130a25c4f12835fcad111d3fb0482d5cc9eecd01f3a9d8f0609211592eab71b",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A2",
+     "summary": "tree and trials fixtures' git helpers ask the in-memory repository instead of real git; no product line changes for it",
+     "class": "within",
+     "why": "FR-001 asks that unit tests run no git subprocess; the GM asked for slow tests to be rewritten, which this does at the cause."
+    },
+    {
+     "id": "A3",
+     "summary": "What the git in memory lacks is added to it, each addition held to the real git by a step in its own e2e",
+     "class": "within",
+     "why": "Needed for A2, and the check against the real git keeps the tests meaning what they meant (FR-004)."
+    },
+    {
+     "id": "A4a",
+     "summary": "diffrun's run::command asks a test-build stand-in first, for the fixture's side, setup, true and cat only; one test runs every mode both ways and compares",
+     "class": "within",
+     "why": "Takes the started programs out of the tests; only in a test build, and the real path is still checked in every mode."
+    },
+    {
+     "id": "A4b",
+     "summary": "A signal's death, a missing program and a timeout still start real programs in diffrun's tests",
+     "class": "within",
+     "why": "Not git or make, so FR-001 is untouched; any at the lower bar or over still owes its row and reason (A7), as the task line allows."
+    },
+    {
+     "id": "A4c",
+     "summary": "keys.rs asks its revision's tree through l7r_base::spawn",
+     "class": "within",
+     "why": "A routing change that lets tests answer it from values; the behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "A5",
+     "summary": "diffrun's clone, sparse checkout and reset tests stay on the real git in e2e modules, at most five a module; the reset module's sixth case runs in another case's world",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to KEPT_E2E (5) real-git tests a module, each with its reason. The reason given is that git's effect on disk is the thing tested. The module over the cap is brought to it by merging a case, not by raising the cap."
+    },
+    {
+     "id": "A6",
+     "summary": "derivation.rs finds a section by its lines instead of a regex, with each edge stated in a test",
+     "class": "within",
+     "why": "Removes a cause of slow tests that is not git; the answer is the same (FR-004)."
+    },
+    {
+     "id": "A7",
+     "summary": "Every kept test at the lower bar or over has a row with times and reason in kept-slow/T70.tsv, and the merged test is mapped to the one now checking its decision",
+     "class": "within",
+     "why": "The GM: definitely over 100 ms and probably over 10 ms if doable; the task line and FR-004 ask for a kept test's reason and a removed test's successor. A file at another path than D4's map file cuts nothing asked."
+    },
+    {
+     "id": "A8",
+     "summary": "Other crates' tests that start git are left to their own tasks in this feature",
+     "class": "within",
+     "why": "The task line names three crates; the rest remains in the feature's work and is not dropped."
+    },
+    {
+     "id": "C9",
+     "summary": "Done when all tests pass, none is over the upper bar without a reason, and every one over the lower bar has its row",
+     "class": "within",
+     "why": "Matches the GM's two bars and the task line's allowance for a kept test named with its reason."
+    },
+    {
+     "id": "P5",
+     "summary": "Before and after measured as serial seconds of the old and new binaries, with the host's load, in the report and the TSV",
+     "class": "within",
+     "why": "This is FR-006's serial-seconds half. The section does not say the tier's test minutes and split are left out, so FR-006 still owes them in the landing's record."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T77": {
+   "section_sha256": "7255132d7a94cd75b06a2d8458e8492d874ea4ad1dc420a4c7252724be27d65b",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Fix the shared pattern PROCMATCH in wait.rs, not the path the task line names, so an unquoted pattern ends where the shell ends its words",
+     "class": "within",
+     "why": "It fixes the task's reported fault, the parenthesis taken into the quotes, at its cause, and covers the backtick, redirect, new line, option and trailing space forms of the same fault. The path is a correction of the session's own task line, not of the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "Plain words after an unquoted pattern stay in it, as before (make done becomes '[m]ake done')",
+     "class": "within",
+     "why": "Existing behavior held by an older case, outside the reported fault, and stated openly. It leaves none of the reported forms unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "A backslash-escaped character belongs to the word and the rewrite drops the backslash",
+     "class": "within",
+     "why": "The added quotes would otherwise keep a backslash the shell removes, so dropping it keeps the pattern the session asked for."
+    },
+    {
+     "id": "D4",
+     "summary": "self_matching reads the same shorter pattern, so an unquoted pattern that matches its own command is now refused where the over-read had hidden it; no message changes",
+     "class": "within",
+     "why": "The standing rule WAIT_BOUNDED_BY_PRODUCER.no_self_match applied to the true pattern; nothing asked for is lost, and a check catching what it is meant to catch is expected."
+    },
+    {
+     "id": "D5",
+     "summary": "MAKEWAIT, beside it, and quoted patterns are left as they are",
+     "class": "within",
+     "why": "The section says MAKEWAIT's character set already ends before a parenthesis and the reported fault is in unquoted patterns only, so no defect is left."
     }
    ],
    "verdict": "CLEAR"

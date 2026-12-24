@@ -33,20 +33,30 @@ static FORBIDDEN: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
     ]
 });
 
-// A `## <title>` section, to the next one.
-fn section(title: &str) -> Regex {
-    py_re(&format!(r"(?ms)^## {title}\b(.*?)(?=^## |\Z)"))
+// The first `## <title>` section of `text`, to the next one: whole, and from the end of its title on. Read by its lines, since a regex
+// that stops before the next heading tries every character of the section for one.
+pub(super) fn section<'a>(title: &str, text: &'a str) -> Option<[&'a str; 2]> {
+    let headed = |at: usize| {
+        let rest = text[at..].strip_prefix("## ")?.strip_prefix(title)?;
+        let ends = |c: char| !c.is_alphanumeric() && c != '_';
+        rest.chars().next().is_none_or(ends).then_some(at)
+    };
+    let mut lines = std::iter::once(0).chain(text.match_indices('\n').map(|(i, _)| i + 1));
+    let at = lines.by_ref().find_map(headed)?;
+    let end = lines.find(|&i| text[i..].starts_with("## "));
+    let whole = &text[at..end.unwrap_or(text.len())];
+    Some([whole, &whole["## ".len() + title.len()..]])
 }
 
-pub(super) static CONTRACT: LazyLock<Regex> = LazyLock::new(|| section("Contract"));
+pub(super) const CONTRACT: &str = "Contract";
 // The sections whose fields are checked. Each field is asked because a derivation can go wrong there and still look complete: a bound
 // called "per item" that holds only over the run (the scope), a cheaper algorithm never considered (the alternatives), a "once" term with
 // no bound (the worst case).
-static COUNT: LazyLock<Regex> = LazyLock::new(|| section("The count, factor by factor"));
-static ALTERNATIVES: LazyLock<Regex> = LazyLock::new(|| section("Cheaper algorithms considered"));
-static TOTALS: LazyLock<Regex> = LazyLock::new(|| section("Totals"));
-static INDEXES: LazyLock<Regex> = LazyLock::new(|| section("Indexes"));
-static ANSWERS: LazyLock<Regex> = LazyLock::new(|| section("Earlier findings"));
+const COUNT: &str = "The count, factor by factor";
+const ALTERNATIVES: &str = "Cheaper algorithms considered";
+const TOTALS: &str = "Totals";
+const INDEXES: &str = "Indexes";
+const ANSWERS: &str = "Earlier findings";
 
 const COLUMNS: [&str; 5] = ["factor", "scope", "value", "reason", "worst case"];
 const SCOPES: [&str; 3] = ["per item", "over the run", "once"];
@@ -122,8 +132,8 @@ fn finditer(re: &Regex, text: &str) -> Vec<Vec<String>> {
 }
 
 // A section's body (its group 1), "" when it is absent.
-fn body(re: &Regex, text: &str) -> String {
-    search(re, text).map(|g| g[1].clone()).unwrap_or_default()
+fn body<'a>(title: &str, text: &'a str) -> &'a str {
+    section(title, text).map(|g| g[1]).unwrap_or_default()
 }
 
 // A run of digits as a number; none for one past an `i64`, and none for the non-ASCII digits that `\d` matches too.
@@ -169,8 +179,8 @@ fn cells(line: &str) -> Vec<String> {
 
 // The count section's table lines.
 fn table_lines(text: &str) -> Vec<String> {
-    let count = body(&COUNT, text);
-    splitlines(&count)
+    let count = body(COUNT, text);
+    splitlines(count)
         .into_iter()
         .filter(|ln| strip(ln).starts_with('|'))
         .map(str::to_owned)
@@ -182,8 +192,8 @@ fn table_lines(text: &str) -> Vec<String> {
 // takes its later figures.
 fn row_values(text: &str) -> Vec<(String, BTreeMap<i64, String>)> {
     let mut out: Vec<(String, BTreeMap<i64, String>)> = Vec::new();
-    let count = body(&COUNT, text);
-    for ln in splitlines(&count) {
+    let count = body(COUNT, text);
+    for ln in splitlines(count) {
         let c = cells(ln);
         if !strip(ln).starts_with('|')
             || c.len() != COLUMNS.len()
@@ -396,7 +406,7 @@ pub(super) fn fixed0(x: f64) -> String {
 // size, so that no term is left out of the total; a row with no figure at a size is refused too, or it would escape this check.
 fn total_problems(text: &str) -> R<Vec<String>> {
     let sz = sizes(text);
-    let Some(sec) = search(&TOTALS, text) else {
+    let Some(sec) = section(TOTALS, text) else {
         let joined: Vec<String> = sz.iter().map(i64::to_string).collect();
         return Ok(vec![format!(
             "a `## Totals` section: one line per size, `- at <{}>: <expression> = <value>`",
@@ -404,7 +414,7 @@ fn total_problems(text: &str) -> R<Vec<String>> {
         )]);
     };
     let mut found: BTreeMap<i64, (String, String)> = BTreeMap::new();
-    for g in finditer(&TOTAL, &sec[1]) {
+    for g in finditer(&TOTAL, sec[1]) {
         // a size past an `i64` is none of the four, so nothing is asked of it
         if let Some(h) = int(&g[1]) {
             found.insert(h, (g[2].clone(), g[3].clone()));
@@ -477,9 +487,9 @@ fn reference_problems(text: &str) -> Vec<String> {
         .and_then(|(_, at)| at.get(&40))
         .cloned()
         .unwrap_or_default();
-    let total = search(&TOTALS, text)
+    let total = section(TOTALS, text)
         .and_then(|sec| {
-            finditer(&TOTAL, &sec[1])
+            finditer(&TOTAL, sec[1])
                 .into_iter()
                 .find(|g| int(&g[1]) == Some(40))
                 .map(|g| g[3].clone())
@@ -516,7 +526,7 @@ fn reference_problems(text: &str) -> Vec<String> {
 
 // Whether the derivation says a grid or spatial index is used.
 fn index_used(text: &str) -> bool {
-    search(&ALTERNATIVES, text).is_some_and(|alts| USED.is_match(&alts[1]).unwrap_or(false))
+    section(ALTERNATIVES, text).is_some_and(|alts| USED.is_match(alts[1]).unwrap_or(false))
 }
 
 // The count table's factors, lowered, the header and its rule left out.
@@ -534,9 +544,9 @@ fn factors(text: &str) -> Vec<String> {
 // ft.
 fn index_problems(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    let entries: Vec<(String, String)> = search(&INDEXES, text)
+    let entries: Vec<(String, String)> = section(INDEXES, text)
         .map(|sec| {
-            finditer(&INDEX, &sec[1])
+            finditer(&INDEX, sec[1])
                 .into_iter()
                 .map(|g| (strip(&g[1]).to_owned(), g[2].clone()))
                 .collect()
@@ -599,11 +609,9 @@ pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
         Ok(pool) => (pool, Vec::new()),
         Err(why) => (None, vec![why]),
     };
-    let contract = search(&CONTRACT, text)
-        .map(|g| g[0].clone())
-        .unwrap_or_default();
+    let contract = section(CONTRACT, text).map(|g| g[0]).unwrap_or_default();
     let mut lines: BTreeMap<String, String> = BTreeMap::new();
-    for g in finditer(&CONTRACT_LINE, &contract) {
+    for g in finditer(&CONTRACT_LINE, contract) {
         lines.insert(lower(&g[1]), strip(&g[2]).to_owned());
     }
     // What the stage keeps is asked beside what it reads and writes: the cohort properties and the research claims are rules asked of a
@@ -650,9 +658,9 @@ pub(super) fn form_problems(text: &str) -> R<Vec<String>> {
             out.push("a row for each factor of the count".to_owned());
         }
     }
-    let alts = body(&ALTERNATIVES, text);
+    let alts = body(ALTERNATIVES, text);
     let mut said: BTreeMap<String, String> = BTreeMap::new();
-    for g in finditer(&SAID, &alts) {
+    for g in finditer(&SAID, alts) {
         said.insert(lower(strip(&g[1])), strip(&g[2]).to_owned());
     }
     for a in STANDARD {
@@ -742,9 +750,9 @@ pub(super) fn verdict_files(dir: &Path, stage: &str) -> Vec<std::path::PathBuf> 
 pub(super) fn answer_problems(src: &Path, text: &str) -> R<Vec<String>> {
     let name = src.file_name().and_then(|n| n.to_str()).unwrap_or_default();
     let stage = name.strip_suffix(".derivation.md").unwrap_or(name);
-    let have: Vec<(Option<usize>, Option<usize>)> = search(&ANSWERS, text)
+    let have: Vec<(Option<usize>, Option<usize>)> = section(ANSWERS, text)
         .map(|sec| {
-            finditer(&ANSWER, &sec[1])
+            finditer(&ANSWER, sec[1])
                 .into_iter()
                 .map(|g| (g[1].parse().ok(), g[2].parse().ok()))
                 .collect()

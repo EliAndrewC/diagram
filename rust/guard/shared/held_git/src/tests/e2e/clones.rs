@@ -95,12 +95,30 @@ a/in/w rev-parse HEAD
 put @/a/in/w/.git gitdir:/nowhere
 a/in/w status --porcelain
 put @/a/in/c/.git/index garbled
-a/in/c status --porcelain";
+a/in/c status --porcelain
+a checkout -q main
+a log -g --date=unix --format=%H HEAD
+put @/a/.gitignore kept/one.md
+put @/a/plain.txt plain
+a add -A
+a commit -q --allow-empty -m five
+a log -g -1 --date=unix --format=%H HEAD
+a clone -q --shared --no-checkout @/a @/n
+n rev-parse HEAD
+n log -g --date=unix --format=%H HEAD
+n checkout -q --detach HEAD~1
+n status --porcelain
+n ls-files
+a commit -q --allow-empty -m six
+a rev-parse HEAD
+n fetch -q @/a $
+a rev-parse HEAD
+n cat-file -e $";
 
 // The answers of `git` to each step under a directory of its own, each id named by its place among those met.
 fn asked(git: &dyn Fn(&str, &[&str]) -> (i32, String)) -> Vec<String> {
     let at = top("clones");
-    for dir in ["a", "e"] {
+    for dir in ["a", "e", "n"] {
         std::fs::create_dir(Path::new(at.as_str()).join(dir)).unwrap();
     }
     let (mut said, mut met, mut last) = (Vec::new(), Vec::new(), String::new());

@@ -40,6 +40,7 @@ use l7r_base::names::own;
 use l7r_lane_facts::runner::OPEN_FIELD;
 use serde_json::Value;
 
+pub mod built;
 pub mod kept;
 pub mod promotion;
 pub mod tail;
@@ -109,11 +110,16 @@ const MOST_PARTS: usize = 8;
 // their order are those of one thread; a part whose thread cannot start is parsed on the caller's.
 #[must_use]
 pub fn parse_lines(text: &str) -> Vec<Value> {
+    parse_by(text, objects)
+}
+
+// [`parse_lines`] by the parse `each` of a part.
+fn parse_by(text: &str, each: fn(&str) -> Vec<Value>) -> Vec<Value> {
     let parts = parts(text, PART_BYTES, MOST_PARTS);
     if parts.len() < 2 {
-        return objects(text);
+        return each(text);
     }
-    on_threads(&parts, objects, std::thread::Builder::new)
+    on_threads(&parts, each, std::thread::Builder::new)
 }
 
 // A part's lines, each line's object in order: [`parse_lines`]' parse of one part.
@@ -565,29 +571,49 @@ pub fn state_of(lines: &[Value]) -> BatchState {
 // Every batch of the log in the order formed, each with its lines (those carrying its id, from its `batch` line on) and state.
 #[must_use]
 pub fn batches(log: &[Value]) -> Vec<Batch> {
+    let mut out = gathered(log);
+    for (b, lines) in &mut out {
+        b.lines = lines.iter().map(|l| (*l).clone()).collect();
+        // The state is read once a batch from all its lines, not once a line: it depends on the lines alone, so the result is the same,
+        // and the logs are long.
+        b.state = state_of(&b.lines);
+    }
+    out.into_iter().map(|(b, _)| b).collect()
+}
+
+// [`batches`] with no batch's lines: for a reader that asks only what each holds and its state, since the lines are copies of half the
+// log.
+#[must_use]
+pub fn batch_states(log: &[Value]) -> Vec<Batch> {
+    let mut out = gathered(log);
+    for (b, lines) in &mut out {
+        let own: Vec<Value> = lines.iter().map(|l| (*l).clone()).collect();
+        b.state = state_of(&own);
+    }
+    out.into_iter().map(|(b, _)| b).collect()
+}
+
+// Each batch of `log` in the order formed, with its lines, its state not read yet.
+fn gathered(log: &[Value]) -> Vec<(Batch, Vec<&Value>)> {
     #[cfg(any(test, feature = "test-env"))]
     FORMED.set(FORMED.get() + 1);
-    let mut out: Vec<Batch> = Vec::new();
+    let mut out: Vec<(Batch, Vec<&Value>)> = Vec::new();
     for line in log {
         let Some(id) = line["batch"].as_str() else {
             continue;
         };
         if line["event"] == "batch" {
-            out.push(Batch {
+            let batch = Batch {
                 id: id.to_owned(),
                 changes: listed(line, "changes").map(str::to_owned).collect(),
                 lines: Vec::new(),
                 state: BatchState::Carrying,
-            });
+            };
+            out.push((batch, Vec::new()));
         }
-        if let Some(b) = out.iter_mut().rev().find(|b| b.id == id) {
-            b.lines.push(line.clone());
+        if let Some((_, lines)) = out.iter_mut().rev().find(|(b, _)| b.id == id) {
+            lines.push(line);
         }
-    }
-    // The state is read once a batch from all its lines, not once a line: it depends on the lines alone, so the result is the same, and the
-    // logs are long.
-    for b in &mut out {
-        b.state = state_of(&b.lines);
     }
     out
 }

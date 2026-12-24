@@ -2,7 +2,7 @@
 // alone, it is not charged with it, and the search goes on to the change the red is of.
 
 use super::direct::BLOCKING;
-use super::waits::{ejected, hand, step_once, world};
+use super::waits::{ejected, hand, lists_apart, step_once, world};
 use super::*;
 
 // The blocking hand-in: `uses.txt`, red without the `mod.txt` of the change it was built on, and `files`.
@@ -23,9 +23,16 @@ fn runs_at(w: &World, p: &str) -> Vec<(bool, i64)> {
         .collect()
 }
 
+// The cure's list stands in its `done` line, or in the lists' own file.
 #[test]
 fn a_cure_red_for_a_change_the_prefix_lacks_is_not_charged_and_the_red_change_is() {
-    let w = world("cures-absent");
+    for apart in [false, true] {
+        absent(apart);
+    }
+}
+
+fn absent(apart: bool) {
+    let w = world(&format!("cures-absent-{apart}"));
     let start = w.tip(DEVELOP);
     let a = hand(&w, "T02", &[("one.txt", "1\n")], &[]);
     // the search's first prefix ends here, before what the cure was built on
@@ -33,6 +40,9 @@ fn a_cure_red_for_a_change_the_prefix_lacks_is_not_charged_and_the_red_change_is
     let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
     let x = hand(&w, "T04", &[("bad.txt", "b\n")], &[]);
     let b = cure(&w, &[], &[&a, &y, &d]);
+    if apart {
+        lists_apart(&w, &[&b]);
+    }
     step_once(&w);
     assert_eq!(ejected(&w).first(), Some(&x), "never the cure {b}");
     assert!(!ejected(&w).contains(&b));

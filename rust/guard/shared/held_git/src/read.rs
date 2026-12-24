@@ -15,7 +15,13 @@ use crate::Said;
 
 // A text's id as git's object store names it.
 pub(super) fn blob_id(text: &str) -> String {
-    crate::sha1::hex(format!("blob {}\0{text}", text.len()).as_bytes())
+    bytes_id(text.as_bytes())
+}
+
+// [`blob_id`] of a file that need not be text.
+fn bytes_id(bytes: &[u8]) -> String {
+    let head = format!("blob {}\0", bytes.len());
+    crate::sha1::hex(&[head.as_bytes(), bytes].concat())
 }
 
 // An id for what git would name by a hash not worked out here, a commit or a directory: alike for two alike, in the shape of git's. By the
@@ -625,7 +631,7 @@ impl Repo {
     pub fn batch(&self, asks: &str) -> String {
         let mut out = String::new();
         for ask in asks.lines() {
-            let _ = match self.blob(ask) {
+            let _ = match self.text_of(ask) {
                 Some(text) => writeln!(out, "{} blob {}\n{text}", blob_id(&text), text.len()),
                 None if self.is_dir(ask) => writeln!(out, "{} tree 0\n", blob_id("")),
                 None => writeln!(out, "{ask} missing"),
@@ -800,9 +806,9 @@ impl Repo {
     }
 
     pub fn hash_object(&self, from: &str, path: &str) -> Said {
-        let text = self
+        let held = self
             .spec(from, path)
-            .and_then(|p| std::fs::read_to_string(self.top.join(p)).ok());
-        text.map_or_else(|| fails(128), |t| said(blob_id(&t)))
+            .and_then(|p| std::fs::read(self.top.join(p)).ok());
+        held.map_or_else(|| fails(128), |b| said(bytes_id(&b)))
     }
 }

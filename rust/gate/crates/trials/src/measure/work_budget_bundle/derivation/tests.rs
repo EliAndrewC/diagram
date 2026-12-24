@@ -5,7 +5,9 @@
 )]
 
 use super::super::tests::BASE;
-use super::{arith, fixed0, form_problems, int_commas, reference_problems, rounded, sizes};
+use super::{
+    arith, fixed0, form_problems, int_commas, reference_problems, rounded, section, sizes,
+};
 
 fn problems(text: &str) -> Vec<String> {
     form_problems(text).unwrap()
@@ -14,6 +16,20 @@ fn problems(text: &str) -> Vec<String> {
 fn with(from: &str, to: &str) -> Vec<String> {
     assert!(BASE.contains(from), "{from}");
     problems(&BASE.replace(from, to))
+}
+
+// A section is what the pattern `(?ms)^## <title>\b(.*?)(?=^## |\Z)` finds: a title that only opens a longer word is another's, one in the
+// middle of a line is none, and a deeper heading ends nothing.
+#[test]
+fn a_section_runs_from_its_heading_to_the_next() {
+    let text = "x ## Totals\n## Totalsum\nno\n## Totals (ops)\na\n### deep\n## Next\n## Totals\nb";
+    assert_eq!(
+        section("Totals", text),
+        Some(["## Totals (ops)\na\n### deep\n", " (ops)\na\n### deep\n"])
+    );
+    assert_eq!(section("Next", text), Some(["## Next\n", "\n"]));
+    assert_eq!(section("Totals", "## Totals"), Some(["## Totals", ""]));
+    assert_eq!(section("Tot", text), None);
 }
 
 #[test]

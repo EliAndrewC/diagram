@@ -1,0 +1,2 @@
+# one read, its prompt on the command line; the message after "THE GM WROTE:" and "THE MESSAGE:" (escalation_hooks/lapse.rs, `asked`)
+claude -p "<prompt>" --model haiku --effort medium --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<first.txt or second.txt>"

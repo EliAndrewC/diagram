@@ -83,16 +83,14 @@ impl Hasher {
         if let Some(h) = self.cache.get(&key) {
             return Ok(h.clone());
         }
-        let tree = std::process::Command::new("git")
-            .arg("-C")
-            .arg(repo)
-            .args([
-                "rev-parse",
-                "--verify",
-                "--quiet",
-                &format!("{rev}^{{tree}}"),
-            ])
-            .output()
+        let mut asked = std::process::Command::new("git");
+        asked.arg("-C").arg(repo).args([
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            &format!("{rev}^{{tree}}"),
+        ]);
+        let tree = l7r_base::spawn::output(&mut asked)
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())

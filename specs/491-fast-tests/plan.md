@@ -125,7 +125,6 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/19-t67-to-t71.md`
 - `plan/20-t72.md`
 - `plan/21-t73-to-t74.md`
-- `plan/22-t75-to-t77.md`
 - `plan/23-t78.md`
 - `plan/24-t79-to-t83.md`
 - `plan/25-t82-to-t75.md`

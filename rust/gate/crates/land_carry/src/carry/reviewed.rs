@@ -1,8 +1,10 @@
 // A plan review record a pick left unmerged, merged in process beside the merged plan.md: the carried commit's own entries are told from
 // the rest, and what was recorded in the tree while the file stood unmerged is kept.
 
+use std::collections::HashMap;
 use std::path::Path;
 
+use l7r_gate_plan::plan::blobs;
 use l7r_records::features::archive::plan_parts;
 
 use super::super::unfinished::{git, lines};
@@ -14,14 +16,22 @@ use super::{kept_at, RECORD};
 // commit carried from a tree by hand has no ref and names none, and its own entries are those its plan changed.
 fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<String>), String> {
     let dir = path.strip_suffix(RECORD).unwrap_or_default();
+    let sides = [format!("{sha}^"), sha.to_owned()];
+    let files = plans_read(root, dir, &sides);
     // the whole plan at `rev`, its rolled-over parts too; "" where it holds no plan.md
-    let at = |rev: String| -> Result<String, String> {
-        let show = |rel: &str| git(root, &["show", &format!("{rev}:{dir}{rel}")]);
+    let at = |rev: &str| -> Result<String, String> {
+        let show = |rel: &str| {
+            let name = format!("{rev}:{dir}{rel}");
+            match files.get(&name) {
+                Some(text) => Ok((0, text.clone())),
+                None => git(root, &["show", &name]),
+            }
+        };
         if show(plan_parts::PLAN)?.0 != 0 {
             return Ok(String::new());
         }
         let read = |rel: &str| show(rel).ok().filter(|(rc, _)| *rc == 0).map(|(_, t)| t);
-        Ok(plan_parts::full_at(&read, root, &rev, dir))
+        Ok(plan_parts::full_at(&read, root, rev, dir))
     };
     // the feature's name read from its path, in either layout of the spec directories
     let number = l7r_gate_core::spec_dir::feature_of(dir)
@@ -51,7 +61,27 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
         .filter_map(|name| name.strip_prefix(number)?.strip_prefix('-'))
         .map(str::to_owned)
         .collect();
-    Ok((at(format!("{sha}^"))?, at(sha.to_owned())?, tasks))
+    Ok((at(&sides[0])?, at(&sides[1])?, tasks))
+}
+
+// The plan.md of `dir` at each of `revs` and the parts it lists, by `<rev>:<path>`, in two processes: a plan of many parts, a process
+// a part, took longer than the rest of a merge. A file that could not be read is left out.
+fn plans_read(root: &Path, dir: &str, revs: &[String]) -> HashMap<String, String> {
+    let texts = |names: Vec<String>| {
+        let read = blobs(root, &names);
+        let whole = names.into_iter().zip(read);
+        whole.filter_map(|(name, text)| Some((name, text?)))
+    };
+    let plan = |rev: &String| format!("{rev}:{dir}{}", plan_parts::PLAN);
+    let mut files: HashMap<String, String> = texts(revs.iter().map(plan).collect()).collect();
+    let mut parts = Vec::new();
+    for rev in revs {
+        let listed = files.get(&plan(rev)).map(|text| plan_parts::listed(text));
+        let listed = listed.unwrap_or_default().into_iter();
+        parts.extend(listed.map(|part| format!("{rev}:{dir}{part}")));
+    }
+    files.extend(texts(parts));
+    files
 }
 
 // The record of `path` merged from its three sides, written at `files` (base, ours, theirs), beside the merged plan where it is known; then

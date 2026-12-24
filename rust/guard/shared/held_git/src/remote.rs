@@ -58,7 +58,7 @@ pub(super) fn knows(sub: &str, asked: &[&str]) -> bool {
     free.len() > usize::from(sub == "push") && free.iter().all(|w| !w.starts_with(['-', '+']))
 }
 
-// `clone -q [--bare] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `remote get-url --push <name>`,
+// `clone -q [--bare | --shared --no-checkout] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `remote get-url --push <name>`,
 // `remote remove <name>`, `push -q <to> <rev>:<ref>...` or
 // `fetch -q [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
 pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
@@ -66,7 +66,10 @@ pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
         return cloned_bare(repos, &at.join(from), &at.join(to));
     }
     if let ["clone", _, from, to] = words {
-        return cloned(repos, &at.join(from), &at.join(to));
+        return cloned(repos, &at.join(from), &at.join(to), true);
+    }
+    if let ["clone", _, _, _, from, to] = words {
+        return cloned(repos, &at.join(from), &at.join(to), false);
     }
     let Some(here) = innermost(repos, at) else {
         return outside();
@@ -133,8 +136,9 @@ fn moves_to(repo: &Repo, name: &str, id: &str) -> bool {
     on && repo.barred(name).is_none()
 }
 
-// The repository at `from` cloned to `to`: every branch of its kept under `origin`, its own branch made here, its files written.
-fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
+// The repository at `from` cloned to `to`: every branch of its kept under `origin`, its own branch made here, its files written
+// where `files`.
+fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path, files: bool) -> Said {
     let path = from.canonicalize().ok();
     let Some(there) = repos.iter().find(|r| Some(&r.top) == path.as_ref()) else {
         let why = format!("fatal: repository '{}' does not exist", from.display());
@@ -166,8 +170,11 @@ fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
         new.refs.insert(new.head.clone(), on);
     }
     new.moves(&BTreeMap::new());
-    new.fill();
-    new.index_stands();
+    new.stands(&(String::new(), None));
+    if files {
+        new.fill();
+        new.index_stands();
+    }
     new.mirrored = there.mirrored;
     if new.mirrored {
         new.mirror(&BTreeMap::new(), "");
@@ -176,7 +183,8 @@ fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
     fails(0)
 }
 
-// Each ref of `there` that `spec` asks, with the ref it is to be kept at: a branch by its name, `HEAD`, a whole ref, or each ref of a `*`.
+// Each ref of `there` that `spec` asks, with the ref it is to be kept at: a branch by its name, `HEAD`, a whole ref, a commit by its id,
+// or each ref of a `*`.
 fn sought(there: &Repo, spec: &str) -> Vec<(String, String, Option<String>)> {
     let (from, to) = spec
         .split_once(':')
@@ -194,8 +202,9 @@ fn sought(there: &Repo, spec: &str) -> Vec<(String, String, Option<String>)> {
         return each.collect();
     }
     let full = whole(from);
-    let found = there.commit_of(&full).map(|c| c.id.clone());
-    let found = found.map(|id| (full, id, to.map(whole)));
+    let by_id = || there.commit_of(from).filter(|c| c.id == from);
+    let found = there.commit_of(&full).or_else(by_id);
+    let found = found.map(|c| (full, c.id.clone(), to.map(whole)));
     found.into_iter().collect()
 }
 

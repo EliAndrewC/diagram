@@ -64,3 +64,8 @@ enforcement: the ruling is that a guard already holds it, that a named one is ex
 across turns until ruled. The hold matches no wording, so one recorded ruling ends it for every promise then open. A Stop passes while the check is out, for 10 minutes (a GUESS, about five times its longest run found,
 110 s), and is then held until it is sent again. A ruling recorded with no check dispatched counts for nothing, only the check's own
 being a judgment. The escape is for a line that promises no change, as one describing a rule that stands.
+
+`lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds and
+the GM has the message by then: what it buys is that the fix follows at once, unasked. It is kept to the session's own lapses, where most
+holds were right when measured. The model is told to pass a message where it doubts, and how many lapses it passes was not measured. A
+read that fails holds nothing and leaves a `failed-open` row in the guard log. A message written again after a refused Stop is not read.
