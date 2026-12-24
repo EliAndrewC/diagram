@@ -64,3 +64,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T79 [bugfix] [kind: local/tooling] the staging-conflict check of make rust-test and make builder-checks gives up in a tree with uncommitted work: 'git update-index refused the stages' (rust/gate/crates/land_carry/src/carry/foresee.rs:114) and once exit 124, in b6 on 2026-12-24 (491 T52's report); the checks then go on with the conflict unasked
       research: rendering
+- [ ] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T49, the conversion of `REVIEWED_TREE_FROZEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
