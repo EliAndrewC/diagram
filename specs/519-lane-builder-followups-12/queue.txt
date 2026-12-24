@@ -14,3 +14,4 @@ T88 fix crates=- files=docs/process/CONCERN_NEEDS_OWN_IDENT procedure=process-de
 T90 fix crates=- files=docs/process/CONTAINER_MISSING_PROGRAM_SUDO procedure=process-decision-conversion
 T92 fix crates=- files=docs/process/DOWNLOAD_COPY_MARKED_BY_GM procedure=process-decision-conversion
 T93 fix crates=- files=docs/process/EVERYTHING_RUNS_THROUGH_MAKE procedure=process-decision-conversion
+T95 fix crates=- files=docs/process/FEATURE_CLOSES_WITH_REPORT procedure=process-decision-conversion
