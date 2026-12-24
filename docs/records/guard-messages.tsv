@@ -66,6 +66,7 @@ key	verdict	chars	guard	kind	by	over	head
 1e19009aec698f2d	PASS	343	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover` at N-N-NTN:N:NZ.
 1e30918a9968f632	PASS	165	escalation-hooks	notice	a8ca60aa4bef0299e		owed: N open, none due - `make owed` ARBITER OWED - rule
 1e4b5a7759aaa774	PASS	169	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: CLOSING_BARE_OK with no reason given. Give one where the token is,
+1f03ac50fef004e4	PASS	495	shell-check-hooks	refuse	message-check a0be4e4d2917c0b49		BLOCKED: this `grep` walks the whole container, which pushes every session's programs
 1fc1deacf0044b94	PASS	165	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: CARRY_HERE_OK with no reason given. Give one where the token is,
 201066fbdcce67e5	BASELINE	575	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
 206d191af9fcb823	PASS	567	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: `quote-check` runs through the check-wave workflow, not a script of its
@@ -209,6 +210,7 @@ key	verdict	chars	guard	kind	by	over	head
 607e72a09a60971c	PASS	458	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 61cebcb327dd1092	PASS	398	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: `impl-drift` is not owed on this bundle. Its MANIFEST (<path>) owes:
 61da3047a0df6dc1	PASS	183	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
+63c32ec9ac9bde63	PASS	213	shell-check-hooks	refuse	message-check a0be4e4d2917c0b49		BLOCKED: this shell runs `find` as `bfs`, so a `pkill -f` of
 65e80acfd04c77d2	PASS	705	escalation-hooks	refuse	message-check a45937b4bf96d917b		QUESTION UNFILTERED: your final message puts something to the GM and no
 6638acbe092f0e64	PASS	473	no-branch-hooks	refuse	a2061bc1aab3cee92		BLOCKED (no-branch): this project does not use feature branches; your tree (<path><role>)
 6662a5fae56e6693	PASS	887	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error
@@ -298,6 +300,7 @@ key	verdict	chars	guard	kind	by	over	head
 8baa639e578c55ae	PASS	306	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: '<path>' is a FORBIDDEN clone name (a repository's name, not a
 8bdcec020dc83893	PASS	1170	feature-approval-hooks	refuse	adf6fef6f51f02140		BLOCKED: this would add a feature with open work the GM has
 8bfcca905ffed470	PASS	390	spec-commit-hooks	refuse	a6a3b8a31444c9f36		BLOCKED: a spec-amend commit carries British spellings in its own prose. <path>:N:
+8c7811af7e9f1d20	PASS	495	shell-check-hooks	refuse	message-check a0be4e4d2917c0b49		BLOCKED: this `find` walks the whole container, which pushes every session's programs
 8d01de801adf40b2	PASS	434	ledger-hooks	refuse	aafb931d8ac33b16f		BLOCKED: the review ledger's measured table has a row short of a
 8d55391feb51eade	PASS	351	record-edit-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: <path> is ASSEMBLED from <path>, and the text this edit replaces
 8d8d965e504a23a9	PASS	480	workflow-hooks	refuse	a327b183d7f2b1341		BLOCKED: an agent() call of type `Explore` would not run on the
