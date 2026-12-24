@@ -48,6 +48,17 @@
     "ruled": "ask:GUARD_ESCAPE_STATES_REASON-format-close",
     "waived": []
    }
+  },
+  "T43": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:47:38Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T64-HOOK_EVENTS_LOGGED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T64-triage3/reply.md",
+    "ruled": "ask:HOOK_EVENTS_LOGGED-format-close",
+    "waived": []
+   }
   }
  }
 }

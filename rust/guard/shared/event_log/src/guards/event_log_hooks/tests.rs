@@ -673,6 +673,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
 }
 
 // Every `Phase` line has one form, with `t` its end.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn a_phase_line_is_one_form() {
     let span = (

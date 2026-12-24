@@ -634,6 +634,7 @@ pub fn append(
 // feature. With two features worked in one clone the end could then stand in the other feature's log, and the readers of the launch
 // would count the run as never ended. Only where no log holds the launch is the end filed beside the notice, under its feature and
 // task. A notice whose launch is an Agent call writes nothing, since its `SubagentStop` is its end.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 fn bg_end(
     mut end: Map<String, Value>,
     t: &str,
@@ -694,6 +695,7 @@ fn write_line(path: &Path, row: Map<String, Value>) -> Option<PathBuf> {
 // has no `t`. Where it names no session it takes the process's `CLAUDE_CODE_SESSION_ID`, since it has no hook payload. In a
 // subagent's shell too that is the session's id, and nothing there names the agent, so such a line has no `by`. A row that names no
 // `ev` writes nothing. None where nothing was written.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 #[must_use]
 pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
     append_row_with(root, None, row, &l7r_base::env::opt)
