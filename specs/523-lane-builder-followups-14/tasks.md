@@ -10,8 +10,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/04-t37-to-t59.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [x] T61 [kind: local/tooling] make doc-checks is red on develop at 0d910a0766: docs/settings/process-citation-baseline.jsonl line 280 lists rust/gate/crates/task/src/builder_done/trailer.rs TAIL (4 << 20), and the file now stands at rust/gate/crates/task_brief/src/builder_done/trailer.rs - prune the row (scripts/gates/l7r-gate.sh check process-idents --prune), so a conversion's builder can run doc-checks past process-idents; found by 522 T67 Withdrawn 2026-12-24: done by hand: the stale row pruned
-      research: rendering
 - [ ] T64 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T67, the conversion of `HOST_REPO_NO_GIT_WRITES`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
 - [ ] T34 [perf] [kind: speed/tooling] [benefit: unknown, GUESS] the Stop rules' patterns of rust/guard/questions (escalation_hooks.rs, promise.rs and promise/: defer, underway, landing, estimate) are built at every Stop whose message reaches them: 28 patterns, 1.08 s of building one after another in a dev test build at load 92, twelve of them 22 to 229 ms each (491 T48, 2026-12-24, method: each pattern of l7r_base::regex::BUILT built again and timed) - build a pattern only where its trigger words stand in the text (regex::Lazy's could), or write the heaviest as word lists
