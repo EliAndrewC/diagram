@@ -213,7 +213,7 @@ impl-check F=487`.
 1. **The goal, in the world.** A reader of 0364 can see in the diary's own words that each of the five boys was given a robe.
 2. **The constraints.** D3; FR-003, FR-005 to FR-008; research/citing.md.
 3. **Where each comes from.** R: Okazaki 2020, documents 7 and 8; R: the Fukui archives' sheet; R: Morisada's manuscript, koma 41.
-4. **Do they describe the world here?** Yes: an Edo pawnbroker's diary of 1865.
+4. **Do they describe the world here?** Yes: an Edo pawnbroker's diary, late in the period.
 5. **The order.** After queue 2's pages stand; before the close.
 6. **The exits.** Green: on staging with its checks answered. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
