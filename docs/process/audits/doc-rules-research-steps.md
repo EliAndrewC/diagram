@@ -3,12 +3,12 @@ kind: adopted
 title: the standing research-record steps the CLAUDE.md files and docs/ make mandatory
 for: every step the research record always owes - the search pass before a guess, the archive before the web, a page read before it is cited, the checks on a bundle - earns its minutes and tokens by the defects in the record it stops
 measured: unmeasured
-first-audit: over the first thirty days after make research-open (the switch is deferred today, so few of these run), each step's minutes and tokens from make task-time and make review-cost, against the record defects it caught (make review-yield's author-missed column; quotes found not verbatim, sources found not applicable)
+first-audit: over the first thirty days after research reopened (2026-11-26), each step's minutes and tokens from make task-time and make review-cost, against the record defects it caught (make review-yield's author-missed column; quotes found not verbatim, sources found not applicable)
 measurement: read 2026-12-02 by 474 T24: the grep and reading of doc-rules-waits.md (1,202 hits over the CLAUDE.md files and docs/, 142 standing process rules kept); this entry holds the research record's STEP rules, each a covers: line; the agents named are covered by agents-record-checks.md and agents-research-and-dormant.md, the research switch by research-switch.md
 command: the grep of doc-rules-waits.md over the same files; make task-time SINCE=24h; make review-yield; make guard-log GUARD=archive-first, record-edit, entry-gate
 falsifier: a step that, skipped in a measured trial of record pages, lets no defect into the record, or whose minutes exceed the defects it stops
 threshold: a step costing more than 30 min a day with no record defect it caught in thirty days of an open switch (GUESS)
-cost: the step's own minutes and tokens; while the switch is deferred, near none
+cost: the step's own minutes and tokens; while the switch is deferred, near none (it was for 11.5 hours, 2026-11-25 to 2026-11-26)
 last-audited: never
 cadence-days: 30
 covers: rule: run the research search pass before asking the GM or writing guess; a new rendering decision may be drawn UNRESEARCHED onto the backlog instead (CLAUDE.md, docs/guidance/research/research-doctrine.md, docs/guidance/research/research-record-rules.md)

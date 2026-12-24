@@ -12,8 +12,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/06-t75-to-t73.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T74 [kind: docs/tooling] documents that misstate the research switch: docs/process/audits/research-switch.md (its last lines) says a missing record reads open and docs/process/switches.md names the malformed entry alone, where since 477 T179 the guard refuses on a record missing from a project tree; and agents-record-checks.md, agents-research-and-dormant.md, page-session-runner-bounds.md, source-fetch-and-archive-bounds.md, doc-rules-research-steps.md and triage-text-rules.md in docs/process/audits/ say research was deferred on 2026-12-02, where docs/settings/switches.json's log holds it open since 2026-11-26T04:22:44Z (found by 524 T48)
-      research: rendering
 - [ ] T77 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T48, the conversion of `RESEARCH_WAITS_ON_SWITCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
 - [ ] T79 [bugfix] [kind: local/tooling] the staging-conflict check of make rust-test and make builder-checks gives up in a tree with uncommitted work: 'git update-index refused the stages' (rust/gate/crates/land_carry/src/carry/foresee.rs:114) and once exit 124, in b6 on 2026-12-24 (491 T52's report); the checks then go on with the conflict unasked
