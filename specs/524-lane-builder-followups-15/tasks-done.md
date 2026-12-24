@@ -41,6 +41,9 @@
 - [x] T30 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T82, the conversion of `PORT_DEFERRED_REVIEWS_RECORDED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T36 [kind: docs/tooling] three docs state the deleted Python checks as run now: docs/process/iteration-loop/part-2.md line 29 (the type check in quick is one-shot pyrefly), docs/process/efficiency-tooling/part-3.md line 76 and part-4.md line 68 (ruff, ruff format, pyrefly, the coverage floor); all went with 449 T78 (ad8097a50b): say what holds for Rust or mark them history
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T84, the conversion of `PYTHON_FUNCTION_STATEMENT_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

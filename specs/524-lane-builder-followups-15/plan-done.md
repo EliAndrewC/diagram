@@ -72,3 +72,47 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T36 (three documents state the deleted Python checks as run now)
+
+- **Approach**: the three passages the line names, and the others with the same fault in those documents and their sibling parts, say what the Rust gate
+  runs, or are marked history. Read against `make static`'s steps (`scripts/gates/static-run.sh`), `make quick`'s recipe and
+  `docs/settings/coverage-exempt.json` (no entries), 2026-12-24.
+- **The cause**: 449 T78 (`ad8097a50b`), T158 and T213 deleted the tools and left the prose that taught them.
+- **Every site**: `git grep` for pyrefly, ruff, testmon, pytest and mypy over `docs/process/iteration-loop/`,
+  `docs/process/efficiency-tooling/`, `docs/process/feature-work/` and `docs/guidance/engine/`, and for pyrefly over the tracked files
+  outside `specs/` and `docs/records/`. Beside the three: part-3's coverage exemption, coverage floor and `make quick` bullets,
+  part-4's `make quick` and `make done` ladder, part-1's cost table and iteration-loop part-1's testmon paragraph.
+- **Left as they stand**: `docs/guidance/engine/rust-tooling.md`, whose pyrefly row says it was dropped and whose scan does look for the
+  word; `docs/process/PYTHON_TYPECHECK_ONE_SHOT/`, a retired decision; dated measurements.
+
+### T36 Approach (checklist part A)
+
+1. **The goal, in the world.** A session reading these documents learns the checks the gate runs today.
+2. **The constraints.** The task line: say what holds for Rust, or mark the passage history; the GM's quoted words stay as they are.
+3. **Where each comes from.** O: `scripts/gates/static-run.sh`, the Makefile's `quick`, `done` and `static`, and
+   `docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md`.
+4. **Do they describe the world here?** Yes: each statement written was read against those files.
+5. **The order.** After 449 T78, T158 and T213, which deleted the tools; before nothing.
+6. **The exits.** Green: `make builder-checks` clean and no passage in these documents teaching a deleted check as run now. Red: what
+   failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The search under "Every site" returns only history and dated records.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The documents taught commands that no longer exist, `ruff check` and `pyrefly check` among them.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T36 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** none taken: three stale passages, found by a search for pyrefly
+2. **The population and the share sampled.** the tracked files under docs/ outside docs/records/
+3. **What it must run before.** any later edit of the pages the task line names
+4. **What is left and where filed.** Nothing left.
+
