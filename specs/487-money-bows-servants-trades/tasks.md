@@ -13,10 +13,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#28, after queue 3 lands and T09, naming any change T09 made to #27 Q1, and the close: make impl-check F=487 reports nothing missing (D7; FR-001, FR-002, FR-005, FR-006)
       research: rendering
       verify: `make impl-check F=487` reports nothing missing; the reply is on diagram#28
-- [ ] T09 [kind: docs/map] #27 Q1's live-in groom from queue 3, after C3 and before T07: where S3's handoff names one under 'For #27 Q1', a write session adds it to #27 Q1's question (briefs s3c-write.md and c3c-check.md, written then in the shape of s1-write.md and c1-check.md) and its check session checks it; none named, the task is ticked so (D4; the spec's edge case; FR-001)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of #27 Q1's question; `make record CHECK=1` passes; or S3's handoff names no live-in groom
 - [ ] T10 [kind: docs/map] 487 queue 2's leftovers from the round arbiter's 0364 ruling (c2-checks.md): quote the 同断 entries for the other four Iseya boys as a passage (each robe now rests on a comment); registry wording outside the change - isoda's 'Mimasaka' and 'western Japan' are not in the paper (done with 504 T08, 2026-12-24: the entry and 0361), fukui's 'one retired lord' and 'August 2021' are not on the sheet; a possible ニ after 半季奉公 on Morisada koma 41 (re-read the image)
       research: rendering
 - [ ] GM review (make gm-reviewed F=487) [lands-open]
