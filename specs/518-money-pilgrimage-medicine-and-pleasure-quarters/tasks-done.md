@@ -4,6 +4,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0533, 0534, 0544, 0545 and 0557 on staging; two check rounds closed by ask:518b-c2-r3-own-edits (briefs/c2-checks.md); record-owed names no unit of them, 2026-12-24
+- [x] T06 [kind: docs/map] What of diagram#57 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#57 waited is in: staging 4e43186b24 - every WAITS ON and correction line of queue B closed (briefs/qb-handoff-4.md); 0342 and 0497 corrected; past its round cap and not read again: record-format and one translation of 0342 and two source entries, mended by the checks' own words
 - [x] T07 [kind: docs/map] The reply on diagram#57, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, a household's year, a course without the visit, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: DONE. the reply is on diagram#57: issuecomment-8029492818, 2026-12-24; taken in by gm-assistant (issuecomment-8029548819)

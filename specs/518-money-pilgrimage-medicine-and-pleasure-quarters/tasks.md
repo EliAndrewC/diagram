@@ -25,10 +25,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T05 [kind: docs/map] The reply on diagram#56, after T01 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, the days a trip took and how it was paid for, how a club chose, and what is still open, the canon beside (D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012)
       research: rendering
       verify: the reply is on diagram#56
-- [x] T06 [kind: docs/map] What of diagram#57 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. what of diagram#57 waited is in: staging 4e43186b24 - every WAITS ON and correction line of queue B closed (briefs/qb-handoff-4.md); 0342 and 0497 corrected; past its round cap and not read again: record-format and one translation of 0342 and two source entries, mended by the checks' own words
 - [ ] T08 [kind: docs/map] What of diagram#58 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
