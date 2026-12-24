@@ -27,3 +27,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [bugfix] [kind: local/tooling] the close-out's held-faults check misses a fault an open task holds: .claude/workflows/close-out.js (openTasks) greps a task's own box line alone, so a fault folded in under the box is judged not held, and it reads only the closing feature's tasks, not its successors' (519 T70's report, 2026-12-24)
       research: rendering
+- [ ] T15 [kind: local/tooling] the coordinator's notice of a message the GM typed mid-turn has no process decision: the gm-mid-turn branch of judge in rust/guard/questions/src/guards/wake_calls_hooks.rs cites none, and TOOL_CALLS_BATCHED lists it as not its own (519 T61's report, 186 firings 2026-12-10 to 2026-12-24)
+      research: rendering
