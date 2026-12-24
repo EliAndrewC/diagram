@@ -1316,13 +1316,17 @@ open-features:   ## [project] list the features not yet closed - filed, planned,
 preflight:      ## [tests] the gate's first phase, in seconds: a probe test left in the tree refused, the derived files regenerated (docs, building-programs, glossary), the record built and its pointers resolved, make quick - the first failure stops it (feature 375; GATE_PREFLIGHT_FIRST cheap_first)
 	@$(call TIMED,preflight,preflight,"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)")
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first
 gm-review:      ## [project] what waits on the GM: the questions escalation-check KEPT (his decisions, the one source - feature 432), the questions OWED escalation-check (the session's), rows waiting on other work, and per feature the TO REVIEW rows (he may overturn) - feature 375   [F=<NNN> that feature's rows] [EXPLAIN=1 what needs the GM, or with F= each row in full] [ROW=<n>]
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review $(if $(EXPLAIN),explain $(F) $(ROW),list $(F))
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
 gm-question:    ## [project] put a question to the GM: written OWED escalation-check, it reaches him only once kept (feature 432)   F=<NNN> Q="<the question>" SOURCE="<what raised it>"
 	@if [ -z "$(F)" ] || [ -z "$$Q" ] || [ -z "$$SOURCE" ]; then printf 'make gm-question: F=, Q= and SOURCE= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review question "$(F)" "$$Q" "$$SOURCE"
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
+# PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded
 gm-escalated:   ## [project] record escalation-check's verdict on an owed question: KEEP holds it for the GM (name it in the turn's final message), CUT closes it with the reason (feature 432)   F=<NNN> ROW=<n> VERDICT=KEEP|CUT REASON="<escalation-check's reason>" [SUPERSEDED_BY=<a later question row>: CUT a kept question the GM has not reviewed, its premise overturned]
 	@if [ -z "$(F)" ] || [ -z "$(ROW)" ] || [ -z "$(VERDICT)" ] || [ -z "$$REASON" ]; then printf 'make gm-escalated: F=, ROW=, VERDICT= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review escalated "$(F)" "$(ROW)" "$(VERDICT)" "$$REASON" "$(SUPERSEDED_BY)"
@@ -1341,10 +1345,13 @@ owed-done:      ## [project] close an owed item once it is done (461 T143)   ID=
 promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX=1 (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation promise-ruled "$$root" "$(RULING)" "$$PROMISE" "$$NAMED"
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 accept:         ## [project] accept a finding with a reason - the work goes on, and the GM may overturn it after landing (feature 375)   F=375 FINDING="<what>" REASON="<why it can stand>"
 	@if [ -z "$(F)" ] || [ -z "$$FINDING" ] || [ -z "$$REASON" ]; then printf 'make accept: F=, FINDING= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review accept "$(F)" "$$FINDING" "$$REASON"
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded
+# PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row
 gm-reviewed: export GM_WORDS = $(WORDS)
 gm-reviewed:    ## [project] the GM has reviewed a feature's rows; OVERTURN=<row> TO=<feature> turns one into an open row there (feature 375); ROW=<n> marks that one row alone; WORDS= his words when a session marks a row he discussed   F=375 [OVERTURN=<n> TO=<NNN> | ROW=<n>] [WORDS="<the GM's words>"]
 	@if [ -z "$(F)" ]; then printf 'make gm-reviewed: F=<feature> is required\n' >&2; exit 2; fi

@@ -1,0 +1,500 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "citation": "<!-- PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged -->"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/fixes.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/gm_later.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "citation": "// PROCESS: `GM_REVIEW_AFTER_LANDING`"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/listing.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.kept_named"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.pending_state"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/round-arbiter.md",
+    "Makefile",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/feature-work/part-3.md",
+    "docs/process/feature-work/part-4.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/arbiter/src/arbiter.rs",
+    "rust/gate/crates/arbiter/src/arbiter/fixes.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
+    "rust/gate/crates/claims/src/claims/carry.rs",
+    "rust/gate/crates/claims/src/claims/carry/more.rs",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/gm_later.rs",
+    "rust/gate/crates/lane_batch/src/run/gm_later/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+    "rust/gate/crates/reviews/src/reviews/gm_review/listing.rs",
+    "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+    "rust/gate/crates/task_tick/src/tick.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
+    "rust/guard/questions/src/guards/escalation_hooks.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+    "rust/guard/shared/records/src/features.rs",
+    "rust/guard/shared/records/src/features/tests.rs",
+    "tests/hooks/test-escalation-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "375 T22"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "385 T83"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "430 T06"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "432 T01"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "432 T03"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "432 T06"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "461 T37"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "468 T105"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "468 T118"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "477 T08"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "522 T08"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "522 T91"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/fixes/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/carry/more.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/carry/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/gm_later/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/gm_review.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "rust/guard/shared/records/src/features/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/why.md",
+      "name": "docs/process/FEATURE_CLOSES_WITH_REPORT"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GM_REVIEW_AFTER_LANDING.kept_superseded"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "GM_REVIEW_AFTER_LANDING.rulings_stay_logged"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.rulings_stay_logged"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/fixes.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/more.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/gm_later.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/gm_later/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.kept_superseded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/listing.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.kept_superseded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.owed_question_holds"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.kept_named"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.kept_named"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.pending_state"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.pending_state"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GM_REVIEW_AFTER_LANDING.kept_named"
+    }
+  ]
+}

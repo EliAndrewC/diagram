@@ -409,6 +409,7 @@ fn a_question_owes_the_filter_once_and_a_dispatch_since_the_gm_answers_it() {
     assert!(judge_ask(&json!({"last_assistant_message": "All done."}), &d).is_none());
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.kept_named.
 #[test]
 fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
     let d = world("kept");

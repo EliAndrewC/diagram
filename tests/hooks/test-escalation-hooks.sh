@@ -163,6 +163,7 @@ rc=0; final_stop 'I kept the 104 ft ground; I can switch it if you would rather.
 rm -f "$TR"
 
 echo "11. a question KEPT for the GM is named in the turn's final message (feature 432 FR-002)"
+# Asserts GM_REVIEW_AFTER_LANDING.kept_named.
 mkdir -p "$FIX/specs/374-x"
 : > "$TR"; printf '{"type":"user","timestamp":"2026-10-26T18:00:00.000Z","message":{"content":"clear the backlog"}}\n' >> "$TR"
 filtered   # the filter ran this turn: only the naming is judged here

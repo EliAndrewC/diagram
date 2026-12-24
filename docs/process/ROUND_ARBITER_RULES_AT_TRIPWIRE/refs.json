@@ -212,6 +212,8 @@
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",

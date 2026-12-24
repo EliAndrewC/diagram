@@ -48,6 +48,7 @@ pub fn held(
             .map(|(_, reason)| format!("the plan gate refuses it: {reason}"))
             .collect();
         why.extend(spec_rows_brought(now, then, dir));
+        // PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
         let was = questions_owed(tree, &then.join(dir))?;
         let asked = questions_owed(tree, &now.join(dir))?;
         let fresh = asked.iter().filter(|q| !was.contains(q));

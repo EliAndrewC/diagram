@@ -126,6 +126,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   381 town, 382 provincial city), never filed alone. A feature closes when every task is ticked, or when its status line opens
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged -->
 - Decide first, then check: a task's decisions carry a verdict before its checks run (`make decide`). The TRIPWIRES -
   a check's third round on one subject, a block an earlier version had and a later dropped coming back,
   a second red gate in a row, check dispatches past 1.0 a changed line - each owe the `round-arbiter`'s ruling
