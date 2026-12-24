@@ -547,6 +547,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T91 (a snapshot cut before a waiting `[blocking]` cure is red for develop's own red, and its first change is ejected for it; found by T59's scenario tests)": {
+   "sha256": "ebf97c531104b0653541ff637657fa5c2b69183ea3ce6116674a99e6ee9b68f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "f9a6d41f7b3cd8ec7a2e6134f35159fcc0ab8a165d7d20054cac2f21dcaa1fa0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1608,6 +1620,64 @@
      "summary": "The measure_* crates' readers of .meta.json are left",
      "class": "within",
      "why": "The task line names prompts() in procedure-close; those are reports over their own window with no bundle to bound by, so the fix does not apply to them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T91 (a snapshot cut before a waiting `[blocking]` cure is red for develop's own red, and its first change is ejected for it; found by T59's scenario tests)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-ask-first",
+     "summary": "Before a red is placed or bisected, staging is read for a non-ejected [blocking] hand-in past the snapshot's end; with one, the checks run once on develop, and a red develop shows too ejects nothing (item 7)",
+     "class": "within",
+     "why": "This is the outcome the task line asks for: the red the waiting cure mends, develop's own, is no longer charged to the snapshot's first change."
+    },
+    {
+     "id": "T91-snapshot-cures-applied",
+     "summary": "Develop's run has the cures the snapshot itself holds applied, so a red they mend is not counted as develop's (item 7)",
+     "class": "within",
+     "why": "It keeps a red develop no longer shows, once those cures are in, from excusing a change; it leaves no part of the task's case out."
+    },
+    {
+     "id": "T91-green-or-other-red",
+     "summary": "Where develop is green, or red only in tests the snapshot passes, the red is placed or bisected as today (item 7)",
+     "class": "within",
+     "why": "A red develop does not show is a change's own; ejection for it is unchanged, and the task asks nothing else of that case."
+    },
+    {
+     "id": "T91-unnamed-red",
+     "summary": "A red on develop whose output names no case is read as possibly the snapshot's red, and nothing is ejected (item 7)",
+     "class": "within",
+     "why": "It errs toward not ejecting a sound change, the harm the task names; a change that is red is judged by the next snapshot."
+    },
+    {
+     "id": "T91-hold",
+     "summary": "A red change in a snapshot whose develop is red as well is not ejected by that snapshot; the next one, holding the cure or cut again, judges it (items 7 and 10)",
+     "class": "within",
+     "why": "The judgment is put off to a named snapshot with a stated end, not dropped; no red change reaches develop by it."
+    },
+    {
+     "id": "T91-wait-stands",
+     "summary": "The waiting cure is not run with the snapshot; the wait of waits.rs stands (items 2 and 8)",
+     "class": "within",
+     "why": "The task line describes the wait as how the state arises and asks that the red not be mischarged; it does not ask that the wait be removed."
+    },
+    {
+     "id": "T91-other-sites",
+     "summary": "The same question covers a second [blocking] hand-in after a first one's prefix, a cure handed in while the snapshot ran, and the record's placement by files (item 9)",
+     "class": "within",
+     "why": "The same cause at its other sites, met by the one question; it carries the task's fix through, and takes nothing out."
+    },
+    {
+     "id": "T91-left-T93",
+     "summary": "A red of develop's own in no crate test unit with no [blocking] hand-in on staging to mend it is still charged to the first change; left to T93, to land before T92",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T91's line is a [blocking] cure left out of the snapshot. Here there is no cure to leave out: a separate defect with its own trigger, which the plan names and files as its own task, with its place in the order, and does not call acceptable."
     }
    ]
   }
