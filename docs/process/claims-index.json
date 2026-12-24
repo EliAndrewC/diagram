@@ -2024,6 +2024,84 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::The loop#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten -->",
+  "code": "31e531a1c918f206",
+  "note": "later rounds left to the guard's rewrite",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-cycle.md::The loop#LATER_ROUND_READS_DIFF@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->",
+  "code": "31e531a1c918f206",
+  "note": "dispatched as spec-fidelity, routed by the guard",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-cycle.md::The loop#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->",
@@ -2506,6 +2584,45 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-fidelity-verify.md::VERIFY (a round after the first)#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LATER_ROUND_READS_DIFF.changes_read_alone -->",
+  "code": "9ddbb90d2ab12440",
+  "note": "items, changed passages, grep hits alone; asks when given no diff",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-fidelity.md::FIGURES: re-run them, never adjudicate them by eye (feature 239, both modes)#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->",
@@ -2550,6 +2667,123 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity.md::MODE 3: VERIFY (a round after the first) - it is `spec-fidelity-verify`'s#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LATER_ROUND_READS_DIFF.changes_read_alone -->",
+  "code": "2c43cebba8aa28ce",
+  "note": "same bounded reading",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity.md::MODE 3: VERIFY (a round after the first) - it is `spec-fidelity-verify`'s#LATER_ROUND_READS_DIFF@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->",
+  "code": "2c43cebba8aa28ce",
+  "note": "routed to the twin by the guard",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity.md::MODE 3: VERIFY (a round after the first) - it is `spec-fidelity-verify`'s#LATER_ROUND_READS_DIFF@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes -->",
+  "code": "2c43cebba8aa28ce",
+  "note": "the escape with a reason is a full reading",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-fidelity.md::Spec Fidelity Review#TOOL_CALLS_BATCHED": {
@@ -42053,6 +42287,60 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/review_round_hooks.rs::(file)#LATER_ROUND_READS_DIFF+STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`",
+  "code": "7c7c38bb24ebc01a",
+  "note": "rewrites and routes later rounds, searching for old values first on that branch",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   },
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "a26601944ba45964",
+     "ec98463069007347",
+     "303828a9453ac9b1",
+     "090dba3995415652",
+     "eac5b8fd5ce3df4e",
+     "4e0cbeb134d9069f",
+     "cc81ecf58612f7a4",
+     "2d007aaec22aa4de",
+     "80793647b7404f65",
+     "2d05f43ee83bf31d"
+    ],
+    "ident": "14f4fdb2d61351b0"
+   }
+  },
+  "research": "633cf9d8317301ce",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/review_round_hooks.rs::PLAN_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
@@ -42088,6 +42376,45 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::SNAP_MAX_BYTES#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.snapshot_base",
+  "code": "93b48507703e180f",
+  "note": "2,000,000 as ident.json holds; its silent omission is stated in why.md",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/review_round_hooks.rs::SPEC_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -42164,6 +42491,317 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/review_round_hooks.rs::classify_mode#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.mode_told_apart",
+  "code": "3eb11812466abb98",
+  "note": "precedence as decided",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::escaped#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes",
+  "code": "a29c3627d076350c",
+  "note": "refuses without a reason, passes as written with one, still takes the snapshot, keeps the round or opens a new pass; why.md now says the escape skips both holds and that no reason is recorded",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::kept#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.spent_when_sent",
+  "code": "25859de22f235bde",
+  "note": "written only on pass",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::later_round#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten",
+  "code": "801391ffb89d2068",
+  "note": "round, verdict and diff go before the unchanged prompt",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::later_round#LATER_ROUND_READS_DIFF@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify",
+  "code": "801391ffb89d2068",
+  "note": "subagent_type set to the twin",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::later_round#LATER_ROUND_READS_DIFF@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted",
+  "code": "801391ffb89d2068",
+  "note": "the three closes restart the pass; NOT-REVIEWABLE at round 1 passes as written",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::previous_verdict#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered",
+  "code": "14597881e0e299c5",
+  "note": "newest reviewer transcript naming the feature, verbatim",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::rounds_home#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.snapshot_base",
+  "code": "354263a9da06b150",
+  "note": "the common git directory",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/review_round_hooks.rs::stale_check#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -42187,6 +42825,123 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks/closed.rs::backed#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted",
+  "code": "9cfb4c21d46d07d2",
+  "note": "accept, process fault, or a continue directing the close",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks/closed.rs::last_entry#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered",
+  "code": "c6b0f045cf749761",
+  "note": "newest dated part with an entry, else spec.md",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks/closed.rs::since#LATER_ROUND_READS_DIFF": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted",
+  "code": "67557dcde8774533",
+  "note": "a new FAITHFUL entry, backed by a ruling on this pass",
+  "pages": {
+   "LATER_ROUND_READS_DIFF": {
+    "blocks": [
+     "b0f2de81ab330a23",
+     "e9f93913e33008f0",
+     "4cec60ee02b3039a",
+     "2a7c701f187311d1",
+     "ed8cd6c5bd84b4a9",
+     "35dd3dbf13740376",
+     "d618925a92d56926",
+     "3b87fa07dd5329b2",
+     "34a81f3aa6098d51",
+     "51b8027c496c027b",
+     "4000a331d59a383c",
+     "8c158112e3c2ebae",
+     "56b3763310c37112",
+     "cb1369d00ce971e7",
+     "fe0ade28b23a5155",
+     "8fc519cda0ce8f2c",
+     "04767077e73809ed",
+     "185029e1b20eaf47",
+     "95a6902b517d4237",
+     "8889df96be5c436d",
+     "3ad30f6a75f31ce1",
+     "840182656a0d0a0e",
+     "daeb4abb9a7de5d4"
+    ],
+    "ident": "74b4286aa8ab9d75"
+   }
+  },
+  "research": "0076c835ed0b2aa4",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/workflow_hooks.rs::CLOSE_OUT#AGENT_WAVE_THROUGH_WORKFLOW": {

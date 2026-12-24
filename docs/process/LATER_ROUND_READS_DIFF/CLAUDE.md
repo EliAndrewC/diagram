@@ -11,8 +11,9 @@ The guard `review-round-hooks` acts on every dispatch of `spec-fidelity` or its 
 - `routed_to_verify`: a rewritten round goes to `spec-fidelity-verify`, whichever of the two was dispatched.
 - `verdict_recovered`: the previous verdict is verbatim from a reviewer's own transcript, else the last Review history entry, marked as
   the session's summary.
-- `snapshot_base`: the first dispatch takes a snapshot silently, and each later one replaces it. A spec with a recorded round and no
-  snapshot is told once to dispatch the twin with the earlier items and the changed passages.
+- `snapshot_base`: the first dispatch takes a snapshot silently, and each later one replaces it. For a spec with a recorded round and
+  no snapshot, the dispatch passes as written and takes the snapshot, with a message, once, that such a round goes to the twin with the
+  earlier items and only the changed passages.
 - `spent_when_sent`: the round and the snapshot are written only when no guard refuses the dispatch.
 - `pass_restarted`: after a FAITHFUL, a closing ruling of the round arbiter, or the session's close that such a ruling backs, the next
   dispatch is round 1 of a new pass. A first reading returned NOT-REVIEWABLE is read whole again.

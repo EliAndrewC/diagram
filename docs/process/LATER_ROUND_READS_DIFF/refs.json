@@ -84,16 +84,22 @@
     ".claude/agents/spec-fidelity.md",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/523-T07.md",
     "docs/process/audits/review-cycle-agents.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+    "docs/records/review-ledger/2026-12-109.md",
+    "docs/records/review-ledger/2026-12-110.md",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/closed.rs",
     "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs",
@@ -106,7 +112,15 @@
   "names": [
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/403-T566-T566.md"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
       "name": "266 T13"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "379 T09"
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
@@ -115,6 +129,10 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
       "name": "477 T431"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "477 T432"
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
@@ -261,6 +279,42 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.mode_told_apart"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",

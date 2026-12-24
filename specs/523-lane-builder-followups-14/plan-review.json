@@ -119,6 +119,24 @@
     "ruled": "ask:LARGE_FILE_EDITED_BY_TOOL-format-close",
     "waived": []
    }
+  },
+  "T07": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T13:27:39Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T07-triage2/reply.md"
+   }
+  },
+  "T98": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T13:27:39Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T07-triage2/reply.md"
+   }
   }
  }
 }

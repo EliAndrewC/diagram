@@ -9,6 +9,9 @@
 - [x] T06 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T58, the conversion of `GUARD_ESCAPE_STATES_REASON`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T07 [kind: local/tooling] [procedure: process-decision-conversion] conversion 62 of the rollout: `LATER_ROUND_READS_DIFF` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T19 [kind: local/tooling] a conversion of a feature at its task cap files its findings in the successor by `make task-add`, whose section in the successor's plan.md the hand-in then refuses as out of scope: rust/gate/crates/plan_procedure/src/procedure/close/scope.rs `successors` takes the successor's tasks.md alone; take its plan.md too, as the feature's own is taken; met 2026-12-24 by 522 T61, one refused hand-in Withdrawn 2026-12-24: done by hand in d07133c079, the successor's records taken by the feature's own list and CONFLICT cited
       research: rendering
 - [x] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T61, the conversion of `HEADLESS_SESSION_RESUMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
@@ -44,6 +47,9 @@
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T89 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T05, the conversion of `LARGE_FILE_EDITED_BY_TOOL`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T98 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T07, the conversion of `LATER_ROUND_READS_DIFF`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T99 [kind: local/tooling] research-claims sweep releases the claims of a feature that is done with its GM review pending, wider than LARGE_FILE_EDITED_BY_TOOL.forgotten_swept decided (a closed feature's live claims; 376's plan D1 says closed, and no ruling widened it): settled_features in rust/gate/crates/pages/src/research_claims.rs takes the state 'done - GM review pending' beside 'closed', as it has since bd18b880ad, and the line written calls such a feature closed; take closed alone, with a case in research_claims/tests.rs for a feature whose review is pending, its claims left live Withdrawn 2026-12-24: no defect: the code states the pending-review case as its choice, the arbiter's ruling on 523 T05's drift claims (ask:LARGE_FILE_EDITED_BY_TOOL-drift)

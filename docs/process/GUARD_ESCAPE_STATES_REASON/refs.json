@@ -127,6 +127,8 @@
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
     "docs/process/NO_LOCAL_BRANCHES/history.md",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",

@@ -30,6 +30,14 @@
 - **Taken**: `mode_told_apart` reads the line opening `MODE` after `MODE 2` and `MODE 3` and before the heading forms.
 - **Reopens**: a spec round whose own line opening `MODE` names a plan or an exception, passed without its diff.
 
+## The arbiter's closing ruling ends a pass (2026-10-10, 379 T09, commit 8f0f1878f8)
+
+- **Weighed**: a pass that the arbiter's `accept` or `process-fault` closed taking no more rounds, its next dispatch refused, against that
+  dispatch opening a new pass.
+- **Rejected**: the refused dispatch, since the amended spec could never be reviewed.
+- **Taken**: `pass_restarted`, its part on the arbiter's `accept` and `process-fault`. The reason is in why.md.
+- **Reopens**: an amendment refused its first review because the arbiter closed the pass before it.
+
 ## A full reading after an accepted pass opens a new one (2026-10-10, commit 8a53fbf003)
 
 - **Weighed**: a `REVIEW_ROUND_OK` reading that keeps the round's number, against one that starts again after an accepted pass. 379's
@@ -46,8 +54,9 @@
 
 ## The previous verdict is a reviewer's (2026-12-13, 477 T431)
 
-- **Weighed**: the newest transcript that names the feature, against the newest one of a reviewer. A plan's round 2 was given the review
-  cycle's own FAITHFUL, called round 1 of a new pass and returned unreviewed, about 3.5 minutes lost.
+- **Weighed**: the newest transcript that names the feature, against the newest one of a reviewer. A plan's round 2 was rewritten as a
+  spec verify round with the spec's FAITHFUL as its previous verdict, called round 1 of a new pass and returned unreviewed, about 3.5
+  minutes lost. In the first spec's rounds 2 and 3 the review cycle's own reply was read as the verdict (477 T432).
 - **Taken**: `verdict_recovered` passes over a transcript whose agent type is another's.
 - **Reopens**: a third reviewer type that judges specs, its verdicts passed over.
 
@@ -55,7 +64,8 @@
 
 - **Weighed**: the round written at the guard's own decision. An amendment allowed one more round had it used up by a dispatch that
   another guard refused, and the next try was held as a round later.
-- **Rejected**: counting at the reviewer's start, since that event carries no prompt and would need a pending record to match.
+- **Rejected**: counting at the reviewer's start, the task line's other option, since that event carries no prompt and would need a
+  pending record to match (477 T566's plan section, `specs/477-lane-builder-followups/archive/plan-done/403-T566-T566.md`).
 - **Taken**: `spent_when_sent`, the write applied once every guard has passed the call.
 - **Reopens**: a dispatch every guard passed that starts no reviewer, its round spent.
 
@@ -64,7 +74,7 @@
 - **Weighed**: a pass ended only by the reviewer's word or the arbiter's closing ruling, against one also ended by the session's recorded
   close. An amendment had closed FAITHFUL on a ruling to continue, and the next amendment's first review was refused as round 8.
 - **Taken**: `pass_restarted` counts such a close where a ruling on the pass backs it. The dated spec parts are read too, there and in
-  `verdict_recovered`, since that amendment's rounds were recorded in one.
+  `verdict_recovered`.
 - **Reopens**: a pass ended by a recorded close whose ruling did not direct it.
 
 ## The later round's own rules alone (2026-12-24, 523 T07)

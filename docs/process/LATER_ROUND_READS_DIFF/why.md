@@ -14,30 +14,32 @@ more than on tokens: two bounded rounds ran 109 s and 102 s against 229 s and 16
 read in full. A whole-spec question in the session's prompt is answered from the diff and a grep.
 
 `mode_told_apart` lets the two other reviews through because each needs a whole reading: a plan review finds the plan's decisions itself,
-and an exception check comes before any later round. The marks are the contract's heading forms, never the bare words "plan" or
-"exception", because a spec round's prompt relays earlier items that use both. A line opening `MODE` is read for those two words, since
-there the session is naming its own review. What no mark decides is a spec review.
+and an exception check comes before any later round. The marks are the contract's heading forms. A line opening `MODE` is
+read for the words "plan" and "exception", since there the session is naming its own review. What no mark decides is a spec review.
 
 `routed_to_verify` exists because the later round is a narrower job, and the twin's contract is about half as long. A hand dispatch of
 the twin is the same review, so it gets the same rewrite, snapshot and count. To have the whole spec read, use the escape.
 
 `verdict_recovered` takes the newest transcript of either reviewer whose prompt names the feature. Other agents' transcripts are passed
-over: the agent that runs a review cycle names the feature too, and its own reply was once read as the verdict. A transcript that names
-no agent type is read as a reviewer's. Transcripts are the session's own, so a new session finds none and falls back on the spec's
+over: the agent that runs a review cycle names the feature too, and its reply is no verdict. A transcript that names
+no agent type is read as a reviewer's, so that a harness that stopped writing the type would leave the guard reading the newest
+transcript of any agent, rather than finding no verdict at all. The guard's own test fixtures write no type either. Transcripts are the session's own, so a new session finds none and falls back on the spec's
 Review history, which the session wrote; the preamble says so, for the reviewer to judge the items against the request. The history read
 is that of the newest dated spec part (`spec-<date>.md`) that has one, else `spec.md`'s. With neither, the preamble says none was found.
 
-`snapshot_base` compares against a snapshot, not a commit, because a round's fixes may be uncommitted, in one commit or in several. The
-copy is what the last reviewer was given in every case. It is kept in the checkout's common git directory, `review-round/<feature>/`, so
-it is never committed and every work tree of the checkout shares it. The message for a recorded round with no snapshot comes once because
-that same dispatch takes one.
+`snapshot_base` keeps a copy of the directory as the last reviewer was given it, so the diff is exactly what changed since that reading.
+It is kept in the checkout's common git directory, `review-round/<feature>/`, so it is never committed and every work tree of the
+checkout shares it. The message for a recorded round with no snapshot comes once because that same dispatch takes one.
+
+A limit of `later_round_rewritten`'s diff: where a review cycle froze the request at its start, the request's files are left out,
+because words added to them later are the next amendment's. That rule is not this decision's: a decision still to be written will hold it.
 
 A fault of the code under `snapshot_base`: the snapshot holds only `md`, `json`, `txt`, `py`, `html` and `csv` files of at most 2,000,000
 bytes (`SNAP_MAX_BYTES`, a CONVENTION no source sizes). A change to any other file is missing from the diff, and nothing tells the
 reviewer so. Until it is mended, name such a file in the session's prompt.
 
 `spent_when_sent` is needed because every guard judges a dispatch and none knows of another's refusal. The write waits until all of them
-have passed it. Before, a dispatch that another guard refused used up a round no reviewer ran.
+have passed it.
 
 `pass_restarted` follows from a spec being accepted: what comes after is an amendment, with rounds of its own. The arbiter's accept, or
 its finding of a process fault, on one of the pass's rounds ends the pass as a FAITHFUL does. A close the session records counts only when its Review history entry says FAITHFUL, is new since the last dispatch, and names an arbiter's ruling on this pass (`@<round>`)
@@ -45,8 +47,9 @@ that accepts, finds a process fault or directs the close. Without that condition
 NOT-REVIEWABLE at round 1 means the substance was never read, so the next dispatch passes as written and stays round 1. At a later round
 there was an earlier reading to compare with, so the dispatch is rewritten and keeps its number.
 
-`full_read_escapes` is for a spec so changed that a diff misleads, such as one restructured. It is meant to open this decision's
-rewrite alone. The code passes the dispatch before the two other holds are asked, so it skips the search for old values and the round
-cap as well: a fault of the code. The snapshot is still taken, so the round after it has a base. The round keeps its number, or opens a new pass where the last one was
-accepted. A reason is two words and eight characters or more, and it is logged. For anything less than a whole reading, send the dispatch
+`full_read_escapes` is for a spec so changed that a diff misleads, such as one restructured. `verdict` answers
+the escape before either of the two other holds is asked, so it skips both the search for old values and the round cap. No reason for
+that is recorded. The snapshot is still taken, so the round after it has a base. The round keeps its number, or opens a new pass where
+the last one was accepted. A reason is two words and eight characters or more, `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape, a
+ruling, not measured; a shorter one is refused as none. It is logged. For anything less than a whole reading, send the dispatch
 plainly and let it be rewritten.
