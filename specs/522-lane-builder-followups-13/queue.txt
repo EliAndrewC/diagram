@@ -17,3 +17,9 @@ T58 fix crates=- files=docs/process/GUARD_ESCAPE_STATES_REASON procedure=process
 T60 fix crates=- files=docs/process/GUARD_FIRINGS_LOGGED procedure=process-decision-conversion
 T61 fix crates=- files=docs/process/HEADLESS_SESSION_RESUMED procedure=process-decision-conversion
 T62 fix crates=- files=docs/process/HISTORY_NEVER_REWRITTEN procedure=process-decision-conversion
+T64 fix crates=- files=docs/process/HOOK_EVENTS_LOGGED procedure=process-decision-conversion
+T66 fix crates=- files=docs/process/HOOK_SUITES_RUN_BY_CHANGE procedure=process-decision-conversion
+T67 fix crates=- files=docs/process/HOST_REPO_NO_GIT_WRITES procedure=process-decision-conversion
+T70 fix crates=- files=docs/process/IDENT_SPLIT_WHEN_OVERGROWN procedure=process-decision-conversion
+T71 fix crates=- files=docs/process/IDLE_SESSION_RUNS_TESTS procedure=process-decision-conversion
+T72 fix crates=- files=docs/process/LANE_STOPPED_BY_COMMAND procedure=process-decision-conversion
