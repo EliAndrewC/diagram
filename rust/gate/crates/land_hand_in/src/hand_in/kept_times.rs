@@ -59,14 +59,14 @@ pub fn put_back(kept: &[Kept]) {
 mod tests {
     use std::time::{Duration, SystemTime};
 
-    use l7r_gate_core::ci::fixtures::{git, put, repo};
+    use l7r_gate_core::ci::fixtures::{git, held_repo, put};
 
     // Would catch a carry that leaves the work's sources newer than the build made of them, and one that hides a change from it: a
     // source written again with its own bytes has its time back; one the new tip changed too, one gone and one outside `rust/` have
     // not.
     #[test]
     fn a_source_written_again_as_it_was_keeps_its_time_and_a_changed_one_does_not() {
-        let root = repo("hand-in-kept-times");
+        let root = held_repo("hand-in-kept-times");
         let all = [
             "rust/same.rs",
             "rust/changed.rs",

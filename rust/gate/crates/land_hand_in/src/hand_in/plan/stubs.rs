@@ -185,13 +185,13 @@ mod tests {
     // staged; a plan.md that cannot be written refuses, naming it.
     #[test]
     fn a_stub_beside_its_section_in_a_part_is_dropped_and_an_unwritable_plan_said() {
-        use l7r_gate_core::ci::fixtures::{git, put, repo};
+        use l7r_gate_core::ci::fixtures::{git, held_repo, put};
         use l7r_records::features::archive::plan_parts::{END, MARK};
         use std::os::unix::fs::PermissionsExt;
         let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
         let plan = format!("# P\n\n{MARK}\n- `plan/01-a.md`\n{END}\n\n{stub}");
         let world = |tag: &str| {
-            let tree = repo(tag);
+            let tree = held_repo(tag);
             put(&tree, "specs/9-x/plan.md", &plan);
             put(&tree, "specs/9-x/plan/01-a.md", "### T7 (the fix)\n\nx\n");
             tree
@@ -218,9 +218,9 @@ mod tests {
     // The base's closed task brought back as a stub in a plan that cannot be written: refused, naming it.
     #[test]
     fn a_stub_brought_back_into_an_unwritable_plan_is_said() {
-        use l7r_gate_core::ci::fixtures::{git, put, repo};
+        use l7r_gate_core::ci::fixtures::{git, held_repo, put};
         use std::os::unix::fs::PermissionsExt;
-        let tree = repo("stubs-back-unwritable");
+        let tree = held_repo("stubs-back-unwritable");
         put(&tree, "specs/9-x/plan.md", "# P\n");
         put(&tree, "specs/9-x/tasks.md", "- [x] T7 done\n");
         git(&tree, &["add", "-A"]);

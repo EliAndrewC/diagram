@@ -5,13 +5,13 @@ use std::cell::Cell;
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, held_repo, put};
 
 use super::written;
 
 // A repository holding feature 9001's tasks.md with `tasks`, committed.
 fn tree(tag: &str, tasks: &str) -> TempDir {
-    let dir = repo(tag);
+    let dir = held_repo(tag);
     put(&dir, "specs/9001-x/tasks.md", tasks);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);

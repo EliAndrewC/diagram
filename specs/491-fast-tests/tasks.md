@@ -38,7 +38,6 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
 
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t09-to-t29.md`
-- `tasks/03-t41-to-t52.md`
 - `tasks/04-t53-to-t64.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 

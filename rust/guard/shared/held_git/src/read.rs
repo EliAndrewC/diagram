@@ -338,6 +338,9 @@ impl Repo {
                 hunks(&was, &now, 0).lines().any(turned)
             });
         }
+        // a raw row of the files on disk, and a renamed file's, are not known here
+        let known = !w.has("--raw") || (w.free.len() == 2 && w.has("--no-renames"));
+        assert!(known, "the test's git in memory shows no such row");
         if w.has("--quiet") {
             return fails(i32::from(!found.is_empty()));
         }
@@ -352,6 +355,7 @@ impl Repo {
                 _ if w.has("--numstat") => counted(c, &a, &b),
                 'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
                 how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
+                _ if w.has("--raw") => super::list::row(c, w, &a, &b),
                 _ => patch(c, &a, &b, about(w)),
             })
             .collect();
@@ -518,7 +522,13 @@ impl Repo {
         }
         if !w.has("--untracked-files=no") {
             let whole = w.has("--untracked-files=all") || w.has("-uall");
-            let new = self.untracked(&work, &specs, whole);
+            let mut new = self.untracked(&work, &specs, whole);
+            // a repository below with no commit is named as a directory, where no directory over it is
+            let mut bare = self.bare_below();
+            bare.retain(|p| taken(p));
+            let mut bare: Vec<String> = bare.iter().map(|p| format!("{p}/")).collect();
+            bare.retain(|p| !new.iter().any(|n| n.ends_with('/') && p.starts_with(n)));
+            new.extend(bare);
             each.extend(new.iter().map(|path| format!("?? {path}")));
         }
         listed(w, &each)

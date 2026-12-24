@@ -53,6 +53,14 @@ fn words_in(at: &Path) -> String {
 static MADE: AtomicUsize = AtomicUsize::new(0);
 
 impl Repo {
+    // The repositories with no commit below the top that no rule leaves out.
+    pub(super) fn bare_below(&self) -> Vec<String> {
+        let empty = self.empty.iter();
+        let mut empty: Tree = empty.map(|p| (p.clone(), String::new())).collect();
+        self.unignored(&mut empty);
+        empty.into_keys().collect()
+    }
+
     // `add`, and its `--dry-run`, which names what it would stage and stages nothing.
     pub fn add(&mut self, from: &str, w: &Words) -> Said {
         let set = |short: char, long: &str| {
@@ -74,13 +82,11 @@ impl Repo {
             (_, true) => self.on_disk(),
             _ => self.work(),
         };
-        let mut empty: Tree = self
-            .empty
+        if let Some(p) = self
+            .bare_below()
             .iter()
-            .map(|p| (p.clone(), String::new()))
-            .collect();
-        self.unignored(&mut empty);
-        if let Some(p) = empty.keys().find(|p| !update && under(&specs, p)) {
+            .find(|p| !update && under(&specs, p))
+        {
             let why = format!(
                 "error: '{p}/' does not have a commit checked out\nfatal: adding files failed"
             );
@@ -372,12 +378,31 @@ impl Repo {
         fails(0)
     }
 
-    // `update-index --add --index-info`, fed `<mode> <id>\t<path>` a line: each path in the index. Of an id only the empty file's is known.
+    // `update-index --index-info`, fed `<mode> <id>[ <stage>]\t<path>` a line: each path in the index or at its stage, or of mode 0 out of both.
     pub fn index_info(&mut self, rows: &str) -> Said {
         for row in rows.lines() {
             let (what, path) = row.split_once('\t').unwrap();
-            assert!(what.ends_with(&blob_id("")), "a file not empty: {row}");
-            self.index.insert(path.to_owned(), String::new());
+            let what: Vec<&str> = what.split(' ').collect();
+            if what[0] == "0" {
+                self.index.remove(path);
+                self.stages.remove(path);
+                continue;
+            }
+            // an empty file's id is known, though no commit here holds one
+            let empty = (what[1] == blob_id("")).then(String::new);
+            let text = Some(
+                empty
+                    .or_else(|| self.text_of(what[1]))
+                    .expect("a file held in memory"),
+            );
+            match what
+                .get(2)
+                .and_then(|n| n.parse::<usize>().ok())
+                .unwrap_or(0)
+            {
+                0 => drop(self.index.insert(path.to_owned(), text.unwrap())),
+                n => self.stages.entry(path.to_owned()).or_default()[n - 1] = text,
+            }
         }
         fails(0)
     }

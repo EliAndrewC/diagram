@@ -193,6 +193,8 @@ fn standing(repos: &mut Vec<Repo>) -> bool {
     if !gone.is_empty() {
         repos.retain(|r| !gone.contains(&r.common));
     }
+    // and a tree made by hand, whose directory no list of the repository names
+    repos.retain(|r| r.own.starts_with(&r.common) || r.own.exists());
     !repos.is_empty()
 }
 
@@ -214,6 +216,10 @@ fn placed_in(
         return Some(refused(128, why));
     };
     moved::found(&mut repos, &at);
+    if innermost(&mut repos, &at).is_none() {
+        let by_hand = trees::by_hand(&repos, &at);
+        repos.extend(by_hand);
+    }
     Some(then(&mut repos, &at, words))
 }
 
@@ -267,7 +273,7 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
     });
     let empty: Vec<PathBuf> = repos
         .iter()
-        .filter(|r| sub == "add" && r.commits.is_empty() && r.own.exists())
+        .filter(|r| ["add", "status"].contains(&sub) && r.commits.is_empty() && r.own.exists())
         .map(|r| r.top.clone())
         .collect();
     let Some(repo) = innermost(repos, at) else {
@@ -389,6 +395,7 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
         | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
+        | ["update-index", "--index-info"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
         ["cat-file", "commit", _]
         | ["hash-object", "-w", "--stdin"]

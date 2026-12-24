@@ -134,7 +134,7 @@ fn by_own(land: &Land, base: &str, root: &str) -> Result<Vec<String>, String> {
 mod tests {
     use l7r_gate_core::ci::fixtures::{git, put};
 
-    use super::super::super::tests::fx;
+    use super::super::tests::landing as fx;
 
     #[test]
     fn the_touched_ident_s_refs_are_written_and_said_and_none_where_nothing_is_touched() {

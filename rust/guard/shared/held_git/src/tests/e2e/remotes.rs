@@ -29,6 +29,13 @@ a fetch -q far main
 a push -q far nowhere:refs/heads/main
 a push -q far HEAD:refs/heads/main
 a push -q far HEAD~1:refs/heads/side
+a push -q far HEAD~1:main
+a push -q far HEAD:main
+a push -q far HEAD~1:fresh
+a push -q far HEAD:fresh
+a push -q far refs/heads/main:whole
+a update-ref refs/tags/first HEAD~1
+a push -q far first:marked
 a push -q far HEAD~1:refs/heads/main
 a for-each-ref --format=%(refname)%09%(subject)
 far.git for-each-ref --format=%(refname)%09%(subject)

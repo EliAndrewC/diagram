@@ -191,8 +191,8 @@ impl Repo {
         }
     }
 
-    // `merge-tree --write-tree [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
-    // where there is one, then past a blank line each stop in git's words.
+    // `merge-tree --write-tree [--no-messages] [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
+    // where there is one, then past a blank line each stop in git's words, unless none are asked.
     pub fn merge_tree(&mut self, w: &Words) -> Said {
         let base = w.flags.iter().find_map(|f| f.strip_prefix("--merge-base="));
         let named = base.iter().chain(&w.free);
@@ -220,7 +220,10 @@ impl Repo {
             tree.insert(path, on_disk);
         }
         let id = self.kept(tree).out;
-        let end = if rows.is_empty() { "" } else { "\n" };
+        if w.has("--no-messages") {
+            stops.clear();
+        }
+        let end = if stops.is_empty() { "" } else { "\n" };
         Said {
             out: format!("{id}\n{}{end}{stops}", rows.concat()),
             ..fails(i32::from(!rows.is_empty()))

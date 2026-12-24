@@ -276,40 +276,8 @@ pub fn quiet_census() -> PathBuf {
 fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        quiet_census();
-        let dir = l7r_base::tempdir::beside_binary("land-template");
+        let dir = laid("land-template");
         let root = dir.join("repo");
-        std::fs::create_dir_all(&root).unwrap();
-        // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its
-        // config - written without the process; the committer and the signing in the config itself, with no `git config` process;
-        // and no automatic maintenance, which each commit and fetch otherwise starts as a `git maintenance run --auto` process of
-        // its own
-        for sub in ["objects", "refs/heads", "refs/tags"] {
-            std::fs::create_dir_all(root.join(".git").join(sub)).unwrap();
-        }
-        put(&root, ".git/HEAD", "ref: refs/heads/main\n");
-        put(
-            &root,
-            ".git/config",
-            "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\
-             [user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n",
-        );
-        put(&root, "specs/449-x/tasks.md", TASKS);
-        // a plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256
-        put(&root, "specs/449-x/plan.md", PLAN);
-        put(
-            &root,
-            "specs/449-x/plan-review.json",
-            &format!(
-                "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
-            ),
-        );
-        put(&root, "docs/records/review-ledger/2026-11.md", "| ledger |\n");
-        // the builder's review tier, the process these tests are written for
-        put(&root, "docs/settings/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
-        // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
-        put(&root, "Makefile", "x:   ## [tests] the fixture's target\n\techo x\n");
-        assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "start"]);
         let git_dir = root.join(".git");
@@ -324,16 +292,73 @@ fn template() -> &'static Path {
         );
         let head = std::fs::read_to_string(git_dir.join("refs/heads/main")).unwrap();
         put(&git_dir, "refs/remotes/origin/main", &head);
-        std::fs::create_dir_all(dir.join("stub")).unwrap();
-        for tool in TOOLS {
-            std::fs::create_dir_all(dir.join(tool).parent().unwrap()).unwrap();
-        }
-        write_executable(&dir.join(TOOLS[0]), STUB);
-        for tool in &TOOLS[1..] {
-            std::fs::hard_link(dir.join(TOOLS[0]), dir.join(tool)).unwrap();
-        }
         dir
     })
+}
+
+// [`template`] as it stands before its first commit, with no origin: no git is started for it.
+fn uncommitted() -> &'static Path {
+    static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| laid("land-uncommitted"))
+}
+
+// The files of the template in a directory `name` of its own: the clone's, none committed, and the stub tree.
+fn laid(name: &str) -> PathBuf {
+    quiet_census();
+    let dir = l7r_base::tempdir::beside_binary(name);
+    let root = dir.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its
+    // config - written without the process; the committer and the signing in the config itself, with no `git config` process;
+    // and no automatic maintenance, which each commit and fetch otherwise starts as a `git maintenance run --auto` process of
+    // its own
+    for sub in ["objects", "refs/heads", "refs/tags"] {
+        std::fs::create_dir_all(root.join(".git").join(sub)).unwrap();
+    }
+    put(&root, ".git/HEAD", "ref: refs/heads/main\n");
+    put(
+        &root,
+        ".git/config",
+        "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\
+         [user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n",
+    );
+    put(&root, "specs/449-x/tasks.md", TASKS);
+    // a plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256
+    put(&root, "specs/449-x/plan.md", PLAN);
+    put(
+        &root,
+        "specs/449-x/plan-review.json",
+        &format!(
+            "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
+        ),
+    );
+    put(
+        &root,
+        "docs/records/review-ledger/2026-11.md",
+        "| ledger |\n",
+    );
+    // the builder's review tier, the process these tests are written for
+    put(
+        &root,
+        "docs/settings/switches.json",
+        "{\"review-tier\": {\"state\": \"builder\"}}\n",
+    );
+    // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
+    put(
+        &root,
+        "Makefile",
+        "x:   ## [tests] the fixture's target\n\techo x\n",
+    );
+    assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
+    std::fs::create_dir_all(dir.join("stub")).unwrap();
+    for tool in TOOLS {
+        std::fs::create_dir_all(dir.join(tool).parent().unwrap()).unwrap();
+    }
+    write_executable(&dir.join(TOOLS[0]), STUB);
+    for tool in &TOOLS[1..] {
+        std::fs::hard_link(dir.join(TOOLS[0]), dir.join(tool)).unwrap();
+    }
+    dir
 }
 
 // `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file
@@ -358,8 +383,18 @@ fn copy_tree(from: &Path, to: &Path) {
 // ([`coordinator`]), the stub tools, the landing with its output captured: a copy of [`template`], its remote named.
 #[must_use]
 pub fn fx(tag: &str) -> Fx {
+    of_template(tag, template())
+}
+
+// [`fx`] with nothing committed and no origin made, for a test that holds its git in memory and commits there: no git is started for it.
+#[must_use]
+pub fn fx_uncommitted(tag: &str) -> Fx {
+    of_template(tag, uncommitted())
+}
+
+fn of_template(tag: &str, template: &Path) -> Fx {
     let dir = scratch(tag);
-    copy_tree(template(), &dir);
+    copy_tree(template, &dir);
     let origin = dir.join("origin.git");
     let root = dir.join("repo");
     let config = root.join(".git/config");

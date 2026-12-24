@@ -3,17 +3,18 @@
 // paths a rule resolves resolved at the resume; a first-pass refusal committing nothing, its rules' list read back at the resume;
 // and each way it refuses with nothing done.
 
+use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::{write_executable, Reply};
+use l7r_gate_core::Reply;
 use serde_json::Value;
 
 use super::super::tests::{fx, has, key, push_call, tool, Fx};
 use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
-use l7r_gate_land_base::testkit::{hook, TASKS};
+use l7r_gate_land_base::testkit::TASKS;
 
 use gated::{at_hand_in, handed_in, refused_by_the_first_pass, REFS_DONE};
 
@@ -52,7 +53,7 @@ mod waived;
 mod wording;
 mod world;
 
-pub(super) use world::{on_git, real_locks};
+pub(super) use world::{begun, landing, on_git, real_locks, refusing, stepping};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
@@ -325,15 +326,8 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
 
 #[test]
 fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
-    on_git();
     let (_dir, root, tree) = pool("hand-in-scratch-refused");
-    hook(
-        &root,
-        "pre-commit",
-        "no-commit",
-        "echo refused by the hook >&2; exit 1",
-    );
-    std::fs::write(root.join(".git/no-commit"), "").unwrap();
+    stepping(refusing("commit", "refused by the hook"));
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     nothing_done(&root, &said, 1, "hand-in: git commit failed in ");
@@ -344,19 +338,11 @@ fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
 
 #[test]
 fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
-    on_git();
     let (_dir, root, tree) = pool("hand-in-commit-refused");
-    hook(
-        &root,
-        "pre-commit",
-        "no-commit",
-        "echo refused by the hook >&2; exit 1",
-    );
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let flag = root.join(".git/no-commit");
-    // the first pass is the last step before the commit: it arms the hook
+    // the first pass is the last step before the commit: git refuses each commit from there
     let arm = |_: &Asked| {
-        std::fs::write(&flag, "").unwrap();
+        stepping(refusing("commit", "refused by the hook"));
         Vec::new()
     };
     let said = handed(&tree, "clone", &arm);
@@ -366,6 +352,7 @@ fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
         "the work stands applied, uncommitted; run it again",
     );
     assert!(holds(&root, SCRATCH));
+    stepping(|_| None);
     let resumed = handed(&tree, "clone", &clear);
     landed(&resumed);
     assert_eq!(done(&root).1, "rust/held.rs");
@@ -373,17 +360,20 @@ fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
 
 #[test]
 fn an_apply_refused_puts_the_work_back_uncommitted() {
-    on_git();
     let (_dir, root, tree) = pool("hand-in-apply-refused");
-    // a checkout hook that stages a file once: the apply then finds staged work and refuses before applying anything
-    hook(
-        &root,
-        "post-checkout",
-        "stage",
-        "echo x > stray.txt && git add stray.txt",
-    );
-    std::fs::write(root.join(".git/stage"), "").unwrap();
     put(&tree, "rust/held.rs", "fn held() {}\n");
+    // a file staged once the tree is checked out: the apply then finds staged work and refuses before applying anything
+    let (at, once) = (tree.clone(), Cell::new(false));
+    stepping(move |words| {
+        if !words.iter().any(|w| w == "checkout") || once.replace(true) {
+            return None;
+        }
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let said = l7r_held_git::run(&at.to_string_lossy(), &words);
+        put(&at, "stray.txt", "x\n");
+        l7r_held_git::run(&at.to_string_lossy(), &["add", "stray.txt"]);
+        Some((said.code, said.err))
+    });
     let said = handed(&tree, "clone", &clear);
     nothing_done(&root, &said, 2, "hand-in: refused - nothing applied: ");
     has(&said.stderr, "the work is back in the tree uncommitted");
@@ -421,13 +411,11 @@ fn a_scratch_ref_this_tree_did_not_leave_is_refused() {
 
 #[test]
 fn the_base_is_origin_main_after_a_fetch_where_the_knob_says_origin() {
-    on_git();
     lands_on_origin_main("hand-in-origin", "origin");
 }
 
 #[test]
 fn an_unset_knob_is_phase_two_s_base_origin_main() {
-    on_git();
     // with the knob `hand-in-base` unset a hand-in builds on origin/main, not on the clone's staged commit
     lands_on_origin_main("hand-in-unset", "");
 }
@@ -470,7 +458,6 @@ fn lands_on_origin_main(tag: &str, knob: &str) {
 
 #[test]
 fn a_fetch_that_fails_refuses_with_nothing_done() {
-    on_git();
     let (_dir, root, tree) = pool("hand-in-no-origin");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "origin", &clear);
@@ -486,7 +473,6 @@ fn a_fetch_that_fails_refuses_with_nothing_done() {
 
 #[test]
 fn a_git_step_that_fails_is_said_with_nothing_done() {
-    on_git();
     // `handed()`'s Err path: an origin that fetches but holds no main, so `git rev-parse origin/main` fails before the scratch commit
     let (dir, root, tree) = pool("hand-in-no-main");
     let origin = dir.join("origin.git");
@@ -494,7 +480,8 @@ fn a_git_step_that_fails_is_said_with_nothing_done() {
         &root,
         &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
     );
-    git(&origin, &["branch", "-m", "main", "trunk"]);
+    git(&origin, &["update-ref", "refs/heads/trunk", "main"]);
+    git(&origin, &["update-ref", "-d", "refs/heads/main"]);
     git(
         &root,
         &["remote", "add", "origin", &origin.to_string_lossy()],
@@ -513,14 +500,10 @@ fn a_git_step_that_fails_is_said_with_nothing_done() {
 
 #[test]
 fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted() {
-    on_git();
-    // a reference-transaction hook vetoes the scratch ref: without the undo the scratch commit would stand on the tree's HEAD with
+    // git refuses the scratch ref's write: without the undo the scratch commit would stand on the tree's HEAD with
     // no ref, and the next run would find nothing to commit
     let (_dir, root, tree) = pool("hand-in-ref-vetoed");
-    let veto = "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\ngrep -q refs/l7r/hand-in/ || exit 0\necho vetoed >&2\nexit 1\n";
-    let at = root.join(".git/hooks/reference-transaction");
-    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
-    write_executable(&at, veto);
+    stepping(refusing(&format!("update-ref {SCRATCH}"), "vetoed"));
     let old = git(&tree, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
@@ -534,7 +517,7 @@ fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), old);
     assert_eq!(git(&tree, &["status", "--porcelain"]), "?? rust/held.rs");
     assert!(!files(&tree).exists());
-    std::fs::remove_file(&at).unwrap();
+    stepping(|_| None);
     landed(&handed(&tree, "clone", &clear));
     assert_eq!(done(&root).1, "rust/held.rs");
 }

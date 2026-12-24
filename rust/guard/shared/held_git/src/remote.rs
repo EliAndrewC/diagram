@@ -237,6 +237,25 @@ fn fetched(
     refusal.map_or_else(|| fails(0), |why| refused(1, why))
 }
 
+// The whole name of the ref a push of `rev` to `name` writes: `name` where it is whole, a branch the other has, or a new one of the kind
+// `rev` is here, a branch or a tag. None where `rev` is neither, as git then asks for a whole name.
+fn pushed_to(here: &Repo, there: &Repo, rev: &str, name: &str) -> Option<String> {
+    let branch = format!("{HEADS}{name}");
+    if name.starts_with("refs/") {
+        return Some(name.to_owned());
+    }
+    if there.refs.contains_key(&branch) {
+        return Some(branch);
+    }
+    let from = if rev == "HEAD" { &here.head } else { rev };
+    let is = |kind: &&str| {
+        let short = from.strip_prefix(*kind).unwrap_or(from);
+        here.refs.contains_key(&format!("{kind}{short}"))
+    };
+    let kind = [HEADS, "refs/tags/"].into_iter().find(is)?;
+    Some(format!("{kind}{name}"))
+}
+
 // `push` of each `<rev>:<ref>` of `asked` from `here` to `there`, which has the name `name` here.
 fn pushed(
     repos: &mut [Repo],
@@ -248,12 +267,12 @@ fn pushed(
     let (mut ours, mut theirs, mut refusal) = (Vec::new(), Vec::new(), None);
     for spec in asked {
         let (rev, full) = spec.split_once(':').unwrap_or((spec, spec));
-        let full = match full.starts_with("refs/") {
-            true => full.to_owned(),
-            false => format!("{HEADS}{full}"),
-        };
         let Some(tip) = here.commit_of(rev) else {
             return refused(1, format!("error: src refspec {rev} does not match any"));
+        };
+        let Some(full) = pushed_to(&here, &there, rev, full) else {
+            let why = "error: The destination you provided is not a full refname";
+            return refused(1, why);
         };
         let id = tip.id.clone();
         give(&here, &id, &mut there);

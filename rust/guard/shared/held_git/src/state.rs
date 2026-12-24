@@ -82,7 +82,7 @@ pub(super) struct Repo {
     pub failing: Vec<String>,
     // every tree of the repository as the command at hand finds them: its top and what its HEAD names
     pub trees: Vec<(String, String)>,
-    // the repositories with no commit below the top, as an `add` at hand finds them
+    // the repositories with no commit below the top, as an `add` or a `status` at hand finds them
     pub empty: Vec<String>,
 }
 
@@ -278,11 +278,13 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--find-renames",
             "--name-only",
             "--name-status",
+            "--no-abbrev",
             "--no-color",
             "--no-ext-diff",
             "--no-renames",
             "--numstat",
             "--quiet",
+            "--raw",
             "--src-prefix=a/",
             "--stat",
             "-M",
@@ -413,7 +415,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-q",
             "-s",
         ],
-        "merge-tree" => &["--write-tree"],
+        "merge-tree" => &["--no-messages", "--write-tree"],
         "revert" => &["--abort", "--no-commit", "--no-edit", "--quit"],
         "cherry-pick" => &[
             "--abort",
@@ -478,7 +480,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "read-tree" => &["--empty", "--reset"],
         "checkout-index" => &["-a", "-q"],
         "update-index" => &["--add", "--cacheinfo", "--force-remove"],
-        "hash-object" => &["-w"],
+        "hash-object" => &["--no-filters", "-w"],
         "config" => &["--get", "--get-all", "--local", "--unset"],
         "stash" => &["-m", "-q"],
         "symbolic-ref" => &["--short", "-q"],
