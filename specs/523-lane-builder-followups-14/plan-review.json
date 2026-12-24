@@ -414,6 +414,15 @@
     "ruled": "ask:README_WRITTEN_BY_GM-drift",
     "waived": []
    }
+  },
+  "T85": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:19:13Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T85-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
   }
  },
  "blocks": {
