@@ -1437,7 +1437,6 @@ dependencies = [
  "l7r_gate_core",
  "l7r_gate_plan",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde_json",
 ]
