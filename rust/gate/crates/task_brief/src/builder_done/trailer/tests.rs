@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use super::of;
+use super::{model, of};
 
 // The trailer `of` writes under the environment `vars`.
 fn under(vars: &[(&str, &str)]) -> String {
@@ -12,7 +12,7 @@ fn under(vars: &[(&str, &str)]) -> String {
         .iter()
         .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
         .collect();
-    of(&|k| map.get(k).cloned())
+    of(&model(&|k| map.get(k).cloned().unwrap_or_default()))
 }
 
 fn trailer(name: &str) -> String {
@@ -60,6 +60,10 @@ fn a_model_the_session_names_is_written_by_its_name() {
     // nothing read: the plain name, never a model the session may not run
     assert_eq!(under(&[]), trailer("Claude"));
     assert_eq!(under(&[("L7R_SESSION_MODEL", " ")]), trailer("Claude"));
+    assert_eq!(
+        under(&[("L7R_SESSION_MODEL", " claude-opus-5-5 ")]),
+        trailer("Claude Opus 5.5")
+    );
 }
 
 #[test]

@@ -16,7 +16,7 @@ use std::path::Path;
 use l7r_base::builder_pool::Base;
 use l7r_gate_core::comment_form::only::work_base;
 use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found};
+use l7r_gate_task_brief::builder_done::{self, Found, Words};
 
 use super::super::branches::{self, Swap, STAGING};
 use super::super::unfinished::{git, git_dir};
@@ -26,8 +26,14 @@ use super::{io, kept_work, must, said, scratch_ref, FILES};
 // The variable that asks it.
 pub(super) const VAR: &str = "WAITS";
 
-// `make builder-done T= F= WAITS="<tasks>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading.
-pub(super) fn run(args: &[String], cwd: &Path, waits: &str, base: &Result<Base, String>) -> Reply {
+// `make builder-done T= F= WAITS="<tasks>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading, `model` the session's,
+// which its commits name.
+pub(super) fn run(
+    args: &[String],
+    cwd: &Path,
+    (waits, model): (&str, &str),
+    base: &Result<Base, String>,
+) -> Reply {
     let knob = match base {
         Ok(b) => *b,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
@@ -39,7 +45,12 @@ pub(super) fn run(args: &[String], cwd: &Path, waits: &str, base: &Result<Base, 
         word(0),
         waits.trim()
     );
-    let f = match builder_done::found(args, cwd, &subject, "") {
+    let words = Words {
+        msg: &subject,
+        guard: "",
+        model,
+    };
+    let f = match builder_done::found(args, cwd, words) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
