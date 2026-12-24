@@ -4,6 +4,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0553, 0554, 0564 and 0565 on staging, two check rounds closed at 63b57fca2a (briefs/c1-checks.md); make record-owed names no unit of them and make record CHECK=1 passes, 2026-12-24
+- [x] T03 [kind: docs/map] P3+S5+S6+C3, queue C, writing and printing: writing tools, seals, a woodblock edition, copying (diagram#61 Q1-Q4) (D1, D4, D5-D7; FR-001, FR-003 to FR-011, FR-014) - briefs/p3-search.md, briefs/s5-write.md, briefs/s6-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0555, 0556, 0558, 0559, 0560, 0563 and 0571 on staging, their checks closed at d3af1c2845 (briefs/c3-checks.md); make record-owed names no unit of them and make record CHECK=1 passes, 2026-12-24
 - [x] T08 [kind: docs/map] What of diagram#61 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited

@@ -14,10 +14,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [x] T03 [kind: docs/map] P3+S5+S6+C3, queue C, writing and printing: writing tools, seals, a woodblock edition, copying (diagram#61 Q1-Q4) (D1, D4, D5-D7; FR-001, FR-003 to FR-011, FR-014) - briefs/p3-search.md, briefs/s5-write.md, briefs/s6-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0555, 0556, 0558, 0559, 0560, 0563 and 0571 on staging, their checks closed at d3af1c2845 (briefs/c3-checks.md); make record-owed names no unit of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T04 [kind: docs/map] What of diagram#59 waited, after T01: each `WAITS ON:` line of queue A's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
