@@ -22,10 +22,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T05 [kind: docs/map] What of diagram#62 waited, after T01: each `WAITS ON:` line that bears on it in the qa handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
+- [x] T05 [kind: docs/map] What of diagram#62 waited, after T01: each `WAITS ON:` line that bears on it in the qa handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line that bears on diagram#62 is left open; `make record-owed` names no unit of the changed questions
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#62 waited is in: staging 1707ea9d64 - 0550 (Gray), 0552 (Ogyu Sorai, Xingshi yinyuan zhuan ch. 49) and the correction of 0407; every WAITS ON and FOR THE MERGE line of queue A closed (briefs/qa-handoff-2.md)
 - [ ] T06 [kind: docs/map] The reply on diagram#62, after T01 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a day chosen apart from a reading, the go-between's share of the dowry and the broker's share of the wage among them, and what is still open, the canon beside (D1, D2, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-012)
       research: rendering
       verify: the reply is on diagram#62
