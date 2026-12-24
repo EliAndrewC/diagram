@@ -130,7 +130,6 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/22-t75-to-t77.md`
 - `plan/23-t78.md`
 - `plan/24-t79-to-t83.md`
-- `plan/25-t80.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T82 (<why: the finding or measurement that files it>)
