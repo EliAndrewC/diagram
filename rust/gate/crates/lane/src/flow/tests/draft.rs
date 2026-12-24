@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::lane_wake::agent;
+use l7r_lane_facts::agent;
 use serde_json::json;
 
 use super::{handed, World};

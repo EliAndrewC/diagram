@@ -324,7 +324,7 @@ pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     ));
     if super::runner_restarting(common) {
         work.push("the runner is restarting under its supervisor".to_owned());
-    } else if !super::runner_lives(common) {
+    } else if !l7r_lane_facts::runner::runner_lives(common) {
         work.push("the runner is not running".to_owned());
     }
     if let Some(h) = crate::lane_hold::standing_in(r, now) {

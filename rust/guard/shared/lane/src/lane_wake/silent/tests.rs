@@ -18,7 +18,7 @@ impl Child {
         use std::os::unix::process::CommandExt as _;
         let mut child = std::process::Command::new("sh")
             .args(["-c", "sleep 300 & wait"])
-            .env(super::agent::ENV, mark)
+            .env(l7r_lane_facts::agent::ENV, mark)
             .stdin(std::process::Stdio::null())
             .process_group(0)
             .spawn()
@@ -29,7 +29,7 @@ impl Child {
         });
         // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
         let _ = l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), || {
-            super::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+            l7r_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
         });
         Self(pid, Some(waiter))
     }

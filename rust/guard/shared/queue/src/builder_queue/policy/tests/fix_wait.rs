@@ -1,23 +1,11 @@
 // A task waiting on its feature's open tooling fix: passed over where the fix would refuse its tick, offered where the fix is
 // being worked and the ruling is about another task.
 
-use std::path::Path;
-
 use super::*;
 
 const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: FAITHFUL.\n";
 
-fn git(clone: &Path, args: &[&str]) {
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{args:?}");
-}
+use crate::testkit::git;
 
 // A task of a feature whose round-arbiter tooling fix is open on origin/main is passed over, said with the fix - its hand-in's
 // tick would be refused for it - while the task whose line cites the fix's trigger builds it and is offered; once a hand-in

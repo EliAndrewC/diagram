@@ -359,7 +359,8 @@ fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
 #[test]
 fn with_no_run_list_a_stand_in_takes_every_pick_where_a_runner_dispatches() {
     use crate::lane_wake::promotion_dispatches;
-    use crate::tiers::{clone_of, set as tier, By, HAND_IN_BASE, RUN_DISPATCH};
+    use crate::{tiers::set as tier, tiers::By, tiers::RUN_DISPATCH};
+    use l7r_lane_facts::{knobs::clone_of, knobs::HAND_IN_BASE};
     let (_d, common) = common("stand-in");
     let by = By {
         why: "511 T23",

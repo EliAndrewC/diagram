@@ -102,7 +102,7 @@ pub fn checks_of(
 ) -> Raise<Vec<Checked>> {
     // the whole open tasks, a rolled-over part's too
     let text = crate::open_tasks::whole(dir)?;
-    let deferred = l7r_lane::switches::research(root).deferred();
+    let deferred = l7r_lane_facts::switches::research(root).deferred();
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
     let shared = l7r_gate_plan::plan::Shared::default();
     let mut out = Vec::new();

@@ -288,7 +288,7 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
         }
     };
     if common.is_empty()
-        || l7r_lane::tiers::hand_in_base(Path::new(&common))
+        || l7r_lane_facts::knobs::hand_in_base(Path::new(&common))
             != Ok(l7r_base::builder_pool::Base::Staged)
     {
         return None;
@@ -549,7 +549,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             &text,
             task,
             boxes,
-            l7r_lane::switches::research(root).deferred(),
+            l7r_lane_facts::switches::research(root).deferred(),
         ),
         waits(root, dir)?,
         ejected_refusal(root, dir, task, ask.repair.as_deref()),

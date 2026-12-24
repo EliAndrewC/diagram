@@ -20,7 +20,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 	WHAT FILING_WAITS_OK
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
-.PHONY: rust-changed lint-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
+.PHONY: rust-changed lint-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-sweep disk-audit hooks-test guard-messages citations fragment-move \
 	 switches _switch research-deferred research-open tiers tiers-init tiers-staged tiers-origin _tiers-switch \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
@@ -170,7 +170,7 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=open MSG="research open"
 # THE KNOBS OF THE THREE BRANCHES ARE AXES OF THE SAME FILE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is one
 # recorded setting with its reason, changed in one place"): read from the COORDINATOR'S TREE'S docs/settings/switches.json by every tree
-# (rust/guard/shared/lane/src/tiers.rs, the one reader), never from the environment - a variable on one make line reached one process.
+# (rust/guard/shared/lane_facts/src/knobs.rs, the one reader), never from the environment - a variable on one make line reached one process.
 # A READ RUNS UNBUILT (495 T35, `UNBUILT` below): a pool tree on staging ahead of develop in a tool source matches no kept build, so its
 # first make tiers built l7r-gate - 87 such builds, 18,653 s, on 2026-12-18 and 19 (the tool-build lines of l7r-events/). A set judges.
 tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes and what it sets, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together   [SET=<knob>=<value> REASON="<why>"]
@@ -577,6 +577,11 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 # PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a build directory proven dead (no code path builds into its name, every tree its dep-info names gone), what at its root is no build directory once idle (a loose file, a shell of cargo's markers alone; 451 T523), past the budget (L7R_CACHE_BUDGET_GB, 100) live trees' profiles idle HOURS (12), an idle tree's first, and a crate's variants past its newest 16, never while a build runs; and inside every live profile no process holds, a crate's incremental directories unwritten L7R_CACHE_STALE_HOURS (48) before the profile's last build, its newest kept while a manifest names the crate, a build elsewhere or not (451 T515); and first the builds a tree's own Cargo.lock says no code there can use (494 T97); names the scratch worktrees to remove (451 T158, T245)   [DRY=1] [HOURS=<n>]
 	@$(if $(HOURS),L7R_CACHE_IDLE_HOURS="$(HOURS)" ,)"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),cache-dry,cache) </dev/null
+# The sweep the lane's runners start each hour, run now (rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs, its knobs at the
+# top). It lists alone unless DRY=0 is given, that word and no other.
+# PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+disk-sweep:     ## [project] what the hourly disk sweep would take now, by part, whatever builds run (a tree whose own build runs is passed over): the build output of trees that are gone, builders' unused tool/ build state, incremental folders unwritten 6 h, artifacts a later build replaced a day ago, /tmp scratch idle 6 h moved to .git/l7r-tmp-kept, and what has stood there 3 days deleted; it only lists unless DRY=0, which does it and adds a line to .git/l7r-lane/disk-sweep.jsonl   [DRY=0]
+	@nice -n 19 ionice -c 3 "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep hourly $(if $(filter 0,$(DRY)),act) </dev/null
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed
 # THE AUDIT REGISTER (451 T259): one entry per optimization or procedure that costs time or tokens, each with its measurement and its
 # falsifier; `make static` and the push refuse a new guard module, threshold, gate-chain target or agent file that no entry names.

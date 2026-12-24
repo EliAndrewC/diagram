@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{answer, run};
+use super::{answer, asked, run};
 use crate::tempdir::TempDir;
 use crate::tool::{ask, ask_git_private, ask_within, within};
 
@@ -22,7 +22,13 @@ fn the_askers_read_it_while_it_stands() {
     std::fs::write(format!("{}/n.md", *held), "n\n").unwrap();
     let limit = std::time::Duration::from_secs(5);
     let root = Path::new("/");
+    // a fixture's own are not counted, each question of the code's is, by either way it asks
+    assert_eq!(asked(), 0);
+    let by_hand = crate::spawn::output(std::process::Command::new("git").args(args));
+    assert_eq!(by_hand.unwrap().stdout, b"?? n.md\n");
+    assert_eq!(asked(), 1);
     assert_eq!(ask(root, "git", &args, "").out, "?? n.md");
+    assert_eq!(asked(), 2);
     assert_eq!(ask_within(root, "git", &args, limit).out, "?? n.md");
     assert_eq!(ask_git_private(root, &held, &args[2..]).out, "?? n.md");
     assert_eq!(answer(root, &["status"]).unwrap().code, 128);

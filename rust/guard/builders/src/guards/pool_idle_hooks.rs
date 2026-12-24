@@ -59,6 +59,7 @@ use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::lane_hold;
 use l7r_lane::lane_wake;
+use l7r_lane_facts::agent;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -123,7 +124,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a session the lane's runner started, or a child session, is no coordinator, as a subagent is not: its Stop held over the lane or
     // the heartbeat would hold the runner's own dispatch
     // PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`
-    if lane_wake::agent::headless_here() {
+    if agent::headless_here() {
         return Vec::new();
     }
     // a suite names its clone; a session's is the one it resolves to

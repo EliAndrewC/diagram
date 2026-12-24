@@ -44,7 +44,7 @@ pub(super) fn dirs(clone: &Path) -> Vec<PathBuf> {
 fn staged(clone: &Path) -> Rc<Staged> {
     super::memo::kept("staged waits", clone, || {
         let mut out = Staged::new();
-        if super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
+        if super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
             let glob = format!(":(glob)specs/**/{QUEUE_FILE}");
             let args = ["grep", "-I", "-F", " waits=", facts::STAGING, "--", &glob];
             let head = format!("{}:", facts::STAGING);

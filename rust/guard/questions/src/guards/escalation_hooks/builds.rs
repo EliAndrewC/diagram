@@ -244,7 +244,7 @@ fn a_stop_builds_only_the_patterns_its_message_could_match() {
                 "--nocapture",
             ])
             .env(CHILD, message)
-            .env_remove(l7r_lane::lane_wake::agent::ENV)
+            .env_remove(l7r_lane_facts::agent::ENV)
             .output()
             .unwrap();
         let said = String::from_utf8_lossy(&out.stdout);

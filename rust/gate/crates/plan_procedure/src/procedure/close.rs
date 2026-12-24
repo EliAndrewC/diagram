@@ -206,7 +206,9 @@ fn prompts(projects: &Path) -> Vec<String> {
             meta["agentType"] == "process-format"
         })
         .map(|p| {
-            l7r_lane::builder_brief::live::prompt(&p.with_extension("").with_extension("jsonl"))
+            l7r_lane_facts::builder_brief::live::prompt(
+                &p.with_extension("").with_extension("jsonl"),
+            )
         })
         .collect()
 }

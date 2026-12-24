@@ -11,6 +11,7 @@ l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
 l7r_set_down = { path = "../../../guard/shared/set_down" }

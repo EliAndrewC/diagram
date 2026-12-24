@@ -42,11 +42,11 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
@@ -90,8 +90,8 @@
     "docs/records/review-ledger/2026-12-121.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
-    "rust/guard/shared/lane/src/switches.rs",
-    "rust/guard/shared/lane/src/switches/tests.rs",
+    "rust/guard/shared/lane_facts/src/switches.rs",
+    "rust/guard/shared/lane_facts/src/switches/tests.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
     "tests/hooks/test-research-switch-hooks.sh"
@@ -143,11 +143,11 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/guard/shared/lane/src/switches.rs"
+      "name": "rust/guard/shared/lane_facts/src/switches.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/guard/shared/lane/src/switches/tests.rs"
+      "name": "rust/guard/shared/lane_facts/src/switches/tests.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
@@ -244,19 +244,19 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/switches/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {

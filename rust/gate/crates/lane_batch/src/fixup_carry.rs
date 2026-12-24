@@ -338,7 +338,7 @@ fn to_staging(
     if fix.dropped {
         return Err(("a run of the batch dropped it".to_owned(), false));
     }
-    if l7r_lane::tiers::hand_in_base(common) != Ok(Base::Staged) {
+    if l7r_lane_facts::knobs::hand_in_base(common) != Ok(Base::Staged) {
         return Err(("hand-in-base is not staged".to_owned(), false));
     }
     put(clone, fix, delta, hunks, id, how, &|| ()).map_err(|why| (why, true))

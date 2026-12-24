@@ -21,7 +21,7 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task_tree::builder_tree::occupied::parent;
-use l7r_lane::lane_wake::session_proc::{runs_claude, session};
+use l7r_lane_facts::{session_proc::runs_claude, session_proc::session};
 use serde_json::{json, Value};
 
 use super::Finding;

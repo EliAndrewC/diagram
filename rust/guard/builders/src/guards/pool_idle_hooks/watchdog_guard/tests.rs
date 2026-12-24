@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::{cli, written};
 use l7r_base::names::lane_dir;
 use l7r_base::tempdir::TempDir;
-use l7r_lane::lane_wake::agent::{testkit, PROC_ENV};
 use l7r_lane::lane_wake::watchdog::guard::{AGAIN_KNOB, DOWN_KNOB, LOCK, LOG, POLL_KNOB};
+use l7r_lane_facts::{agent::testkit, agent::PROC_ENV};
 
 // A clone whose coordinator's tree is its own directory, the guard's bounds a moment, and the hook's input there.
 fn world(tag: &str) -> (TempDir, PathBuf, Value) {

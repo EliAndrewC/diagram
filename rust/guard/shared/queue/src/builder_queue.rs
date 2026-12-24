@@ -553,7 +553,7 @@ pub struct Unlisted {
     // The task as a reader names it: `451 T341`.
     pub tasks: String,
     // The kind its line is written with: `measurement` where its task line implies one, `build-half` where
-    // [`l7r_lane::builder_brief::mechanism`] reads a new command or guard in it - the test by which `make builder-brief` refuses
+    // [`l7r_lane_facts::builder_brief::mechanism`] reads a new command or guard in it - the test by which `make builder-brief` refuses
     // `KIND=fix` - and `fix` otherwise; in [`Idle::unlisted`] also `tick`.
     pub kind: String,
     // As [`unlisted`] writes it, `make queue-add F=<key> T=<task> KIND=<kind>`, a measurement's
@@ -597,10 +597,10 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         let key = key_of(Path::new(&t.feature));
         let line = format!("- [ ] {} {}", t.id, t.title);
         // a line that implies a measurement is queued KIND=measurement with its MEASURES=, as the policy's brief names it
-        let (kind, measures) = match l7r_lane::builder_brief::measurement(&line) {
+        let (kind, measures) = match l7r_lane_facts::builder_brief::measurement(&line) {
             Some(n) => ("measurement", format!(" MEASURES={n}")),
             // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
-            None if l7r_lane::builder_brief::mechanism(&line, &known).is_some() => {
+            None if l7r_lane_facts::builder_brief::mechanism(&line, &known).is_some() => {
                 ("build-half", String::new())
             }
             None => ("fix", String::new()),

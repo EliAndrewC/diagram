@@ -84,7 +84,7 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
             serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
-    let lock = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
     assert_eq!(
@@ -147,7 +147,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
             serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
-    let lock = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
     assert_eq!(

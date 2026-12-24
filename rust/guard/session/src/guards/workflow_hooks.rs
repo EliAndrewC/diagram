@@ -32,7 +32,7 @@ use l7r_base::sha256;
 use l7r_base::state::field;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::builder_brief;
+use l7r_lane_facts::builder_brief;
 use l7r_tree_walk::tree::realpath;
 
 // The guard.

@@ -326,16 +326,8 @@ fn prefix(
     let want = k
         .checked_sub(1)
         .map_or_else(|| repairs.iter().collect(), |l| wanting(repairs, l));
-    for Repair { commit: c, .. } in want {
-        if repaired.contains(c) {
-            continue;
-        }
-        if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
-            repaired.push(c.clone());
-            continue;
-        }
-        // a repair that does not apply here is left out, as a cure is: the tree back at the prefix, its reverts and repairs again
-        back(&tree, spans, k, &repaired)?;
+    for r in want {
+        mended(&tree, spans, k, r, &mut repaired)?;
     }
     let mut picked: Vec<String> = Vec::new();
     for (_, c) in lacking(cures, k) {
@@ -573,6 +565,35 @@ pub(super) fn stands_before(
     Ok(suites.into_iter().filter(|u| red.contains(u)).collect())
 }
 
+// The repair `r` applied uncommitted in `tree`, at the prefix of length `k`, behind each red change it is fixed on top of that the prefix
+// lacks, oldest first; what was applied is added to `repaired`. A red change that does not apply here is left out and the repair tried
+// without it. A repair that does not apply is left out, as a cure is, and the red changes brought for it with it.
+fn mended(
+    tree: &Path,
+    spans: &[Span],
+    k: usize,
+    r: &Repair,
+    repaired: &mut Vec<String>,
+) -> Result<(), String> {
+    let held = repaired.len();
+    let under = r.under.iter().filter(|(i, _)| *i >= k).map(|(_, c)| c);
+    for c in under.chain([&r.commit]) {
+        if repaired.contains(c) {
+            continue;
+        }
+        if git(tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
+            repaired.push(c.clone());
+            continue;
+        }
+        if *c == r.commit {
+            repaired.truncate(held);
+        }
+        // the tree back at the prefix, its reverts and repairs again
+        back(tree, spans, k, repaired)?;
+    }
+    Ok(())
+}
+
 // A pick that stopped undone: the tree back at the prefix of length `k`, its spans' reverts and the repairs `repaired` applied
 // again.
 fn back(tree: &Path, spans: &[Span], k: usize, repaired: &[String]) -> Result<(), String> {
@@ -610,3 +631,6 @@ pub(super) fn apply_revert(tree: &Path, e: &str, r: &str) -> Result<(), String> 
 fn within(spans: &[Span], k: usize) -> Vec<&Span> {
     k.checked_sub(1).map_or_else(Vec::new, |l| inside(spans, l))
 }
+
+#[cfg(test)]
+mod tests;

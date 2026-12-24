@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A turn does not end over a make run still going in the session's tree that nothing will wake the session for",
+  "summary": "A turn does not end over a gate, test or check run still going in the session's tree that nothing will wake it for",
   "values": [
     {
       "name": "HOPS",

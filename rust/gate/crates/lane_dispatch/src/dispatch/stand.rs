@@ -298,7 +298,7 @@ pub fn standing(all: &[&[&str]], mark: &str, tree: &Path) -> u32 {
     let words = |one: &&[&str]| one.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
     let (first, below) = all.split_first().unwrap();
     let mut sh = sh::Sh::default();
-    let marker = (l7r_lane::lane_wake::agent::ENV, mark);
+    let marker = (l7r_lane_facts::agent::ENV, mark);
     sh.env.insert(marker.0.to_owned(), marker.1.to_owned());
     sh.cwd = tree.to_path_buf();
     sh.blocked = Some(words(first));
@@ -318,14 +318,14 @@ pub fn lingering(mark: &str) -> u32 {
 
 // Whether the process `pid` stands with the agent's marker `mark`.
 pub fn lives(pid: u32, mark: &str) -> bool {
-    l7r_lane::lane_wake::agent::lives(&super::proc(), u64::from(pid), mark)
+    l7r_lane_facts::agent::lives(&super::proc(), u64::from(pid), mark)
 }
 
 // A shell on `text` with the agent's marker `mark`, begun in `tree` ([`begin`]); its process id.
 pub fn shell(text: &str, mark: &str, tree: &Path) -> u32 {
     let mut c = Command::new("sh");
     c.args(["-c", text]).current_dir(tree);
-    begin(c.env(l7r_lane::lane_wake::agent::ENV, mark))
+    begin(c.env(l7r_lane_facts::agent::ENV, mark))
 }
 
 // The script `text` at `path`, for the stand to read. It is no executable file, so nothing can start it.

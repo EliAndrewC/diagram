@@ -14,8 +14,9 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use l7r_base::builder_pool::Tree as Held;
-use l7r_lane::lane_wake::{agent, ancestry};
+use l7r_lane::lane_wake::ancestry;
 use l7r_lane::pool_hold;
+use l7r_lane_facts::agent;
 use l7r_queue::builder_queue::policy::run::{mark, Mark};
 use serde_json::Value;
 

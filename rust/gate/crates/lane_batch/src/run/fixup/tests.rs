@@ -228,7 +228,7 @@ pub(in crate::run) fn dispatching(tag: &str, claude: &str) -> Dispatching {
         who: "test",
         utc: "2026-12-03T12:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&common);
+    let clone = l7r_lane_facts::knobs::clone_of(&common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
     let program = |name: &str, script: &str| {
         let at = dir.path().join(name);

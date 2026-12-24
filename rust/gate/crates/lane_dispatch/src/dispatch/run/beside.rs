@@ -82,6 +82,17 @@ pub fn with_beside_as<T>(
             });
         });
         sweeps.push(handouts.thread().clone());
+        let disk = s.spawn(|| {
+            beside(
+                (common, "disk-sweep"),
+                crate::dispatch::disk::CHECK_S,
+                &stop,
+                &|_| {
+                    crate::dispatch::disk::sweep(common, env);
+                },
+            );
+        });
+        sweeps.push(disk.thread().clone());
         // the coordinating session's restart onto an update is looked for beside the step as the ends are
         if which == Which::Lane {
             let respawn = s.spawn(|| {

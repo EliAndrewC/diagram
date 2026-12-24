@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_lane_facts::ref_names::TASK_BRANCHES;
 
 use super::{carry_command, dones, uncarried_by, Done, REFS};
 use crate::builder_tree::{Env, Pool};

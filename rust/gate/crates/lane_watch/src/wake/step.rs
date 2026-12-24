@@ -1,8 +1,8 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 //
-// One poll of the wait: writes the lines the wait owes (a dead runner's, a stall's, the heartbeat's, a stale hold's, the
-// promotion's) and gives the lines that wake the session. It is apart from [`super::wait`] so that the coordinator's watchdog
+// One poll of the wait: writes the lines the wait owes (a dead runner's, a stall's, the heartbeat's, a stale hold's, an
+// unheld repair's) and gives the lines that wake the session. It is apart from [`super::wait`] so that the coordinator's watchdog
 // (`crate::watchdog`) steps the same wait. One process then gives a session all its wakes. Two would both fire for the same line,
 // and the record of one that had died could still pass at the Stop for a wake that is coming.
 
@@ -122,7 +122,7 @@ impl Waiter {
                 .map(|asked| asked());
             l7r_base::arena::settle();
             // a batch too long without its fix-up is said whether the runner lives or not. `full` keeps the correctness tier's
-            // lines, which the tier's freeze is read from
+            // lines, by which the heartbeat tells whether promotion idle was said
             let full = log::read(w.common);
             let all = lane_only(&full);
             // A runner that stopped on an error while this wait ran is said as the wait's own line and never written, since the
@@ -185,8 +185,8 @@ impl Waiter {
                 }
             } else {
                 self.since = None;
-                // the correctness tier frozen, or else a repair no builder holds, is asked ahead of the heartbeat: both may tell
-                // of the same waiting work, and the frozen line names why the tier stands
+                // a repair no builder holds is asked ahead of the heartbeat: both may tell of the same waiting work, and the
+                // repair's line names why it waits
                 if let Some(p) = &w.promotion {
                     if promotion::step(w.common, p, &full, (w.now)(), &mut self.asked)? {
                         continue;

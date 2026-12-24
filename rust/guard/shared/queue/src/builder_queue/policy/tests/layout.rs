@@ -5,17 +5,7 @@
 
 use super::*;
 
-fn git(root: &Path, args: &[&str]) {
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{args:?}");
-}
+use crate::testkit::git;
 
 #[test]
 fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {

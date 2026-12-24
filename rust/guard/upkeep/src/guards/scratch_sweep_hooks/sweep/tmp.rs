@@ -3,7 +3,8 @@
 // - A builder's scratch, `/tmp/t<N>...` (its task's number: `t33`, `t216r`, `t02-base.log`), and a `mktemp -d`'s `/tmp/tmp.*`, this
 //   uid's own, go once nothing in them changed in the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`). A task's own go when its task
 //   lands (`landed`, `make land`'s last step), unless another feature started a task of the same number within the day, which leaves
-//   them to the age rule. One naming its feature, `/tmp/<F>-t<N>...` (the place `make builder-brief` names), goes when that feature's
+//   them to the age rule. One naming its feature, `/tmp/<F>-t<N>...`, or a standalone task's `/tmp/standalone-s<N>...` (the place
+//   `make builder-brief` names), goes when that feature's
 //   task lands, whatever another started, and until then by the age rule of the next line.
 // - Every other top-level entry of this uid's, a name no rule reads, goes once nothing in it changed in the sessions' threshold
 //   (`SCRATCH_SWEEP_DAYS`), but not the session root or the directories a later step reads (`READ_LATER`).
@@ -16,6 +17,8 @@
 use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
+
+use l7r_base::names::STANDALONE;
 
 use super::leftovers::feature_named;
 use super::{children, idle, worktrees, Config};
@@ -65,7 +68,7 @@ const READ_LATER: [&str; 7] = [
     clippy::option_option,
     reason = "three cases: a hand-named entry, a mktemp's (no task), a task's number"
 )]
-fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
+pub(super) fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
     let trees: Vec<PathBuf> = worktrees(c).into_iter().map(|w| w.tree).collect();
     let root = std::fs::canonicalize(&c.root).unwrap_or_else(|_| c.root.clone());
     children(&c.tmp)
@@ -140,7 +143,8 @@ pub(super) fn outputs(root: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static
 
 // The landed tasks' own scratch (`numbers`), but for a number another feature than `feature` started within the day, from the clone's
 // `task-starts.jsonl` (`starts`): the entries to remove, and the numbers left to the age rule. An entry that names its feature
-// (`497-t81-x`) is judged by that name alone, as the scratchpad's is ([`super::leftovers::scratchpad`]).
+// (`497-t81-x`) is judged by that name alone, as the scratchpad's is ([`super::leftovers::scratchpad`]). A standalone
+// task's (`feature` [`STANDALONE`]) are those alone: a bare `t2` is a feature's T2, never S2's.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(
     c: &Config,
@@ -157,7 +161,8 @@ pub(super) fn landed(
         .checked_sub(SAME_NUMBER)
         .and_then(|t| t.duration_since(SystemTime::UNIX_EPOCH).ok())
         .map_or(0.0, |d| d.as_secs_f64());
-    let shared: Vec<u64> = numbers
+    let bare: &[u64] = if feature == STANDALONE { &[] } else { numbers };
+    let shared: Vec<u64> = bare
         .iter()
         .copied()
         .filter(|n| {
@@ -183,7 +188,7 @@ pub(super) fn landed(
         .into_iter()
         .filter(|(p, n)| {
             n.flatten()
-                .is_some_and(|n| numbers.contains(&n) && !shared.contains(&n))
+                .is_some_and(|n| bare.contains(&n) && !shared.contains(&n))
                 || ours(p)
         })
         .map(|(p, _)| (p, "its task landed"))

@@ -19,7 +19,7 @@ use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 use l7r_base::builder_pool::Tree;
-use l7r_lane::builder_brief::parse;
+use l7r_lane_facts::builder_brief::parse;
 use serde_json::{json, Value};
 
 // The event, in the pool's log, of a builder's end.
@@ -34,7 +34,7 @@ pub const MOVED_S: f64 = 30.0;
 // pool's log under `common`, where its prompt holds a brief's marker and that marker's tree is still held since before it started.
 // Nothing for any other agent, a tree handed on meanwhile, or a write that fails (the hook never refuses for it).
 pub fn record(common: &Path, transcript: &Path, now: u64) {
-    let Some(marker) = parse(&l7r_lane::context::brief(transcript)) else {
+    let Some(marker) = parse(&l7r_lane_facts::context::brief(transcript)) else {
         return;
     };
     let line = json!({

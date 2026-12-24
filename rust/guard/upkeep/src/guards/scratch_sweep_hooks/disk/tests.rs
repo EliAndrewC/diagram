@@ -637,3 +637,37 @@ fn a_filing_s_standing_tree_is_never_named_as_scratch() {
     assert!(named.contains(&want), "{named}");
     assert!(!named.contains("l7r-filing-"), "{named}");
 }
+
+// Catches an `S` id read as no task at all, and a landed S2 taking the marks or the git directory's scratch of a feature's T2.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
+#[test]
+fn a_standalone_task_s_landing_removes_what_names_it_and_no_t2_s() {
+    use std::os::unix::fs::MetadataExt;
+    let (base, mut c) = world();
+    c.tmp = base.join("tmp");
+    c.uid = std::fs::metadata(&c.tmp).unwrap().uid();
+    let starts = base.join("starts.jsonl");
+    std::fs::write(&starts, "").unwrap();
+    let marks = base.join(l7r_records::features::marks::DIR);
+    let gone = [
+        c.tmp.join("standalone-s2-x.log"),
+        marks.join("standalone-tasks/S2.json"),
+    ];
+    let kept = [
+        c.tmp.join("t2/x"),
+        base.join("t2/x"),
+        marks.join("498-standalone-tasks/T2.json"),
+    ];
+    for f in gone.iter().chain(&kept) {
+        put(&base, f, 0);
+    }
+    let args = ["landed", "standalone", &starts.display().to_string(), "S2"].map(str::to_owned);
+    let out = with(&args, &mut c, now());
+    assert_eq!(out.code, 0);
+    for f in &gone {
+        assert!(!f.exists(), "{}", f.display());
+    }
+    for f in &kept {
+        assert!(f.exists(), "{}", f.display());
+    }
+}

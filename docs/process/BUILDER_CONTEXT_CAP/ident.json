@@ -7,7 +7,7 @@
       "value": 300000,
       "date": "2026-12-07",
       "measurement": 1,
-      "at": "rust/guard/shared/lane/src/context.rs:CAP_TOKENS"
+      "at": "rust/guard/shared/lane_facts/src/context.rs:CAP_TOKENS"
     },
     {
       "name": "CEILING_TOKENS",
@@ -21,7 +21,7 @@
       "value": 16,
       "date": "2026-12-21",
       "measurement": null,
-      "at": "rust/guard/shared/lane/src/context.rs:TAIL_BYTES#1"
+      "at": "rust/guard/shared/lane_facts/src/context.rs:TAIL_BYTES#1"
     }
   ],
   "triggers": [
@@ -37,7 +37,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane/src/context.rs holds the cap and reads a builder's context"
+      "what": "rust/guard/shared/lane_facts/src/context.rs holds the cap and reads a builder's context"
     }
   ],
   "self_assessment": [
@@ -52,7 +52,7 @@
       "why": "a parser's corner: a feature word resolved to its spec directory, which no rule of the card states"
     },
     {
-      "tests": "rust/guard/shared/lane/src/context/tests.rs::a_call_is_its_ids_and_its_four_counts",
+      "tests": "rust/guard/shared/lane_facts/src/context/tests.rs::a_call_is_its_ids_and_its_four_counts",
       "why": "the event log's call reader beside the context reader, no rule of this card"
     },
     {
