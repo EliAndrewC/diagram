@@ -91,6 +91,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+    "docs/records/review-ledger/2026-12-120.md",
     "rust/gate/crates/reviews/src/reviews/owed.rs",
     "rust/gate/crates/reviews/src/reviews/owed/deferred.rs",
     "rust/gate/crates/reviews/src/reviews/owed/deferred/tests.rs",
