@@ -8,6 +8,7 @@ use l7r_gate_core::delta_base;
 
 use super::must;
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked
 // The lines `l7r-gate check audit-register --delta` refuses `to` with, its base `tip`, the commit `staging` stands at: what the
 // filing itself adds. Run in this process, as `md_size.rs` runs its check, in `tree`, whose files are `to`'s. None where it is
 // clean, where `AUDIT_ENTRY_OK` passes it, or where `tip..to` stays under `specs/`, which holds no measurement, mechanism or entry:

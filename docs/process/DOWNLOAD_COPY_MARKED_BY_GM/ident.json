@@ -7,6 +7,7 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "the hook download-copy-hooks (rust/guard/tree_rules/src/guards/download_copy_hooks.rs) refuses a session's write to the copy"},
+    {"kind": "tool", "what": "make download-add refuses a draft entry without its direct link or its search link"},
     {"kind": "tool", "what": "make downloads-sync refuses while the copy holds anything not ingested, or the canonical list has uncommitted changes"},
     {"kind": "tool", "what": "the push runs l7r-gate record downloads check, which refuses a canonical list that is not append-only against main"}
   ],

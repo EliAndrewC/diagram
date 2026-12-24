@@ -261,10 +261,18 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
     if let Some(said) = in_memory(&program, dir, args) {
         return Ok(said);
     }
+    let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\n').to_owned();
+    let said = |done: std::process::Output| Said {
+        code: done.status.code().unwrap_or(-1),
+        out: text(&done.stdout),
+        err: text(&done.stderr),
+    };
+    program.args(args).current_dir(dir);
+    if let Some(given) = crate::spawn::answered(&program, stdin) {
+        return Ok(said(given));
+    }
     let mut child = crate::spawn::spawn(
         program
-            .args(args)
-            .current_dir(dir)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped()),
@@ -272,17 +280,12 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
     if let Some(mut pipe) = child.stdin.take() {
         let _ = pipe.write_all(stdin.as_bytes());
     }
-    let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\n').to_owned();
     Ok(child.wait_with_output().map_or(
         Said {
             code: -1,
             ..Said::default()
         },
-        |done| Said {
-            code: done.status.code().unwrap_or(-1),
-            out: text(&done.stdout),
-            err: text(&done.stderr),
-        },
+        said,
     ))
 }
 

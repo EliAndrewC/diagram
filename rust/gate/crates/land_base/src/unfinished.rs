@@ -270,6 +270,7 @@ fn asked_sparing(
             names = shown(&unmerged)
         )
     };
+    // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
     // each refusal is pushed onto `stops`: the audit register's check counts those calls in this file (`REFUSALS` in
     // `rust/gate/crates/checks/src/checks/audit_register/detect.rs`), so a refusal added here owes its entry
     let mut stops = Vec::new();

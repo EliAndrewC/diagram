@@ -27,6 +27,7 @@ fn engine(tag: &str, entry: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.entry_resolves.
 #[test]
 fn an_entry_resolves_or_names_what_it_misses() {
     let root = scratch("registry-unresolved");
@@ -42,6 +43,8 @@ fn an_entry_resolves_or_names_what_it_misses() {
     assert!(broken(&root).unwrap().is_empty());
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.entry_resolves.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.silence_declared.
 #[test]
 fn the_check_names_every_broken_entry_and_passes_a_silence() {
     let gone = format!("{Q}/{}-gone.html", "0002");
@@ -94,6 +97,8 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
 
 // A building-map kind is checked as a hamlet kind is: one sheet kind's broken `Entry:` is named `sheet/<slug>`, apart from the hamlet kind
 // of the same key, and a sheet kind's declared silence passes in a block of its own.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.entry_resolves.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.silence_declared.
 #[test]
 fn a_sheet_kind_is_checked_and_named_apart_from_the_hamlet_kind_of_its_key() {
     let root = engine("registry-sheet", &real_page());

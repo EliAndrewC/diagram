@@ -9,7 +9,7 @@
 // writes - the box, the verify note, the archive move - are staged into the hand-in's commit.
 //
 // - A box already ticked in the tree is passed over, never refused: a lost swap's carry and a resume apply a commit already holding
-//   its tick, and a filing may have ticked it.
+//   its tick, and a filing may have ticked it. An open copy of it standing beside the tick is taken out (`open_copy.rs`).
 // - A build half ticks nothing: its commit stays off `staging` and its closing half's hand-in carries the tick.
 // - A refused tick refuses the hand-in, the tick's words printed and its writes put back, with nothing committed and `staging`
 //   unmoved.
@@ -29,7 +29,7 @@ use l7r_queue::builder_queue::policy::{completes, on_main};
 
 use super::super::closing_report;
 use super::super::unfinished::lines;
-use super::{must, rerun, said, staged, stepped, Hand};
+use super::{must, rerun, said, staged, staging, stepped, Hand};
 
 // What times a part of the tick: its name and when it began, the hand-in's `Found::part`.
 pub(super) type Mark<'a> = &'a dyn Fn(&'static str, SystemTime);
@@ -76,14 +76,16 @@ pub(super) fn in_commit(
     let said_ticks = match ticks {
         Ok(said_ticks) => said_ticks,
         Err(why) => {
-            must(&hand.tree, &["read-tree", index.trim()])?;
+            // `--reset` keeps the file times of each entry that stands; a plain `read-tree` drops them all, and the next staging would
+            // read every file of the tree
+            must(&hand.tree, &["read-tree", "--reset", index.trim()])?;
             must(&hand.tree, &["checkout", "-q", "--", "."])?;
             must(&hand.tree, &["clean", "-q", "-f", "-d"])?;
             let (tree, base) = (hand.tree.display(), Hand::short(&hand.base));
             return Ok(Err(said(format!("hand-in: refused by the tick - nothing committed and no branch moved, the work applied onto {tree}'s base {base} uncommitted, the tick's writes put back; answer it, then run it again ({}):\n  {}\n", rerun(hand), why.trim_end().replace('\n', "\n  ")), 2)));
         }
     };
-    must(&hand.tree, &["add", "-A"])?;
+    staging::all(&hand.tree)?;
     let now = lines(&must(
         &hand.tree,
         &["diff", "--cached", "--name-only", "HEAD"],
@@ -225,6 +227,10 @@ pub fn ticked(
             );
             continue;
         };
+        // before the report, whose writer reads the open boxes
+        for task in &own {
+            out += &open_copy::taken_out(&dir, task)?;
+        }
         // the report first, where these ticks close the feature, so that the closing check reads it and the commit's `git add -A`
         // takes it
         let text = l7r_records::features::tasks::all_text(&dir)?;
@@ -267,5 +273,6 @@ pub fn ticked(
     Ok(out)
 }
 
+mod open_copy;
 #[cfg(test)]
 mod tests;

@@ -12,6 +12,7 @@ use serde_json::json;
 
 use crate::codeid::{self, stated, Cache};
 
+// PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed
 // Each directory that holds engine code, with the endings that are engine in it. A change to an engine path left out here would land
 // with no sweep of the pool having judged it. Of the entries that are not Rust:
 //
@@ -145,6 +146,7 @@ pub struct Delta {
 }
 
 impl Delta {
+    // PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta
     #[must_use]
     pub fn route(&self) -> &'static str {
         if self.engine.is_empty() {
@@ -184,6 +186,7 @@ impl Delta {
     }
 }
 
+// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta
 // What our own commits changed since we diverged from `base_ref`.
 //
 // # Errors

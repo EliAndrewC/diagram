@@ -1,0 +1,450 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "docs/gm-rulings/part-1.md",
+      "citation": "<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.arming_off -->"
+    },
+    {
+      "file": "docs/process/switches.md",
+      "citation": "<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.own_record -->"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.arming_off"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.coordinator_tree"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.gone_session"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.main_never"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.make_waited_out"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.once_an_idle"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.one_runner"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.prompt_ends_it"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.seams_fixture_only"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.stop_arms"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.suspend_restarts"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.unchanged_skipped"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.wait_staggered"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: `IDLE_SESSION_RUNS_TESTS`"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/gm-rulings/part-1.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/audits/citation-trials/522-T71.md",
+    "docs/process/claims-index.json",
+    "docs/process/switches.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
+    "docs/records/review-ledger/2026-12-110.md",
+    "rust/gate/crates/ci/src/ci/switches.rs",
+    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/guard/shared/records/src/records.rs",
+    "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+    "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+    "tests/hooks/test-idle-tests-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "docs/gm-rulings"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "136 T01"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "136 T08"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "136 T99"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "451 T441"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "463 T019"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "522 T71"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "523 T68"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "523 T75"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
+      "name": "524 T01"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches.rs"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
+      "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
+      "name": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs"
+    },
+    {
+      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
+      "name": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "Makefile",
+      "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "docs/gm-rulings/part-1.md",
+      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.coordinator_tree"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.gone_session"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.main_never"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.make_waited_out"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.once_an_idle"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.one_runner"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.prompt_ends_it"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.seams_fixture_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.stop_arms"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.suspend_restarts"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.unchanged_skipped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.wait_staggered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "docs/process/switches.md",
+      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.coordinator_tree"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.gone_session"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.main_never"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.make_waited_out"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.once_an_idle"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.one_runner"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.prompt_ends_it"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.seams_fixture_only"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.stop_arms"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.suspend_restarts"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.unchanged_skipped"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.wait_staggered"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.coordinator_tree"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.gone_session"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.main_never"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.make_waited_out"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.once_an_idle"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.one_runner"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.prompt_ends_it"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.seams_fixture_only"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.stop_arms"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.suspend_restarts"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.unchanged_skipped"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.wait_staggered"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.coordinator_tree"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.gone_session"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.main_never"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.make_waited_out"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.once_an_idle"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.one_runner"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.prompt_ends_it"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.seams_fixture_only"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.stop_arms"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.suspend_restarts"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.unchanged_skipped"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.verdict_told"
+    },
+    {
+      "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "IDLE_SESSION_RUNS_TESTS.wait_staggered"
+    }
+  ]
+}

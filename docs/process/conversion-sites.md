@@ -48,14 +48,15 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
   the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
   duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
-<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->
-<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.session_judges -->
-- A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited
-  to the ident alone, the bare `PROCESS: <IDENT>`, and filed (`make task-add`) to name its rule or rule it another
-  ident's. No rule is written for it in the conversion: its owner is a ruling of its own (477 T399 proposed T397's waiter
-  for a new ident, while 485 T34 named it on `NO_POLLING`'s card), and the conversion captures recorded rules. A behavior a
-  `history.md` entry of the ident weighs IS recorded, so it takes its rule and its citation (495 T34). One found
-  outside the decision's code, its owner unsettled, is not cited to this ident: it is filed alone (`sleep.rs`, 485 T36).
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.placed_by_checklist -->
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.own_ident_given -->
+- A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited to
+  the ident alone, the bare `PROCESS: <IDENT>`, and filed (`make task-add`) to name its rule or rule it another ident's, by
+  `docs/process/placement-checklist.md`. No rule is written for it in the conversion: its owner is a
+  ruling of its own (477 T399 proposed T397's waiter for a new ident, while 485 T34 named it on `NO_POLLING`'s card), and the
+  conversion captures recorded rules. A behavior a `history.md` entry of the ident weighs IS recorded, so it takes its rule and
+  its citation (495 T34). One found outside the decision's code, its owner unsettled, is not cited to this ident: it is filed
+  alone (`sleep.rs`, 485 T36).
 - The ROOT `CLAUDE.md` loads on every session launch; each of its sections keeps one line a rule and names its full text
   (383 D44). Where that full text carries the instruction, cite the full-text page, not the root, and list the root's line
   in the notes as carried there. Cite the root only for an instruction no full-text page holds. 485 T33's citation of its

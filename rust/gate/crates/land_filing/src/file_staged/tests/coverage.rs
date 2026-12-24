@@ -303,10 +303,15 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
 
 // The notes unchanged, a file one of them points at is edited: the quoted words gone from it stop the filing, and words that were gone
 // before it stop no later one. A ledger row naming no ident stops one too, by the whole tree's checks. The note names
-// the file by its path, or by its feature's number.
+// the file by its path here, and by its feature's number in the next test.
 #[test]
 fn a_file_a_note_points_at_edited_out_of_its_words_stops_the_filing() {
     edited_out("file-staged-coverage-pointed", "specs/451-x/request.md");
+}
+
+// Catches a note that names the file by its feature's number read as naming none.
+#[test]
+fn a_file_a_note_names_by_its_feature_s_number_stops_the_filing_too() {
     edited_out("file-staged-coverage-numbered", "F451/request.md");
 }
 

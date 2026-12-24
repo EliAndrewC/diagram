@@ -4,7 +4,6 @@
 // refused.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde_json::json;
 
@@ -42,22 +41,7 @@ fn a_merge_of_staging_or_develop_takes_a_tip_and_passes_with_no_escape() {
 }
 
 fn git(dir: &Path, args: &[&str]) -> bool {
-    Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args([
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "commit.gpgsign=false",
-        ])
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success()
+    l7r_base::testkit::git::run(&dir.to_string_lossy(), args).ok()
 }
 
 // A coordinator's tree that is a real repository with a builder pool, a merge stopped on `PLAN` and `CODE` (both sides changed
@@ -77,7 +61,7 @@ fn conflicted(tag: &str) -> (TempDir, PathBuf) {
     write("base\n");
     put(&clone.join("scripts/x.sh"), "x\n");
     assert!(git(&clone, &["add", "-A"]) && git(&clone, &["commit", "-qm", "base"]));
-    assert!(git(&clone, &["checkout", "-qb", "staging"]));
+    assert!(git(&clone, &["checkout", "-q", "-b", "staging"]));
     write("theirs\n");
     assert!(git(&clone, &["commit", "-qam", "theirs"]));
     assert!(git(&clone, &["checkout", "-q", "main"]));

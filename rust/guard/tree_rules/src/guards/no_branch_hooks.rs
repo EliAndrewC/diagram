@@ -20,12 +20,15 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused
+// PROCESS: NO_LOCAL_BRANCHES.creation_alone
 // The options that make a branch, by subcommand: `checkout`'s, then `switch`'s.
 const CREATES: [(&str, &[&str]); 2] = [
     ("checkout", &["-b", "-B", "--branch"]),
     ("switch", &["-c", "-C", "--create", "--force-create"]),
 ];
 
+// PROCESS: NO_LOCAL_BRANCHES.mention_passes
 // Does a simple command of `cmd` make a branch? Read per simple command (`l7r_tree_walk::tree::commands`), so a mover named
 // inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
 fn creates(cmd: &str) -> bool {
@@ -66,6 +69,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(refused) = to_main(cmd, &shown, event, session) {
         return vec![refused];
     }
+    // PROCESS: NO_LOCAL_BRANCHES.escape_with_reason
     match escape_or_refuse(cmd, "NO_BRANCH_OK") {
         Escape::Escaped(why) => {
             if let Some(refused) = rewound(cmd, &shown, event, session) {
@@ -110,9 +114,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(refused) = rewound(cmd, &shown, event, session) {
         return vec![refused];
     }
+    // PROCESS: NO_LOCAL_BRANCHES.other_repository_passes
     if cmd.contains("/host-l7r-repo") {
         return Vec::new();
     }
+    // PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout
     // a task/ branch is a handout's, made by make builder-tree alone
     if task::made(cmd) {
         log::fire(

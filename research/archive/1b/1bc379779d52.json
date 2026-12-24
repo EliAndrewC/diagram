@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-24T04:10:12+00:00",
+ "final_url": "https://web.archive.org/web/20260120191138id_/https://rekihaku.repo.nii.ac.jp/record/2291/files/kenkyuhokoku_200_08.pdf",
+ "first": "1b/1bc379779d52/20261224T040958Z",
+ "gm_copies": [],
+ "keys": [
+  "umemotoki-yokoyama-2016"
+ ],
+ "notes": [
+  "0547-what-was-a-family-paid-for-a-daughters-term-in-a-brothel.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "1b/1bc379779d52/20261224T040958Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "d0e70536423d4bd4112135696d6d956b541b383223baf0627d9da2c5580b5d42",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/2291/files/kenkyuhokoku_200_08.pdf"
+}

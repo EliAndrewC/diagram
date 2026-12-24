@@ -1,5 +1,5 @@
 // PROCESS: HISTORY_NEVER_REWRITTEN.no_escape
-// PROCESS: HOST_REPO_NO_GIT_WRITES
+// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused
 // `repo-safety-hooks`: THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force push, which loses somebody else's work; a history
 // rewrite, which throws a paid verification away, its record being keyed by the commit tested; a git write against `/host-l7r-repo`, the
 // GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops meaning never the
@@ -18,7 +18,8 @@ use l7r_base::spelled::{before, names, WRAPPER_WORDS};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
-// The guard.
+// PROCESS: HOST_REPO_NO_GIT_WRITES.edits_pass
+// The guard: Bash alone, so an edit of a file is never asked about.
 pub const GUARD: Guard = Guard {
     name: "repo-safety-hooks",
     events: &["PreToolUse"],
@@ -39,6 +40,7 @@ fn re(pattern: &str) -> Regex {
 
 fn at_pos(tail: &str) -> Regex {
     // PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled
+    // PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike
     // git by its name however spelled, behind any wrapper: `/usr/bin/git rebase`, `\git push -f` and `command git commit --amend`
     // are git commands too
     re(&format!(
@@ -67,6 +69,8 @@ static REWRITE: LazyLock<[Regex; 4]> = LazyLock::new(|| {
         at_pos(r"git\b[^\n;|&]*\bcommit\b[^\n;|&]*--amend"),
     ]
 });
+// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused
+// PROCESS: HOST_REPO_NO_GIT_WRITES.read_only_passes
 static MOUNT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     [
         at_pos(&format!(r"git\b[^\n;|&]*-C\s+{HOST}\S*[^\n;|&]*{WRITES}")),
@@ -75,6 +79,7 @@ static MOUNT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
 });
 
 // PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes
+// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike
 // The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git (`"git" push -f`), which is the command
 // word wherever the bare one would be.
 fn sanitized(cmd: &str) -> String {
@@ -171,6 +176,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
     let shown: String = cmd.chars().take(200).collect();
+    // PROCESS: HOST_REPO_NO_GIT_WRITES.misread_escape
     let escaped = match escape_or_refuse(cmd, "HOST_GIT_OK") {
         Escape::Escaped(why) => {
             log::fire(

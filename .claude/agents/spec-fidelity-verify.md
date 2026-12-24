@@ -51,7 +51,7 @@ yours; the plan review you never do is MODE 4's (`make decide`, `make plan-delta
 
 ## VERIFY (a round after the first)
 
-<!-- PROCESS: LATER_ROUND_READS_DIFF -->
+<!-- PROCESS: LATER_ROUND_READS_DIFF.changes_read_alone -->
 
 **The first review of a spec is a full reading. Every later round is this one** - including the first
 round after an amendment - and the reason is measured: 91 minutes of one feature went to 20 review

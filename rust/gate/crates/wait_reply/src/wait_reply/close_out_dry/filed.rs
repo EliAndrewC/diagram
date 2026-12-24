@@ -40,6 +40,17 @@ fn the_figures_step_adds_the_trial_s_line_to_the_audit_entry() {
     }
 }
 
+// Catches a figures step whose agent searches for the run's transcripts itself, which took most of its five minutes.
+#[test]
+fn the_figures_step_is_given_its_tokens_by_one_command() {
+    let (_, calls) = dry_run(&json!({}), "");
+    let figures = prompt_of(&calls, "runner figures");
+    let command = r#"cd /t && make spent TASK="485 T136" - its tables"#;
+    assert!(figures.contains(command), "{figures}");
+    let searches = figures.contains("prompt-head") || figures.contains(".jsonl");
+    assert!(!searches, "{figures}");
+}
+
 // Two close-outs that each write a paragraph at one place of a shared entry conflict, and the second's filing stops. Catches a figures step
 // that writes a file another trial's step writes too: two trials' files, filed from one base, merge.
 #[test]

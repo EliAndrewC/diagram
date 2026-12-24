@@ -61,6 +61,7 @@ expect_allow "git log --grep 'git worktree add $D/x'"
 expect_allow "git worktree add $D/x  # BUILDER_TREE_OK: a fixture for a suite"
 # --- 464 T89: a kill of a live lane runner refused naming make lane-stop NOW=1, on a /proc of the lane's runner (100), the
 # correctness tier's (200) and its make land gate (300)
+# Asserts LANE_STOPPED_BY_COMMAND.kill_refused and LANE_STOPPED_BY_COMMAND.gate_pattern.
 P="$W/proc"; export BUILDER_POOL_PROC="$P"
 mkdir -p "$P/100" "$P/200" "$P/300"
 printf '/t/l7r-gate\0lane\0--work\0/c/.git\0' > "$P/100/cmdline"; echo l7r-gate > "$P/100/comm"

@@ -73,6 +73,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   (`settlement/_geom/indexes.py`) and asks it per candidate; a plan that adds one says how it is
   indexed.
 - Edit with `Edit`, not heredoc'd Python; a mechanical sweep uses `scripts/gates/l7r-gate.sh patch <file>`.
+<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->
 - A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10, `specs/376-research-group-fixed-costs/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"),
   as `make tick` edits `tasks.md`: the research claims sheet through `make research-claim` / `research-claims`. A new
   process that needs one gets its make target with it.

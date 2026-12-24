@@ -14,7 +14,7 @@ use std::path::Path;
 
 use l7r_gate_task_tick::tick::{spec_dir, Section};
 
-use super::{must, Found};
+use super::{kept_work, Found};
 
 // [`super::section_of`] for a hand-in of `tasks` of `dir`.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
@@ -47,7 +47,7 @@ pub(super) fn out_of_scope(tree: &Path, feature: &str, tasks: &[String]) -> Vec<
         let dir =
             spec_dir(tree, feature).filter(|d| l7r_gate_plan::plan::replaces_plan_review(d, id));
         let Some(dir) = dir else { continue };
-        let said = match work(tree) {
+        let said = match kept_work::snapshot(tree) {
             Ok(work) => l7r_gate_plan_procedure::procedure::scope_at_hand_in(
                 tree,
                 &dir,
@@ -59,13 +59,4 @@ pub(super) fn out_of_scope(tree: &Path, feature: &str, tasks: &[String]) -> Vec<
         why.extend(said.into_iter().map(|w| format!("{id}: {w}")));
     }
     why
-}
-
-// The tree object of all of `tree`'s work, as the hand-in's `git add -A` would commit it, the index put back as it stood.
-fn work(tree: &Path) -> Result<String, String> {
-    let index = must(tree, &["write-tree"])?;
-    must(tree, &["add", "-A"])?;
-    let work = must(tree, &["write-tree"])?;
-    must(tree, &["read-tree", &index])?;
-    Ok(work)
 }

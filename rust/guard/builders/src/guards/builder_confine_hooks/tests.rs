@@ -1,4 +1,4 @@
-// `builder-confine-hooks` on a real clone and a linked pool tree: a builder's write outside its tree - in the session's clone, elsewhere,
+// `builder-confine-hooks` on a clone and a linked pool tree, git held in memory: a builder's write outside its tree - in the session's clone, elsewhere,
 // in the git directory's other state - is refused naming its tree; its tree, the open places, its handoff and report directories pass;
 // the main session, an agent with no marker and a clone with no registry pass; the escapes.
 
@@ -25,9 +25,24 @@ pub(crate) fn put(path: &Path, text: &str) {
 
 // A clone with a pool tree held by task T06 of feature 470, and the builder `a1`'s brief naming it (`extra` lines after the marker).
 pub(crate) fn world(tag: &str, holder: &[&str], extra: &str) -> World {
+    let trees = l7r_base::testkit::held_linked_worktree;
+    world_on(trees, tag, holder, extra)
+}
+
+// [`world`] on the real git, for a test whose child asks git itself.
+pub(crate) fn real_world(tag: &str, holder: &[&str], extra: &str) -> World {
+    world_on(l7r_base::testkit::linked_worktree, tag, holder, extra)
+}
+
+fn world_on(
+    trees: fn(&Path) -> (PathBuf, PathBuf),
+    tag: &str,
+    holder: &[&str],
+    extra: &str,
+) -> World {
     let dir = TempDir::new(&format!("guard-confine-{tag}"));
     let base = dir.path().canonicalize().unwrap();
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&base);
+    let (clone, tree) = trees(&base);
     let pool = json!({"trees": [{"tree": tree, "feature": "470", "tasks": holder, "since": ""}]});
     put(&clone.join(".git/builder-pool.json"), &pool.to_string());
     let brief = format!(

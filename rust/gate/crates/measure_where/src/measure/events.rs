@@ -525,6 +525,7 @@ fn key_text(v: &Value) -> String {
 // beside the events (`Phase`), such as a gate's step. They are kept apart from the stream, because the tables book the gap between two
 // events of one session. In the stream, a `Phase` line inside a `make static` call would book the rest of that call to whatever follows
 // it, a `BgEnd` would split one wait in two, and a `Phase` line that names no session would count as a session of its own.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 pub const ASIDE: [&str; 2] = ["BgEnd", "Phase"];
 
 #[derive(Debug, Default)]

@@ -1,7 +1,81 @@
 {
   "label": "RULED",
+  "summary": "A change runs again only the guard suites it can affect, side by side",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/src/suite_tools/deps.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a full make hooks-test is red in a suite that an earlier run skipped on the same content, or that make hooks-changed left out"
+    },
+    {
+      "kind": "event",
+      "case": "a suite is green alone and red beside others"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/suite_tools/deps.rs and deps/own.rs cite it: what each suite depends on, and the suites the correctness tier runs"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/suite_tools/trace.rs cites it: what a suite read as it went green"
+    },
+    {
+      "kind": "tool",
+      "what": "the Makefile's hooks-test and hooks-changed and tests/hooks/hookrun.sh cite it: the skip, the parallel run, the shards and the kept greens"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the suites run and skipped in the lane's last 200 full-gate logs, and the kept seconds of each suite, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/src/suite_tools/trace/tests.rs::a_stamp_keeps_the_files_dirs_and_recorder",
+      "why": "the form a record is kept in"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/trace/tests.rs::a_read_is_named_as_the_repository_names_it",
+      "why": "how a recorded path is named"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/trace/tests.rs::a_state_is_its_id_or_what_stands_there",
+      "why": "how a recorded file's state is written"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/trace/tests.rs::the_recorder_is_built_once_per_version_of_its_source",
+      "why": "the build of the recorder"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/trace/tests.rs::a_git_that_answers_nothing_is_an_empty_tree",
+      "why": "a failed git call"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/trace/tests.rs::the_command_line",
+      "why": "the command's arguments and exit codes"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/deps/tests.rs::a_python_guards_suite_is_its_shell_name",
+      "why": "how a guard's name gives its suite's name"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/deps/tests.rs::a_name_kept_twice_is_one_entry_with_its_last_path",
+      "why": "the index's reading of one name at two paths"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/deps/tests.rs::the_command_line",
+      "why": "the command's arguments and exit codes"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/deps/tests.rs::a_tree_that_is_not_there_indexes_nothing",
+      "why": "the index of a missing tree"
+    },
+    {
+      "tests": "rust/guard/src/suite_tools/deps/own/tests.rs::the_command_line_reads_the_paths_from_a_file",
+      "why": "the command's arguments and exit codes"
+    }
+  ]
 }

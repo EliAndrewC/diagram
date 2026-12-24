@@ -123,7 +123,7 @@ mod tests {
         assert_eq!(task_add_s(tree, "docs/plan.md"), Ok(false));
         assert_eq!(task_add_s(tree, "specs/451-x/sub/plan.md"), Ok(false));
         assert_eq!(task_add_s(tree, "specs//plan.md"), Ok(false));
-        git(tree, &["init", "-q", "-b", "main"]);
+        crate::held::init(tree);
         put(tree, "specs/451-x/plan.md", "# P\n");
         git(tree, &["add", "-A"]);
         git(tree, &["commit", "-qm", "a plan, no tasks.md"]);

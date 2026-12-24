@@ -1,0 +1,7 @@
+figure	value	note
+firings blocked, 2026-11-26 to 2026-12-24	2678	no firing names its item, so none can be told false from the log
+firings escaped, the same span	30	1.1% of 2708 firings
+blocked on 2026-12-19 to 2026-12-24	2506	the days after the filing began to ask
+mechanisms added, main 9a7fb23c19 to develop fe587fac47	40	33 numeric constants, 3 guard modules, 2 push checks, 1 agent file, 1 make target
+of them named by no entry	6	builder-step-check.md, make _doc-checks, CLOCK_SLACK_S, FILING_WAIT_DAYS, SAMPLED_S, SYNC_BOUND_S
+items, 6f50ab86b8 to main 9a7fb23c19 (200 commits)	19	5 landing phases and 13 landing refusals from files moved between crates, a false reading of a base before the move; 1 numeric constant

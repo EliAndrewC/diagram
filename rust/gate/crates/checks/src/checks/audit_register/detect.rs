@@ -27,6 +27,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 use std::process::Command;
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.chain_target
 // The gate and landing chain's roots: what every landing runs (`make land` -> `make done` -> `make quick`, `make static`,
 // `make hooks-test`; a builder's `make closing-checks`; `make land-tooling`, `make land-batch`).
 pub(super) const CHAIN: [&str; 8] = [
@@ -40,6 +41,7 @@ pub(super) const CHAIN: [&str; 8] = [
     "land-tooling",
 ];
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant
 // The scope whose numeric constants are read: the guard, the gate, the browser and the embedder, whose waits, caps, retries and bundle
 // sizes cost a session time or tokens. The engine's crates (`rust/mode_a`, `rust/phases`, `rust/parked`) are left out: their numbers that
 // pass the word filter are drawing rules (`MIN_TURN_DEG`, `GATE_MAX_FT`), held by the research claims and `make tunables`, and no cost of
@@ -52,6 +54,7 @@ const NUMERIC: [&str; 15] = [
     "f64", "Duration",
 ];
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant
 // The words of a threshold's or a knob's name; one `_`-separated part of it is enough. They were chosen by reading the scope's constants:
 // they keep the caps, floors, budgets, waits, ages, rounds and counts (`CAP_TOKENS`, `POLL_CHECK_S`, `STATIC_RUNS_A_TASK`,
 // `PLAN_ROUND_CAP`, `FREE_PCT`) and drop the display sizes and fixed facts (`LARGEST`, `SHOWN`, `CHUNK`, `SIGTERM`, `DAY`). A doubtful word
@@ -138,6 +141,7 @@ fn git(root: &Path, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.guard_module
 // Is `path` a guard module, as the module doc says?
 pub(super) fn is_guard_module(path: &str) -> bool {
     let dirs = l7r_paths::guard_files::MODULE_DIRS;
@@ -154,6 +158,7 @@ pub(super) fn is_markdown(name: &str) -> bool {
         .is_some_and(|e| e.eq_ignore_ascii_case("md"))
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.agent_file
 // Is `path` an agent file?
 pub(super) fn is_agent(path: &str) -> bool {
     path.strip_prefix(".claude/agents/")
@@ -301,6 +306,7 @@ pub(super) fn chain_reach(text: &str) -> BTreeSet<String> {
     seen
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone
 // The paths `head` adds against `base` (renames not counted), of the guard modules and agent files.
 fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
     // `-M`: a renamed module is listed `R`, not `A`, so a rename adds nothing
@@ -393,6 +399,7 @@ fn file_at(root: &Path, rev: Option<&str>, path: &str) -> String {
     }
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // Where a landing's named steps are written, the text that opens a step's name there, and the kind: the push's checks table
 // (`Row("<name>"`), the landing's phases written in `lib.rs` (`self.phase("<name>"`; its other files' are not read) and the gate scripts
 // its first pass runs (`GATES`, every quoted name on its line).
@@ -431,6 +438,7 @@ pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
     out
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // The landing's unnamed refusals. `make land` refuses through `stops.push(`, in its first pass (`cheap.rs`) and, before that pass, where a
 // carry-over is unfinished (`unfinished.rs`). A call has no name of its own, so the calls are counted: the k-th in `cheap.rs` is the item
 // `landing refusal land/cheap.rs #k`, and a delta that raises the count adds the new numbers.
@@ -485,6 +493,7 @@ pub(super) fn refusal_items(file: &str, before: &str, after: &str) -> Vec<Item> 
         .collect()
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // The make targets whose recipes are a landing: a script they call is a landing step.
 const LANDING_TARGETS: [&str; 3] = ["land", "land-batch", "land-tooling"];
 
@@ -538,6 +547,7 @@ mod scripts;
 
 use scripts::landing_scripts;
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone
 // Everything `head` adds against `base` that owes an entry, in order.
 pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
     let rev = match head {

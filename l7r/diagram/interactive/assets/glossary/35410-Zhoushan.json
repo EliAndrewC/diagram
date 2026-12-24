@@ -4,5 +4,6 @@
  "variants": [
   "Zhoushan",
   "Chusan"
- ]
+ ],
+ "cased": true
 }

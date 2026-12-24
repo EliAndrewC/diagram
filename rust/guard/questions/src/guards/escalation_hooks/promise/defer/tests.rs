@@ -112,15 +112,9 @@ fn the_deferring_phrases() {
 
 // A git call in `d` that must succeed; its stdout, trimmed.
 fn git(d: &Path, args: &[&str]) -> String {
-    let o = std::process::Command::new("git")
-        .arg("-C")
-        .arg(d)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
+    let said = l7r_base::testkit::git::run(&d.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+    said.out
 }
 
 // An empty commit with `message`; its sha.
@@ -191,7 +185,7 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
 fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     l7r_base::log::quiet();
     let base = l7r_base::tempdir::TempDir::new("guard-defer-layout");
-    let (checkout, coord) = l7r_base::testkit::linked_worktree(&base);
+    let (checkout, coord) = l7r_base::testkit::held_linked_worktree(&base);
     let common = checkout.join(".git");
     std::fs::create_dir_all(coord.join("specs/461-landing-lane")).unwrap();
     std::fs::write(

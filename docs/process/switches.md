@@ -30,6 +30,7 @@ simply not looked at.
 
 The **scope** axis was retired by feature 185 (GM 2026-09-05, `specs/185-retire-the-scope-lock/request.md`, "The GM's request, verbatim"). Do not bring back a piece of it in isolation.
 
+<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.own_record -->
 **`switches.idle_context` STAYS**, though it looks like part of the lock. The Makefile's `DONE_NAME` picks `idle-done` over `done` from
 it, and the green targets deliberately omit `idle-done`: that omission is how an unattended idle gate **neither grants nor revokes a
 push**.

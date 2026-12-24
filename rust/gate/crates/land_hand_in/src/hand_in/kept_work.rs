@@ -18,7 +18,7 @@ use l7r_gate_task_brief::builder_done::Found;
 use l7r_lane::lane_log::ref_name;
 
 use super::super::unfinished::{git, git_dir};
-use super::must;
+use super::{must, staging};
 
 // Where the commits are kept.
 pub(super) const WORK: &str = "refs/l7r/hand-in-work/";
@@ -64,7 +64,7 @@ pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
         .and_then(|at| File::options().write(true).open(index)?.set_modified(at))
         .map_err(|e| format!("{}: {e}", index.display()))?;
     let written =
-        by_index(tree, index, &["add", "-A"]).and_then(|_| by_index(tree, index, &["write-tree"]));
+        staging::all_on(tree, Some(index)).and_then(|()| by_index(tree, index, &["write-tree"]));
     let _ = std::fs::remove_file(index);
     written
 }

@@ -1,0 +1,6 @@
+A="$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/attempts"
+grep -hoE '^sync-with-main: route [A-Z]+' "$A"/*.log | sort | uniq -c
+grep -hoE '^verdict: (REFUSE\([a-z-]+\)|PUSH)' "$A"/*.log | sort | uniq -c
+grep -hE '^  (ok |NO ) [a-z-]+:' "$A"/*.log | awk '{print $1,$2}' | sort | uniq -c
+echo "$(cat "$A"/*.log | grep -c 'unexcused:') pushes excused by EXPEDITE_OK"
+echo "$(cat "$A"/*.log | grep -c '^sync-with-main: could not decide the route') pushes refused for an undecided route"

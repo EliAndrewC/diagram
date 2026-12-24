@@ -114,6 +114,7 @@ files (feature 451 T164, `docs/process/reviews.md`), and `pair-hooks` refuses ei
 
 ## The push
 
+<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->
 Under the staged tiers (`make tiers` shows `hand-in-base` `staged`) a delta is filed onto `staging` (`make file-staged`, or a
 builder's `make builder-done`), the correctness tier's checks move it to `develop` and the lane's full gate lands `develop` on `main`
 ([`docs/process/worktrees.md`](../../process/worktrees.md), "The three branches and the switch"). At `hand-in-base` `origin`, engine code in the

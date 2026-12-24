@@ -759,6 +759,7 @@ fn dotted(p: &str) -> bool {
 // against (`w in {"e.g", ...}`), of a tuple `endswith` or `startswith` takes, or of a list, tuple or set bound to a name only
 // tested or never used. The literals a `for` iterates and writes, directly or through a name, are still named.
 // Asserts HOOK_EVENTS_LOGGED.program_writes_named.
+// Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
 #[test]
 fn a_dotted_word_in_a_test_is_text() {
     let tests = "if 'plan.md' in cmd and 'static.log' not in t: pass\nAB = {\"e.g\", \"i.e\"}\n\
@@ -800,6 +801,7 @@ fn a_dotted_word_in_a_test_is_text() {
 // the reader cannot read (`a.b.write_text(s)`), a copy, a move or an extraction, a dotted `open` that writes - is told from a
 // literal path, a `Path` of literals, a join of literals, a read, text, and no write. Gate-write counts a directory a program
 // names only beside a computed one.
+// Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
 #[test]
 fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
     let shapes = "R = pathlib.Path(\"research\")\np = R / path\np.write_text(t)";

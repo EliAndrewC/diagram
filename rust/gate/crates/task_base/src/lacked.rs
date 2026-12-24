@@ -16,11 +16,7 @@
 // PROCESS: GUESS - a change the clone itself undid later reads as held: nothing of it is left for `staging` to lack.
 
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
 use std::path::Path;
-use std::process::Stdio;
-
-use l7r_base::tempdir::TempDir;
 
 // The branch the clone files onto.
 const STAGING: &str = "refs/heads/staging";
@@ -140,10 +136,8 @@ fn under<'a>(at: &'a str, parents: &HashMap<&'a str, &'a [String]>) -> HashSet<&
 }
 
 // The paths each asked commit changes from the commit beside it (a root commit from nothing), in the order asked: one
-// `git diff-tree --stdin` for them all, its input a file so no pipe fills while the other is written.
+// `git diff-tree --stdin` for them all, its input written beside its answer being read, so no pipe fills.
 fn diffs(tree: &Path, asked: &[(String, Option<String>)]) -> Result<Vec<Vec<String>>, String> {
-    let scratch = TempDir::new("file-staged-lacked");
-    let input = scratch.path().join("asked");
     let lines: String = asked
         .iter()
         .map(|(c, p)| {
@@ -151,36 +145,21 @@ fn diffs(tree: &Path, asked: &[(String, Option<String>)]) -> Result<Vec<Vec<Stri
                 .map_or_else(|| format!("{c}\n"), |p| format!("{c} {p}\n"))
         })
         .collect();
-    // its input written and opened, git started and waited on: one error path, naming the input file
-    let out = std::fs::write(&input, lines)
-        .and_then(|()| File::open(&input))
-        .and_then(|stdin| {
-            l7r_base::spawn::spawn(
-                crate::git_command()
-                    .arg("-C")
-                    .arg(tree)
-                    .args([
-                        "diff-tree",
-                        "--stdin",
-                        "--root",
-                        "-r",
-                        "-z",
-                        "--name-only",
-                        "--always",
-                        "--no-renames",
-                    ])
-                    .stdin(Stdio::from(stdin))
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::piped()),
-            )
-        })
-        .and_then(std::process::Child::wait_with_output)
-        .map_err(|e| format!("git diff-tree --stdin (its input {}): {e}", input.display()))?;
+    let mut git = crate::git_command();
+    git.arg("-C").arg(tree).args([
+        "diff-tree",
+        "--stdin",
+        "--root",
+        "-r",
+        "-z",
+        "--name-only",
+        "--always",
+        "--no-renames",
+    ]);
+    let out =
+        l7r_base::spawn::fed(&mut git, lines).map_err(|e| format!("git diff-tree --stdin: {e}"))?;
     if !out.status.success() {
-        return Err(format!(
-            "git diff-tree --stdin failed: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        ));
+        return Err(format!("git diff-tree --stdin failed: {}", out.status));
     }
     Ok(split(&String::from_utf8_lossy(&out.stdout), asked))
 }

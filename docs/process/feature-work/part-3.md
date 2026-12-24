@@ -13,6 +13,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   "The route": the claim, the GM's words, the spec and its review, the plan sections, the tasks. A
   tweak (a wording fix, one bug, one regenerated map) is done directly. Ask before starting the route
   on an ambiguous case.
+<!-- PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused -->
 - A spec number comes from `make claim SLUG=<slug>` (one lock over every tree; `PEEK=1` looks
   without claiming). It prints the `SPECIFY_FEATURE` and `SPECIFY_FEATURE_DIRECTORY` exports; export
   BOTH. Commit the spec directory and land it (`make file-staged` under the staged tiers) as soon as

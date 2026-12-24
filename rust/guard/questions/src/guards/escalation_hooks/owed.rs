@@ -323,17 +323,25 @@ fn open_items(clone: &Path) -> Vec<String> {
         .collect()
 }
 
-// The wait of `make wait-for` and a conditional `make owe`: [`wait_for::wait`] on `cond` by the clock, said - exit 0 where it
+// The clock a wait goes by: the time in seconds, and its sleep of so many.
+#[derive(Clone, Copy)]
+pub(crate) struct Pace<'a> {
+    clock: &'a dyn Fn() -> u64,
+    sleep: &'a dyn Fn(u64),
+}
+
+// The wait of `make wait-for` and a conditional `make owe`: [`wait_for::wait`] on `cond` by `pace`, said - exit 0 where it
 // holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
 // where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
-fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str) -> Reply {
-    let clock = || {
-        let d = SystemTime::now().duration_since(UNIX_EPOCH);
-        d.map_or(0, |d| d.as_secs())
-    };
-    let sleep = |s: u64| std::thread::sleep(std::time::Duration::from_secs(s));
-    match wait_for::wait(&dir(clone), cond, wait_for::knobs(), &clock, &sleep) {
+fn waited(
+    clone: &Path,
+    cond: &wait_for::Cond,
+    item: Option<usize>,
+    again: &str,
+    pace: Pace,
+) -> Reply {
+    match wait_for::wait(&dir(clone), cond, wait_for::knobs(), pace.clock, pace.sleep) {
         wait_for::Ended::Holds { evidence, at_once } => {
             let when = if at_once {
                 ", already as the wait started"
@@ -355,7 +363,7 @@ fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str)
 }
 
 // `make wait-for COND=<condition>` or `OWED=<id>` (the owed item's own `when`): `what` is either.
-fn wait_cmd(clone: &Path, what: &str) -> Reply {
+fn wait_cmd(clone: &Path, what: &str, pace: Pace) -> Reply {
     let what = what.trim();
     let id = what.trim_start_matches('#').parse::<usize>().ok();
     let (text, again) = match id {
@@ -372,7 +380,7 @@ fn wait_cmd(clone: &Path, what: &str) -> Reply {
         None => (what.to_owned(), format!("COND=\"{what}\"")),
     };
     match wait_for::parse(&text) {
-        Some(Ok(cond)) => waited(clone, &cond, id, &again),
+        Some(Ok(cond)) => waited(clone, &cond, id, &again, pace),
         Some(Err(e)) => no(&format!("make wait-for: {e}")),
         None => no(&format!(
             "make wait-for: COND=\"{text}\" is no condition: {}",
@@ -508,7 +516,7 @@ fn no(text: &str) -> Reply {
 }
 
 // The item recorded is WHAT= and NOTE= joined, or whichever one is given: a note alone may not say what is owed.
-fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply {
+fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str, pace: Pace) -> Reply {
     let said: Vec<&str> = [what.trim(), note]
         .into_iter()
         .filter(|s| !s.trim().is_empty())
@@ -543,7 +551,7 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
     record("owed", "owed", note, when);
     let id = items.len();
     if let Some(cond) = cond {
-        let mut r = waited(clone, &cond, Some(id), &format!("OWED={id}"));
+        let mut r = waited(clone, &cond, Some(id), &format!("OWED={id}"), pace);
         r.stdout = format!("owed #{id}: {note} (when: {when})\n{}", r.stdout);
         return r;
     }
@@ -745,6 +753,39 @@ fn scan(path: &str, day: &str) -> Reply {
 
 // The commands, each `<name> <clone> ...`; None for a word that is none of them.
 pub(crate) fn cli(args: &[String]) -> Option<Reply> {
+    let clock = || {
+        let d = SystemTime::now().duration_since(UNIX_EPOCH);
+        d.map_or(0, |d| d.as_secs())
+    };
+    let sleep = |s: u64| std::thread::sleep(std::time::Duration::from_secs(s));
+    cli_by(
+        args,
+        Pace {
+            clock: &clock,
+            sleep: &sleep,
+        },
+    )
+}
+
+// [`cli`] with a wait that takes no time: each sleep runs `meanwhile` and moves the clock on by its seconds.
+#[cfg(test)]
+pub(crate) fn cli_held(args: &[String], meanwhile: &dyn Fn()) -> Option<Reply> {
+    let at = std::cell::Cell::new(1_000);
+    let sleep = |s: u64| {
+        meanwhile();
+        at.set(at.get() + s);
+    };
+    cli_by(
+        args,
+        Pace {
+            clock: &|| at.get(),
+            sleep: &sleep,
+        },
+    )
+}
+
+// [`cli`] by the clock its waits go by.
+fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     if arg(0) == "promise-scan" {
         return Some(scan(arg(1), arg(2)));
@@ -756,10 +797,10 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
         return Some(no(&format!("{}: {} is in no git tree", arg(0), arg(1))));
     };
     Some(match arg(0) {
-        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
+        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5), pace),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
-        "wait-for" => wait_cmd(&clone, arg(2)),
+        "wait-for" => wait_cmd(&clone, arg(2), pace),
         _ => ruled(&clone, arg(2), arg(3), arg(4)),
     })
 }
