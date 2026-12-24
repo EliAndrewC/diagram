@@ -1,3 +1,4 @@
+<!-- page-load: kind=assertions -->
 # 518, queue B: finish `s4-write.md`, stopped part way
 
 An earlier session began `/diagram/.worktrees/pages5/specs/518-money-pilgrimage-medicine-and-pleasure-quarters/briefs/s4-write.md` and stopped when the GM paused the research on 2026-12-23 at 4:36 PM ET. The GM lifted the pause
