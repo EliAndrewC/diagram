@@ -76,3 +76,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T82 [bugfix] [kind: local/tooling] a close-out resumed by a second builder writes 0 ledger rows: the ledger step of .claude/workflows/close-out.js (make ledger-owed WRITE= SUBJECT=) keeps to the running session's passes; BEFORE=<tomorrow> beside SUBJECT= would take the first builder's too (522 T11's report, 2026-12-24)
       research: rendering
+- [ ] T87 [bugfix] [kind: local/tooling] a CLOSE_OK whose reason is under the floor is ignored without a word, by the push (scripts/sync-with-main.sh, where GATE_STAMP_OK just above it dies naming the floor) and by make land (rust/gate/crates/land_run/src/cheap.rs push_refusal): say the reason was too short, as GATE_STAMP_OK does (522 T51's report, 2026-12-24)
+      research: rendering
