@@ -1200,6 +1200,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T77 (no-poll quotes what follows an unquoted `pgrep -f` pattern: 491 T58's finding, 2026-12-22)": {
+   "sha256": "5bb5c57ec4c3fd27eba9c112b5519228b0d7b3c1c10131c96d02c3a1191ce2a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "c3de21b41979a7ada01772ca0eab09b74dbcc9241c1a41ec19324028951970f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8420,6 +8432,46 @@
      "why": "This is FR-006's serial-seconds half. The section does not say the tier's test minutes and split are left out, so FR-006 still owes them in the landing's record."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T77 (no-poll quotes what follows an unquoted `pgrep -f` pattern: 491 T58's finding, 2026-12-22)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Fix the shared pattern PROCMATCH in wait.rs, not the path the task line names, so an unquoted pattern ends where the shell ends its words",
+     "class": "within",
+     "why": "It fixes the task's reported fault, the parenthesis taken into the quotes, at its cause, and covers the backtick, redirect, new line, option and trailing space forms of the same fault. The path is a correction of the session's own task line, not of the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "Plain words after an unquoted pattern stay in it, as before (make done becomes '[m]ake done')",
+     "class": "within",
+     "why": "Existing behavior held by an older case, outside the reported fault, and stated openly. It leaves none of the reported forms unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "A backslash-escaped character belongs to the word and the rewrite drops the backslash",
+     "class": "within",
+     "why": "The added quotes would otherwise keep a backslash the shell removes, so dropping it keeps the pattern the session asked for."
+    },
+    {
+     "id": "D4",
+     "summary": "self_matching reads the same shorter pattern, so an unquoted pattern that matches its own command is now refused where the over-read had hidden it; no message changes",
+     "class": "within",
+     "why": "The standing rule WAIT_BOUNDED_BY_PRODUCER.no_self_match applied to the true pattern; nothing asked for is lost, and a check catching what it is meant to catch is expected."
+    },
+    {
+     "id": "D5",
+     "summary": "MAKEWAIT, beside it, and quoted patterns are left as they are",
+     "class": "within",
+     "why": "The section says MAKEWAIT's character set already ends before a parenthesis and the reported fault is in unquoted patterns only, so no defect is left."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -12009,6 +12061,44 @@
      "summary": "Before and after measured as serial seconds of the old and new binaries, with the host's load, in the report and the TSV",
      "class": "within",
      "why": "This is FR-006's serial-seconds half. The section does not say the tier's test minutes and split are left out, so FR-006 still owes them in the landing's record."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T77": {
+   "section_sha256": "7255132d7a94cd75b06a2d8458e8492d874ea4ad1dc420a4c7252724be27d65b",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Fix the shared pattern PROCMATCH in wait.rs, not the path the task line names, so an unquoted pattern ends where the shell ends its words",
+     "class": "within",
+     "why": "It fixes the task's reported fault, the parenthesis taken into the quotes, at its cause, and covers the backtick, redirect, new line, option and trailing space forms of the same fault. The path is a correction of the session's own task line, not of the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "Plain words after an unquoted pattern stay in it, as before (make done becomes '[m]ake done')",
+     "class": "within",
+     "why": "Existing behavior held by an older case, outside the reported fault, and stated openly. It leaves none of the reported forms unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "A backslash-escaped character belongs to the word and the rewrite drops the backslash",
+     "class": "within",
+     "why": "The added quotes would otherwise keep a backslash the shell removes, so dropping it keeps the pattern the session asked for."
+    },
+    {
+     "id": "D4",
+     "summary": "self_matching reads the same shorter pattern, so an unquoted pattern that matches its own command is now refused where the over-read had hidden it; no message changes",
+     "class": "within",
+     "why": "The standing rule WAIT_BOUNDED_BY_PRODUCER.no_self_match applied to the true pattern; nothing asked for is lost, and a check catching what it is meant to catch is expected."
+    },
+    {
+     "id": "D5",
+     "summary": "MAKEWAIT, beside it, and quoted patterns are left as they are",
+     "class": "within",
+     "why": "The section says MAKEWAIT's character set already ends before a parenthesis and the reported fault is in unquoted patterns only, so no defect is left."
     }
    ],
    "verdict": "CLEAR"

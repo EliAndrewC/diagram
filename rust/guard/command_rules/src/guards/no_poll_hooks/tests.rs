@@ -146,6 +146,10 @@ fn a_self_matching_pattern_is_bracketed_or_refused() {
     );
     assert!(refused(&run("pgrep -f \".x\"")).contains("matches this command's own text"));
     assert!(run("pgrep -f '[x] y'").is_empty());
+    // the call of 2026-12-22: its parenthesis stays outside the quotes
+    let (v4, _) = rewritten(&run("for p in $(pgrep -f 1.87.0); do echo $p; done"));
+    let looped = v4["command"].as_str().unwrap_or_default();
+    assert!(looped.starts_with("for p in $(pgrep -f '[1].87.0'); do "));
 }
 
 // Asserts NO_POLLING.escape_still_corrects.
