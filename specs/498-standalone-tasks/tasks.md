@@ -38,3 +38,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T24 [kind: mechanism/tooling] (waits: T07 lands) the tools work a standalone task (S123.md) from its file as T07 made them work a feature's (FR-005, US1 scenario 5, SC-001's first half): brief, tree, plan section, plan review, decide, hand-in, tick, withdraw, prioritize, hold, the run list and the overlap rule. Measured 2026-12-23 by git grep: about 90 regular expressions in rust/ outside tests read T<n> alone, and the brief, tree, hand-in and queue each take a feature; one lead, not tried: standalone-tasks as a feature's name whose tasks are S<n>, as task-ids.txt already names it
       research: rendering
+- [ ] T27 [kind: local/tooling] the lane's copy of a commit cut before the move is tested on a tip that holds the move (lands before T13): pick_copy (rust/gate/crates/land_carry/src/carry/taken.rs) asks relaid::onto, and its tests in carry/taken/tests.rs and the lane crates all pick on a tip without the move, so the copy written again in the new layout has never been run (498 T11's report, 2026-12-24)
+      research: rendering
