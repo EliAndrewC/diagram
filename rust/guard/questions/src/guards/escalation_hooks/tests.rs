@@ -148,6 +148,7 @@ fn filter_dispatch() -> Value {
 }
 
 // Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+// Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
 #[test]
 fn a_review_arms_the_filter_disarms_and_the_refusal_comes_once() {
     let d = world("arm");

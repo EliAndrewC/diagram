@@ -10,11 +10,12 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
-use std::time::{Instant, SystemTime};
+use std::time::{Duration, SystemTime};
 
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Map, Value};
 
+use super::super::runlock::Clock;
 use super::super::{phase, World};
 use super::{Ask, Knobs, STEP, WARDEN};
 use crate::Reply;
@@ -101,7 +102,8 @@ struct Copy {
     dir: PathBuf,
     group: i32,
     loops: usize,
-    deadline: Instant,
+    clock: Arc<dyn Clock>,
+    deadline: Duration,
     gate: Arc<Mutex<bool>>,
 }
 
@@ -113,7 +115,7 @@ impl Copy {
             let log = self.dir.join(format!("c{copy}-l{turn}.log"));
             let child = {
                 let Ok(gate) = self.gate.lock() else { break };
-                if *gate || Instant::now() >= self.deadline {
+                if *gate || self.clock.now() >= self.deadline {
                     break;
                 }
                 let (out, err) = logged(&log);
@@ -189,9 +191,9 @@ fn end(
     }
     if ended != Ended::Done {
         signal(group, l7r_base::signal::SIGTERM);
-        let until = Instant::now() + knobs.grace;
-        while !copies.iter().all(JoinHandle::is_finished) && Instant::now() < until {
-            std::thread::sleep(knobs.poll);
+        let until = knobs.clock.now() + knobs.grace;
+        while !copies.iter().all(JoinHandle::is_finished) && knobs.clock.now() < until {
+            knobs.clock.sleep(knobs.poll);
         }
     }
     signal(group, l7r_base::signal::SIGKILL);
@@ -203,7 +205,7 @@ fn end(
 
 // The run: everything in the sentinel's group, watched until every loop ran, the bound or the caller's going, then the group ended.
 pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read + Send>) -> Reply {
-    let (began, start) = (SystemTime::now(), Instant::now());
+    let (began, start) = (SystemTime::now(), knobs.clock.now());
     let deadline = start + ask.max;
     let load0 = load(&knobs.proc_root);
     let dir = knobs.out_root.join(format!(
@@ -243,6 +245,7 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
         dir: dir.clone(),
         group,
         loops: ask.loops,
+        clock: Arc::clone(&knobs.clock),
         deadline,
         gate: Arc::clone(&gate),
     });
@@ -262,10 +265,10 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
         if gone.load(Ordering::SeqCst) {
             break Ended::Gone;
         }
-        if Instant::now() >= deadline {
+        if knobs.clock.now() >= deadline {
             break Ended::Bound;
         }
-        std::thread::sleep(knobs.poll);
+        knobs.clock.sleep(knobs.poll);
     };
     let runs = end(knobs, group, ended, copies, &gate);
     for mut b in burners {

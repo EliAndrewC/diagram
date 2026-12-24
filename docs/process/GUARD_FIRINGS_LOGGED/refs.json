@@ -1,0 +1,305 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/efficiency-tooling/part-1.md",
+      "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration -->"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/guard.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/fixtures.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.fixtures_left_out"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/fixtures.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.told_rate"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/fixtures.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.told_rate"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/guard_log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.audit_fields"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.log_on_host"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.one_file_each"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.runner_exempt"
+    },
+    {
+      "file": "scripts/hooks/lib/failed-open-log.sh",
+      "citation": "# PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "scripts/hooks/lib/guardlog.sh",
+      "citation": "# PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "scripts/hooks/lib/guardlog.sh",
+      "citation": "# PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed"
+    }
+  ],
+  "named_by": [
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/efficiency-tooling/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "rust/gate/crates/core/src/logs/guard.rs",
+    "rust/gate/crates/core/src/logs/guard/tests.rs",
+    "rust/gate/crates/measure/src/measure/audit.rs",
+    "rust/gate/crates/measure/src/measure/audit/fixtures.rs",
+    "rust/gate/crates/measure/src/measure/audit/tests.rs",
+    "rust/gate/crates/measure/src/measure/gatecost.rs",
+    "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+    "rust/gate/crates/measure_session/src/measure/guard_log.rs",
+    "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
+    "rust/guard/shared/base/src/log.rs",
+    "rust/guard/shared/base/src/log/tests.rs",
+    "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+    "scripts/hooks/lib/failed-open-log.sh",
+    "scripts/hooks/lib/guardlog.sh",
+    "tests/hooks/cited-idents.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "162 T02"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "449 T143"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "451 T444"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "451 T480"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "483 T62"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "502 T78"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "522 T60"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/gate/crates/core/src/logs/guard/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/audit.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/audit/fixtures.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/audit/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/gatecost/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/shared/base/src/log.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/shared/base/src/log/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "tests/hooks/test-idle-tests-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/efficiency-tooling/part-1.md",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/guard.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/guard/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.audit_fields"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/fixtures.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.fixtures_left_out"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/fixtures.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.told_rate"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.fixtures_left_out"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.told_rate"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/guard_log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.audit_fields"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.failure_swallowed"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.log_on_host"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.one_file_each"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.suites_log_apart"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.audit_fields"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.one_file_each"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/shared/base/src/log/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.suites_log_apart"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.runner_exempt"
+    },
+    {
+      "file": "scripts/hooks/lib/failed-open-log.sh",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "scripts/hooks/lib/guardlog.sh",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "scripts/hooks/lib/guardlog.sh",
+      "rule": "GUARD_FIRINGS_LOGGED.failure_swallowed"
+    }
+  ]
+}

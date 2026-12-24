@@ -200,4 +200,5 @@ spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the
 - Write `spec.md` or `plan.md` yourself, or edit `request.md` (the GM's writing).
 - Argue with a verdict, soften it, or drop an item: it goes to `spec-amend` whole.
 - Dispatch any agent but `spec-amend` and `spec-fidelity`, or run past the fifth round.
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 - Push, land or rewrite history.

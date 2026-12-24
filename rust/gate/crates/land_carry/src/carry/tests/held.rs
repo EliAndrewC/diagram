@@ -11,7 +11,7 @@ use super::super::super::tests::has;
 use super::super::apply::{apply, verified, Applied};
 use super::super::{change_held, holds_change, missing, Form};
 use super::{carried, commit, git};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::repo;
 
 const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 

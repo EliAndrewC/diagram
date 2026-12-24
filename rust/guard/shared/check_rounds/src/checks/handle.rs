@@ -56,6 +56,8 @@ fn manifest_of(prompt: &str) -> (String, String) {
     (path, body)
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 // Whether `body` holds the escape `token` with a reason of at least two words and eight characters, which is recorded in the guard census;
 // a bare token is no escape.
 #[must_use]

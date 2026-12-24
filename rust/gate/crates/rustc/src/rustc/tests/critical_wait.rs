@@ -3,7 +3,6 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::process::Command;
 use std::time::{Duration, Instant};
 
 use super::critical::{all_held, criticals, world};
@@ -16,13 +15,7 @@ const WAIT: &str = "critical-wait";
 
 // Is `file` held by a waiter's exclusive lock at this instant? A shared look, as `ahead.rs` looks.
 fn held(file: &Path) -> bool {
-    file.exists()
-        && !Command::new("flock")
-            .args(["-s", "-n"])
-            .arg(file)
-            .arg("true")
-            .status()
-            .is_ok_and(|s| s.success())
+    std::fs::File::open(file).is_ok_and(|f| crate::rustc::slot::ahead::look(&f))
 }
 
 // Whether `held(file)` came to read `want` within 20 s (a bound no load reaches) - said, never asserted here, so a red test first

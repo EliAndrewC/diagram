@@ -10,7 +10,7 @@ use l7r_base::tempdir::TempDir;
 
 use super::super::{missing, Form};
 use super::{commit, git};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::repo;
 
 const FILE: &str = "rust/make_only.rs";
 

@@ -1,10 +1,12 @@
 // Two sides' trees joined over their base, and what stands on it: `merge`, `revert`, `cherry-pick -n` and `merge-file`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 use super::lines::{joined, written, Style};
+use super::runs::{merged_runs, runs};
 use super::state::{changes, Repo, Stages, Tree, Words};
-use super::write::valued;
+use super::write::{refused, valued, UNSIGNED};
 use super::{fails, Said};
 
 // What two sides come to: the files settled, and each path left unmerged with its three texts and what stands on disk for it.
@@ -12,6 +14,9 @@ pub(super) struct Union {
     pub tree: Tree,
     pub stopped: BTreeMap<String, (Stages, String)>,
 }
+
+// The commit a pick that stands is of.
+const PICKED: &str = "CHERRY_PICK_HEAD";
 
 // The files `side` moved from where `base` has them, each by the path it had.
 fn moved(base: &Tree, side: &Tree) -> BTreeMap<String, String> {
@@ -90,7 +95,7 @@ impl Repo {
             // a driver no fixture configures is the text one
             _ => Style::Marks,
         };
-        let parts = joined(base, ours, theirs, style);
+        let parts = joined([base, ours, theirs], style, merged_runs);
         written(&parts, style, [names[0], "", names[1]])
     }
 
@@ -132,6 +137,99 @@ impl Repo {
         self.laid(Words::of(&rest).free[0], on, false)
     }
 
+    // `cherry-pick [-m <n>] <rev>`: its change committed on HEAD in its words and at its author's time. Where it stops, or changes nothing
+    // HEAD lacks, `CHERRY_PICK_HEAD` is left standing.
+    pub fn pick_made(&mut self, args: &[&str]) -> Said {
+        let (_, rest) = valued(args, "-m");
+        let Some(c) = self.commit_of(Words::of(&rest).free[0]).cloned() else {
+            return refused(128, "fatal: bad revision");
+        };
+        if !self.stages.is_empty() {
+            return refused(
+                128,
+                "error: Cherry-picking is not possible because you have unmerged files.\nfatal: cherry-pick failed",
+            );
+        }
+        if self.index != self.head_tree() {
+            return refused(
+                128,
+                "error: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\n\
+                 fatal: cherry-pick failed",
+            );
+        }
+        let said = self.pick(args);
+        if said.code != 0 && self.stages.is_empty() {
+            return said;
+        }
+        let mut message = c.message.clone();
+        if !self.stages.is_empty() {
+            let stopped: Vec<&str> = self.stages.keys().map(String::as_str).collect();
+            message += &format!("\n\n# Conflicts:\n#\t{}", stopped.join("\n#\t"));
+        }
+        std::fs::write(self.own.join(PICKED), format!("{}\n", c.id)).unwrap();
+        std::fs::write(self.own.join("MERGE_MSG"), message).unwrap();
+        if said.code == 0 {
+            return self.pick_on();
+        }
+        let subject = c.message.lines().next().unwrap_or_default();
+        refused(
+            1,
+            &format!("error: could not apply {}... {subject}", &c.id[..7]),
+        )
+    }
+
+    // `cherry-pick --continue`: the pick standing is committed as the index has it, the lines git wrote into its message left out. One that
+    // changes nothing stays standing.
+    pub fn pick_on(&mut self) -> Said {
+        let Some(c) = self.commit_of(PICKED).cloned() else {
+            return refused(
+                128,
+                "error: no cherry-pick or revert in progress\nfatal: cherry-pick failed",
+            );
+        };
+        if !self.stages.is_empty() {
+            return refused(
+                128,
+                "error: Committing is not possible because you have unmerged files.\nfatal: cherry-pick failed",
+            );
+        }
+        if self.index == self.head_tree() {
+            return refused(
+                1,
+                "The previous cherry-pick is now empty, possibly due to conflict resolution.",
+            );
+        }
+        if self.unsigned() {
+            return refused(128, UNSIGNED);
+        }
+        let words = std::fs::read_to_string(self.own.join("MERGE_MSG")).unwrap();
+        let words: Vec<&str> = words.lines().filter(|l| !l.starts_with('#')).collect();
+        let words = words.join("\n").trim_end().to_owned();
+        let head = self.commit_of("HEAD").unwrap().id.clone();
+        self.quit();
+        self.committed(vec![head], self.index.clone(), words);
+        Rc::make_mut(self.commits.last_mut().unwrap()).authored = c.authored;
+        fails(0)
+    }
+
+    // `cherry-pick --skip` and, of one commit, `--abort`: the pick standing is let go, the tree as HEAD has it.
+    pub fn pick_off(&mut self) -> Said {
+        if !self.own.join(PICKED).exists() {
+            return refused(
+                128,
+                "error: no cherry-pick or revert in progress\nfatal: cherry-pick failed",
+            );
+        }
+        self.reset_merge()
+    }
+
+    // `reset --merge`: what is staged or unmerged is let go, a file changed on disk alone kept.
+    pub fn reset_merge(&mut self) -> Said {
+        self.quit();
+        self.stand_at(self.head_tree());
+        fails(0)
+    }
+
     // `revert --no-commit <rev>`: its change on its parent taken back out of the index.
     pub fn revert(&mut self, rev: &str) -> Said {
         self.laid(rev, None, true)
@@ -155,12 +253,15 @@ impl Repo {
             .get(on.unwrap_or(0))
             .and_then(|p| self.commit_of(p));
         let was = parent.map_or_else(Tree::new, |p| p.tree.clone());
-        let (id, now, name) = (c.id.clone(), c.tree.clone(), format!("{} ", &c.id[..7]));
+        let (id, now) = (c.id.clone(), c.tree.clone());
+        let subject = c.message.lines().next().unwrap_or_default();
+        let of = if back { "parent of " } else { "" };
+        let name = format!("{of}{} ({subject})", &c.id[..7]);
         let (base, theirs) = if back { (now, was) } else { (was, now) };
         let union = self.union([&base, &self.index, &theirs], ["HEAD", &name]);
         let stops = !union.stopped.is_empty();
         if !self.take(union) {
-            return fails(1);
+            return refused(1, "error: The following untracked working tree files would be overwritten by merge:\nAborting\nfatal: cherry-pick failed");
         }
         if back {
             std::fs::write(self.own.join("REVERT_HEAD"), format!("{id}\n")).unwrap();
@@ -170,7 +271,7 @@ impl Repo {
 
     // `revert --quit`, and the end of every commit: no merge or revert stands any more, the tree and the index as they are.
     pub fn quit(&self) -> Said {
-        for name in ["MERGE_HEAD", "MERGE_MSG", "REVERT_HEAD"] {
+        for name in [PICKED, "MERGE_HEAD", "MERGE_MSG", "REVERT_HEAD"] {
             let _ = std::fs::remove_file(self.own.join(name));
         }
         fails(0)
@@ -178,7 +279,12 @@ impl Repo {
 
     // `merge-file -p <ours> <base> <theirs>`: the text, and as its exit how many stops it holds.
     pub fn merge_file(&self, from: &str, args: &[&str]) -> Said {
-        let (_, args) = valued(args, "--diff-algorithm");
+        let (by, args) = valued(args, "--diff-algorithm");
+        let told = if by == ["histogram"] {
+            merged_runs
+        } else {
+            runs
+        };
         let style = if args.contains(&"--diff3") {
             Style::Base
         } else if args.contains(&"--union") {
@@ -197,7 +303,7 @@ impl Repo {
         let Ok(texts) = texts.collect::<Result<Vec<_>, _>>() else {
             return fails(255);
         };
-        let parts = joined(&texts[1], &texts[0], &texts[2], style);
+        let parts = joined([&texts[1], &texts[0], &texts[2]], style, told);
         let (out, code) = written(&parts, style, [files[0], files[1], files[2]]);
         Said { out, ..fails(code) }
     }

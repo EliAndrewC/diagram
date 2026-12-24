@@ -57,6 +57,7 @@ mod own_writes;
 mod part;
 mod phases;
 mod pool;
+mod procs;
 mod reach;
 mod reaching;
 mod readers;
@@ -781,16 +782,19 @@ fn a_nested_crate_s_lines_and_calls_are_its_own_and_the_family_shares_one_covera
     );
 }
 
+// An empty repository at `root`, as `git init` leaves one: what git needs to know it for a repository, written with no git started.
+fn init(root: &Path) {
+    let git = root.join(".git");
+    for dir in ["objects", "refs/heads"] {
+        std::fs::create_dir_all(git.join(dir)).unwrap();
+    }
+    std::fs::write(git.join("HEAD"), "ref: refs/heads/master\n").unwrap();
+}
+
 // `two_crates` in a repository, so a kept result has a git directory to live in.
 fn kept_crates() -> (TempDir, PathBuf, PathBuf) {
     let (root, a, b) = two_crates();
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    init(&root);
     (root, a, b)
 }
 

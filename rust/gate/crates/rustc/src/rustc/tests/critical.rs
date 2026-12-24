@@ -26,11 +26,11 @@ pub(super) fn criticals(dir: &Path, count: usize) -> Slots {
     }
 }
 
-// A world of two wide slots that wait 2 s at most, a lane one wide and `critical` critical slots under `dir`.
+// A world of two wide slots, both held a run without one at once, a lane one wide and `critical` critical slots under `dir`.
 pub(super) fn world(root: &Path, dir: &Path, critical: usize) -> Held<World> {
     world_with(root, "exit 0").map(|w| World {
         slots: Slots {
-            ceiling: Duration::from_secs(2),
+            ceiling: Duration::ZERO,
             ..quick(dir, 2)
         },
         small: Slots {
@@ -69,7 +69,7 @@ fn a_critical_build_takes_its_own_slot_at_once_with_every_wide_slot_held() {
     let dir = scratch("critical-free");
     let world = world(&root, &dir, 1);
     let _others = all_held(&dir);
-    // it takes the critical slot at once: a build with no slot of its own would wait the wide set's 2 s ceiling and run without one
+    // it takes the critical slot at once: a build with no slot of its own would run without one
     let mut env = BTreeMap::new();
     let held = around(&world, &args(), &mut env);
     assert!(held.is_some());
@@ -107,7 +107,7 @@ fn a_build_not_marked_critical_never_takes_the_critical_slot() {
     let world = world(&root, &dir, 0);
     let _others = all_held(&dir);
     let mut env = BTreeMap::new();
-    // with every wide slot held it waits its ceiling and runs without one, the critical slot left free
+    // with every wide slot held it runs without one at the wide set's ceiling, the critical slot left free
     assert!(around(&world, &args(), &mut env).is_none());
     assert_eq!(signed(&dir, "critical-0"), "");
 }

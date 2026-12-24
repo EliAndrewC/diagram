@@ -1,0 +1,61 @@
+table	key	count
+all	empty detail	2232
+all	entries	194746
+all	rule is the event	1044
+all	session unknown	25049
+all	guards	68
+all	guard and rule pairs	1137
+event	removed	84845
+event	blocked	32992
+event	escaped	28005
+event	permitted	27911
+event	reminded	6395
+event	passed	5293
+event	rewrote	4592
+event	swept	2508
+event	failed-open	556
+event	owed	513
+event	done	477
+event	develop-crashed	416
+event	detected	156
+event	warned	39
+event	noticed	17
+event	ruled-file	10
+event	started	8
+event	ruled-extend	4
+event	ruled-already-enforced	3
+event	blocked-cadence	3
+event	refused	2
+event	ruled-not-enforced	1
+escape rate	agent-prefix	187 of 314 (60%)
+escape rate	archive-first	0 of 1350 (0%)
+escape rate	audit-register	30 of 2227 (1%)
+escape rate	builder-brief	250 of 298 (84%)
+escape rate	builder-confine	2736 of 7658 (36%)
+escape rate	builder-pool	620 of 644 (96%)
+escape rate	builder-stop	37 of 231 (16%)
+escape rate	check-bundle	205 of 785 (26%)
+escape rate	checks	440 of 440 (100%)
+escape rate	conflict-marker	3 of 286 (1%)
+escape rate	context-cap	264 of 926 (29%)
+escape rate	coordinator	974 of 1630 (60%)
+escape rate	discard	389 of 662 (59%)
+escape rate	escalation	0 of 249 (0%)
+escape rate	guard-file	5748 of 6421 (90%)
+escape rate	main-tree	44 of 438 (10%)
+escape rate	make	5457 of 5488 (99%)
+escape rate	make-only	3391 of 5539 (61%)
+escape rate	no-poll	1570 of 3515 (45%)
+escape rate	owed	493 of 674 (73%)
+escape rate	pair	9 of 113 (8%)
+escape rate	perf-first	133 of 151 (88%)
+escape rate	plan-gate	1610 of 13868 (12%)
+escape rate	pool-idle	2808 of 4257 (66%)
+escape rate	record-edit	0 of 459 (0%)
+escape rate	review-round	22 of 150 (15%)
+escape rate	shell-check	0 of 342 (0%)
+escape rate	static-runs	110 of 209 (53%)
+escape rate	sync-with-main	49 of 220 (22%)
+escape rate	task-add	110 of 205 (54%)
+escape rate	unfiled	88 of 122 (72%)
+escape rate	wakeup	0 of 304 (0%)

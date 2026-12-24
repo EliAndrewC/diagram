@@ -87,6 +87,7 @@ fn a_reset_past_the_bound_is_far_and_named() {
     assert_eq!(far_reset("limit reached", now), None);
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.reports_handed.
 #[test]
 fn a_resume_names_the_session_and_its_returned_reports() {
     let cmd: Vec<String> = [

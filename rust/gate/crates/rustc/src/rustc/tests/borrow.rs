@@ -155,7 +155,12 @@ fn a_short_build_starts_before_a_long_one_that_waited_first() {
         let l = s.spawn(|| long.take_first(Some(&wait(5, &|_| {}))).0);
         assert!(soon(|| long.wanted()));
         let h = s.spawn(|| short.take_first(Some(&wait(100, &|_| {}))).0);
-        std::thread::sleep(Duration::from_millis(50));
+        // its ticket stands, taken after its mark: a sleep here let the long one through on a busy host
+        assert!(soon(|| crate::rustc::slot::ticket::behind(
+            &dir,
+            &short.kind(),
+            None
+        )));
         common.pop();
         let first = h.join().unwrap();
         assert!(first.is_some() && !l.is_finished());

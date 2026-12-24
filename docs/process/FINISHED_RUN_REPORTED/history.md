@@ -13,8 +13,10 @@
 
 - **Weighed**: the mark joined onto the tree's `.git`, or one file for all trees, against the tree's own git directory.
 - **Rejected**: the join: a linked worktree's `.git` is a file, so the mark was never written and the run was said at every Stop.
-- **Rejected**: one file: the mark names one tree's run, so the report would repeat whenever the session's directory moved between
-  trees.
+- **Rejected**: one file, against `own_tree_run`'s reason in why.md. Of the live-run mark, kept per tree with it, 451 T441's plan
+  section adds that one shared file would let a Stop from one tree clear or overwrite the other's, and the reminder would
+  repeat whenever the session's directory moved between them
+  (`specs/451-time-retro-and-efficiency/archive/plan-done/049-T437-T464.md`).
 - **Taken**: the tree's own git directory, in `own_tree_run`.
 - **Reopens**: a run said again to a session already told of it.
 
@@ -22,7 +24,7 @@
 
 - **Weighed**: falling back to the shared store's newest record where a tree names no run, against the tree written into each
   record and filtered on, against no fallback.
-- **Rejected**: the fallback: since 462 T595 the store holds every tree's runs, so a fresh tree could be told of another's.
+- **Rejected**: the fallback: since 462 T595 a fresh tree could be told of another's run.
 - **Rejected**: the fallback dropped in linked worktrees alone: the coordinating session's own tree named no run either.
 - **Rejected**: the tree in each record: the name a gate leaves in its tree's git directory already tells it, with no change of
   the record's form.
@@ -35,9 +37,10 @@
 - **Weighed**: keeping here everything the old guard-table rows said, against leaving each rule to the ident that holds it. One row
   told of feature 295's fixes to four guards and a runner; another also named the live make and the dead producer's waiter.
 - **Rejected**: keeping them: the finished-run guard's reading of a waiter is `LIVE_RUN_NOT_ABANDONED.watched_passes`, the dead
-  waiter `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`, the periodic report `NO_POLLING.periodic_reports`, the review-round
-  reading `LATER_ROUND_READS_DIFF`'s and the page-session runner `HEADLESS_SESSION_RESUMED`'s, so a copy could drift from its
-  owner.
+  waiter `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`, an inserted clause's escaping for its quotes
+  `WAIT_BOUNDED_BY_PRODUCER`'s (its card does not state it yet: 523 T25), the periodic report `NO_POLLING.periodic_reports`, a
+  `sleep` being a busy-wait only inside a loop `NO_POLLING.busy_waits`, the review-round reading `LATER_ROUND_READS_DIFF`'s and
+  the page-session runner `HEADLESS_SESSION_RESUMED`'s, so a copy could drift from its owner.
 - **Taken**: each left to its owner, the split 483 T33 made of the same row in `NO_POLLING`. No rule changed.
 - **Reopens**: a rule of those rows that its owner does not state.
 
@@ -45,7 +48,11 @@
 
 - **Weighed**: the text brought to the code, against the code to the text, where the report misses runs and turn ends.
 - **Rejected**: the text to the code: 170 FR-004 asks that the session be told of a finished background run at both moments, and
-  no ruling narrowed it.
+  no ruling narrowed it; and it would let a failed run still be reported as going.
 - **Taken**: `told_once` stands as decided. The report lost at a turn's end is filed as 522 T52; the runs of other targets, and the
   older of two, as 522 T53.
 - **Reopens**: a ruling that `make done` alone is owed a report.
+- **Reopens**: for 522 T52, a session shown to have read a finished run's line printed at a Stop, or named in that Stop's live-run
+  refusal, before its next prompt.
+- **Reopens**: for 522 T53, sessions told of two runs ended since their last report being misled by the older, superseded result
+  into reporting it as the tree's current state.

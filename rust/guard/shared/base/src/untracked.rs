@@ -17,7 +17,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use crate::tool::ask;
+use crate::tool::command;
 
 // Each tree's scan while held (`None`: git could not say).
 type Scans = HashMap<PathBuf, Option<Vec<String>>>;
@@ -62,10 +62,10 @@ pub fn scans() -> usize {
 
 // `git -C <root> <args>`'s NUL-separated output, or None where git refused.
 fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
-    let at = root.to_string_lossy();
-    let said = ask(Path::new("."), "git", &[&["-C", &*at], args].concat(), "");
-    said.ok().then(|| {
-        said.out
+    let mut git = command("git");
+    let said = crate::spawn::output(git.arg("-C").arg(root).args(args)).ok()?;
+    said.status.success().then(|| {
+        String::from_utf8_lossy(&said.stdout)
             .split('\0')
             .filter(|p| !p.is_empty())
             .map(str::to_owned)

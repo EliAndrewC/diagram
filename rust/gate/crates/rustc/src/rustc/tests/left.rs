@@ -2,59 +2,7 @@
 
 use super::*;
 
-// Is process `pid` still running (not gone, not a zombie)?
-fn running(pid: &str) -> bool {
-    std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|s| {
-        s.rsplit_once(") ")
-            .is_some_and(|(_, r)| !r.starts_with('Z'))
-    })
-}
-
-// Has process `pid` ended within about 10 s (a SIGKILL lands at once, but the kernel's exit and the reap are not instant on a loaded
-// machine)? Polled, never a fixed sleep: a test's own GUESS cap.
-fn ends(pid: &str) -> bool {
-    (0..200u64).any(|i| {
-        std::thread::sleep(std::time::Duration::from_millis(50 * i.min(1)));
-        !running(pid)
-    })
-}
-
-// A test run whose stand-in starts a `sleep` that holds none of its output and does not wait on it: the crate is red, the line names
-// the process, and the process has been ended when the run returns.
-// Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
-#[test]
-fn a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ended() {
-    let (root, _, _) = two_crates();
-    let body = "case \"$*\" in \"test --tests --quiet\"*) sleep 46.7 </dev/null >/dev/null 2>&1 & echo $! >> \"$(dirname \"$0\")/left\";; esac\necho 'test result: ok. 1 passed'";
-    let world = world_with(&root, body);
-    let done = answer(&world, "test", &["rust/a".to_owned()], false);
-    let left = std::fs::read_to_string(world.target.join("left")).unwrap();
-    let pid = left.trim().to_owned();
-    // this test's own process is running: the reader's every line taken, whatever the kill's timing
-    assert!(running(&std::process::id().to_string()));
-    let ended = ends(&pid);
-    let quiet = std::process::Stdio::null();
-    let _ = Command::new("kill").arg(&pid).stderr(quiet).status();
-    assert_eq!(done.code, 1);
-    assert!(ended, "pid {pid} was left running");
-    let named = format!("pid {pid} (sleep 46.7)");
-    let (said, line) = (
-        &done.stderr,
-        "rust-checks: the tests left 1 process running",
-    );
-    assert!(said.contains(line) && said.contains(&named), "{said}");
-}
-
-// A run that ends everything it started leaves nothing to name.
-// Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
-#[test]
-fn a_test_run_that_waits_on_its_child_is_green() {
-    let (root, _, _) = two_crates();
-    let body = "case \"$*\" in \"test --tests --quiet\"*) sleep 0.01 & wait $!;; esac\necho 'test result: ok. 1 passed'";
-    let world = world_with(&root, body);
-    let done = answer(&world, "test", &["rust/a".to_owned()], false);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-}
+mod e2e;
 
 // `marked` over a fake `/proc`: a process holding the run's `TMPDIR` is named; a zombie, one gone mid-read, one whose `TMPDIR` only
 // starts with the run's, this process, and an entry that is no pid are not.

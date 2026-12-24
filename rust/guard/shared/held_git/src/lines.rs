@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use super::read::runs;
+use super::runs::Run;
 
 // One stretch of a merge's answer: lines both sides agree on or one side alone changed, or the two sides' texts where both changed them.
 pub(super) enum Part {
@@ -29,7 +29,11 @@ pub(super) enum Style {
 // PROCESS: NONE (git's own number: `merge-file` joins two stops this near)
 const NEAR: usize = 3;
 
-type Run = (Range<usize>, Range<usize>);
+// Git's names of the two sides where two merge bases are joined into one.
+pub(super) const BASES: [&str; 2] = ["Temporary merge branch 1", "Temporary merge branch 2"];
+
+// How the lines of two texts are told apart: git's default way, or its merges' own.
+pub(super) type Told = fn(&[&str], &[&str]) -> Vec<Run>;
 
 // Where the base's lines `at` stand in the side whose changes are `runs`; no run lies partly inside `at`.
 fn side(at: &Range<usize>, runs: &[Run]) -> Range<usize> {
@@ -42,9 +46,9 @@ fn side(at: &Range<usize>, runs: &[Run]) -> Range<usize> {
 
 // The stop of `ours` against `theirs` with the lines both hold alike taken out of it, as git narrows one: more than [`NEAR`] of them in
 // a row stand joined, fewer stay within one stop.
-fn narrowed(ours: &[&str], theirs: &[&str]) -> Vec<Part> {
+fn narrowed(ours: &[&str], theirs: &[&str], told: Told) -> Vec<Part> {
     let mut stops: Vec<Run> = Vec::new();
-    for (mine, other) in runs(ours, theirs) {
+    for (mine, other) in told(ours, theirs) {
         match stops.last_mut() {
             Some((m, o)) if mine.start - m.end <= NEAR => {
                 m.end = mine.end;
@@ -70,9 +74,9 @@ fn narrowed(ours: &[&str], theirs: &[&str]) -> Vec<Part> {
 
 // The three texts joined. Changes that meet or touch are one stop unless both sides made the same one. Under [`Style::Base`] a stop is
 // left whole, since git narrows none there.
-pub(super) fn joined(base: &str, ours: &str, theirs: &str, style: Style) -> Vec<Part> {
+pub(super) fn joined([base, ours, theirs]: [&str; 3], style: Style, told: Told) -> Vec<Part> {
     let [b, o, t] = [base, ours, theirs].map(|x| x.split_inclusive('\n').collect::<Vec<_>>());
-    let (mine, other) = (runs(&b, &o), runs(&b, &t));
+    let (mine, other) = (told(&b, &o), told(&b, &t));
     let mut all: Vec<_> = mine.iter().chain(&other).map(|r| r.0.clone()).collect();
     all.sort_by_key(|r| (r.start, r.end));
     let mut spans: Vec<Range<usize>> = Vec::new();
@@ -100,7 +104,7 @@ pub(super) fn joined(base: &str, ours: &str, theirs: &str, style: Style) -> Vec<
                 theirs: t.concat(),
             });
         } else {
-            out.extend(narrowed(o, t));
+            out.extend(narrowed(o, t, told));
         }
     }
     out.push(Part::Joined(b[at..].concat()));
@@ -116,7 +120,10 @@ fn put(out: &mut String, text: &str) {
 }
 
 // The text `parts` make, each stop written in `style` under the names of its sides (ours, the base, theirs), and how many stops it holds.
+// The marks between two merge bases are longer by two, as git writes them.
 pub(super) fn written(parts: &[Part], style: Style, names: [&str; 3]) -> (String, i32) {
+    let wide = if names[0] == BASES[0] { 9 } else { 7 };
+    let mark = |of: &str| of.repeat(wide);
     let (mut out, mut stops) = (String::new(), 0);
     for part in parts {
         match part {
@@ -127,12 +134,12 @@ pub(super) fn written(parts: &[Part], style: Style, names: [&str; 3]) -> (String
             }
             Part::Stopped { ours, base, theirs } => {
                 stops += 1;
-                put(&mut out, &format!("<<<<<<< {}\n{ours}", names[0]));
+                put(&mut out, &format!("{} {}\n{ours}", mark("<"), names[0]));
                 if style == Style::Base {
-                    put(&mut out, &format!("||||||| {}\n{base}", names[1]));
+                    put(&mut out, &format!("{} {}\n{base}", mark("|"), names[1]));
                 }
-                put(&mut out, &format!("=======\n{theirs}"));
-                put(&mut out, &format!(">>>>>>> {}\n", names[2]));
+                put(&mut out, &format!("{}\n{theirs}", mark("=")));
+                put(&mut out, &format!("{} {}\n", mark(">"), names[2]));
             }
         }
     }

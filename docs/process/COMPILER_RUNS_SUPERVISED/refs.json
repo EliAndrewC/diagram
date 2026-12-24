@@ -102,6 +102,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/drain.rs",
     "rust/gate/crates/rustc/src/rustc/tests/left.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/left/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load/warden.rs"
@@ -660,6 +661,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/left.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/left/e2e.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/left/e2e.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.pipes_drained"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",

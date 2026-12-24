@@ -1,0 +1,297 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/close-out-runner.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": ".claude/agents/tier-cycle.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-5.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.no_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": "scripts/pages/pull-queue.sh",
+      "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/state-sync.sh",
+      "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/take-tip.sh",
+      "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/close-out-runner.md",
+    ".claude/agents/spec-cycle.md",
+    ".claude/agents/tier-cycle.md",
+    ".claude/agents/verdict-apply.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/worktrees/part-2.md",
+    "docs/process/worktrees/part-3.md",
+    "docs/process/worktrees/part-5.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/land_base/src/unfinished.rs",
+    "rust/gate/crates/land_base/src/unfinished/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/tests/overlap.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/guard/src/guards/case_tables/repo_safety.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+    "scripts/container/builder/common.md",
+    "scripts/container/page-session-rules.md",
+    "scripts/pages/pull-queue.sh",
+    "scripts/state-sync.sh",
+    "scripts/sync-with-main.sh",
+    "scripts/take-tip.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/CLAUDE.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "178 T34"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "451 T292"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "522 T62"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "523 T20"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/close-out-runner.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": ".claude/agents/tier-cycle.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-5.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.no_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.no_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/pages/pull-queue.sh",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/state-sync.sh",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "scripts/take-tip.sh",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    }
+  ]
+}

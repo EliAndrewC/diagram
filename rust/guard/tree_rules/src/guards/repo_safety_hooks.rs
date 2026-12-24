@@ -1,4 +1,5 @@
-// PROCESS: `HISTORY_NEVER_REWRITTEN`, `HOST_REPO_NO_GIT_WRITES`
+// PROCESS: HISTORY_NEVER_REWRITTEN.no_escape
+// PROCESS: HOST_REPO_NO_GIT_WRITES
 // `repo-safety-hooks`: THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force push, which loses somebody else's work; a history
 // rewrite, which throws a paid verification away, its record being keyed by the commit tested; a git write against `/host-l7r-repo`, the
 // GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops meaning never the
@@ -37,6 +38,7 @@ fn re(pattern: &str) -> Regex {
 }
 
 fn at_pos(tail: &str) -> Regex {
+    // PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled
     // git by its name however spelled, behind any wrapper: `/usr/bin/git rebase`, `\git push -f` and `command git commit --amend`
     // are git commands too
     re(&format!(
@@ -46,14 +48,17 @@ fn at_pos(tail: &str) -> Regex {
 }
 
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| re(r#"'[^']*'|"[^"]*""#));
+// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused
 static FORCE: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     [
         at_pos(r"git\b[^\n;|&]*\bpush\b[^\n;|&]*(?:--force(?:-with-lease)?|(?<![\w-])-f(?![\w-]))"),
         at_pos(r"git\b[^\n;|&]*(?:--force(?:-with-lease)?)[^\n;|&]*\bpush\b"),
     ]
 });
+// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
 static REWRITE: LazyLock<[Regex; 4]> = LazyLock::new(|| {
     [
+        // PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes
         // a rebase is refused, but not its `--abort`, which rewrites nothing: it is the one way out of a rebase started outside this
         // guard, and the command the landing's refusal of an unfinished rebase prints
         at_pos(r"git\b(?:\s+-C\s+\S+|\s+-\S+)*\s+rebase\b(?!\s+--abort\s*(?:$|[;&|\n]))"),
@@ -69,6 +74,7 @@ static MOUNT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     ]
 });
 
+// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes
 // The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git (`"git" push -f`), which is the command
 // word wherever the bare one would be.
 fn sanitized(cmd: &str) -> String {

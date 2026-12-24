@@ -475,6 +475,7 @@ fn rate_of(left: &fixtures::LeftOut, g: &Value, c: &Counter) -> String {
     }
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.census_rates
 // The guard firings.
 fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     let (rows, left) = guard_rows(dir, cwd)?;
@@ -524,6 +525,7 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     if empty {
         out.line("  (none recorded yet)");
     }
+    // PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close
     let mut esc: Vec<(Value, &Value)> = Vec::new();
     for r in &rows {
         if field(r, "event")? == "escaped" {

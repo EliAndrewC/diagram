@@ -158,6 +158,8 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/audits/declined-escalation-sonnet.md",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",

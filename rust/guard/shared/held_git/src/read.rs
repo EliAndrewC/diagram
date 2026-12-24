@@ -3,9 +3,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::ops::Range;
 use std::path::Path;
 
+use super::runs::{runs, Run};
 use super::state::{changes, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, said};
 use crate::Said;
@@ -40,49 +40,37 @@ pub(super) fn listed(w: &Words, each: &[String]) -> Said {
     said(each.join("\n"))
 }
 
-// The runs of lines that left `a` and came in `b`, by the longest lines in common: each as its lines in the one and in the other.
-pub(super) fn runs(a: &[&str], b: &[&str]) -> Vec<(Range<usize>, Range<usize>)> {
-    let mut common = vec![vec![0; b.len() + 1]; a.len() + 1];
-    for i in (0..a.len()).rev() {
-        for j in (0..b.len()).rev() {
-            common[i][j] = if a[i] == b[j] {
-                common[i + 1][j + 1] + 1
-            } else {
-                common[i + 1][j].max(common[i][j + 1])
-            };
-        }
-    }
-    let (mut out, mut i, mut j) = (Vec::new(), 0, 0);
-    while i < a.len() || j < b.len() {
-        let (from, to) = (i, j);
-        while (i < a.len() || j < b.len()) && !(i < a.len() && j < b.len() && a[i] == b[j]) {
-            if j == b.len() || (i < a.len() && common[i + 1][j] >= common[i][j + 1]) {
-                i += 1;
-            } else {
-                j += 1;
-            }
-        }
-        if (from, to) == (i, j) {
-            (i, j) = (i + 1, j + 1);
-            continue;
-        }
-        out.push((from..i, to..j));
-    }
-    out
-}
-
-// The hunks of a `-U0` diff of two texts.
-fn hunks(a: &str, b: &str) -> String {
+// The hunks of a diff of two texts, with `around` lines that stand on each side of a change; changes whose lines meet are one hunk.
+fn hunks(a: &str, b: &str, around: usize) -> String {
     let (a, b): (Vec<&str>, Vec<&str>) = (a.lines().collect(), b.lines().collect());
-    let mut out = String::new();
-    for (left, came) in runs(&a, &b) {
-        let (was, now) = (side(left.start, left.len()), side(came.start, came.len()));
-        let _ = writeln!(out, "@@ -{was} +{now} @@");
-        for l in &a[left] {
-            let _ = writeln!(out, "-{l}");
+    let mut near: Vec<Vec<Run>> = Vec::new();
+    for run in runs(&a, &b) {
+        match near.last_mut() {
+            Some(hunk) if run.0.start - hunk.last().unwrap().0.end <= 2 * around => hunk.push(run),
+            _ => near.push(vec![run]),
         }
-        for l in &b[came] {
-            let _ = writeln!(out, "+{l}");
+    }
+    let mut out = String::new();
+    for hunk in near {
+        let (first, last) = (&hunk[0], hunk.last().unwrap());
+        let above = around.min(first.0.start);
+        let below = around.min(a.len() - last.0.end);
+        let (from, to) = (first.0.start - above, last.0.end + below);
+        let (start, end) = (first.1.start - above, last.1.end + below);
+        let (was, now) = (side(from, to - from), side(start, end - start));
+        let _ = writeln!(out, "@@ -{was} +{now} @@");
+        let mut at = from;
+        for (left, came) in hunk {
+            let stands = a[at..left.start].iter().map(|l| (' ', l));
+            let gone = a[left.clone()].iter().map(|l| ('-', l));
+            let new = b[came].iter().map(|l| ('+', l));
+            for (mark, line) in stands.chain(gone).chain(new) {
+                let _ = writeln!(out, "{mark}{line}");
+            }
+            at = left.end;
+        }
+        for line in &a[at..to] {
+            let _ = writeln!(out, " {line}");
         }
     }
     out
@@ -101,7 +89,7 @@ fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
 }
 
 // One file's part of a patch.
-fn patch(c: &Change, a: &Tree, b: &Tree) -> String {
+fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
     let named = |side: &str, path: &str, there: bool| {
         if there {
             format!("{side}/{path}")
@@ -119,7 +107,7 @@ fn patch(c: &Change, a: &Tree, b: &Tree) -> String {
         "{head}--- {}\n+++ {}\n{}",
         named("a", &c.old, was.is_some()),
         named("b", &c.path, now.is_some()),
-        hunks(&text(was), &text(now))
+        hunks(&text(was), &text(now), around)
     )
 }
 
@@ -194,7 +182,8 @@ impl Repo {
         }
         // the index against a commit names an unmerged path `U`, and no text of it is known here
         let named = w.has("--name-only") || w.has("--name-status");
-        let revs = w.free.len() > 1 || w.free.iter().any(|r| r.contains("..."));
+        // against a commit alone, an unmerged path is asked of its file on disk, as any other is
+        let revs = !w.free.is_empty() && !w.has("--cached");
         if !revs && !(w.has("--cached") && named) {
             self.settled("diff");
         }
@@ -218,7 +207,11 @@ impl Repo {
                 }),
         );
         found.sort_by(|x, y| x.path.cmp(&y.path));
-        for (flag, how) in [("--diff-filter=D", 'D'), ("--diff-filter=A", 'A')] {
+        for (flag, how) in [
+            ("--diff-filter=A", 'A'),
+            ("--diff-filter=D", 'D'),
+            ("--diff-filter=R", 'R'),
+        ] {
             if w.has(flag) {
                 found.retain(|c| c.how == how);
             }
@@ -229,7 +222,7 @@ impl Repo {
             found.retain(|c| {
                 let (was, now) = (a.get(&c.old), b.get(&c.path));
                 let text = |t: Option<&String>| t.cloned().unwrap_or_default();
-                hunks(&text(was), &text(now)).lines().any(turned)
+                hunks(&text(was), &text(now), 0).lines().any(turned)
             });
         }
         if w.has("--quiet") {
@@ -243,7 +236,7 @@ impl Repo {
                 _ if w.has("--numstat") => counted(c, &a, &b),
                 'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
                 how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
-                _ => patch(c, &a, &b),
+                _ => patch(c, &a, &b, usize::from(w.has("-U1"))),
             })
             .collect();
         listed(w, &each)
@@ -277,8 +270,11 @@ impl Repo {
         let mut each: Vec<String> = Vec::new();
         if both || w.has("--others") {
             each.extend(self.untracked(&self.work(), &[], true));
+        } else if w.has("-o") {
+            // those git ignores too
+            each.extend(self.untracked(&self.disk(), &[], true));
         }
-        if !w.has("--others") {
+        if !w.has("--others") && !w.has("-o") {
             // an unmerged path is named once for each stage it has
             let stages = self.stages.iter();
             let unmerged = stages.flat_map(|(p, s)| s.iter().flatten().map(move |_| p));
@@ -370,7 +366,7 @@ impl Repo {
             });
         }
         if !w.has("--untracked-files=no") {
-            let whole = w.has("--untracked-files=all");
+            let whole = w.has("--untracked-files=all") || w.has("-uall");
             let new = self.untracked(&work, &specs, whole);
             each.extend(new.iter().map(|path| format!("?? {path}")));
         }
@@ -426,7 +422,12 @@ impl Repo {
                 Some(text) => said(text.len().to_string()),
             };
         }
-        let there = self.blob(named).is_some() || self.commit_of(named).is_some();
+        let dir = named.split_once(':').is_some_and(|(rev, dir)| {
+            let below = format!("{dir}/");
+            let c = self.commit_of(rev);
+            c.is_some_and(|c| c.tree.keys().any(|p| p.starts_with(&below)))
+        });
+        let there = dir || self.blob(named).is_some() || self.commit_of(named).is_some();
         fails(if there { 0 } else { 128 })
     }
 
@@ -506,10 +507,7 @@ impl Repo {
             return fails(i32::from(!self.within(a, b)));
         }
         if w.has("--all") {
-            let mut both = self.history(a);
-            both.retain(|c| self.within(c, b));
-            let nearest = |c: &&&Commit| !both.iter().any(|o| o.id != c.id && self.within(c, o));
-            let ids: BTreeSet<&str> = both.iter().filter(nearest).map(|c| c.id.as_str()).collect();
+            let ids: BTreeSet<&str> = self.bases(a, b).iter().map(|c| c.id.as_str()).collect();
             return match ids.is_empty() {
                 true => fails(1),
                 false => said(ids.into_iter().collect::<Vec<_>>().join("\n")),
@@ -521,6 +519,20 @@ impl Repo {
     // Whether `b` is `a` or descends from it.
     pub fn within(&self, a: &Commit, b: &Commit) -> bool {
         self.history(b).iter().any(|c| c.id == a.id)
+    }
+
+    // Each commit both descend from that no other of them descends from, in the order they were made.
+    pub fn bases<'a>(&'a self, a: &'a Commit, b: &Commit) -> Vec<&'a Commit> {
+        let held = |of: &Commit| -> BTreeSet<String> {
+            let all = self.history(of).into_iter();
+            all.map(|c| c.id.clone()).collect()
+        };
+        let (mine, other) = (held(a), held(b));
+        let both = |c: &&&Commit| mine.contains(&c.id) && other.contains(&c.id);
+        let every: Vec<&Commit> = self.commits.iter().map(std::rc::Rc::as_ref).collect();
+        let both: Vec<&Commit> = every.iter().filter(both).copied().collect();
+        let nearest = |c: &&Commit| !both.iter().any(|o| o.id != c.id && self.within(c, o));
+        both.iter().copied().filter(nearest).collect()
     }
 
     // The nearest commit both descend from.

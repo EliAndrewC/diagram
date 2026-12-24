@@ -201,7 +201,7 @@ fn a_clean_apply_writes_its_line() {
 // Catches a landing held by other tasks' edits that writes no `held` line, or one where nothing holds it.
 #[test]
 fn a_held_landing_writes_one_held_line_naming_each_file() {
-    let (_dir, root) = l7r_gate_land_base::testkit::repo("overlap-held");
+    let (_dir, root) = crate::held::repo("overlap-held");
     let rooted = l7r_base::env::Rooted::with(&root, &[]);
     let tasks = ["T1".to_owned()];
     super::super::overlap::held(&rooted, ("451", &tasks), &std::collections::BTreeMap::new());

@@ -12,6 +12,7 @@ fn put(root: &Path, name: &str, row: &serde_json::Value) {
     std::fs::write(path, row.to_string()).unwrap();
 }
 
+// Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
 #[test]
 fn the_median_ignores_short_circuits_failures_and_other_scopes() {
     let root = crate::checks::scratch("gatecost");
@@ -84,6 +85,7 @@ fn worktree(tree: &Path, common: &Path, role: &str) {
 
 // Every tree (`<checkout>/.worktrees/<role>`) writes to the one store of the common directory it shares with the main checkout, so
 // a builder's tree and the checkout read the same runs, the last 25 only.
+// Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
 #[test]
 fn a_tree_and_the_main_checkout_read_the_one_store_and_only_the_last_25() {
     let main = crate::checks::scratch("gatecost-layouts");
@@ -114,6 +116,7 @@ fn ask(root: &Path, words: &[&str]) -> String {
     cli(&owned, root).stdout
 }
 
+// Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
 #[test]
 fn the_command_line_prints_the_figure_or_nothing() {
     let root = crate::checks::scratch("gatecost-cli");

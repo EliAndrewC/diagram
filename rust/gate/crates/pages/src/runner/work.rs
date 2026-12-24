@@ -263,6 +263,9 @@ fn run_session(
         rc = code_of(status?);
         let text = read_lossy(Path::new(&result)) + &read_lossy(Path::new(&stderr));
         if stalled {
+            // PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
+            // PROCESS: HEADLESS_SESSION_RESUMED.resumes_capped
+            // PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
             // A STALL IS RESUMED AT ONCE: it is not the usage limit, so no backoff is owed
             if stalls == STALL_RESUMES {
                 say(runlog, &format!("stalled {sid} - idle {} min, resumed {STALL_RESUMES} times already; moving on", idle / 60))?;
@@ -313,6 +316,7 @@ fn run_session(
             (wait as f64).min(run.times.retry_every),
         ));
         attempt += 1;
+        // PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
         let returned = returned_file(log, &undelivered(&projects, sid))?;
         cmd = resume_command(&first, sid, returned.as_deref());
     }

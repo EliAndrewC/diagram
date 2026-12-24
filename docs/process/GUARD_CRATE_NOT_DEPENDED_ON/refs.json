@@ -60,10 +60,14 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/audits/citation-trials/522-T10.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+    "docs/records/review-ledger/2026-12-104.md",
     "rust/gate/crates/checks/src/checks/guard_deps.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
     "rust/gate/crates/checks/src/checks/tests.rs",
@@ -80,7 +84,15 @@
     },
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
       "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/007-T09-T66.md"
     },
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
@@ -89,6 +101,10 @@
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
       "name": "451 T66"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "494 T16"
     },
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
@@ -131,6 +147,10 @@
       "name": "522 T97"
     },
     {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "523 T28"
+    },
+    {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
       "name": "rust/gate/crates/checks/src/checks/guard_deps.rs"
     },
@@ -155,6 +175,22 @@
     {
       "file": "Makefile",
       "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
