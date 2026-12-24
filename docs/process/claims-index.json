@@ -9450,6 +9450,40 @@
   "research": "011bac68ac0da54d",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/maps/modals/page-moved.md::When a research page a modal was written FROM changes (GM 2026-09-12, feature 234; feature 319)#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->",
+  "code": "3f344daccb19b83a",
+  "note": "the rename goes by `make fragment-move` with every pointer",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine.md::The research doctrine, as the GM ruled it#DOWNLOAD_COPY_MARKED_BY_GM": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
@@ -9917,6 +9951,106 @@
   "research": "80ee0b6ffa9a7f50",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->",
+  "code": "66cf3b9a1776f545",
+  "note": "file or section, never a built page",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#RESEARCH_POINTER_NAMES_FRAGMENT@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->",
+  "code": "66cf3b9a1776f545",
+  "note": "names the check at the gate and the push",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#RESEARCH_POINTER_NAMES_FRAGMENT@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->",
+  "code": "66cf3b9a1776f545",
+  "note": "renames by `make fragment-move",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#RESEARCH_WAITS_ON_SWITCH": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->",
@@ -10051,6 +10185,106 @@
    }
   },
   "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-record-rules/part-4.md::The record is a built site, and a pointer names a fragment (feature 301, GM 2026-10-01)#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->",
+  "code": "79f0ce9acc1e267a",
+  "note": "known (526 T08): lines 29-31 say a landed spec's pointer whose heading was retired \"names its page's directory\", neither a question's file nor a section, and a form the check refuses; decided: \"refuses every retired form - a page directory, an old page name and number\"; fix: code (this doc's last sentence); effect: a session that writes a page directory in a spec as told here is refused at the gate or the push; reopens: a landed spec cites a heading since retired, and neither a question's file nor a section of contents.json can stand for it, only its old page's directory",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-record-rules/part-4.md::The record is a built site, and a pointer names a fragment (feature 301, GM 2026-10-01)#RESEARCH_POINTER_NAMES_FRAGMENT@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->",
+  "code": "79f0ce9acc1e267a",
+  "note": "an unresolved pointer fails the gate and the push",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-record-rules/part-4.md::The record is a built site, and a pointer names a fragment (feature 301, GM 2026-10-01)#RESEARCH_POINTER_NAMES_FRAGMENT@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->",
+  "code": "79f0ce9acc1e267a",
+  "note": "renames by `make fragment-move",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md::(file)#SPEC_LINTED_BEFORE_REVIEW": {
@@ -17274,6 +17508,306 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::(file)#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named",
+  "code": "3b92b6462c999db4",
+  "note": "known (524 T72): a path into the built site passes, since `CURRENT_DIRS` holds \"site\" and the first SELFTEST row expects `research/site/q/x.html` to give no finding, with no reason stated; decided: \"never a built page, which is not committed and so names nothing in the repository\"; fix: code; effect: a wrong write passes, a doc or comment linking `research/site/<page>.html` lands and names nothing in a fresh clone; reopens: pages under `research/site/` are committed, or a tracked document must link a built page because no question file or section holds what it points to",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::CURRENT_DIRS#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused",
+  "code": "d40eec1ac547f968",
+  "note": "the record's present directories are no retired form; the built-site gap is reported on the file's claim",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::REFUSAL_DATA#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart",
+  "code": "7eb8f1b1bd94f2aa",
+  "note": "the second list why.md names, files whose data is the retired form",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::VERBATIM#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked",
+  "code": "332e469ed964f7d0",
+  "note": "commands and attempts kept as they ran",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::exempt#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked",
+  "code": "9eb644059d6311bc",
+  "note": "briefs, arbiter.jsonl, requests, verdicts, READMEs and the mapping are left out; spec, plan and tasks are asked",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::from_root#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.root_read",
+  "code": "b87aae9365dc7448",
+  "note": "the roots are those why.md lists",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::resolved#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves",
+  "code": "0f53026a70326fe4",
+  "note": "known (526 T09): it judges only what `forms.question` matched, whose `(?![\\w.-])` and `\\d{4}-` leave out an unquoted file name followed by a full stop and a name with no four-digit number, with no reason stated; decided: \"every such pointer resolves\"; fix: code; effect: a wrong write passes, a dead question pointer of either kind reaches main unreported; reopens: names such as `NNNN-<id>.html.<more>` prove common in tracked files and true, so that reading a question's name before a full stop refuses correct lines",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::resolved#RESEARCH_POINTER_NAMES_FRAGMENT@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart",
+  "code": "0f53026a70326fe4",
+  "note": "`if fixture { return Vec::new(); }` is asked by directory (`FIXTURES`), so the tools' own non-test code there (`rust/gate/crates/record/src/record/`, `rust/gate/crates/checks/src/checks/`) is not asked either, while the list's comments give a reason for tests and self-tests alone; why.md calls this a filed fault, but the dispatch names no task for this key; decided: \"a code comment, a doc, a spec or a modal's `Entry:`\" and \"every such pointer resolves\"; fix: code; effect: a wrong write passes, a dead question pointer in a comment of those tools' own code lands unreported; reopens: the record tools' non-test sources must themselves name question files of a scratch record, so that test text and tool text in those directories cannot be told apart",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/checks/src/checks/research_pointers.rs::retired#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused",
+  "code": "f203dc667c1da470",
+  "note": "known (526 T09): a retired fragment path followed by a full stop is missed, since `old_fragment` ends in `(?![\\w.-])` and no other form matches `research/water/120-reservoir-ponds-tameike.html.`, with no reason stated; decided: \"a retired form is refused with its replacement named\"; fix: code; effect: a wrong write passes, an old page-directory path that ends an unquoted sentence lands with no replacement named; reopens: old three-digit fragment names followed by a full stop turn up in tracked files as true names of something other than a retired page's fragment",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/checks/src/checks/spec_figures.rs::check_measured_figures#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed",
@@ -17909,6 +18443,40 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/spec_rows.rs::found#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main",
+  "code": "944d841f739450ff",
+  "note": "the filing's feature directory is asked",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/ci/src/ci/features.rs::FeatureStatus.complete#PAID_CI_RUN_CONDITIONS": {
@@ -19086,6 +19654,40 @@
    }
   },
   "research": "85360b1ab496c2dd",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main",
+  "code": "f3519ece35dc8913",
+  "note": "self-test first, then the check, at every push",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -23561,6 +24163,39 @@
   "research": "4f9f64793d698169",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/preflight.rs::cheap_steps#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main",
+  "code": "2fb8bcb0b892579f",
+  "note": "the preflight runs `check research-pointers <root>` alone, with no `--selftest` before it and no reason stated, where `asked_before_main` says \"its self-test first at both\"; why.md calls this a filed fault, but the dispatch names no task for this key; decided: \"at the gate (`tests/tooling/test_research_pointers.py`) and the push (a docs-only delta takes the DIRECT route), with `--selftest` first\"; fix: code; effect: a wrong write passes, a check that has stopped refusing anything is taken for a clean tree at the preflight and a dead pointer goes on to the push; reopens: every fault that makes the pointer check stop refusing is shown to turn another step of the same gate run red, so its self-test in the preflight could catch nothing more",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/measure_session/src/measure/guard_log.rs::cli#GUARD_FIRINGS_LOGGED": {
   "checked": "2026-12-24",
@@ -30210,6 +30845,74 @@
   "research": "92ef77328e6aad32",
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/record/src/record/fragment_move.rs::relocate#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable",
+  "code": "aa0a79d6eb0f8cf7",
+  "note": "files, heading id, record links and pointers move together",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/fragment_move.rs::repoint_tracked#RESEARCH_POINTER_NAMES_FRAGMENT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable",
+  "code": "55a5f3ca55096987",
+  "note": "every tracked file outside `research/` is rewritten",
+  "pages": {
+   "RESEARCH_POINTER_NAMES_FRAGMENT": {
+    "blocks": [
+     "2363b404096d94c0",
+     "d7114dc07b40d939",
+     "ed07caed093033e9",
+     "cf238af86789b607",
+     "a2538f9c040fb9d2",
+     "97edff90ee6ee130",
+     "0375ac7a422d34fb",
+     "49ac90ec6572cf3d",
+     "6e81c0ee936276dd",
+     "5a3166e7751d0bdd",
+     "565dc2d28fd488b6",
+     "e1700c53647fd28a",
+     "c82d5d50c3750ff3",
+     "e43b67b04a3f2a6e",
+     "d34c72503114ab94",
+     "a19f3831bd383723",
+     "032a57ef6f1bc870",
+     "9f5f0ba262634afe"
+    ],
+    "ident": "3cb1886443e495c2"
+   }
+  },
+  "research": "d122299300a9af08",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
  },
  "rust/gate/crates/record/src/record/stale_terms.rs::render#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",

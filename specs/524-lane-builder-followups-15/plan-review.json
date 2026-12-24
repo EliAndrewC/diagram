@@ -361,6 +361,24 @@
     "ruled": "ask:RESEARCH_WAITS_ON_SWITCH-drift",
     "waived": []
    }
+  },
+  "T46": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:35:12Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T46-RESEARCH_POINTER_NAMES_FRAGMENT-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:35:12Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T46-RESEARCH_POINTER_NAMES_FRAGMENT-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
   }
  },
  "blocks": {
