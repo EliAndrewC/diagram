@@ -15,6 +15,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0361 to 0364 written and checked (briefs/handoff-2.md, briefs/c2-checks.md); 0115 named on diagram#27 before the queue, issuecomment-7697368330; make record-owed names no unit of them but 0364's quote-check, past its round cap, its originals matched to the paper by script 2026-12-24
+- [x] T05 [kind: docs/map] The reply on diagram#27, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0115 named (D7; FR-001, FR-002, FR-006, FR-009)
+      research: rendering
+      verify: DONE. the reply is on diagram#27: issuecomment-7720051524, 2026-12-15, its verdicts narrowed and 0115 named in issuecomment-7956082929, 2026-12-22
 - [x] T08 [kind: local/tooling] specs/413-money-tooltip-on-the-record/backfill.md (108,952 bytes, appended to by the record's money tooltip backfill, rust/gate/crates/record/src/record/money.rs) is not declared in docs/settings/md-rolling.jsonl, so every money write session's filing is refused by md-size (487's S1/C1 queue run-ead0cd69, 2026-12-14): declare it rolling and make its appender roll it into parts as tasks-done.md does
       research: rendering
       verify: DONE. reached develop 69ca4f25a0 by the correctness tier's promotion (check-2624), its checks green - ticked there (477 T198, the GM 2026-12-08)
