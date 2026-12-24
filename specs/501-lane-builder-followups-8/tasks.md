@@ -5,7 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t01-to-t35.md`
-- `tasks/02-t39.md`
 - `tasks/03-t36-to-t63.md`
 - `tasks/04-t65.md`
 - `tasks/05-t56-to-t79.md`

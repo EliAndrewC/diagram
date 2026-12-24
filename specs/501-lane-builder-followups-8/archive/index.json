@@ -372,6 +372,15 @@
       ],
       "T68": [
         "tasks-done/057-T68-T68.md"
+      ],
+      "T35": [
+        "tasks-done/058-T35-T48.md"
+      ],
+      "T39": [
+        "tasks-done/058-T35-T48.md"
+      ],
+      "T48": [
+        "tasks-done/058-T35-T48.md"
       ]
     }
   },
@@ -489,7 +498,8 @@
       "tasks-done/054-T32-T32.md",
       "tasks-done/055-T56-T56.md",
       "tasks-done/056-T81-T81.md",
-      "tasks-done/057-T68-T68.md"
+      "tasks-done/057-T68-T68.md",
+      "tasks-done/058-T35-T48.md"
     ]
   },
   "bound": 20000
