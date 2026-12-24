@@ -35,8 +35,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T24 [bugfix] [kind: local/tooling] agent-prefix-hooks passes a wave on WAVE_OK without logging it (verdict, rust/guard/session/src/guards/agent_prefix_hooks.rs), so AGENT_WAVE_THROUGH_WORKFLOW's measurement cannot count the escape; log it as AGENT_PREFIX_OK's use is (519 T85's report, 2026-12-24)
       research: rendering
-- [ ] T23 [kind: local/tooling] rust/guard/shared/check_rounds/src/checks/rounds/tests.rs stands at exactly 1,000 lines, the file-scale bar (rounds.rs beside it 976, handle/tests.rs 980): move its page-freeze tests (an_edit_is_frozen_while_its_checks_run, make_apply_edits_is_read_from_its_reply) into rounds/tests/apply.rs; and weigh asking file-scale in make builder-checks, which passed 519 T86 with the file at 1,002 lines, red only in the correctness tier (check-3802, repair r705)
-      research: rendering
 - [ ] T26 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T88, the conversion of `CONCERN_NEEDS_OWN_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
 - [ ] T19 [kind: local/tooling] GUARD_EDIT_STATES_REASON: the code disagrees with the decision's text, which stands (process-drift in 519 T55's close-out): docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#GUARD_EDIT_STATES_REASON - the pitfall's list of guard files (lines 30-32) reads as whole but names only the root Makefile and leaves out scripts/hooks/l7r-guard.sh, scripts/hooks/l7r-hook, switches.json, work-budget.json and the other crates under rust/guard/ (command_rules/src/, where this guard stands); decided: any Makefile, scripts/**/*-hooks.sh, .claude/settings.json, tests/rolls.py, docs/settings/switches.json, docs/settings/work-budget.json; fix: code (the page's list); effect: a converter citing a site in an unlisted guard file makes a plain write and is refused once
@@ -56,4 +54,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T31 [bugfix] [kind: docs/tooling] two documents disagree on a changed rule: docs/process/process-idents/part-1.md (479 FR-007, CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident) makes it a new ident and retires the old one, docs/process/process-format.md (history_on_change) records it as an entry in the same ident's history; settle it on the GM's words and what the 161 idents did (519 T88's report, 2026-12-24)
       research: rendering
 - [ ] T32 [bugfix] [kind: local/tooling] check process-idents --delta counts another change's problem as the builder's own where the delta holds a file under docs/process/process-idents/: named (rust/gate/crates/process_checks/src/checks/process_idents.rs) takes the directory's name as an ident and finds it in the problem's own fix command (519 T88's report, 2026-12-24)
+      research: rendering
+- [ ] T41 [detection] [bugfix] [kind: local/tooling] download-copy-hooks misses shell writes that DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes refuses: truncate, dd of=, sed -E -i, perl -pi, cp of two files, rsync, >|, rm, and a redirect named in 519 T92's report (/diagram/.git/l7r-reports/519-T92.md, CANDIDATES)
+      research: rendering
+- [ ] T42 [kind: docs/tooling] both links on every download-list entry (drafts() in rust/gate/crates/downloads/src/record/downloads/add.rs; 242 D6) has no rule on any process card: find the card that owns it, or give it its own (519 T92's report, 2026-12-24)
       research: rendering
