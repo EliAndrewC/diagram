@@ -117,6 +117,10 @@ fn briefed(common: &Path, feature: &str, tasks: &[String]) -> f64 {
         let rows = log.lines().filter(|l| asked.iter().all(|w| l.contains(w)));
         let rows = rows.filter_map(|l| serde_json::from_str::<Value>(l).ok());
         rows.filter(|r| {
+            // the hand-in's own rows, written after the builder's last word, are no brief
+            if matches!(r["event"].as_str(), Some("done" | "release")) {
+                return false;
+            }
             let named = words(r["detail"].as_str().unwrap_or_default());
             asked.iter().all(|w| named.contains(w))
         })
