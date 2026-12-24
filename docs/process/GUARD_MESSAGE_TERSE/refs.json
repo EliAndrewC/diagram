@@ -149,6 +149,9 @@
     "docs/process/PAGE_FETCH_CHECKED_FIRST/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/ident.json",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
@@ -548,6 +551,10 @@
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/why.md",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {

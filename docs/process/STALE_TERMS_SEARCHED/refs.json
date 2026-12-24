@@ -1,0 +1,250 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: STALE_TERMS_SEARCHED.searched_by_hand -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.subject_in_its_sense"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.touched_words_alone"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: `STALE_TERMS_SEARCHED`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.reason_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/spec-amend.md",
+    "Makefile",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/history.md",
+    "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+    "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/record/src/record/stale_terms.rs",
+    "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks.rs",
+    "tests/hooks/test-review-round-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "440 T01"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "442 T01"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "451 T54"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "451 T73"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "462 T545"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "477 T294"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "523 T93"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "526 T48"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "526 T57"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "526 T60"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "rust/gate/crates/record/src/record/stale_terms.rs"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "rust/gate/crates/record/src/record/stale_terms/tests.rs"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks.rs"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/measurements/results/2026-12-24T20-34-03Z/commands.txt",
+      "name": "526 T48"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "Makefile",
+      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.old_value_beside_subject"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.records_not_searched"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.rewritten_line_spared"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.subject_in_its_sense"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.old_value_beside_subject"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.records_not_searched"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.rewritten_line_spared"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.subject_in_its_sense"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "STALE_TERMS_SEARCHED.reason_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "STALE_TERMS_SEARCHED.reason_passes"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    }
+  ]
+}

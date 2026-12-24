@@ -179,6 +179,8 @@ out=$(agent settlement-review "look at specs/301-fixture")
 # a later round is spent); no existing case changes.
 echo "10. a value changed and its OLD value still stands beside its subject: the round is refused before it is spent"
 # Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
+# Asserts STALE_TERMS_SEARCHED.searched_before_sent.
+# Asserts STALE_TERMS_SEARCHED.reason_passes.
 # GUARD_EDIT_OK: feature 253 - the fixture spec ends in its Review history, which the search rightly skips, so
 # the new lines open a section of their own.
 printf '\n## More requirements\n\n| `gizmo` | sonnet | high |\n\n**FR-009** `gizmo` runs on Sonnet at high effort.\n' >> "$FIX/specs/301-fixture/spec.md"
