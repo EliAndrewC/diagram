@@ -70,3 +70,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T06, the conversion of `GM_ASSISTANT_TREE_UNWRITTEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T87 [bugfix] [kind: local/tooling] a CLOSE_OK whose reason is under the floor is ignored without a word, by the push (scripts/sync-with-main.sh, where GATE_STAMP_OK just above it dies naming the floor) and by make land (rust/gate/crates/land_run/src/cheap.rs push_refusal): say the reason was too short, as GATE_STAMP_OK does (522 T51's report, 2026-12-24)
+      research: rendering
