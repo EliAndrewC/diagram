@@ -399,6 +399,10 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
       "name": "docs/settings/claims-deferred.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "name": "specs/430-faster-landings/request.md"
     }
   ],
   "rules": [

@@ -10,7 +10,9 @@ which finding it rests on, and a judge reads the two together whenever either si
   inherited because every helper of a geometry module would otherwise repeat the same "no physical decision" line. A decision
   not yet researched is claimed `UNRESEARCHED`, and one searched for in vain `GUESS`: both pass. `make static` asks it of the
   Rust and has no escape: write the claim, `UNRESEARCHED` where the decision is not yet researched. The push asks it of each
-  file the change touches, and there `push_escape` passes it.
+  file the change touches, refuses a claim out of form there too, and `push_escape` passes both. A fault of the code: a
+  malformed module-level claim is not refused at the push where each of the file's units still holds a claim, own or
+  inherited; the one check that refuses it is `make static`, for the Rust alone.
 - **`verdict_fingerprinted`**: the code's fingerprint leaves out comments, formatting and the item's own name, which change
   nothing the code decides, and takes in the claim's line and the value of each constant the item reads, since a figure would
   otherwise move under a claim judged at the old one. It goes one level deep, because a constant is an item of its own: one
@@ -68,8 +70,10 @@ which finding it rests on, and a judge reads the two together whenever either si
   filed, and `make claims-carry` refuses.
 - **`known_drift_recorded`**: such a drift is already filed as work, so it needs no second fix and no ruling, only the GM's
   sight of it. That holds for a drift the change introduced: one already at the base is refused at `clean` as an open
-  finding, and the record does not clear it. One the round arbiter accepted, whose claim names no such open task, needs no
-  record. `make land` runs the command itself.
+  finding, and the record does not clear it. One the round arbiter accepted needs no record, unless its claim names such an
+  open task: then it is recorded like any other, since the GM approved that each drift whose claim names the task carrying
+  its fix be listed for his review (`specs/430-faster-landings/request.md`, item 6). No source gives a reason for asking the
+  record of a drift the arbiter has already accepted. `make land` runs the command itself.
 - **`phase_task_clean`**: the first version of each stage rewritten in Rust is to end with no open finding, a ruling given when a
   stage had landed with its findings only reported; no source gives a further reason. It reaches only the phase tasks of the rewrite's own feature and the code their change touches; an old finding elsewhere
   is the claims report's. It has no escape: close each finding named, in the code or the claim.
