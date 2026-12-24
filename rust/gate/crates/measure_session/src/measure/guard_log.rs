@@ -235,6 +235,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.census_rates
 // `l7r-gate measure guard-log [--guard G] [--since D] [--event E] [--full] [--dir D]`.
 pub fn cli(args: &[String], home: &Path) -> crate::Reply {
     let event = flag(args, "--event");

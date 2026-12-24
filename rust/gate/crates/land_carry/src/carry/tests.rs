@@ -11,7 +11,8 @@ use serde_json::{json, Value};
 use super::super::tests::has;
 use super::super::unfinished::{self, refusals};
 use super::{cli, end, keep_both, missing, Form, Kind, Said};
-use l7r_gate_land_base::testkit::{repo, TASKS};
+use crate::held::repo;
+use l7r_gate_land_base::testkit::TASKS;
 
 const REVIEW: &str = "specs/451-x/plan-review.json";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
@@ -70,7 +71,11 @@ fn layout(root: &Path) {
 
 // A checkout with a review record in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
 fn trees(tag: &str) -> (TempDir, PathBuf, PathBuf) {
-    let (dir, root) = repo(tag);
+    trees_in(repo(tag))
+}
+
+// [`trees`] in the checkout `root`, of the real git (`e2e`) or held in memory.
+fn trees_in((dir, root): (TempDir, PathBuf)) -> (TempDir, PathBuf, PathBuf) {
     put(&root, REVIEW, &record(None));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the record"]);
@@ -448,68 +453,6 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
 }
 
 #[test]
-fn another_clones_commit_is_fetched_and_one_out_of_reach_is_refused() {
-    let (dir, root, _builder) = trees("carry-fetch");
-    let other = dir.join("other");
-    git(
-        &dir,
-        &[
-            "clone",
-            "-q",
-            &root.to_string_lossy(),
-            &other.to_string_lossy(),
-        ],
-    );
-    git(&other, &["config", "user.email", "t@t"]);
-    git(&other, &["config", "user.name", "t"]);
-    commit(
-        &other,
-        "another clone's",
-        &[("rust/other.rs", "fn other() {}\n")],
-    );
-    let (code, out, err) = carried(&root, &other);
-    assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    assert!(root.join("rust/other.rs").exists());
-    // a commit on no branch that HEAD reaches cannot be fetched, and the refusal names it
-    git(&other, &["checkout", "-q", "-b", "aside", "HEAD~1"]);
-    commit(&other, "aside", &[("rust/aside.rs", "fn aside() {}\n")]);
-    let aside = git(&other, &["rev-parse", "HEAD"]);
-    git(&other, &["checkout", "-q", "main"]);
-    let said = cli(&[other.to_string_lossy().into_owned(), aside], &root);
-    assert_eq!(said.code, 2);
-    has(&said.stderr, "so it cannot be fetched from there\n");
-}
-
-#[test]
-fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
-    // an uncommitted edit of the clone's stands in the pick's way: git refuses to start, and nothing is in progress
-    let (_dir, root, builder) = trees("carry-in-the-way");
-    commit(&builder, "b", &[("rust/lib.rs", "fn builder() {}\n")]);
-    put(&root, "rust/lib.rs", "fn half_done() {}\n");
-    let (code, _, err) = carried(&root, &builder);
-    assert_eq!(code, 2);
-    has(&err, "carry: STOPPED - ");
-    has(&err, "git cherry-pick said: error: ");
-    assert!(!root.join(".git/CHERRY_PICK_HEAD").exists());
-    // the tree's commit hook refuses the continue: the conflicts are resolved and staged, and the pick stands
-    let (_dir, root, builder) = trees("carry-hook");
-    commit(&builder, "b", &[(TASKS_MD, &with_line("T269"))]);
-    commit(&root, "c", &[(TASKS_MD, &with_line("T270"))]);
-    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
-    l7r_gate_core::write_executable(
-        &root.join(".git/hooks/pre-commit"),
-        "#!/bin/sh\necho the hook says no >&2\nexit 1\n",
-    );
-    let (code, _, err) = carried(&root, &builder);
-    assert_eq!(code, 2);
-    has(&err, "its continue failed: the hook says no");
-    has(
-        &err,
-        "(CHERRY_PICK_HEAD, 1 staged path(s) uncommitted) - finish it: `git -C ",
-    );
-}
-
-#[test]
 fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
     let (_dir, root, builder) = trees("carry-end");
     commit(
@@ -768,6 +711,7 @@ fn the_arguments_are_checked() {
 mod appended;
 mod blank;
 mod claims_rows;
+mod e2e;
 mod ended;
 mod files;
 mod generated;

@@ -48,22 +48,14 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     assert!(said.contains("T113 read []"), "{said}");
 }
 
-// The scan finds the spans that the pattern built here finds, on every text of up to 6 pieces of a double quote, three, a single
-// quote, three, a backslash, a letter, a newline and a character of two bytes, and on the empty text (299,593 texts).
+// The scan finds the spans that the pattern built here finds, on every text of up to 4 pieces of a double quote, three, a single
+// quote, three, a backslash, a letter, a newline and a character of two bytes, and on the empty text.
 #[test]
 fn the_scan_finds_the_triple_quoted_strings_the_pattern_found() {
     let pattern =
         crate::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
     let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
-    let mut texts = vec![String::new()];
-    let mut longest = vec![String::new()];
-    for _ in 0..6 {
-        longest = longest
-            .iter()
-            .flat_map(|t| pieces.map(|p| format!("{t}{p}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = crate::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(text)

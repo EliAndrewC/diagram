@@ -35,6 +35,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   another) needs only its coverage. How the Rust is written:
   `docs/guidance/engine/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 - Git: never rewrite history (no rebase, squash, amend or force push); `git -C <path>` for every git call, one tree per command,
   no bare `cd`; nothing against `/host-l7r-repo`. Never append `; echo $?` to a backgrounded command or pipe a gate into `tail`
   before `&&` - both report success on failure; log to a file and read its tail.

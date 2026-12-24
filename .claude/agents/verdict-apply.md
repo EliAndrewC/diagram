@@ -102,4 +102,5 @@ verdict-apply: <IDENT> - refused: <the opening check's or a check's line, verbat
 
 - Read a source, the source notes, the procedure's sources or another ident's directory.
 - Edit outside `docs/process/<IDENT>/` but for that one citation line, run `process-format` or a claims step, or dispatch any agent.
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 - File a task, brief a builder, run `make builder-done`, push, land or rewrite history.

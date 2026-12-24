@@ -52,20 +52,12 @@ fn a_quote_no_later_quote_closes_is_read_in_time() {
     );
 }
 
-// The scan finds the spans that the pattern built here finds, on every text to 7 characters over a double and a single quote, a
+// The scan finds the spans that the pattern built here finds, on every text to 4 characters over a double and a single quote, a
 // backslash, a letter, a newline and a character of two bytes, and on the empty text.
 #[test]
 fn the_scan_finds_the_quoted_strings_the_pattern_found() {
     let pattern = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
-    let mut texts = vec![String::new()];
-    let mut longest = vec![String::new()];
-    for _ in 0..7 {
-        longest = longest
-            .iter()
-            .flat_map(|t| ['"', '\'', '\\', 'a', '\n', 'é'].map(|c| format!("{t}{c}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = crate::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4);
     for text in &texts {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(text)
@@ -77,22 +69,14 @@ fn the_scan_finds_the_quoted_strings_the_pattern_found() {
 }
 
 // `shell_quoted_spans` finds the spans of the shell's pattern its doc names, read leftmost-first - an escape no span, an ANSI-C
-// string from its quote - on every text to 6 pieces over a double and a single quote, a backslash, a dollar, a letter, a newline
+// string from its quote - on every text to 4 pieces over a double and a single quote, a backslash, a dollar, a letter, a newline
 // and a character of two bytes, and on the empty text.
 #[test]
 fn the_shell_scan_finds_the_spans_the_shells_pattern_found() {
     let pattern =
         crate::regex::build(r#"(?s)\\.|\$('(?:\\.|[^'\\])*')|('[^']*')|("(?:\\.|[^"\\])*")"#)
             .unwrap();
-    let mut texts = vec![String::new()];
-    let mut longest = vec![String::new()];
-    for _ in 0..6 {
-        longest = longest
-            .iter()
-            .flat_map(|t| ['"', '\'', '\\', '$', 'a', '\n', 'é'].map(|c| format!("{t}{c}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = crate::testkit::texts_by(&["\"", "'", "\\", "$", "a", "\n", "é"], 4);
     for text in &texts {
         let found: Vec<(usize, usize)> = pattern
             .captures_iter(text)

@@ -14,7 +14,12 @@ use crate::lane_log::write::{path, repairs_path};
 const CHANGE: &str = "cd9d5727f486198c3b6c70fb60aacc3d06a271b0";
 const SINCE: &str = "2026-12-19T01:56:45Z";
 
+// `git -C <root> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(root: &Path, args: &[&str]) -> String {
+    if args.first() == Some(&"init") {
+        assert!(l7r_base::testkit::git::run(&root.to_string_lossy(), args).ok());
+        return String::new();
+    }
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let said = l7r_base::tool::ask(root, "git", &[&who[..], args].concat(), "");
     assert!(said.ok(), "{args:?}: {}", said.err);

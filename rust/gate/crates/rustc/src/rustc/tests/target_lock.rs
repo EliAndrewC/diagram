@@ -5,7 +5,6 @@
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use super::runlock::Stepped;
@@ -13,7 +12,8 @@ use super::slot::{quick, spare, telling};
 use super::{calls, two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::cargo_in;
-use crate::rustc::slot::{around, around_small, Slots};
+use crate::rustc::slot::pool::{locked, LOCK_UN};
+use crate::rustc::slot::{around, around_small, try_lock, Slots};
 use crate::rustc::target_lock::{lock_of, wait_free};
 
 // What `wait_free` says waiting on `lock`: a notice at each of `notices` seconds, then the ceiling's line at `ceiling` seconds.
@@ -51,28 +51,16 @@ fn held_lock(target: &Path, dir: &str) -> File {
     let at = target.join(dir);
     std::fs::create_dir_all(&at).unwrap();
     let file = File::create(at.join(".cargo-lock")).unwrap();
-    let locked = Command::new("flock")
-        .args(["-n", "0"])
-        .stdin(file.try_clone().unwrap())
-        .stdout(Stdio::null())
-        .status()
-        .unwrap();
-    assert!(locked.success());
+    assert_eq!(try_lock(&file), Ok(true));
     file
 }
 
-// Let `lock` go as a test means it: `flock -u` on the file, then the file closed. Closing alone is not enough: a child that another test
+// Let `lock` go as a test means it: unlocked, then the file closed. Closing alone is not enough: a child that another test
 // of this binary forks holds a copy of every descriptor open at its fork until its exec (`drain.rs` parks one there a whole second), and
 // the lock lives while any copy does, so a closed file can read as still held. The unlock is of the open file itself, whatever copies of
 // it live.
 fn let_go(lock: File) {
-    let unlocked = Command::new("flock")
-        .args(["-u", "0"])
-        .stdin(lock)
-        .stdout(Stdio::null())
-        .status()
-        .unwrap();
-    assert!(unlocked.success());
+    assert!(locked(&lock, LOCK_UN));
 }
 
 fn words(w: &[&str]) -> Vec<String> {
@@ -163,7 +151,7 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     };
     wait_free(&none, &debug, &mut |l: &str| said.push(l.to_owned()));
     assert_eq!(said, waited(&debug, &[], 0));
-    // a notice each 20 s while it waits, then the ceiling at 60 s, on the stepped clock, so that a slow `flock` start under load cannot
+    // a notice each 20 s while it waits, then the ceiling at 60 s, on the stepped clock, so that a slow look under load cannot
     // carry the first look past the ceiling
     let mut said = Vec::new();
     wait_free(&stepped(&target), &debug, &mut |l: &str| {
@@ -175,12 +163,6 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     wait_free(&Slots::off(), &debug, &mut |l: &str| {
         said.push(l.to_owned());
     });
-    // a `flock` that cannot start is no wait either
-    let broken = Slots {
-        flock: "/nonexistent/flock".to_owned(),
-        ..quick(&target, 1)
-    };
-    wait_free(&broken, &debug, &mut |l: &str| said.push(l.to_owned()));
     // a tool build's directory is not the held one: no lock file there, no wait
     wait_free(&none, &target.join("tool/.cargo-lock"), &mut |l: &str| {
         said.push(l.to_owned());

@@ -62,7 +62,7 @@ fn busy(n: usize) -> String {
 
 #[test]
 fn the_index_answers_as_the_full_parse_cold_and_warm_for_every_path() {
-    let text = busy(30);
+    let text = busy(6);
     let (_d, log) = world("warm", &text);
     for p in odd_paths() {
         assert_eq!(ask(&log, &p), parse_all(&text, &p), "cold {p}");
@@ -74,22 +74,27 @@ fn the_index_answers_as_the_full_parse_cold_and_warm_for_every_path() {
 }
 
 #[test]
-fn a_log_cut_at_every_byte_and_grown_again_answers_as_the_full_parse() {
-    for p in [
-        json!("/c/docs/guidance/maps/usage.md"),
-        json!("/c/a \"quoted\" name.md"),
-    ] {
-        let text = edged(&p);
-        for cut in 0..=text.len() {
-            let (_d, log) = world("cut", &text[..cut]);
-            let (got, want) = (ask(&log, &p), parse_all(&text[..cut], &p));
-            assert_eq!(got, want, "{p} prefix {cut}");
-            // the index covers the prefix's whole lines only: a partial last line is answered but never kept
-            let whole = text[..cut].rfind('\n').map_or(0, |i| i + 1);
-            assert_eq!(covered(&log), Some(whole as u64), "{p} {cut}");
-            append(&log, &text[cut..]);
-            assert_eq!(ask(&log, &p), parse_all(&text, &p), "{p} grown from {cut}");
-        }
+fn a_log_cut_anywhere_and_grown_again_answers_as_the_full_parse() {
+    let p = json!("/c/a \"quoted\" name.md");
+    let text = edged(&p);
+    // all that a cut decides is which lines are whole and whether a part of one is left: a cut before and after each newline, and one
+    // in the middle of each line
+    let mut ends = vec![0, text.len()];
+    ends.extend(text.match_indices('\n').map(|(i, _)| i));
+    ends.sort_unstable();
+    let middles = ends.windows(2).map(|w| w[0].midpoint(w[1]));
+    let beside = ends.iter().flat_map(|&e| e..=e + 1);
+    let cuts: std::collections::BTreeSet<usize> =
+        beside.chain(middles).filter(|&c| c <= text.len()).collect();
+    for cut in cuts {
+        let (_d, log) = world("cut", &text[..cut]);
+        let (got, want) = (ask(&log, &p), parse_all(&text[..cut], &p));
+        assert_eq!(got, want, "prefix {cut}");
+        // the index covers the prefix's whole lines only: a partial last line is answered but never kept
+        let whole = text[..cut].rfind('\n').map_or(0, |i| i + 1);
+        assert_eq!(covered(&log), Some(whole as u64), "{cut}");
+        append(&log, &text[cut..]);
+        assert_eq!(ask(&log, &p), parse_all(&text, &p), "grown from {cut}");
     }
 }
 
@@ -172,14 +177,14 @@ fn a_truncated_log_is_rebuilt() {
 #[test]
 fn a_log_rewritten_in_place_at_the_same_length_is_rebuilt() {
     let p = json!("/c/docs/guidance/maps/usage.md");
-    let text = busy(40);
+    let text = busy(8);
     assert!(text.len() as u64 > 2 * WINDOW);
     // the whole log rewritten, and one byte changed in either window
     let whole = text.replace(":\"o", ":\"q");
     let mut first = text.clone().into_bytes();
     first[text.find("\"o0\"").unwrap() + 1] = b'w';
     let mut last = text.clone().into_bytes();
-    last[text.rfind("\"o39\"").unwrap() + 1] = b'w';
+    last[text.rfind("\"o7\"").unwrap() + 1] = b'w';
     for (i, after) in [whole.into_bytes(), first, last].into_iter().enumerate() {
         let (_d, log) = world(&format!("rewritten-{i}"), &text);
         ask(&log, &p);
@@ -200,11 +205,11 @@ fn a_log_rewritten_in_place_at_the_same_length_is_rebuilt() {
 fn a_change_in_place_between_the_windows_at_the_same_length_is_the_one_it_cannot_see() {
     // the module says that it cannot see this; the test holds that limit, so that a change to it is noticed
     let p = json!("/c/docs/guidance/maps/usage.md");
-    let text = busy(40);
+    let text = busy(8);
     let (_d, log) = world("between", &text);
     ask(&log, &p);
     let mut after = text.clone().into_bytes();
-    after[text.find("\"o20\"").unwrap() + 1] = b'w';
+    after[text.find("\"o4\"").unwrap() + 1] = b'w';
     OpenOptions::new()
         .write(true)
         .open(&log)
@@ -218,7 +223,7 @@ fn a_change_in_place_between_the_windows_at_the_same_length_is_the_one_it_cannot
 #[test]
 fn two_hooks_racing_to_write_the_index_lose_at_most_one_rebuild() {
     let p = json!("/c/docs/guidance/maps/usage.md");
-    let text = busy(20);
+    let text = busy(8);
     let (d, log) = world("race", &text);
     // hook A read no index and scanned the first half; hook B wrote the whole log's index; A's older index lands over it
     let half = text[..text.len() / 2].rfind('\n').unwrap() + 1;

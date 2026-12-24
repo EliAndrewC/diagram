@@ -633,6 +633,7 @@ fn pretool(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     if !REVIEW_AGENTS.contains(&kind) {
         return Vec::new();
     }
+    // PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
     if prompt.contains("ESCALATION_OK") {
         fire("escaped", "escalation-ok");
         disarm(clone);

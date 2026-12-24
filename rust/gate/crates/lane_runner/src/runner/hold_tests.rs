@@ -5,11 +5,11 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::repo;
 use l7r_gate_core::Reply;
 use l7r_lane::lane_hold::{write, Hold};
 use serde_json::json;
 
+use super::stand_in::repo;
 use super::{keep_logs, log, on_hand_in, start, work, work_cli, Run, HELD};
 
 fn hold() -> Hold {

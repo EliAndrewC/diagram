@@ -25,7 +25,6 @@
 use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::Path;
-use std::time::{Duration, SystemTime};
 
 use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
@@ -129,6 +128,16 @@ fn append(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
 // the runner took no lock within `wait_s`.
 #[must_use]
 pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
+    start_by(common, exe, (launcher, &mut super::detached), wait_s)
+}
+
+// [`start`] with its spawn handed in, beside the launcher that the command runs.
+fn start_by(
+    common: &Path,
+    exe: &Path,
+    (launcher, spawn): (&str, &mut super::Spawn),
+    wait_s: f64,
+) -> Reply {
     if let Some(pid) = holder(common) {
         return reply(
             format!("lane: the correctness tier's runner already runs (pid {pid})\n"),
@@ -179,7 +188,11 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     // Spawned under its supervisor, which starts it again where it dies with work waiting.
     let spawned =
         super::supervise::supervised(crate::supervised::Which::Check, &words, exe, common);
-    if let Err(e) = super::spawn_unbuilt(launcher, &spawned, held_by.is_some()).spawn() {
+    if let Err(e) = spawn(&mut super::spawn_unbuilt(
+        launcher,
+        &spawned,
+        held_by.is_some(),
+    )) {
         return reply(String::new(), format!("lane: {launcher}: {e}\n"), 1);
     }
     if super::within(wait_s, || holder(common).is_some()) {
@@ -357,7 +370,7 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         common,
         Some(crate::tier::TIER),
     );
-    work_cli_with(common, env, moved::exec_live)
+    work_cli_with(common, env, moved::exec_live, &super::Clock::live())
 }
 
 // Looks after the repair builders this runner started, after each step. One that ended with nothing handed in has its owed line
@@ -374,8 +387,13 @@ fn repair_builders(common: &Path) -> bool {
         || !crate::dispatch::builder::tier::held(common).is_empty()
 }
 
-// [`work_cli`] with its `exec` handed in, so that a test can give one that fails.
-fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: super::Exec) -> Reply {
+// [`work_cli`] with its `exec` and its clock handed in, so that a test can give an `exec` that fails and wait out no poll.
+fn work_cli_with(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    exec: super::Exec,
+    clock: &super::Clock,
+) -> Reply {
     let knobs_s = super::knob(env, "LANE_IDLE_S", super::LANE_IDLE_S)
         .and_then(|idle| Ok((idle, super::knob(env, "LANE_POLL_S", super::POLL_S)?)));
     let (idle_s, poll_s) = match knobs_s {
@@ -391,7 +409,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
     }
     let taken = match super::adopt_at(&lock_path(common), env) {
         Some(f) => Ok(Some(f)),
-        None => flock_within(&lock_path(common), super::TAKE_S),
+        None => flock_within(&lock_path(common), clock.take_s),
     };
     let mut lock = match taken {
         Ok(Some(f)) => f,
@@ -409,13 +427,6 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
         .set_len(0)
         .and_then(|()| lock.rewind())
         .and_then(|()| lock.write_all(pid.to_string().as_bytes()));
-    let now = || {
-        SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs_f64()
-    };
-    let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let tree = |commit: &str| snapshot::tree(common, commit);
     let mut seen: Option<Seen> = None;
     let mut rest = snapshot::Rest::default();
@@ -423,7 +434,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
         let (wait_s, checks) = knobs(common)?;
         let t = snapshot::Tier {
             common,
-            now: &now,
+            now: clock.now,
             wait_s,
             checks: &checks,
             tree: &tree,
@@ -450,8 +461,8 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
         pid,
         idle_s,
         poll_s,
-        now: &now,
-        sleep: &sleep,
+        now: clock.now,
+        sleep: clock.sleep,
         step: &mut step,
         moved: &mut asked,
     };

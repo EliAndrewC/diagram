@@ -12,19 +12,24 @@ fn a_git_that_did_not_start_is_said() {
     assert_eq!(err, "git update-ref did not start in /x (no git)");
 }
 
-// A bare repository has no `.git` for the pool's holds to be read beside: no tree is read as holding the branch, and the delete goes
-// to git, which keeps a ref that is not there.
-#[test]
-fn a_bare_repository_holds_no_task_and_its_missing_branch_is_not_deleted() {
-    let tmp = TempDir::new("task-refs-delete-bare");
-    let ran = std::process::Command::new("git")
-        .arg("-C")
-        .arg(tmp.path())
-        .args(["init", "-q", "--bare"])
-        .output()
-        .unwrap();
-    assert!(ran.status.success());
-    assert!(!super::held(tmp.path(), "refs/heads/task/463-T6"));
-    let gone = super::delete(tmp.path(), "refs/heads/task/463-T6", &"d".repeat(40));
-    assert_eq!(gone, Ok(false));
+// What the real git answers of a ref that is not there: the repository in memory has no bare form.
+mod e2e {
+    use super::TempDir;
+
+    // A bare repository has no `.git` for the pool's holds to be read beside: no tree is read as holding the branch, and the delete goes
+    // to git, which keeps a ref that is not there.
+    #[test]
+    fn a_bare_repository_holds_no_task_and_its_missing_branch_is_not_deleted() {
+        let tmp = TempDir::new("task-refs-delete-bare");
+        let ran = std::process::Command::new("git")
+            .arg("-C")
+            .arg(tmp.path())
+            .args(["init", "-q", "--bare"])
+            .output()
+            .unwrap();
+        assert!(ran.status.success());
+        assert!(!super::super::held(tmp.path(), "refs/heads/task/463-T6"));
+        let gone = super::super::delete(tmp.path(), "refs/heads/task/463-T6", &"d".repeat(40));
+        assert_eq!(gone, Ok(false));
+    }
 }

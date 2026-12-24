@@ -1,7 +1,29 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/shared/base/src/escape.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A guard's escape states its reason, and every use is recorded",
+  "values": [
+    {"name": "REASON_WORDS", "value": 2, "date": "2026-08-30", "measurement": null, "at": "rust/guard/shared/base/src/escape.rs:REASON_WORDS"},
+    {"name": "REASON_CHARS", "value": 8, "date": "2026-08-30", "measurement": null, "at": "rust/guard/shared/base/src/escape.rs:REASON_CHARS"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "an escape is let through with no reason or no record, a mention of a token opens a guard, or a correct escape is refused, as make guard-log shows"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/shared/base/src/escape.rs, the one reader of a token and its reason, which the guards and the gate's escapes call"},
+    {"kind": "tool", "what": "the Makefile's LOGESCAPE and the gate scripts ask the same floor by l7r-gate escape reason-ok, and log the escape"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the guard log's escapes, and its refusals of a token with no reason, counted by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/core/src/logs/usage/tests.rs", "why": "the usage and goal records this file also writes, no escape in them"},
+    {"tests": "rust/gate/crates/pages/src/escape_log/tests.rs", "why": "where the log stands and that a failed write stops nothing (GUARD_FIRINGS_LOGGED), no rule of an escape"},
+    {"tests": "rust/gate/crates/measure/src/measure/audit/tests.rs", "why": "the rest of what make audit prints and how it reads its rows (GUARD_FIRINGS_LOGGED), not the escapes it lists"},
+    {"tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs", "why": "what the filter for the GM holds and lets through (GM_ESCALATIONS_FILTERED), not its escape"},
+    {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "what the filter for the GM holds and lets through (GM_ESCALATIONS_FILTERED), not its escape"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
+    {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check rounds, holds and batches this file also keeps, not the escape it reads"},
+    {"tests": "rust/guard/shared/records/src/records.rs", "why": "where the run records stand in a checkout and its trees, not what an escape writes"}
+  ]
 }

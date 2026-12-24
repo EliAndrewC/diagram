@@ -28,8 +28,10 @@ use std::io::Read;
 use std::os::unix::process::CommandExt as _;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
+use super::runlock::{Clock, Wall};
 use super::World;
 use crate::Reply;
 
@@ -78,6 +80,8 @@ pub(super) struct Knobs {
     // Where each run's log directory is made.
     pub(super) out_root: PathBuf,
     pub(super) cores: usize,
+    // What the bound, the grace and the looks are timed by.
+    pub(super) clock: Arc<dyn Clock>,
 }
 
 impl Knobs {
@@ -92,6 +96,7 @@ impl Knobs {
             proc_root: PathBuf::from("/proc"),
             out_root: std::env::temp_dir(),
             cores: std::thread::available_parallelism().map_or(1, usize::from),
+            clock: Arc::new(Wall(Instant::now())),
         }
     }
 }

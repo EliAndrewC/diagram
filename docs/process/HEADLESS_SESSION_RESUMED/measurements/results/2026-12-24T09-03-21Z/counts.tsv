@@ -1,0 +1,11 @@
+what	count
+run logs	146
+sessions started	409
+resumes after a quiet	19
+of them at 15 minutes	3
+of them at 5 minutes	16
+sessions resumed	15
+the most resumes of one session	4
+sessions given up at the cap	0
+resumed sessions ended rc=0	15
+resumed sessions handed a returned.md	15

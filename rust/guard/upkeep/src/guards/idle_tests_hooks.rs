@@ -1,4 +1,5 @@
 // PROCESS: `IDLE_SESSION_RUNS_TESTS`
+// PROCESS: GUARD_FIRINGS_LOGGED.runner_exempt
 //
 // `idle-tests-hooks`: an idle session runs the expensive tests in the background. A Stop arms a detached timer, this binary's
 // `--idle-tests timer`; a prompt disarms it, aborts a run in progress and says the last verdict once. The timer waits 60 to 120

@@ -1,6 +1,8 @@
 // The boxes that a change applied again files a second time are dropped by id and words, with the lines under each.
 
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git};
+
+use crate::held::begun as repo;
 
 use super::{added, dropped, pick_copy, task, unstubbed, withdrawn};
 

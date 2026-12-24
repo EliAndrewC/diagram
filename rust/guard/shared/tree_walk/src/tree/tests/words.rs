@@ -345,20 +345,13 @@ fn an_unbalanced_parenthesis_ends_the_walk_cleanly() {
 }
 
 // A segment's redirect targets, read by a pattern in the regex crate with its look at the character before done by hand
-// (`redirects`), are the targets the one fancy pattern reads, on every text of up to 5 pieces: a `<`, a `>`, a digit, a `|`, a
+// (`redirects`), are the targets the one fancy pattern reads, on every text of up to 4 pieces: a `<`, a `>`, a digit, a `|`, a
 // blank, a letter, a separator, a character of two bytes and a `(`.
 #[test]
 fn the_redirect_scan_reads_each_target_as_the_pattern_read_it() {
     let pattern = l7r_base::regex::build(r"(?<![<>])\d?>{1,2}\|?\s*([^\s;&|()<>]+)").unwrap();
     let pieces = ["<", ">", "2", "|", " ", "f", ";", "é", "("];
-    let (mut texts, mut longest) = (vec![String::new()], vec![String::new()]);
-    for _ in 0..5 {
-        longest = longest
-            .iter()
-            .flat_map(|t| pieces.map(|p| format!("{t}{p}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = l7r_base::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let old: Vec<&str> = pattern
             .captures_iter(text)

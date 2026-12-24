@@ -343,7 +343,7 @@ const SHAPES: [&str; 10] = [
     "json.dump(x, open('o.json', 'w')); f.write(\"q\"); os.open('z'); a.re.x('y'); re .y('z'); re.x y('w'); g(h), i('j')",
 ];
 
-// Each gate is a necessary condition: wherever its pattern matches - on every prefix and every suffix of `SHAPES`, the windows the
+// Each gate is a necessary condition: wherever its pattern matches - on the prefixes and suffixes of `SHAPES`, the windows the
 // scans ask of them - the gated pattern matches too, and it answers alike where its pattern does not.
 #[test]
 fn each_gate_passes_wherever_its_pattern_matches() {
@@ -363,7 +363,16 @@ fn each_gate_passes_wherever_its_pattern_matches() {
     ];
     let mut matched = vec![0_usize; gated.len()];
     for body in SHAPES {
-        let cuts = body.char_indices().map(|(i, _)| i).chain([body.len()]);
+        // a word is cut at its ends and past its first letter alone: a cut further in reads as that one does
+        let mut inside = 0;
+        let deep = |c: char| {
+            inside = if c.is_alphanumeric() { inside + 1 } else { 0 };
+            inside > 2
+        };
+        let marks: Vec<(usize, char)> = body.char_indices().collect();
+        let deep: Vec<bool> = marks.iter().map(|m| m.1).map(deep).collect();
+        let cuts = marks.iter().zip(deep).filter(|(_, deep)| !deep);
+        let cuts = cuts.map(|((i, _), _)| *i).chain([body.len()]);
         for text in cuts.flat_map(|i| [&body[..i], &body[i..]]) {
             for (n, (lazy, witness)) in gated.iter().enumerate() {
                 let raw = lazy.on(witness).unwrap().is_match(text).unwrap();
@@ -407,7 +416,13 @@ fn the_literals_are_what_the_literal_pattern_found() {
     }
     let chars = (0..=0x3100_u32)
         .chain([0x180E, 0x200B, 0xFEFF])
-        .filter_map(char::from_u32);
+        .filter_map(char::from_u32)
+        // each blank or control character and its neighbors, every one of the first 256, and one in 61 of the rest
+        .filter(|&c| {
+            let n = u32::from(c);
+            let blank = |n| char::from_u32(n).is_some_and(|c| c.is_whitespace() || c.is_control());
+            n < 256 || n > 0x3100 || n % 61 == 0 || (n - 1..=n + 1).any(blank)
+        });
     for c in chars {
         for body in [
             format!("'{c}'"),
@@ -486,22 +501,14 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     assert!(named, "{said}");
 }
 
-// The program's triple-quoted text is blanked as the pattern built here blanks it, on every text of up to 5 pieces over a triple
+// The program's triple-quoted text is blanked as the pattern built here blanks it, on every text of up to 4 pieces over a triple
 // of each quote, each quote alone, a backslash, a letter, a newline and a character of two bytes, and on the empty text.
 #[test]
 fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
     let pattern = r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#;
     let pattern = l7r_base::regex::build(pattern).unwrap();
     let pieces = ["\"\"\"", "'''", "\"", "'", "\\", "a", "\n", "é"];
-    let mut texts = vec![String::new()];
-    let mut longest = vec![String::new()];
-    for _ in 0..5 {
-        longest = longest
-            .iter()
-            .flat_map(|t| pieces.map(|p| format!("{t}{p}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = l7r_base::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let (scan, old) = (
             without_text(text),

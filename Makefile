@@ -645,6 +645,8 @@ COMMIT_RUN_RECORD = :
 
 LOGBYPASS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
 
+# PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
+# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 LOGESCAPE = @root=$$(git rev-parse --show-toplevel) && bash -c '. "$$0/scripts/hooks/lib/guardlog.sh"; \
   printf "%s" "$$2" | "$$0/scripts/gates/l7r-gate.sh" escape reason-ok >/dev/null || { \
     printf "BLOCKED: %s needs a REASON (two words, eight characters) - it is what a later audit reads.\n" "$$1" >&2; \
