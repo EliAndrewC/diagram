@@ -19,9 +19,6 @@
 {"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_POLL","kind":"rust","init":"Duration::from_millis(50)"}
 {"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_POLL","kind":"rust","init":"Duration::from_millis(1)"}
 {"file":"rust/gate/crates/bundle/src/record/bundle/modal.rs","name":"TOP","kind":"rust","init":"10"}
-{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MAX_LINES","kind":"rust","init":"1000"}
-{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MIN_REASON","kind":"rust","init":"40"}
-{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"HEADER_LINES","kind":"rust","init":"40"}
 {"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MAX_DIR_FILES","kind":"rust","init":"5000"}
 {"file":"rust/gate/crates/checks/src/checks/question_size.rs","name":"CAP","kind":"rust","init":"20_000"}
 {"file":"rust/gate/crates/checks/src/checks/run_plausible.rs","name":"ABSOLUTE_MIN","kind":"rust","init":"5"}

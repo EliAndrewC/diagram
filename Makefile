@@ -573,6 +573,7 @@ guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(FULL),--full)
 
 # PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
+# PROCESS: FILE_LINE_CAP.reason_in_file
 audit:          ## [project] how the gate has actually been used - every run and every bypass
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit runs
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit guards
@@ -1768,6 +1769,7 @@ doc-checks:     ## [tests] make quick without its engine build: the text, size, 
 	$(call TIMED,doc-checks,doc-checks,$(MAKE) --no-print-directory _doc-checks)
 	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
 
+# PROCESS: FILE_LINE_CAP.over_bar_refused
 _doc-checks:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .

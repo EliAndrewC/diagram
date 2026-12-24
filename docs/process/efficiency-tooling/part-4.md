@@ -64,6 +64,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   two copies agree, but their agreement in bytes is not what is required. Not this standard, and kept: reproducibility (the
   same code and seed give the same map - the generators' determinism, the cache audit, `make counters-inert`), integrity (a
   hash naming a file's content), and the research rules (a quotation verbatim from its source).
+<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->
 - Python: ruff, ruff format, pyrefly, and 100% coverage owed by everything the day it lands (but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json`, feature 448), held as a
   floor on the gate (never `fail_under` in `pyproject.toml`). An inner function that is hard to test
   is lifted to module level and tested with plain inputs; dropping the test is not an option. A

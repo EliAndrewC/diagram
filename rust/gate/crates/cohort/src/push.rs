@@ -216,6 +216,7 @@ struct Row(
 
 const CHECKS: [Row; 31] = [
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
+    // PROCESS: FILE_LINE_CAP.over_bar_refused
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a source file is past the ~1,000-line bar (above) - docs/process/FILE_LINE_CAP/, gated since feature 173", false, ""),
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/generated/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/generated/make-targets.html"),
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses

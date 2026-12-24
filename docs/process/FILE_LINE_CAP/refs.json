@@ -1,0 +1,234 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.every_language_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.every_language_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.repeating_list_derived"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.split_into_directory"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.split_never_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/rust-code.md",
+    "docs/process/audits/file-scale-bar.md",
+    "docs/process/efficiency-tooling/part-4.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/checks/src/checks/file_scale.rs",
+    "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/owed/src/record/owed/tests.rs",
+    "scripts/gates/static-run.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
+      "name": "docs/guidance/engine/rust-code.md"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "405 T11"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "405 T53"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "461 T110"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "462 T586"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "496 T08"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "496 T28"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "516 T21"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "522 T01"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "522 T38"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "522 T39"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/file_scale.rs"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/file_scale/tests.rs"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/results/2026-12-24T06-16-21Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "Makefile",
+      "rule": "FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "FILE_LINE_CAP.repeating_list_derived"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.every_language_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.repeating_list_derived"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.split_into_directory"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.split_never_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.every_language_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.split_into_directory"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.split_never_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    }
+  ]
+}

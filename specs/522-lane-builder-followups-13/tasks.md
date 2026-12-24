@@ -73,3 +73,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T44 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T93, the conversion of `EVERYTHING_RUNS_THROUGH_MAKE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T38 [kind: local/tooling] check file-scale's refusal points a reader at what is gone (FILE_LINE_CAP.split_into_directory, found by 522 T01): GUIDANCE in rust/gate/crates/checks/src/checks/file_scale.rs names as its exemplar the deleted Python engine's structures/ package ('git history') and 'seventeen more packages in this tree', of which none stands, names the root CLAUDE.md's 'Verification and iteration', which no longer states the bar, and gives the Python shape (__init__.py) first; name a standing Rust directory-module with its CLAUDE.md index in their place, and say 'a source file' for 'a Python file' in docs/process/efficiency-tooling/part-4.md line 68-69
+      research: rendering
+- [ ] T39 [kind: local/tooling] the 5,000-file directory ceiling has no process decision that owns it (found by 522 T01): MAX_DIR_FILES in rust/gate/crates/checks/src/checks/file_scale.rs refuses a directory past 5,000 files (added by commit bdd0135b1f; no rule of FILE_LINE_CAP, old card or new, states it) and stands uncited in docs/settings/process-citation-baseline.jsonl: rule it FILE_LINE_CAP's, as a named rule, or an ident of its own, cite it there and at its two tests, and drop the baseline row; the largest directory held 3,776 files on 2026-12-24 (l7r/diagram/interactive/assets/glossary/)
+      research: rendering
+- [ ] T47 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T01, the conversion of `FILE_LINE_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

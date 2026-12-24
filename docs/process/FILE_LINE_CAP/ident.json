@@ -1,7 +1,71 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/checks/src/checks/file_scale.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "No source file stands past 1,000 raw lines: a longer one is split into a directory with an index of its parts",
+  "values": [
+    {
+      "name": "MAX_LINES",
+      "value": 1000,
+      "date": "2026-08-31",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/file_scale.rs:MAX_LINES"
+    },
+    {
+      "name": "MIN_REASON",
+      "value": 40,
+      "date": "2026-08-31",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/file_scale.rs:MIN_REASON"
+    },
+    {
+      "name": "HEADER_LINES",
+      "value": 40,
+      "date": "2026-08-31",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/file_scale.rs:HEADER_LINES"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than 3 files taking FILE_SIZE_OK at once, as make audit lists them (a GUESS; 1 on 2026-12-24)"
+    },
+    {
+      "kind": "event",
+      "case": "a split forced by the bar that a reviewer finds made the code harder to read"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/file_scale.rs cites it: check file-scale refuses a source file past the bar, in make quick, make static and at the push"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the files past the bar with their reasons, and those within 100 lines under it, counted by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/file_scale/tests.rs::a_deleted_file_still_in_the_index_is_not_read",
+      "why": "a seam of the file listing: git's index names a file the tree no longer holds"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/file_scale/tests.rs::the_ceiling_fires_past_the_limit_and_counts_each_file_in_its_own_directory",
+      "why": "the 5,000-file directory ceiling, which no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/file_scale/tests.rs::a_crowded_directory_fails_the_check",
+      "why": "the 5,000-file directory ceiling, which no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/file_scale/tests.rs::the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names",
+      "why": "which base the --delta form reads, a form no make target asks"
+    },
+    {
+      "tests": "rust/gate/crates/cohort/src/push/tests.rs",
+      "why": "the push's runner of its rows, their order, skips and kept passes; the length check is one row, its verdict tested beside the check"
+    }
+  ]
 }
