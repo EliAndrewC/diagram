@@ -37,3 +37,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T60 [bugfix] [kind: local/tooling] the close-out workflow files one code fault twice: .claude/workflows/close-out.js files a fault its format round finds in the code, and its drift step then files the same one again, as the held check reads the tasks open before the run and not those the run itself has filed (523 T46 and T48, both write_entry in rust/guard/shared/base/src/log.rs, 523 T27's close-out, 2026-12-24): judge a drift claim against the run's own filings too, with a dry-run test in wait_reply's close_out_dry
       research: rendering
+- [ ] T57 [bugfix] [kind: local/tooling] the floor under what each guard suite depends on holds nothing: rust/guard/src/suite_tools/deps/tests.rs, the_limits_on_how_far_a_helper_reaches_hold_over_the_real_tree, asserts reach(guardlog.sh) + 3 >= guards.len() over a roster of one guard (record-edit-hooks.sh), so it passes where no suite reaches guardlog.sh, and HOOK_SUITES_RUN_BY_CHANGE.derivation_tested wants the widely shared helper reaching nearly every suite - give it the real roster (60 names) and a floor taken from the reach of the day (found by 522 T66's conversion, 2026-12-24)
+      research: rendering
+- [ ] T62 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T66, the conversion of `HOOK_SUITES_RUN_BY_CHANGE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

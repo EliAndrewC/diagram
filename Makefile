@@ -361,10 +361,14 @@ fragment-move:  ## [docs] rename or renumber a question - every file of its stem
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record fragment-move "$(FROM)" "$(TO)" --root "$$(git rev-parse --show-toplevel)"
 
 # The suites fan out in parallel. A suite that turns out to race is serialized, never retried: a retry hides the race.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
 hooks-changed:  ## [tests] the correctness tier's hook suites (461 T182; the GM 2026-11-29: "if we do change a hook, then we should rerun the tests for that specific hook ... we certainly don't need to run all 72 every time"): make hooks-test HOOKS_OWN=develop, only the suites whose hook's own sources (its module, script, suite and fixtures) changed since develop, without the guard-messages step (462 T603); every suite and the guard-messages step run in the full make hooks-test, at make done and the develop-to-main promotion
 hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
@@ -653,6 +657,7 @@ LOGESCAPE = @root=$$(git rev-parse --show-toplevel) && bash -c '. "$$0/scripts/h
     guard_log make blocked "$$2" "$$1-no-reason"; exit 2; }; \
   guard_log make escaped "$$2" "$$(printf "%s" "$$1" | tr "[:upper:]_" "[:lower:]-")"' "$$root"
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 QUICK_BUDGET = 60

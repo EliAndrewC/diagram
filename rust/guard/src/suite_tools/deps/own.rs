@@ -1,3 +1,4 @@
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
 // `l7r-guard deps --own <changed-paths file> <guard>...`: the guards among those named whose OWN sources a delta changed, one a line -
 // the correctness tier's suite selection (`make hooks-changed`).
 //
