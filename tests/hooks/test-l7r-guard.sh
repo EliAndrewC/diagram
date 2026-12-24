@@ -481,14 +481,14 @@ printf '#!/usr/bin/env bash\necho "thread main panicked" >&2; exit 101\n' > "$TD
 check "develop's guard crashes on an escalation call: this tree's answers" "$(L7R_TOOLS_DIR="$TD" esc ok e5 2>/dev/null)" "e3 --escalation owed $T"
 mv "$W/develop-guard" "$TD/good/l7r-guard"
 # 6i3. THE OTHER COMMANDS ON THE HOOKS' STATE RUN THE HOOKS' GUARD TOO (477 T361): `make guard-edit` and `context-ok` (permit grant),
-# `dispatch-dropped` (dropped drop), `builder-status`, the by-hand sweeps (`scratch-sweep`, `cache-clean`, `disk-audit`) and the
+# `dispatch-dropped` (dropped drop), `builder-status`, the by-hand sweeps (`scratch-sweep`, `cache-clean`, `disk-audit`, `disk-sweep`) and the
 # agent-stall and finished-run paths write or read what hooks read and write, so each runs develop's guard as `--escalation` does,
 # building nothing here; a command that asks for this tree's own guard - the disk floor's first build (451 T286) and the land's
 # sweeps after it, the message store, deps, trace, bench, --version - stays this tree's
 unm() { local v=$1; shift; BUILD=ok VERSION=$v "$T/scripts/hooks/l7r-guard.sh" "$@" < /dev/null; }
 touch_sources; : > "$CALLS"
 for c in "permit grant $T/Makefile why" "dropped drop --root $T" "--builder-status $T/t.jsonl" "--scratch-sweep now" \
-  "--scratch-sweep dry" "--scratch-sweep cache" "--scratch-sweep cache-dry" "--scratch-sweep audit" "--agent-stall pending $T" \
+  "--scratch-sweep dry" "--scratch-sweep cache" "--scratch-sweep cache-dry" "--scratch-sweep audit" "--scratch-sweep hourly" "--agent-stall pending $T" \
   "--finished-run live $T"; do
   # shellcheck disable=SC2086 # (each command's words, split on purpose)
   check "tools on: $c runs develop's guard" "$(L7R_TOOLS_DIR="$TD" unm u1 $c)" "develop $c"
