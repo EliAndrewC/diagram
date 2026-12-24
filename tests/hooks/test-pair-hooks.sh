@@ -597,6 +597,7 @@ fi
 
 # GUARD_EDIT_OK: the round arbiter's tooling fix on hour:374@2 - past the feature's hour a dispatch or a gate is refused until
 # `make step-back` opens the hour; the round arbiter's own dispatch passes
+# Asserts SESSION_STEPS_BACK_HOURLY.opened_past_hour.
 reset_prereq
 mkdir -p "$CLONE/specs/998-hour" "$CLONE/.tooling" "$G/l7r-events"
 printf '# F\n\n**Status**: In progress\n' > "$CLONE/specs/998-hour/spec.md"

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T21:10:26+00:00",
+ "final_url": "https://web.archive.org/web/20240918082506id_/https://toyama.repo.nii.ac.jp/record/26/files/iidunamati_3_Page018to031_Suzuki.ver2.pdf",
+ "first": "7f/7fa27fbfade2/20261223T211011Z",
+ "gm_copies": [],
+ "keys": [
+  "suzuki-zenkoji-dochu-1799"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "7f/7fa27fbfade2/20261223T211011Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "ae696a5216914aa5437a40a2452fbff83012ccfbd3c4defd5201a3cf8780f54a",
+ "url": "https://toyama.repo.nii.ac.jp/record/26/files/iidunamati_3_Page018to031_Suzuki.ver2.pdf"
+}

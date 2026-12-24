@@ -2326,7 +2326,9 @@
    "flophouse",
    "flophouses",
    "wood-fee lodging",
-   "wood-fee lodgings"
+   "wood-fee lodgings",
+   "wood-money inn",
+   "wood-money inns"
   ]
  },
  "kido": {
@@ -9120,7 +9122,9 @@
    "ko",
    "pilgrimage confraternities",
    "pilgrimage confraternity",
-   "confraternities"
+   "confraternities",
+   "pilgrimage club",
+   "pilgrimage clubs"
   ]
  },
  "two-grave": {
@@ -26467,6 +26471,93 @@
    "croton bean"
   ]
  },
+ "tea money": {
+  "def": "A tip a guest left at an inn, a lodge or a teahouse, over and above the price of the bed or the meal.",
+  "variants": [
+   "tea money"
+  ]
+ },
+ "six-road money": {
+  "def": "A fee taken from pilgrims at Omiya, on Mount Fuji's southern road: 32 mon in 1823. The six roads are the six states into which Buddhists hold that the dead are reborn.",
+  "variants": [
+   "six-road money"
+  ]
+ },
+ "Three Mountains of Dewa": {
+  "def": "Haguro, Gassan and Yudono, three neighboring holy mountains in the old province of Dewa, in the north of Japan, climbed by pilgrims and mountain ascetics.",
+  "variants": [
+   "Three Mountains of Dewa",
+   "Mount Yudono",
+   "Gassan",
+   "Mount Gassan",
+   "Haguro",
+   "Mount Haguro"
+  ]
+ },
+ "blood-bowl sutra": {
+  "def": "A short Buddhist scripture promising women rescue from a hell of blood, to which childbirth and menstruation were held to condemn them. Copies were sold to pilgrims as charms, notably at Mount Tateyama.",
+  "variants": [
+   "blood-bowl sutra"
+  ]
+ },
+ "Fuji club": {
+  "def": "A lay society whose members joined to make the pilgrimage up Mount Fuji, a pilgrimage confraternity (kō) devoted to that mountain.",
+  "variants": [
+   "Fuji club",
+   "Fuji clubs"
+  ]
+ },
+ "back guard post": {
+  "def": "A lesser guard post on a side or back way, apart from the main barrier station of a highway, where travelers were checked and might be charged.",
+  "variants": [
+   "back guard post",
+   "back guard posts"
+  ]
+ },
+ "Shonai": {
+  "def": "A domain of northern Japan on the Sea of Japan coast, now in Yamagata prefecture, held by the Sakai lords from their castle at Tsuruoka.",
+  "variants": [
+   "Shonai",
+   "Shonai domain"
+  ]
+ },
+ "wood money": {
+  "def": "The charge at a kichin-yado, the cheapest kind of inn: it paid for a place to sleep and the use of the fire, and the traveler bought or brought the rice apart.",
+  "variants": [
+   "wood money"
+  ]
+ },
+ "Lotus Sutra": {
+  "def": "One of the most revered scriptures of East Asian Buddhism; some pilgrims walked the provinces of Japan leaving a copy at the leading temples and shrines of each.",
+  "variants": [
+   "Lotus Sutra"
+  ]
+ },
+ "nukemairi": {
+  "def": "A runaway pilgrimage to Ise in the Edo period, made without leave and often without money, so that the pilgrim lived on gifts along the road.",
+  "variants": [
+   "nukemairi"
+  ]
+ },
+ "proxy pilgrim": {
+  "def": "A member whom a pilgrimage club sent to a distant temple or shrine on behalf of the rest, with club money toward the journey.",
+  "variants": [
+   "proxy pilgrim",
+   "proxy pilgrims"
+  ]
+ },
+ "seventh hour": {
+  "def": "An hour of the old Japanese clock, about four in the afternoon, or about four in the morning when the night's hours are meant.",
+  "variants": [
+   "seventh hour"
+  ]
+ },
+ "Kazusa no suke": {
+  "def": "A court title, \"vice-governor of Kazusa province\", often borne as an honor by someone who did not govern the province.",
+  "variants": [
+   "Kazusa no suke"
+  ]
+ },
  "hangontan": {
   "def": "A Japanese ready-made medicine in pills, one of those the peddlers of Toyama left in country houses by the packet.",
   "variants": [
@@ -26484,6 +26575,39 @@
   "variants": [
    "red-lead pill",
    "red-lead pills"
+  ]
+ },
+ "grand dance": {
+  "def": "A costly sacred dance offered to the gods at the Ise shrines on behalf of visiting pilgrims, arranged through the guide who served them there. Some pilgrimage clubs saved for years to pay for one.",
+  "variants": [
+   "grand dance",
+   "grand dances"
+  ]
+ },
+ "Oyama": {
+  "def": "A holy mountain in Sagami province. Villages around Edo had clubs that sent members there on pilgrimage each year.",
+  "variants": [
+   "Oyama"
+  ]
+ },
+ "divided spirit": {
+  "def": "A share of a shrine's god, enshrined at another place so that the god can be worshiped there as well as at the main shrine.",
+  "variants": [
+   "divided spirit",
+   "divided spirits"
+  ]
+ },
+ "scattered coins": {
+  "def": "Coins thrown at a shrine as an offering, or strewn during a sacred dance.",
+  "variants": [
+   "scattered coins"
+  ]
+ },
+ "Putuo": {
+  "def": "A small mountainous island off the coast of Zhejiang, in the sea east of Ningbo: one of China's great Buddhist pilgrimage places, sacred to Kannon (in Chinese, Guanyin) and reached by boat.",
+  "variants": [
+   "Putuo",
+   "Mount Putuo"
   ]
  },
  "foot-masseur": {
@@ -26786,6 +26910,40 @@
   "variants": [
    "hall scroll",
    "hall scrolls"
+  ]
+ },
+ "fifth station": {
+  "def": "One of the stages into which the path up a holy mountain such as Mount Fuji is divided, counted from the foot, with the summit as the tenth. Huts and small halls stood at them.",
+  "variants": [
+   "fifth station",
+   "second station",
+   "ninth station",
+   "five and a half stations"
+  ]
+ },
+ "En no Gyoja": {
+  "def": "A holy man of the 7th century, honored as the founder of the mountain ascetics. Halls and images of him stood on the mountains that pilgrims climbed.",
+  "variants": [
+   "En no Gyoja"
+  ]
+ },
+ "Bando round": {
+  "def": "A pilgrimage round of thirty-three temples of Kannon in the provinces around Edo, the eastern counterpart of the round in the western provinces. Its first temple is Sugimoto-dera at Kamakura.",
+  "variants": [
+   "Bando round"
+  ]
+ },
+ "Suwa shrine": {
+  "def": "A shrine to the god of Suwa, whose chief shrine stands by Lake Suwa in central Japan. Many places far from there had one of their own, among them Karatsu in Kyushu.",
+  "variants": [
+   "Suwa shrine",
+   "Suwa shrines"
+  ]
+ },
+ "Shiba Shinmei": {
+  "def": "A Shinto shrine in the Shiba quarter of Edo, one of the city's famous sights.",
+  "variants": [
+   "Shiba Shinmei"
   ]
  },
  "Benzaiten": {

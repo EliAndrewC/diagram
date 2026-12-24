@@ -23287,54 +23287,6 @@
   "research": "cb64fa0f4f8c3971",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/reviews/src/reviews/checkpoint.rs::hold#GLYPH_CHECK_HOURLY": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.checkpoint_holds_tick",
-  "code": "09d000b63cf4ce89",
-  "note": "the text now says \"dispatched, answered or no longer owed\", as the file's header does",
-  "pages": {
-   "GLYPH_CHECK_HOURLY": {
-    "blocks": [
-     "427c49ff53277a62",
-     "4063c3a96f6cdff3",
-     "f0c71d1c4e3deff2",
-     "14b6bc8bf08a1db8",
-     "91b2a23e090a2d71",
-     "31bc8d24e6be824e",
-     "6ee5f39f2d0b6782",
-     "c962fa2040552eb0",
-     "5dfa8e067dd9c087",
-     "8a58188ffd55071b",
-     "0638de417b24936f",
-     "75bd7e924ad96677",
-     "7768c275b0370a39",
-     "9692c25f1b6f063f",
-     "b9b0166b08b6af91",
-     "dd42fbaa66ed11de",
-     "98abd7cf5312259b",
-     "391309d9f5038c82",
-     "c43983c78b39a5eb",
-     "77db8d8911d5640f",
-     "efb7f007077f75c0",
-     "955c3d0ee894e5ca",
-     "67e55bfe3082a4e2",
-     "bdcc3d146048d50b",
-     "ab1a1dbba06bc0e7",
-     "f3ccacbc913398be",
-     "98a77b9d9df72c14",
-     "190fd8e3fd582b3c",
-     "a95214530ba8f466",
-     "1f6a1f3cc201bfc5",
-     "a21746cc64e5c1ca",
-     "d353a3ba8bc35497"
-    ],
-    "ident": "32b893060b28c4b4"
-   }
-  },
-  "research": "1994beb36282b27b",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
  "rust/gate/crates/reviews/src/reviews/closing.rs::(file)#FEATURE_CLOSES_WITH_REPORT": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
