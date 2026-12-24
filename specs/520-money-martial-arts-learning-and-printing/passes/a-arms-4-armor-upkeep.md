@@ -1,5 +1,7 @@
 # 520a, #59 Q4: armor upkeep
 
+**Read with `a-arms-4b-armor-upkeep-second-pass.md`, which adds to the verdicts below.**
+
 Pass of 2026-12-23, saved as the search agent reported it.
 
 **Read again on the image by the session**: A (Heishu, image 112: holds), B (Yonezawa 1793, image 280: holds, with one correction), C (Shinjo 1774, image 83: holds; the fire was in the elder's own house, and the words are the county history's, not a document's). B's correction: the rice price at the end of 1792 is a bale of 4.5 to that does **NOT reach** 1 kanmon (「一貫文に充／たす」, running over the page), not a bale for 1 kanmon. The same order also lends 3 ryo to a man who BUYS a suit (「鎧買入候者へも拝借金右同斷」).

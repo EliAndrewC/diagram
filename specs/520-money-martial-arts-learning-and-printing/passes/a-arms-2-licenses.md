@@ -1,5 +1,7 @@
 # 520a, #59 Q2: licenses
 
+**Read with `a-arms-2b-licenses-second-pass.md`, which changes the verdicts below.**
+
 Pass of 2026-12-23, saved as the search agent reported it.
 
 **Read again by the session**: source 3 (Hisai, image 68: holds; it adds that all schools pay alike, however many steps they have) and source 2 (Tsu, read on the other scan of the same book, pid 1749770 image 59: the sums hold; the date is printed 「文政三年三月庚辰十月三日」). Source 1 (Kushibuchi) was read in the saved page text: the tables and the author's remarks stand there. The books themselves are the blogger's own and cannot be opened. NOT read again: sources 4 to 8 and section B.

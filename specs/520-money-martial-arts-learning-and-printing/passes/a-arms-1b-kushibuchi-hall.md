@@ -44,3 +44,41 @@ A selection. "A head" is this project's arithmetic where a sum covers several (1
 - **(a) City hall, entrance: ATTESTED** for two halls: Kushibuchi's, 1821-50, 1 shu to 1 bu, 2 shu commonest; the Genbukan, one of the three great halls, 1851, 2 bu in three gifts.
 - **(b) City hall, monthly tuition: NOT ATTESTED for Kushibuchi's hall (gifts by the season in its place); ATTESTED ONLY FOR a month's "means" of 200 hiki at the Genbukan about 1830**, coin unsaid, in a life of 1893. PROVISIONAL: archive search 520a-1 is owed.
 - **(c) Seasonal gifts: ATTESTED**, midsummer and year-end, 1 shu to 1 bu each. By the month, 2 to 8 shu a year is this project's arithmetic only, never a fee.
+
+---
+
+# Added in the second pass (2026-12-23): the Renpeikan's boarding rule, and other entry and lesson money
+
+**How read**: the National Diet Library's machine text, in the short pieces its full-text search returns; no page image was opened. An image number is the search's index plus one. "ooc" books open to a registered library account only.
+
+## The Renpeikan (練兵館), Edo, one of the three great halls: its rule for boarders
+
+- 「入塾心得之事」, in 『幕末偉人斎藤弥九郎伝』 (1918), https://dl.ndl.go.jp/pid/953206 , image 25. Marked open to all, but the plain image address answered 401 to this session: open it in the library's viewer.
+- 「入塾月俸一箇月二人扶持宛前月二十五日限可相納事。一、稽古場入用一箇月出銅盆暮一朱宛右之外入用無之事。一、盆暮二季身分相當御祝儀束修可差上事」
+- "Boarding: two men's rations a month, to be paid by the 25th of the month before. Practice-hall costs: a month's contribution of coppers; at Bon and at the year's end 1 shu each; there are no costs besides these. At the two seasons, Bon and year's end, a congratulatory gift suited to one's station is to be given" (translation).
+- The words run the same in three later printings: 『日本武道全集』 7 (1967), pid 2466851, image 84; 『長州藩相伝神道無念流』 (1990), pid 13217020, image 26; 『幕末維新長州烈風伝』 (2000), pid 14074684, image 93. A gift suited to one's station is asked at entry too, the coin and sum unsaid.
+- **Kind**: a hall's own written rule, for BOARDERS sent by domains or families. **Date**: not on the rule in what was read. Watanabe ties it to a hall "opened in 1823" (「文政六年開設の練兵館の入塾心得」), which dates the hall by him, not the rule.
+- **The hard words are 一箇月出銅盆暮一朱宛.** The reading above parts a monthly contribution whose sum is not given from 1 shu at each of the two seasons. Watanabe runs them together (「稽古場入用は一か月·盆暮一朱」). Settle it on the image; do not write "1 shu a month".
+
+## A reputed month's cost at the great halls
+
+- 渡辺一郎 『幕末関東剣術英名録の研究』 (1967), pid 2517402, image 43 (ooc): 「入門時の束脩·塾費·諸道具費·盆暮等の祝儀等、学費はかなりの額にのぼり(月額平均金三分といわれる)」
+- "the entrance gift, board, gear, the gifts at Bon and year's end and so on made the cost of study considerable (it is said to average 3 bu of gold a month)" (translation).
+- A modern scholar's "it is said", with no source named, for ALL costs together, board among them. **Not a tuition fee.**
+
+## The Tama villages and others
+
+| What | Passage or sum | Where |
+|---|---|---|
+| Tennen Rishin-ryu, Onoji, about 1861, entry | 「入門金は、人二朱であった」, "the entrance money was 2 shu a head" (translation) | 『武術・天然理心流』 (1988), pid 13322632, image 119 (ooc) |
+| the same, a master's visit | the going sum a pupil: 2 shu of gold, or 10 monme of silver; Okita had 1 shu each of five pupils on one visit, 276 mon each on another | images 118-119 |
+| the same, 1838 | seven well-off farmers, 1 bu 2 shu and 331 mon each | 『小島日記』 3, pid 9644585, image 47 |
+| Shimosone's gunnery hall, Edo, 1862, entry | 100 hiki and a box of fans | 『村松町史 資料編3』 (1978), pid 9522670, image 271 (ooc) |
+
+The session read again only the first two rows' snippets. A visit's sum is by the visit, not by the month, and not every pupil paid each time.
+
+## What this changes
+
+- **(a) entrance: ATTESTED** now also ONLY FOR a village school, 2 shu (Onoji, about 1861).
+- **(b) monthly tuition, city hall: ATTESTED ONLY FOR boarders at the Renpeikan**: board of two men's rations a month, and a monthly contribution to the hall whose sum is not said. No sum of money a month for a pupil living out is found. PROVISIONAL: 520a-1 is owed.
+- **The hall's dues: ATTESTED** at the Renpeikan (the contribution, and 1 shu at each season).
