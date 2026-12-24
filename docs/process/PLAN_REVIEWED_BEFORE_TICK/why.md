@@ -63,6 +63,9 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   withdrawn (`make task-withdraw`'s dated box) or built inside another's, or it was an unfilled stub a CLEAR had read and a
   block somebody wrote under its task's heading still stands: the template's words decide nothing, so a reviewer asked again
   has nothing to rule on. A filled block removed is owed whatever its box says.
+  A section rewritten after its CLEAR and then archived reads as removed too, since the archive holds no reviewed text of it. It
+  is owed where its own task is decided alone: that task's tick, the push that lands it, and `make plan-delta` in a tree held
+  for it, for a repair, or by no builder. A sibling's reviewer handed it has nothing to judge it by, and one was BLOCKED so.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A

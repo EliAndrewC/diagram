@@ -122,6 +122,15 @@
   conversion's command.
 - **Reopens**: a close-out task ticked with its conversion's record missing, once.
 
+## An archived section rewritten after its CLEAR: owed by every builder of the feature, or by its own task (2026-12-23, 519 T21)
+
+- **Weighed**: a recorded block gone from the plan, its task archived at another text, bundled by every `make plan-delta` as
+  removed, against only where that task is decided.
+- **Rejected**: every tree: 511 T23's two such blocks went to its siblings' reviewers, and 511 T15's was BLOCKED on them. Dropping
+  them everywhere: a decision rewritten and archived unreviewed would pass the push that lands it.
+- **Taken**: the task's own, in `blocks_judged`.
+- **Reopens**: a rewritten archived section that reached `develop` with no judgment having asked for it.
+
 ## A new feature's first task: begun after its plan review, or while it runs (2026-11-25, 451)
 
 - **Weighed**: no code before the plan review returns, as it was, against building the first task meanwhile.

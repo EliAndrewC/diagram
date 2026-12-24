@@ -48,6 +48,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T21 (a sibling's archived sections handed to a builder's reviewer as removed)": {
+   "sha256": "a842bda9f7316b34a40b3b977964d5bc6a3e28d97cc16d6285dedae2996437eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "702f129781f37142f9e4d19d9f2c4061ae0058d9d4799ca1e53914336759a676",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -262,6 +274,53 @@
      "summary": "The readers in ci/switches.rs, account.rs and lane_tier/tiers.rs move too; names, readers and set stay Rust",
      "class": "within",
      "why": "The line asks only for the list to move, and all its readers are moved."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T21 (a sibling's archived sections handed to a builder's reviewer as removed)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-1",
+     "summary": "A recorded block that left the plan, of a task the archive holds, is owed only by a judgment that decides that task (tick's asked tasks, push's landed tasks, the tasks a builder's tree holds)",
+     "class": "within",
+     "why": "It is what the task line asks, and 375 FR-044 says a removed section owes no review; the plan keeps more than that, since the task's own tick and the landing push still owe it."
+    },
+    {
+     "id": "T21-2",
+     "summary": "A tick that only cites the archived task no longer owes its rewritten block",
+     "class": "within",
+     "why": "The cited section is another task's archived section, the thing the task line asks not to be handed over; the citing tick does not decide it, and the deciding tick and landing push still ask for it."
+    },
+    {
+     "id": "T21-3",
+     "summary": "make plan-delta in the coordinator's tree, or any tree but a builder's, still bundles these blocks",
+     "class": "within",
+     "why": "The task is about a builder's bundle; this keeps a tree from which the landing push's refusal can be answered."
+    },
+    {
+     "id": "T21-4",
+     "summary": "A tree held for a repair or a fix-up (r<n>) is still handed archived siblings' rewritten blocks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves some builders with the behavior the task line reports. The exception stands because the tree's ids do not say which tasks its hand-in asks, so the rule has nothing to decide by there; leaving the blocks out could refuse the hand-in for a block its own plan-delta never bundled. It errs toward more review, not less."
+    },
+    {
+     "id": "T21-5",
+     "summary": "A block that left the plan with nothing of its task archived, or of no task, is still a removal owed by everyone",
+     "class": "within",
+     "why": "Unchanged behavior; the task line concerns archived sections only."
+    },
+    {
+     "id": "T21-6",
+     "summary": "Approach: goal, constraints, one landing, and done measured by one test that a T15 tree is handed T15's block alone while T23's own tick still owes T23's",
+     "class": "within",
+     "why": "Restates the section's decisions and tests both sides of the change; it takes nothing away from the task."
     }
    ]
   }

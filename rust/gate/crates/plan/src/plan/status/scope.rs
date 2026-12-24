@@ -1,8 +1,9 @@
 // What a plan judgment answers for: a tick's tasks and the blocks they cite, a push's landed and changed blocks.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 
-use super::super::sections::{block_digest, blocks, task_sections};
+use super::super::sections::{block_digest, blocks, leading_task, task_sections};
 
 // A ticked box of tasks.md or tasks-done.md and its id.
 static TICKED: std::sync::LazyLock<fancy_regex::Regex> =
@@ -19,6 +20,30 @@ pub(in super::super) struct Scope {
     // each task whose procedure replaces the plan review ([`super::super::procedure::replacing`]) and its procedure's name: its own blocks
     // owed by no judgment, its close-out record by each judgment whose scope holds it ([`super::finish`])
     pub(in super::super) procedures: super::super::procedure::Replacing,
+    // the tasks it decides: a tick's asked, a push's landed, a builder's tree's held ([`held_here`]); None every one. A recorded block that
+    // left the plan of a task the archive holds is asked of these alone ([`super::in_scope`]).
+    pub(super) deciding: Option<BTreeSet<String>>,
+}
+
+// The tasks of feature `number` that the builder's tree `root` holds, which `make plan-delta` there decides. None - every task - in any
+// other tree, and in one held for a repair or a fix-up, whose own ids do not say which tasks its hand-in asks.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+pub(super) fn held_here(root: &Path, number: &str) -> Option<BTreeSet<String>> {
+    let common = l7r_base::layout::common_dir(root)?;
+    let tree = l7r_base::builder_pool::read(&common)
+        .into_iter()
+        .find(|t| t.tree == root && !t.free())?;
+    let mut here = BTreeSet::new();
+    for held in &tree.tasks {
+        let (feature, task) = l7r_base::names::own(&tree.feature, held);
+        if leading_task(task) != Some(task) {
+            return None;
+        }
+        if feature.split('-').next() == Some(number) {
+            here.insert(task.to_owned());
+        }
+    }
+    Some(here)
 }
 
 // The widest scope of a judgment of `asked`: `asked` and every ticked task - a `[x]` box of `tasks`, the feature's tasks.md and
@@ -45,6 +70,7 @@ pub(in super::super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
         withdrawn,
         outside: None,
         procedures: super::super::procedure::Replacing::default(),
+        deciding: None,
     }
 }
 
@@ -92,6 +118,7 @@ pub(super) fn cited_scope(
         withdrawn: wide.withdrawn,
         outside: Some(outside),
         procedures: super::super::procedure::Replacing::default(),
+        deciding: Some(asked.iter().map(|t| (*t).to_owned()).collect()),
     }
 }
 

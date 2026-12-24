@@ -223,6 +223,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
     },
     {
@@ -520,6 +524,18 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "500 T62"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "511 T15"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "519 T21"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1750,6 +1766,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
