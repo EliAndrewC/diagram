@@ -74,6 +74,8 @@ git -C "$D/main/.worktrees/c" merge-base --is-ancestor "$gh" HEAD && yes_ || no_
 
 case_16() {  # 2 s measured 2026-10-11
 echo "11. a clone whose history shares no commit with main's is refused, never merged (feature 301 FR-019)"
+# Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
+# Asserts UNRELATED_HISTORY_REFUSED.remade_never_merged.
 D=$(topology unrelated301)
 git init -q -b main "$D/rewritten"
 ( cd "$D/rewritten" && mkdir -p scripts && echo base > f && echo '.worktrees/' > .gitignore && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A \

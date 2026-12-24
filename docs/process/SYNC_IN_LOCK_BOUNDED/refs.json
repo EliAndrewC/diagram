@@ -156,6 +156,7 @@
     "docs/process/STALE_TERMS_SEARCHED/history.md",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
     "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+    "docs/process/UNRELATED_HISTORY_REFUSED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/sync-hook-bound.md",
     "docs/process/claims-index.json",

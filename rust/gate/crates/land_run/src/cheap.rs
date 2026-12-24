@@ -254,6 +254,7 @@ impl Land {
 
     // [`Land::fixup_refusals`]'s asks, the hand-in base set.
     fn delta_wide(&self, d: &Path, base: &str) -> Result<Vec<String>, String> {
+        // PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone
         let unrelated = self.unrelated_history()?;
         if !unrelated.is_empty() {
             return Ok(vec![unrelated]);
@@ -295,6 +296,7 @@ impl Land {
         // A tree whose history main no longer shares ([`super::parity`]) is said alone, before the pass writes anything: every
         // other answer reads a delta, which needs a merge base, and the cure is a fresh worktree. Each check here is timed as a
         // hand-in's `pass:<name>` phase line ([`Land::pass_step`])
+        // PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone
         let unrelated = self.pass_step("history", || self.unrelated_history())?;
         if !unrelated.is_empty() {
             return Ok(vec![unrelated]);

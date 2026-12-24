@@ -229,6 +229,8 @@ fetch_main() {
 # PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 # PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 # PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
+# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
+# PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
@@ -279,6 +281,7 @@ sync_in() { # [--hook]
   STEP=setup; step_line "step=setup start"   # from the script's start: the layout queries
   if staged_coordinator; then staged=1; fi
   if [ -z "$HOOK_RUN" ] || [ -z "$staged" ]; then step fetch; fetch_main; fi
+  # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
   refuse_unrelated_history
   step mirror
   # PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip
@@ -361,6 +364,7 @@ push_cmd() {
   # with nothing left to stage passes.
   "$ROOT/scripts/gates/l7r-gate.sh" land --unfinished "$ROOT" >&2 || die "unfinished work in the clone (above) - finish it with the command its line gives, then push"
   [ -z "$(git status --porcelain)" ] || die "uncommitted changes - commit first (the procedure never writes your commit for you)"
+  # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
   git fetch -q origin 2>/dev/null && refuse_unrelated_history
   # GUARD_EDIT_OK: 486 T09 (plan D7) - THE PUSH WRITES NO LEDGER ROW (it wrote the plan reviews' rows here since 385 T72): a
   # builder's plan reviews ride in its hand-in's commit (the land crate's hand_in/rows.rs), the session's are written by

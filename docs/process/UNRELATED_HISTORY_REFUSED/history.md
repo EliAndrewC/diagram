@@ -1,15 +1,56 @@
-# UNRELATED_HISTORY_REFUSED: history
+## A tree left on the old history is refused (2026-10-01, 301 FR-019)
 
-Append-only: one dated entry a change.
+- **Weighed**: how to keep the built research pages out once the GM had force-pushed a history without them (301 `request.md`, tenth
+  message): replacing every clone at the time, or that and a guard in the sync.
+- **Taken**: both, the guard being `unrelated_tree_refused` and `remade_never_merged`, built before the rewrite so that it was live
+  when the rewrite came (301 `plan.md` D4).
+- **Reopens**: a rewrite of main that leaves some of its commits as they were, which the question does not see.
 
-## 2026-12-07
+## The landing asks before its gate (2026-11-26, 451 T413)
 
-Made by feature 481 T14 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/08-guard-table.md` at adfdd4f185, its relative links rewritten for this directory: the row opening "**A CLONE ON A REWRITTEN HISTORY IS REFUSED, NEVER MERGED** " (line 2). Cited by `scripts/sync-with-main.sh`.
+- **Weighed**: the push met this refusal only after the landing's gate had run. The landing's first pass could ask it through one
+  function that the shell calls too, or through a second copy.
+- **Taken**: `first_pass_says_it_alone`, as a second copy in the shell's words.
+- **Rejected**: one shared function, since the sync runs no Rust before it asks, and the function would have to be a new command of the
+  gate.
+- **Reopens**: the two copies are found to say or ask different things.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## The hand-in asks it too (2026-11-27, 461 T06)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 18 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-18: sorted: sync-with-main.sh cites four; the row covers its open-task refusal and its unrelated-history refusal, not UNLANDED_WORK_BACKED_UP or SYNC_IN_LOCK_BOUNDED; each other check it lists is its own script's and cited there.
+- **Weighed**: which of the first pass's questions a builder's hand-in keeps. The plan's list of what is asked there and its list of what
+  is not (461 `plan.md` D4) both leave this one out.
+- **Taken**: kept, under `first_pass_says_it_alone`: the hand-in turns off only what the second list names.
+- **Reopens**: a hand-in is refused here for a tree its builder cannot remake.
 
-| guard | what it does | escape |
-|---|---|---|
-| at push, in `sync-with-main.sh` | the Python checks in ONE process, each self-test once per version of its code (`l7r-gate push-checks`, feature 383): `l7r-gate stamp` (a green gate saw it), `review-gate.sh`, `plan-gate.sh`, `entry-gate.sh` (the record gate: every record check a delta owes answered, feature 311), `claims-gate.sh` (feature 316), `l7r-gate check file-scale`, `l7r-gate check spec-lint` (a spec directory that existed before the push is judged on what the push adds), `l7r-gate check research-pointers`, `l7r-gate record downloads check` (the download list append-only), `make record CHECK=1` (the record builds cleanly), `l7r-gate check conflict --tracked`, `perf_review.py --check` (prints a performance FLAG to mention at landing, never refuses - feature 375 amendment 5), `l7r-gate close-check --push` (a touched feature that reads closed has its report and its carried keys, feature 375; `CLOSE_OK`), the open-task refusal (a `[lands-open]` box only where the tooling or a reviewed plan's `**Lands open**:` put it, feature 375); at push and sync-in, a clone whose history shares no commit with main's; then the record, claims and (on a GATED route) cohort gates SIDE BY SIDE, every refusal reported, each skipping a delta that holds nothing it judges or that it passed already on the same committed content (`push_gates.py`, feature 430 T04) | per script, each with a reason |
+## A hand-in onto staging no longer asks (2026-11-28, 462 T592)
+
+- **Weighed**: whether each check of a hand-in's first pass should run only where the work could fail it, or none of them run there.
+- **Taken**: none, by the GM's ruling that the task's line names: they belong to the promotion of develop to main. So
+  `first_pass_says_it_alone` is asked of a hand-in only where `hand-in-base` is not `staged`.
+- **Rejected**: a skip for each check by what the work touches, which was the task before the ruling restated it.
+- **Reopens**: a tree unrelated to main is handed in and found only at its landing.
+
+## The way out is a worktree (2026-12-06, 476 T98)
+
+- **Weighed**: the refusal told the session to make a new clone, which the develop branch layout has no place for.
+- **Taken**: `remade_never_merged` names a fresh worktree from `origin/main`, in both copies together.
+- **Reopens**: the project's trees stop being worktrees of the main checkout.
+
+## No fetch before the question in a hook's sync (2026-12-18, 494 T45)
+
+- **Weighed**: the fetch in the hooks' sync, which had held the GM's prompts past their time limit, against what leaned on it, this
+  question among them.
+- **Taken**: a hook's sync of the coordinator's tree fetches nothing, and `unrelated_tree_refused` is asked there of the `origin/main` at
+  hand, since the push and the landing ask again after a fetch of their own. How long a sync waits for GitHub is `SYNC_IN_LOCK_BOUNDED`'s.
+- **Reopens**: a tree is merged by a hook's sync with a rewritten main that the push then refuses.
+
+## The question misses a rewrite of part of the history (2026-12-24, 526 T55)
+
+- **Weighed**: the record of the 2026-10-01 rewrite (`docs/records/history-rewrite-301.md`) shows that a tree left on the old history
+  would have shared commits with the new one. The rule could be restated as what the code can see, or kept with the miss named.
+- **Taken**: `unrelated_tree_refused` keeps its question as decided, `why.md` names the miss as a fault, and 526 T70 is filed to
+  mend both copies.
+- **Rejected**: calling the miss a limit of the rule, since stopping such a tree is what the refusal was ordered for.
+- **Reopens**: 526 T70 lands, or finds that the old commits cannot be told apart.
+- **Measurements**:
+  - `measurements/results/2026-12-24T20-49-52Z`: 0 of 77 trees unrelated to main; 3,768 of the 6,972 commits kept by the rewrite.
