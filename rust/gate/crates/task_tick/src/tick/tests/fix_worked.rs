@@ -34,8 +34,8 @@ fn held_by_a_builder(root: &Path, tasks: &[&str]) {
     builder_pool::write(&root.join(".git"), &[tree]).unwrap();
 }
 
-// The first pass's refusal of `task` names the open fix.
-fn held(root: &Path, task: &str) -> bool {
+// The first pass's refusal of `task`.
+fn refusal(root: &Path, task: &str) -> String {
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -43,7 +43,12 @@ fn held(root: &Path, task: &str) -> bool {
     let d = root.join("specs/9001-x");
     checks(root, &d, "n", &words(&[task]), false, &env, Section::Owed).unwrap()[0]
         .refusal
-        .contains("tooling fix is open")
+        .clone()
+}
+
+// The first pass's refusal of `task` names the open fix.
+fn held(root: &Path, task: &str) -> bool {
+    refusal(root, task).contains("tooling fix is open")
 }
 
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
@@ -67,4 +72,28 @@ fn a_fix_being_worked_still_holds_the_feature_s_closing() {
     world(&root, "- [ ] T94 the last open task\n");
     held_by_a_builder(&root, &["T21"]);
     assert!(held(&root, "T94"));
+}
+
+// The fix's task is held by a builder, but its line words the trigger without its `ask:` form: the refusal says no task cites it and
+// gives the citation, and with the citation added the tick passes. The ruling's own task, held either way, is told nothing of it.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_no_open_task_cites_is_refused_with_the_citation_to_add() {
+    let dir = repo("fix-uncited");
+    let root = root_of(&dir);
+    world(&root, "- [ ] T92 ruled on\n- [ ] T94 no part in it\n");
+    held_by_a_builder(&root, &["T21"]);
+    let line = |said: &str| {
+        let text = format!("- [ ] T21 the close-out's rule {said}\n");
+        put(&root, "specs/9005-y/tasks.md", &text);
+    };
+    line("(ask t92-baseline-row)");
+    let why = refusal(&root, "T94");
+    let citation = format!("({RULING})");
+    let told = format!("no open task cites this ruling, so it holds every tick of the feature: add {citation} to the line");
+    assert!(why.contains(&told), "{why}");
+    let ruled = refusal(&root, "T92");
+    assert!(held(&root, "T92") && !ruled.contains("cites"), "{ruled}");
+    line(&citation);
+    assert!(!held(&root, "T94"));
 }

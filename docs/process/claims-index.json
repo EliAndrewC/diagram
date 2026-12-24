@@ -1346,6 +1346,48 @@
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::When to dispatch this agent#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "e1b3a12bf491ebdc",
+  "note": "the spec loop is dispatched to an agent, on the request.md section holding the GM's words",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-fidelity-verify.md::FIGURES: re-run them, never adjudicate them by eye#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->",
@@ -1436,6 +1478,48 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity.md::When to dispatch this agent#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "de149c68b5e4486f",
+  "note": "independent review before implementation, never by the spec's author",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/tier-cycle.md::The steps#CHECK_PASS_OWES_LEDGER_ROW": {
@@ -3221,7 +3305,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -3233,11 +3317,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -3248,8 +3332,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "Makefile::step-back-off#DISK_SWEPT_BY_AGE": {
@@ -3658,19 +3742,19 @@
      "ce7edd04c42a9d71",
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
-     "0df760712890e64d",
+     "9d9b5cfb397665f4",
      "65fd8221bac127c9",
      "1370340933fa7cc8",
-     "4636a8ccbef6ff6e",
-     "2007e7251e2f9be7",
-     "5de571cdbe43446f",
+     "02ff8ad51dcf1fa7",
+     "8d20443c1fad73d2",
+     "e6f1b00f134d0a00",
      "8e3a8efe2413fa02",
      "b18a9bbcb6f5c22c"
     ],
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "e7c50abd1b7685ac",
+  "research": "ab7a877aa6046a56",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
@@ -4480,6 +4564,48 @@
    }
   },
   "research": "fe8fb053671ca058",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-1.md::The feature-work doctrine in full#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "189c8f5f2e1a92c4",
+  "note": "finished spec and the GM's request as written go to an independent reviewer before implementation",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-2.md::Review subagents#AGENT_SHARED_PROMPT_IN_FILE": {
@@ -5301,6 +5427,90 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "8ca132db4d0c5e82",
+  "note": "only the plan review may run beside the build; the spec review still comes first",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused -->",
+  "code": "8ca132db4d0c5e82",
+  "note": "names review-gate.sh as refusing the push of an unreviewed spec",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
@@ -5767,6 +5977,48 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "docs/process/reviews/spec-fidelity-mode-2.md::spec-fidelity's MODE 2, the review of a whole specification#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "8beb0bff2464d904",
+  "note": "judges the spec against the verbatim request, for what is missing and what was not asked",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
@@ -6144,6 +6396,88 @@
    }
   },
   "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/arbiter/src/arbiter.rs::spec_owes#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "a6345a8a5e4f7475",
+  "note": "known (519 T81): `let Ok(body) = read_to_string(..) else { return false }` answers \"owes nothing\" for a spec.md that is there but cannot be read, where its own comment exempts only \"No spec.md\"; decided: \"the shipping refuses work whose spec review is missing\"; fix: code; effect: a wrong write passes, since review-gate.sh finds the file, asks spec-owes, is told nothing is owed and lets the unreviewed spec's work through; reopens: a feature with a reviewed spec is refused at the push only because its spec.md could not be read as UTF-8 text, and the review it asks for had been done",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/arbiter/src/arbiter.rs::spec_owes#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt",
+  "code": "a6345a8a5e4f7475",
+  "note": "filed, withdrawn or superseded owes nothing only while there is no tasks.md",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/arbiter/src/arbiter.rs::unit_ruled#REVIEW_OWED_ON_OCCASION": {
@@ -10069,37 +10403,6 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs::(file)#TASK_TICK_BRANCH": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
-  "code": "22238bb57847455d",
-  "note": "counts the earliest tick on develop's or main's first parent, not the make land end line",
-  "pages": {
-   "TASK_TICK_BRANCH": {
-    "blocks": [
-     "eb3dc29b3e6c5ff0",
-     "4497287cf16f9450",
-     "195ec1d2c2f0540e",
-     "4647f4cce82888e7",
-     "67f4a0bc4ed232d1",
-     "6389c8e123176f82",
-     "2457bb5fb9cf2622",
-     "c6b9b07b06b7f6fd",
-     "341a9a5bb03e7c44",
-     "ca38cd2aba5040e1",
-     "3f64c68424c80c5b",
-     "b19f1e12ab3483ac",
-     "bcbfee9b5ecb131c",
-     "430d24a1016e7975",
-     "d53af2d8052d60ea",
-     "c9a9bd3ccdd9d5d2"
-    ],
-    "ident": "b4e89cdf951a6bc0"
-   }
-  },
-  "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
@@ -23685,72 +23988,6 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@4": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
-  "code": "c4712d18b1041f8d",
-  "note": "`!DRY_RUN.is_match(&scan) && gate` tests the whole command, so a dry run of any target beside a real gate (`make -n done && make done`) exempts the real one, where CLAUDE.md holds \"a `make done` the command itself runs\" and exempts only the dry run; why.md does not list this among its limits; fix: code; effect: a full gate within 3 hours of a green one runs unrefused when a dry run shares its command",
-  "pages": {
-   "EXPENSIVE_RUN_NOT_REPEATED": {
-    "blocks": [
-     "1600e205fa0a8b02",
-     "aa29b65ba4c22737",
-     "b40df57fa8fce71f",
-     "3f16533b33362dcf",
-     "6327f80f9b694a95",
-     "4413a50f86a65a57",
-     "b632b374b7cde777",
-     "afbf09280d3ada8c",
-     "07d2f34ffa0ecb2d",
-     "3cc183be17ff4015",
-     "a2c974cd8a69a08e",
-     "960f614f2fd5d024",
-     "1370340933fa7cc8",
-     "83fa1c662715893a",
-     "4d567947729537cb",
-     "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
-    ],
-    "ident": "0412f9cfea7bf414"
-   }
-  },
-  "research": "c7890476811d7fbc",
-  "triage": "touched",
-  "verdict": "DRIFTED"
- },
- "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@5": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
-  "code": "c4712d18b1041f8d",
-  "note": "the streak goes by the words `done FULL=1`, a limit why.md states",
-  "pages": {
-   "EXPENSIVE_RUN_NOT_REPEATED": {
-    "blocks": [
-     "1600e205fa0a8b02",
-     "aa29b65ba4c22737",
-     "b40df57fa8fce71f",
-     "3f16533b33362dcf",
-     "6327f80f9b694a95",
-     "4413a50f86a65a57",
-     "b632b374b7cde777",
-     "afbf09280d3ada8c",
-     "07d2f34ffa0ecb2d",
-     "3cc183be17ff4015",
-     "a2c974cd8a69a08e",
-     "960f614f2fd5d024",
-     "1370340933fa7cc8",
-     "83fa1c662715893a",
-     "4d567947729537cb",
-     "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
-    ],
-    "ident": "0412f9cfea7bf414"
-   }
-  },
-  "research": "c7890476811d7fbc",
-  "triage": "touched",
-  "verdict": "IN-STEP"
- },
  "rust/guard/run_state/src/guards/measure_hooks.rs::streak#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once",
@@ -30121,49 +30358,6 @@
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs::PUSH#FEATURE_FILED_WITH_GM_APPROVAL": {
-  "checked": "2026-12-21",
-  "claim": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open",
-  "code": "1838b1412a75406f",
-  "note": "the regex finds the script only at an unindented line start or right after `;`, `&`, `|` or `(`, with at most assignments and `bash` before it, where why.md has it fire \"on a session's run of the script\"; fix: code; effect: a wrong write passes: `timeout 600 scripts/.../sync-with-main.sh push`, or the call on an indented line of a multi-line command, is not matched, so a closed feature lands open unchecked",
-  "pages": {
-   "FEATURE_FILED_WITH_GM_APPROVAL": {
-    "blocks": [
-     "6c577aeddd7e47db",
-     "0e65caf55bc5992e",
-     "463b30450d0e3b3a",
-     "f35a8115aef4057c",
-     "4927473d6359978d",
-     "09a8ce926be2234e",
-     "4b24ac7ac4788dcd",
-     "7c4b23998ea0d7ff",
-     "de60edcd88a2ef78",
-     "bf2a3de6db21730d",
-     "c912f7c947a9f0c6",
-     "87ba52dcd50895eb",
-     "a7d67e9652889fda",
-     "f1af259e4bbde416",
-     "1246afbc61884d80",
-     "6b4193028b958332",
-     "764eb0e3db2bc74b",
-     "ccee7a2ff22ac668",
-     "445ae8f17c89f25a",
-     "e2dd0378488618b1",
-     "b24e2c2c0e476c29",
-     "8db0e322a230ccc6",
-     "f9209adcba9acf9c",
-     "66baa5b1f26118ba",
-     "5b6480ae509f28d2",
-     "be404cf848aa42e2",
-     "35a2225f90e50654",
-     "6b7e5c488f3c92d2"
-    ],
-    "ident": "2e7d270b1b37084d"
-   }
-  },
-  "research": "fe8fb053671ca058",
-  "verdict": "DRIFTED"
- },
  "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs::STANDING#FEATURE_FILED_WITH_GM_APPROVAL": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved",
@@ -34736,7 +34930,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -34748,11 +34942,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -34763,8 +34957,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::aged#DISK_SWEPT_BY_AGE": {
@@ -34969,6 +35163,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35051,6 +35246,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35105,7 +35301,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -35117,11 +35313,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -35132,8 +35328,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::running_sessions#DISK_SWEPT_BY_AGE": {
@@ -35174,6 +35370,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35310,7 +35507,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -35322,11 +35519,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -35337,8 +35534,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::gone#DISK_SWEPT_BY_AGE": {
@@ -35392,7 +35589,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -35404,11 +35601,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -35419,8 +35616,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::loose#DISK_SWEPT_BY_AGE": {
@@ -36010,7 +36207,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36022,11 +36219,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36037,8 +36234,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs::event_copies#DISK_SWEPT_BY_AGE": {
@@ -36120,6 +36317,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -36297,7 +36495,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36309,11 +36507,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36324,8 +36522,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs::still_stale#DISK_SWEPT_BY_AGE": {
@@ -36338,7 +36536,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36350,11 +36548,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36365,8 +36563,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs::READ_LATER#DISK_SWEPT_BY_AGE": {
@@ -36448,6 +36646,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -36789,7 +36988,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36801,11 +37000,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36816,8 +37015,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#AGENT_SHARED_PROMPT_IN_FILE": {
@@ -38071,11 +38270,94 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
+ "scripts/gates/review-gate.sh::claim_only=\"\"#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes",
+  "code": "732b7d9d8c229cbc",
+  "note": "one feature's directory, all additions, spec.md among them, nothing outside specs/; the text now states the loose-file case",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::claim_only=\"\"#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "732b7d9d8c229cbc",
+  "note": "known (519 T66): a failed `find --paths` refuses, but an empty `$changed` skips the block at `if grep -q '^specs/' <<< \"$changed\"` with no refusal, and why.md records that \"a range git cannot read is taken for an empty push and passes\" (the range's own reading is outside this bundle); decided: \"the shipping refuses work whose spec review is missing\"; fix: code; effect: a wrong write passes, since with an unreadable range no feature is named and no spec is asked for its verdict; reopens: pushes that truly carry no change are refused because their range could not be read, with no unreviewed spec among them",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "verdict": "DRIFTED"
+ },
  "scripts/gates/review-gate.sh::set -uo pipefail#SPEC_REVIEWED_BEFORE_BUILD+REVIEW_OWED_ON_OCCASION+SPEC_VERDICT_READ_ONCE": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-23",
   "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE",
-  "code": "a2032f748d565396",
-  "note": "lines 21-22 give \"a manifest changed by a mechanical sweep\" as a case for REVIEW_GATE_OK, where REVIEW_OWED_ON_OCCASION's CLAUDE.md says \"a map that only moved owes nothing\" and its why.md keeps the escape, of the map reviews, for \"a change another task declared\"; line 13 also names only a Mode B map where the gate holds Mode A sheets too; fix: code (the header comment); effect: none on what is refused, but a reader is pointed to the whole-gate escape for a case that owes nothing",
+  "code": "0375773f382f1d18",
+  "note": "the header's two reviews, record-only check and escape cases match the decisions",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
@@ -38084,29 +38366,31 @@
      "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
+     "cf2aae694028bfae",
      "570e178cc73ea334",
-     "cfd897b0e20bb1b9",
+     "e714d6fba5f6300d",
      "a8b69dbda1856b9a",
      "54902d55930f0df1",
-     "932efeca10029ff2",
+     "73b9b6ec675f4f1f",
      "6c6ca256ffb9ed88",
      "7e4438e18edfd1c0",
-     "7af3245573730e6f",
+     "d02ee9ccfa8843ef",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
      "a535fc4a58023916",
-     "fc688bb180afcac8",
+     "6f8ace428393ca93",
      "9370c4d9a3a1e6df",
-     "7f57a8ebd024da27",
+     "b4c57eca391dadeb",
      "f8f7d8566eead74b",
      "f2b3af2b17010fe5",
      "5392cf2320c1d060",
      "09241bdfbb025ca9",
      "915700621e5fd390",
+     "2d292ca7c39dfe39",
      "fbad570cf5b24a62",
      "3c3aa9d374f2bd1b",
      "d9ac440f63de2237",
-     "ffb07aaa2658e13c",
+     "2a0162fabc424dce",
      "c23cd03641f0611b",
      "00c4a9368e174c17",
      "aa9442624dd634ed",
@@ -38116,25 +38400,43 @@
      "649b292e7b884ede",
      "d704916cb987ee8d",
      "f0e86e688dbd174b",
-     "eee2a424fc90c72c",
+     "f4cc09499cc3a80f",
+     "1d8e67c823164f35",
      "732076e983cad666",
-     "d8b7c87964f3ea8e",
-     "d63e8b6f5f135cc9"
+     "5b52853f381a5fe1"
     ],
-    "ident": "6b2adf1cb9563569"
+    "ident": "1e36bd51a99c1070"
    },
    "SPEC_REVIEWED_BEFORE_BUILD": {
     "blocks": [
-     "adcf9b5f66125e49",
-     "ec98463069007347",
-     "4290927246494a81",
-     "a6f3c828fb5d0595",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "66f248ece3dfdd28",
-     "0c900b875742e09e"
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
     ],
-    "ident": "7416d02d7ed86618"
+    "ident": "5a0ee45514f1ce39"
    },
    "SPEC_VERDICT_READ_ONCE": {
     "blocks": [
@@ -38143,14 +38445,97 @@
      "b65b8bb19b694a7f",
      "4e0cbeb134d9069f",
      "cc81ecf58612f7a4",
-     "1e9b6a99a19f9e92"
+     "80793647b7404f65"
     ],
     "ident": "bce709c24916efcc"
    }
   },
-  "research": "7273aae1adb1deda",
-  "triage": "touched",
+  "research": "797c2bde984d5a13",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< \"$spec_dirs\")#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "02da2c99c2d155e7",
+  "note": "known (519 T66): only features whose specs/ directory the delta touches are judged (`touched_specs` from `$spec_dirs`; line 118: \"Code pushed without touching the spec's directory never brought it under this check\"), so a feature's code pushed alone is never asked; decided: \"the shipping refuses work whose spec review is missing\"; fix: code; effect: a wrong write passes, since an unreviewed feature's code ships when its push leaves the feature's directory untouched; reopens: a code-only push that is a tweak of no feature is refused for a spec verdict, because the gate tied its files to a feature that did not make the change",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
   "verdict": "DRIFTED"
+ },
+ "scripts/gates/review-gate.sh::touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< \"$spec_dirs\")#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt",
+  "code": "02da2c99c2d155e7",
+  "note": "the exemption is asked of spec_owes and ends at tasks.md",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
@@ -39802,6 +40187,48 @@
   },
   "research": "4d42d27224ae4704",
   "triaged": "2026-12-16",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "b7b44ae98c341b62",
+  "note": "review-gate.sh runs before the push and its refusal stops it",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#SYNC_IN_LOCK_BOUNDED": {

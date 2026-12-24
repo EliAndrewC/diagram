@@ -50,7 +50,9 @@ fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision()
         let plan = "# Plan\n\n### T01 (a line)\n\nBy hand.\n\n### T06 (the parser)\n\nWhy it is.\n";
         assert_eq!(plan_parts::full(&d), plan);
 
-        let git = |words: &[&str]| assert!(ask(t.path(), "git", words, "").ok());
+        let git = |words: &[&str]| {
+            assert!(l7r_base::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+        };
         git(&["init", "-q", "-b", "main"]);
         git(&["add", "."]);
         git(&[

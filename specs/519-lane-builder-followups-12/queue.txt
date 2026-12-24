@@ -7,3 +7,11 @@ T53 fix crates=- files=docs/process/TOOL_CALLS_BATCHED procedure=process-decisio
 T54 fix crates=- files=docs/process/UNCOMMITTED_WORK_NOT_DISCARDED procedure=process-decision-conversion
 T55 fix crates=- files=docs/process/GUARD_EDIT_STATES_REASON procedure=process-decision-conversion
 T56 fix crates=- files=docs/process/SPEC_REVIEWED_BEFORE_BUILD procedure=process-decision-conversion
+T85 fix crates=- files=docs/process/AGENT_WAVE_THROUGH_WORKFLOW procedure=process-decision-conversion
+T86 fix crates=- files=docs/process/CHECKS_DECIDE_THEN_FREEZE procedure=process-decision-conversion
+T87 fix crates=- files=docs/process/CONCERN_FITS_EXISTING_IDENT procedure=process-decision-conversion
+T88 fix crates=- files=docs/process/CONCERN_NEEDS_OWN_IDENT procedure=process-decision-conversion
+T90 fix crates=- files=docs/process/CONTAINER_MISSING_PROGRAM_SUDO procedure=process-decision-conversion
+T92 fix crates=- files=docs/process/DOWNLOAD_COPY_MARKED_BY_GM procedure=process-decision-conversion
+T93 fix crates=- files=docs/process/EVERYTHING_RUNS_THROUGH_MAKE procedure=process-decision-conversion
+T95 fix crates=- files=docs/process/FEATURE_CLOSES_WITH_REPORT procedure=process-decision-conversion

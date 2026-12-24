@@ -14,6 +14,7 @@
 // - Outside a filing's lay, a queue.txt, request.md or tasks.md that one side only added to is tried first by putting the additions into
 //   the other side's text (`additions.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
+// - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
 // The same rules serve [`super::under_staging`], a filing's lay onto `develop` and `promote`'s merge of a snapshot with `develop`'s tip.
 // For a filing's lay the base is given, `staging`'s tip before the filing. `develop`'s side then reads as the hand-ins' change taken
@@ -296,7 +297,7 @@ fn settled(
     sides_at: (&str, &str),
     lay: bool,
 ) -> Result<String, String> {
-    let mut files = Vec::new();
+    let (mut files, mut gone) = (Vec::new(), Vec::new());
     let mut features: Vec<&str> = Vec::new();
     let mut archived = Vec::new();
     let mut moved = Vec::new();
@@ -307,6 +308,13 @@ fn settled(
             }
             continue;
         }
+        if super::refs::regenerated(path) {
+            match file(tree, sides_at.0, path) {
+                Ok((mode, text)) => files.push((mode, path.clone(), text)),
+                Err(_) => gone.push(path.clone()),
+            }
+            continue;
+        }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
         let (text, carried, boxes) =
             ruled(tree, path, blobs, sides_at, lay).map_err(|why| format!("{path} ({why})"))?;
@@ -314,7 +322,7 @@ fn settled(
         archived.push((path, carried));
         moved.extend(boxes.into_iter().map(|m| (path.clone(), m)));
     }
-    let of = written(tree, of, &files, &[])?;
+    let of = written(tree, of, &files, &gone)?;
     let of = archive_index::settled(tree, &of, &features, paths)?;
     // a box's edit into the part the other side rolled it into
     let into = rolled_parts::carried(tree, &of, &moved)?;

@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T38 (a filing laid on `develop` leaves an ident's `refs.json` stale there; found by 501 T32)": {
+   "sha256": "d25f2846ab684f840bcc037f03b0b0f954edf9473a1f2686e2091e089da53a23",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "c252c5688430dcb53ec2668492d42d7c5b28ed5bf216cfe40b2cbed4bfd86d76",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -853,6 +865,70 @@
    "tasks": [
     "T31"
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T38 (a filing laid on `develop` leaves an ident's `refs.json` stale there; found by 501 T32)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T38-1",
+     "summary": "fresh writes the refs.json lists of the idents a filing touches from the tree laid on develop, by either road, before the checks that judge the commit",
+     "class": "within",
+     "why": "This is the fix the task line names: develop's own copy, regenerated for the commit laid there."
+    },
+    {
+     "id": "T38-2",
+     "summary": "A change that only edits files under specs/ takes no checkout and rewrites no list",
+     "class": "within",
+     "why": "The plan states such an edit moves no list, so no stale list is left by skipping it; the outcome asked for is unchanged."
+    },
+    {
+     "id": "T38-3",
+     "summary": "not_spec lets an ident's refs.json through as a filing; any other file under docs/process/<IDENT>/ is still code",
+     "class": "within",
+     "why": "The task line asks for not_spec to take a refs.json; nothing else was asked to pass."
+    },
+    {
+     "id": "T38-4",
+     "summary": "spec_files::merged settles a conflicted refs.json by the first side's copy, and the two merges that can meet one then regenerate the lists from the merged tree, conflict or not",
+     "class": "within",
+     "why": "The task line asks for merged to take a refs.json by regenerating it; the regeneration still happens, one step later, so the end state is the one asked for."
+    },
+    {
+     "id": "T38-5",
+     "summary": "No filing is held for a stale list",
+     "class": "within",
+     "why": "The task line itself rules a hold out, since it would strand a close-out's fix round."
+    },
+    {
+     "id": "T38-6",
+     "summary": "carried, the third place develop is moved, is left as it is because only tests call it",
+     "class": "within",
+     "why": "No filing reaches develop by it, so no stale list and no wrong outcome is left."
+    },
+    {
+     "id": "T38-7",
+     "summary": "Tests: a file added, one removed, a promotion where both sides wrote the list, an ident one side took away, and the flow test; shown red on the old behavior first",
+     "class": "within",
+     "why": "They cover the add and remove cases the task line names and the promotion."
+    },
+    {
+     "id": "T38-8",
+     "summary": "The promotion's merge that keeps a ticked box beside its archived copy is not fixed here but filed as T75, to land before T57; the stray copy itself is taken out here",
+     "class": "within",
+     "why": "It is a separate cause outside T38's line, filed with a landing order rather than dropped, and nothing in the request asks T38 to carry it."
+    },
+    {
+     "id": "T38-9",
+     "summary": "Exits, budget of one landing and the done measure (refs_stand at develop after an add, a remove and a promotion)",
+     "class": "within",
+     "why": "The done measure is the task's outcome; a claim that it cannot be done goes to the arbiter rather than being dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -998,6 +1074,28 @@
     "format": "/diagram/.git/l7r-close-out/502-T61-ARCHIVE_READ_BEFORE_WEB-format-close-ruling.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
     "ruled": "ask:ARCHIVE_READ_BEFORE_WEB-format-close",
+    "waived": []
+   }
+  },
+  "T56": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:28:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T56-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T56-triage3/reply.md",
+    "ruled": "ask:SPEC_REVIEWED_BEFORE_BUILD-format-close",
+    "waived": []
+   }
+  },
+  "T71": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:28:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T56-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T56-triage3/reply.md",
+    "ruled": "ask:SPEC_REVIEWED_BEFORE_BUILD-format-close",
     "waived": []
    }
   }

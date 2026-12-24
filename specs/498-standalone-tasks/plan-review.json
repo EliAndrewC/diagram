@@ -120,6 +120,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "round-arbiter"
+  },
+  "### T25 (what writes the new paths is told to write numbers, before T09's check refuses them at every landing)": {
+   "sha256": "5b02ddfb1ad1132217344668ce654de601022c6bc17e74ed8d3e4a8ea02a7630",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "6e72077f536edb4313f2220718db671dd71bcb02d2c586c6f0b425951198b64e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1597,6 +1609,58 @@
    "tasks": [
     "T09"
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (what writes the new paths is told to write numbers, before T09's check refuses them at every landing)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "page-session-rules.md is added to the places the task line names",
+     "class": "within",
+     "why": "Widens the guidance to sessions that do not load root CLAUDE.md; carries FR-006 to more writers and drops none of the places named."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the briefs of F520 and F521 are rewritten now; older research features' briefs keep their paths until the later rewrite",
+     "class": "within",
+     "why": "No template file exists, so the newest briefs are what gets copied. FR-007 judges new references alone and FR-009 turns the old ones into numbers with the move, so nothing asked for is dropped, only left to the step the spec gives it. A continuation copied from an older brief is covered by the page sessions' rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule gives the lookup command that prints a number's path, in the guidance and in the two shared.md files",
+     "class": "within",
+     "why": "FR-006's one lookup, put where the reader needs it; the reference itself stays a number."
+    },
+    {
+     "id": "D4",
+     "summary": "In the briefs shared.md is named as standing beside the brief, not as F520/briefs/shared.md",
+     "class": "within",
+     "why": "The GM's concern is a file path that breaks when a feature goes from open to closed. A sibling's bare name holds no feature path and moves with the brief, so it is no reference by path under FR-006 or FR-007."
+    },
+    {
+     "id": "D5",
+     "summary": "The builder's bullet adds no command for every builder; its checklist row is filled here and the row's verdict is asked for by the coordinating session afterwards",
+     "class": "within",
+     "why": "The task line sends the bullet to the checklist, and the plan keeps that judgment owed, with its owner named; the check at the landing still enforces FR-007."
+    },
+    {
+     "id": "D6",
+     "summary": "No code changes; the audit file records the day the guidance began, which its threshold counts from",
+     "class": "within",
+     "why": "The task is guidance alone; the check and lookup are other tasks'. The date narrows no requirement and exempts no reference from the check."
+    },
+    {
+     "id": "D7",
+     "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
+     "class": "within",
+     "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1814,6 +1878,56 @@
      "id": "round:spec-fidelity|plan:498-standalone-tasks#T09@3",
      "class": "within",
      "summary": "the round arbiter accepted T09's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "43a09b0750f4cbac5601d6a848094267ef705988a2b736a6abd38fd4be47cf93",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "page-session-rules.md is added to the places the task line names",
+     "class": "within",
+     "why": "Widens the guidance to sessions that do not load root CLAUDE.md; carries FR-006 to more writers and drops none of the places named."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the briefs of F520 and F521 are rewritten now; older research features' briefs keep their paths until the later rewrite",
+     "class": "within",
+     "why": "No template file exists, so the newest briefs are what gets copied. FR-007 judges new references alone and FR-009 turns the old ones into numbers with the move, so nothing asked for is dropped, only left to the step the spec gives it. A continuation copied from an older brief is covered by the page sessions' rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule gives the lookup command that prints a number's path, in the guidance and in the two shared.md files",
+     "class": "within",
+     "why": "FR-006's one lookup, put where the reader needs it; the reference itself stays a number."
+    },
+    {
+     "id": "D4",
+     "summary": "In the briefs shared.md is named as standing beside the brief, not as F520/briefs/shared.md",
+     "class": "within",
+     "why": "The GM's concern is a file path that breaks when a feature goes from open to closed. A sibling's bare name holds no feature path and moves with the brief, so it is no reference by path under FR-006 or FR-007."
+    },
+    {
+     "id": "D5",
+     "summary": "The builder's bullet adds no command for every builder; its checklist row is filled here and the row's verdict is asked for by the coordinating session afterwards",
+     "class": "within",
+     "why": "The task line sends the bullet to the checklist, and the plan keeps that judgment owed, with its owner named; the check at the landing still enforces FR-007."
+    },
+    {
+     "id": "D6",
+     "summary": "No code changes; the audit file records the day the guidance began, which its threshold counts from",
+     "class": "within",
+     "why": "The task is guidance alone; the check and lookup are other tasks'. The date narrows no requirement and exempts no reference from the check."
+    },
+    {
+     "id": "D7",
+     "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
+     "class": "within",
+     "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
     }
    ],
    "verdict": "CLEAR"

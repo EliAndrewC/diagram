@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{
-    classify, classify_at, decide, judge, lay, makefile_for, recipes, split_segment, words,
-    wrapped, wrapped_modules, Ctx, Token,
+    classify, classify_at, decide, judge, lay, makefile_for, re, recipes, split_segment,
+    target_name, words, wrapped, wrapped_modules, Ctx, Token,
 };
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
@@ -229,6 +229,52 @@ fn the_recipes_are_read_as_make_writes_them() {
     assert!(!all.iter().any(|(t, _)| t == "exp"));
     let table = wrapped_modules(MAKEFILE);
     assert!(table.contains_key("switches") && !table.contains_key("x"));
+}
+
+// The scan names the target the pattern it replaced named, on each of this repository's Makefile lines and on each near miss.
+#[test]
+fn a_target_line_is_read_as_the_pattern_read_it() {
+    let pattern = re(r"^([a-z][\w-]*):(?!=)");
+    let makefile = include_str!("../../../../../../Makefile");
+    let near = [
+        "a:",
+        "a:=1",
+        "a::=1",
+        "a :",
+        "A:",
+        "_a:",
+        "a_b-c2: d",
+        "a.b:",
+        "a%: b",
+        "a",
+        "",
+        ":",
+        "é:",
+        "aé: b",
+    ];
+    let mut found = 0;
+    for line in makefile.lines().chain(near) {
+        let want = pattern
+            .captures(line)
+            .unwrap()
+            .map(|c| c.get(1).unwrap().as_str());
+        assert_eq!(target_name(line), want, "{line}");
+        found += usize::from(want.is_some());
+    }
+    assert!(found > 100, "{found}");
+}
+
+// A guard file bound to a name counts by the write through that name, and by the path's end wherever the path starts.
+#[test]
+fn a_name_bound_to_a_guard_file_is_judged_by_the_write_through_it() {
+    let judged = |body: &str| super::write_via_name(body);
+    assert!(judged("p = Path('a/b/Makefile')\np.write_text('x')"));
+    assert!(judged("p='.claude/settings.json'; open(p, 'w')"));
+    assert!(judged("p='x-hooks.sh'; open(p, mode='a')"));
+    assert!(!judged("p='x-hooks.sh'; open(p)"));
+    assert!(!judged("p='x-hooks.sh'; open(q, 'w')"));
+    assert!(!judged("p='x-hooks.sh'; print(p)"));
+    assert!(!judged("p='x.sh'; p.write_text('x')"));
 }
 
 fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {

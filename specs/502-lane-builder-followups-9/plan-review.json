@@ -776,6 +776,118 @@
     "ruled": "ask:ARCHIVE_READ_BEFORE_WEB-format-close",
     "waived": []
    }
+  },
+  "T99": {
+   "section_sha256": "30ab05337307ca46b2f097904164bd363d16c8848fb0b3059ed4e10fcbb10ca7",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep the coverage note's escape until EDITS is read, so a measurement brief that orders a fix is refused with or without it; an unescaped coverage note is still refused first",
+     "class": "within",
+     "why": "Exactly the fault and the fix (code) T99's line names; the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "No other site of the escape's early return is changed: builder_agent already holds an escaped note, the earlier rules are asked before the escape",
+     "class": "within",
+     "why": "Bounds the fix by its cause and leaves no named site unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "no_build_on counts a git command only where the line orders it; a reported command, bare verb or HEAD passes",
+     "class": "within",
+     "why": "Not on T99's line, which names the escape alone; the section attributes it to the same process-drift findings. It adds a fix for true notes being refused. Neither the request nor FR-001 to FR-003 asks for this rule's reach, so nothing asked is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "Accepted cost: an order in a form the word lists do not hold (it is best to git merge <sha>) now passes, where any git command was refused; a prohibition passes",
+     "class": "within",
+     "why": "Reduces the guard's reach, stated openly, but no words of the request or the spec require every phrasing be caught; the hand-in's check of foreign commits and history.md's Reopens stand behind it."
+    },
+    {
+     "id": "D5",
+     "summary": "git -C <tree> merge <sha> is now read as an order",
+     "class": "within",
+     "why": "Widens the rule to a form it missed."
+    },
+    {
+     "id": "D6",
+     "summary": "why.md loses the two sentences naming the faults, history.md gains an entry; the decision's text is unchanged",
+     "class": "within",
+     "why": "Records the fix; the task line says the text stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests written on the old code first, no live refusal or passed brief looked up",
+     "class": "within",
+     "why": "Method and evidence, declared; narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "c763e7ae5763e54fe615813396e24f3d65742d3cd1e92b6f5505a57185f27a48",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-scan-both",
+     "summary": "scan lists the session's subagents directory and subagents/workflows/<run>/, for every mode that goes through it",
+     "class": "within",
+     "why": "This is what the task asks for."
+    },
+    {
+     "id": "2-ended-records",
+     "summary": "A user record marked toolEndsTurn, or opening '[Request interrupted by user', counts as ended",
+     "class": "within",
+     "why": "Neither agent is stalled: one finished, the other was stopped. Re-counted 2026-12-23: 5,287 settled workflow agents end on such a record, so the wider scan without this would report finished agents as stalls. No hung agent is excluded."
+    },
+    {
+     "id": "3-api-request-waits",
+     "summary": "A last record of type api-request counts as waiting",
+     "class": "within",
+     "why": "Widens detection; both hung workflow agents end on one (re-counted 2026-12-23), so the directory alone would miss them."
+    },
+    {
+     "id": "4-report-wording",
+     "summary": "The report for a workflow's agent says to stop the workflow and resume its named run; the ack line keeps the subagents directory",
+     "class": "within",
+     "why": "The agent is still reported and can still be acknowledged; only the remedy named differs."
+    },
+    {
+     "id": "5-documents",
+     "summary": "The AGENT_STALL_REPORTED documents and iteration-loop/part-2.md are mended",
+     "class": "within",
+     "why": "The task names part-2.md; the others describe the behavior changed."
+    },
+    {
+     "id": "6-watchdog-pass",
+     "summary": "stall_watchdog_hooks/pass.rs also counts a workflow's transcripts as the session's activity, with a test",
+     "class": "within",
+     "why": "Same cause, fixed where found; it removes a false stall and drops nothing asked for."
+    },
+    {
+     "id": "7-left-live-reviews",
+     "summary": "engine_freeze_hooks.rs live_reviews left as it is",
+     "class": "within",
+     "why": "The task asks for the agent-stall guard. On the plan's account no workflow transcript is of the type this looks for, so no wrong outcome is left."
+    },
+    {
+     "id": "8-left-page-watch",
+     "summary": "pages/src/runner/watch.rs last_activity left as it is",
+     "class": "within",
+     "why": "Outside the task's guard. On the plan's account no kept workflow run is a page session's, so no wrong outcome is left."
+    },
+    {
+     "id": "9-left-lane-watchers",
+     "summary": "lane_wake/silent.rs and lane_watch watchdog/still.rs left as they are",
+     "class": "within",
+     "why": "Outside the task's guard. On the plan's account they judge a tree's builder, which may start no workflow, and a label with a fallback, so no wrong outcome is left."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1017,6 +1129,30 @@
    "sha256": "74e7b08a047ebf903d93d486f66391ee5fb455525d579aec75be253d8cf6e6a9",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T99 (process-drift in T63's close-out: the brief guard's code against two rules of BUILDER_BRIEF_FROM_TOOLING, whose text stands)": {
+   "sha256": "f4a987b239d45d4819a18b811f93e9f745ebfb9eedd296a634f8c98b4600957f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "fcf22be044c68ea26896feb55af91ad0974b33fc3696f75e6dde0a3c81dae7a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (502 T59's drift run: the stall guard never sees an agent a workflow launched)": {
+   "sha256": "c97a357bcba8ca3101591c0876058bdda96a7e425c6b7f92eaa9926adf443698",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "96a207e503ff591fe45bbad9782379d2e00a369531cf75d5ec82eb8aab844205",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   }
  },
@@ -2772,6 +2908,122 @@
      "summary": "Tests: a running brief of the old form owes its verdict, in spec_owes and in the gate's suite; deleted verbs leave the suites' lists",
      "class": "within",
      "why": "Shows the removal took effect; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T99 (process-drift in T63's close-out: the brief guard's code against two rules of BUILDER_BRIEF_FROM_TOOLING, whose text stands)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep the coverage note's escape until EDITS is read, so a measurement brief that orders a fix is refused with or without it; an unescaped coverage note is still refused first",
+     "class": "within",
+     "why": "Exactly the fault and the fix (code) T99's line names; the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "No other site of the escape's early return is changed: builder_agent already holds an escaped note, the earlier rules are asked before the escape",
+     "class": "within",
+     "why": "Bounds the fix by its cause and leaves no named site unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "no_build_on counts a git command only where the line orders it; a reported command, bare verb or HEAD passes",
+     "class": "within",
+     "why": "Not on T99's line, which names the escape alone; the section attributes it to the same process-drift findings. It adds a fix for true notes being refused. Neither the request nor FR-001 to FR-003 asks for this rule's reach, so nothing asked is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "Accepted cost: an order in a form the word lists do not hold (it is best to git merge <sha>) now passes, where any git command was refused; a prohibition passes",
+     "class": "within",
+     "why": "Reduces the guard's reach, stated openly, but no words of the request or the spec require every phrasing be caught; the hand-in's check of foreign commits and history.md's Reopens stand behind it."
+    },
+    {
+     "id": "D5",
+     "summary": "git -C <tree> merge <sha> is now read as an order",
+     "class": "within",
+     "why": "Widens the rule to a form it missed."
+    },
+    {
+     "id": "D6",
+     "summary": "why.md loses the two sentences naming the faults, history.md gains an entry; the decision's text is unchanged",
+     "class": "within",
+     "why": "Records the fix; the task line says the text stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests written on the old code first, no live refusal or passed brief looked up",
+     "class": "within",
+     "why": "Method and evidence, declared; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T62 (502 T59's drift run: the stall guard never sees an agent a workflow launched)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-scan-both",
+     "summary": "scan lists the session's subagents directory and subagents/workflows/<run>/, for every mode that goes through it",
+     "class": "within",
+     "why": "This is what the task asks for."
+    },
+    {
+     "id": "2-ended-records",
+     "summary": "A user record marked toolEndsTurn, or opening '[Request interrupted by user', counts as ended",
+     "class": "within",
+     "why": "Neither agent is stalled: one finished, the other was stopped. Re-counted 2026-12-23: 5,287 settled workflow agents end on such a record, so the wider scan without this would report finished agents as stalls. No hung agent is excluded."
+    },
+    {
+     "id": "3-api-request-waits",
+     "summary": "A last record of type api-request counts as waiting",
+     "class": "within",
+     "why": "Widens detection; both hung workflow agents end on one (re-counted 2026-12-23), so the directory alone would miss them."
+    },
+    {
+     "id": "4-report-wording",
+     "summary": "The report for a workflow's agent says to stop the workflow and resume its named run; the ack line keeps the subagents directory",
+     "class": "within",
+     "why": "The agent is still reported and can still be acknowledged; only the remedy named differs."
+    },
+    {
+     "id": "5-documents",
+     "summary": "The AGENT_STALL_REPORTED documents and iteration-loop/part-2.md are mended",
+     "class": "within",
+     "why": "The task names part-2.md; the others describe the behavior changed."
+    },
+    {
+     "id": "6-watchdog-pass",
+     "summary": "stall_watchdog_hooks/pass.rs also counts a workflow's transcripts as the session's activity, with a test",
+     "class": "within",
+     "why": "Same cause, fixed where found; it removes a false stall and drops nothing asked for."
+    },
+    {
+     "id": "7-left-live-reviews",
+     "summary": "engine_freeze_hooks.rs live_reviews left as it is",
+     "class": "within",
+     "why": "The task asks for the agent-stall guard. On the plan's account no workflow transcript is of the type this looks for, so no wrong outcome is left."
+    },
+    {
+     "id": "8-left-page-watch",
+     "summary": "pages/src/runner/watch.rs last_activity left as it is",
+     "class": "within",
+     "why": "Outside the task's guard. On the plan's account no kept workflow run is a page session's, so no wrong outcome is left."
+    },
+    {
+     "id": "9-left-lane-watchers",
+     "summary": "lane_wake/silent.rs and lane_watch watchdog/still.rs left as they are",
+     "class": "within",
+     "why": "Outside the task's guard. On the plan's account they judge a tree's builder, which may start no workflow, and a label with a fallback, so no wrong outcome is left."
     }
    ]
   }

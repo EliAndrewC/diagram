@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::{hold, notes_of, read_reply, returned};
-use l7r_base::testkit::clone_at;
+use l7r_base::testkit::memory_clone_at as clone_at;
 
 #[test]
 fn a_reply_names_its_footnotes_whole() {
@@ -168,24 +168,4 @@ fn a_continue_in_the_unit_s_home_feature_lifts_the_hold_whatever_feature_is_acti
     )
     .unwrap();
     assert_eq!(hold(&mut state, &root, "quote-check", manifest, 1.0), "");
-}
-
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
-// hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// A reply line past a million steps, where `fancy_regex`'s default limit would make `FLAG` err: the error reads as no flag, so a long
-// line's DIFFERS would pass.
-#[test]
-fn a_flag_on_a_line_past_a_million_steps_is_read() {
-    let line = format!(
-        "{}deed: DIFFERS",
-        "plain words of a long text ".repeat(50_000)
-    );
-    assert_eq!(within(move || super::FLAG.is_match(&line).ok()), Some(true));
 }

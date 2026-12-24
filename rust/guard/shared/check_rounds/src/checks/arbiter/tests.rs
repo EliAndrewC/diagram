@@ -14,7 +14,7 @@ use crate::checks::{common_dir, OWED};
 use l7r_base::builder_pool::{self, Tree};
 use l7r_base::iso::epoch;
 use l7r_base::pyjson::py_text;
-use l7r_base::testkit::clone_at;
+use l7r_base::testkit::memory_clone_at as clone_at;
 
 fn ruled(root: &Path, rows: &[Value]) {
     let body: String = rows.iter().map(|r| r.to_string() + "\n").collect();
@@ -575,7 +575,7 @@ fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
 #[test]
 fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     let git = |at: &Path, args: &[&str]| {
-        let said = l7r_base::tool::ask(at, "git", args, "");
+        let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
         assert!(said.ok(), "git {args:?}: {}", said.err);
     };
     let held = l7r_base::tempdir::TempDir::new("arbiter-home-root");

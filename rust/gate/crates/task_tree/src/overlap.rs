@@ -19,10 +19,12 @@ use crate::tasks_of::{spec_of, task_line};
 // as `staging` holds them, as the brief does.
 pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: bool) -> String {
     let trees = builder_pool::read(&p.common);
+    // the logs read once for all the queues, as the ranking reads them: read again for each, they were half of a brief's processor time
+    let reads = queue::Reads::of(&p.clone, &p.common);
     let all: Vec<(Board, String)> = queue::queues(&p.clone)
         .iter()
         .filter_map(|dir| {
-            let b = queue::board(&p.clone, &p.common, dir, &trees).ok()?;
+            let b = queue::board_in(&p.clone, dir, &trees, &reads).ok()?;
             Some((b, under(p, dir)))
         })
         .collect();

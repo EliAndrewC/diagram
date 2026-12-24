@@ -293,7 +293,7 @@ mkdir -p "$WT5/docs/settings" && { grep -E '"file": ?"scripts/' "$HERE/../../doc
 # 494 T93: the push sets no git setting. One that stops for want of them names each and the command that sets them, and the push after it lands
 push5() { OUT=$(cd "$WT5" && HOME=$TMP CLONE_MAIN="$FMAIN5" CLONE_GITHUB="$FMAIN5" "$SYNC" push 2>&1); RC=$?; }   # CLONE_GITHUB: the fixture main stands in for GitHub (GUARD_EDIT_OK: feature 130 made origin = GitHub)
 push5; check "a push from a bare fixture (no updateInstead, no identity) stops" 1 "$RC"
-for key in user.email receive.denyCurrentBranch merge.plan-review.driver; do
+for key in user.email receive.denyCurrentBranch merge.plan-review.driver merge.plan.driver; do
   case $OUT in *"git setting $key is missing on $FMAIN5 - set it: make -C $FMAIN5 git-settings"*) echo "ok    ...naming $key and the command that sets it" ;; *) echo "FAIL  the stopped push did not name $key: $OUT"; FAILED=1 ;; esac
 done
 [ -z "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch || true)" ] && echo "ok    ...and sets nothing itself" || { echo "FAIL  the push set updateInstead"; FAILED=1; }

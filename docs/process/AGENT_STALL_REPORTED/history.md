@@ -65,3 +65,14 @@
 - **Taken**: the text stands, decided before the conversion ("A background agent whose transcript ends on a tool result, unchanged for 5 minutes, is reported at the session's next prompt"), and the code is to follow, filed as 502 T62.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a stalled agent launched by a workflow is reported neither at a prompt nor by the watch, so the session goes on waiting for it. No ruling narrowed `stall_shape`.
 - **Reopens**: a workflow is found to tell the session itself of each of its agents that hangs, so a report at the prompt only repeats a stall already announced (502 T62).
+
+## 2026-12-23: a workflow's agents are read too (502 T62)
+
+- **Weighed**: `scan` read the `subagents` directory alone. Of the transcripts kept on 2026-12-23, 5,357 are workflow agents', in
+  `subagents/workflows/<run>/`, and 5,287 of those end on a `user` record though they finished: their structured answer's tool
+  result, marked `toolEndsTurn`. Two workflow agents had hung, 20 and 29 hours before, each on an `api-request`, a record the harness
+  writes after the `user` record as it asks the model; neither was reported.
+- **Taken**: `stall_reported` reads the workflow directories and names the run to resume. `stall_shape` counts an `api-request` as
+  waiting, and a `toolEndsTurn` result or an interruption as ended.
+- **Rejected**: reading the directories with the old shape, which would have reported every finished workflow agent at every prompt.
+- **Reopens**: the harness stops writing `toolEndsTurn`, or a workflow is found to tell the session of each of its agents that hangs.

@@ -143,14 +143,8 @@ fn ids_of_two_widths_are_one() {
 }
 
 fn git_at(at: &Path, args: &[&str]) {
-    let out = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(args),
-    )
-    .unwrap();
-    assert!(out.status.success(), "git {args:?}");
+    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}");
 }
 
 // A rev's tasks read whole - its archive's parts in the index's order (a part's header line dropped), then the flat tail, then

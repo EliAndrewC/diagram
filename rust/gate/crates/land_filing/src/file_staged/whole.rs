@@ -194,8 +194,8 @@ fn said(row: Row, tree: &Path, at: &Path, base: &str) -> Result<Vec<String>, Str
         delta_base::with(base, || l7r_gate_checks::checks::cli(&args, at))
     };
     Ok(match row {
-        // An ident's generated `refs.json` is left out: `staging`'s is written by the filing's own door, and on `develop` a stale one
-        // stands until the promotion by decision (`fast_track.rs`'s opening), or a close-out's fix round could not start there.
+        // An ident's generated `refs.json` is left out: `staging`'s is written by the filing's own door and `develop`'s by the lay
+        // (`fast_track/refs.rs`), and a close-out's fix round must start on `develop` whatever a list there says.
         Row::Idents => refused(&check(&["process-idents", &root]), &|l| {
             !l.contains(" problem(s); ") && !l.contains("make process-refs IDENT=")
         }),

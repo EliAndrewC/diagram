@@ -618,6 +618,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T64 (on 2026-12-21 five hand-ins were refused for a tooling fix whose task was filed and prioritized but did not cite the ruling)": {
+   "sha256": "1dd327a01c4e115986f075dc74cfc6b256439f2feb6669918b7f28f75f1c367b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "1589d98e5866a2bf32736112969aebdf0ae5465265c659035969993dc6560bf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T43 (a stub lost its body where a hand kept both sides of git's narrowed conflict, not in the hand-in's merge)": {
+   "sha256": "fbe6564cf1c57f26daff6d6eec903b8f46d37f7caa2803eb08e03f2a2c07a477",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "14dc59cdc44bf423ec7eb2ac670211c60740a96a967ddaee52413c67ed64fcd2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4957,6 +4981,117 @@
      "why": "The line asks for one hand-in and points to T46's replay as the way to measure the saving."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T64 (on 2026-12-21 five hand-ins were refused for a tooling fix whose task was filed and prioritized but did not cite the ruling)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The tick's refusal says that no open task cites the held fix's ruling and names the citation to add, where it goes and what then lets the tick pass; one refusal is read by make tick, the hand-in and the landing.",
+     "class": "within",
+     "why": "It is what the task's line asks for, in the refusal the line names. An open task of any feature counts as citing, and a pending row naming an open task counts too, which matches the reading that sets the hold."
+    },
+    {
+     "id": "D1",
+     "summary": "The hold is unchanged: no near wording of a trigger is accepted as a citation.",
+     "class": "within",
+     "why": "The task's line asks for the refusal's words, not for a looser hold. Nothing in the request asks for near matches."
+    },
+    {
+     "id": "D2-held-anyway",
+     "summary": "The line is left out for the ruling's own task and the feature's closing, which are held whatever is cited.",
+     "class": "within",
+     "why": "The line's case is a tick held only because the citation is missing. Here a citation frees nothing, so the advice would be false."
+    },
+    {
+     "id": "D2-pending",
+     "summary": "The line is left out for a fix made and pending on another open task, which the refusal already names.",
+     "class": "within",
+     "why": "An open task is already named for the fix, so the silence the task reports is not present."
+    },
+    {
+     "id": "D2-other-trigger",
+     "summary": "The line is left out for a ruling whose trigger is not an ask: one (hour:, round:, reversal:).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line speaks of the ruling's trigger without limiting its form, so this leaves some held ticks without the new words. By the plan's account no line can cite such a trigger, so there is no citation to name, and naming one would send the session to add text that frees nothing, against the task's own purpose."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "That a trigger of another form cannot be cited at all is not fixed here; it is filed as 519 T74, to land before 519 T35.",
+     "class": "within",
+     "why": "Fixing it changes what counts as a citation for the tick, the builders' queue and the brief, where this task asks for the refusal's words. The defect is stated with its count and method, and filed with a landing order rather than dropped."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The builders' queue, which waits on the same reading, keeps its behavior.",
+     "class": "within",
+     "why": "The task's line asks for the tick's refusal only, and the queue prints no refusal to the hand-in."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a stub lost its body where a hand kept both sides of git's narrowed conflict, not in the hand-in's merge)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cause",
+     "summary": "The body was lost in c7e8c21568, a hand-settled git merge staging, not in the hand-in's merge; the carry's and hand-in's section rule is left as it is",
+     "class": "within",
+     "why": "The task line asks to find why the stubs were resolved this way; the plan answers it with a replay and moves the fix to where the loss happened. Correcting the line's guess at the commit drops nothing it asks for."
+    },
+    {
+     "id": "built-1",
+     "summary": "A git merge driver for plan.md and its parts, by the carry's section rule, set by make git-settings",
+     "class": "within",
+     "why": "Removes the found cause at its source; it is in addition to the refusal the line asks for, not in place of it."
+    },
+    {
+     "id": "built-2",
+     "summary": "Spec lint check 12 refuses a stub heading with no word under it, at its line",
+     "class": "within",
+     "why": "This is the refusal the task line asks for, run at the filing, the first tier and the push."
+    },
+    {
+     "id": "D1",
+     "summary": "The driver declines the cases the section rule cannot settle in one file and leaves git's ordinary conflict",
+     "class": "within",
+     "why": "The line asks for a refusal or a rebuild, not that every merge settle by itself; a declined case behaves as today and a body lost there is still refused by check 12."
+    },
+    {
+     "id": "D2",
+     "summary": "The driver acts in git merge alone, not in a cherry-pick or merge-tree",
+     "class": "within",
+     "why": "The loss was in a git merge; the carry, hand-in and filings keep their own section rule, and check 12 reads the result however it was made."
+    },
+    {
+     "id": "D3",
+     "summary": "A gutted stub is refused with the fix printed, not rebuilt",
+     "class": "within",
+     "why": "The task line offers either: refuse or rebuild."
+    },
+    {
+     "id": "D4",
+     "summary": "Only a stub heading with no word under it is refused; an Approach a builder wrote as prose with no numbered items passes",
+     "class": "within",
+     "why": "The line's object is a stub left without its items, its body dropped to bare headings. Each of the two headings is checked by itself, so that loss is refused; a builder's written prose is not a stub that lost its body."
+    },
+    {
+     "id": "sites",
+     "summary": "tasks.md, plan-review.json and request.md get no change",
+     "class": "within",
+     "why": "The line is about plan stubs; the plan gives for each file why the shared-body loss cannot happen there or is already covered."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6311,6 +6446,113 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "By the plan, that part's own line asks for a count first and the two-day count cannot be taken before 2026-12-25T20:30Z, so its condition cannot be met now. T81's line as bundled does not ask for it. The GM's T91 words are about protecting unsaved work, and a lost swap leaves the tree held with its work. It is filed with a landing point, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "082e6dd4fc8151c92c13c84faa8dad67f685d70d076b47ad8187fa585c31d91f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The tick's refusal says that no open task cites the held fix's ruling and names the citation to add, where it goes and what then lets the tick pass; one refusal is read by make tick, the hand-in and the landing.",
+     "class": "within",
+     "why": "It is what the task's line asks for, in the refusal the line names. An open task of any feature counts as citing, and a pending row naming an open task counts too, which matches the reading that sets the hold."
+    },
+    {
+     "id": "D1",
+     "summary": "The hold is unchanged: no near wording of a trigger is accepted as a citation.",
+     "class": "within",
+     "why": "The task's line asks for the refusal's words, not for a looser hold. Nothing in the request asks for near matches."
+    },
+    {
+     "id": "D2-held-anyway",
+     "summary": "The line is left out for the ruling's own task and the feature's closing, which are held whatever is cited.",
+     "class": "within",
+     "why": "The line's case is a tick held only because the citation is missing. Here a citation frees nothing, so the advice would be false."
+    },
+    {
+     "id": "D2-pending",
+     "summary": "The line is left out for a fix made and pending on another open task, which the refusal already names.",
+     "class": "within",
+     "why": "An open task is already named for the fix, so the silence the task reports is not present."
+    },
+    {
+     "id": "D2-other-trigger",
+     "summary": "The line is left out for a ruling whose trigger is not an ask: one (hour:, round:, reversal:).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line speaks of the ruling's trigger without limiting its form, so this leaves some held ticks without the new words. By the plan's account no line can cite such a trigger, so there is no citation to name, and naming one would send the session to add text that frees nothing, against the task's own purpose."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "That a trigger of another form cannot be cited at all is not fixed here; it is filed as 519 T74, to land before 519 T35.",
+     "class": "within",
+     "why": "Fixing it changes what counts as a citation for the tick, the builders' queue and the brief, where this task asks for the refusal's words. The defect is stated with its count and method, and filed with a landing order rather than dropped."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The builders' queue, which waits on the same reading, keeps its behavior.",
+     "class": "within",
+     "why": "The task's line asks for the tick's refusal only, and the queue prints no refusal to the hand-in."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "fadfa84d142f954003511ba231df2903b6a8270d198c3c6a8f941ba9c2b5eaa6",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "cause",
+     "summary": "The body was lost in c7e8c21568, a hand-settled git merge staging, not in the hand-in's merge; the carry's and hand-in's section rule is left as it is",
+     "class": "within",
+     "why": "The task line asks to find why the stubs were resolved this way; the plan answers it with a replay and moves the fix to where the loss happened. Correcting the line's guess at the commit drops nothing it asks for."
+    },
+    {
+     "id": "built-1",
+     "summary": "A git merge driver for plan.md and its parts, by the carry's section rule, set by make git-settings",
+     "class": "within",
+     "why": "Removes the found cause at its source; it is in addition to the refusal the line asks for, not in place of it."
+    },
+    {
+     "id": "built-2",
+     "summary": "Spec lint check 12 refuses a stub heading with no word under it, at its line",
+     "class": "within",
+     "why": "This is the refusal the task line asks for, run at the filing, the first tier and the push."
+    },
+    {
+     "id": "D1",
+     "summary": "The driver declines the cases the section rule cannot settle in one file and leaves git's ordinary conflict",
+     "class": "within",
+     "why": "The line asks for a refusal or a rebuild, not that every merge settle by itself; a declined case behaves as today and a body lost there is still refused by check 12."
+    },
+    {
+     "id": "D2",
+     "summary": "The driver acts in git merge alone, not in a cherry-pick or merge-tree",
+     "class": "within",
+     "why": "The loss was in a git merge; the carry, hand-in and filings keep their own section rule, and check 12 reads the result however it was made."
+    },
+    {
+     "id": "D3",
+     "summary": "A gutted stub is refused with the fix printed, not rebuilt",
+     "class": "within",
+     "why": "The task line offers either: refuse or rebuild."
+    },
+    {
+     "id": "D4",
+     "summary": "Only a stub heading with no word under it is refused; an Approach a builder wrote as prose with no numbered items passes",
+     "class": "within",
+     "why": "The line's object is a stub left without its items, its body dropped to bare headings. Each of the two headings is checked by itself, so that loss is refused; a builder's written prose is not a stub that lost its body."
+    },
+    {
+     "id": "sites",
+     "summary": "tasks.md, plan-review.json and request.md get no change",
+     "class": "within",
+     "why": "The line is about plan stubs; the plan gives for each file why the shared-body loss cannot happen there or is already covered."
     }
    ],
    "verdict": "CLEAR"

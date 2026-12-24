@@ -291,13 +291,18 @@ mod tests {
     #[test]
     fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
         let named = l7r_base::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
+        // the plain word first: the pattern over every line of every agent file was most of the test's time
+        let says_edit = |l: &str| l.to_ascii_lowercase().contains("edit");
         let agents =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents");
         let mut naming = Vec::new();
         for entry in std::fs::read_dir(&agents).unwrap() {
             let path = entry.unwrap().path();
             let text = std::fs::read_to_string(&path).unwrap();
-            for line in text.lines().filter(|l| named.is_match(l).unwrap()) {
+            for line in text
+                .lines()
+                .filter(|l| says_edit(l) && named.is_match(l).unwrap())
+            {
                 let at = path.file_name().unwrap().to_string_lossy().into_owned();
                 let held = line.contains(NO_EDIT);
                 assert!(held, "{at}: no-edit line not `{NO_EDIT}`: {line}");

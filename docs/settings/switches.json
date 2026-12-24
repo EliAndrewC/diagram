@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "9",
-    "why": "the GM, 2026-12-23: go to 9 now and back off if it seems to hurt (RN-252)",
+    "state": "5",
+    "why": "memguard's third kill at 11:24 PM ET on 2026-12-23, 8.2 GB in use; five until the memory cap rises at 1 AM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T01:24:04Z"
+    "utc": "2026-12-24T04:25:00Z"
   },
   "builders-light": {
     "state": "9",
@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "10",
-    "why": "the GM, 2026-12-23: inch up toward 12 places and 9 builders, a look after each step",
+    "state": "6",
+    "why": "memguard killed a second process at 11:17 PM ET on 2026-12-23, 8.5 GB in use; six until the memory cap rises at 1 AM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T00:21:48Z"
+    "utc": "2026-12-24T04:18:27Z"
   }
 }

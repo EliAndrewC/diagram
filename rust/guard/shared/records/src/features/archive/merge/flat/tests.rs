@@ -3,7 +3,6 @@
 // both sides created; a task ticked on both sides kept once; an edit of an older entry and a deletion left.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::super::resolve;
 use super::RULE;
@@ -16,11 +15,8 @@ const TASKS_HEAD: &str = "# 465-x - the ticked tasks, archived by `make tick`\n\
 const PLAN_HEAD: &str = "# 465-x - the plan's finished sections\n\n";
 
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    let o = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).unwrap();
-    (
-        o.status.success(),
-        String::from_utf8_lossy(&o.stdout).trim().to_owned(),
-    )
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    (said.ok(), said.out.trim().to_owned())
 }
 
 fn ok(root: &Path, args: &[&str]) -> String {
