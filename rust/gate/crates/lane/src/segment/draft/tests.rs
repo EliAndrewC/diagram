@@ -1,8 +1,9 @@
 // `make status-line [DRAFT=<file>]` prints the line a draft would give now and names its errors, changing nothing.
 
-use l7r_gate_core::ci::fixtures::{put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::super::format::{FILE, KEPT};
+use crate::asks::tests::repo;
 use crate::lane::tests::ask;
 
 #[test]

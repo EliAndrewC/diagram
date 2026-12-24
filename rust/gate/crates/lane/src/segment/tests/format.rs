@@ -2,7 +2,8 @@
 // where the file does not read, the last good one is used and that is said after the line; and the values that the lane fills it
 // with.
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use crate::asks::tests::{point, repo, tip};
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::super::format::FILE;
@@ -34,8 +35,8 @@ fn the_line_takes_its_words_and_order_from_the_settings_file() {
 fn the_minutes_since_a_start_reach_the_template_as_a_number() {
     let dir = repo("lane-segment-format-minutes");
     let root = dir.path();
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
+    let base = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &base);
     let ago = |minutes: f64| {
         #[expect(
             clippy::cast_possible_truncation,

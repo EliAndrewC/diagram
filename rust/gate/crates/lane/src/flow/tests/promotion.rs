@@ -7,7 +7,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::git;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING};
-use crate::lane::tests::{ask, fake};
+use crate::lane::tests::{ask_git as ask, fake};
 
 // The one walk of a plain hand-in through promotion. QUEUED FOR ONE STAGE AT A TIME: `make lane` reads the hand-in as promotion's until the
 // promotion moves `develop` to it, and as validation's from then on. ONE RUNNER STOPPED, THE OTHER'S WORK GOES ON: validation's runner is

@@ -77,3 +77,5 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
       research: rendering
 - [ ] T93 [kind: speed/tooling] [benefit: unknown, GUESS] the builder pool's record and the lane's log are parsed again at every read in one step of the tier: l7r_base::builder_pool::read_all (rust/guard/shared/base/src/builder_pool.rs) 92 parses, 42.4 of 138.0 million instructions, and lane_log::objects (rust/guard/shared/lane/src/lane_log.rs) 463 lines, 24.6 million, in lane_tier's test another_change_s_case_in_the_same_red_output... (callgrind, 2026-12-24, after 491 T88): keep the parse for the text it came from, as T88's knobs::kept does, or say why not
       research: rendering
+- [ ] T87 [perf] [kind: speed/tooling] [benefit: unknown, GUESS] the gate's test fixture repo() (rust/gate/crates/core/src/ci/fixtures.rs) makes each repository with 7 git starts: write it with none, by copying a repository made once a process or its files written as bytes, so every crate's git tests (491 T34 to T72's among them) lose them; seen by T33
+      research: rendering

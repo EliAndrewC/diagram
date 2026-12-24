@@ -4,10 +4,11 @@
 
 use std::path::Path;
 
+use crate::asks::tests::{commit, point, repo, tip};
 use serde_json::json;
 
 use super::{hand_in, lines, local, pool_log, segment, BATCH_AT};
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::put;
 
 // The clone's hand-ins taken onto `staging`: the hand-in base of the two stages, where the record is read in either layout (a
 // registry naming a coordinator's tree reads it there).
@@ -37,16 +38,13 @@ fn promoted(root: &Path, n: usize) -> (Vec<String>, String) {
     let mut commits = Vec::new();
     for k in 1..=n + 1 {
         // a subject of its own: `make lane` reads a commit whose subject main holds as carried there
-        put(root, &format!("h{k}.txt"), "h\n");
-        git(root, &["add", "-A"]);
-        git(root, &["commit", "-qm", &format!("468 T{k}: a hand-in")]);
-        let c = git(root, &["rev-parse", "HEAD"]);
+        let c = commit(root, &format!("468 T{k}: a hand-in"));
         done.push(json!({"utc": "2026-12-06T02:50:00Z", "event": "done", "detail": format!("468 T{k}"), "commit": c, "handed_in": true}));
         commits.push(c);
     }
-    let tip = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &tip]);
-    git(root, &["update-ref", "refs/heads/staging", &tip]);
+    let tip = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &tip);
+    point(root, "refs/heads/staging", &tip);
     pool_log(root, &done);
     staged(root);
     let batched = commits.pop().unwrap();
@@ -79,7 +77,7 @@ fn an_open_batch_reads_make_lanes_waiting_hand_ins_as_queued_though_no_ref_names
     assert_eq!(waiting(root), "3 waiting (3 for validation)");
     // one more handed in, on `staging` alone, is promotion's and adds nothing to validation's
     let more = hand_in(root, "468 T9");
-    git(root, &["update-ref", "refs/heads/staging", &more]);
+    point(root, "refs/heads/staging", &more);
     assert_eq!(segment(root), format!("promotion: 1 queued · {validating}"));
     assert_eq!(
         waiting(root),
@@ -93,16 +91,16 @@ fn a_hand_in_is_queued_for_one_stage_at_a_time() {
     let dir = repo("lane-segment-queued-once");
     let root = dir.path();
     staged(root);
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
+    let base = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &base);
     let c = hand_in(root, "494 T1");
-    git(root, &["update-ref", "refs/heads/staging", &c]);
+    point(root, "refs/heads/staging", &c);
     assert_eq!(
         segment(root),
         "promotion: 1 queued · validation queue empty\n"
     );
     assert_eq!(waiting(root), "1 waiting (1 for promotion)");
-    git(root, &["update-ref", "refs/heads/develop", &c]);
+    point(root, "refs/heads/develop", &c);
     assert_eq!(
         segment(root),
         "promotion queue empty · validation: 1 queued\n"
@@ -115,8 +113,8 @@ fn a_hand_in_is_queued_for_one_stage_at_a_time() {
 fn with_no_staging_every_waiting_hand_in_is_queued_for_validation() {
     let dir = repo("lane-segment-queued-origin");
     let root = dir.path();
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
+    let base = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &base);
     hand_in(root, "494 T1");
     assert_eq!(
         segment(root),

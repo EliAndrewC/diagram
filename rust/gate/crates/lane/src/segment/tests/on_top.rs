@@ -1,11 +1,11 @@
 // Where a revert would reach past its change's own files, nothing is reverted and a fix on top is filed (its entry's `why` is
 // `on-top`). The `eject` line then ejected nothing, as with a revert that cannot be made, and a stuck promotion names the cause.
 
+use crate::asks::tests::repo;
 use serde_json::json;
 
 use super::stuck::{reads5, red5, repairs, tier5};
 use super::{lines, segment};
-use l7r_gate_core::ci::fixtures::repo;
 
 #[test]
 fn a_revert_too_wide_reads_as_its_own_stuck_cause() {

@@ -3,7 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use crate::asks::tests::{commit, openable, repo, tip};
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::slots::{stamp_now, whole};
@@ -48,8 +49,12 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
         })
         .collect();
     put(root, ".git/l7r-lane/repairs.jsonl", &entries);
-    git(root, &["commit", "-q", "--allow-empty", "-m", "the batch"]);
-    let tip = git(root, &["rev-parse", "HEAD"]);
+    commit(root, "the batch");
+    // a fix-up's entry is open while its batch's ref stands where the fix-up was asked, which the queue asks of `git`
+    if rows.iter().any(|r| r.2 == "fixup") {
+        openable(root);
+    }
+    let tip = tip(root, "HEAD");
     let mut lane = String::new();
     for (r, f, kind, _, batch) in rows {
         if *kind == "fix" && !f.is_empty() {

@@ -486,6 +486,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T33 (the lane crate's segment, end, hold and lane)": {
+   "sha256": "fc1ff7990e697aa1b387b7cbf9a3c3c514cbbd5455b5f295386fed2247b133a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "113e91f81b4e06d9e57530cd2c25ffeaa82cfd47646cb845c0b991d70239b816",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "83378c49696c4d712658008edce282abd39c3a5669cc26201c5f2a2f1099716a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3464,6 +3482,134 @@
      "why": "They check that the kept rows are used and never stale; they narrow nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the lane crate's segment, end, hold and lane)",
+    "### T33 Approach (checklist part A)",
+    "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "A trait Asks in asks.rs holds the git and date questions; the segment, lane, waits and stuck readings take it, printed words and git's questions unchanged.",
+     "class": "within",
+     "why": "This is FR-001's description of the repository's state, and the task's 'git output and clock as values'."
+    },
+    {
+     "id": "2-holder-name",
+     "summary": "hold reads the tree's top by walking up to .git in place of git rev-parse; the name is the same for a checkout and a linked tree, pinned by a test.",
+     "class": "within",
+     "why": "The result is unchanged, as FR-004 asks, and a program start goes."
+    },
+    {
+     "id": "3a-plain-dir",
+     "summary": "A test that asks git nothing gets a plain directory with an empty .git.",
+     "class": "within",
+     "why": "Removes the cause of the slowness without dropping what the test checks."
+    },
+    {
+     "id": "3b-cli-tests-start-git",
+     "summary": "Tests that pass through cli get hand-written repository entries that real git accepts, so each still starts git to find the clone; they are not among the kept tests of item 4 and no count or reason is given.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 says a refactored module's unit tests run no git subprocess, SC-001 that all but the kept end-to-end tests pass with git absent from PATH, and the task line that git's output is taken as a value. These tests would fail with git absent. The section gives no reason it is impossible, and item 1's seam and item 2's walk both show the question can be answered without git. By the section's own figures a program start comes with about 25 ms of test time on the loaded host (85.6 s over 3,434 starts, an upper bound), so the GM's 10 ms mark is not shown to be met either. Clears if cli's clone question is given as a value or read without git in these tests, or if each such test is one of the at most five a module kept with its reason."
+    },
+    {
+     "id": "4-kept-real",
+     "summary": "At most five real tests a module, each with its reason in kept-slow/T33.tsv: the line and make lane readings, lane-end's carry, kept work and freed tree, the ended runner processes, the Makefile recipe, the status line script.",
+     "class": "within",
+     "why": "FR-003 and plan D4 allow up to five a module, named with a reason; the task line allows a kept one so named."
+    },
+    {
+     "id": "5-fold-and-map",
+     "summary": "Tests asking the same wiring twice are folded, each removed or folded test mapped to the one that checks its decision; sleeps become waits or go.",
+     "class": "within",
+     "why": "FR-004 asks for exactly this map."
+    },
+    {
+     "id": "6-fixtures-repo",
+     "summary": "The shared fixtures::repo, used by every gate crate, is not changed here; filed as T87, to land before T34.",
+     "class": "within",
+     "why": "It is outside T33's modules, and it is filed to land before the next task."
+    },
+    {
+     "id": "7-flow-left-out",
+     "summary": "The lane's flow tests are not part of this task's count or rewrite.",
+     "class": "within",
+     "why": "Plan D4 puts them in no module and the task line names segment, end, hold and lane."
+    }
+   ],
+   "tasks": [
+    "T33"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the lane crate's segment, end, hold and lane)",
+    "### T33 Approach (checklist part A)",
+    "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "A trait Asks holds every git and date question of the line and make lane; printed words and git's questions do not change",
+     "class": "within",
+     "why": "FR-001: decisions made on a description of the state; FR-004: behavior unchanged."
+    },
+    {
+     "id": "2-holder-name",
+     "summary": "hold finds the tree's top by walking up to .git instead of starting git; same name for a checkout and a linked tree",
+     "class": "within",
+     "why": "Same outcome with one program start less, pinned by a test on a checkout, a directory under it and a linked tree."
+    },
+    {
+     "id": "3a-plain-fixture",
+     "summary": "A test that asks git nothing gets a plain directory with an empty .git",
+     "class": "within",
+     "why": "Removes the git starts the request and FR-001 are about."
+    },
+    {
+     "id": "3b-cli-seam",
+     "summary": "cli's question of which clone a directory is in joins the seam; tests of a verb hand the clone in, and only item 4's kept tests start git",
+     "class": "within",
+     "why": "Answers round 1's finding: no unit test starts git through cli any more, as FR-001 and SC-001 ask."
+    },
+    {
+     "id": "4-kept-real",
+     "summary": "At most five real tests a module, by named kinds, each with its reason in kept-slow/T33.tsv",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module with a reason each; the GM accepts exceptions for special circumstances."
+    },
+    {
+     "id": "5-fold-and-map",
+     "summary": "Tests that ask the same wiring twice are folded, each removed or folded one mapped to the test that checks its decision; sleeps become waits on the thing itself",
+     "class": "within",
+     "why": "FR-004 and SC-002 ask for this map; D4 allows it in a tsv."
+    },
+    {
+     "id": "6-shared-fixture-filed",
+     "summary": "fixtures::repo still starts git for other crates; filed as T87, to land before T34",
+     "class": "within",
+     "why": "T33 covers the lane crate's four modules only; the shared cause is filed ahead of the next module, not dropped."
+    },
+    {
+     "id": "7-measures",
+     "summary": "Branch coverage read from the landing tier's coverage run; serial seconds and starts measured before and after; the tier's after-minutes read from the first runs that hold the work and named as owed in the report",
+     "class": "within",
+     "why": "FR-002 and FR-006 are both taken up; the tier's after figure can only be read from runs that hold the work, and it is stated as owed."
+    },
+    {
+     "id": "8-red-exit",
+     "summary": "On failure the failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The session does not excuse itself from the task on its own word."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4176,6 +4322,68 @@
      "summary": "Tests: same text gives the same kept rows, changed text gives new rows, broken then mended is refused then read",
      "class": "within",
      "why": "They check that the kept rows are used and never stale; they narrow nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "55e164f69a2a671ac5885341e385ced7902d2275095d30640f9f1b2c352a135e",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "A trait Asks holds every git and date question of the line and make lane; printed words and git's questions do not change",
+     "class": "within",
+     "why": "FR-001: decisions made on a description of the state; FR-004: behavior unchanged."
+    },
+    {
+     "id": "2-holder-name",
+     "summary": "hold finds the tree's top by walking up to .git instead of starting git; same name for a checkout and a linked tree",
+     "class": "within",
+     "why": "Same outcome with one program start less, pinned by a test on a checkout, a directory under it and a linked tree."
+    },
+    {
+     "id": "3a-plain-fixture",
+     "summary": "A test that asks git nothing gets a plain directory with an empty .git",
+     "class": "within",
+     "why": "Removes the git starts the request and FR-001 are about."
+    },
+    {
+     "id": "3b-cli-seam",
+     "summary": "cli's question of which clone a directory is in joins the seam; tests of a verb hand the clone in, and only item 4's kept tests start git",
+     "class": "within",
+     "why": "Answers round 1's finding: no unit test starts git through cli any more, as FR-001 and SC-001 ask."
+    },
+    {
+     "id": "4-kept-real",
+     "summary": "At most five real tests a module, by named kinds, each with its reason in kept-slow/T33.tsv",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module with a reason each; the GM accepts exceptions for special circumstances."
+    },
+    {
+     "id": "5-fold-and-map",
+     "summary": "Tests that ask the same wiring twice are folded, each removed or folded one mapped to the test that checks its decision; sleeps become waits on the thing itself",
+     "class": "within",
+     "why": "FR-004 and SC-002 ask for this map; D4 allows it in a tsv."
+    },
+    {
+     "id": "6-shared-fixture-filed",
+     "summary": "fixtures::repo still starts git for other crates; filed as T87, to land before T34",
+     "class": "within",
+     "why": "T33 covers the lane crate's four modules only; the shared cause is filed ahead of the next module, not dropped."
+    },
+    {
+     "id": "7-measures",
+     "summary": "Branch coverage read from the landing tier's coverage run; serial seconds and starts measured before and after; the tier's after-minutes read from the first runs that hold the work and named as owed in the report",
+     "class": "within",
+     "why": "FR-002 and FR-006 are both taken up; the tier's after figure can only be read from runs that hold the work, and it is stated as owed."
+    },
+    {
+     "id": "8-red-exit",
+     "summary": "On failure the failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The session does not excuse itself from the task on its own word."
     }
    ],
    "verdict": "CLEAR"
