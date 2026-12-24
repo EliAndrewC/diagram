@@ -1,0 +1,219 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/term.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.term_ends_group"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/history.md",
+    "docs/process/LANE_HOLD_RELEASED/ident.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "rust/gate/crates/lane/src/lane/stop.rs",
+    "rust/gate/crates/lane/src/lane/stop/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner.rs",
+    "rust/gate/crates/lane_runner/src/runner/check.rs",
+    "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/term.rs",
+    "rust/gate/crates/lane_runner/src/runner/term/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/tests.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
+    "tests/hooks/test-builder-pool-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "464 T89"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "497 T86"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "501 T45"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "501 T77"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "522 T72"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "523 T67"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane/src/lane/stop.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane/src/lane/stop/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/term.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/tests/critical.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "tests/hooks/test-builder-pool-hooks.sh"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "523 T67"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "Makefile",
+      "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/stop/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/term.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.term_ends_group"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/term/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.term_ends_group"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.kill_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.kill_refused"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
+      "rule": "LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
+      "rule": "LANE_STOPPED_BY_COMMAND.kill_refused"
+    }
+  ]
+}

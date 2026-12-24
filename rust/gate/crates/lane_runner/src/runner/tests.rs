@@ -61,6 +61,7 @@ fn idle_step() -> Result<bool, String> {
     Ok(false)
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_second_start_is_a_no_op_naming_the_first_s_pid_and_stop_now_ends_it() {
     let dir = repo("lane-start");
@@ -112,6 +113,7 @@ fn a_start_that_cannot_spawn_or_whose_runner_takes_no_lock_is_an_error() {
     assert!(none.stderr.contains("holds no lock"));
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-stop-soft");
@@ -157,6 +159,7 @@ fn runner_like(dir: &Path, name: &str, body: &str) -> PathBuf {
     exe
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_runner_deaf_to_term_is_killed() {
     let dir = repo("lane-stop-hard");
@@ -327,6 +330,7 @@ fn a_batch_run_resets_the_idle_clock_and_a_failing_step_ends_the_runner_with_its
     assert_eq!(last["why"], "error: the batch's carry raised");
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_stop_request_ends_its_own_runner_and_one_left_for_another_is_dropped() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-request");
