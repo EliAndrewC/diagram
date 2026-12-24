@@ -1,0 +1,10 @@
+# 515-money-hardware-and-light - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T01 [kind: docs/map] S1+S2+C1, queue A: nails, hinges, locks and keys, needles, scissors and small iron, pots, kettles and the tinker (diagram#52 Q1-Q4) (D1, D2, D4-D6; FR-001, FR-003 to FR-011) - briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0492, 0493, 0494, 0499, 0507, 0513, 0514 and 0515 are on staging, their checks in briefs/c1-checks.md (a2cf406f61), the last rounds closed on ask:515-c1-third-round
+- [x] T05 [kind: docs/map] What of diagram#53 waited, after T02: each `WAITS ON:` line of queue B's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D4, D6; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. Tokuyama's candles of 1861 in 0491 and Akita's fire tongs in 0520, read on the page images; the other accounts are 7f10c6182e's; no WAITS ON line of queue B is open. quote-check on 0491 and 0520 is past its cap and not run (f1-handoff.md, Session T05)
