@@ -12,7 +12,7 @@
 //    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
 //    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
-//      `queue.txt`, the reviewer notes, the review ledger and a few more), and a new month file of the review ledger;
+//      `queue.txt`, the reviewer notes, the review ledger and a few more), and a new one of them under `docs/` (`new_kept`);
 //    - a plan.md whose only change is the sections `make task-add` wrote beside the boxes filed (`sections`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
 //    - a feature's `arbiter.jsonl` whose only change is done rows appended (`done_rows`);
@@ -66,6 +66,7 @@ use super::branches::{self, short, Swap, STAGING};
 use super::common_dir;
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals_sparing};
+use new_files::{new_kept, report_path};
 
 // Why a filing stopped with `staging` unmoved.
 enum Stop {
@@ -243,19 +244,6 @@ fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
     Ok(real(&layout.coordinator()).is_some_and(|c| real(Path::new(&top)) == Some(c)))
 }
 
-// Whether `rel` is a feature's report: its `report.md` or a file under its `report/`, which `make feature-report WRITE=1` writes
-// ([`archive::report`]) and report.md links - the session's own, filed with the report.
-fn report_path(rel: &str) -> bool {
-    // the feature's own file, in either layout of `specs/`
-    let Some((_, file)) = spec_dir::feature_of(rel) else {
-        return false;
-    };
-    match file.split_once('/') {
-        None => file == archive::report::REPORT,
-        Some((dir, rest)) => dir == archive::report::DIR && rest.split('/').all(|p| !p.is_empty()),
-    }
-}
-
 // Whether `path` is one `files` names, itself or under a directory it names.
 fn named(path: &str, files: &[String]) -> bool {
     files.iter().any(|f| {
@@ -323,10 +311,10 @@ fn committed(
     }
     // a report's new files - report.md the first time, its report/ parts - are untracked, so the list above never names them
     let new = l7r_base::untracked::files(tree).ok_or("git could not list the untracked files")?;
-    // and a review ledger month file a write started
+    // and so are a review ledger month file a write started and a kept file opened under docs/ (`new_kept`)
     mine.extend(
         new.into_iter()
-            .filter(|p| report_path(p) || l7r_records::ledger::folder::is_ledger(p)),
+            .filter(|p| report_path(p) || l7r_records::ledger::folder::is_ledger(p) || new_kept(p)),
     );
     mine.sort();
     // a money backfill or a crate's row index past the md-size bar is rolled over into its parts, which go into the commit; plan.md
@@ -980,6 +968,7 @@ mod from_held;
 mod held;
 mod kept_ref;
 mod md_size;
+mod new_files;
 mod own_passes;
 mod pages;
 mod plan_rows;

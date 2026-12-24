@@ -1,8 +1,9 @@
 // A ruling filed by its own command. A ruling's row written into the coordinator's tree, while `hand-in-base` is `staged`, is
-// committed and filed onto `staging` at once through `make file-staged`'s door (`land --file-staged`, its `MSG` the ruling's and its
-// `FILES` the feature's `arbiter.jsonl`). A row left uncommitted there stops the tree's move onto `staging`'s tip once `staging`
-// changes that file too, and the coordinator's turn is then held open until it is filed. A filing that fails is said, with the
-// command that does it.
+// committed alone there and filed onto `staging` at once through `make file-staged COMMITTED=1`'s door (`land --file-staged`). A row
+// left uncommitted there stops the tree's move onto `staging`'s tip once `staging` changes that file too, and the coordinator's turn
+// is then held open until it is filed. A plain filing would commit every other edit of the session's standing in the tree too, half
+// made ones with them: r711's took a reviewer-notes index line whose part was not yet added, and `staging` went red on the dead link.
+// A commit or a filing that fails is said, with the command that does it.
 //
 // A plan review's row is written in the builder's tree that holds its task, and goes in with that builder's hand-in.
 
@@ -11,6 +12,7 @@ use std::process::Command;
 
 use l7r_base::builder_pool::Base;
 use l7r_base::layout::Layout;
+use l7r_gate_reviews::reviews::clone_lock;
 
 // Whether `tree` is the coordinator's tree of its layout, filings going to `staging`.
 fn at_staged(tree: &Path) -> bool {
@@ -38,11 +40,15 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> Str
         return String::new();
     }
     let msg = format!("arbiter: the ruling on {trigger} recorded (499 T82)");
+    let at = tree.display();
+    if let Err(why) = committed_alone(tree, &rel, &msg) {
+        return format!("arbiter-ruled: its row is written but NOT committed ({why}) - run in {at}: make file-staged MSG=\"{msg}\" FILES=\"{rel}\"\n");
+    }
     let ran = Command::new(gate)
         .args(["land", "--file-staged"])
-        .env("MSG", &msg)
-        .env("FILES", &rel)
-        .env_remove("COMMITTED")
+        .env("COMMITTED", "1")
+        .env_remove("MSG")
+        .env_remove("FILES")
         .current_dir(tree)
         .output();
     match ran {
@@ -56,12 +62,25 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> Str
                 |e| format!("{} could not run: {e}", gate.display()),
                 |o| String::from_utf8_lossy(&o.stderr).trim().to_owned(),
             );
-            format!(
-                "arbiter-ruled: its row is written but NOT filed onto staging ({why}) - run in {}: make file-staged MSG=\"{msg}\" FILES=\"{rel}\"\n",
-                tree.display()
-            )
+            format!("arbiter-ruled: its row is committed but NOT filed onto staging ({why}) - run in {at}: make file-staged COMMITTED=1\n")
         }
     }
+}
+
+// The file `rel` of `tree` committed on its HEAD as `msg`, every other change, staged or not, left as it stands. The tree's commit
+// lock is held for it, so no filing has HEAD mid-move; the filing that follows takes the lock itself.
+fn committed_alone(tree: &Path, rel: &str, msg: &str) -> Result<(), String> {
+    let _lock = clone_lock::held(tree, "make arbiter-ruled", clone_lock::WAIT)?;
+    let add = ["add", "--", rel];
+    let commit = ["commit", "-q", "-m", msg, "--only", "--", rel];
+    for args in [&add[..], &commit[..]] {
+        let ran = Command::new("git").arg("-C").arg(tree).args(args).output();
+        let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
+        if !ran.status.success() {
+            return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

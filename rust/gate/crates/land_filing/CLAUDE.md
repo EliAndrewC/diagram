@@ -13,7 +13,8 @@ says how it works and why. A changed filing extends the flow test's cases in `la
 In `src/file_staged/`:
 
 - The doors: `tick.rs` (`make tick`), `pages.rs` (`make file-pages`), `from_held.rs` (from a builder's held tree).
-- What is committed: `sections.rs` (plan sections `make task-add` wrote), `done_rows.rs` (the arbiter's done rows), `plan_rows.rs` (plan
+- What is committed: `sections.rs` (plan sections `make task-add` wrote), `done_rows.rs` (the arbiter's done rows), `new_files.rs` (a report's
+  or a kept `docs/` file's first copy, untracked), `plan_rows.rs` (plan
   reviews' ledger rows).
 - What refuses a filing: `md_size.rs`, `register.rs` (the audit register), `coverage.rs` (the reviewer notes and their ledger).
 - What is held back while the rest goes: `held.rs`, `held/closing.rs`; `kept_ref.rs` keeps the session's place beside it.
