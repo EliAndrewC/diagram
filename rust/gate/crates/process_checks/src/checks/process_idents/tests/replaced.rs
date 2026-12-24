@@ -151,3 +151,48 @@ fn a_later_run_carries_it_for_the_changed_and_the_broken_rules() {
     assert!(part.contains("On this later run"), "{md}");
     assert!(!part.contains("Rule EVERY old rule in it."), "{md}");
 }
+
+// The old history.md and its parts stand in the bundle for `reasons_sourced`: a reason carried over from them is not unsourced.
+#[test]
+fn a_conversion_s_bundle_holds_its_old_history() {
+    let root = repo("pf-replaced-history");
+    converted(&root);
+    // the old layout's history, committed before the conversion
+    let section = "### The old history.md of OLD_RULE, at ";
+    let said = super::super::replaced::history(&root, "OLD_RULE").unwrap();
+    assert!(said.contains(section), "{said}");
+    let at = format!("{DIR}/OLD_RULE");
+    let old = root.join(&at).join("decision.md");
+    std::fs::write(&old, "The rule.\n").unwrap();
+    put(
+        &root,
+        &format!("{at}/history.md"),
+        "the tool build keeps none\n",
+    );
+    put(&root, &format!("{at}/history/01.md"), "an older reason\n");
+    commit(&root);
+    std::fs::remove_file(old).unwrap();
+    std::fs::remove_file(root.join(&at).join("history/01.md")).unwrap();
+    new_ident(&root, "OLD_RULE");
+    commit(&root);
+    let md = bundle(&root, "OLD_RULE");
+    let part = md.split(section).nth(1).unwrap();
+    assert!(
+        part.contains(&format!(
+            "- {at}/history.md:\n\n````text\nthe tool build keeps none\n````\n"
+        )),
+        "{md}"
+    );
+    assert!(part.contains("an older reason"), "{md}");
+    // an ident that replaced none has no such section, and one whose old directory held no history is said so
+    let root = repo("pf-replaced-history-none");
+    put(&root, &format!("{at}/decision.md"), "The rule.\n");
+    commit(&root);
+    let said = super::super::replaced::history(&root, "OLD_RULE").unwrap();
+    assert!(said.ends_with("- none stood there\n"), "{said}");
+    new_ident(&root, "NEW_RULE");
+    assert_eq!(
+        super::super::replaced::history(&root, "NEW_RULE").unwrap(),
+        ""
+    );
+}

@@ -36,7 +36,7 @@ pub use {
 };
 mod sections;
 mod show;
-pub use show::{decision, decision_in};
+pub use show::{decision, decision_in, heading, headings_in, task_section};
 mod split;
 mod status;
 mod task;

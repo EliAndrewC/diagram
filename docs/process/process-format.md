@@ -148,9 +148,10 @@ each says what breaks it.
   having been moved to the Rust engine; four runs passed it, none holding the old text (500 T85, from
   500 T58). The converting builder's half is `decision_as_decided` in `docs/process/conversion-content-rules.md` (500 T84).
 - `reasons_sourced` (judged): each entry's reasons are taken from the source it names - the feature and task, the ruling, the
-  GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the task line of
-  each `<feature> T<n>` it names and the ruling of each `ask:` trigger (or that none was found), and the agent judges each reason
-  against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
+  GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the text of
+  each source it names (or that none was found): `<feature> T<n>`'s task line, `<feature> D<n>`, `<feature> research R<n>`, `<feature>
+  amendment <n>`, `<feature> T<n>'s plan section` or `brief`, `RN-<n>`, an `ask:` ruling. A converted ident's old `history.md` follows
+  them, a source of any entry's reason. The agent judges each reason against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
   the Edit tool's permit does not cover; the agent quotes both (US8 scenario 5).
 - `rules_testable` (judged): each named rule gives, on the card or in `why.md`, what happens when it fires, its escape (or that
   it has none), the case each escape is for - the situation it is meant to pass, not only the rule it opens - and what to do

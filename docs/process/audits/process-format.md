@@ -35,3 +35,7 @@ had format reviews that ruled `old_rules_kept` HOLDS on a bundle with no old dec
 day before and the bundle was silent. A paperwork tree now runs the kept shared build (`scripts/gates/l7r-gate.sh`), a bundle says where
 there was no old decision and is refused where git cannot tell, and the agent rules a bundle that says neither BROKEN. Weighed and not
 taken: rebuilding the coordinator's tools for each close-out (minutes a run, for a build the machine already keeps).
+
+500 T36 (2026-12-23): the bundle also gives the research sections, amendments, plan sections, briefs and reviewer notes a history entry
+names, and the `history.md` a conversion replaced. Before it, true reasons were ruled unsourced and cut in three conversions (500 T50,
+T60, T61). A brief the lane did not keep (its oldest is of 2026-12-16) is said to be not kept.

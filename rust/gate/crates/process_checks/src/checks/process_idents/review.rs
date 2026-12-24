@@ -5,7 +5,7 @@
 //
 // A first run's bundle holds the standards file and every file of the ident's directory but its measurement runs, which it only
 // names; a later run's holds what changed since the last in place of the rest (`later.rs`). A converted ident's bundle also carries
-// the `decision.md` it replaced (`replaced.rs`). Beside the bundle, `<IDENT>.files.json` keeps the text of the ident's files for the
+// the `decision.md` and `history.md` it replaced (`replaced.rs`). Beside the bundle, `<IDENT>.files.json` keeps the text of the ident's files for the
 // next run's diff.
 //
 // Each ident has a bundle of its own so that a fresh agent reads that one file and nothing under the repository, where a read would
@@ -198,11 +198,11 @@ fn bundle_with(
         let listed = if judged.is_empty() {
             "\nNo entry of history.md changed since the previous run: `reasons_sourced` has nothing new to judge.\n".to_owned()
         } else {
-            super::capture::sources(root, &judged)
+            super::capture::sources(root, &judged) + &super::replaced::history(root, name)?
         };
         let _ = write!(
             md,
-            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the task line of each `<feature> T<n>` it names, whole, the block of each `<feature> D<n>` plan decision and the ruling of each `ask:` trigger, for `reasons_sourced`{}.\n{listed}",
+            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the text of each source it names: a task's line, whole, a plan decision, amendment or section, a research section, a brief, a reviewer note, an `ask:` ruling; then, for a converted ident, the history.md it replaced, a source of any entry's reason, for `reasons_sourced`{}.\n{listed}",
             if previous.is_some() { " - on a later run, the entries new or changed since alone" } else { "" }
         );
     }
@@ -225,7 +225,7 @@ fn owed_cli(root: &Path) -> Outcome {
 }
 
 // The git common directory of `root`, absolute.
-fn common(root: &Path) -> Option<PathBuf> {
+pub(super) fn common(root: &Path) -> Option<PathBuf> {
     let done = Command::new("git")
         .arg("-C")
         .arg(root)

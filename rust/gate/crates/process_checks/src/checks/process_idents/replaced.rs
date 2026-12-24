@@ -1,4 +1,4 @@
-// The decision a conversion replaced, in its process-format bundle: `decision.md` as it stood at the conversion's base commit, found
+// The decision a conversion replaced, and its old history, in its process-format bundle: `decision.md` as it stood at the conversion's base commit, found
 // in git, for the standards' rule `old_rules_kept`. Without the old text no reader of the bundle could see that a conversion had
 // narrowed or lost a rule, since the new files read well on their own. So the bundle always says which it is: the old text, or that no
 // commit holds one. Where git cannot tell, the bundle is refused, since silence read as "nothing was replaced".
@@ -82,4 +82,36 @@ pub(super) fn section(root: &Path, name: &str, later: bool) -> Result<String, St
         place(name),
         super::review::fenced(&text)
     ))
+}
+
+// The bundle's section on the history the ident `name` held in the old layout, its parts too, at the commit [`old`] finds, for
+// `reasons_sourced`: a reason an entry carried over may stand there alone. "" for an ident that replaced no decision.
+//
+// # Errors
+//
+// [`old`]'s.
+pub(super) fn history(root: &Path, name: &str) -> Result<String, String> {
+    let Some((commit, _)) = old(root, name)? else {
+        return Ok(String::new());
+    };
+    let at = place(name);
+    let listed = git(root, &["ls-tree", "-r", "--name-only", &commit, "--", &at]);
+    let mut md = format!("\n### The old history.md of {name}, at {commit}\n\n");
+    let mut held = false;
+    for file in listed.unwrap_or_default().lines() {
+        let rel = file.strip_prefix(&at).unwrap_or(file);
+        if !super::history::holds(Path::new(rel)) {
+            continue;
+        }
+        let text = git(root, &["show", &format!("{commit}:{file}")]).unwrap_or_default();
+        md.push_str(&format!(
+            "- {file}:\n\n{}",
+            super::review::fenced(text.trim_end())
+        ));
+        held = true;
+    }
+    if !held {
+        md.push_str("- none stood there\n");
+    }
+    Ok(md)
 }

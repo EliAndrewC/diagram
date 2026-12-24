@@ -432,6 +432,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T36 (485 T60's run 2 on PLAN_REVIEWED_BEFORE_TICK could not check 8 history sources, 4 of them forms 490 T41 left; 500 T50, T60 and T61 met two more, observed 2026-12-22, method: T36's line)": {
+   "sha256": "adf742a062ce2a96673263cacf8735f925005d565547e2bc8c62e810d94506ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "9824ffccba5605bd955237b5081098204b4305f29a7d1bb53aca5982fcc859b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2663,6 +2675,78 @@
      "why": "The task is to name the behavior, not to repair the refusal; the fault is already filed once in an open task of the same feature, which is how the GM's batches treat faults, so it is scheduled and not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T36 (485 T60's run 2 on PLAN_REVIEWED_BEFORE_TICK could not check 8 history sources, 4 of them forms 490 T41 left; 500 T50, T60 and T61 met two more, observed 2026-12-22, method: T36's line)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-forms",
+     "summary": "A new module named.rs reads research R<n>, amendment <n>, a task's plan section and a task's brief, each with its text",
+     "class": "within",
+     "why": "These are the four forms T36's line names, read from the places it names; 483 D16 has the bundle carry the text each entry names."
+    },
+    {
+     "id": "2-not-found-line",
+     "summary": "A reference whose text is not found gets a line saying so, never silence",
+     "class": "within",
+     "why": "Adds information for the judge; leaves out nothing asked for."
+    },
+    {
+     "id": "3-briefs-not-kept",
+     "summary": "Briefs are read from the lane's kept .log.prompt files, the oldest of 2026-12-16; an earlier brief, 483 T33's among them, is said to be not kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T36's line names 483 T33's brief, which will not be bundled. On the plan's stated search (2026-12-23, not re-run: this review reads the bundle only) no copy of it exists, so giving its text is impossible, not awkward; every kept brief is still given, and the bundle says when one is not kept."
+    },
+    {
+     "id": "4-extra-forms",
+     "summary": "Also reads RN-<n> items and a decision id standing at a distance from its feature",
+     "class": "within",
+     "why": "Both are sources entries name, so 483 D16's rule already reaches them; the section's heading records two more forms met in the first batch."
+    },
+    {
+     "id": "5-feature-resolution",
+     "summary": "A form with no feature number takes the last one named in its clause, else the entry heading's if exactly one; otherwise the bundle says none is named. Line breaks are read as spaces",
+     "class": "within",
+     "why": "A way of finding the named source; the unresolved case is reported, not dropped."
+    },
+    {
+     "id": "6-amendment-lookup",
+     "summary": "An amendment is read from the plan, live or archived, else from spec.md or its parts",
+     "class": "within",
+     "why": "T36's line says the plan's amendment heading; the spec is an added fallback."
+    },
+    {
+     "id": "7-old-history-bundled",
+     "summary": "replaced.rs gives the ident's old history.md and parts at the commit already found; on a later run only where entries are judged",
+     "class": "within",
+     "why": "Adds a source. The later-run limit leaves it out only where no entry's reasons are being judged, so no judgment lacks it."
+    },
+    {
+     "id": "8-old-history-is-a-source",
+     "summary": "The agent file and process-format.md say the old history is a source of an entry's reason though the entry does not name it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "483 D16 has each reason taken from the source the entry names, so this relaxes that rule. Its purpose is that no reason is invented; a reason already in the replaced history was carried over, not invented by the conversion. Applied literally the rule had true reasons cut or replaced in three conversions of the first batch (the plan's item 12), which defeats that purpose, and is what the GM on 2026-12-21 wanted fixed before going on: things lots of conversions would hit over and over. It reaches only text that stood in the old history; named sources are still bundled and judged."
+    },
+    {
+     "id": "9-rest-unmoved",
+     "summary": "490 T41's three forms and every other rule of what is BROKEN stay as they are",
+     "class": "within",
+     "why": "T36 asks for no other change."
+    },
+    {
+     "id": "10-green-exit",
+     "summary": "Done is the tests plus a real PLAN_REVIEWED_BEFORE_TICK bundle holding 243 R1 and R3, 375 amendment 11, its D60, 451 T84's plan section and the old history, its size reported before and after",
+     "class": "within",
+     "why": "Covers every source T36's line names except the brief, ruled on in 3."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3239,6 +3323,76 @@
      "summary": "The flow test writes the record by hand, the workflow's steps are run dry, and the first real close-out after the landing is the proof",
      "class": "within",
      "why": "The pinned flow (handed in, offered, light tree, both ticked by one hand-in) is tested; the request asks for tests, not a real close-out before landing, and the plan says plainly that none was run."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "a0cf6e35e81000a77f5343376d2c2ba96fb073411a17c275f7fed819ae226da6",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-forms",
+     "summary": "A new module named.rs reads research R<n>, amendment <n>, a task's plan section and a task's brief, each with its text",
+     "class": "within",
+     "why": "These are the four forms T36's line names, read from the places it names; 483 D16 has the bundle carry the text each entry names."
+    },
+    {
+     "id": "2-not-found-line",
+     "summary": "A reference whose text is not found gets a line saying so, never silence",
+     "class": "within",
+     "why": "Adds information for the judge; leaves out nothing asked for."
+    },
+    {
+     "id": "3-briefs-not-kept",
+     "summary": "Briefs are read from the lane's kept .log.prompt files, the oldest of 2026-12-16; an earlier brief, 483 T33's among them, is said to be not kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T36's line names 483 T33's brief, which will not be bundled. On the plan's stated search (2026-12-23, not re-run: this review reads the bundle only) no copy of it exists, so giving its text is impossible, not awkward; every kept brief is still given, and the bundle says when one is not kept."
+    },
+    {
+     "id": "4-extra-forms",
+     "summary": "Also reads RN-<n> items and a decision id standing at a distance from its feature",
+     "class": "within",
+     "why": "Both are sources entries name, so 483 D16's rule already reaches them; the section's heading records two more forms met in the first batch."
+    },
+    {
+     "id": "5-feature-resolution",
+     "summary": "A form with no feature number takes the last one named in its clause, else the entry heading's if exactly one; otherwise the bundle says none is named. Line breaks are read as spaces",
+     "class": "within",
+     "why": "A way of finding the named source; the unresolved case is reported, not dropped."
+    },
+    {
+     "id": "6-amendment-lookup",
+     "summary": "An amendment is read from the plan, live or archived, else from spec.md or its parts",
+     "class": "within",
+     "why": "T36's line says the plan's amendment heading; the spec is an added fallback."
+    },
+    {
+     "id": "7-old-history-bundled",
+     "summary": "replaced.rs gives the ident's old history.md and parts at the commit already found; on a later run only where entries are judged",
+     "class": "within",
+     "why": "Adds a source. The later-run limit leaves it out only where no entry's reasons are being judged, so no judgment lacks it."
+    },
+    {
+     "id": "8-old-history-is-a-source",
+     "summary": "The agent file and process-format.md say the old history is a source of an entry's reason though the entry does not name it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "483 D16 has each reason taken from the source the entry names, so this relaxes that rule. Its purpose is that no reason is invented; a reason already in the replaced history was carried over, not invented by the conversion. Applied literally the rule had true reasons cut or replaced in three conversions of the first batch (the plan's item 12), which defeats that purpose, and is what the GM on 2026-12-21 wanted fixed before going on: things lots of conversions would hit over and over. It reaches only text that stood in the old history; named sources are still bundled and judged."
+    },
+    {
+     "id": "9-rest-unmoved",
+     "summary": "490 T41's three forms and every other rule of what is BROKEN stay as they are",
+     "class": "within",
+     "why": "T36 asks for no other change."
+    },
+    {
+     "id": "10-green-exit",
+     "summary": "Done is the tests plus a real PLAN_REVIEWED_BEFORE_TICK bundle holding 243 R1 and R3, 375 amendment 11, its D60, 451 T84's plan section and the old history, its size reported before and after",
+     "class": "within",
+     "why": "Covers every source T36's line names except the brief, ruled on in 3."
     }
    ],
    "verdict": "CLEAR"
