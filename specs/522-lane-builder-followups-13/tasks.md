@@ -55,3 +55,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T32 [bugfix] [kind: local/tooling] check process-idents --delta counts another change's problem as the builder's own where the delta holds a file under docs/process/process-idents/: named (rust/gate/crates/process_checks/src/checks/process_idents.rs) takes the directory's name as an ident and finds it in the problem's own fix command (519 T88's report, 2026-12-24)
       research: rendering
+- [ ] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T92, the conversion of `DOWNLOAD_COPY_MARKED_BY_GM`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

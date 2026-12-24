@@ -1,15 +1,45 @@
-# DOWNLOAD_COPY_MARKED_BY_GM: history
+## 2026-09-14: new entries go at the end of the GM's list
 
-Append-only: one dated entry a change.
+- **Weighed**: where the rule for handing the GM a source to fetch is written, once they had asked that every later one be kept in
+  the form they already worked from: in one feature's spec, in the root `CLAUDE.md` alone, or in the research guidelines.
+- **Taken**: the research guidelines, where a session reading how to handle a page it cannot open meets it, with the entry
+  appended at the end of the list and never put in its middle (242 D6, 242 T23; the GM's words are in 242's `request.md`). It is
+  `list_appended`, held at first by the text alone, because the list lay outside the repository where no check could read it.
+- **Rejected**: the spec alone, because it binds one feature and the GM asked for every later one; the root `CLAUDE.md` alone,
+  because the place that is read when the case comes up is the paragraph on pages the container cannot fetch.
+- **Reopens**: the GM stops working down the list in order.
 
-## 2026-12-07
+## 2026-10-02: the list is kept in the repository, and the GM marks a copy
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "the GM's copy of the download list" (line 47) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `rust/guard/src/guards/download_copy_hooks.rs`.
+- **Weighed**: how the GM marks their work as they go while sessions keep adding to the list: one file both write, or a canonical
+  list and a copy, with a command each way between them.
+- **Taken**: the canonical list in the repository and the GM's copy written by sync alone (313 D1, 313 D10: `sync_alone_writes`;
+  the GM's words are in 313's `request.md`). The push now checks the list against main's, which its place in the repository allows
+  (313 D11: `list_appended`), and the next number is taken under a lock every tree shares (313 D6). A sync refuses a copy that is
+  not as the last import, sync or ingest left it (313 D5: `marks_ingested_first`), and a list with uncommitted changes (313 D5:
+  `list_committed_first`). The reasons are in `why.md` under each rule.
+- **Rejected**: sessions appending to the GM's own file by hand, as they had until then, because nothing held the rule and the
+  file was in no repository; the private archive repository for the list, because the list holds no copyrighted text and research
+  sessions write to it like the rest of the record.
+- **Reopens**: a mark of the GM's is lost although both commands were used as the card says.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-12-08: the canonical list is a folder of parts
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 8 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-8: cited.
+- **Weighed**: the list as one file, 400,672 bytes by then, against the 20,000-byte bar on every tracked document.
+- **Taken**: the folder `research/to-download/`, its `part-NNN.md` files joined by whatever reads the list (477 T202).
+  `list_appended` now names the folder, an entry going at the end of the last part or into a new one. The GM's copy stays one
+  file.
+- **Rejected**: leaving the list one file past the bar, because the bar holds for every tracked document.
+- **Reopens**: the bar on a tracked document changes.
 
-| guard | what it does | escape |
-|---|---|---|
-| `download_copy_hooks.rs` | a write to the GM's copy of the download list (`academic-sources/TO-DOWNLOAD.md`) is refused with `make download-add` / `make downloads-sync` (feature 313) | `DOWNLOAD_COPY_OK` |
+## 2026-12-24: the decision's rules are named, and the hook's reach is measured
+
+- **Weighed**: whether the card says what the hook does or what was decided, the hook letting through forms of shell write that
+  the decision refuses.
+- **Taken**: what was decided, every shell write (519 T92: `sync_alone_writes`), with the forms let through named in `why.md` as a
+  fault of the code.
+- **Rejected**: narrowing the rule to the forms the hook knows, because no ruling or task ever weighed letting the others by.
+- **Reopens**: the hook refuses a command that only reads the copy, once it is taught more forms.
+- **Measurements**: one run.
+  - `measurements/results/2026-12-24T06-00-42Z/`: 9 of the 10 forms of shell write tried on the hook passed; its log held no
+    firing from 2026-11-23 to 2026-12-24, and the copy stood as the last ingest recorded it.

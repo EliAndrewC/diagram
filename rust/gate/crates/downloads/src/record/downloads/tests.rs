@@ -298,6 +298,9 @@ fn synced(tag: &str, canon: &str) -> (l7r_base::tempdir::TempDir, l7r_base::temp
     (root, inbox)
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first.
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first.
 #[test]
 fn sync_writes_the_copy_then_refuses_changes_not_ingested() {
     let canon = format!("# T\n\n{}", entry_text("1", "A", "- body"));
@@ -337,6 +340,7 @@ fn sync_writes_the_copy_then_refuses_changes_not_ingested() {
     assert!(sync(&c, "d").unwrap_err().contains("uncommitted changes"));
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first.
 #[test]
 fn ingest_records_marks_and_the_state_only_when_clean() {
     let canon = format!("# T\n\n{}", entry_text("1", "A", "- body"));
@@ -463,6 +467,7 @@ fn inbox_matches_only_names_present_files() {
     );
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn the_push_check_holds_the_list_append_only() {
     let one = format!("# T\n\n{}", entry_text("1", "A", "- body"));
@@ -496,6 +501,7 @@ fn the_push_check_holds_the_list_append_only() {
     assert!(check(&root, "HEAD")[0].contains("gone"));
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn the_selftest_passes_and_a_failure_is_named() {
     assert!(selftest_failures().is_empty());
@@ -512,6 +518,7 @@ fn draft(title: &str, pointer: &str) -> String {
     format!("### NEW. {title}\n- **[t](https://a)**\n- Fallback: see [x](https://b)\n- **Rests on it:** {pointer}\n- Blocked by: none\n")
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
     let mirror = repo("addm");
@@ -559,6 +566,7 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
     assert!(add::add(&c, &draft("T", "research/contents.json#a-section")).is_err());
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
     // a tree under `.worktrees`, its `.git` a file: the lock and the ledger are the checkout's, and a sibling tree's list counts
@@ -589,6 +597,7 @@ fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
     assert!(!root.join(".tooling/download-ids.jsonl").exists());
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn a_held_lock_is_a_refusal_naming_the_file() {
     let root = repo("addlock");

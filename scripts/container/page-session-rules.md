@@ -30,6 +30,8 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   convention, guess (searched, silent), unresearched (not yet searched). An unlabeled guess is the one failure.
 - Record the why of every research-driven rule and magic number beside the rule. A decision to ACCEPT a limitation
   records what it costs, the alternatives that were priced, and who chose.
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 - A citation is a footnote at the assertion quoting the passage verbatim from a public page a reader can open, in
   English translation marked as one (the original after). A source that cannot be read is not cited. A source only
   the GM can fetch is appended with `make download-add FILE=<draft>` to `research/to-download/` (never the GM's copy).
