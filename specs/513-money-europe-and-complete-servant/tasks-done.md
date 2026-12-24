@@ -12,3 +12,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0453 to 0455, 0461 to 0463 and 0465 on staging, their check rounds at 7df89a4644 and d53b1fb7b3; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
+- [x] T04 [kind: docs/map] The reply on diagram#48, after queues A and B land: each part and figure of Q1-Q4, its fragment file, verdict, the cities, dates and kinds found and empty, and what is still open; basket, laborer's day, coin content and rent handed over, nothing converted; the canon beside (D2, D3, D7; FR-001, FR-002, FR-006 to FR-010)
+      research: rendering
+      verify: DONE. the reply posted on diagram#48 on 2026-12-23 (issuecomment-8006472551), with the searches' follow-up on 2026-12-24, taken in by gm-assistant

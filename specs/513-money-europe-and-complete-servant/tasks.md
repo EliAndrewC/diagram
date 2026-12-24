@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T04 [kind: docs/map] The reply on diagram#48, after queues A and B land: each part and figure of Q1-Q4, its fragment file, verdict, the cities, dates and kinds found and empty, and what is still open; basket, laborer's day, coin content and rent handed over, nothing converted; the canon beside (D2, D3, D7; FR-001, FR-002, FR-006 to FR-010)
-      research: rendering
-      verify: the reply is on diagram#48
 - [ ] T05 [kind: docs/map] The reply on diagram#49, after queue C lands: each figure and term the issue lists, its fragment file and verdict, or named as already held, misread by the lead or not reached; queue A's question on London named beside the pay and fares if it stands, else that it waits; the canon beside (D4, D7; FR-001, FR-002, FR-006, FR-007, FR-009, FR-011)
       research: rendering
       verify: the reply is on diagram#49
