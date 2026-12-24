@@ -49,7 +49,7 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
         _ => None,
     };
     let exe = t.join("l7r-gate");
-    assert!(look(&common, &exe, &env));
+    assert!(look(&common, Some(&exe), &env));
     let began = SystemTime::now();
     while !t.join("said").exists() {
         assert!(began.elapsed().unwrap() < Duration::from_secs(60));
@@ -57,13 +57,13 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
     }
     let said = std::fs::read_to_string(t.join("said")).unwrap();
     assert_eq!(said, "--scratch-sweep hourly act\n");
-    assert!(!look(&common, &exe, &env));
+    assert!(!look(&common, Some(&exe), &env));
     // an hour on
     let stamp = std::fs::File::open(common.join("l7r-lane").join(STARTED)).unwrap();
     stamp
         .set_modified(SystemTime::now() - Duration::from_secs(3601))
         .unwrap();
-    assert!(look(&common, &exe, &env));
+    assert!(look(&common, Some(&exe), &env));
     // no test harness is a runner
     assert!(!sweep(&common, &env));
 }
@@ -78,7 +78,11 @@ fn with_no_shared_guard_the_runner_s_own_neighbor_sweeps_and_with_neither_nothin
     let tools = t.join("tools").display().to_string();
     let env = |k: &str| (k == "L7R_TOOLS_DIR").then(|| tools.clone());
     assert_eq!(guard(Path::new("/none/l7r-gate"), &env), None);
-    assert!(!look(&t.join("common"), Path::new("/none/l7r-gate"), &env));
+    assert!(!look(
+        &t.join("common"),
+        Some(Path::new("/none/l7r-gate")),
+        &env
+    ));
     assert!(!t.join("common/l7r-lane").join(STARTED).exists());
     assert!(free(&t).is_some() && free(&t.join("none")).is_none());
 }

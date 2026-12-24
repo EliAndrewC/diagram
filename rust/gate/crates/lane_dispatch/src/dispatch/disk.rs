@@ -65,11 +65,11 @@ fn guard(exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
 
 // A look on the runner's own environment `env`: whether a sweep was started. None is in a test harness, which is no runner.
 pub fn sweep(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
-    crate::gate::exe().is_some_and(|exe| look(common, &exe, env))
+    look(common, crate::gate::exe().as_deref(), env)
 }
 
-// [`sweep`] by the runner whose program is `exe`.
-fn look(common: &Path, exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+// [`sweep`] by the runner whose program is `exe`; with none, nothing is started.
+fn look(common: &Path, exe: Option<&Path>, env: &dyn Fn(&str) -> Option<String>) -> bool {
     // a knob that is no number is the default
     let every = knob(env, EVERY_KNOB, EVERY_S).unwrap_or(EVERY_S);
     let low = knob(env, LOW_KNOB, LOW_GB).unwrap_or(LOW_GB);
@@ -81,7 +81,7 @@ fn look(common: &Path, exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool
     if !due(since, free(common), every, low) {
         return false;
     }
-    let Some(guard) = guard(exe, env) else {
+    let Some(guard) = exe.and_then(|e| guard(e, env)) else {
         return false;
     };
     // an unstamped start would be made again at each look

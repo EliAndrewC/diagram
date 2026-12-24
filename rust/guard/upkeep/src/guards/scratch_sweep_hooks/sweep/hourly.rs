@@ -430,7 +430,7 @@ impl Round<'_> {
             return;
         }
         let to = std::iter::once(dir.join(name))
-            .chain((2..).map(|n| dir.join(format!("{name}.{n}"))))
+            .chain((2..1000).map(|n| dir.join(format!("{name}.{n}"))))
             .find(|p| std::fs::symlink_metadata(p).is_err());
         let there = to.is_some_and(|to| std::fs::rename(&part, to).is_ok());
         let item = Item {

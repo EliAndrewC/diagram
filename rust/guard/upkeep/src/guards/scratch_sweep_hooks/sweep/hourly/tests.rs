@@ -239,10 +239,7 @@ fn a_tree_whose_own_build_runs_is_passed_over_and_the_others_are_swept() {
     let said = act(&c, at(30));
     drop_held(build);
     drop_held(tool);
-    assert!(
-        said.contains("passed over, their own build runs: b1\n"),
-        "{said}"
-    );
+    assert!(said.contains("passed over, their own build runs: b1\n"));
     assert!(dir("b1").exists() && !dir("b2").exists() && !dir("coordinator").exists());
     assert!(c.cargo.join("b2/debug/incremental/a-2").exists());
     assert_eq!(entries(&c, "incremental"), 2);

@@ -24,8 +24,5 @@ fn no_sweep_ended_within_the_bound_is_said_once_an_hour_until_one_ends() {
     std::fs::write(&record, "{\"utc\":\"2026-12-24T16:00:00Z\"}\n{}\ntorn\n").unwrap();
     assert_eq!(ask(&[], now), None);
     let late = ask(&[], now + HOUR).unwrap().line;
-    assert!(
-        late.contains("for 3 hours (the last at 2026-12-24T16:00:00Z)"),
-        "{late}"
-    );
+    assert!(late.contains("for 3 hours (the last at 2026-12-24T16:00:00Z)"));
 }
