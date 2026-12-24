@@ -885,3 +885,25 @@ fn the_touched_features_are_found_in_either_layout() {
 
 // Five ways the lint could fall short of its process decision.
 mod drift;
+
+// Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.
+// A feature of the new layout has the whole tree read for its withdrawn text, not `specs/open` alone.
+#[test]
+fn check_2_reaches_the_whole_tree_from_the_new_layout() {
+    OUTSIDE.with(|_| ());
+    let root = scratch("spec-lint-new-layout");
+    let home = "specs/open/features/999-a-feature";
+    put(&root, &format!("{home}/spec.md"), GOOD);
+    put(&root, &format!("{home}/tasks.md"), TASK);
+    put(
+        &root,
+        &format!("{home}/research.md"),
+        "WITHDRAWN: the 22 ft clearance\n",
+    );
+    put(&root, "docs/outside.md", "the 22 ft clearance\n");
+    let dir = root.join(home);
+    let done = cli(&[dir.display().to_string()]);
+    assert!(done.stdout.contains("docs/outside.md"), "{}", done.stdout);
+    let found = checks_one_to_four(&dir).join("\n");
+    assert!(found.contains("docs/outside.md"), "{found}");
+}

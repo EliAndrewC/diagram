@@ -549,10 +549,7 @@ pub(super) fn build(
 
 // The tree a bundle is built from: the spec directory's, absolute, where the reviewed text is and where its verdict records.
 pub(super) fn tree_of(spec_dir: &Path) -> String {
-    let root = spec_dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new("."));
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
     std::path::absolute(root)
         .unwrap_or_default()
         .display()

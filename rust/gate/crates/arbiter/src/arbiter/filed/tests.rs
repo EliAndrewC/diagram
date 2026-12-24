@@ -28,6 +28,21 @@ fn write(d: &Path, rel: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
+// A ruling's row of a feature of the new layout, asked with the feature directory alone, is committed in the feature's own tree.
+#[test]
+fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
+    let d = world("moved", "staged");
+    let row = "specs/open/features/492-y/arbiter.jsonl";
+    write(&d, row, "{}\n");
+    // no launcher stands under the tree, so the filing after the commit is what is said to fail
+    let got = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
+    assert!(got.contains("could not run"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--name-only", "--format=", "HEAD"]).trim(),
+        row
+    );
+}
+
 // A checkout whose coordinator's tree stands at `staging`, `hand-in-base` at `base`: that tree.
 fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));

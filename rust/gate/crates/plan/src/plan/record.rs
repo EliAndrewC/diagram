@@ -463,10 +463,7 @@ pub(super) fn record_blocks(
         .collect();
     keep(&plan, &pairs);
     let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
-    let root = spec_dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new("."));
+    let root = &l7r_records::features::lookup::place_of(spec_dir).0;
     let owed: Vec<String> = if checklist(root).is_some() {
         redecided
             .iter()

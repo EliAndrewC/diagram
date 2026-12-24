@@ -156,6 +156,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T19 (a feature's tree and its neighbors are the lookup's in the plan, checks, arbiter and task-tick crates)": {
+   "sha256": "c2daefb2916c6f03d7cbd8d61fe6eda8e60c4d223472520ba5787603822445f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "1857e757125ae1f749b471d8e1fc61b55bd2074b4a2a34448c955dec530771fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1751,6 +1763,64 @@
      "summary": "After T11, before T13",
      "class": "within",
      "why": "As the task line says; the path is tested before the real move relies on it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T19 (a feature's tree and its neighbors are the lookup's in the plan, checks, arbiter and task-tick crates)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-a",
+     "summary": "Every site takes the tree's root from lookup::place_of and another feature from lookup::feature, in both layouts",
+     "class": "within",
+     "why": "FR-006 and SC-003: features are found by number through the one lookup; FR-010 has both layouts read until the move is everywhere."
+    },
+    {
+     "id": "T19-b",
+     "summary": "Nine sites beyond the task line's three (six folded in, three in the arbiter and task-tick crates) are fixed here",
+     "class": "within",
+     "why": "Same cause; it widens the task toward SC-003, which allows no tool that looks in specs/ but through the lookup."
+    },
+    {
+     "id": "T19-c",
+     "summary": "The claims crate's, the review ledger's and the transcripts' grandparents are left as they are",
+     "class": "within",
+     "why": "By the plan they are not feature directories, so neither the move nor SC-003 reaches them."
+    },
+    {
+     "id": "T19-d",
+     "summary": "A deferral to a number two directories carry is refused, saying so, where it took whichever the disk listed first",
+     "class": "within",
+     "why": "SC-003 wants the same number to give the same answer before and after the move; an arbitrary pick cannot, and a stated refusal drops nothing the GM asked for."
+    },
+    {
+     "id": "T19-e",
+     "summary": "A feature in the closed folder is closed, for a deferral and a hold, whatever its Status line says",
+     "class": "within",
+     "why": "The GM's open/ and closed/ folders are the state (FR-008, FR-012, SC-008)."
+    },
+    {
+     "id": "T19-f",
+     "summary": "holder with two features of the number still holds nothing",
+     "class": "within",
+     "why": "Behavior kept as it is and stated; the request asks nothing about duplicate numbers in a hold."
+    },
+    {
+     "id": "T19-g",
+     "summary": "Each site is tested in the new layout, the flat case run in both where one stood",
+     "class": "within",
+     "why": "The task line asks each site for a test on the new layout; the tests listed cover the sites named."
+    },
+    {
+     "id": "T19-h",
+     "summary": "Done before T12, in one landing; a claim that it cannot be done is ruled through make arbiter-ask",
+     "class": "within",
+     "why": "The task line puts it before T12, and FR-011 leaves the order in the feature; no requirement is dropped on the red exit."
     }
    ]
   }

@@ -417,6 +417,6 @@ mod tests;
 // Where task `task` of feature `no` stands now by the task map of the repository holding `spec_dir`: a plan citing a moved task by its old
 // reference reads the section where it was carried; `None` where it never moved.
 pub(super) fn moved_to(spec_dir: &Path, no: &str, task: &str) -> Option<(String, String)> {
-    let root = spec_dir.parent()?.parent()?;
-    l7r_records::features::moved::moved_to(root, no, task)
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    l7r_records::features::moved::moved_to(&root, no, task)
 }

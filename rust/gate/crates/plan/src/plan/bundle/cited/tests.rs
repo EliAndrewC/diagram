@@ -281,8 +281,16 @@ fn another_task_s_labeled_decision_is_that_task_s() {
 // stands now, its old feature's directory gone.
 #[test]
 fn a_decision_cited_by_a_moved_task_s_old_reference_is_read_where_it_stands_now() {
+    for specs in ["specs", "specs/open/features"] {
+        read_where_it_stands_now(specs);
+    }
+}
+
+// The case above, its features standing in `specs`.
+fn read_where_it_stands_now(specs: &str) {
     let root = repo();
-    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    let at = root.join(specs);
+    let (dir, other) = (at.join("461-x"), at.join("451-y"));
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
     }

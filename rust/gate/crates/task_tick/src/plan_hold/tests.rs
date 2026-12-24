@@ -136,3 +136,30 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     assert!(holder(&d).is_err());
     assert!(refusal(&tree, &d, "T01", None, "").is_err());
 }
+
+// The holder is found by its number wherever it stands: open in the other layout it holds, in the closed folder it does not.
+#[test]
+fn a_holder_in_the_new_layout_is_found_from_either() {
+    let dir = held_repo("moved");
+    let tree = root_of(&dir);
+    let by = "specs/open/features/9003-holder";
+    put(&tree, &format!("{by}/spec.md"), "**Status**: In progress\n");
+    put(&tree, &format!("{by}/tasks.md"), "- [ ] T01 a\n");
+    let (flat, moved) = (
+        tree.join("specs/9001-x"),
+        tree.join("specs/open/features/9002-y"),
+    );
+    for d in [&flat, &moved] {
+        put(d, "spec.md", HELD);
+        assert_eq!(holder(d).unwrap(), Some(tree.join(by)), "{d:?}");
+    }
+    std::fs::create_dir_all(tree.join("specs/closed/features")).unwrap();
+    std::fs::rename(
+        tree.join(by),
+        tree.join("specs/closed/features/9003-holder"),
+    )
+    .unwrap();
+    for d in [&flat, &moved] {
+        assert_eq!(holder(d).unwrap(), None, "{d:?}");
+    }
+}

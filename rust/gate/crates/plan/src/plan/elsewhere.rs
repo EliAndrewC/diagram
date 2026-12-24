@@ -46,10 +46,7 @@ pub(super) fn holding(
 // `BLOCKS=1`), or nothing where no other tree holds it.
 pub(super) fn hint(spec_dir: &Path, form: &str, holds: &dyn Fn(&str) -> bool) -> String {
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    let root = spec_dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new("."));
+    let root = &l7r_records::features::lookup::place_of(spec_dir).0;
     let n = feature.split('-').next().unwrap_or("");
     holding(&trees(root), &feature, holds).map_or_else(String::new, |t| {
         format!(

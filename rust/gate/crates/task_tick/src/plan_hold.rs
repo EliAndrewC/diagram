@@ -12,6 +12,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::{strip, SPACE_CLASS};
+use l7r_records::features::lookup::{self, At, Folder};
 use l7r_records::features::{read_text, splitlines};
 
 use crate::re;
@@ -119,21 +120,13 @@ fn holder(d: &Path) -> Raise<Option<PathBuf>> {
     else {
         return Ok(None);
     };
-    let parent = l7r_records::features::py_parent(d);
-    let prefix = format!("{n}-");
-    let mut hits: Vec<PathBuf> = std::fs::read_dir(&parent)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix))
-        .map(|e| e.path())
-        .collect();
-    hits.sort();
-    if hits.len() != 1 {
+    let root = lookup::place_of(d).0;
+    let Ok(found) = lookup::feature(At::Tree(&root), &n) else {
         return Ok(None);
-    }
-    let by = hits.remove(0);
-    Ok((state(&by)? != "closed").then_some(by))
+    };
+    let by = root.join(found.path);
+    let open = found.folder != Some(Folder::Closed) && state(&by)? != "closed";
+    Ok(open.then_some(by))
 }
 
 // The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
