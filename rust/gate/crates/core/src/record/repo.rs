@@ -64,7 +64,7 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
         let head = String::from_utf8_lossy(&data[i..i + newline]).into_owned();
         let parts: Vec<&str> = head.split_whitespace().collect();
         let body_at = i + newline + 1;
-        if parts.len() < 3 || parts[1] == "missing" {
+        if parts.len() < 3 || head.ends_with(" missing") {
             out.push(String::new());
             i = body_at;
             continue;
