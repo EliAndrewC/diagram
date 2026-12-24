@@ -321,6 +321,24 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T50": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:34:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T50-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/524-T50-triage3/reply.md"
+   }
+  },
+  "T86": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:34:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T50-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/524-T50-triage3/reply.md"
+   }
   }
  },
  "blocks": {

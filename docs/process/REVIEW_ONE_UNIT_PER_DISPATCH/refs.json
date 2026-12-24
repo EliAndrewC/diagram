@@ -93,7 +93,9 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
+    "docs/process/audits/citation-trials/524-T50.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/process/reviews/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -101,6 +103,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+    "docs/records/review-ledger/2026-12-121.md",
     "rust/gate/crates/reviews/src/reviews/prereq.rs",
     "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
     "rust/gate/crates/reviews/src/reviews/snapshot.rs",
@@ -132,6 +136,10 @@
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
+      "name": "383 T52"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
       "name": "524 T50"
     },
     {
@@ -141,6 +149,10 @@
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
       "name": "524 T81"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
+      "name": "526 T26"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
@@ -203,6 +215,26 @@
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.sent_together"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
     },
     {
       "file": "docs/process/feature-work/part-4.md",

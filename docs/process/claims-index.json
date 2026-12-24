@@ -46,6 +46,39 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/building-review.md::When you are dispatched#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "2f727da594f2c1ca",
+  "note": "one sheet and its occasion a dispatch",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/building-review.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -640,6 +673,39 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/fix-check.md::When you are dispatched#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "e13af2ebbe1b080b",
+  "note": "one map and its complaint a dispatch",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/fix-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->",
@@ -761,6 +827,39 @@
   },
   "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/glyph-check.md::When you are dispatched#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "d010ad7e2f830fa1",
+  "note": "one element on one map or sheet",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  ".claude/agents/glyph-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -2331,6 +2430,39 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/settlement-review.md::When you are dispatched#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "dc998a363b571441",
+  "note": "one map a dispatch",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/settlement-review.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -2476,6 +2608,39 @@
   },
   "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/size-audit.md::When you are dispatched#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "cc507c0dae81d84f",
+  "note": "one kind or program on one sheet",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  ".claude/agents/size-audit.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -11886,6 +12051,39 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "37fa0f74af03f405",
+  "note": "\"One unit per agent\", for the same five checks",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
@@ -12666,6 +12864,38 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "docs/process/reviews/part-1.md::Invoking a review agent: launch it EARLY, in the background, and never wait on it#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together -->",
+  "code": "5110ee64486e9fb5",
+  "note": "known (526 T26): \"Four or more of one type go as ONE workflow\" has no exception, where `sent_together` sends `size-audit` and `fix-check`, which `check-wave` does not take, as Agent calls all in the one message, 4 or more of one carrying `WAVE_OK: <reason>` in each prompt; decided: \"says to dispatch N agents in one message\"; fix: code; effect: a session with four owed size-audits or fix-checks is sent to a workflow that does not take the type, and loses a turn finding the Agent-call route; reopens: the GM adds `size-audit` and `fix-check` to the jobs `check-wave` is authorized to run, so four of either can go as one workflow",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "verdict": "DRIFTED"
+ },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->",
@@ -13087,6 +13317,72 @@
    }
   },
   "research": "45bcd5d3c35a01f0",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->",
+  "code": "205b986e5b0ff391",
+  "note": "one owed unit per agent, a check and its subject",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_ONE_UNIT_PER_DISPATCH@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit -->",
+  "code": "205b986e5b0ff391",
+  "note": "each unit's dispatch.md, written by make verify",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -34517,6 +34813,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/reviews/src/reviews/prereq.rs::units_named#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.units_counted",
+  "code": "379f4569dc48d948",
+  "note": "known (524 T81): with no `UNIT:` line or unit snapshot folder, `maps_named(prompt, pool)` counts maps, so a dispatch asking in prose about two elements of one map counts as one unit; decided: \"A review-check dispatch names one unit, a check and its subject: one naming more is refused before the agent starts\"; fix: code; effect: a wrong write passes, a hand-written glyph-check prompt naming two elements of one map and no `UNIT:` line is dispatched to one agent, which reviews them one after another; reopens: a hand-written prompt for one element is refused as two units because it names a second element of the same map only for comparison",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs::carries#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict",
@@ -34572,6 +34901,39 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/snapshot.rs::dispatch_text#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit",
+  "code": "07a78f7d868be795",
+  "note": "a whole prompt naming its one unit alone",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/rustc/src/rustc.rs::cover_ran#COVERAGE_FLOOR_FULL": {
@@ -46801,6 +47163,39 @@
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
+ "rust/guard/run_state/src/guards/pair_hooks.rs::(file)#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each",
+  "code": "9a7e830bfdf97ccd",
+  "note": "the five review checks are routed to the one-unit rule before the agent starts",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/run_state/src/guards/pair_hooks.rs::stop#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered",
@@ -47181,6 +47576,39 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/run_state/src/guards/pair_hooks/review.rs::dispatched#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded",
+  "code": "5fc8e73a716cba17",
+  "note": "logs reviews-parallel or reviews-serialized, refuses nothing",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/run_state/src/guards/pair_hooks/review.rs::glyph#GLYPH_CHECK_HOURLY": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused",
@@ -47226,6 +47654,39 @@
    }
   },
   "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/pair_hooks/review.rs::multi_unit#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each",
+  "code": "2f4d6d1d63dae889",
+  "note": "refuses, lists each unit's prompt file, no escape",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -47292,6 +47753,39 @@
    }
   },
   "research": "d3ea656107d7bef6",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/pair_hooks/state.rs::PARALLEL_SPAN_S#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded",
+  "code": "6e4e00aeefd13d93",
+  "note": "60 s, a definition, as decided",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -73127,6 +73621,71 @@
   "research": "1994beb36282b27b",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#REVIEW_ONE_UNIT_PER_DISPATCH": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit",
+  "code": "ad5ec46f5d1adafd",
+  "note": "snapshots every owed unit and points to its own dispatch.md",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#REVIEW_ONE_UNIT_PER_DISPATCH@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together",
+  "code": "ad5ec46f5d1adafd",
+  "note": "known (524 T80): the closing printf says \"dispatch %s review agent(s), ONE PER UNIT\" and never that they go out together in one message (it also speaks only of \"each Agent call\", with no word of the one workflow `sent_together` asks for at 4 or more of a type `check-wave` takes, so the same rewording should carry both); decided: \"says to dispatch N agents in one message\"; fix: code; effect: a session following the printed line may send the owed reviews one after another and wait longer for the set, with only a reviews-serialized record to show it; reopens: owed review agents sent in one message as told finish later, or fail more often, than the same units' agents sent in separate messages",
+  "pages": {
+   "REVIEW_ONE_UNIT_PER_DISPATCH": {
+    "blocks": [
+     "017db90c004362cc",
+     "f151e2f2cba4d8c5",
+     "3eb04562b5990788",
+     "1e60b0c5bb95d267",
+     "47144184f65326b1",
+     "e3e00b3953dcd8ff",
+     "b89dfee0896dc2f3",
+     "a16e499518b1e121",
+     "3c129dba48910ee2",
+     "e6a928087534d71e",
+     "c07e6dedfbb38481",
+     "282e078bb97096ec",
+     "cb359675e457699b",
+     "fffa950688e68f5c",
+     "fecad3809c6b9295",
+     "dddeb9542ee95e2d",
+     "9c59d204491246a1"
+    ],
+    "ident": "157e0bb3520a544c"
+   }
+  },
+  "research": "198b830e3c53faac",
+  "verdict": "DRIFTED"
  },
  "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
