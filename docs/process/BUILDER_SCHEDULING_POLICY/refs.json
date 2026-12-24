@@ -198,6 +198,7 @@
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+    "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
