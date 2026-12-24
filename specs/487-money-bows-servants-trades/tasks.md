@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T03 [kind: docs/map] The reply on diagram#26, after queue 1 lands: each part and figure of US1, Japan then China, its fragment file, verdict and what is still open, the canon beside (D7; FR-001, FR-002, FR-006)
+- [x] T03 [kind: docs/map] The reply on diagram#26, after queue 1 lands: each part and figure of US1, Japan then China, its fragment file, verdict and what is still open, the canon beside (D7; FR-001, FR-002, FR-006)
       research: rendering
-      verify: the reply is on diagram#26
+      verify: DONE. the reply is on diagram#26: issuecomment-7720051140, 2026-12-15, corrected by issuecomment-7956083492, 2026-12-22
 - [ ] T04 [kind: docs/map] S2+C2, queue 2: household servants by rank, diagram#27 Q1-Q4 (D3, D5, D6; FR-001 to FR-009) - briefs/s2-write.md and briefs/c2-check.md, a comment on #27 naming 0115 and what it holds for Q1 and Q4 posted before the queue starts, then the queue in the pages tree (S2b and C2b where the key cap sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
