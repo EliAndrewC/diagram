@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T10:30:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/1909094/1/42",
+ "first": "6d/6db9a60ea2fb/20261224T103006Z",
+ "gm_copies": [],
+ "keys": [
+  "dai-nihon-komonjo-18-ndl-1909094"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "6d/6db9a60ea2fb/20261224T103006Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/1909094/1/42"
+}

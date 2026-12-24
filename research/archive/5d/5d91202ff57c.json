@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T04:54:15+00:00",
+ "final_url": "https://web.archive.org/web/20250221202856id_/https://rose-ibadai.repo.nii.ac.jp/record/2000752/files/RRI_20230083.pdf",
+ "first": "5d/5d91202ff57c/20261224T045413Z",
+ "gm_copies": [],
+ "keys": [
+  "chiba-2024-edo-inbanshi"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "5d/5d91202ff57c/20261224T045413Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f838915ceebcd483a05f5923acf71a8dc3f75dc53f773928a73e484d62a02a6d",
+ "url": "https://rose-ibadai.repo.nii.ac.jp/record/2000752/files/RRI_20230083.pdf"
+}

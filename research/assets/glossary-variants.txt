@@ -19,6 +19,7 @@
 8-mat	tatami
 80-mon coin	80-mon silver
 80-mon silver	80-mon silver
+8vo	8vo
 abatis	abatis
 ablution well	ablution well
 ablution wells	ablution well
@@ -198,6 +199,7 @@ autumn assize	assize
 auxiliary post duty	sukego
 awa	Awa
 awa province	Awa
+awakening of faith	Awakening of Faith
 award a discharge	discharge from bankruptcy
 awazu	Awazu
 awazu's	Awazu
@@ -944,6 +946,8 @@ collected statutes	Collected Statutes
 collective farm	collective farm
 collective farms	collective farm
 collector	collector
+colophon	colophon
+colophons	colophon
 comb	comb
 comb fan	comb
 comb field	comb
@@ -1444,6 +1448,9 @@ drying yard	drying yard
 drying yards	drying yard
 ds/m	dS/m
 duan	duan
+duan stone	Duan stone
+duan stones	Duan stone
+duan stream	Duan stone
 ducat	ducat
 ducat's	ducat
 ducats	ducat
@@ -1648,6 +1655,8 @@ fabric is later	building fabric
 face-opening	face-opening
 facing stone	facing stone
 facing stones	facing stone
+fair copies	fair copy
+fair copy	fair copy
 fair market rent	fair market rent
 fairway	fairway
 fall line	fall line
@@ -1827,6 +1836,8 @@ five watches	night watch
 five widths	widths of cloth
 five-household group	five-household group
 five-household groups	five-household group
+five-household register	five-household register
+five-household registers	five-household register
 five-ring pagoda	five-ring pagoda
 five-ring pagodas	five-ring pagoda
 fixed courier	fixed courier house
@@ -2266,6 +2277,7 @@ great set nets	set net
 green manure	green manure
 green standard	Green Standard
 green standard army	Green Standard
+green unicorn marrow	Green Unicorn Marrow
 greenwich hospital	Greenwich Hospital
 groin	groyne
 groins	groyne
@@ -2365,6 +2377,7 @@ hakka enclosed house	weilongwu
 hakka enclosed houses	weilongwu
 hakone barrier	Hakone barrier
 hakusan	hakusan
+half a crown	half-crown
 half-crown	half-crown
 half-crowns	half-crown
 half-fold	half-fold
@@ -2697,6 +2710,8 @@ horse-load	horse-load
 horse-loads	horse-load
 horse-money	horse money
 horse-viewing room	horse-viewing room
+hosho	hosho
+hosho paper	hosho
 hot shoeing	hot-shoeing
 hot-shoe	hot-shoeing
 hot-shoeing	hot-shoeing
@@ -2733,6 +2748,8 @@ houses of assignation	assignation house
 houses of correction	house of correction
 houzhaofang	houzhaofang
 hsien	hsien
+hu brush	Hu brush
+hu brushes	Hu brush
 huai salt district	Huai salt district
 huaibei	Huaibei
 huainan	Huaibei
@@ -2741,6 +2758,7 @@ huang tao-p'o	Huang Daopo
 huang-du	huang-du
 huang-hua	huang-hua
 huanghuali	huanghuali
+huangzhou	Huangzhou
 hubei	Hubei
 huc	Huc
 hucheng he	hucheng he
@@ -2774,6 +2792,8 @@ hungry ghosts	segaki
 hutong	hutong
 hutongs	hutong
 huzhou	Huzhou-Jiaxing
+huzhou brush	Hu brush
+huzhou brushes	Hu brush
 huzhou-jiaxing	Huzhou-Jiaxing
 hyakunin isshu	Hundred Poets
 hyakusho denki	Hyakusho Denki
@@ -2886,6 +2906,10 @@ informers	informer
 ingō	cloister title
 initiate	initiate
 initiates	initiate
+ink stick	ink stick
+ink sticks	ink stick
+inkstone	inkstone
+inkstones	inkstone
 inkyo	inkyo
 inland sea	Setouchi
 inner city	Inner City
@@ -2946,6 +2970,8 @@ irimoya-roofed	irimoya
 iroha	iroha companies
 iroha companies	iroha companies
 iroha-gumi	iroha-gumi
+iron brush	iron brush
+iron brushes	iron brush
 iron cramp	iron cramp
 iron cramps	iron cramp
 iron jar	iron jar
@@ -2979,6 +3005,7 @@ itabashi	itabashi
 itago	itago
 itami	Itami
 itami sake	Itami
+iwaki paper	Iwaki paper
 iwakura	rock seat
 iwami	Iwami
 iwami-no-kami	no-kami
@@ -3660,6 +3687,7 @@ legacy of ieyasu	hundred articles
 legal tender	legal tender
 legation	legation
 legations	legation
+lengyan scripture press	Lengyan scripture press
 leping	Leping
 lesser cold	Lesser Cold
 letian	Letian
@@ -3886,8 +3914,10 @@ magariya	magariya
 magistracies	magistracy
 magistracies'	magistracy
 magistracy	magistracy
+magistrate of she	magistrate of She
 magusaba	magusaba
 mahan	Mahan
+mahavairocana sutra	Mahavairocana Sutra
 mahavira hall	Mahavira hall
 mahavira halls	Mahavira hall
 maid of all work	servant of all work
@@ -3957,6 +3987,10 @@ mat bases	mat base
 mat count	mat
 mat cover	mat cover
 mat covers	mat cover
+mat shed	mat shed
+mat sheds	mat shed
+mat-shed	mat shed
+mat-sheds	mat shed
 matebajii	matebajii
 materia medica	materia medica
 material index	material index
@@ -4102,6 +4136,7 @@ ministry of works	Ministry of Works
 minka	minka
 mino	Mino
 mino paper	Mino paper
+mino size	Mino size
 minote-zeki	minote-zeki
 mio-suji	thalweg
 mire	mire
@@ -4214,6 +4249,9 @@ mount yudono	Three Mountains of Dewa
 mountain ascetic	yamabushi
 mountain ascetics	yamabushi
 mouth silver	mouth silver
+movable type	movable type
+movable wooden type	movable type
+movable-type	movable type
 mow	mu
 mozi	Mozi
 mu	mu
@@ -4510,6 +4548,7 @@ obon	Bon
 obtain a discharge rate	discharge from bankruptcy
 ochiba	ochiba
 ocr	OCR
+octavo	8vo
 odamaki	odamaki
 odamaki-mushi	odamaki
 odawara lantern	Odawara lantern
@@ -4871,6 +4910,9 @@ pound troy	troy pound
 poyang	Lake Poyang
 ppp	PPP
 ppps	PPP
+prajna	Prajna sutra
+prajna sutra	Prajna sutra
+prajna sutras	Prajna sutra
 prayer household	prayer household
 prayer households	prayer household
 preceptor	preceptor
@@ -4959,6 +5001,7 @@ qing-dynasty	Qing dynasty
 qingming	Qingming
 qingming shanghe tu	Qingming Shanghe Tu
 qingshigao	Draft History of Qing
+qingtian	Qingtian
 qiu	qiu
 qiu jun	Qiu Jun
 qu dajun	Qu Dajun
@@ -4978,6 +5021,8 @@ quercus acutissima	kunugi
 quercus serrata	konara
 quince	quince
 quinces	quince
+quire	quire
+quires	quire
 rack it off	racking
 racked at a year	racking
 racked into	racking
@@ -4987,6 +5032,8 @@ raft-mat	raft-mat
 raft-mats	raft-mat
 rain dragon	rain dragon
 rain dragons	rain dragon
+raised character	raised characters
+raised characters	raised characters
 raised-bed river	raised-bed river
 raised-bed rivers	raised-bed river
 raising the tower	yagura
@@ -5062,6 +5109,7 @@ red-lead pill	red-lead pill
 red-lead pills	red-lead pill
 red-seal letter	red-seal letter
 red-seal letters	red-seal letter
+redressing	redressing
 reducing atmosphere	reducing firing
 reducing firing	reducing firing
 reel	reeling
@@ -5083,6 +5131,7 @@ registered tangible cultural property	Tangible Cultural Property
 regression	regression
 regular mechanic	regular mechanic
 regular mechanics	regular mechanic
+regular script	regular script
 regulator	regulator
 regulators	regulator
 rehe	Jehol
@@ -5100,6 +5149,8 @@ relay towns	relay town
 relief	relief
 relief shed	relief shed
 relief sheds	relief shed
+relief station	relief station
+relief stations	relief station
 relief work	relief works
 relief works	relief works
 relief-shed	relief shed
@@ -5590,6 +5641,7 @@ settsu	Settsu
 seven autumn grasses	seven autumn grasses
 seven sevenths	seven sevenths
 seven-hall garan	garan
+seventeen histories	Seventeen Histories
 seventh hour	seventh hour
 seventh-day rite	seven sevenths
 seventh-day rites	seven sevenths
@@ -5641,6 +5693,8 @@ shasō	shasō
 shatian	shatian
 shaved crown	shaved crown
 shaving the crown	shaved crown
+she stone	She stone
+she stones	She stone
 sheath	sheath
 sheaths	sheath
 shecang	shecang
@@ -5692,6 +5746,7 @@ shigyo-hachimon system	shigyo-hachimon
 shiitake	shiitake
 shiitake mushroom	shiitake
 shiitake mushrooms	shiitake
+shiji	Shiji
 shijin soo	four gods
 shijin-soo	four gods
 shijing	Book of Songs
@@ -5783,9 +5838,11 @@ shore seine	shore seine
 shore seines	shore seine
 shore service	shore service
 shoro	shoro
+short count	short count
 short-range spotting	spotting
 shosai	shosai
 shoshidai	shoshidai
+shosoin	Shosoin
 shotoku	Shotoku era
 shotoku era	Shotoku era
 shoucheng lu	Shoucheng Lu
@@ -5817,6 +5874,7 @@ shunkei lacquer	shunkei
 shunzhi	Shunzhi
 shuri	Shuri
 shuson	shuson
+shuzhou	Shuzhou
 shō	sho
 shōtoku	Shotoku era
 shōtoku era	Shotoku era
@@ -5910,6 +5968,7 @@ sodegarami	sodegarami
 soffit	soffit
 soffits	soffit
 soft soap	soft soap
+soft style	soft style
 soft sugar	soft sugar
 sogamae	sogamae
 soja	soja
@@ -5925,6 +5984,8 @@ song	Song dynasty
 song dynasty	Song dynasty
 song list	song list
 song lists	song list
+song style	Song style
+song type	Song style
 song yingxing	Song Yingxing
 song-dynasty	Song dynasty
 song-list	song list
@@ -5957,6 +6018,8 @@ southern song	Song dynasty
 sovereign temple	sovereign temple
 sovereign temples	sovereign temple
 sozu	sōzu
+spanish dollar	Spanish dollar
+spanish dollars	Spanish dollar
 sparrow clan	Sparrow Clan
 sparse rafter	sparse rafters
 sparse rafters	sparse rafters
@@ -6029,6 +6092,8 @@ standard errors	standard error
 standard settlement price	settlement price
 standard tree	standard trees
 standard trees	standard trees
+standing block	standing blocks
+standing blocks	standing blocks
 standing flower	standing flowers
 standing flowers	standing flowers
 staria	staio
@@ -6055,6 +6120,8 @@ steward	steward
 stewards	steward
 stewardship province	stewardship province
 stewardship provinces	stewardship province
+stick of ink	ink stick
+sticks of ink	ink stick
 still room	still-room
 still-room	still-room
 still-room maid	still-room
@@ -6182,6 +6249,8 @@ summer-green forest	summer-green
 sun tzu	Sunzi
 sun-vigil	sun-vigil
 sun-vigils	sun-vigil
+sunk character	sunk characters
+sunk characters	sunk characters
 sunzi	Sunzi
 sunzi's	Sunzi
 suo	Suo
@@ -6207,8 +6276,10 @@ survey register	kenchicho
 survey registers	kenchicho
 sus	Sus
 susuki	susuki
+sutra	sutra
 sutra house	sutra house
 sutra houses	sutra house
+sutras	sutra
 suwa	Suwa
 suwa cloth	Suwa cloth
 suwa shrine	Suwa shrine
@@ -6223,6 +6294,7 @@ suzaku-oji	Suzaku-oji
 suzaku-ōji	Suzaku-oji
 suzhou	Suzhou
 suzhou basket	bare-bones basket
+suzuri	inkstone
 swallow's nest	swallow's nest
 swallow's nests	swallow's nest
 sward	sward
@@ -6488,6 +6560,7 @@ thinning	thinning
 third point	third point
 third watch	third watch
 third-day washing	third-day washing
+thirteen classics	Thirteen Classics
 thirty guardian deities	thirty guardian deities
 thirty-koku boat	thirty-koku boat
 thirty-koku boats	thirty-koku boat
@@ -6501,6 +6574,7 @@ three cities	three great cities
 three exiles	three exiles
 three feudatories	Three Feudatories
 three great cities	three great cities
+three institutes	Three Institutes
 three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
 three mountains of dewa	Three Mountains of Dewa
@@ -6713,6 +6787,7 @@ troy pounds	troy pound
 true duty	water duty
 true leaf	true leaf
 true leaves	true leaf
+true silver	true silver
 trunk streets	trunk street
 tsinan	Tsinan
 tsinan's	Tsinan
@@ -6910,6 +6985,8 @@ vellón	vellon
 verge	verge
 verges	verge
 vermilion line	shubiki
+vermilion seal	vermilion seal
+vermilion seals	vermilion seal
 vermilion-seal	shuinchi
 vermilion-seal land	shuinchi
 vermilion-seal lands	shuinchi
@@ -7142,6 +7219,8 @@ wood-fee lodging	kichin-yado
 wood-fee lodgings	kichin-yado
 wood-money inn	kichin-yado
 wood-money inns	kichin-yado
+woodblock	woodblock
+woodblocks	woodblock
 woodstreet compter	compter
 worship hall	haiden
 worship halls	haiden
@@ -7158,6 +7237,9 @@ wudu	wudu
 wujing zongyao	Wujing Zongyao
 wuliao jiazhi zeli	Wuliao jiazhi zeli
 wusong	Wusong
+wuxing	Wuxing
+wuying dian	Wuying Hall
+wuying hall	Wuying Hall
 xiamen	Amoy
 xian	xian
 xianfeng	Xianfeng
@@ -7168,6 +7250,7 @@ xiang seven, li three	Lingqu
 xiang-gan	Xiang-Gan
 xiangbao	xiangbao
 xiangcang	shecang
+xiaochu ji	Xiaochu ji
 xiaoling	Xiaoling
 ximen qing	Ximen Qing
 xingqing	Western Xia
@@ -7290,6 +7373,7 @@ yin-yang diviner	yin-yang diviner
 yin-yang diviners	yin-yang diviner
 yin-yang master	yin-yang diviner
 yin-yang masters	yin-yang diviner
+yinzhiwen	Yinzhiwen
 yiyou	sexagenary year
 yizhan	shukuba
 yizhong	yizhong
@@ -7329,6 +7413,7 @@ yoshi	Phragmites
 yoshida shoin	Yoshida Shoin
 yoshihara	yoshihara
 yoshimune	Yoshimune
+yoshino cherry	Yoshino cherry
 yoshiwara	Yoshiwara
 yoshizu	yoshizu
 yosui	yosui
