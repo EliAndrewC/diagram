@@ -158,7 +158,7 @@ pub const RECORD: &[&str] = &[
     "rust/guard/shared/event_log",
     "rust/guard/shared/held_git",
     "rust/guard/shared/hooks",
-    "rust/guard/shared/lane",
+    "rust/guard/shared/lane_facts",
     "rust/guard/shared/records",
     "rust/guard/shared/tree_walk",
 ];
@@ -188,6 +188,7 @@ pub const CLAIMS: &[&str] = &[
     "rust/guard/shared/held_git",
     "rust/guard/shared/hooks",
     "rust/guard/shared/lane",
+    "rust/guard/shared/lane_facts",
     "rust/guard/shared/records",
     "rust/guard/shared/tree_walk",
 ];
