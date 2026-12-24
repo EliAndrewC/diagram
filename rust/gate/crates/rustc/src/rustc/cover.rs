@@ -4,7 +4,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 use std::time::Instant;
+
+use fancy_regex::Regex;
 
 use super::kept::{Covered, Kept};
 use super::{
@@ -52,14 +55,12 @@ pub(super) fn workspace_only(env: &mut BTreeMap<String, String>, script: &Path) 
     );
 }
 
+static NAME: LazyLock<Regex> = LazyLock::new(|| re(r#"(?m)^name\s*=\s*"([^"]+)""#));
+
 // A crate's package name, from its manifest.
 pub(super) fn package_name(manifest: &Path) -> Option<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    re(r#"(?m)^name\s*=\s*"([^"]+)""#)
-        .captures(&text)
-        .ok()
-        .flatten()
-        .map(|c| c[1].to_owned())
+    NAME.captures(&text).ok().flatten().map(|c| c[1].to_owned())
 }
 
 // The environment of a coverage directory's build: its build directory, `show-env`'s coverage settings, and the coverage flags moved to

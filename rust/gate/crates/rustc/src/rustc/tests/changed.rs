@@ -1,30 +1,27 @@
 // The correctness tier's crates (`changed.rs`): a `--own` run tests the crates whose own files changed since the
 // revision's merge base, not the crates built on them.
 
-use super::side::built;
+use super::fakes::git;
+use super::side::{built, built_in};
 use super::*;
 
+mod e2e;
 mod shift;
 
 fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-fn git(root: &Path, words: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(words)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {words:?}");
-}
-
 // The side tests' two crates, `b` building on `a` and declaring it reads `scripts/`, committed and marked `base`; the world runs
 // `--own base`.
 fn based(tag: &str) -> (TempDir, Held<World>) {
     let (root, world) = built(tag);
+    let world = marked(&root, world);
+    (root, world)
+}
+
+// `world` running `--own base`, the two crates of `root` committed and marked so.
+fn marked(root: &Path, world: Held<World>) -> Held<World> {
     std::fs::write(
         root.join("rust/b/Cargo.toml"),
         "[package]\nname = \"b\"\n\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n\n[dependencies]\na = { path = \"../a\" }\n",
@@ -32,14 +29,13 @@ fn based(tag: &str) -> (TempDir, Held<World>) {
     .unwrap();
     std::fs::create_dir_all(root.join("scripts")).unwrap();
     std::fs::write(root.join("scripts/x.sh"), "one\n").unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "base"]);
-    git(&root, &["branch", "base"]);
-    let world = world.map(|w| World {
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "base"]);
+    git(root, &["branch", "base"]);
+    world.map(|w| World {
         own: Some("base".to_owned()),
         ..w
-    });
-    (root, world)
+    })
 }
 
 // The crates whose test binaries ran since `from` calls, by the binary's crate letter.

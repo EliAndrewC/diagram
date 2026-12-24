@@ -1,5 +1,6 @@
 # The diagram project's operations: `make help` lists them, `make docs` writes docs/generated/make-targets.html from the `##` lines.
 # A target's `##` line is published help text: keep notes and escape markers off it.
+# PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 # Comments go above a target as `#` lines. A recipe's `: "..."` string is shell, so a backtick or $$( in it RUNS.
 # A .PHONY name with no rule still exits 0, a caller passing having run nothing: retire a target's .PHONY entry with its rule
 # (tests/hooks/test-make-only-hooks.sh section 7 fails on one, feature 449 T223).
@@ -80,6 +81,8 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -372,6 +375,7 @@ hooks-changed: hooks-test
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
@@ -664,6 +668,7 @@ HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 QUICK_BUDGET = 60
 
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 page-check:     ## [tests] write the `page` and `browser` stamps - what an asset edit owes at push (its Python tests were deleted, feature 449 FR-001b)
 	@root=$$(git rev-parse --show-toplevel) && "$$root/scripts/gates/l7r-gate.sh" stamp --write page && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser
 
@@ -866,7 +871,7 @@ check-closed:   ## [project] close the checks in flight on a page or pop-up whos
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh checks-close "$$SUBJECT" "$$REASON" $(if $(AGENT),"$(AGENT)",)
 
 arbiter-bundle: ## [project] what the round arbiter reads to rule on a tripwire or a round cap: the rounds marked new/repeated/reversing, the edits, the cascade, the oscillation (feature 375)   TRIGGER=<id the guard named> [OUT=<dir>]
-	@if [ -z "$(TRIGGER)" ] && [ -z "$(BATCH)" ]; then printf 'make arbiter-bundle: TRIGGER=<the trigger the refusal named>, or BATCH=1 for every owed round trigger at once\n' >&2; exit 2; fi
+	@if [ -z "$(TRIGGER)" ] && [ -z "$(BATCH)" ]; then printf 'make arbiter-bundle: TRIGGER=<the trigger the refusal named>, or BATCH=1 for every owed round trigger of this feature at once (TRIGGERS=<one of them> for another feature)\n' >&2; exit 2; fi
 	$(if $(MISSING_OK),$(LOGESCAPE) MISSING_OK "$$MISSING_OK",@:)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter bundle $(if $(BATCH),--batch $(if $(TRIGGERS),--triggers "$(TRIGGERS)",),"$(TRIGGER)") --root "$$(git rev-parse --show-toplevel)" $(if $(OUT),--out "$(OUT)",) $(if $(MISSING_OK),--missing-ok "$$MISSING_OK",)
 
@@ -1529,6 +1534,7 @@ record-owed: ## [project] every record check this delta owes (intro-check, recor
 ##  BETWEEN="a b"   the units revision b owes against revision a (a replay; no entry-drift)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record record-owed --root "$$(git rev-parse --show-toplevel)" $(if $(Q),--q "$$Q",) $(if $(UNANSWERED),--unanswered,) $(if $(BETWEEN),--between $(BETWEEN),)
 
+# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 record-checked: ## [project] record that a record check returned on the units it read - what answers an owed unit at the push   CHECK=<check> RESULT="<counts>" (BUNDLE=<dir> | Q=<NNNN> NOTES=<k,k> for source-reader | ... REASON="<why>")
 ##  BUNDLE=<dir>    the bundle the check read: its units, at the content it read
 ##  Q= NOTES= KEY= KIND=  the units the tree owes on that subject, at today's content - source-reader on named notes, or any check with REASON= (written to .git/l7r-records/bypass-log/)

@@ -23,6 +23,7 @@ pub const SOURCE_DIRS: [&str; 2] = [
 // string.
 pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
 // An absence note's own words: it cites no page, so no source-reader round is owed on it.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread
 const ABSENCE: &str = "no publicly readable source";
 
 // Compiles a pattern the source spells out, which therefore always compiles.
@@ -583,6 +584,9 @@ fn notes_of<'a>(rec: &'a Record, stem: &str) -> Option<&'a Keyed<String>> {
     rec.notes.get(stem)
 }
 
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread
 fn owe_page(now: &Record, base: &Record, ix: &Index, stem: &str, page: &Page, owing: &mut Owing) {
     let q = question(stem);
     if !stem.ends_with(".drawing") && !ix.headings.contains(&mark(&page.heading)) {
@@ -650,6 +654,8 @@ pub fn owed(now: &Record, base: &Record) -> Vec<Unit> {
 
 // [`owed`] where `now` and `base` hold only the questions the delta touches, and `ix` the whole base's words. A page the delta
 // leaves as the base has it owes nothing, since each of its words stands at the base.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes
 pub fn owed_against(now: &Record, base: &Record, ix: &Index) -> Vec<Unit> {
     let mut owing = Owing::default();
     for (stem, page) in now.pages.iter() {
@@ -753,6 +759,7 @@ fn stem_note(subject: &str) -> (&str, &str) {
 }
 
 // A unit's `reading`, the narrower words an answer still holds for under another fingerprint; "" for every other check.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands
 #[must_use]
 pub fn reading_of(rec: &Record, slug: &str) -> String {
     let (check, subject) = slug.split_once(':').unwrap_or(("", ""));
@@ -778,6 +785,7 @@ pub fn reading_of(rec: &Record, slug: &str) -> String {
     String::new()
 }
 
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
 // The fingerprint of a quote-check note's quotation, the sources it cites and the claim it backs, and of nothing else of the note.
 pub fn quotation_key(rec: &Record, slug: &str) -> String {
     let (stem, note) = stem_note(slug.split_once(':').map_or("", |p| p.1));
@@ -802,6 +810,7 @@ pub fn quotation_key(rec: &Record, slug: &str) -> String {
 }
 
 // A hash of exactly the words the unit's check reads.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read
 pub fn fingerprint(rec: &Record, slug: &str) -> String {
     let (check, subject) = slug.split_once(':').unwrap_or(("", ""));
     let (stem, note) = stem_note(subject);

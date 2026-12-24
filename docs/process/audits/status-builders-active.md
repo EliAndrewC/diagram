@@ -43,3 +43,7 @@ stage counts hold a hand-in once - on `staging` alone it is promotion's, once `d
 its `clone` (477 T745), or for any process in it, so the trees of four builders stopped at their context cap read as at work, which hid
 that they stood empty. Only a live `claude` in the tree counts now, or an in-process builder's own line; the rest are named. A tree whose
 restart is under review was counted since 497 T21; it has no builder in it, so it is named too.
+
+2026-12-24 (the GM: "If B9 isn't really idle, then can we fix whatever bug is causing it to show up as being empty in my status line?"):
+a held tree with no builder whose every task stands under `make pool-hold` reads `waiting: b9`, not `empty: b9`, and the watchdog names
+it neither as empty nor as an orphan (`watchdog::orphan::on_hold`). A hold whose date has passed counts as none.

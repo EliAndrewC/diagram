@@ -50,6 +50,8 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 - Every page is read through `make source-pages ... SOUGHT="..."`, its outcome recorded with `make source-outcome`.
 - A question's prose, its HTML comments counted, stays under 20,000 bytes (`make question-sizes`). One over it is split by its
   topics, never trimmed: no size edit drops a number, a label, a qualifier, a quoted passage or a name.
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->
 - A check reads a bundle (`make check-bundle`), never the repository, and runs only on what `make record-owed` names.
 
 ## Who the record is for

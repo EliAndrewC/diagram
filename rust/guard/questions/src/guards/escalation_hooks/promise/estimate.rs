@@ -12,37 +12,69 @@
 // past-tense words are the narrow list a measurement is written in; a miss costs one `ESTIMATE_OK`).
 
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
-
-use super::{blank, gate, matches_any, re, short, Gate, Hit, Turn, CODE, FENCE, QUOTED};
+use super::{blank, gate, matches_any, re, said, short, words, Gate, Hit, Turn};
+use super::{CODE, FENCE, ITEM, QUOTED};
 use l7r_base::log;
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
 
 // A range of hours: `6 to 12 hours`, `6-12h`, `1.5 - 3 hrs`, `between 6 and 12 hours`.
-static RANGE: LazyLock<Regex> = LazyLock::new(|| {
+static RANGE: Lazy = Lazy::new(words::hours, || {
     re(
         r"(?i)\b(?:between\s+)?\d+(?:\.\d+)?\s*(?:to|-|\x{2013}|and)\s*\d+(?:\.\d+)?\s*(?:more\s+)?(?:hours?|hrs?|h)\b",
     )
 });
 // Words of work left, on the range's line.
-static LEFT: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(?:left|remaining|remains?|until|done|to go|finish(?:ed|ing)?|complete|completion|rest of|outstanding)\b",
-    )
-});
+static LEFT: Lazy = Lazy::new(
+    |t| {
+        said(
+            t,
+            &[
+                "left",
+                "remain",
+                "until",
+                "done",
+                "to go",
+                "finish",
+                "complet",
+                "rest of",
+                "outstanding",
+            ],
+        )
+    },
+    || {
+        re(
+            r"(?i)\b(?:left|remaining|remains?|until|done|to go|finish(?:ed|ing)?|complete|completion|rest of|outstanding)\b",
+        )
+    },
+);
 // Words of time already spent: the range is a measurement.
-static SPENT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\b(?:took|spent|lasted|ran for|waited)\b"));
+static SPENT: Lazy = Lazy::new(
+    |t| said(t, &["took", "spent", "lasted", "ran for", "waited"]),
+    || re(r"(?i)\b(?:took|spent|lasted|ran for|waited)\b"),
+);
 // A lead-in that names what remains, over a list. Bare `pieces` and `steps` are not such a lead-in: `Steps landed today:` names work
 // done; `remaining pieces` and `steps left` still match through `remaining` and `left`.
-static REMAINS: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?i)\b(?:left|remaining|remains?|to go|to do|outstanding|still open|not yet)\b")
-});
-static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:[-*]|\d+[.)])\s+\S"));
+static REMAINS: Lazy = Lazy::new(
+    |t| {
+        said(
+            t,
+            &[
+                "left",
+                "remain",
+                "to go",
+                "to do",
+                "outstanding",
+                "still open",
+                "not yet",
+            ],
+        )
+    },
+    || re(r"(?i)\b(?:left|remaining|remains?|to go|to do|outstanding|still open|not yet)\b"),
+);
 
 // Is `s` an hour range for the work left?
 pub(crate) fn estimate(s: &str) -> bool {

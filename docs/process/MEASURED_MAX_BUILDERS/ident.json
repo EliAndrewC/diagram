@@ -6,7 +6,7 @@
       "name": "BUILDERS",
       "value": 4,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/guard/shared/lane/src/builder_auto.rs:BUILDERS"
     },
     {

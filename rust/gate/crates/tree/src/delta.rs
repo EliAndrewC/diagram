@@ -75,11 +75,11 @@ fn git(root: &Path, args: &[&str]) -> Result<String, String> {
     }
 }
 
-// `git <args>` fed `input`.
+// What `git <args>` prints, fed `input`.
 fn git_fed(root: &Path, args: &[&str], input: String) -> Result<Vec<u8>, String> {
     let mut cmd = Command::new("git");
-    cmd.arg("-C").arg(root).args(args);
-    let done = stated(l7r_base::spawn::fed(&mut cmd, input), "cannot start git")?;
+    let fed = l7r_base::spawn::fed(cmd.arg("-C").arg(root).args(args), input);
+    let done = stated(fed, "cannot start git")?;
     if done.status.success() {
         Ok(done.stdout)
     } else {

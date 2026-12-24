@@ -1,44 +1,12 @@
-// The object store under a repository in memory: the files, trees and commits written by their own commands (`hash-object -w`, `mktree`),
-// and the index of its own a command works on (`GIT_INDEX_FILE`), from the `read-tree` that fills it on.
+// The object store under a repository in memory: the files, trees and commits written by their own commands (`hash-object -w`, `mktree`).
 
 use std::collections::BTreeSet;
-use std::path::Path;
-use std::process::Output;
 use std::sync::Arc;
 
 use super::read::{below, blob_id, dir_id, id_of, tree_id};
 use super::state::{Commit, Repo, Tree};
-use super::{fails, innermost, placed, placed_in, refused, said};
+use super::{fails, refused, said};
 use crate::Said;
-
-// What `then` answers of `git <words>` in `dir` with the index at `index` in place of the repository's: a `read-tree` begins it, and any
-// other command finds it as it was left. One no `read-tree` began is a copy of the repository's own, which stands for it.
-pub(super) fn on_index(
-    dir: &Path,
-    words: &[&str],
-    index: &str,
-    then: impl FnOnce() -> Option<Output>,
-) -> Option<Output> {
-    let begins = placed(dir, words).1.first() == Some(&"read-tree");
-    let swap = || {
-        placed_in(dir, words, |repos, at, _| {
-            if let Some(repo) = innermost(repos, at) {
-                if begins {
-                    repo.aside.entry(index.to_owned()).or_default();
-                }
-                if let Some((own, stages)) = repo.aside.get_mut(index) {
-                    std::mem::swap(own, &mut repo.index);
-                    std::mem::swap(stages, &mut repo.stages);
-                }
-            }
-            fails(0)
-        })
-    };
-    swap();
-    let told = then();
-    swap();
-    told
-}
 
 impl Repo {
     // The answer to one of the store's commands, `input` on its stdin.

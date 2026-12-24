@@ -6,6 +6,8 @@ Part 1 of [reviews.md](../reviews.md), which lists every part; split by its own 
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt -->
+<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits -->
+<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded -->
 A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM, `specs/294-settlement-review-rethink/request.md`, "2026-10-01 - the scope, after the session's review of the process", and of the glyph
 review, as something run only when a new element is added to the map and not at other times (`specs/294-settlement-review-rethink/request.md`, "2026-10-01 - on the draft spec's open questions") - *"a
 category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:

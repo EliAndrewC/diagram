@@ -683,8 +683,9 @@ pub(super) fn unowed_red_gate(root: &Rooted, trigger: &str) -> Option<String> {
     Some(format!("{trigger} is owed by no guard (arbiter-owed.json holds no such key: the tripwire keys a red gate at its own clock, never the run log's or a Phase line's, so take the id from the landing's refusal), and a ruling on it would discharge nothing - {owed_now}"))
 }
 
-// One bundle for the round triggers owed together, each trigger's own bundle beneath it. A spec or plan review's round is never
-// among them, and one owed in another feature is only listed as left out.
+// One bundle for the round triggers owed together, each trigger's own bundle beneath it: those of the named triggers' features and page
+// queues, else of the active feature's. A spec or plan review's round is never among them, and one owed elsewhere is only said left out.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
 fn batch(
     root: &Rooted,
     out: &Path,
@@ -700,9 +701,17 @@ fn batch(
     }
     let triggers = core::batch_triggers_in(root, extra, root.reader());
     if triggers.is_empty() {
-        return Err(Stop::Value(
-            "no round trigger is owed a ruling - nothing to batch".to_owned(),
-        ));
+        let left = core::rounds_left_in(root, &[], root.reader());
+        let elsewhere = if left > 0 {
+            format!(
+                "; {left} owed by other features' pages - name one of them: TRIGGERS=\"<trigger>\""
+            )
+        } else {
+            String::new()
+        };
+        return Err(Stop::Value(format!(
+            "no round trigger is owed a ruling in this feature and page queue - nothing to batch{elsewhere}"
+        )));
     }
     if out.exists() {
         remove_tree(out)?;
@@ -720,7 +729,11 @@ fn batch(
     if !gaps.is_empty() {
         return Err(Stop::Missing(gaps));
     }
-    let aside = core::aside_in(root, root.reader());
+    let aside: Vec<String> = core::aside_in(root, root.reader())
+        .into_iter()
+        .filter(|a| !triggers.iter().any(|t| a.starts_with(&format!("{t} ("))))
+        .collect();
+    let left = core::rounds_left_in(root, &triggers, root.reader());
     let mut parts = vec![
         format!("# Round arbiter BATCH bundle (feature 375, FR-017)\n\n{} round triggers reached the cap together. Read each unit's own bundle below; they are likely related (one round of the same checks on related pop-ups or pages).\n", triggers.len()),
         // the coordinator's tree, where the ruling is recorded whatever tree asked: a batch holds no spec-fidelity round
@@ -738,6 +751,11 @@ fn batch(
                 .to_owned(),
         );
         parts.extend(aside.iter().map(|a| format!("- {a}")));
+    }
+    if left > 0 {
+        parts.push(format!(
+            "\n{left} round trigger(s) of other features' or page queues' pages are left out, each its own queue's to rule."
+        ));
     }
     parts.push("\n## Reply\n\nONE JSON object: the batch's ruling, and an exception for each unit you rule differently:\n\n    {\"ruling\": \"continue|accept|process-fault\", \"why\": \"...\", \"what\": \"...\", \"reviewer\": \"upheld|overturned (a round's accept)\", \"tooling_fix\": \"<or omit>\",\n     \"triggers\": [<every trigger above>], \"exceptions\": {\"<trigger>\": {\"ruling\": \"...\", \"why\": \"...\", \"what\": \"...\", \"reviewer\": \"upheld|overturned (a round's accept)\"}}}\n\nRecord it with `make arbiter-ruled BATCH=1 FILE=<that file> AS=round-arbiter`: each trigger is recorded under the batch's ruling or its exception, so each unit's hold, closure and GM-review row work as they do alone.\n".to_owned());
     let manifest = out.join("MANIFEST.md");
@@ -830,7 +848,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         return reply_of_run(String::new(), "arbiter-bundle: MISSING_OK needs a reason of two words or more - MISSING_OK=\"<why the reply is gone>\"\n".to_owned(), 2);
     }
     if !p.on("--batch") && trigger.is_empty() {
-        return reply_of_run(String::new(), "arbiter-bundle: name the TRIGGER the refusal named, or BATCH=1 for every owed round trigger at once\n".to_owned(), 2);
+        return reply_of_run(String::new(), "arbiter-bundle: name the TRIGGER the refusal named, or BATCH=1 for every owed round trigger of this feature at once\n".to_owned(), 2);
     }
     let out_arg = p.text("--out", "");
     let extra: Vec<String> = split(p.text("--triggers", ""))

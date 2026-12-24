@@ -7,7 +7,7 @@ effort: medium
 omitClaudeMd: true
 ---
 
-<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks -->
 
 ## When to dispatch this agent

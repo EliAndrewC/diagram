@@ -284,6 +284,7 @@ fn fail_line(code: i32, stderr: &str) -> Reply {
     }
 }
 
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 fn run_fixed(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     let (q, notes) = (parsed.text("--q", ""), parsed.text("--notes", ""));
     if parsed.text("--answer", "") != "quote-check" || q.is_empty() || notes.is_empty() {

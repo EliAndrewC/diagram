@@ -12,7 +12,6 @@ use l7r_gate_lane_batch::run::sets::run_batch;
     )
 )]
 use l7r_gate_lane_batch::run::*;
-use serde_json::Value;
 
 use crate::ask::{in_tree, ATTEMPTS};
 use crate::attribute::Change;
@@ -137,7 +136,7 @@ fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     if snapshot::is_snapshot(b) {
         return snapshot::again(l, b, remaining);
     }
-    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
+    let pool = log::pool(l.common);
     let changes = kept(&b.id, remaining, &all_hand_ins(l.common), &pool)?;
     run_batch(l, &b.id, &changes)
 }
@@ -149,7 +148,7 @@ fn kept(
     id: &str,
     remaining: &[String],
     all: &[HandIn],
-    pool: &[Value],
+    pool: &l7r_lane::lane_log::tail::Rows,
 ) -> Result<Vec<HandIn>, String> {
     let find = |c: &String| {
         let h = all.iter().find(|h| log::names(&h.commit, c)).cloned();

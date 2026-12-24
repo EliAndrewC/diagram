@@ -221,3 +221,13 @@
   broken file shows the last good format.
 - **Reopens**: a format filed that its test (`the_tracked_format_reads`) finds broken.
 - **Measurements**: none; the GM's words, `specs/502-lane-builder-followups-9/request.md`.
+
+## A new part of the notes is filed with its index line (2026-12-24, 499 T82's repair r711)
+
+- **Weighed**: a kept file newly opened under `docs/` left for `FILES` to name, or taken by the filing; an arbiter's ruling
+  filed with every kept file standing changed, or its row alone.
+- **Rejected**: leaving the new file: a filing took the notes' index line without its new part, and the dead link turned a
+  promotion red. The ruling's wide filing: that was the filing, run while the session was still writing the note.
+- **Taken**: the new file under `docs/` is taken, `filings_own_files` (why.md), and a ruling commits its row alone.
+- **Reopens**: a new kept file under `specs/` left behind that a filed page links, or an agent's draft under `docs/` taken.
+- **Measurements**: none; the one red, correctness batch check-3863, 2026-12-24.

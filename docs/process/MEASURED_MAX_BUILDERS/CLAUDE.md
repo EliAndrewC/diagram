@@ -6,8 +6,10 @@ The number of builders at once is a recorded setting, moved on what the machine 
   lowered while the sampler steps it down, never raised past it.
 - `cap_follows_count`: the pool's cap is built on the recorded count, never the stepped one, and on 4 (a GUESS) where none is recorded.
 - `light_counted_apart`: the light builders, who compile nothing, have a count of their own, the setting `builders-light`, 2 where
-  none is recorded (a GUESS); neither count takes from the other. At it, `make builder-tree` refuses a light tree. To change it:
-  `make tiers SET=builders-light=<n> REASON="<why>"`; 0 gives no task a light tree.
+  none is recorded (a GUESS); neither count takes from the other. A light task is one of kind `docs`, a process-decision conversion by
+  its `[procedure]` tag, or a measurement; every other is a Rust builder's, and a bundle is light only where each of its tasks is. At
+  it, `make builder-tree` refuses a light tree, but for an owed lane repair, a task that builds its feature's open tooling fix and a
+  close-out's fix round. To change it: `make tiers SET=builders-light=<n> REASON="<why>"`; 0 gives no task a light tree.
 
 **Escape**: none for any rule. Instead: wait for a hand-in, which frees a tree, or change the setting.
 

@@ -8,7 +8,8 @@
 //
 // - [`OVER`]: the builders past the count `make tiers` records, or the light ones past theirs, for [`LINE_S`]. The builders of repairs
 //   and fix-ups stand outside the count.
-// - [`EMPTY`]: a held tree the line calls empty for [`LINE_S`], but one `super::orphan` has said for the same hold.
+// - [`EMPTY`]: a held tree the line calls empty for [`LINE_S`], but one `super::orphan` has said for the same hold. One the line calls
+//   waiting is idle on purpose, and no fault.
 // - [`STAGE`]: a stage the line shows at work with no process of it alive for [`LINE_S`]; or validation shown at work that long while it
 //   is switched off, whatever is alive: the line and the setting disagree.
 // - [`GROWN`]: the queued count a third above its lowest of the last [`WINDOW_S`]. Once said, it is measured again from there.
@@ -63,7 +64,8 @@ pub const PRIORITY: &str = "priority-unmoved";
 pub struct Shown {
     pub builders: usize,
     pub light: usize,
-    // The held trees with no builder in them, by name.
+    // The held trees with no builder in them, by name: those whose every task `make pool-hold` holds, and the rest.
+    pub waiting: Vec<String>,
     pub empty: Vec<String>,
     pub queued: usize,
     // The step promotion is shown at, where a snapshot's checks are under way; none where it is stuck, stopped or has none open.

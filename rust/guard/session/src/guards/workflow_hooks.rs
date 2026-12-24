@@ -26,6 +26,7 @@ use crate::guards::builder_brief_hooks::{self, Said};
 use l7r_base::builder_pool;
 use l7r_base::layout;
 use l7r_base::log;
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::sha256;
 use l7r_base::state::field;
@@ -108,6 +109,13 @@ static MODEL_VALUE: LazyLock<Regex> = LazyLock::new(|| re(r#"^(?:(['"`])([\w.-]*
 static SESSION_MODEL: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?:\b|(?<=\\n))SESSION_MODEL:[ \t]*([^\n'"`*\\]*)"#));
 
+// The opening of each call the script is scanned for, one pattern a name, each built once and only for a script that holds the name.
+static WORKFLOW_CALL: Lazy = Lazy::new(
+    |t| t.contains("workflow"),
+    || re(r"(?<![\w.$])workflow\s*\("),
+);
+static AGENT_CALL: Lazy = Lazy::new(|t| t.contains("agent"), || re(r"(?<![\w.$])agent\s*\("));
+
 fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
@@ -174,10 +182,9 @@ fn comments_blanked(script: &str) -> String {
     String::from_utf8(out).unwrap_or_default()
 }
 
-// The text of each `name(...)` call in a script, as written. Its own comments are kept, since its `SESSION_MODEL:` may stand in
+// The text of each call that `opening` opens in a script, as written. Its own comments are kept, since its `SESSION_MODEL:` may stand in
 // one, but the call is found, and its end balanced, on the script with its comments blanked.
-fn calls(script: &str, name: &str) -> Vec<String> {
-    let opening = re(&format!(r"(?<![\w.$]){name}\s*\("));
+fn calls(script: &str, opening: &Lazy) -> Vec<String> {
     let code = comments_blanked(script);
     let (bytes, blanked) = (script.as_bytes(), code.as_bytes());
     opening
@@ -272,7 +279,7 @@ fn short(call: &str) -> String {
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused
 fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
-    if calls(script, "workflow")
+    if calls(script, &WORKFLOW_CALL)
         .iter()
         .any(|c| found(&NAMES_WAVE, c))
     {
@@ -281,7 +288,7 @@ fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
     let gp = found(&GP_ESCAPE, script);
     let (mut used, mut marked) = (false, false);
     let ours = defined(root);
-    for call in calls(script, "agent") {
+    for call in calls(script, &AGENT_CALL) {
         let kind = agent_type(&call);
         if kind.is_none() && !gp {
             return format!("UNTYPED {}", short(&call));
@@ -389,7 +396,7 @@ fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
         return Vec::new();
     }
     let pool = builder_pool::pools(clones);
-    calls(script, "agent")
+    calls(script, &AGENT_CALL)
         .iter()
         .filter_map(|call| {
             let kind = agent_type(call).unwrap_or_default();

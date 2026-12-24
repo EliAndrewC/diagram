@@ -8,6 +8,13 @@ holds is in [`../docs/guidance/research/research-record-rules.md`](../docs/guida
 
 ## Owed by the words that changed (GM 2026-10-02, feature 311)
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused -->
 A check is owed only where the words it reads changed - *"it would be a waste of time and tokens for us to add the kind of
 paragraph that I just explained and then rerun all of the other subagent checks"* - and owed means it runs: *"not just do
 the correct thing, to kind of enforce us doing the correct thing."* So `make record-owed` names every unit a delta owes,

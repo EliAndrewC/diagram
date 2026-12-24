@@ -5,7 +5,6 @@
 // claims walk reads, or a section of a procedure document ([`scope`]).
 
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -141,19 +140,8 @@ pub fn temp_dir(tag: &str) -> l7r_base::tempdir::TempDir {
 // `git -C dir args...` fed `input`; its stdout, or None where it failed.
 #[must_use]
 pub fn stdin_git(dir: &Path, args: &[&str], input: &str) -> Option<String> {
-    let mut child = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .ok()?;
-    if let Some(mut pipe) = child.stdin.take() {
-        let _ = pipe.write_all(input.as_bytes());
-    }
-    let done = child.wait_with_output().ok()?;
+    let mut cmd = std::process::Command::new("git");
+    let done = l7r_base::spawn::fed(cmd.arg("-C").arg(dir).args(args), input.to_owned()).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).into_owned())

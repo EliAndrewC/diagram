@@ -150,3 +150,18 @@ fn what_is_owed_is_kept_with_its_note() {
     assert_eq!(kept(0), "lift the hold - T40 is in");
     assert_eq!(kept(1), "lift the hold");
 }
+
+// Each branch of each pattern still matches through its word check.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn each_branch_of_a_filing_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(
+        &super::FILING,
+        &[
+            "make task-add",
+            "make -C x tick T=\"T5\"",
+            "make file-staged",
+        ],
+    );
+}

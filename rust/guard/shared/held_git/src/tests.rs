@@ -39,6 +39,21 @@ fn a_linked_tree_stands_at_its_commit() {
     assert_eq!(run(at, &["status", "--porcelain"]).out, "");
 }
 
+// A tree whose `.git` is a file a fixture wrote is held too, and no index is written for it.
+#[test]
+fn a_tree_whose_git_is_a_file_is_held_with_no_index_file() {
+    let held = top("git-file");
+    let (common, tree) = (
+        Path::new(&*held).join("c/.git"),
+        Path::new(&*held).join("w"),
+    );
+    super::worktree(&common, &tree, "w");
+    let at = tree.to_string_lossy();
+    assert_eq!(run(&at, &["init", "-q"]).code, 0);
+    assert_eq!(run(&at, &["rev-parse", "--show-toplevel"]).out, at);
+    assert!(tree.join(".git").is_file());
+}
+
 // A file's text is found by its id, as `rev-parse` gives it.
 #[test]
 fn a_file_s_text_is_found_by_its_id() {
@@ -214,11 +229,11 @@ fn what_it_does_not_work_out_stops_the_test() {
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| ask(last))).is_err()
     };
     assert!(stops("apart", "merge -q --no-edit side"));
-    assert!(stops("log-atom", "log --format=%ae"));
+    assert!(stops("log-atom", "log --format=%GK"));
     assert!(stops("ref-atom", "for-each-ref --format=%(authorname)"));
     assert!(stops("date", "commit -q --allow-empty -m x --date today"));
     assert!(stops("abort", "revert --abort"));
-    assert!(stops("pattern", "grep f HEAD"));
+    assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
     assert!(stops("patch", "show --format=%s -p HEAD"));
     assert!(!stops("known", "log --format=%s"));

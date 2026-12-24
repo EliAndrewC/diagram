@@ -7,7 +7,8 @@ use std::time::{Duration, SystemTime};
 use l7r_base::poll::until;
 use l7r_base::tempdir::TempDir;
 
-use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
+use super::alone::{fixture, lane_of, put, since, A_BUILDS_FROM_B};
+use super::fakes::{passes, says};
 use super::phases::phases;
 use super::pool::comes_to;
 use super::slot::{quick, quiet};
@@ -56,7 +57,7 @@ fn edit_b(root: &Path, text: &str) {
 fn a_dependency_another_crate_s_build_compiled_is_fresh_for_the_next_crate() {
     let (root, a, c) = siblings();
     let dir = scratch("units-fresh");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert_eq!((build(&world, &a), build(&world, &c)), (0, 0));
     edit_b(&root, "pub const M: u8 = 1;\n");
     assert!(!told(&world, &a).alone() && !told(&world, &c).alone());
@@ -91,7 +92,7 @@ fn a_dependency_s_test_files_and_notes_move_no_dependent_s_telling() {
         put(&root, path, text);
     }
     let dir = scratch("units-tests");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert_eq!((build(&world, &a), build(&world, &b)), (0, 0));
     assert!(!told(&world, &a).compiles() && !told(&world, &b).compiles());
     let moved = |path: &str| std::fs::write(root.join(path), "// moved\n").unwrap();
@@ -128,7 +129,7 @@ fn a_dependency_another_family_s_build_compiled_is_not_fresh() {
     let (root, a, _) = siblings();
     let d = beside(&root, "rust/d", A_BUILDS_FROM_B);
     let dir = scratch("units-family");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert_eq!((build(&world, &a), build(&world, &d)), (0, 0));
     edit_b(&root, "pub const M: u8 = 1;\n");
     assert_eq!(build(&world, &a), 0);
@@ -142,7 +143,11 @@ fn a_dependency_another_family_s_build_compiled_is_not_fresh() {
 fn a_build_with_nothing_to_compile_takes_no_slot_while_every_place_is_held() {
     let (root, a, _) = siblings();
     let dir = scratch("units-current");
-    let world = lane_world(&root, "echo jobs=$CARGO_BUILD_JOBS\nexit 0", &dir);
+    let world = lane_of(
+        &root,
+        |c| says(0, &format!("jobs={}\n", c.var("CARGO_BUILD_JOBS"))),
+        &dir,
+    );
     assert_eq!(build(&world, &a), 0);
     let wide = quick(&dir, 2);
     let held = [
@@ -213,7 +218,7 @@ fn a_lane_build_starts_on_a_token_no_long_build_takes() {
 fn a_passing_build_whose_keys_were_dropped_under_it_keeps_none() {
     let (root, a, _) = siblings();
     let dir = scratch("units-dropped");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let keys = world.target.join(DIR);
     let done = told(&world, &a).keeping(|| {
         assert!(keys.join("rust_a-test.new").is_file());
@@ -243,7 +248,7 @@ fn last_tell(root: &Path) -> (i64, Vec<String>) {
 fn a_crate_with_no_standing_key_of_its_own_is_told_by_its_family_s_builds() {
     let (root, a, c) = siblings();
     let dir = scratch("units-no-record");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert_eq!(build(&world, &a), 0);
     assert!(told(&world, &c).alone());
     assert_eq!(build(&world, &c), 0);
@@ -264,7 +269,7 @@ fn a_crate_with_no_standing_key_of_its_own_is_told_by_its_family_s_builds() {
 fn an_outside_crate_is_fresh_only_where_the_family_built_it_by_the_same_words() {
     let (root, a, c) = siblings();
     let dir = scratch("units-outside");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert_eq!(build(&world, &a), 0);
     let named = |dir: &str, b: &str, outside: &str| {
         let text = format!(
@@ -305,7 +310,7 @@ fn a_crate_s_own_build_compiles_its_library_for_its_dependents() {
     let from_inner = "[package]\n[dependencies]\ninner = { path = \"inner\" }\n";
     put(&root, "rust/a/Cargo.toml", from_inner);
     let dir = scratch("units-own-library");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert_eq!(build(&world, &a), 0);
     std::fs::write(
         root.join("rust/a/inner/src/lib.rs"),
@@ -321,7 +326,7 @@ fn a_crate_s_own_build_compiles_its_library_for_its_dependents() {
 fn a_wide_telling_says_which_key_did_not_stand_and_how() {
     let (root, a, _) = siblings();
     let dir = scratch("units-why");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let says = |why: &str| {
         assert!(!told(&world, &a).alone());
         assert_eq!(last_tell(&root), (1, vec![format!("rust/b: {why}")]));
@@ -355,7 +360,7 @@ fn a_wide_telling_names_three_keys_and_counts_the_rest() {
         "[package]\n[dependencies]\nu = \"1\"\nv = \"1\"\nw = \"1\"\nx = \"1\"\ny = \"1\"\n";
     put(&root, "rust/a/Cargo.toml", outside);
     let dir = scratch("units-why-many");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     assert!(!told(&world, &a).alone());
     let (_, why) = last_tell(&root);
     assert_eq!((why.len(), why[3].as_str()), (4, "2 more"));
@@ -367,7 +372,7 @@ fn a_wide_telling_names_three_keys_and_counts_the_rest() {
 fn an_outside_crate_a_dependency_names_is_kept_for_the_family() {
     let (root, a, c) = siblings();
     let dir = scratch("units-dependency-outside");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let outside = "serde = \"1\"\n";
     let b = format!("[package]\n[dependencies]\n{outside}");
     put(&root, "rust/b/Cargo.toml", &b);

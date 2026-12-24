@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 mod dates;
 mod extended;
 mod filing;
+mod index;
 mod lines;
 mod list;
 mod merge;
@@ -216,11 +217,25 @@ fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
     })
 }
 
+// Whether `words` ask of a second repository in a form [`remote::remote`] answers.
+fn between(words: &[&str]) -> bool {
+    matches!(
+        words,
+        ["remote", "add" | "set-url", _, _]
+            | ["clone", "-q", "--bare", _, _]
+            | ["push" | "fetch", "-q", _, _]
+            | ["fetch", "-q", _]
+    )
+}
+
 // The answer of `repos` to `words` asked in `at`, git's own `options` before them.
 fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> Said {
     let sub = words[0];
     if sub == "worktree" {
         return trees::worktree(repos, at, words);
+    }
+    if between(words) {
+        return remote::remote(repos, at, words);
     }
     let trees = ["for-each-ref", "gc"].contains(&sub).then(|| {
         let each = repos.iter();
@@ -233,9 +248,17 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         });
         each.collect::<Vec<_>>()
     });
+    let empty: Vec<PathBuf> = repos
+        .iter()
+        .filter(|r| sub == "add" && r.commits.is_empty() && r.own.exists())
+        .map(|r| r.top.clone())
+        .collect();
     let Some(repo) = innermost(repos, at) else {
         return outside();
     };
+    let below = empty.iter().filter_map(|t| t.strip_prefix(&repo.top).ok());
+    let below = below.map(|p| p.to_string_lossy().into_owned());
+    repo.empty = below.filter(|p| !p.is_empty()).collect();
     // a tree whose HEAD file is gone is no repository to git
     if repo.mirrored && !repo.own.join("HEAD").exists() {
         return outside();
@@ -319,11 +342,10 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
     let when = date_of(cmd).or(GIVEN.get());
-    let own = cmd.get_envs().find(|(k, _)| *k == "GIT_INDEX_FILE");
-    let own = own.and_then(|(_, at)| Some(at?.to_string_lossy().into_owned()));
+    let index = cmd.get_envs().find(|(name, _)| *name == "GIT_INDEX_FILE");
     let told = || given(dir, &words, input);
-    dated(when, || match own {
-        Some(index) => store::on_index(dir, &words, &index, told),
+    dated(when, || match index.and_then(|(_, at)| at) {
+        Some(at) => index::on_index(dir, &words, Path::new(at), told),
         None => told(),
     })
 }
@@ -339,9 +361,7 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             standing(&mut held(&repos)).then_some(())?;
             run(&dir.to_string_lossy(), words)
         }
-        ["remote", "add" | "set-url", _, _]
-        | ["push" | "fetch", "-q", _, _]
-        | ["fetch", "-q", _] => placed_in(dir, words, remote::remote)?,
+        _ if between(rest) => asked(dir, words)?,
         ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
         | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
@@ -424,10 +444,11 @@ pub fn stage(repo: &Path, path: &str, stages: [Option<&str>; 3]) {
     repo.stages.insert(path.to_owned(), stages);
 }
 
-// `init [--bare] [<directory, named whole>]` in `at`: the repository made, or left as it is where this thread holds it already.
+// `init [--bare] [-b <branch>] [<directory>]` in `at`: the repository made, or left as it is where this thread holds it already.
 fn init(mut at: PathBuf, words: &[&str]) {
-    if let Some(named) = words.last().filter(|w| w.starts_with('/')) {
-        at = PathBuf::from(named);
+    let (_, plain) = write::valued(&words[1..], "-b");
+    if let Some(named) = plain.iter().find(|w| !w.starts_with('-')) {
+        at.push(named);
     }
     let bare = words.contains(&"--bare");
     let own = if bare {
@@ -452,7 +473,9 @@ fn init(mut at: PathBuf, words: &[&str]) {
     repos.push(if bare {
         Repo::bare(top)
     } else {
-        Repo::new(top)
+        let made = Repo::new(top);
+        made.index_stands();
+        made
     });
 }
 

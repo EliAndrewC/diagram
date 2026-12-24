@@ -282,6 +282,11 @@
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
@@ -575,6 +580,14 @@
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {

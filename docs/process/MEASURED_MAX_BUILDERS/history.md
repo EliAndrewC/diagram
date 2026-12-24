@@ -4,7 +4,8 @@
   days: memory peaked at 59% of 10 GiB at four and 31% at three, and none ran out.
 - **Taken**: four as an interim default, `count_recorded`'s, a GUESS: the reading is of resources and says nothing of throughput, which
   integration bounded that night.
-- **Rejected**: staying at three until three, four and five are compared.
+- **Rejected**: staying at three until three, four and five are compared. Why the default moved before that comparison is unexplained:
+  the commit says only that four had fit the machine's memory and CPU, and calls it interim until 461 T35 sets the figure.
 - **Reopens**: 461 T35's comparison settles another figure.
 
 ## 2026-11-28: three, four or five builders (461 T35)
@@ -23,12 +24,16 @@
 - **Rejected**: the variables alone: at five trees the hooks kept to four and the sweep kept four trees' caches.
 - **Reopens**: a reader of the count is found that does not read the record.
 
-## 2026-12-07: which figure the decision states (481 T26)
+## 2026-11-30: the count kept filled is lowered to the sampler's step, the cap is not (461 T231, commit b384bac6d4)
 
-- **Weighed**: the decision's guard row, moved here word for word, said three; the code's default had been four since 2026-11-27.
-- **Taken**: four, the code's default and `count_recorded`'s.
-- **Rejected**: three, a figure the row had kept after the default moved.
-- **Reopens**: the default moves again.
+- **Weighed**: filling to the recorded count, which the session lowered by hand when another container was busy, against filling to a
+  count the sampler steps down and back up; and the pool's cap on the recorded count against the stepped one.
+- **Taken**: `filled_to_count` fills to the stepped count, read only while its sampler lives and never past the recorded count, and
+  `cap_follows_count` stays on the recorded count, for the reasons `why.md` gives.
+- **Rejected**: the sampler changing the recorded count itself: a commit in the clone at each step, and the ceiling lost. The cap on
+  the stepped count: a step would evict warm trees, whose first cold checks took 166 to 198 s, for a step of about ten minutes.
+- **Reopens**: of the last 50 landed tasks (a GUESS), those built while the count was stepped down are no smaller a share held up by
+  memory or a build wait than those built at the recorded count.
 
 ## 2026-12-17: the count no longer holds a Stop (477 T633)
 
@@ -41,8 +46,8 @@
 
 ## 2026-12-19: builders that compile nothing have their own count (497 T07, 497 T09)
 
-- **Weighed**: the GM's proposal in `specs/497-lane-builder-followups-6/request.md`, "builders set aside that cannot compile": the
-  builder count was held down by the memory and CPU of Rust builds, which a documents task never runs.
+- **Weighed**: the GM's proposal of 2026-12-19 (497 T07; `specs/497-lane-builder-followups-6/request.md`): the builder count was held
+  down by the memory and CPU of Rust builds, which a documents task never runs.
 - **Taken**: `light_counted_apart`, at none until nothing could build in such a tree (497 T07), then at two (497 T09).
 - **Rejected**: one count of 6 for every kind of task, where a full set of Rust builders holds a documents task back.
 - **Reopens**: Rust builds wait longer for a build slot with the light builders at work than before them.
@@ -54,6 +59,15 @@
 - **Rejected**: the cap at the count alone: one repair tree was dropped and made cold four times in a day, 14 to 30 minutes of
   compiling each.
 - **Reopens**: the build caches no longer fit the disk.
+
+## 2026-12-21: a measurement takes a light tree (501 T23)
+
+- **Weighed**: a measurement told by its kind tag, as 497 T07 left it, against every measurement being light, as the GM ruled on
+  2026-12-21 (501 T23; `specs/501-lane-builder-followups-8/request/01-2026-12-19-a-feature-at-its-task-cap-is.md`), since neither a
+  measurement nor a documents task needs a compiler.
+- **Taken**: every measurement is light, in `light_counted_apart`, for the reason `why.md` gives.
+- **Rejected**: the kind tag deciding: a measurement filed `speed/` would be kept off the light trees and contend for the Rust builders.
+- **Reopens**: 501 T65 makes which tasks take a light tree a setting.
 
 ## 2026-12-23: no environment variable stands over the record (511 T23)
 

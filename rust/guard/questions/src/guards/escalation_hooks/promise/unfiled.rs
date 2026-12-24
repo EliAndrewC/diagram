@@ -18,9 +18,8 @@
 // nothing off), in the develop branch layout and while filings go to `staging`.
 
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use l7r_base::regex::Lazy;
 use serde_json::Value;
 
 use super::{gate, re, short, Gate, Hit, Turn};
@@ -61,10 +60,13 @@ struct Agent {
 }
 
 // The feature an agent works: the number its description opens with, else the first its prompt names (`FEATURE=496`, `specs/496-`).
-static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
-    let (from, to) = (r"(?i)(?:^\s*|\b", r"|\bfeature[ =:]+)(\d{3})\b");
-    re(&[from, l7r_records::features::spec_dir::PATTERN, to].concat())
-});
+static FEATURE: Lazy = Lazy::new(
+    |t| t.contains(char::is_numeric),
+    || {
+        let (from, to) = (r"(?i)(?:^\s*|\b", r"|\bfeature[ =:]+)(\d{3})\b");
+        re(&[from, l7r_records::features::spec_dir::PATTERN, to].concat())
+    },
+);
 
 impl Agent {
     // The listed background task `task` as one of [`AGENTS`], none where it is no such agent: its kind, description and prompt
@@ -78,7 +80,7 @@ impl Agent {
         let kind = AGENTS.into_iter().find(|a| is(a))?;
         let prompt = prompt(&file(".jsonl"));
         let brief = format!("{}\n{prompt}", field(&meta, "description"));
-        let found = FEATURE.captures(&brief).ok().flatten();
+        let found = FEATURE.captures(&brief);
         let number = found.and_then(|c| c.get(1).map(|m| m.as_str().to_owned()));
         let feature = number.map(|n| format!("{n}-"));
         Some(Self { kind, feature })

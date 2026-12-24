@@ -9,6 +9,7 @@ use crate::{output, run, Said};
 
 mod carries;
 mod filing;
+mod forms;
 mod own_index;
 mod picks;
 mod pool;
@@ -37,6 +38,12 @@ const SCRIPT: &[Step] = &[
     Git("status --porcelain"),
     Git("diff --cached --name-status"),
     Git("commit -q -m one"),
+    Git("diff-tree -r --root --no-commit-id --name-only --no-renames -z HEAD"),
+    Git("diff-tree -r --no-commit-id --name-only HEAD"),
+    Git("branch at HEAD"),
+    Git("branch at HEAD"),
+    Git("branch -f at HEAD"),
+    Git("branch -f main HEAD"),
     Git("commit -q -m nothing-new"),
     Git("show :0:a.md"),
     Git("cat-file -e HEAD:a.md"),
@@ -51,6 +58,8 @@ const SCRIPT: &[Step] = &[
     Write("fresh/n.md", "n\n"),
     Git("diff --name-only"),
     Git("diff --name-status"),
+    Git("ls-files -z --modified"),
+    Git("ls-files --modified -- sub"),
     Git("diff -U0 HEAD -- a.md"),
     Git("diff -U0"),
     Git("diff --name-only -Gthree HEAD"),
@@ -287,6 +296,8 @@ const SCRIPT: &[Step] = &[
     Git("config user.name t"),
     Git("config user.name"),
     Git("config none.such"),
+    Git("config --unset user.name"),
+    Git("config --unset none.such"),
     // what is thrown away
     Write("a.md", "lost\n"),
     Git("checkout -- a.md"),

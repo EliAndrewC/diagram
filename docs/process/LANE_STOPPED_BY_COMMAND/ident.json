@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a hand kill ends a runner or its gate again, or, once 523 T67 has landed, more than 1 in 50 landed tasks (a GUESS) met a refusal of a kill that could not have reached either, over the span of the last 50 landed; an upper bound, each refusal taken as a task of its own"
+      "case": "a hand kill ends a runner or its gate again, or, once 523 T67 has landed, more than 1 in 50 landed tasks (a GUESS) met a refusal of a kill that could not have reached either, over the span of the last 50 landed; an upper bound, each refusal taken as a task of its own; or a session takes a runner for stopped or running against what the last line of make lane-stop said of it"
     }
   ],
   "enforcement": [
@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/lane/src/lane/stop.rs is the command, and rust/gate/crates/lane_runner/src/runner/term.rs ends the group on a TERM"
+      "what": "rust/gate/crates/lane/src/lane/stop.rs is the command and prints its last line, and rust/gate/crates/lane_runner/src/runner/term.rs ends the group on a TERM"
     }
   ],
   "self_assessment": [
@@ -28,10 +28,6 @@
     {
       "tests": "tests/hooks/test-builder-pool-hooks.sh",
       "why": "the pool's trees and a kill of the whole container, other rules of the same guard; asserts no rule of this card but those its cases name"
-    },
-    {
-      "tests": "rust/gate/crates/lane/src/lane/stop/tests.rs",
-      "why": "the command's closing line, which says what became of each runner; asserts no rule of this card but those its tests name"
     },
     {
       "tests": "rust/gate/crates/lane_runner/src/runner/tests.rs",

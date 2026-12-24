@@ -1,0 +1,15 @@
+A README is the GM's to write: a session writes none in the project's tree
+
+- `readme_refused`: a call that writes, replaces or removes a README in the tree is refused. A README is a file named `README` in any
+  case, alone or with one extension (`readme.md`, `README.rst`).
+- `knowledge_home`: what a session must know goes in the `CLAUDE.md` of the directory it governs, or, where it is long, in a topic
+  document that a `CLAUDE.md` names.
+- `wrong_readme_reported`: a README found wrong is reported to the GM with the correction offered, not made.
+- `tree_bounds`: the tree is the main checkout, each work tree under it, and any copy of this project elsewhere, known by its git
+  directory or its origin. A README outside it passes: a scratch file, or a repository of its own.
+- `destination_judged`: a command is judged by the files it writes. A README it only reads, copies from or holds as text (a sed
+  script, a heredoc, a string in a program) passes.
+- `unresolved_refused`: where the place a command writes cannot be told before it runs, a README written there is refused. Name the
+  place outright and run it again.
+- `gm_delegated_escape`: `README_OK`, only for an edit the GM handed over in his own words:
+  `<command>  # README_OK: <his words>`. A file tool has no place for it, so make that edit from the shell.

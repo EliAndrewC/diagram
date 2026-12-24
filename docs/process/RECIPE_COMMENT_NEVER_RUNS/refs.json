@@ -1,0 +1,130 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+    "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+    "tests/hooks/test-guard-file-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/history.md",
+      "name": "212 T10"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/history.md",
+      "name": "383 T21"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/history.md",
+      "name": "523 T88"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/history.md",
+      "name": "524 T44"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/ident.json",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks.rs"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/ident.json",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/ident.json",
+      "name": "tests/hooks/test-guard-file-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.no_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.tree_scanned"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.no_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.tree_scanned"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.no_escape"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass"
+    }
+  ]
+}

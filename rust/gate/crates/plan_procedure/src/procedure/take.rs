@@ -30,17 +30,15 @@ const STAGING: &str = "refs/heads/staging";
 
 // `git -C root <args>`: whether it succeeded, and its output.
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .map_or((false, String::new()), |o| {
+    l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).map_or(
+        (false, String::new()),
+        |o| {
             (
                 o.status.success(),
                 String::from_utf8_lossy(&o.stdout).trim().to_owned(),
             )
-        })
+        },
+    )
 }
 
 // Whether `commit` is an ancestor of `of` (or it) under `root`.

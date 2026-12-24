@@ -1,0 +1,10 @@
+# at 2dcc87612e
+make guard-log GUARD=sync-with-main SINCE=2026-08-01 FULL=1 | grep -c gate-stamp-ok
+# 46: 1 on 2026-11-25, 20 on 2026-11-28, 25 on 2026-11-29 (the last at 07:45), none since
+git log --format=%s --since=2026-11-29T08:00Z | grep -cE '^[0-9]{3} T[0-9]+'
+# 4475 commits whose subject opens with a task, since the last use; 501 between 2026-11-25T00:00Z and it
+# in <git common dir>/l7r-lane/attempts, the newest 200 of 1,394 logs
+ls -t lane-*.log | head -200 | xargs grep -h "the green-gate stamp does not cover this content" | sort | uniq -c
+# 99 make done, 42 make hooks-test, in 99 of the 200 logs; none named make page-check
+ls -t lane-*.log | head -200 | xargs grep -l "green-gate stamp still refuses" | wc -l
+# 0

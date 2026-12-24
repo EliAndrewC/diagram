@@ -11,3 +11,12 @@
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T11 [kind: local/tooling] `ENTRY_DRIFT_OK` answers no About-form pop-up: scripts/gates/entry-gate.sh:71 passes `--skip-check entry-drift` alone, so the `modal-*` units an About-form pop-up owes (rust/gate/crates/owed/src/record/owed.rs) still refuse the push, and every pop-up is in that form today. MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep has one reason answer every modal unit of the delta; fix: code, the refusal text in the same script (its last lines) and docs/guidance/maps/modals/page-moved.md with it, then the "code falls short" sentence of the why.md taken out (found by 523 T10 close-out) Withdrawn 2026-12-24: a duplicate of T16, which the same close-out filed from process-drift; its extra scope is moved into T16
       research: rendering
+- [x] T17 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T08, the conversion of `MEASURED_MAX_BUILDERS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T15, the conversion of `PERF_AB_QUICK_FIRST`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T28 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T78, the conversion of `PLAN_READ_BY_SECTION`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

@@ -75,6 +75,8 @@
     "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/reviews/part-1.md",
     "docs/process/reviews/round-arbiter-hour.md",

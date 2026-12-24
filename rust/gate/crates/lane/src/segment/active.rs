@@ -6,9 +6,10 @@
 // it stands empty.
 //
 // A held tree with no builder in which its own hand-in or filing still runs ([`own_work`]) is named by that work
-// ([`Active::handing_in`], [`Active::filing`]). The other held trees with no builder are named as empty ([`Active::empty`]),
-// whatever they wait for. Left out of those is a tree whose brief is under way, and, unless its builder's end is recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being
-// started.
+// ([`Active::handing_in`], [`Active::filing`]). The other held trees with no builder are named as waiting ([`Active::waiting`])
+// where `make pool-hold` holds every task of theirs (`orphan::on_hold`), since such a tree stands idle on purpose, and as empty
+// ([`Active::empty`]) otherwise. Left out of both is a tree whose brief is under way, and, unless its builder's end is
+// recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being started.
 //
 // The builders that the lane's runners started for a repair are outside the builder count (`repairs::runner_held_for`), so they
 // are counted apart, by kind ([`mark`]). Counted with the rest, they would make the line show more builders than the system
@@ -24,6 +25,9 @@ use l7r_lane::lane_wake::{briefing, Reading};
 use l7r_queue::builder_queue::repairs::{self, Repair};
 use l7r_queue::handout::idle::own_work::{self, Work};
 use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
+use serde_json::Value;
+
+use crate::watchdog::orphan;
 
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
@@ -54,7 +58,8 @@ pub(super) struct Active {
     // The names of the held trees with no builder in them whose hand-in runs, then of those whose filing does.
     pub(super) handing_in: Vec<String>,
     pub(super) filing: Vec<String>,
-    // The names of the held trees with neither a builder nor such work in them.
+    // The names of those with neither a builder nor such work in them whose every task `make pool-hold` holds, then of the rest.
+    pub(super) waiting: Vec<String>,
     pub(super) empty: Vec<String>,
 }
 
@@ -94,10 +99,14 @@ pub(super) fn count(
         }
         false
     });
-    out.empty = empty(common, now, &ended, &held)
-        .filter(|t| !t.tasks.iter().any(|x| readied.contains(x)))
-        .map(name)
-        .collect();
+    let briefs = briefs(common);
+    let on_hold = l7r_lane::pool_hold::read(common);
+    let idle =
+        empty(&briefs, now, &ended, &held).filter(|t| !t.tasks.iter().any(|x| readied.contains(x)));
+    let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) =
+        idle.partition(|t| orphan::on_hold(&on_hold, &briefs, t));
+    out.waiting = waiting.into_iter().map(name).collect();
+    out.empty = empty.into_iter().map(name).collect();
     let outside = repairs::runner_held_for(logs, &working);
     // the repair of a light task holds a light tree, and is counted by its mark alone
     let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
@@ -118,16 +127,20 @@ fn name(t: &Tree) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// The trees of `idle`, held with no builder at work, that stand empty at `now`: one whose builder's end is recorded (`ended`), and any
-// other once its hold and its last brief are past `stopped::GRACE_S`.
+// The brief lines of the pool's log under `common`.
+fn briefs(common: &Path) -> Vec<Value> {
+    let log = common.join(l7r_base::names::POOL_LOG);
+    l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
+}
+
+// The trees of `idle`, held with no builder at work, that stand empty at `now` by the pool's log's `briefs`: one whose
+// builder's end is recorded (`ended`), and any other once its hold and its last brief are past `stopped::GRACE_S`.
 fn empty<'a>(
-    common: &Path,
+    briefs: &'a [Value],
     now: SystemTime,
     ended: &'a [PathBuf],
     idle: &'a [Tree],
 ) -> impl Iterator<Item = &'a Tree> {
-    let log = common.join(l7r_base::names::POOL_LOG);
-    let briefs = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let since = secs.unwrap_or_default().as_secs_f64() - stopped::GRACE_S;
     let recent = move |utc: &str| l7r_base::iso::parse(utc).is_some_and(|at| at > since);

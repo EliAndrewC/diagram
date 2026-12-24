@@ -1,0 +1,9 @@
+source	case	count
+deferred-reviews.jsonl	set aside/glyph-check	28
+deferred-reviews.jsonl	set aside/settlement-review	5
+deferred-reviews.jsonl	reviewed	0
+deferred-reviews.jsonl	hamlet not drawn	0
+pool/hamlets	live hamlets	5
+pool/hamlets	live hamlets with a settlement-review row	5
+deferred-reviews.jsonl	rows whose hamlet is not in the pool	0
+guard-log	refused/deferred-not-recorded	0

@@ -834,3 +834,88 @@ fn a_named_item_takes_only_what_the_words_left() {
         "puts 1 one-off(s) off and the owed list holds 0 written this turn:\n  I'll tag the release"
     ));
 }
+
+// Each branch of each pattern still matches through its word check.
+#[test]
+fn each_branch_of_a_promise_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(
+        &super::DEFERRED,
+        &[
+            "I'll file it afterwards",
+            "I will also tag it once it is",
+            "When it is in, I'll add it",
+            "later I'll fix it",
+            "as soon as it is, I will log it",
+            "after it I'll note it",
+        ],
+    );
+    matched(
+        &super::ON_THE_GM,
+        &[
+            "Say go",
+            "say  yes",
+            "say the word",
+            "if you agree",
+            "once you've approved",
+            "when you said",
+            "as soon as you have decided",
+            "with your go-ahead",
+            "on your ok",
+            "with your say-so",
+        ],
+    );
+    matched(&super::ITEM_DOES, &["- I'll file it", "1. **I will add it"]);
+    matched(&super::ITEM_BIDS, &["- File it", "2) bring it in line"]);
+    matched(
+        &super::TRIGGERED,
+        &["afterwards", "after", "once", "When", "later", "as soon as"],
+    );
+    matched(
+        &super::TO_DO_LEAD,
+        &[
+            "Still to do",
+            "left to do",
+            "to do later",
+            "to do afterwards",
+            "still owed",
+        ],
+    );
+    matched(
+        &super::STANDING,
+        &[
+            "I'll read it from now on",
+            "Starting now, I",
+            "going forward I",
+            "from here on I",
+            "I'm doing it in the future",
+            "henceforth I",
+            "in future I",
+            "I'll always",
+            "I will make sure to  always",
+            "I'll make every future brief",
+            "what I'll change",
+            "What I will do differently",
+            "I'll stop telling",
+            "I will no  longer",
+            "I'll never",
+            "I'll be sure to",
+            "I'll make  sure to",
+            "I won't do it again",
+            "I will  not do it anymore",
+            "I won't do it any more",
+            "I won't any longer",
+            "I won't ever",
+        ],
+    );
+    matched(
+        &super::FILING,
+        &["make task-add", "make claim", "make -C x claim"],
+    );
+    matched(&super::FILES, &["File"]);
+    matched(&super::INTENTION, &["an intention"]);
+    matched(
+        &super::NO_GUARANTEE,
+        &["no guarantee", "not a guarantee", "without guarantee"],
+    );
+}

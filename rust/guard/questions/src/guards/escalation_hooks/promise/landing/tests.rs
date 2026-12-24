@@ -208,3 +208,40 @@ fn the_landing_escape_takes_a_reason() {
     let passed = format!("{WAITING}\nLANDING_OK: the runner resumes it");
     assert_eq!(said(&d, &passed), "");
 }
+
+// Each branch of each pattern still matches through its word check.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn each_branch_of_a_landing_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(&super::SENTENCE, &["a b. c"]);
+    matched(
+        &super::LANDS,
+        &[
+            "once it lands",
+            "when it landed",
+            "after the landing",
+            "as soon as they land",
+            "until it lands",
+        ],
+    );
+    matched(&super::I_DO, &["I'll", "I will", "I can"]);
+    matched(
+        &super::PRONOUN,
+        &[
+            "once it",
+            "when  that",
+            "after this",
+            "as soon as they",
+            "until both",
+        ],
+    );
+    matched(
+        &super::WAITS,
+        &[
+            "I'm still waiting on 490 T54 and T55",
+            "I am waiting for the task T5",
+        ],
+    );
+    matched(&super::TASK, &["490 T54", "T5"]);
+}

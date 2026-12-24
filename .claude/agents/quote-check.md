@@ -8,7 +8,8 @@ tools: WebFetch, WebSearch, Read
 ---
 
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.quote_verified -->
-<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first -->
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live -->
 

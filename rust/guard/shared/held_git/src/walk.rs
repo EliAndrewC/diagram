@@ -59,7 +59,7 @@ impl Repo {
     }
 
     // The commits `log` and `rev-list` go over by `args`: from the revisions named, without what those a `--not` turns over, after a `^` or
-    // before `..` hold, or both sides of a `...`. HEAD's where none is named. With `--ignore-missing` a revision that names nothing is passed over; without it,
+    // before `..` hold, or both sides of a `...`. HEAD's where none is named, every ref's with `--all`. With `--ignore-missing` a revision that names nothing is passed over; without it,
     // none is answered, nor where a path leaves the repository.
     pub fn walked(&self, from: &str, args: &[&str]) -> Option<Vec<&Commit>> {
         let w = Words::of(args);
@@ -95,7 +95,9 @@ impl Repo {
                 }
             }
         }
-        if !named {
+        if w.has("--all") {
+            tips.extend(self.refs.values().filter_map(|id| self.commit_of(id)));
+        } else if !named {
             tips.push(self.commit_of("HEAD")?);
         }
         if w.has("--no-walk") {

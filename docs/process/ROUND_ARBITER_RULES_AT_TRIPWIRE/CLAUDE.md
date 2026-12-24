@@ -16,8 +16,9 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 
 **The ruling**:
 
-- `ruling_binds`: one ruling a trigger, `continue`, `accept` or `process-fault`, never asked again; `BATCH=1` puts every
-  owed round trigger to one ruling.
+- `ruling_binds`: one ruling a trigger, `continue`, `accept` or `process-fault`, never asked again; the round
+  triggers owed at once of one feature and page queue get one, by `BATCH=1` (`TRIGGERS=<one of them>` where the feature is not
+  the active one). The other queues' neither join it nor refuse it, and their dispatch holds stand.
 - `asked_first`: any other process stop - a cap, a waiver, a stuck choice of route - is `make arbiter-ask SUBJECT= WHY=`
   before the GM; no guard enforces it, only the Makefile's route.
 - `fix_held`: a ruling's `tooling_fix` holds the feature's `make tick` until `make arbiter-fix-done` or

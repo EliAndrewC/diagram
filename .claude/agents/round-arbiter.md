@@ -139,7 +139,7 @@ WHAT A DEFECT IS (`docs/process/feature-work/part-2.md`; the GM, 2026-11-19: *"d
 
 ## A batch: one ruling for units that reached the cap together
 
-A BATCH bundle (`make arbiter-bundle BATCH=1`, feature 375 amendment 2; the GM 2026-10-11: "a whole batch of pop-ups reaching
+A BATCH bundle (`make arbiter-bundle BATCH=1`, the rounds of one feature and page queue, feature 375 amendment 2; the GM 2026-10-11: "a whole batch of pop-ups reaching
 the round cap at once should get a single ruling. because they are likely to be related") lists several round triggers, each
 with its own bundle in a subdirectory. Read each, then give ONE ruling for the batch and an `exceptions` entry for any unit
 you rule differently - do not rule each unit separately. Your reply carries `"triggers"` (every trigger the batch listed) and

@@ -21,6 +21,7 @@
 // The transcripts are read here line by line (a line that is no JSON object skipped), not through the guard's event-log reader, which
 // keeps only the fields the measure chain reads.
 
+use std::io::BufRead as _;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime};
@@ -29,7 +30,7 @@ use l7r_base::pyjson::py_str;
 use serde_json::Value;
 
 use super::retry::truthy;
-use crate::{py_join, read_lossy};
+use crate::py_join;
 
 // PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
 pub const STALL_AFTER: f64 = 15.0 * 60.0;
@@ -70,23 +71,31 @@ pub(crate) fn now() -> f64 {
         .as_secs_f64()
 }
 
-// Each line of a transcript that is a JSON object.
-fn entries(path: &str) -> Vec<serde_json::Map<String, Value>> {
-    l7r_records::features::splitlines(&read_lossy(Path::new(path)))
-        .iter()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter_map(|v| match v {
-            Value::Object(o) => Some(o),
-            _ => None,
-        })
-        .collect()
+type Row = serde_json::Map<String, Value>;
+
+// Each line of a transcript that is a JSON object of `kind`, given to `take` in order. One line is held at a time: a transcript runs to
+// tens of MB, and the watch, which reads it at every check of a quiet session, held several times that parsed.
+fn each(path: &str, kind: &str, mut take: impl FnMut(Row)) {
+    let Ok(f) = std::fs::File::open(path) else {
+        return;
+    };
+    let mut from = std::io::BufReader::new(f);
+    let mut line = Vec::new();
+    while from.read_until(b'\n', &mut line).is_ok_and(|n| n > 0) {
+        if let Ok(Value::Object(o)) = serde_json::from_str(&String::from_utf8_lossy(&line)) {
+            if is(&o, "type", kind) {
+                take(o);
+            }
+        }
+        line.clear();
+    }
 }
 
 fn transcript(projects: &str, sid: &str) -> String {
     py_join(projects, &format!("{sid}.jsonl"))
 }
 
-fn is(row: &serde_json::Map<String, Value>, key: &str, value: &str) -> bool {
+fn is(row: &Row, key: &str, value: &str) -> bool {
     row.get(key).and_then(Value::as_str) == Some(value)
 }
 
@@ -96,24 +105,17 @@ fn is(row: &serde_json::Map<String, Value>, key: &str, value: &str) -> bool {
 // PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early
 #[must_use]
 pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
-    let rows: Vec<_> = entries(&transcript(projects, sid))
-        .into_iter()
-        .filter(|r| is(r, "type", "queue-operation"))
-        .collect();
-    let last = rows.iter().rposition(|r| is(r, "operation", "dequeue"));
-    rows[last.map_or(0, |i| i + 1)..]
-        .iter()
-        .filter(|r| is(r, "operation", "enqueue"))
-        .filter_map(|r| {
-            let content = r.get("content");
-            let shown = if truthy(content) {
-                content.map(py_str)
-            } else {
-                None
-            };
-            shown.filter(|s| s.contains("<task-notification>"))
-        })
-        .collect()
+    let mut queued = Vec::new();
+    each(&transcript(projects, sid), "queue-operation", |r| {
+        if is(&r, "operation", "dequeue") {
+            queued.clear();
+        } else if is(&r, "operation", "enqueue") {
+            let content = r.get("content").filter(|c| truthy(Some(c)));
+            let shown = content.map(py_str);
+            queued.extend(shown.filter(|s| s.contains("<task-notification>")));
+        }
+    });
+    queued
 }
 
 // Has the session's last turn ended (its last assistant entry stopped at `end_turn`, not at a tool call it is running)? `None` where that
@@ -121,10 +123,8 @@ pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
 // PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early
 #[must_use]
 pub fn turn_ended(projects: &str, sid: &str) -> Option<bool> {
-    let rows = entries(&transcript(projects, sid));
-    let Some(last) = rows.iter().rev().find(|r| is(r, "type", "assistant")) else {
-        return Some(false);
-    };
+    let mut last = Row::new();
+    each(&transcript(projects, sid), "assistant", |r| last = r);
     match last.get("message") {
         Some(Value::Object(m)) => {
             Some(m.get("stop_reason").and_then(Value::as_str) == Some("end_turn"))
@@ -231,9 +231,7 @@ impl Watch {
     pub fn start(projects: String, sid: String, times: Times, proc: PathBuf) -> Self {
         let (halt, wait) = mpsc::channel::<()>();
         let thread = std::thread::spawn(move || {
-            watch(&projects, &sid, times, &proc, |every| {
-                wait.recv_timeout(every) == Err(mpsc::RecvTimeoutError::Timeout)
-            })
+            watch(&projects, &sid, times, &proc, |every| waited(&wait, every))
         });
         Self { halt, thread }
     }
@@ -244,6 +242,13 @@ impl Watch {
         let _ = self.halt.send(());
         self.thread.join().unwrap_or((false, 0))
     }
+}
+
+// One check's interval waited out: false where the watch was halted. What this process freed is given back first, the last check's reading
+// and the queue's own work between two sessions alike, or the wrapper would hold it for the session's hours.
+fn waited(halt: &mpsc::Receiver<()>, every: Duration) -> bool {
+    l7r_base::arena::settle();
+    halt.recv_timeout(every) == Err(mpsc::RecvTimeoutError::Timeout)
 }
 
 // The watch's loop: `watch_on` waits out one check's interval and says whether to check again - a started watch's waits on its halt, a

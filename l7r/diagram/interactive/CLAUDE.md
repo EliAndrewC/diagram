@@ -147,6 +147,7 @@ nothing, silently. So a typo in a key goes unsaid: draw the map again and open i
 
 ## Checking a change
 
+<!-- PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused -->
 - **An edit under `assets/` owes `make page-check`** and no gate. It runs no test: it records the state of `assets/` that the push asks
   for. A pop-up's words owe their own checks too: `make record-owed` names them.
 - **The tests** are beside the code: a modal file for every kind and none left over (`kinds/tests.rs`), the form refused (`about/tests.rs`), the

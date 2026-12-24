@@ -66,6 +66,7 @@ fn unique_checks(rows: &[Unit]) -> String {
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused
 pub fn owed_for_question(
     root: &Path,
     q: &str,
@@ -184,6 +185,7 @@ fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> 
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused
 pub fn owed_for_key(
     root: &Path,
     key: &str,
@@ -306,6 +308,7 @@ pub fn unfootnoted_owed(rows: &[Unit]) -> bool {
 }
 
 // The notes a `FOR=quote-check` bundle with no NOTES= is cut to.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only
 #[must_use]
 pub fn owed_notes(rows: &[Unit]) -> HashSet<String> {
     rows.iter()

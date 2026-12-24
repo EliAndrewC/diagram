@@ -290,7 +290,7 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
         Path::new("/nonexistent"),
         "tip",
         &["ccccccc".to_owned()],
-        &pool,
+        &pool.into(),
         &ejects
     )
     .is_none());
@@ -308,7 +308,7 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
         &w.root,
         &revert,
         &["ccccccc".to_owned()],
-        &pool,
+        &pool.into(),
         &lane
     )
     .is_some());
@@ -442,6 +442,7 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
         serde_json::json!({"event": "eject", "change": "bbbbbbb", "repair": "r2"}),
     ];
     let none = Path::new("/nonexistent");
+    let pool = pool.into();
     assert!(repaired(none, none, &chain, &pool, &ejects).is_empty());
     let mut lane = ejects;
     lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}));

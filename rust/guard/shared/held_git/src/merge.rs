@@ -13,7 +13,11 @@ use super::{fails, refused};
 use crate::Said;
 
 impl Repo {
-    pub fn branch(&mut self, name: &str, at: &str) -> Said {
+    // a branch made at a commit; one that stands is moved by force alone
+    pub fn branch(&mut self, (name, force): (&str, bool), at: &str) -> Said {
+        if !force && self.refs.contains_key(&format!("refs/heads/{name}")) {
+            return fails(128);
+        }
         let Some(id) = self.commit_of(at).map(|c| c.id.clone()) else {
             return fails(128);
         };
@@ -215,8 +219,7 @@ impl Repo {
             rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{path}\n", blob_id(t))));
             tree.insert(path, on_disk);
         }
-        let id = tree_id(&tree);
-        self.written.insert(id.clone(), std::sync::Arc::new(tree));
+        let id = self.kept(tree).out;
         let end = if rows.is_empty() { "" } else { "\n" };
         Said {
             out: format!("{id}\n{}{end}{stops}", rows.concat()),

@@ -1,0 +1,14 @@
+7573
+86
+5
+     39 source-reader round
+     26 record-format round
+     16 source-applicability round
+      5 intro-check round
+record-format: the ushi gloss no longer says what an ushi is
+quote-check: round 2 on 0451, the 1822 date names no frame
+quote-check: round 2 on 0451, the 1822 date names no frame
+quote-check: round 2 on 0451, the 1822 date names no frame
+record-format: Cha-hing is an old spelling of Jiaqing, said after the quotation
+  "utc": "2026-11-18T21:37:48Z",
+ "utc": "2026-12-24T13:46:48Z",

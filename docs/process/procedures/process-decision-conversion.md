@@ -120,8 +120,10 @@ of its own, which the hand-in files and points that line at (500 T62, `close-out
 ## Close-out
 
 Run after the hand-in by the conversion's close-out task (`close-out.md`, 500 T62), ONE run of the saved `close-out` workflow
-(`.claude/workflows/close-out.js`, 485 T133), a wave of idents one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
-the steps in this order; the task is ticked, pushed and passed by the
+(`.claude/workflows/close-out.js`, 485 T133), a wave of idents one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step.
+The first format run and the first claims pass judge the text as handed in at once, their fixes then applied one after another, the
+format's first; every verdict is recorded at its bundle's fingerprints, so the triage and the citations' judging run again after the
+format runs wherever a fix moved the text. The rest runs in this order; the task is ticked, pushed and passed by the
 landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->

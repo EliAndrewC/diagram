@@ -7,6 +7,34 @@
     },
     {
       "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
       "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
     },
     {
@@ -63,6 +91,22 @@
     },
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
       "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
     },
     {
@@ -83,6 +127,7 @@
     }
   ],
   "named_by": [
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/history.md",
@@ -117,6 +162,10 @@
     },
     {
       "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+      "name": "474 T03"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/history.md",
       "name": "522 T61"
     },
     {
@@ -133,15 +182,15 @@
     },
     {
       "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
-      "name": "rust/gate/crates/pages/src/runner/retry/tests.rs"
-    },
-    {
-      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
       "name": "rust/gate/crates/pages/src/runner/tests.rs"
     },
     {
       "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
       "name": "rust/gate/crates/pages/src/runner/watch.rs"
+    },
+    {
+      "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/watch/tests.rs"
     },
     {
       "file": "docs/process/HEADLESS_SESSION_RESUMED/ident.json",
@@ -175,7 +224,23 @@
     },
     {
       "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry.rs",
       "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/retry/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.far_reset_stops"
     },
     {
       "file": "rust/gate/crates/pages/src/runner/retry/tests.rs",
@@ -211,6 +276,14 @@
     },
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
       "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
     },
     {
@@ -220,6 +293,14 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",
       "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.failure_resumed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "HEADLESS_SESSION_RESUMED.far_reset_stops"
     },
     {
       "file": "rust/gate/crates/pages/src/runner/work/tests.rs",

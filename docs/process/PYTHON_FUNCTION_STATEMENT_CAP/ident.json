@@ -1,8 +1,25 @@
 {
   "label": "RULED",
+  "summary": "A Python function past 100 statements is split, or says why its body must stay one",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": {"none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"},
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"},
-  "retired": {"date": "2026-11-10", "replaced_by": null, "why": "check-function-cap.py was deleted with the Python-only checks (feature 449 T78, ad8097a50b); no Python is left to cap"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a Python file is added under l7r/, tests/, scripts/, pool/ or tests/hooks/"
+    }
+  ],
+  "enforcement": {
+    "none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"
+  },
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "whether a Python file stands in the five trees the cap held, and whether code or a document still names its check, by the commands in a run's commands.txt; recorded under measurements/results/"
+    }
+  ],
+  "retired": {
+    "date": "2026-11-10",
+    "replaced_by": null,
+    "why": "check-function-cap.py was deleted with the Python-only checks (feature 449 T78, ad8097a50b); no Python is left to cap"
+  }
 }

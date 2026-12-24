@@ -66,6 +66,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 // Would catch a hand-in that goes on with a crate nobody tested, or one that asks for a build where only a document moved.
 #[test]
 fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
+    super::super::tests::on_git();
     let (_dir, root, t01, _t02) = world("confirmed");
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     put(&t01, "rust/two/src/lib.rs", "fn two() {}\n");
@@ -118,6 +119,7 @@ fn a_tree_with_no_green_says_so() {
 // A conflict resolved by hand in code is code nobody tested: asked again until its green, and then not of the whole tree.
 #[test]
 fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
+    super::super::tests::on_git();
     let (_dir, root, t01, t02) = world("confirmed-resume");
     let file = "rust/one/src/lib.rs";
     put(&t01, file, "fn ours() {}\n");
@@ -143,6 +145,7 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
 // work it left on the tip, are each asked for every crate the work changes and for the quick checks.
 #[test]
 fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
+    super::super::tests::on_git();
     for resumed in [true, false] {
         let (_dir, root, t01, t02) = world("confirmed-brought");
         let file = "rust/one/src/lib.rs";
@@ -174,6 +177,7 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
 // The checks read the files as they went: a file moved meanwhile leaves no green, but for the lock their own builds write.
 #[test]
 fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
+    super::super::tests::on_git();
     let (_dir, _root, t01, _t02) = world("confirmed-moved");
     let (_, held) = run(&t01, &["tree"]);
     put(&t01, "rust/Cargo.lock", "# written by the build\n");
@@ -200,6 +204,7 @@ fn a_crate_and_the_paths_shown_are_named_one_way() {
 // work kept, and the green taken to stand for it, could lack a builder's last edit.
 #[test]
 fn an_edit_in_the_tick_the_index_was_written_in_is_read() {
+    super::super::tests::on_git();
     let (_dir, _root, t01, _t02) = world("confirmed-tick");
     let path = t01.join("rust/one/src/lib.rs");
     // the tick is made by hand: the change time, which no test can set, left out of git's comparison

@@ -26,6 +26,33 @@
     "format": "/diagram/.git/l7r-close-out/523-T14-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/523-T14-triage3/reply.md"
    }
+  },
+  "T22": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:02:04Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T15-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T17": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:12:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T08-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T08-triage1/reply.md"
+   }
+  },
+  "T28": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:18:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T78-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T78-triage3/reply.md"
+   }
   }
  }
 }

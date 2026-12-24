@@ -1,0 +1,9 @@
+what	count
+run logs	148
+sessions started	426
+resumes after a failure	3
+sessions resumed after a failure	3
+queues stopped at a far reset	0
+of the three, ended rc=0	1
+of the three, still in its 15-minute wait when read	1
+of the three, its log ending at the wait	1

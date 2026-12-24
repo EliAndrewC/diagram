@@ -29,6 +29,7 @@ pub const DEVELOP: &str = "refs/heads/develop";
 // # Errors
 //
 // Where what it reads fails: the error says which and why.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named
 pub fn units(delta: &mut Delta, rows: &[Unit]) -> Result<Vec<(String, Vec<String>)>, Fail> {
     let root = delta.root().to_path_buf();
     // `develop` is asked for only where a unit is unanswered: a clean gate reads nothing of it.

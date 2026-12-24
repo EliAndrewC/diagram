@@ -21,7 +21,9 @@ use serde_json::{json, Value};
 //   - `facts`: fields laid over the fix-reader's, which by itself accounts for no finding, so that all of them go to a builder
 //   - `arbiter`: the round arbiter's whole replies
 //   - `builder`, `review`: the builder's and the plan review's, else `handed in` and `CLEAR`
-//   - `runner`: fields laid over a step's clean replies, by the step's name
+//   - `runner`: fields laid over a step's clean replies, by the step's name, also where one call holds several steps
+//
+// A call of several runner steps is recorded as a call a step, `whole` the prompt sent; `beside` names the calls it was started beside.
 //
 // `task_add`'s `tests/close_out_filings.rs` runs the same stub.
 const HARNESS: &str = include_str!("close_out_dry/harness.js");
@@ -337,8 +339,9 @@ fn an_accept_at_run_3_closes_on_run_3_s_verdict_with_the_trigger_ruled() {
     assert!(whole, "{written}");
 }
 
+// The prompt of the last call `label`: a step rerun in its call's place comes after the one that failed.
 fn prompt_of(calls: &[Value], label: &str) -> String {
-    let c = calls.iter().find(|c| c["label"] == label);
+    let c = calls.iter().rfind(|c| c["label"] == label);
     c.map_or(String::new(), |c| c["prompt"].as_str().unwrap().to_owned())
 }
 
@@ -348,7 +351,8 @@ fn prompt_of(calls: &[Value], label: &str) -> String {
 fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
     let reply = "/tmp/l7r-check/process-triage/reply.md";
     let printed = format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply, the 3 claim(s) read and the 3 owed nothing, are recorded: TRIAGE={reply}");
-    let scene = json!({"runner": {"triage1 bundle": [{"path": "NONE", "text": printed}]}});
+    let scene =
+        json!({"format": [0], "runner": {"triage1 bundle": [{"path": "NONE", "text": printed}]}});
     let (result, calls) = scene_run(&json!({}), "", &scene);
     ends(&result, "; fallback none");
     let record = prompt_of(&calls, "runner record");
@@ -371,8 +375,7 @@ fn a_none_owed_is_read_from_the_command_s_whole_line() {
         json!({"line": printed, "text": "", "path": ""}),
         json!({"line": "", "text": printed, "path": reply}),
     ] {
-        let scene =
-            json!({"runner": {"triage1 bundle": [over], "drift1 bundle": [{"line": no_drift}]}});
+        let scene = json!({"format": [0], "runner": {"triage1 bundle": [over], "drift1 bundle": [{"line": no_drift}]}});
         let (result, calls) = scene_run(&json!({}), "", &scene);
         ends(&result, "; fallback none");
         let judged = |t: &str| calls.iter().any(|c| c["type"] == t);
@@ -412,17 +415,25 @@ fn a_fix_round_is_filed_held_from_the_run_list_for_its_own_brief() {
 }
 
 // A step that fails returns ok:false, which the Workflow tool keeps as the call's result, so a plain resume would replay the stop from its
-// cache. The stop names the step to rerun, and a resume given it as `rerun` changes that step's prompt alone, so it and everything after
-// it run live.
+// cache. The stop names the step to rerun. `record` shares its call with `ledger`: a resume given it as `rerun` sends that call as it was,
+// whose saved failure comes back, then asks for the step and those after it in a call of its own, which runs live.
 #[test]
 fn a_resume_reruns_the_step_that_stopped() {
-    let refused = json!([{"ok": false, "line": "procedure-close: refused - x"}]);
-    let scene = json!({"runner": {"record": refused}});
-    let (result, _) = scene_run(&json!({}), "", &scene);
+    let no = json!({"ok": false, "line": "procedure-close: refused - x"});
+    let scene = json!({"runner": {"record": [no]}});
+    let (result, calls) = scene_run(&json!({}), "", &scene);
     let ok = result.contains("STOPPED at step 5") && result.contains("rerun: 'record'");
     assert!(ok, "{result}");
-    let (result, calls) = scene_run(&json!({"rerun": "record"}), "", &json!({}));
+    // the runner stops at the failed step, so the one after it is not run
+    assert!(prompt_of(&calls, "runner ledger").is_empty());
+    let whole = |calls: &[Value]| {
+        let c = calls.iter().find(|c| c["label"] == "runner record");
+        c.unwrap()["whole"].clone()
+    };
+    let sent = whole(&calls);
+    let (result, calls) = scene_run(&json!({"rerun": "record"}), "", &scene);
     ends(&result, "; fallback none");
+    assert_eq!(whole(&calls), sent, "the saved call's prompt changed");
     let record = prompt_of(&calls, "runner record");
     assert!(record.ends_with("\nRERUN: record (485 T157)"), "{record}");
     let rerun = calls
@@ -431,41 +442,45 @@ fn a_resume_reruns_the_step_that_stopped() {
         .count();
     assert_eq!(rerun, 1);
     // stopped again on the rerun, the next resume names a fresh one
-    let (result, _) = scene_run(&json!({"rerun": "record"}), "", &scene);
+    let twice = json!({"runner": {"record": [no, no]}});
+    let (result, _) = scene_run(&json!({"rerun": "record"}), "", &twice);
     assert!(result.contains("rerun: 'record #2'"), "{result}");
-    let (result, _) = scene_run(&json!({"rerun": "record #2"}), "", &scene);
+    let (result, _) = scene_run(&json!({"rerun": "record #2"}), "", &twice);
     assert!(result.contains("rerun: 'record #3'"), "{result}");
 }
 
 // A resume past two stops names both steps: naming the second alone would replay the first stop's cached refusal. Each step's prompt
 // carries only its own entry, the one its earlier resume sent, so that step's good reply is still taken from the cache. The stop prints
-// the whole list to pass.
+// the whole list to pass. The two steps of one call are rerun each in its turn.
 #[test]
 fn a_resume_past_two_stops_reruns_both_steps() {
-    let refused = json!([{"ok": false, "line": "refused - x"}]);
-    let scene = json!({"runner": {"record": refused}});
-    let (result, _) = scene_run(&json!({"rerun": "triage1 bundle"}), "", &scene);
-    let both = "rerun: ['triage1 bundle', 'record']";
-    assert!(result.contains(both), "{result}");
-    let list = json!({"rerun": ["triage1 bundle", "record"]});
-    let (result, calls) = scene_run(&list, "", &json!({}));
-    ends(&result, "; fallback none");
-    for step in ["triage1 bundle", "record"] {
-        let sent = prompt_of(&calls, &format!("runner {step}"));
-        let own = format!("\nRERUN: {step} (485 T157)");
-        assert!(sent.ends_with(&own), "{sent}");
+    let no = json!({"ok": false, "line": "refused - x"});
+    for first in ["format1 bundle", "record"] {
+        let scene = json!({"runner": {first: [no], "ledger": [no]}});
+        let (result, _) = scene_run(&json!({"rerun": first}), "", &scene);
+        let both = format!("rerun: ['{first}', 'ledger']");
+        assert!(result.contains(&both), "{result}");
+        let list = json!({"rerun": [first, "ledger"]});
+        let (result, calls) = scene_run(&list, "", &scene);
+        ends(&result, "; fallback none");
+        for step in [first, "ledger"] {
+            let sent = prompt_of(&calls, &format!("runner {step}"));
+            let own = format!("\nRERUN: {step} (485 T157)");
+            assert!(sent.ends_with(&own), "{sent}");
+        }
+        // a listed step stopped again takes its next number in its own place
+        let scene = json!({"runner": {first: [no], "ledger": [no, no]}});
+        let (result, _) = scene_run(&list, "", &scene);
+        let next = format!("rerun: ['{first}', 'ledger #2']");
+        assert!(result.contains(&next), "{result}");
     }
-    // a listed step stopped again takes its next number in its own place
-    let (result, _) = scene_run(&list, "", &scene);
-    let next = "rerun: ['triage1 bundle', 'record #2']";
-    assert!(result.contains(next), "{result}");
 }
 
 // One step given twice is rerun at its highest number: read at the first, the saved failure would be replayed.
 #[test]
 fn a_step_listed_twice_reruns_at_its_highest_number() {
-    let refused = json!([{"ok": false, "line": "refused - x"}]);
-    let scene = json!({"runner": {"record": refused}});
+    let no = json!({"ok": false, "line": "refused - x"});
+    let scene = json!({"runner": {"record": [no, no]}});
     for list in [
         ["record", "record #2", "triage1 bundle"],
         ["record #2", "triage1 bundle", "record"],
@@ -850,3 +865,6 @@ mod held;
 
 // the base the text checks are told
 mod base;
+
+// what runs at once, and what never does
+mod at_once;

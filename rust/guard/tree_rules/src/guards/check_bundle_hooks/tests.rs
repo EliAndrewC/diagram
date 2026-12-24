@@ -63,6 +63,7 @@ pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
     })
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 #[test]
 fn a_dispatch_into_the_repository_is_refused_with_its_command() {
     let _none = l7r_base::testkit::git::elsewhere();
@@ -150,6 +151,7 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
     .is_empty());
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused.
 #[test]
 fn a_bundle_is_held_to_what_it_owes() {
     let _none = l7r_base::testkit::git::elsewhere();
@@ -326,6 +328,7 @@ fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
 }
 
 // A repository path is read whole in the develop branch layout: a tree's `/diagram/.worktrees/<role>/` and the main checkout's own.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 #[test]
 fn a_repository_path_is_read_whole_in_the_layout() {
     let found = |text: &str| -> Vec<String> {

@@ -27,13 +27,12 @@
 // message that STARTS `OWED_OK: <reason>` or `PROMISE_OK: <reason>`, two words or more, recorded.
 
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use l7r_base::regex::Lazy;
 use serde_json::Value;
 
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
-use super::{CODE, FENCE, FILTER, QUOTED};
+use super::{said, words, CODE, FENCE, FILTER, ITEM, QUOTED};
 use l7r_base::escape::enough;
 use l7r_base::log;
 use l7r_base::session::Session;
@@ -65,33 +64,44 @@ const FIRST: &str = r"\bI(?:'ll|'m| will| am| won't| will not)\b";
 const STANDS: &str =
     r"\b(?:from now on|starting now|going forward|from here on|in (?:the )?future|henceforth)\b";
 
-static DEFERRED: LazyLock<Regex> = LazyLock::new(|| {
-    re(&format!(
-        "(?i)(?:{I_DO}{GAP}{TRIGGER}|{TRIGGER}{GAP}{I_DO})"
-    ))
-});
+static DEFERRED: Lazy = Lazy::new(
+    |t| words::will(t) && words::trigger(t),
+    || {
+        re(&format!(
+            "(?i)(?:{I_DO}{GAP}{TRIGGER}|{TRIGGER}{GAP}{I_DO})"
+        ))
+    },
+);
 // A sentence whose condition is the GM's word, blanked before a deferral is read (`Say go and I'll file the placeholder feature ...
 // when the set is in`): his reply opens the turn that does it, so nothing put off is dropped. Only that sentence: a deferral beside
 // it on the line is still read.
-static ON_THE_GM: LazyLock<Regex> = LazyLock::new(|| {
-    let rest = r"(?:(?![.!?](?:\s|$)).)*";
-    re(&format!(
-        r"(?i){rest}?(?:\bsay\s+(?:go|yes|the word|so)\b|\b(?:if|once|when|after|as soon as)\s+you(?:'ve|'re|\s+have|\s+are)?\s+(?:\w+\s+)?(?:agree|approve|confirm|decide|say|said|repl|answer|finish|give|gave|want|prefer|ok|choose|pick|rule)\w*|\b(?:with|on)\s+your\s+(?:go-ahead|approval|ok|okay|word|go|say-so)\b){rest}[.!?]?"
-    ))
-});
+static ON_THE_GM: Lazy = Lazy::new(
+    |t| said(t, &["say", "you"]),
+    || {
+        let rest = r"(?:(?![.!?](?:\s|$)).)*";
+        re(&format!(
+            r"(?i){rest}?(?:\bsay\s+(?:go|yes|the word|so)\b|\b(?:if|once|when|after|as soon as)\s+you(?:'ve|'re|\s+have|\s+are)?\s+(?:\w+\s+)?(?:agree|approve|confirm|decide|say|said|repl|answer|finish|give|gave|want|prefer|ok|choose|pick|rule)\w*|\b(?:with|on)\s+your\s+(?:go-ahead|approval|ok|okay|word|go|say-so)\b){rest}[.!?]?"
+        ))
+    },
+);
 // A list item that opens `I'll <verb>`, deferred by its list's lead-in (`- I'll file the deadlock` under `**When it lands:**`).
-static ITEM_DOES: LazyLock<Regex> =
-    LazyLock::new(|| re(&format!(r"(?i)^(?:[-*]|\d+[.)])\s+[*_]*{I_DO}")));
+static ITEM_DOES: Lazy = Lazy::new(
+    |t| words::item(t) && words::will(t),
+    || re(&format!(r"(?i)^(?:[-*]|\d+[.)])\s+[*_]*{I_DO}")),
+);
 // A list item that opens with the bare verb (`- File the T82 bundle gap.`), read only under a to-do heading: under a trigger's
 // lead-in (`When the gate fails:`) a bare verb is as often what a tool does.
-static ITEM_BIDS: LazyLock<Regex> =
-    LazyLock::new(|| re(concat!(r"(?i)^(?:[-*]|\d+[.)])\s+[*_]*", verbs!())));
-static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:[-*]|\d+[.)])\s+\S"));
-static TRIGGERED: LazyLock<Regex> = LazyLock::new(|| re(&format!("(?i){TRIGGER}")));
-static TO_DO_LEAD: LazyLock<Regex> = LazyLock::new(|| re(&format!("(?i){TO_DO}")));
+static ITEM_BIDS: Lazy = Lazy::new(words::item, || {
+    re(concat!(r"(?i)^(?:[-*]|\d+[.)])\s+[*_]*", verbs!()))
+});
+static TRIGGERED: Lazy = Lazy::new(words::trigger, || re(&format!("(?i){TRIGGER}")));
+static TO_DO_LEAD: Lazy = Lazy::new(
+    |t| said(t, &["to do", "still owed"]),
+    || re(&format!("(?i){TO_DO}")),
+);
 // `I'll always`, `I'll make sure to always` (`where it always has` is no promise), `I'll make future briefs` and `What I'll change
 // now.` (a heading over how the session will work).
-static STANDING: LazyLock<Regex> = LazyLock::new(|| {
+static STANDING: Lazy = Lazy::new(could_stand, || {
     re(&format!(
         r"(?i)(?:{FIRST}{GAP}{STANDS}|{STANDS},?\s+I\b|\bI(?:'ll| will)\s+(?:\w+\s+){{0,3}}?always\b|\bI(?:'ll| will)\s+make\s+(?:all\s+|every\s+|my\s+)?future\b|\bwhat I(?:'ll| will)\s+(?:change|do differently)\b|{CEASE})"
     ))
@@ -106,14 +116,39 @@ const CEASE: &str = concat!(
     r"|\bI\s+(?:won't|will\s+not)\b(?:(?![.!?;:](?:\s|$)).)*?\b(?:again|anymore|any\s+more|any\s+longer|ever)\b",
     r"(?!(?:(?![.!?;:](?:\s|$)).)*?\b(?:until|till|unless|before|while)\b)"
 );
+// Whether `text` could match [`STANDING`]: the session's `I` beside a word that stands, or a `won't` or `not` beside a word of repeating.
+fn could_stand(text: &str) -> bool {
+    let stands = [
+        "from now on",
+        "starting now",
+        "going forward",
+        "from here on",
+        "future",
+        "henceforth",
+        "always",
+        "what i'll",
+        "what i will",
+        "stop",
+        "longer",
+        "never",
+        "sure",
+    ];
+    let again = || said(text, &["won't", "not"]) && said(text, &["again", "more", "ever"]);
+    (said(text, &stands) || again()) && words::first_person(text)
+}
 // A command that files: a task or a feature.
-static FILING: LazyLock<Regex> = LazyLock::new(|| re(r"\bmake\b[^;&|\n]*?\s(?:task-add|claim)\b"));
+static FILING: Lazy = Lazy::new(
+    |t| t.contains("make") && (t.contains("task-add") || t.contains("claim")),
+    || re(r"\bmake\b[^;&|\n]*?\s(?:task-add|claim)\b"),
+);
 // A deferral whose verb is `file`: the one verb with a command that does it.
-static FILES: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bfile\b"));
+static FILES: Lazy = Lazy::new(|t| said(t, &["file"]), || re(r"(?i)\bfile\b"));
 // What a NOT ENFORCED promise must be called in the final message.
-static INTENTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bintention\b"));
-static NO_GUARANTEE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\b(?:no|not a|not|without a?)\s*guarantee"));
+static INTENTION: Lazy = Lazy::new(|t| said(t, &["intention"]), || re(r"(?i)\bintention\b"));
+static NO_GUARANTEE: Lazy = Lazy::new(
+    |t| said(t, &["guarantee"]),
+    || re(r"(?i)\b(?:no|not a|not|without a?)\s*guarantee"),
+);
 
 // The rule a line was read by.
 pub(crate) const DEFERRAL: &str = "deferred-one-off";
@@ -130,8 +165,8 @@ pub(crate) struct Hit {
     pub said: String,
 }
 
-fn found(pattern: &Regex, text: &str) -> Option<String> {
-    let m = pattern.find(text).ok().flatten()?;
+fn found(pattern: &Lazy, text: &str) -> Option<String> {
+    let m = pattern.on(text)?.find(text).ok().flatten()?;
     Some(m.as_str().to_owned())
 }
 
@@ -157,12 +192,14 @@ pub(crate) fn detect(text: &str) -> Vec<Hit> {
         let under = || {
             let head = lead()?;
             let (does, to_do) = (found(&ITEM_DOES, s), found(&TO_DO_LEAD, head));
-            let bid = || to_do.as_ref().and(found(&ITEM_BIDS, s));
+            let bid = || to_do.as_ref().and_then(|_| found(&ITEM_BIDS, s));
             let item = does.or_else(bid)?;
             let why = to_do.clone().or_else(|| found(&TRIGGERED, head))?;
             Some(format!("{why} ... {item}"))
         };
-        let deferred = found(&DEFERRED, &blank(&ON_THE_GM, s)).or_else(under);
+        // a sentence blanked takes its words whole, so a line that could hold no deferral as written holds none with it gone
+        let own = DEFERRED.on(s).map(|_| blank(&ON_THE_GM, s));
+        let deferred = own.and_then(|own| found(&DEFERRED, &own)).or_else(under);
         let hits = [(DEFERRAL, deferred), (CHANGE, found(&STANDING, s))];
         for (rule, phrase) in hits {
             let Some(phrase) = phrase else { continue };
@@ -213,7 +250,10 @@ pub(crate) enum Part {
 // `&` - reports its own status in the filing's place, so a refused filing would read as done: such a command releases nothing.
 // `&&` and `2>&1` hide no failure.
 fn files(command: &str) -> bool {
-    let Some(m) = FILING.find(command).ok().flatten() else {
+    let Some(m) = FILING
+        .on(command)
+        .and_then(|r| r.find(command).ok().flatten())
+    else {
         return false;
     };
     let rest = command[m.end()..].replace("2>&1", "").replace("&&", "");
@@ -327,6 +367,10 @@ pub(crate) fn promises(turn: &Turn, last: &str) -> (Vec<Hit>, Vec<Hit>) {
 
 // The reason after `token` where it starts a line of `message`; None where no line starts with it.
 fn escape(token: &str, message: &str) -> Option<String> {
+    // seven rules ask it at every Stop, each of its own token
+    if !message.contains(token) {
+        return None;
+    }
     let pattern = re(&format!(r"(?m)^[ \t]*{token}[ \t]*[=:][ \t]*(.*)$"));
     let m = pattern.captures(message).ok().flatten()?;
     let why = m.get(1).map_or("", |g| g.as_str()).trim();

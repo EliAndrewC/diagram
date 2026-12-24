@@ -208,6 +208,9 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     })
 }
 
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned
 // (1-based line, the line) of every `: "..."` recipe comment whose string would RUN something.
 pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -360,7 +363,7 @@ Take the marker out of the text and run this first, then make the same edit:
 
 The reason goes in the guard log; put it in the commit message too. (feature 170 amendment 1)";
 
-// PROCESS: RECIPE_COMMENT_NEVER_RUNS
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape
 fn hazard_text(file: &str, found: &[String]) -> String {
     format!(
         "BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of {file}:\n\n{}\n\nA `: \"...\"` recipe comment is a shell string, and a backtick or a $$( inside it RUNS.\nWrite the name without backticks, or escape them (\\` and \\$$( are literal), or use single quotes.\nThere is no escape token for this. (rust/guard/command_rules/src/guards/guard_file_hooks.rs)",
@@ -438,6 +441,8 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         record("blocked", file, rule);
         vec![Answer::Refuse(text)]
     };
+    // PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
+    // PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape
     if file.ends_with("/Makefile") || Path::new(file).extension().is_some_and(|e| e == "mk") {
         let found = recipe_hazards(&body);
         if !found.is_empty() {

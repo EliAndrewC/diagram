@@ -339,12 +339,7 @@ fn out_of_scope_at(
 
 // `git -C root <args>`'s output, none where it did not run or failed.
 fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let o = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .ok()?;
+    let o = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
     o.status
         .success()
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())

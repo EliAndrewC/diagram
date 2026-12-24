@@ -6,6 +6,7 @@ use super::{
     clamp, failed, far_reset, first_line, resume_command, timegm, truthy, wait_for, BACKOFF,
 };
 
+// Asserts HEADLESS_SESSION_RESUMED.failure_resumed.
 #[test]
 fn a_failure_is_an_exit_or_an_error_in_the_result() {
     assert!(failed(1, "{}"));
@@ -33,6 +34,7 @@ fn a_failure_is_an_exit_or_an_error_in_the_result() {
     assert!(!truthy(None));
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.failure_resumed.
 #[test]
 fn the_wait_is_the_named_reset_else_the_backoff() {
     let now = 1_763_100_000.0; // 2025-11-14T06:00:00Z
@@ -65,6 +67,7 @@ fn the_wait_is_the_named_reset_else_the_backoff() {
 
 // A reset named with its date or epoch more than six hours off is far, named in the message's words; one inside the bound, and an
 // hour-only one (within a day, its zone not applied), is waited for instead.
+// Asserts HEADLESS_SESSION_RESUMED.far_reset_stops.
 #[test]
 fn a_reset_past_the_bound_is_far_and_named() {
     let now = 1_763_100_000.0; // 2025-11-14T06:00:00Z

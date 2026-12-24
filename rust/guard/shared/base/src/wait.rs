@@ -249,6 +249,7 @@ fn in_assigned_quote(cmd: &str, pos: usize) -> bool {
 }
 
 // A clause escaped to stand inside an open double quote.
+// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.clause_escaped`
 fn fit(clause: &str, state: &str) -> String {
     if state == "\"" {
         clause.replace('"', "\\\"").replace('$', "\\$")

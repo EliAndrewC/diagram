@@ -18,7 +18,6 @@
 use std::collections::BTreeSet;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fancy_regex::Regex;
@@ -26,12 +25,14 @@ use serde_json::{Map, Value};
 
 use l7r_base::log::{self, civil};
 use l7r_base::py_text::lines_kept;
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::sha1;
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 use l7r_records::ledger;
+use words::said;
 
 pub const GUARD: Guard = Guard {
     name: "escalation-hooks",
@@ -52,116 +53,201 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static FENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)```.*?```"));
-static CODE: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
-static QUOTED: LazyLock<Regex> =
-    LazyLock::new(|| re("\"[^\"\\n]*\"|\u{201c}[^\u{201d}\\n]*\u{201d}"));
+// Each pattern is built only for a text that passes its word check, a necessary condition of a match (`words`).
+static FENCE: Lazy = Lazy::new(|t| t.contains("```"), || re(r"(?s)```.*?```"));
+static CODE: Lazy = Lazy::new(|t| t.contains('`'), || re(r"`[^`\n]*`"));
+static QUOTED: Lazy = Lazy::new(
+    |t| t.contains(['"', '\u{201c}']),
+    || re("\"[^\"\\n]*\"|\u{201c}[^\u{201d}\\n]*\u{201d}"),
+);
 // An ask in a question's own words. `which` counts only as the interrogative: `which of them give wrong answers`, `which would
 // mean` and `which one clone holds` are statements.
 // PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
-static ASK: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(should I|shall I|do you want|would you (like|prefer|rather)|want me to|which (one |of (these|those|them|the two) )?(do you|would you|should I|shall I)|or should (I|we)|do you agree|is that (ok|okay|right|what you)|can you confirm|let me know (whether|which)|say (go|the word|yes)|approve or decline)\b",
-    )
-});
+static ASK: Lazy = Lazy::new(
+    |t| {
+        said(
+            t,
+            &[
+                "should i",
+                "should we",
+                "shall i",
+                "do you",
+                "would you",
+                "want me to",
+                "is that",
+                "can you confirm",
+                "let me know wh",
+                "say go",
+                "say the word",
+                "say yes",
+                "approve or decline",
+            ],
+        )
+    },
+    || {
+        re(
+            r"(?i)\b(should I|shall I|do you want|would you (like|prefer|rather)|want me to|which (one |of (these|those|them|the two) )?(do you|would you|should I|shall I)|or should (I|we)|do you agree|is that (ok|okay|right|what you)|can you confirm|let me know (whether|which)|say (go|the word|yes)|approve or decline)\b",
+        )
+    },
+);
 // A decision stated to be the GM's: an ask, unless its clause says no such thing waits (`NEGATED`: "Nothing is waiting on you.")
 // or it names a measure (`MEASURED`: "442 minutes of waiting on you"; `NAME_OF`: "**Waiting on you** is still reported").
-static STATED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(your call|for you to (decide|approve|choose|pick|confirm|rule)|ask (of )?you|needs your (words?|approval|decision|ruling|go-ahead|call|answer)|waiting (on|for) (you|your)|yours to (decide|call|choose))\b",
-    )
-});
+static STATED: Lazy = Lazy::new(
+    |t| {
+        said(
+            t,
+            &[
+                "your call",
+                "for you to",
+                "ask you",
+                "ask of you",
+                "needs your",
+                "waiting on you",
+                "waiting for you",
+                "yours to",
+            ],
+        )
+    },
+    || {
+        re(
+            r"(?i)\b(your call|for you to (decide|approve|choose|pick|confirm|rule)|ask (of )?you|needs your (words?|approval|decision|ruling|go-ahead|call|answer)|waiting (on|for) (you|your)|yours to (decide|call|choose))\b",
+        )
+    },
+);
 // The text before a stated ask, when its clause negates it: a `nothing`-like subject, or a `not` within two words of it, with no
 // exceptive between (`This can't land without your call.` and `Nothing is left but your call.` stay asks).
-static NEGATED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)(\b(nothing|none|nobody|neither|no one)\b((?!\b(but|except|without|until|unless|besides|than)\b)[^.;:!?,])*|\b(not|never|\w+n['\u{2019}]t)\s+((?!(but|except|without|until|unless|besides|than)\b)\w+\s+){0,2})$",
-    )
-});
+static NEGATED: Lazy = Lazy::new(
+    |t| said(t, &["no", "neither", "never", "n't", "n\u{2019}t"]),
+    || {
+        re(
+            r"(?i)(\b(nothing|none|nobody|neither|no one)\b((?!\b(but|except|without|until|unless|besides|than)\b)[^.;:!?,])*|\b(not|never|\w+n['\u{2019}]t)\s+((?!(but|except|without|until|unless|besides|than)\b)\w+\s+){0,2})$",
+        )
+    },
+);
 // The text after a negated stated ask that excepts it back in its clause (`Nothing else needs your decision except the budget.`); past
 // a comma it is a new clause (`Nothing is waiting on you, but the page session is still running.` stays a statement).
-static EXCEPTED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^[^.;:!?,]*\b(but|except|besides|other than|apart from)\b"));
-static MEASURED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(of|spent)\s+$"));
+static EXCEPTED: Lazy = Lazy::new(
+    |t| said(t, &["but", "except", "besides", "other than", "apart from"]),
+    || re(r"(?i)^[^.;:!?,]*\b(but|except|besides|other than|apart from)\b"),
+);
+static MEASURED: Lazy = Lazy::new(
+    |t| said(t, &["of", "spent"]),
+    || re(r"(?i)\b(of|spent)\s+$"),
+);
 // `Waiting on you` opening its sentence as a measure's name: the subject of `is`/`was` (`**Waiting on you** is still reported`), or a
 // table cell with no `:` in it (`| Waiting for you to answer | 0.5 |`). With a colon (`**Waiting on you:** the command`) it is a label,
 // and with neither (`Waiting on your go-ahead to land it.`) an ask.
-static SENTENCE_START: LazyLock<Regex> = LazyLock::new(|| re(r"(^|[.!?]\s+)[\s*_|#>\d.-]*$"));
-static NAME_OF: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^[*_]*\s+(is|was|were)\b"));
-static CELL: LazyLock<Regex> = LazyLock::new(|| re(r"\|\s*$"));
-static LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"^[^.|]*:"));
+static SENTENCE_START: Lazy = Lazy::new(|_| true, || re(r"(^|[.!?]\s+)[\s*_|#>\d.-]*$"));
+static NAME_OF: Lazy = Lazy::new(
+    |t| said(t, &["is", "was", "were"]),
+    || re(r"(?i)^[*_]*\s+(is|was|were)\b"),
+);
+static CELL: Lazy = Lazy::new(|t| t.contains('|'), || re(r"\|\s*$"));
+static LABEL: Lazy = Lazy::new(|t| t.contains(':'), || re(r"^[^.|]*:"));
 // `what's waiting on you` as one item of a list of contents (`a morning handoff file in the repo: what landed, what's open, what
 // was measured, what's waiting on you.`) names a kind of content, no decision: the `what` clause follows a list's `,` `;` `:` or
 // `and`/`or`, and its own clause ends there or goes on to a sibling `what`. Naming the thing that waits is still an ask (`what's
 // waiting on you: the budget`, `what's waiting on you is the split`, `what's waiting on your budget answer`, `what's waiting on
 // you (the budget)`), and so is the clause with no list before it (`Here is what's waiting on you.`).
-static LISTED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)([,;:]\s*((and|or)\s+)?|\b(and|or)\s+)what(['\u{2019}]s|\s+is|\s+was|\s+were)\s+(still\s+)?$",
-    )
-});
-static LIST_GOES_ON: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^[*_]*\s*([.|]|$|,?\s*((and|or)\s+)?what\b)"));
+static LISTED: Lazy = Lazy::new(
+    |t| said(t, &["what"]),
+    || {
+        re(
+            r"(?i)([,;:]\s*((and|or)\s+)?|\b(and|or)\s+)what(['\u{2019}]s|\s+is|\s+was|\s+were)\s+(still\s+)?$",
+        )
+    },
+);
+static LIST_GOES_ON: Lazy = Lazy::new(
+    |_| true,
+    || re(r"(?i)^[*_]*\s*([.|]|$|,?\s*((and|or)\s+)?what\b)"),
+);
 // A figure of the time spent waiting on the GM (`485 minutes of blocking were waiting on you, 27% of the window's blocking.`) is
 // a measurement: a count of minutes, hours or a share is the subject of `was`/`were` before it (never `is`/`are`: `Two hours of
 // review are waiting on you.` is work put to him), and its clause ends after it or goes on to another figure. A count of things
 // that wait (`3 questions were waiting on you`), a duration something has waited (`has been 40 minutes waiting on you`) and the
 // thing that waits named after it (`: the budget's words`, `, the budget answer`) are still asks.
-static FIGURE: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b\d[\d.,]*\s*(%|(percent|minutes?|mins?|hours?|hrs?|seconds?|days?)\b)(\s+of\s+[^.;:!?,]*)?\s+(was|were)\s+$",
-    )
-});
-static FIGURE_ENDS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^[*_]*\s*([.;|)]|$|,\s+(about\s+)?\d)"));
+static FIGURE: Lazy = Lazy::new(
+    |t| said(t, &["was", "were"]),
+    || {
+        re(
+            r"(?i)\b\d[\d.,]*\s*(%|(percent|minutes?|mins?|hours?|hrs?|seconds?|days?)\b)(\s+of\s+[^.;:!?,]*)?\s+(was|were)\s+$",
+        )
+    },
+);
+static FIGURE_ENDS: Lazy = Lazy::new(
+    |_| true,
+    || re(r"(?i)^[*_]*\s*([.;|)]|$|,\s+(about\s+)?\d)"),
+);
 // `waiting on you` as a category of a breakdown set apart from the others (`Blocking minutes, with waiting on you kept
 // separate:`): `with` before it and the setting apart after it.
-static WITH: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bwith\s+$"));
-static SET_APART: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)^\s+(kept|counted|reported|shown|listed|left|held)\s+(separate(ly)?|apart|aside|out)\b",
-    )
-});
+static WITH: Lazy = Lazy::new(|t| said(t, &["with"]), || re(r"(?i)\bwith\s+$"));
+static SET_APART: Lazy = Lazy::new(
+    |t| said(t, &["separate", "apart", "aside", "out"]),
+    || {
+        re(
+            r"(?i)^\s+(kept|counted|reported|shown|listed|left|held)\s+(separate(ly)?|apart|aside|out)\b",
+        )
+    },
+);
 // A report of an ask's own wording (`"For you to confirm" does ask you for a confirmation, so the hook was right`): a quoted or
 // backticked phrase is the subject of `does`/`did ask you`. Read before the spans are blanked, since the span is what tells it
 // from the session's own `I do ask you`.
-static DESCRIBED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
+static DESCRIBED: Lazy = Lazy::new(
+    |t| t.contains(['`', '"', '\u{201c}']) && said(t, &["ask"]),
+    || {
+        re(
         "(?i)(`[^`\\n]*`|\"[^\"\\n]*\"|\u{201c}[^\u{201d}\\n]*\u{201d})\\s+(does|did)\\s+ask\\s+(of\\s+)?you\\b",
     )
-});
+    },
+);
 // A check described by the question it asks (`It asks: is a pool tree free, and does the queue hold a task ...?`): the line's
 // last sentence runs from `asks:` / `asks whether` / `asks if` to its `?` and names no `you` or `your`. A reported question that
 // is put to him (`The review asks: are the wider banks acceptable to you?`) and a question of the session's own before or after
 // it (`What do you make of the check? It asks: is a tree free?`, `... asks whether a tree is free. Can I hand it over?`) are
 // still asks: the line's one `?` is the reported question's.
-static REPORTED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^[^?]*\basks(:|\s+(whether|if)\b)((?!\b(you|your)\b)[^.!?])*\?$"));
+static REPORTED: Lazy = Lazy::new(
+    |t| t.ends_with('?') && said(t, &["asks"]),
+    || re(r"(?i)^[^?]*\basks(:|\s+(whether|if)\b)((?!\b(you|your)\b)[^.!?])*\?$"),
+);
 // A checklist's own questions, listed (`3. What do you expect to save?` under `It has six questions that a performance change
 // answers in its plan:`): an item of a list of two or more whose every item is a question, under a lead-in ending `:` that names
 // a checklist, or questions something `has`, `asks`, `holds`, `lists`, `poses`, `carries` or `answers`, and names neither the GM
 // nor the session (`OWN`). Not every list is one: `Two questions for you:`, `Open questions:` and `I have two questions:` put
 // their items to him, and an item in a question's own words (`ASK`, `STATED`) fires wherever it stands.
-static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+[.)]|[-*])\s+\S"));
-static CHECKLIST: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(checklist\b|(has|asks|holds|lists|poses|carries|answers)\b[^.?!]*\bquestions\b)[^.?!]*:$",
-    )
-});
+static ITEM: Lazy = Lazy::new(words::item, || re(r"^(\d+[.)]|[-*])\s+\S"));
+static CHECKLIST: Lazy = Lazy::new(
+    |t| t.ends_with(':') && said(t, &["checklist", "questions"]),
+    || {
+        re(
+            r"(?i)\b(checklist\b|(has|asks|holds|lists|poses|carries|answers)\b[^.?!]*\bquestions\b)[^.?!]*:$",
+        )
+    },
+);
 // A request that the GM finish a message of his that cut off (`Your second sentence cut off at "Also, now that ...". What did you
 // want to ask about that?`): the line quotes where his words stopped (a quoted span, read before blanking), says they stopped
 // (`CUT_OFF`), and its one question, its last sentence, asks only for the rest (`FINISH`). No decision waits in it; an ask in a
 // question's own words beside it (`ASK`, `STATED`) fires wherever it stands, and so does a second question.
-static CUT_OFF: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(cut off|got cut|was cut|cuts off|truncated|trailed off|broke off|stopped (at|after|mid)|ended (at|after|mid))\b",
-    )
-});
-static FINISH: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)(^|[.!:;,]\s+|\s-\s+|\bso\s+)(what (did|do|were) you (want|mean|going|intend)\w* to (ask|say|add|write)( about (that|it|this))?|what was the rest( of it)?|how did (it|that|the (sentence|message|line)) end|(could|can|would) you (please )?(finish|resend|re-send|complete|repeat|retype) (it|that|the (rest|sentence|message|line))|(could|can|would) you (please )?(send|give) (me )?the rest( of it)?)\?$",
-    )
-});
+static CUT_OFF: Lazy = Lazy::new(
+    |t| {
+        said(
+            t,
+            &["cut", "truncated", "trailed", "broke", "stopped", "ended"],
+        )
+    },
+    || {
+        re(
+            r"(?i)\b(cut off|got cut|was cut|cuts off|truncated|trailed off|broke off|stopped (at|after|mid)|ended (at|after|mid))\b",
+        )
+    },
+);
+static FINISH: Lazy = Lazy::new(
+    |t| t.ends_with('?'),
+    || {
+        re(
+            r"(?i)(^|[.!:;,]\s+|\s-\s+|\bso\s+)(what (did|do|were) you (want|mean|going|intend)\w* to (ask|say|add|write)( about (that|it|this))?|what was the rest( of it)?|how did (it|that|the (sentence|message|line)) end|(could|can|would) you (please )?(finish|resend|re-send|complete|repeat|retype) (it|that|the (rest|sentence|message|line))|(could|can|would) you (please )?(send|give) (me )?the rest( of it)?)\?$",
+        )
+    },
+);
 
 // Does line `s` (blanked; `raw` as written) only ask the GM to finish his cut-off words (`FINISH`)?
 fn finish_asked(s: &str, raw: &str) -> bool {
@@ -170,16 +256,38 @@ fn finish_asked(s: &str, raw: &str) -> bool {
         && matches_any(&CUT_OFF, s)
         && matches_any(&FINISH, s)
 }
-static OWN: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(you|your|I|my|me|we|our)\b"));
+static OWN: Lazy = Lazy::new(|_| true, || re(r"(?i)\b(you|your|I|my|me|we|our)\b"));
 // PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
-static OFFER: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(if you('d| would)? (want|like|prefer|rather)|if you agree|let me know if|happy to|say so and I'll|easy to (revert|reverse|undo)|I can (also |easily )?(revert|reverse|undo|switch|change|restore|raise|add|drop|re-?run|put (it|them) back))\b",
-    )
-});
+static OFFER: Lazy = Lazy::new(
+    |t| {
+        said(
+            t,
+            &[
+                "if you",
+                "let me know if",
+                "happy to",
+                "say so and i'll",
+                "easy to re",
+                "easy to undo",
+                "i can ",
+            ],
+        )
+    },
+    || {
+        re(
+            r"(?i)\b(if you('d| would)? (want|like|prefer|rather)|if you agree|let me know if|happy to|say so and I'll|easy to (revert|reverse|undo)|I can (also |easily )?(revert|reverse|undo|switch|change|restore|raise|add|drop|re-?run|put (it|them) back))\b",
+        )
+    },
+);
 // `Say if ...` opening a sentence; `I can't say if it helps` is no offer.
-static SAY_IF: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|[.!?:]\s+)[\s*_-]*say if\b"));
-static ADDRESSED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(you|your|I)\b"));
+static SAY_IF: Lazy = Lazy::new(
+    |t| said(t, &["say if"]),
+    || re(r"(?i)(^|[.!?:]\s+)[\s*_-]*say if\b"),
+);
+static ADDRESSED: Lazy = Lazy::new(
+    |t| t.contains('I') || t.contains("you"),
+    || re(r"\b(you|your|I)\b"),
+);
 
 // Does a stated decision in `s` put something to the GM?
 fn stated_ask(s: &str) -> bool {
@@ -199,11 +307,11 @@ fn stated_ask(s: &str) -> bool {
     })
 }
 
-fn matches_any(pattern: &Regex, text: &str) -> bool {
-    pattern.is_match(text).unwrap_or(false)
+fn matches_any(pattern: &Lazy, text: &str) -> bool {
+    pattern.is_match(text)
 }
 
-fn blank(pattern: &Regex, text: &str) -> String {
+fn blank(pattern: &Lazy, text: &str) -> String {
     let (mut out, mut from) = (String::new(), 0);
     for m in pattern.find_iter(text).map_while(Result::ok) {
         out.push_str(&text[from..m.start()]);
@@ -828,6 +936,10 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
 mod gm_ready;
 pub(crate) mod owed;
 pub(crate) mod promise;
+mod words;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod builds;

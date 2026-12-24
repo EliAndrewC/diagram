@@ -1,8 +1,9 @@
 // The process environment as the guards' code reads it. A normal build reads the process's own; a test build reads a map of the
 // test's own thread, empty until the test names a variable. So what a session has exported (`L7R_FEATURE_DIRECTORY`, say) never
-// reaches a test, and a test that names a variable never races another. Two variables are exceptions: `HOME` is the process's
-// where the test names none, because a test's world is built under the real home and temp directory, and the guard log's
-// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`).
+// reaches a test, and a test that names a variable never races another. Three variables are exceptions: `HOME` is the process's
+// where the test names none, because a test's world is built under the real home and temp directory; the guard log's
+// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` is a directory that
+// does not exist where the test names neither it nor `HOME` ([`NO_SESSIONS`]).
 
 #[cfg(any(test, feature = "test-env"))]
 thread_local! {
@@ -17,12 +18,22 @@ pub fn opt(name: &str) -> Option<String> {
     std::env::var(name).ok()
 }
 
-// An environment variable, read from the test thread's own map; `HOME`, where the test names none, the process's.
+// The sessions directory of a test that names none: no such directory. The real home's holds a file for each session of the machine, a
+// hundred and more, and a test that asked a session's name parsed every one of them and could be answered by one.
+#[cfg(any(test, feature = "test-env"))]
+pub const NO_SESSIONS: &str = "/nonexistent/l7r-test-sessions";
+
+// An environment variable, read from the test thread's own map; `HOME`, where the test names none, the process's, and
+// `CLONE_SESSIONS_DIR`, where it names neither, [`NO_SESSIONS`].
 #[cfg(any(test, feature = "test-env"))]
 #[must_use]
 pub fn opt(name: &str) -> Option<String> {
-    VARS.with(|v| v.borrow().get(name).cloned())
-        .or_else(|| (name == "HOME").then(|| std::env::var(name).ok()).flatten())
+    let named = |n: &str| VARS.with(|v| v.borrow().get(n).cloned());
+    named(name).or_else(|| match name {
+        "HOME" => std::env::var(name).ok(),
+        "CLONE_SESSIONS_DIR" if named("HOME").is_none() => Some(NO_SESSIONS.to_owned()),
+        _ => None,
+    })
 }
 
 // An environment variable, "" where unset or not text.
@@ -141,8 +152,20 @@ impl std::fmt::Debug for Rooted {
 
 #[cfg(test)]
 mod tests {
-    use super::{opt, set, unset, var, Rooted};
+    use super::{opt, set, unset, var, Rooted, NO_SESSIONS};
     use std::path::Path;
+
+    // The sessions directory of a test that names none is one that does not exist, never the real home's; a test that names a home,
+    // or the directory, reads its own.
+    #[test]
+    fn a_test_reads_no_real_session() {
+        assert_eq!(opt("CLONE_SESSIONS_DIR").as_deref(), Some(NO_SESSIONS));
+        assert!(!Path::new(NO_SESSIONS).exists());
+        set("HOME", "/h");
+        assert_eq!(opt("CLONE_SESSIONS_DIR"), None);
+        set("CLONE_SESSIONS_DIR", "/s");
+        assert_eq!(opt("CLONE_SESSIONS_DIR").as_deref(), Some("/s"));
+    }
 
     // `HOME`, where the test names none, is the process's; a test that names it reads its own.
     #[test]

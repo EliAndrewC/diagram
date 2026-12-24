@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T11:02:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/2553186/1/20",
+ "first": "0c/0cb67efabcc2/20261224T110230Z",
+ "gm_copies": [],
+ "keys": [
+  "keigendo-shoki-1-ndl-2553186"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "0c/0cb67efabcc2/20261224T110230Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/2553186/1/20"
+}

@@ -48,6 +48,8 @@ fn landed(root: &Path) {
     gits(root, "git update-ref refs/remotes/origin/main HEAD");
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
 #[test]
 fn a_unit_set_aside_and_landed_is_owed_at_the_throw_back_until_its_review_is_recorded() {
     let r = gained("landed");
@@ -137,6 +139,7 @@ fn a_unit_set_aside_and_landed_is_owed_at_the_throw_back_until_its_review_is_rec
     assert_eq!(owed_slugs(&r), ["glyph-check--well--m"]);
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing.
 #[test]
 fn a_unit_that_no_longer_stands_is_owed_no_more() {
     let r = repo("standing");
@@ -177,6 +180,7 @@ fn a_unit_that_no_longer_stands_is_owed_no_more() {
     );
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded.
 #[test]
 fn a_hamlet_whose_units_were_not_known_owes_what_it_draws_new_since() {
     let r = repo("unknown");
@@ -264,6 +268,9 @@ fn a_hamlet_whose_units_were_not_known_owes_what_it_draws_new_since() {
 
 // The settlement-review every pool hamlet the port moved owes: a hamlet already in the pool, moved by a Rust stage at rust-only, owes no
 // unit the delta detects (a settlement-review is detected only for a map new to the pool), so `--moved` records it.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
 #[test]
 fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     let r = repo("moved");
@@ -361,6 +368,7 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
 // hamlet whose units were not known. A rename is git's rename detection over the delta finding the folder's spec moved with it; each
 // open row is owed under the new name while the rename is in the delta, and set-aside writes it there, so it stands once the rename has
 // landed.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows.
 #[test]
 fn a_row_is_carried_across_its_hamlets_rename() {
     let r = repo("rename");
@@ -435,6 +443,7 @@ fn a_row_is_carried_across_its_hamlets_rename() {
     );
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
 #[test]
 fn the_command_line_refuses_what_it_cannot_read_and_says_why_a_write_failed() {
     let r = repo("cli");

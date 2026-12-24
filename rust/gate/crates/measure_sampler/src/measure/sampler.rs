@@ -777,13 +777,17 @@ fn status(env: &Env) -> Reply {
     )
 }
 
+// The wait between two samples: what the last one read, its sweep of the transcripts above all, is freed by now and given back first.
+fn nap(s: u64) {
+    l7r_base::arena::settle();
+    std::thread::sleep(std::time::Duration::from_secs(s));
+}
+
 // `run`: the sampler, as this process, on the clock.
 fn run(env: &Env) -> Reply {
     let pid = std::process::id();
     let me = (pid, began(&env.proc, pid).unwrap_or(0));
-    let why = work(env, me, &mut now, &mut |s| {
-        std::thread::sleep(std::time::Duration::from_secs(s));
-    });
+    let why = work(env, me, &mut now, &mut nap);
     reply(format!("sampler: ended - {why}\n"), 0)
 }
 

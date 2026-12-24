@@ -11,9 +11,11 @@ use l7r_queue::builder_queue::repairs;
 
 use super::phases::{named, steps};
 use super::{
-    at_hand_in, clear, commit, handed, has, held, holds, key, pass, pool, tool, Asked, DONE,
-    SCRATCH,
+    at_hand_in, clear, commit, handed, has, held, holds, key, pass, pool, real_locks, tool, Asked,
+    DONE, SCRATCH,
 };
+
+mod e2e;
 
 pub(super) const AT: &str = "refs/l7r/batch/9001-1";
 
@@ -46,20 +48,6 @@ pub(super) fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
         &format!("{{\"event\": \"done\", \"detail\": \"9001 T01\", \"commit\": \"aaa\", \"handed_in\": true}}\n{{\"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"9001 T01\", \"kind\": \"fixup\", \"repair\": \"r1\"}}\n", tree.display()),
     );
     (dir, root, tree, base)
-}
-
-// Would catch a fix-up handed in with a crate nobody tested; the green `make crate-checks` keeps is enough for it.
-#[test]
-fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
-    let (_dir, root, tree, base) = awaiting("fixup-green");
-    put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
-    put(&tree, "rust/x/Cargo.toml", "[package]\n");
-    put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
-    let said = handed(&tree, "clone", &clear);
-    refused(&root, &tree, &base, &said, 2, "CRATE=\"rust/x\"");
-    super::super::confirmed::tests::green(&tree, &["--tests", "x"]);
-    let said = handed(&tree, "clone", &clear);
-    assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
 // The fix-up's test file: tooling, which no claim walks.
@@ -129,68 +117,6 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
             ("end", 0)
         ])
     );
-}
-
-#[test]
-fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
-    let (_dir, root, tree, base) = awaiting("fixup-refused");
-    // nothing to commit: the tree's own refusal
-    let empty = handed(&tree, "origin", &clear);
-    assert_eq!(empty.code, 2);
-    has(&empty.stderr, "refused - nothing to commit in ");
-    put(&tree, REACH, "fn reach() {}\n");
-    // a commit git refuses: nothing committed, nothing left staged
-    let hook = root.join(".git/hooks/pre-commit");
-    write_executable(&hook, "#!/bin/sh\necho no >&2\nexit 1\n");
-    let said = handed(&tree, "origin", &clear);
-    refused(
-        &root,
-        &tree,
-        &base,
-        &said,
-        1,
-        "hand-in: git commit failed in ",
-    );
-    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
-    std::fs::remove_file(&hook).unwrap();
-    // a ref git will not move: the commit left unreferenced, the work back uncommitted on the base
-    let hook = root.join(".git/hooks/reference-transaction");
-    write_executable(
-        &hook,
-        "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\nwhile read -r old new name; do case \"$name\" in refs/l7r/batch/*) exit 1 ;; esac; done\nexit 0\n",
-    );
-    let said = handed(&tree, "origin", &clear);
-    let why = format!(
-        "hand-in: refused - nothing handed in: {AT} could not be moved from the batch's base "
-    );
-    refused(&root, &tree, &base, &said, 2, &why);
-    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
-    std::fs::remove_file(&hook).unwrap();
-    // a commit made by hand: HEAD is not the base
-    commit(
-        &tree,
-        "by hand",
-        &[("rust/x/tests/hand.rs", "fn hand() {}\n")],
-    );
-    put(&tree, "rust/x/tests/more.rs", "fn more() {}\n");
-    let said = handed(&tree, "origin", &clear);
-    let why = format!("a commit made by hand stands there. Put its work back uncommitted on the base (git -C {} reset -q --soft {base})", tree.display());
-    refused(&root, &tree, &base, &said, 2, &why);
-    // the batch's ref moved off its base: the entry is no longer open
-    git(&tree, &["reset", "-q", "--soft", &base]);
-    let other = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", AT, &other]);
-    let said = handed(&tree, "origin", &clear);
-    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
-    has(
-        &said.stderr,
-        "was briefed as a batch's fix-up (repair r1), and that entry is no longer open",
-    );
-    has(
-        &said.stderr,
-        "make builder-tree-release T=T01 F=9001 frees it",
-    );
-    assert!(held(&root) && !holds(&root, DONE));
 }
 
 // A reason the fix-up's hand-in is given refuses it, and its commit is not moved onto the ref; answered, it is.
@@ -471,46 +397,10 @@ fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carr
     has(&said.stdout, &format!("folded into fix-up r2 (batch 9001-2), which owes its reds now: parked at {kept}, off the done refs a carry spends ({DONE}) - no carry; r2's builder takes it as a head start: git cherry-pick -n {sha}"));
 }
 
-// A superseded batch's fix-up the tree cannot commit - nothing there, or a commit git refuses - is refused as any tree is, the tree
-// held, the way to free it named.
-#[test]
-fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held() {
-    let (_dir, root, tree, _base) = awaiting("fixup-superseded-empty");
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
-    let text = std::fs::read_to_string(&lane).unwrap();
-    let ended =
-        "{\"event\": \"landed\", \"batch\": \"9001-1\", \"ended\": {\"why\": \"superseded\"}}\n";
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{text}{ended}"));
-    git(&root, &["update-ref", "-d", AT]);
-    let said = handed(&tree, "origin", &clear);
-    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
-    has(
-        &said.stderr,
-        "hand-in: batch 9001-1 was ended by the lane as superseded",
-    );
-    has(&said.stderr, "refused - nothing to commit in ");
-    has(
-        &said.stderr,
-        "make builder-tree-release T=T01 F=9001 frees the tree",
-    );
-    assert!(held(&root) && !holds(&root, DONE));
-    // a commit git refuses: nothing committed, nothing left staged, the tree still held
-    put(&tree, REACH, "fn reach() {}\n");
-    let hook = root.join(".git/hooks/pre-commit");
-    write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    let said = handed(&tree, "origin", &clear);
-    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
-    has(
-        &said.stderr,
-        "so fix-up r1's work goes onto no batch; git commit failed in ",
-    );
-    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
-    assert!(held(&root) && !holds(&root, DONE));
-}
-
 // [`awaiting`]'s world with its fix-up owed while the gate of attempt 1 (`/a.log`) runs: the `fixup` line marked early, and
 // `appended` later reds of the same attempt on one `owed` wake. The lane's runner is alive while `lock` is held.
 fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, String, std::fs::File) {
+    real_locks();
     let (dir, root, tree, base) = awaiting(tag);
     let wake = serde_json::json!({"event": "owed", "batch": "9001-1", "repair": "r1", "appended": appended}).to_string();
     put(

@@ -11,6 +11,7 @@ use super::{
     parse, relative, run, tail, undeclared, verdict_key, Reads, World,
 };
 use crate::checks::scratch;
+use crate::rustc::run::Ran;
 use l7r_base::tempdir::{Held, TempDir};
 
 mod across;
@@ -31,6 +32,7 @@ mod critical_wait;
 mod dead_across;
 mod drain;
 mod failed;
+pub(super) mod fakes;
 mod first;
 mod fmtfile;
 mod fn_length;
@@ -93,11 +95,22 @@ fn fake_cargo(dir: &Path, body: &str) -> String {
     path.display().to_string()
 }
 
+// A world whose fake cargo runs `body`; the commonest one, which passes and says nothing, is answered with no script started.
 fn world_with(root: &Path, body: &str) -> Held<World> {
+    if body == "exit 0" {
+        return fakes::world_of(root, fakes::passes);
+    }
     let target = scratch("rustc-target");
-    let world = World {
+    let cargo = fake_cargo(&target, body);
+    let world = world_at(root, &target, cargo);
+    target.hold(world)
+}
+
+// A world of `root` that builds in `target` with `cargo`.
+fn world_at(root: &Path, target: &Path, cargo: String) -> World {
+    World {
         root: l7r_base::env::Rooted::with(root, &[]),
-        cargo: fake_cargo(&target, body),
+        cargo,
         path_dir: target.to_path_buf(),
         target_override: None,
         no_reuse: false,
@@ -119,8 +132,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         own: None,
         cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),
-    };
-    target.hold(world)
+    }
 }
 
 // One crate's coverage run: its lines no test reaches.
@@ -134,12 +146,7 @@ fn uncovered(world: &World, manifest: &Path) -> BTreeMap<String, Vec<u32>> {
 
 // A stand-in test binary at `at`: it notes its run in the fake cargo's `calls` as `exe <name>` and passes; `tag` makes another binary.
 fn test_binary(at: &Path, tag: &str) {
-    crate::write_executable(
-        at,
-        &format!(
-            "#!/bin/sh\n# {tag}\n{SHELL_NAMES}echo \"exe $(basename \"$0\") $*\" >> \"$(dirname \"$0\")/calls\"\necho 'test result: ok. 1 passed'\n"
-        ),
-    );
+    fakes::binary(at, tag, |_| fakes::says(0, "test result: ok. 1 passed\n"));
 }
 
 fn calls(world: &World) -> Vec<String> {
@@ -509,37 +516,6 @@ fn the_kept_checks_and_the_small_helpers() {
 }
 
 #[test]
-fn a_tree_s_content_is_its_index_and_what_differs_from_it() {
-    let dir = scratch("ids");
-    let git = |args: &[&str]| {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(&dir)
-            .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    };
-    git(&["init", "-q"]);
-    std::fs::write(dir.join("a"), "1").unwrap();
-    git(&["add", "-A"]);
-    git(&["commit", "-qm", "c"]);
-    let before = content_ids(&dir);
-    std::fs::write(dir.join("a"), "2").unwrap();
-    std::fs::write(dir.join("b"), "3").unwrap();
-    let after = content_ids(&dir);
-    assert!(before["a"] != after["a"] && after.contains_key("b") && !before.contains_key("b"));
-    // one id for one content, edited, staged or committed; a deleted file's is empty
-    git(&["add", "-A"]);
-    assert_eq!(content_ids(&dir), after);
-    git(&["commit", "-qm", "d"]);
-    assert_eq!(content_ids(&dir), after);
-    std::fs::remove_file(dir.join("a")).unwrap();
-    assert_eq!(content_ids(&dir)["a"], "");
-}
-
-#[test]
 fn the_command_line_runs_from_the_environment() {
     let reply = super::cli(&["nothing".to_owned()]);
     assert_eq!(reply.code, 2);
@@ -791,11 +767,9 @@ fn init(root: &Path) {
     std::fs::write(git.join("HEAD"), "ref: refs/heads/master\n").unwrap();
 }
 
-// `two_crates` in a repository, so a kept result has a git directory to live in.
+// `two_crates` in a repository (`fakes.rs`), so a kept result has a git directory to live in.
 fn kept_crates() -> (TempDir, PathBuf, PathBuf) {
-    let (root, a, b) = two_crates();
-    init(&root);
-    (root, a, b)
+    fakes::crates_held()
 }
 
 #[test]
@@ -827,8 +801,21 @@ fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused()
 }
 
 // A cargo whose test build names one executable, `exe` beside it, and fails when `nobuild` is there; every other call passes.
-const BINARY_CARGO: &str = r#"case "$1 $2" in
-  "test --no-run") [ -f "$(dirname "$0")/nobuild" ] && exit 1; echo '{"executable":"'"$(dirname "$0")"'/exe","target":{"kind":["lib"],"name":"a"}}';;
-  "test --tests") echo 'test result: ok. 1 passed';;
-esac
-exit 0"#;
+fn binary_cargo(c: &fakes::Call) -> Ran {
+    if c.opens("test --no-run") {
+        return if c.told("nobuild") {
+            fakes::says(1, "")
+        } else {
+            fakes::says(0, &fakes::names(c, "exe", "lib"))
+        };
+    }
+    let tests = c.opens("test --tests");
+    fakes::says(
+        0,
+        if tests {
+            "test result: ok. 1 passed\n"
+        } else {
+            ""
+        },
+    )
+}

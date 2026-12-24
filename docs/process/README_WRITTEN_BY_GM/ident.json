@@ -1,19 +1,18 @@
 {
   "label": "CONVENTION",
+  "summary": "A README is the GM's to write: a session writes none in the project's tree",
   "values": [],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "the guard refuses a call that writes or removes no README of the tree, or a README a session wrote is found in it"},
+    {"kind": "event", "case": "README_OK used more than once in the span of the last 50 landed tasks (over 2%, a GUESS; a bound, each use taken as a task of its own, since the guard log names none)"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written or removed in the tree"
-    }
+    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written or removed in the tree, by a file tool or a Bash command"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "the READMEs tracked in the tree, those added since the last run, and the readme rows of make guard-log with whether each refused call wrote or removed a README of the tree, by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs::the_text_without_its_triples_is_the_patterns", "why": "the scan for triple-quoted strings held equal to the pattern it replaced for speed, whatever the text names"}
+  ]
 }

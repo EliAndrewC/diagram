@@ -56,6 +56,9 @@ fn now() -> Record {
     )
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.change_owes.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread.
 #[test]
 fn every_change_owes_what_the_rules_say_and_nothing_else() {
     let rows = owed(&now(), &base());
@@ -97,6 +100,7 @@ fn every_change_owes_what_the_rules_say_and_nothing_else() {
     assert!(!owed(&base(), &Record::default()).is_empty());
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_fingerprint_hashes_what_its_check_reads() {
     let rec = now();
@@ -127,6 +131,7 @@ fn a_fingerprint_hashes_what_its_check_reads() {
     assert_eq!(quotation_key(&rec, "nocolon").len(), 16);
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn notes_and_readings_read_their_originals() {
     let notes = read_notes("<li data-note=\"a\">x<span class=\"orig\" data-orig=\"o\"></span></li><li data-note=\"a\">again</li><li data-note=\"b\">y<span class=\"orig\" data-orig=\"gone\"></span></li>", "<li data-orig=\"o\">\u{300c}O\u{300d}</li>");
@@ -145,6 +150,7 @@ fn notes_and_readings_read_their_originals() {
     );
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn claims_are_the_sentences_carrying_the_mark() {
     let w =

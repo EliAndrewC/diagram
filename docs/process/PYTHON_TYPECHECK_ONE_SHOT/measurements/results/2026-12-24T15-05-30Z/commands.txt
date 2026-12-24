@@ -1,0 +1,7 @@
+# Run 2026-12-24T15-05-30Z from /diagram/.worktrees/light8 (523 T85). X=ad8097a50b^ (the last commit holding the type check); its life: 1c8dd2a797 to ad8097a50b
+git archive $X dev/run-log | tar x -C <scratch>
+find dev -name '*.json' | xargs jq -c '{utc,target,result,t:.phases.typecheck}' > runs.jsonl
+jq -s 'map(select(.utc>="2026-08-28T15:48:01Z" and .utc<"2026-11-10T05:09:33Z" and .target=="done"))' runs.jsonl
+#   red: .result matches "typecheck"; alone: .result == "failed: typecheck"; timed: .t not null, sorted
+git ls-files '*.py' | grep -v -E '^(docs|specs)/' | wc -l
+git grep -n -i -E 'pyrefly|mypy|typecheck' -- Makefile '*.mk' | wc -l

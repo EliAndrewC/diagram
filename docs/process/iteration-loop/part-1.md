@@ -114,6 +114,8 @@ duplicated tests in one 11-minute task.
 
 ## Tier relevance (GM 2026-08-26, feature 133 T17) - and the idea kept for later
 
+HISTORY: feature 185 retired the scope lock on 2026-09-05, and the Python tests went with their engine (444 T39).
+
 While scope is locked to the reference hamlet, tests that exercise town/city/capital-only features
 prove nothing about the map on the sheet. Every test carries a `tiers(...)` marker naming the tiers
 it is relevant to (untagged = all); the suite runs with `--tier hamlet` under the lock and deselects
