@@ -22,12 +22,16 @@
     "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md",
+    "docs/process/audits/citation-trials/519-T88.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md",
+    "docs/records/review-ledger/2026-12-100.md"
   ],
   "names": [
     {
@@ -41,6 +45,14 @@
     {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
       "name": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN"
+    },
+    {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+      "name": "docs/gm-rulings/part-12.md"
+    },
+    {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+      "name": "specs/479-process-idents/request.md"
     },
     {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
@@ -68,6 +80,22 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONCERN_NEEDS_OWN_IDENT.own_ident_given"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONCERN_NEEDS_OWN_IDENT.session_judges"
+    },
     {
       "file": "docs/process/conversion-sites.md",
       "rule": "CONCERN_NEEDS_OWN_IDENT.session_judges"

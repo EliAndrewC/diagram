@@ -16,5 +16,7 @@ later carries it can cite it by name. A case may answer more than one of the thr
   stands. Someone placing a concern before then weighs the standing decisions that could own it, and writes down why none does
   before making a new ident; nothing checks that they did.
 - `first_case_writes_procedure`: it waits for a case because a procedure written ahead of one would be invented. Its trigger is an
-  event, which no tool ever finds due, so it rests on whoever meets the case. Practice falls short here too: many idents have been
-  made since, each on its own task's judgment, and no procedure was written. The rule stands as decided, and the procedure is owed.
+  event, which no tool ever finds due, so it rests on the process reviewer that meets the case. Practice falls short here too: many
+  idents have been made since, each on its own task's judgment, and no procedure was written. The rule stands as decided, and the
+  procedure is owed. While it is owed, a later case is judged by `session_judges`, and the procedure is left to the process
+  reviewer in the owed task. The count in `ident.json` stands in as the self-assessment until the first procedure declares its own.
