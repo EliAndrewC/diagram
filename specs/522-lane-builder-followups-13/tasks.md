@@ -52,3 +52,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T79 [bugfix] [kind: mechanism/tooling] the lane's runner starts no task of the measurement class: its last such dispatch is 495 T87 on 2026-12-20, while make builder-next names one first (501 T40 stood 2016 minutes and 502 T35 stands today, neither with a refusal in the log, both startable at once by hand on 2026-12-24); find what leaves them out (no queue line, the KIND=measurement MEASURES= brief, or a structural task whose words class it as a measurement) and have the runner start or state a reason for each task the policy picks first
       research: rendering
+- [ ] T65 [kind: docs/tooling] NOOP_BELOW_S's audit has met its threshold: docs/process/audits/compile-noop-threshold.md reopens the knob, or retires it for cargo's count, past one disagreeing line in ten of a day, and 4 of the 7 days from 2026-12-17 passed it, nearly all slow no-ops; the span still decides only the lines with no count, about 100 a day, all of failed runs - keep it for those with the audit restated, or retire it (GATE_TIME_ATTRIBUTED.noop_told)
+      research: rendering
+- [ ] T76 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T04, the conversion of `GATE_TIME_ATTRIBUTED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

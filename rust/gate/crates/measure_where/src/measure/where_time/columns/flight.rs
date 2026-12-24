@@ -252,6 +252,7 @@ fn span_end(
 }
 
 impl Flight {
+    // PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart
     // The wait `[lo, hi]` of session `sid`, opened by the `Stop` `opener`, as (column, what held it - `shell`, `agent`, `monitor`, or
     // empty for none - seconds), each second once (the module's doc).
     #[must_use]

@@ -143,6 +143,7 @@ pub fn task_at(starts: &[(f64, String)], t: f64) -> String {
         .map_or_else(|| "-".to_owned(), |(_, k)| k.clone())
 }
 
+// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart
 // The class of the between-turns window that opens at the `Stop` `evs[i]`, by the prompt that ends it.
 fn window_class(evs: &[&Event], i: usize) -> Result<&'static str, Raised> {
     for e in evs[i + 1..].iter().filter(|e| !on(e, FOREIGN)) {
@@ -412,6 +413,7 @@ pub fn tables(
     Ok(t)
 }
 
+// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece
 // The rule a gap's task is found by and the task: the one its call names, else the last named, else the mark at `t0`.
 fn carry(
     named: &str,
