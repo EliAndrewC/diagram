@@ -27,10 +27,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The close, once all three queues have landed: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=504 reports nothing missing (D7; FR-005)
       research: rendering
       verify: `make impl-check F=504` reports nothing missing
-- [x] T09 [kind: docs/map] The correction of 0357 and 0279, after queues B and C have landed and outside them: read the sources first (keys takahashi-2021-kitamaebune-incentive, nakano-iwami-kaisen, tosa-kano-2024-genbun-tetsuzan); where the pages bear it, 0357 gives the dated crew pay it says was not found, each ship as the kind the source calls it, and 0279 the count of days in a firing, as an ironworks' charcoal's and not a household bale's (D9)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0357's crew pay by the trip of 1844 and 0279's fifteen man-days and 1,000 kan a kiln at an ironworks, read on images; checks answered
 - [ ] GM review (make gm-reviewed F=504) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
