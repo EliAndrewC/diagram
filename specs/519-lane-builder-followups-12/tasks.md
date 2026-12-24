@@ -58,3 +58,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T36 [kind: structural/tooling] what event_log, tree_rules, session, command_rules, tree and semantic need of rust/guard/shared/lane (992 lines) goes into a crate below it, so nine crates stand above lane no more, by who uses which item, not by lines (RN-251; the reading and its scripts: /diagram/.git/l7r-handoffs/2026-12-23-crate-users/): 5,329 modeled s saved since 2026-12-20, the largest of the five found. After 519 T28 (it assumes that crate); reuse T28's small crate where it fits. Measure with 519 T23's replay.py before and after (waits: T28 lands)
       research: rendering
+- [ ] T39 [blocking] [kind: docs/tooling] [procedure: close-out] the close-out of 502 T61, the conversion of `ARCHIVE_READ_BEFORE_WEB`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
