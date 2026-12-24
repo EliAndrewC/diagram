@@ -21,6 +21,7 @@ All seven read `shared.md` first. **Why B follows A**: B prices every basket on 
 
 - **What waits on another queue**: the laborer's day of the 1820s (A) beside #49's pay and fares (C), and A's London beside B's grid. Each is left under the handoff's `WAITS ON:`; the reply on that issue names the file once it stands (T04, T05). No queue of this feature waits on another feature.
 - **The archive searches owed: all eight** (observed 2026-12-23, method: the passes' last files read; no pass ran one).
+  - **The word half ran 2026-12-24**: one pass of every key's TERMS over all 7,175 archived texts (a set's words within 120 characters of each other). The hits beside a sum of money in sources the pages do not cite were skimmed, two to a source; nothing was added. **The meaning half has not run**: the brief of this close forbade it, for memory (observed 2026-12-24, method: the pass's log and hit file).
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
   - **When it says OFF**: the queue's write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY. One of #49 that says the BOOK is silent rests on the book, and is not.
@@ -30,14 +31,14 @@ All seven read `shared.md` first. **Why B follows A**: B prices every basket on 
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 513a-1 | #48 Q1 | owed |
-| A | 513a-2 | #48 Q4 | owed |
-| B | 513b-1 | #48 Q2 | owed |
-| B | 513b-2 | #48 Q3 | owed |
-| C | 513c-1 | #49 Q1 | owed |
-| C | 513c-2 | #49 Q2 | owed |
-| C | 513c-3 | #49 Q3 | owed |
-| C | 513c-4 | #49 Q4 | owed |
+| A | 513a-1 | #48 Q1 | word half read 2026-12-24; meaning half owed |
+| A | 513a-2 | #48 Q4 | word half read 2026-12-24; meaning half owed |
+| B | 513b-1 | #48 Q2 | word half read 2026-12-24; meaning half owed |
+| B | 513b-2 | #48 Q3 | word half read 2026-12-24; meaning half owed |
+| C | 513c-1 | #49 Q1 | word half read 2026-12-24; meaning half owed |
+| C | 513c-2 | #49 Q2 | word half read 2026-12-24; meaning half owed |
+| C | 513c-3 | #49 Q3 | word half read 2026-12-24; meaning half owed |
+| C | 513c-4 | #49 Q4 | word half read 2026-12-24; meaning half owed |
 
 **Use these commands, not the passes'** (the passes spell the keys otherwise). In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED.
 
