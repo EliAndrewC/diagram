@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T02 [kind: docs/map] S3+S4+C2, queue B: lamp oil and its hours of light, candles, lanterns, braziers and fire-making (diagram#53 Q1-Q4) (D1, D3, D4-D6; FR-001, FR-003 to FR-012) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0490, 0491, 0501, 0506, 0519, 0520, 0524, 0525 and 0528 are on staging, their checks in briefs/c2-checks.md (1a41751cab), the last rounds closed on ask:515-c2-third-round
 - [ ] T03 [kind: docs/map] What of diagram#52 waited, after T01: each `WAITS ON:` line of queue A's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D4, D6; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
