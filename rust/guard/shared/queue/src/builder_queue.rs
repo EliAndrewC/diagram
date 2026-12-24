@@ -618,6 +618,8 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
 // the count the clone's sampler stepped to while another container is busy (`l7r_lane::builder_auto`), never raised past it; the
 // pool's cap and the sweep's warm trees read [`recorded`] unlowered. It reads the record alone, never the environment: a variable one
 // shell exported ran 15 builders past a recorded 6.
+// PROCESS: MEASURED_MAX_BUILDERS.count_recorded
+// PROCESS: MEASURED_MAX_BUILDERS.filled_to_count
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
     let stepped = at

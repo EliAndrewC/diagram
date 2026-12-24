@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T10 [detection] [kind: local/tooling] NO_LOCAL_BRANCHES: the code disagrees with the decision's text, which stands (process-drift in 523 T11's close-out): rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs::made#NO_LOCAL_BRANCHES - the forms read are checkout -b, switch -c, branch <name> and worktree add -b (the file's header), so a git update-ref that makes a task/ branch passes, as why.md says, with no reason recorded; decided: a local branch made by hand is refused; fix: code; effect: a wrong write passes, a task/ branch made by hand with git update-ref refs/heads/task/...
       research: rendering
+- [ ] T17 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T08, the conversion of `MEASURED_MAX_BUILDERS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

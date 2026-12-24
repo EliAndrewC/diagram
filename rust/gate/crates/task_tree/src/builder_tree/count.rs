@@ -32,6 +32,7 @@ use crate::Reply;
 // The trees the count bounds, of `trees` under `common`: not free, not reserved, not light, not held by a builder the lane's runners
 // started (`repairs::runner_held`), and not held idle (`handout::idle`: its run-list builder ended, no brief since, no launched builder
 // alive under `proc`). `make builder-next` counts them too.
+// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 #[must_use]
 pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     let theirs = repairs::runner_held(common, trees);
@@ -50,6 +51,7 @@ pub use l7r_queue::handout::owed;
 // The refusal of a light tree while the light trees at work in `trees` reach their own count, the setting `builders-light`: asked of every light
 // handout, the lane's runner's too, since nothing else bounds the set. What passes the Rust count by `handout::passes` passes this one,
 // and so does a close-out's fix round.
+// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 pub(super) fn light_refusal(
     env: &Env,
     common: &Path,

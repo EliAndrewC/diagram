@@ -1,5 +1,6 @@
 {
   "label": "CONVENTION",
+  "summary": "The number of builders at once is a recorded setting, moved on what the machine is measured to carry and what lands",
   "values": [
     {
       "name": "BUILDERS",
@@ -14,29 +15,77 @@
       "date": "2026-12-07",
       "measurement": null,
       "at": "rust/guard/shared/base/src/builder_pool.rs:CAP"
+    },
+    {
+      "name": "LIGHT",
+      "value": 2,
+      "date": "2026-12-19",
+      "measurement": null,
+      "at": "rust/guard/shared/base/src/builder_pool.rs:LIGHT"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the memory guard kills a process at the recorded count, or over the last 50 landed tasks a higher count landed no more an hour than the one before it (a GUESS)"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: the Stop is held only while fewer trees than the count are held"
+      "what": "make builders-set records the count, and refuses a call with no N="
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane/src/builder_auto.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/lane/src/tiers.rs reads both counts from the record"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/builder_pool.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/queue/src/builder_queue.rs gives the count kept filled, which make builder-next and make builder-tree read"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/base/src/builder_pool.rs builds the pool's cap on the recorded count"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_tree/src/builder_tree/count.rs refuses a light tree at the light builders' count"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make tiers, make sampler-report and make pool-count, read as measurements/CLAUDE.md says"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
+      "why": "the handout's refusal at the builder count and what passes it, which no decision records yet (523 T94 rules on its owner); the light count's test there names its rule"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs",
+      "why": "the registry's reading and writing and the trees' roles and names, plumbing no rule of this card states; the cap's test names its rule"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/builder_auto.rs::a_stepped_count_holding_the_pool_under_the_recorded_one_is_said_with_its_reading_and_age",
+      "why": "the line that says a stepped count holds the pool, part of the sampler's steps, which no decision records yet (523 T94)"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/builder_auto.rs::the_machine_s_own_processes_answer_for_the_stepped_count",
+      "why": "a seam: a process's start time read from this machine's own /proc"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "why": "the switch record's other knobs read and set; the two counts' tests name their rules"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests.rs",
+      "why": "the queue's entries, their waits and overlaps, POOL_TREES_KEPT_BUSY's; the counts' test names its rules"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/",
+      "why": "the queue's waits, readings and ranking, POOL_TREES_KEPT_BUSY's and BUILDER_SCHEDULING_POLICY's; no rule of this card"
+    }
+  ]
 }
