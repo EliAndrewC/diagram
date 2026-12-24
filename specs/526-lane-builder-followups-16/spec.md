@@ -71,3 +71,5 @@ Out: 524's own tasks, which stay in 524; the cap and its refusal (489's).
 - **SC-003** (FR-003): at its close, 526 holds no open task box.
 
 ## Review history
+
+- 2026-12-24, round 1: FAITHFUL.
