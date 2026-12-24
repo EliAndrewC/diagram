@@ -116,6 +116,8 @@ andon's	andon
 andons	andon
 angelica	angelica
 angō	cloister title
+anhui	Anhui
+anhwei	Anhui
 animal unit	animal unit
 animal units	animal unit
 anjifang	anjifang
@@ -1968,6 +1970,7 @@ funeral households	funeral household
 fung shui	fengshui grove
 fung shui wood	fengshui grove
 fung shui woods	fengshui grove
+fung-shui	Fung-shui
 furegaki	ofuregaki
 furigana	furigana
 furo	furo
@@ -2270,6 +2273,7 @@ guilder	guilder
 guilders	guilder
 guinea	guinea
 guineas	guinea
+guizhou	Guizhou
 gulou	gulou
 gum arabic	gum arabic
 gun bugyo	gun-bugyo
@@ -2993,6 +2997,7 @@ jinshang	Shanxi merchants
 jinshi	metropolitan graduate
 jinya	jin'ya
 jishinban	jishinban
+jisi year	jisi year
 jito	jito
 jitter	jitter
 jittered	jitter
@@ -3040,6 +3045,10 @@ joseon	Joseon
 joseon dynasty	Joseon
 joseon's	Joseon
 joshu	Joshu
+joss stick	joss-stick
+joss sticks	joss-stick
+joss-stick	joss-stick
+joss-sticks	joss-stick
 josui	josui
 josui ido	josui-ido
 josui-ido	josui-ido
@@ -3490,6 +3499,7 @@ kwangtung	Kwangtung
 kwantung	Kwantung territory
 kwantung leased territory	Kwantung territory
 kwantung territory	Kwantung territory
+kweichow	Guizhou
 kyo-machiya	machiya
 kyobashi	Kyobashi
 kyogen	kyogen
@@ -3600,6 +3610,7 @@ levy stores	levy storehouse
 li	li
 li of silver	li of silver
 li river	Li River
+li wenzhong	Li Wenzhong
 liang	liang
 liang dynasty	Liang dynasty
 liang dynasty's	Liang dynasty
@@ -4110,6 +4121,7 @@ moto-kiba	Eitaijima
 motojime	motojime
 mou	mu
 mount koya	Kōyasan
+mount song	Mount Song
 mountain ascetic	yamabushi
 mountain ascetics	yamabushi
 mouth silver	mouth silver
@@ -4567,6 +4579,8 @@ paddy seams	seam
 pagoda tree	pagoda tree
 pagoda trees	pagoda tree
 palace examination	military examination
+palankeen	palankeen
+palankeens	palankeen
 palanquin	palanquin
 palanquins	palanquin
 palisade	palisade
@@ -5892,6 +5906,8 @@ stele	stele
 steles	stele
 stem density	stem density
 stem family	stem family
+step money	step-money
+step-money	step-money
 stern scull	scull
 stern sculls	scull
 steward	steward
@@ -6968,6 +6984,7 @@ worship porch	worship porch
 worship porches	worship porch
 wrought iron	wrought iron
 wu ding	Wu Ding
+wu sangui	Wu Sangui
 wubei zhi	Wubei Zhi
 wubian	Wubian
 wuchang	Hankou
@@ -7102,6 +7119,10 @@ yi network	shukuba
 yichang	Yichang
 yimao	yimao
 yin hour	hour of yin
+yin-yang diviner	yin-yang diviner
+yin-yang diviners	yin-yang diviner
+yin-yang master	yin-yang diviner
+yin-yang masters	yin-yang diviner
 yiyou	sexagenary year
 yizhan	shukuba
 yizhong	yizhong
@@ -7198,6 +7219,7 @@ zassho	Zassho
 zeli	zeli
 zelkova	keyaki
 zen-noh	Zennoh
+zeng wenzheng	Zeng Wenzheng
 zenjomon	zenjomon
 zenjoni	zenjomon
 zenjōmon	zenjomon

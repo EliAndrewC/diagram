@@ -11724,7 +11724,8 @@
   "def": "In the Rites of Zhou's scheme for laying out the countryside, the channel serving a hundred farmers' allotments; it has a lane on it.",
   "variants": [
    "xu"
-  ]
+  ],
+  "cased": true
  },
  "kuai": {
   "def": "In the Rites of Zhou's scheme for laying out the countryside, the channel serving a thousand farmers' allotments; it has a road on it. Above it only the river remains.",
@@ -26465,6 +26466,88 @@
   "def": "A Chinese name for the Catholic faith and the teaching its missionaries brought, used in the late Ming and early Qing. A brother of the Heavenly Learning was a member of a Catholic religious order.",
   "variants": [
    "Heavenly Learning"
+  ]
+ },
+ "Anhui": {
+  "def": "A province of eastern China, inland of Jiangsu and Zhejiang. The Yangzi river runs through its southern half.",
+  "variants": [
+   "Anhui",
+   "Anhwei"
+  ]
+ },
+ "yin-yang diviner": {
+  "def": "A diviner who judged lucky days and directions by the lore of yin and yang. In Japan such diviners also held rites when a household moved; in China a yin-yang master might pick the days of a funeral and set the coffin by the compass.",
+  "variants": [
+   "yin-yang diviner",
+   "yin-yang diviners",
+   "yin-yang master",
+   "yin-yang masters"
+  ]
+ },
+ "joss-stick": {
+  "def": "A thin stick of incense, burned in China before gods and ancestors and in telling fortunes.",
+  "variants": [
+   "joss-stick",
+   "joss-sticks",
+   "joss stick",
+   "joss sticks"
+  ]
+ },
+ "palankeen": {
+  "def": "An older spelling of palanquin: a covered chair or litter carried on poles by bearers.",
+  "variants": [
+   "palankeen",
+   "palankeens"
+  ]
+ },
+ "Fung-shui": {
+  "def": "An older spelling of feng shui, the Chinese practice of siting graves, houses and villages by the lie of hills, water and wind; also the good fortune that a well-chosen site was held to bring.",
+  "variants": [
+   "Fung-shui"
+  ]
+ },
+ "step-money": {
+  "def": "A name for a geomancer's fee, used in a Chinese novel set in 1726, where 5 taels are offered for reading a house and the family's graves.",
+  "variants": [
+   "step-money",
+   "step money"
+  ]
+ },
+ "Wu Sangui": {
+  "def": "A Chinese general who rebelled against the Qing dynasty at the end of 1673, so a tale set as he was about to rebel belongs to about that year.",
+  "variants": [
+   "Wu Sangui"
+  ]
+ },
+ "Zeng Wenzheng": {
+  "def": "The posthumous name of Zeng Guofan, a famous minister of the late Qing dynasty, who died in 1872.",
+  "variants": [
+   "Zeng Wenzheng"
+  ]
+ },
+ "Li Wenzhong": {
+  "def": "The posthumous name of Li Hongzhang, a famous minister of the late Qing dynasty, who died in 1901.",
+  "variants": [
+   "Li Wenzhong"
+  ]
+ },
+ "jisi year": {
+  "def": "The sixth year in the cycle of sixty by which Chinese calendars counted. In the reign of Jiaqing it was 1809.",
+  "variants": [
+   "jisi year"
+  ]
+ },
+ "Mount Song": {
+  "def": "A mountain in Henan, in north China. In one late Qing tale a geomancer picks a grave site on its north side.",
+  "variants": [
+   "Mount Song"
+  ]
+ },
+ "Guizhou": {
+  "def": "A mountainous province of southwestern China, west of Hunan and south of Sichuan.",
+  "variants": [
+   "Guizhou",
+   "Kweichow"
   ]
  }
 }
