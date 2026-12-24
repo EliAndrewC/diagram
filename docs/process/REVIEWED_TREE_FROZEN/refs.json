@@ -32,6 +32,8 @@
   ],
   "named_by": [
     "docs/process/AGENT_STALL_REPORTED/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/audits/citation-trials/524-T49.md",

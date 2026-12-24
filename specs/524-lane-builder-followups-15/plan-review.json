@@ -277,6 +277,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "ea3c7a08927d762e435ffc927aab1c034307b37ba0500ae8f0a90abdaaef7a1a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Documents and comments alone; no behavior of the check or the guard moves",
+     "class": "within",
+     "why": "The task is that no card names the prerequisites; it asks for a rule to be named, not for the check to change."
+    },
+    {
+     "id": "D2",
+     "summary": "The prerequisites and REVIEW_PREREQ_OK are placed on REVIEW_ON_GREEN_GATE as four rules: findings_answered, map_current, figures_recorded, prereq_escape",
+     "class": "within",
+     "why": "The task line names this ident as the first of its two permitted outcomes, by the placement checklist; the rules cover 240's FR-003, FR-005, FR-006 and the escape, all the task lists."
+    },
+    {
+     "id": "D3",
+     "summary": "240's FR-004 (the green gate) gets no rule of its own, green_first stating it already",
+     "class": "within",
+     "why": "The task lists three prerequisites and FR-004 is not among them; the plan says where it is already stated, so nothing asked for is left off the card."
+    },
+    {
+     "id": "D4",
+     "summary": "one_sided_escape now says a unit whose last verdict raised findings needs REVIEW_PREREQ_OK beside PAIR_OK",
+     "class": "within",
+     "why": "Names the same prerequisite and escape where a session meets the other escape; adds no new demand, the plan moving no behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Every site is cited: the check's functions, the guard's prerequisites and their tests, and the untested_by_design lines are corrected",
+     "class": "within",
+     "why": "Both files the task names are covered, with the tests that assert the rules."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by make process-refs listing a code site and a test for each of the four rules; ordered after T51 and before the close-out T90",
+     "class": "within",
+     "why": "Order and evidence only; the measure covers every rule the task asks for and leaves none out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -300,6 +344,18 @@
   },
   "### T26 Approach (checklist part A)": {
    "sha256": "97f2d76e376331ed4810a17e2079833f83a8007fa9165b6a82d5fb421584bbaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T85 (no card names the review prerequisites a dispatch is refused for)": {
+   "sha256": "498bb0051f60e1092a87922abaef394809efd9935099a1c2946f52613165b3e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "60adae10d21173c83414a6edddf97a2887b7e8f95f6b77132462dbeffab4dc7b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -453,6 +509,52 @@
      "summary": "Worked before 524 T27, in one landing",
      "class": "within",
      "why": "Order only; T27 remains its own filed task and nothing is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T85 (no card names the review prerequisites a dispatch is refused for)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Documents and comments alone; no behavior of the check or the guard moves",
+     "class": "within",
+     "why": "The task is that no card names the prerequisites; it asks for a rule to be named, not for the check to change."
+    },
+    {
+     "id": "D2",
+     "summary": "The prerequisites and REVIEW_PREREQ_OK are placed on REVIEW_ON_GREEN_GATE as four rules: findings_answered, map_current, figures_recorded, prereq_escape",
+     "class": "within",
+     "why": "The task line names this ident as the first of its two permitted outcomes, by the placement checklist; the rules cover 240's FR-003, FR-005, FR-006 and the escape, all the task lists."
+    },
+    {
+     "id": "D3",
+     "summary": "240's FR-004 (the green gate) gets no rule of its own, green_first stating it already",
+     "class": "within",
+     "why": "The task lists three prerequisites and FR-004 is not among them; the plan says where it is already stated, so nothing asked for is left off the card."
+    },
+    {
+     "id": "D4",
+     "summary": "one_sided_escape now says a unit whose last verdict raised findings needs REVIEW_PREREQ_OK beside PAIR_OK",
+     "class": "within",
+     "why": "Names the same prerequisite and escape where a session meets the other escape; adds no new demand, the plan moving no behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Every site is cited: the check's functions, the guard's prerequisites and their tests, and the untested_by_design lines are corrected",
+     "class": "within",
+     "why": "Both files the task names are covered, with the tests that assert the rules."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by make process-refs listing a code site and a test for each of the four rules; ordered after T51 and before the close-out T90",
+     "class": "within",
+     "why": "Order and evidence only; the measure covers every rule the task asks for and leaves none out."
     }
    ]
   }

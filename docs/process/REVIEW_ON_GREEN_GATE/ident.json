@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A review check starts only on a green gate for the content it reviews",
+  "summary": "A review check starts only on a green gate for the content it reviews, once what it will read and be told is verified",
   "values": [],
   "triggers": [
     {
@@ -9,13 +9,13 @@
     },
     {
       "kind": "event",
-      "case": "a dispatch is refused on a gate that was green for its content, or PAIR_OK or GATE_RED_OK is used, as make guard-log GUARD=pair shows"
+      "case": "a dispatch is refused on a gate that was green for its content, or PAIR_OK, GATE_RED_OK or REVIEW_PREREQ_OK is used, as make guard-log GUARD=pair shows"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a review's dispatch with no green gate; pair_hooks.rs lets the gate run as typed"
+      "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a review's dispatch with no green gate or an unmet prerequisite; pair_hooks.rs lets the gate run as typed"
     },
     {
       "kind": "tool",
@@ -23,7 +23,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/prereq.rs reads the paired gate and records a verdict beside a red one NOT-REVIEWABLE"
+      "what": "rust/gate/crates/reviews/src/reviews/prereq.rs reads the paired gate, answers the prerequisites and records a verdict beside a red one NOT-REVIEWABLE"
     },
     {
       "kind": "tool",
@@ -39,7 +39,7 @@
   "untested_by_design": [
     {
       "tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
-      "why": "the review prerequisites, findings, figures and content keys, which no decision's card names yet, and a verdict carried to its sheet, REVIEW_OWED_ON_OCCASION's; asserts no rule of this card but those its tests name"
+      "why": "plumbing: the content keys, the command line and the figure pattern; and a verdict carried to its sheet, REVIEW_OWED_ON_OCCASION's; asserts no rule of this card but those its tests name"
     },
     {
       "tests": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
@@ -51,11 +51,11 @@
     },
     {
       "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
-      "why": "the pair guard's other rules: the step-back, the plan's decisions, one unit an agent, the glyph hour, the round cap, a dropped dispatch, and the review prerequisites; asserts no rule of this card but those its tests name"
+      "why": "the pair guard's other rules: the step-back, the plan's decisions, one unit an agent, the glyph hour, the round cap, a dropped dispatch; asserts no rule of this card but those its tests name"
     },
     {
       "tests": "tests/hooks/test-pair-hooks.sh",
-      "why": "the pair guard's other rules: one unit an agent, the glyph hour, the round cap, the step-back, a dropped dispatch, and the review prerequisites; asserts no rule of this card but those its tests name"
+      "why": "the pair guard's other rules: one unit an agent, the glyph hour, the round cap, the step-back, a dropped dispatch; asserts no rule of this card but those its tests name"
     }
   ]
 }

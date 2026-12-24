@@ -23,7 +23,19 @@ review runs ended NOT-REVIEWABLE before the gate was asked first. A review costs
   that is main's, the verdict is about content the session never touched, and it would read as one about its own work. The note is
   added to a refusal alone, because a dispatch that passes says nothing today and was to stay silent.
 - `unbuilt_passes`: a hook compiles nothing and waits for no build. A few unasked dispatches in a new container were ruled acceptable.
-  `red_refused` passes there too; the reviewer's own reading, under `reviewer_rereads`, is what is left.
+  `red_refused` and the prerequisites pass there too; the reviewer's own reading, under `reviewer_rereads`, is what is left.
+- `findings_answered`: a fix reasoned from a model and sent out unmeasured cost a full round. A notice board had been cleared of the
+  grove by the clumps' bases, while the drawn crowns reached a median 16.3 ft further, and one stood over the board. Remembering to
+  measure had failed, so the dispatch asks for the record. It asks only that one exists: whether the record read the thing the
+  finding is about, and not a stand-in for it, is the reviewer's to judge. `answers` ties a record to its round, so an old one does
+  not answer a new finding with the same id.
+- `map_current`: a reviewer handed an old or partial drawing judges something nobody will ship. A snapshot was drawn current at its
+  own commit, so asking the working tree about it would only let someone else's edit refuse it.
+- `figures_recorded`: a guessed number in a prompt is taken by the reviewer as a fact. It is the weakest of the three, since a prompt
+  passes it by leaving the figure out, which is why `findings_answered` reads no prompt. A figure in backticks is only named, and is
+  skipped. A quoted value may differ from its record by 0.051 or 0.5%, whichever is more, so that a rounded one passes: a GUESS.
+- `prereq_escape`: for a map reviewed on purpose as it is. It stands apart from `PAIR_OK` because a gate not yet green says nothing of
+  whether the findings were answered. The floor on its reason is `red_refused`'s.
 - `gate_as_typed`: a gate is run many times before there is anything to land, and what a change owes is measured against main, which
   matters only at the landing or the feature's hour. A dry run, or a command that only mentions `make done`, is no gate. A turn's end
   is still held for a dispatch a guard refused and nobody answered: `REVIEW_OWED_ON_OCCASION.dispatch_answered`.

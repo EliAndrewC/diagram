@@ -11,6 +11,8 @@
     }
   ],
   "named_by": [
+    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/map-work-checklist.md",
     "rust/gate/crates/pool/cache.md",
     "rust/gate/crates/pool/src/cache.rs",

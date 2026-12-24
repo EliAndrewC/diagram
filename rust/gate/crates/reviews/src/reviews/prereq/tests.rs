@@ -172,6 +172,7 @@ fn an_outside_finding_is_recorded_only_with_the_wrong_outcome_it_names() {
         .starts_with("recorded PASS"));
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.findings_answered.
 #[test]
 fn a_finding_is_accepted_with_a_reason_for_its_round() {
     let r = bare("accept");
@@ -223,6 +224,7 @@ fn a_finding_is_accepted_with_a_reason_for_its_round() {
     );
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.findings_answered.
 #[test]
 fn a_verdict_with_no_findings_owes_no_record() {
     let r = bare("nofindings");
@@ -448,6 +450,9 @@ fn checked(name: &str) -> (l7r_base::tempdir::Held<std::path::PathBuf>, String) 
     (r, p)
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.findings_answered.
+// Asserts REVIEW_ON_GREEN_GATE.map_current.
+// Asserts REVIEW_ON_GREEN_GATE.figures_recorded.
 #[test]
 fn a_check_names_every_unmet_prerequisite() {
     let (r, p) = checked("check");
@@ -494,6 +499,7 @@ fn a_check_names_every_unmet_prerequisite() {
 }
 
 // A snapshot the dispatch names must be whole and of the pool's map.
+// Asserts REVIEW_ON_GREEN_GATE.map_current.
 #[test]
 fn a_named_snapshot_must_be_whole_and_of_the_pools_map() {
     let (r, p) = checked("snapshot");
@@ -515,6 +521,7 @@ fn a_named_snapshot_must_be_whole_and_of_the_pools_map() {
 }
 
 // A map whose folder lacks a render, or that no live map bears, is refused; a whole one passes.
+// Asserts REVIEW_ON_GREEN_GATE.map_current.
 #[test]
 fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
     let (r, p) = checked("whole");
@@ -543,6 +550,7 @@ fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
 }
 
 // A building sheet has no manifest to miss; a unit names the map it is reviewed on.
+// Asserts REVIEW_ON_GREEN_GATE.map_current.
 #[test]
 fn a_sheet_is_checked_against_the_snapshot_its_unit_names() {
     let (r, p) = checked("sheet");
@@ -658,6 +666,7 @@ fn the_figure_pattern_is_the_spec_lints() {
 // A one-shot label labels its own sentence or clause, not every figure of its paragraph, as in the spec lint: a figure in the next
 // sentence is still unresolved; the label closing its clause in parentheses, with its semicolon, or capitalized, still labels it; a label
 // quoted in backticks names one and labels nothing.
+// Asserts REVIEW_ON_GREEN_GATE.figures_recorded.
 #[test]
 fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
     let none = bare("oneshot");
