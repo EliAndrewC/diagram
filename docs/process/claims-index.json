@@ -5172,6 +5172,32 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/engine/loop.md::Before the gate, run the WHOLE affected test file - not a `-k` subset#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->",
+  "code": "93d8c93c6b80f712",
+  "note": "lines 69-70 say the gate-hooks guard \"refuses a `-k` subset as the only run before the gate\", but gate_hooks.rs refuses no subset and CLAUDE.md says \"No guard holds this rule\"; line 75 also gives `make test-file FILE=` where the card gives `make rust-test CRATE=<dir>`; decided: \"its `-k` subset block left with pytest, feature 449 T213\" (old history.md); fix: code (this document's sentence); effect: a reader trusts a guard to stop a subset run that nothing stops, and pays a second gate run; reopens: a session's `make done` is refused by gate-hooks because its only test run since the last edit was a selected subset",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "verdict": "DRIFTED"
+ },
  "docs/guidance/engine/rust-code.md::A list that repeats the code is derived from it#FILE_LINE_CAP": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->",
@@ -7861,6 +7887,32 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->",
+  "code": "9cbe421ccf32de31",
+  "note": "whole crate before the gate, the lost block stated",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "verdict": "IN-STEP"
+ },
  "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
@@ -7925,6 +7977,33 @@
   },
   "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/iteration-loop/part-1.md::The `make quick` profile (GM 2026-08-26): where 30 s went, and where 23 s still goes#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded -->",
+  "code": "020cd236e8b6a0d3",
+  "note": "quick and done kept out of one command by gate-hooks",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/procedures/process-decision-conversion.md::Close-out#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -27390,6 +27469,139 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
+ "rust/guard/command_rules/src/guards/gate_hooks.rs::(file)#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `GATE_RUNS_WHOLE_SUITE`",
+  "code": "409799fd7d472da1",
+  "note": "the file cites the whole decision, but `decide` calls only `escape_or_refuse` and `combine`: nothing reads a subset run (`ONLY=`) before `make done`, which why.md itself calls a fault of the code; and `COMBINED` says \"nothing you asked has gone unasked\" where why.md says `make done` omits seven of quick's text and ident checks; decided: \"no `-k` subset before the gate\" (old decision.md, its mechanism the `gate` hook) and \"`done` alone, its superset\"; fix: code; effect: a hand-picked subset followed by `make done` goes through with nothing said and a missed test costs another gate run, and a session whose quick was dropped is told seven unrun checks ran; reopens: landed tasks show gates going red no more often after an `ONLY=` run alone than after a whole-crate run of the same crates",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/gate_hooks.rs::COMBINED#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded",
+  "code": "158a741df5e5f9f9",
+  "note": "the notice says done is a superset \"so nothing you asked has gone unasked\", but why.md records that `make done` omits seven text and ident checks `make quick` runs; decided: \"rewritten to `done` alone, its superset\"; fix: code (`make done`'s checks, or the notice until then); effect: a session whose quick was dropped believes those seven checks ran when they did not; reopens: a listing of both targets' checks shows each of the seven text and ident checks already running inside `make done",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/gate_hooks.rs::decide#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape",
+  "code": "c4510ee232d34580",
+  "note": "`escape_or_refuse(cmd, \"GATE_OK\")` matches the token by its letters, not as a whole word (as why.md says; the helper's source is not in the bundle), so `REVIEW_GATE_OK=`, another gate's escape, opens this one; decided: \"The escape is `GATE_OK` with a reason\"; fix: code; effect: a command carrying another gate's escape runs both quick and done unrewritten, quick's work paid for twice, and is logged as this guard's escape; reopens: a ruling is found that `REVIEW_GATE_OK` was meant to stand the quick-and-done rewrite aside as well as its own gate",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/gate_hooks.rs::decide#GATE_RUNS_WHOLE_SUITE@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded",
+  "code": "c4510ee232d34580",
+  "note": "rewritten to done alone, with a notice",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/gate_hooks.rs::decide#GATE_RUNS_WHOLE_SUITE@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone",
+  "code": "c4510ee232d34580",
+  "note": "None from `combine` leaves the command unchanged",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/guard_file_hooks.rs::(file)#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GUARD_EDIT_STATES_REASON",
@@ -36940,6 +37152,60 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/make.rs::combine#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded",
+  "code": "53c61e6f48f4950f",
+  "note": "drops quick, keeps done and the rest",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/make.rs::combine#GATE_RUNS_WHOLE_SUITE@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone",
+  "code": "53c61e6f48f4950f",
+  "note": "every shape it cannot rebuild returns None",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/base/src/wait.rs::WAIT_CEILING_S#WAIT_BOUNDED_BY_PRODUCER": {
@@ -47949,6 +48215,32 @@
   },
   "research": "3d2e6c84796b1cf3",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->",
+  "code": "b89f77ff98a4c07d",
+  "note": "`ONLY=` is for iterating and no green; `make builder-checks` is the builder's run before the lane's gate, as the card now says",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#GUARD_MESSAGE_TERSE": {

@@ -21,14 +21,16 @@
 - **Taken**: `quick_folded`, for the reason `why.md` gives, and `unsure_left_alone` beside it. The spec had a `make quick` with
   arguments, a pipe or a redirect go through unchanged; as landed, a `make quick` that is a whole piece of the command is dropped
   with them, since `make done` was taken to do all its work.
-- **Rejected**: keeping the refusal: it spent a round trip to save one warm `make quick`.
+- **Rejected**: keeping the refusal: it spent a round trip to save one warm `make quick` (4.1 s, measured when
+  the rewrite was made).
 - **Reopens**: a rewrite that loses a session its command.
 
 ## The escape asks for a reason (2026-08-30, 170 T03)
 
 - **Weighed**: a bare `GATE_OK`, which every command guard accepted while its text asked for a reason, or refusing it.
-- **Taken**: `reasoned_escape` refuses a token with no reason, as every command guard's escape does; the floor is
-  `GUARD_ESCAPE_STATES_REASON`'s.
+- **Taken**: `reasoned_escape` refuses a token with no reason, as every command guard's escape does; the reason
+  for it and the floor are `GUARD_ESCAPE_STATES_REASON`'s.
+- **Reopens**: `GUARD_ESCAPE_STATES_REASON` changing its floor, or no longer asking for a reason.
 
 ## The guard's subset block left with pytest (2026-11-19, 449 T213)
 
@@ -36,6 +38,32 @@
 - **Taken**: the block deleted from the guard, `whole_before_gate` kept as a rule for any test runner that picks a subset
   (`docs/process/iteration-loop.md`), its unit now the crate.
 - **Reopens**: 522 T57, which rules whether a guard holds it again.
+
+## The rule against branches is another decision's (2026-12-07, 481 T06)
+
+- **Weighed**: one guard-table row held two rules, no `-k` subset before the gate and no branches, with a guard and an escape for
+  each; whether both stand under one decision or each under its own.
+- **Taken**: each under its own, since feature 481 grouped the table by decision (its FR-003), so a row serving two decisions came
+  to both. No branches, the no-branch guard and its escape `NO_BRANCH_OK` are `NO_LOCAL_BRANCHES`'s; this decision keeps the
+  gate's rules and `GATE_OK`. The row was copied whole into both, so this decision's old table still named the branch rule until
+  the conversion.
+- **Reopens**: `NO_LOCAL_BRANCHES` withdrawn, or no longer holding the rule.
+
+## A builder's run is the tests its change reaches (2026-12-18, 489 T80)
+
+- **Weighed**: `make builder-checks` running every test of each crate the builder changed, as it had, or only the tests that reach the
+  change. The GM asked that a code change not rerun the tests it cannot affect (feature 489's request, 2026-12-18; 489 T70). Whole runs of changed crates had taken builders 4,193 s in 18.3 h; the
+  selection was modeled to save 1,219 s of it, and missed no real red among those whose tests were found (489 T70,
+  `docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
+- **Taken**: the tests that reach the change, and the crate's declared readers; the whole crate where the change cannot be followed
+  (its manifest, `build.rs` or `tests/` changed, or a line the selector cannot name). The correctness tier still runs each changed crate whole
+  before `develop` moves. This is the exception `whole_before_gate` makes for a builder's run. 489 T80 did not weigh it against that
+  rule by name.
+- **Rejected**: the whole crate wherever a test helper changed, as 489 T70's line had it: it saved 502 s in place of 1,219 s and caught
+  no further real red.
+- **Reopens**: over the last 100 landed tasks (a GUESS), the share of changed-crate test time the selection saves is under half the
+  modeled 29% (1,219 s of 4,193 s; the half a GUESS); or a real red in a changed crate that the selection
+  let through to the correctness tier (`docs/process/audits/declined-test-run-levers.md`).
 
 ## The conversion: the rules kept as decided, three faults filed (2026-12-24, 522 T03)
 
@@ -50,3 +78,13 @@
 - **Measurements**: the guard's firings, 2026-11-23 to 2026-12-23
   - `measurements/results/2026-12-24T07-01-35Z/`: 13 firings - 1 rewrite, 1 refusal for want of a reason, 11 escapes, all 11 on
     `REVIEW_GATE_OK` and none on `GATE_OK` itself - over 3,580 tasks named by `develop`'s commits
+
+## Where the code and the text disagreed at the close-out (522 T03, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found: `whole_before_gate` (522 T57),
+  `quick_folded` (522 T56) and `reasoned_escape` (522 T59), as `why.md` states beside each. `Before the gate, run the WHOLE affected
+  test file - not a -k subset` in `loop.md` is stale too (522 T57): lines 69-70 say the gate-hooks guard "refuses a `-k` subset as
+  the only run before the gate", but gate_hooks.rs refuses no subset and CLAUDE.md says "No guard holds this rule".
+- **Taken**: the text stands, decided before the conversion ("its `-k` subset block left with pytest, feature 449 T213"; "no `-k` subset before the gate"; "rewritten to `done` alone, its superset"; "The escape is `GATE_OK` with a reason"), and the code is to follow, by the tasks the conversion's entry above files.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a reader trusts a guard to stop a subset run that nothing stops, and pays a second gate run; a hand-picked subset followed by `make done` goes through with nothing said, and a missed test costs another gate run; a session whose quick was dropped believes those seven checks ran when they did not; a command carrying another gate's escape runs both quick and done unrewritten, quick's work paid for twice, and is logged as this guard's escape.
+- **Reopens**: a session's `make done` is refused by gate-hooks because its only test run since the last edit was a selected subset (522 T57); over the last 100 landed tasks (a GUESS, the window of the conversion's trigger above), the share whose gate went red after an `ONLY=` run alone is no higher than the share after a whole-crate run of the same crates (a GUESS; 522 T57); a listing of both targets' checks shows each of the seven text and ident checks already running inside `make done` (522 T56); a ruling is found that `REVIEW_GATE_OK` was meant to stand the quick-and-done rewrite aside as well as its own gate (522 T59).

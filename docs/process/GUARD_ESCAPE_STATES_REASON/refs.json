@@ -109,6 +109,7 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
     "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/why.md",
@@ -137,6 +138,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
     "rust/gate/crates/core/src/logs/usage.rs",
     "rust/gate/crates/core/src/logs/usage/tests.rs",
@@ -246,6 +248,14 @@
     {
       "file": "Makefile",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {
       "file": "rust/gate/crates/core/src/logs/usage.rs",

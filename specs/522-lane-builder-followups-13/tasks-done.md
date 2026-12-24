@@ -6,6 +6,9 @@
 - [x] T02 [kind: local/tooling] [procedure: process-decision-conversion] conversion 42 of the rollout: `FINISHED_RUN_REPORTED` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T03 [kind: local/tooling] [procedure: process-decision-conversion] conversion 43 of the rollout: `GATE_RUNS_WHOLE_SUITE` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T04 [kind: local/tooling] [procedure: process-decision-conversion] conversion 44 of the rollout: `GATE_TIME_ATTRIBUTED` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
@@ -47,6 +50,9 @@
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T63 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T02, the conversion of `FINISHED_RUN_REPORTED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T73 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T03, the conversion of `GATE_RUNS_WHOLE_SUITE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T76 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T04, the conversion of `GATE_TIME_ATTRIBUTED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md

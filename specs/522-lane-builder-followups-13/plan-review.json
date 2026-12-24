@@ -158,6 +158,24 @@
     "ruled": "ask:GUARD_CRATE_NOT_DEPENDED_ON-format-close",
     "waived": []
    }
+  },
+  "T03": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:14:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T73": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:14:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
   }
  }
 }

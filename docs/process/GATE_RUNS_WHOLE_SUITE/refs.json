@@ -50,12 +50,16 @@
     "docs/guidance/engine/loop.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/audits/citation-trials/522-T03.md",
+    "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",
     "docs/process/iteration-loop/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+    "docs/records/review-ledger/2026-12-107.md",
     "rust/guard/command_rules/src/guards/gate_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_hooks/tests.rs",
     "rust/guard/shared/base/src/make.rs",
@@ -70,11 +74,19 @@
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "docs/process/audits/declined-test-run-levers.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "docs/process/audits/guards-make-and-gate.md"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "docs/process/iteration-loop.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
@@ -91,6 +103,18 @@
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "449 T213"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "481 T06"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "489 T70"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "489 T80"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
@@ -136,6 +160,22 @@
   "rules": [
     {
       "file": "docs/guidance/engine/loop.md",
+      "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_RUNS_WHOLE_SUITE.reasoned_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
     },
     {
