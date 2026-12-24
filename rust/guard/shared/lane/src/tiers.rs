@@ -135,6 +135,10 @@ pub const RECORD_PLACES: &str = "record-places";
 pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
+// The memory a builder's start asks free under the container's limit, MiB ([`start_room`]).
+pub const START_ROOM_MIB: &str = "start-room-mib";
+// The percent of the last minute stalled on memory past which no builder is started ([`start_room`]).
+pub const START_STALL_PCT: &str = "start-stall-pct";
 
 // The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:
 // [`foreground_s`].
@@ -190,6 +194,22 @@ pub fn record_places_at(at: &Path) -> usize {
 #[must_use]
 pub fn research_trees(common: &Path) -> usize {
     count(common, RESEARCH_TREES, 3)
+}
+
+// The memory a builder's start asks in the clone of `common` (`l7r_base::mem_limit::start_room`): the MiB free under the container's
+// limit, and the percent of the last minute stalled past which none starts. That module's constants where the record does not read.
+#[must_use]
+pub fn start_room(common: &Path) -> (u64, u32) {
+    use l7r_base::mem_limit;
+    let read = |name: &str| value(&clone_of(common), name).ok();
+    (
+        read(START_ROOM_MIB)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(mem_limit::START_ROOM_MIB),
+        read(START_STALL_PCT)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(mem_limit::START_STALL_PCT),
+    )
 }
 
 // The count the knob `name` records, `unread` where the record does not read.

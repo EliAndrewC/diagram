@@ -150,6 +150,9 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "3",
             // coordinator-foreground-s
             "5",
+            // start-room-mib, then start-stall-pct
+            "2560",
+            "10",
         ]
     );
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
@@ -902,4 +905,21 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
         built_in(START_BASE).takes,
         Takes::Words(vec!["origin".to_owned(), "develop".to_owned()])
     );
+}
+
+// Catches a setting whose default is not the constant an unread record gives, or a start judged by other figures than the record's.
+#[test]
+fn a_start_s_memory_figures_are_the_record_s_and_else_the_constants() {
+    use super::{start_room, START_ROOM_MIB, START_STALL_PCT};
+    use l7r_base::mem_limit;
+    let constants = (mem_limit::START_ROOM_MIB, mem_limit::START_STALL_PCT);
+    let record = |room: &str, stall: &str| json!({START_ROOM_MIB: {"state": room}, START_STALL_PCT: {"state": stall}});
+    for (tag, given, want) in [
+        ("none", json!({}), constants),
+        ("set", record("3000", "4"), (3000, 4)),
+        ("bad", record("much", "-1"), constants),
+    ] {
+        let (_repo, common) = recorded(&format!("tiers-start-{tag}"), &given);
+        assert_eq!(start_room(&common), want, "{tag}");
+    }
 }

@@ -30,5 +30,7 @@
   "compiler-places": {"takes": "count", "default": "8"},
   "record-places": {"takes": "count", "default": "3"},
   "research-trees": {"takes": "count", "default": "3"},
-  "coordinator-foreground-s": {"takes": "seconds", "default": "5"}
+  "coordinator-foreground-s": {"takes": "seconds", "default": "5"},
+  "start-room-mib": {"takes": "whole", "default": "2560"},
+  "start-stall-pct": {"takes": "whole", "default": "10"}
 }

@@ -56,12 +56,14 @@ samples, longer than one crate's compile peak). Their falsifier and threshold ar
 step or refused handout in the hour before it, the reserve too small; a step down on a passing peak, the wait too short). Covered
 here by 474 T40 (2026-12-02), after both reached main with no entry by the staged route.
 
-**A builder's start asks the memory first (511 T23 step 4, 2026-12-23, by hand on the GM's word).** `start_room` of `mem_limit.rs` refuses a
+**A builder's start asks the memory first (511 T23 step 4, 2026-12-23, by hand on the GM's word; settings since 519 T20).** `start_room` of `mem_limit.rs` refuses a
 start where every task of the container stood waiting on memory for more than `START_STALL_PCT` (10%) of the last minute, or where less
 than `START_ROOM_MIB` (2,560) stands free under the container's limit, the file cache not counted. Both are GUESSES from two sightings
 of 2026-12-22 and 12-23: at 26% stalled with 8.5 GB in use the machine did almost no work, and a start grew by up to 0.9 GiB. A task
 refused is tried again after a wait that grows to `BACK_MAX_S` (600 s) at most, its first `FREE_TRIES` (3) at the plain interval. What
 would change them: starts refused (`run-no-room` in the lane's log) while memory in use stands under 7 GB, or memguard acting after one.
+Since 519 T20 the two are the settings `start-room-mib` and `start-stall-pct` (`make tiers SET=`), the constants their defaults, so that either
+can be moved on the tasks finished before and after; and a red promotion's repair asks the same room.
 
 **A step up goes the whole way (501 T67, 2026-12-23).** Once what stepped the count down has cleared for its window, the count goes in
 one step to the recorded one, less the steps whose own reason still stands; the tiers' knob `step-up-builders` (0, all the way, a

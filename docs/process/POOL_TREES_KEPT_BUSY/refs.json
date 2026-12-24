@@ -188,6 +188,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
+    "rust/gate/crates/lane/src/flow/tests/dispatch.rs",
     "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane/src/flow/tests/stopped.rs",
@@ -451,6 +452,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "511 T23"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "519 T20"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -1641,6 +1646,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/dispatch.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",

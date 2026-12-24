@@ -542,7 +542,7 @@ pub fn ended(
             owes(text.as_deref())
         };
         // what it owes may start a builder again, or its reviewer: left unread, so that the next sweep asks again
-        if owed.is_some() && !room(env) {
+        if owed.is_some() && !room(common, env) {
             continue;
         }
         // a repair's builder that ends with its entry still open handed nothing in, whatever its report says
@@ -775,22 +775,24 @@ pub fn ends(
     }
     made.extend(outlived(common, now, proc, super::reap::grace(env)));
     // the restart reviews asked before this sweep are read first, then the ends that ask new ones
-    if room(env) {
+    if room(common, env) {
         made.extend(restart::sweep(restart::At { common, env, now }, proc));
     }
     made.extend(ended(common, env, now, proc));
     made
 }
 
-// The handouts ([`with_beside`]'s second thread) at `now`, where the `run-dispatch` knob is `runner`: the landing said, then the
-// listed tasks dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
+// The handouts ([`with_beside`]'s second thread) at `now`. First, whatever `run-dispatch` says, the correctness tier's repairs that
+// memory held back are briefed (`super::builder::tier::unheld`), ahead of any pick. Then, where that knob is `runner`, the landing is
+// said and the listed tasks dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
 // may brief it again.
 #[must_use]
 pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
+    let mut made = super::builder::tier::unheld(common, env);
     if !l7r_lane::tiers::run_dispatches(common) {
-        return Vec::new();
+        return made;
     }
-    let mut made = landed(common, now);
+    made.extend(landed(common, now));
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     // at the weekly soft cap the runner pauses the pool itself, once
     made.extend(soft_cap::at_cap(common, env, now));
@@ -829,12 +831,16 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
 pub const CGROUP: &str = "LANE_RUN_CGROUP";
 
-// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`). Its cgroup is read in the
-// gate's own program alone, or a test would pass or fail by what else the machine does.
-fn room(env: &dyn Fn(&str) -> Option<String>) -> bool {
+// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`), by the figures the clone of
+// `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
+// would pass or fail by what else the machine does.
+pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
     let cgroup = env(CGROUP).or_else(own);
-    cgroup.is_none_or(|c| l7r_base::mem_limit::start_room(Path::new(&c)))
+    cgroup.is_none_or(|c| {
+        let asks = l7r_lane::tiers::start_room(common);
+        l7r_base::mem_limit::start_room(Path::new(&c), asks)
+    })
 }
 
 // The moves the lane's log takes as memory begins to refuse the starts and as it ends: with them the starts refused can be set beside the
@@ -851,7 +857,7 @@ fn room_said(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> 
         .rev()
         .find(said)
         .is_some_and(|l| l["move"] == NO_ROOM);
-    let mv = match (refusing, room(env)) {
+    let mv = match (refusing, room(common, env)) {
         (false, false) => json!({"move": NO_ROOM}),
         (true, true) => json!({"move": ROOM}),
         _ => return Vec::new(),
@@ -891,7 +897,7 @@ pub fn dispatch_all(
     let at = l7r_base::iso::parse(now).unwrap_or(0.0);
     let mut made = Vec::new();
     for _ in 0..most {
-        if !room(env) {
+        if !room(common, env) {
             break;
         }
         let back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));

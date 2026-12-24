@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 
 use l7r_lane::pool_hold::run::STAND_IN;
-use l7r_lane::tiers::{set, HAND_IN_BASE, RUN_DISPATCH};
+use l7r_lane::tiers::{set, HAND_IN_BASE, RUN_DISPATCH, START_ROOM_MIB, START_STALL_PCT};
 use serde_json::json;
 
 use super::super::{
@@ -59,6 +59,13 @@ fn no_builder_is_started_without_room_or_under_a_memory_stall() {
         (0, 0),
         "asked before the ranking is walked"
     );
+    // the figures are the record's, read at each ask
+    set(t.path(), START_STALL_PCT, "30", BY).unwrap();
+    set(t.path(), START_ROOM_MIB, "9241", BY).unwrap();
+    assert_eq!(sent(), 0);
+    set(t.path(), START_ROOM_MIB, "9240", BY).unwrap();
+    set(t.path(), START_STALL_PCT, "24", BY).unwrap();
+    assert_eq!(sent(), 0);
     // room, and no run list: the pick is briefed under the stand-in
     cgroup(&cg, 1000, "0.00");
     assert_eq!(sent(), 1);

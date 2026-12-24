@@ -35,7 +35,7 @@ pub(super) fn again(
     let due = due_at(common, l7r_base::iso::parse(now).unwrap_or(0.0), retry_s);
     let mut made = Vec::new();
     for (i, s) in due.iter().enumerate() {
-        if !room(env) {
+        if !room(common, env) {
             break;
         }
         if places::has(common, &due[i..]) {

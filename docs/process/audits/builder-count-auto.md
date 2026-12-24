@@ -21,6 +21,8 @@ covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/limit.rs
 covers: HEADROOM_MIB
 covers: START_STALL_PCT
 covers: START_ROOM_MIB
+covers: start-stall-pct
+covers: start-room-mib
 covers: BACK_MAX_S
 covers: FREE_TRIES
 covers: MEM_UP_S

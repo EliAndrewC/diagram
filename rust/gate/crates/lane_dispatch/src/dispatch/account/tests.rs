@@ -27,10 +27,17 @@ fn clone(tag: &str, account: &str, keys: Option<&str>) -> (TempDir, PathBuf) {
     std::fs::create_dir_all(&common).unwrap();
     set(t.path(), BUILDER_ACCOUNT, account, BY).unwrap();
     if let Some(k) = keys {
-        std::fs::create_dir_all(path(&common).parent().unwrap()).unwrap();
-        std::fs::write(path(&common), k).unwrap();
+        let file = path(&home(&common)).unwrap();
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, k).unwrap();
     }
     (t, common)
+}
+
+// The runner's environment, its `HOME` the scratch directory [`clone`] made.
+fn home(common: &Path) -> impl Fn(&str) -> Option<String> {
+    let home = common.parent().unwrap().to_string_lossy().into_owned();
+    move |k: &str| (k == "HOME").then(|| home.clone())
 }
 
 // No dollars spent on any key.
@@ -43,7 +50,7 @@ fn the_login_is_passed_through_at_the_knob_s_default() {
     let t = TempDir::new("account-inherit");
     let common = t.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    let c = choose(&common, &none).unwrap();
+    let c = choose(&common, &home(&common), &none).unwrap();
     assert_eq!(c, Chosen::inherit());
     assert!(!c.keyed());
     assert!(c.vars().is_empty());
@@ -57,10 +64,10 @@ fn the_login_is_passed_through_at_the_knob_s_default() {
 #[test]
 fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     let (_t, common) = clone("account-julie", "julie", Some(KEYS));
-    let c = choose(&common, &none).unwrap();
+    let c = choose(&common, &home(&common), &none).unwrap();
     assert_eq!(c.name, "julie");
     // at a dispatch with no transcripts named, nothing is spent: the same key
-    assert_eq!(super::at_dispatch(&common, &|_: &str| None).unwrap(), c);
+    assert_eq!(super::at_dispatch(&common, &home(&common)).unwrap(), c);
     // a knob that takes no words names no other account
     assert!(super::words_of(l7r_lane::tiers::Takes::Seconds).is_empty());
     assert_eq!(c.vars(), ["ANTHROPIC_API_KEY", "ANTHROPIC_CUSTOM_HEADERS"]);
@@ -91,23 +98,45 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
     let (_t, common) = clone("account-failover", "julie", Some(KEYS));
     // julie's 90 is at her 100 less the 10 margin: passed over; 89.99 is not
     assert_eq!(
-        choose(&common, &|a| if a == "julie" { 89.99 } else { 0.0 })
-            .unwrap()
-            .name,
+        choose(&common, &home(&common), &|a| if a == "julie" {
+            89.99
+        } else {
+            0.0
+        })
+        .unwrap()
+        .name,
         "julie"
     );
-    let c = choose(&common, &|a| if a == "julie" { 90.0 } else { 0.0 }).unwrap();
+    let c = choose(&common, &home(&common), &|a| {
+        if a == "julie" {
+            90.0
+        } else {
+            0.0
+        }
+    })
+    .unwrap();
     assert_eq!(c.name, "eli");
     assert!(c.keyed());
     // eli's spent-before counts: 184 + 5 is under 190, 185 + 5 is not
     assert_eq!(
-        choose(&common, &|a| if a == "julie" { 90.0 } else { 184.0 })
-            .unwrap()
-            .name,
+        choose(&common, &home(&common), &|a| if a == "julie" {
+            90.0
+        } else {
+            184.0
+        })
+        .unwrap()
+        .name,
         "eli"
     );
-    let err = choose(&common, &|a| if a == "julie" { 90.0 } else { 185.0 }).unwrap_err();
-    assert_eq!(err, format!("builder-account is julie but no API key has budget left - julie's key has spent $90.00 of $100.00 this month (margin $10.00); eli's key has spent $190.00 of $200.00 this month (margin $10.00) - no builder started; raise L7R_BUDGET_<ACCOUNT> in {}, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&common).display()));
+    let err = choose(&common, &home(&common), &|a| {
+        if a == "julie" {
+            90.0
+        } else {
+            185.0
+        }
+    })
+    .unwrap_err();
+    assert_eq!(err, format!("builder-account is julie but no API key has budget left - julie's key has spent $90.00 of $100.00 this month (margin $10.00); eli's key has spent $190.00 of $200.00 this month (margin $10.00) - no builder started; raise L7R_BUDGET_<ACCOUNT> in {}, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
     assert!(!err.contains("sk-"));
 }
 
@@ -115,30 +144,50 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
 fn the_account_named_missing_a_variable_refuses_the_start_naming_it() {
     let keys = "L7R_KEY_JULIE=sk-julie-secret\nL7R_BUDGET_JULIE=100\n";
     let (_t, common) = clone("account-missing", "julie", Some(keys));
-    let err = choose(&common, &none).unwrap_err();
-    assert_eq!(err, format!("builder-account is julie but {} has no L7R_WORKSPACE_JULIE - no builder started; add L7R_WORKSPACE_JULIE= to it, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&common).display()));
+    let err = choose(&common, &home(&common), &none).unwrap_err();
+    assert_eq!(err, format!("builder-account is julie but {} has no L7R_WORKSPACE_JULIE - no builder started; add L7R_WORKSPACE_JULIE= to it, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
     // every one it lacks named, an empty value lacking too
     let (_t, common) = clone("account-missing-all", "eli", Some("L7R_KEY_ELI=\n"));
-    let err = choose(&common, &none).unwrap_err();
+    let err = choose(&common, &home(&common), &none).unwrap_err();
     assert!(err.contains("has no L7R_KEY_ELI, L7R_WORKSPACE_ELI, L7R_BUDGET_ELI - no builder started; add L7R_KEY_ELI= L7R_WORKSPACE_ELI= L7R_BUDGET_ELI= to it"), "{err}");
     // the next account missing one is passed over, said
     let keys = "L7R_KEY_JULIE=k\nL7R_WORKSPACE_JULIE=w\nL7R_BUDGET_JULIE=10\n";
     let (_t, common) = clone("account-next-missing", "julie", Some(keys));
-    let err = choose(&common, &|_| 1.0).unwrap_err();
+    let err = choose(&common, &home(&common), &|_| 1.0).unwrap_err();
     assert!(err.contains("julie's key has spent $1.00 of $10.00 this month (margin $30.00); eli's key has no L7R_KEY_ELI, L7R_WORKSPACE_ELI, L7R_BUDGET_ELI - no builder started"), "{err}");
 }
 
 #[test]
 fn a_key_account_with_no_secrets_file_refuses_the_start() {
     let (_t, common) = clone("account-no-file", "eli", None);
-    let err = choose(&common, &none).unwrap_err();
-    let file = path(&common);
+    let err = choose(&common, &home(&common), &none).unwrap_err();
+    let file = path(&home(&common)).unwrap();
     let opens = format!(
         "builder-account is eli but its secrets file {} does not read (",
         file.display()
     );
     assert!(err.starts_with(&opens), "{err}");
     assert!(err.ends_with("- no builder started; write it (mode 600) with L7R_KEY_ELI=, L7R_WORKSPACE_ELI= and L7R_BUDGET_ELI=, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account"), "{err}");
+}
+
+// Catches a key account's builder started on the login, or on keys of another place, where the runner's `HOME` holds no secrets file.
+#[test]
+fn the_keys_are_read_under_home_alone() {
+    let (t, common) = clone("account-home", "eli", None);
+    assert_eq!(
+        path(&home(&common)),
+        Some(t.path().join(".config/l7r/builder-keys.env"))
+    );
+    // the place they were first looked for in is not read
+    let old = common.join("l7r-secrets");
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::write(old.join("builder-keys.env"), KEYS).unwrap();
+    assert!(choose(&common, &home(&common), &none).is_err());
+    for no_home in [None, Some(String::new())] {
+        let env = |_: &str| no_home.clone();
+        let err = choose(&common, &env, &none).unwrap_err();
+        assert_eq!(err, "builder-account is eli but its secrets file ~/.config/l7r/builder-keys.env is not looked for, the runner's environment naming no HOME - no builder started; start the runner with HOME set, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account");
+    }
 }
 
 #[test]
@@ -170,7 +219,7 @@ fn a_launch_on_a_key_records_its_account() {
     let stub = t.path().join("stub");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexit 0\n");
     let cmd = vec![stub.to_string_lossy().into_owned()];
-    let c = choose(&common, &none).unwrap();
+    let c = choose(&common, &home(&common), &none).unwrap();
     let tree = t.path().join("b1");
     std::fs::create_dir_all(&tree).unwrap();
     crate::dispatch::alone::start(&common, &tree, "run-499-T26", &cmd, ("P", &c)).unwrap();

@@ -190,7 +190,7 @@
       "eli"
     ],
     "default": "inherit",
-    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from the git directory's l7r-secrets/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)"
+    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from ~/.config/l7r/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)"
   },
   "embed-places": {
     "takes": "count",
@@ -218,5 +218,17 @@
     "takes": "seconds",
     "default": "5",
     "sets": "the seconds a foreground Bash call of the coordinating session (never a builder's) may hold its turn before Claude Code moves it, still running, to the background and wakes the session at its end; 0 caps none (the known-slow make targets still start in the background)"
+  },
+  "start-room-mib": {
+    "takes": "whole",
+    "default": "2560",
+    "sets": "the memory in MiB that must stand free under the container's limit, its file cache not counted, for the lane's runner to start a builder, a red promotion's repair too; short of it the start waits",
+    "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after."
+  },
+  "start-stall-pct": {
+    "takes": "whole",
+    "default": "10",
+    "sets": "the percent of the last minute every task of the container stood waiting on memory, past which the lane's runner starts no builder until it falls",
+    "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after."
   }
 }

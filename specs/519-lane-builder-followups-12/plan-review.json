@@ -60,6 +60,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T20 (four waiting items of 511 T23, whose box was ticked without them)": {
+   "sha256": "979ef95d884d5f7258ea5e724831c84ba6f7154322219760369c4a642f95ef33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "6d941a0dc804862c5447648497d81fe98490070eb65b039a4ace1a6e7749388e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -323,6 +335,124 @@
      "why": "Restates the section's decisions and tests both sides of the change; it takes nothing away from the task."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T20 (four waiting items of 511 T23, whose box was ticked without them)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-keys",
+     "summary": "Keys file read at .config/l7r/builder-keys.env under the runner's HOME, the one place looked in; a named key account with the file missing or no HOME refuses to start; the login only at inherit",
+     "class": "within",
+     "why": "The task asks for the API keys read under HOME; refusing with the path named, rather than falling back to the login or the old place, takes nothing away."
+    },
+    {
+     "id": "2-knobs",
+     "summary": "start-room-mib and start-stall-pct recorded settings through make tiers, read at each ask; the constants are the defaults and what an unread record gives",
+     "class": "within",
+     "why": "The task asks for both as recorded settings. Values are unchanged and labeled guesses."
+    },
+    {
+     "id": "3a-repair-asks",
+     "summary": "tier::owe asks room before briefing a new repair builder; refused, the repair stays the runner's, wakes no session, and starts once there is room, ahead of new picks, whatever run-dispatch says",
+     "class": "within",
+     "why": "This is the memory ask before a red promotion's repair; the wait keeps the repair owned and first in turn, so it is deferred and never dropped."
+    },
+    {
+     "id": "3b-restart",
+     "summary": "A builder restarted for a joined ejection asks no memory",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ask is there to stop a builder being added to a container short of memory. A restart replaces the one just stopped, so none is added, and a refusal after the stop would leave a repair already under way with no builder. The exception reaches only that replacement; every new repair start still asks."
+    },
+    {
+     "id": "3c-validation-fixup",
+     "summary": "A validation batch's fix-up still asks no memory",
+     "class": "within",
+     "why": "The task names a red promotion's repair only; this start is outside it and keeps its present behavior. The block attributes it to 511 T23's plan, which the bundle does not carry, so that attribution was not checked."
+    },
+    {
+     "id": "4-quiet",
+     "summary": "quiet::on reads whether the runner dispatches, so the wait is quiet with no run list at run-dispatch runner and not at session; a list's landing text still reads the list",
+     "class": "within",
+     "why": "The task asks for the quiet wait with no run list."
+    },
+    {
+     "id": "5-other-ticks",
+     "summary": "Other boxes ticked while their plan's waiting items were out are not searched for, and no check for it is built here",
+     "class": "within",
+     "why": "The task is the four named items; neither the GM's words nor the spec asks this task for a search or a check."
+    },
+    {
+     "id": "6-fifth-item",
+     "summary": "The documents' builders stay with 516 T50; this task's report tells the session to add the three memory-limiting wrappers to its line",
+     "class": "within",
+     "why": "The task line itself gives the fifth item to 516 T50 and notes the missing wrappers; the hand-over is carried, not dropped."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T20": {
+   "section_sha256": "b316bfe57fb4e3e404a56f258717c523526f826ad2149fad841806f3b0be7170",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-keys",
+     "summary": "Keys file read at .config/l7r/builder-keys.env under the runner's HOME, the one place looked in; a named key account with the file missing or no HOME refuses to start; the login only at inherit",
+     "class": "within",
+     "why": "The task asks for the API keys read under HOME; refusing with the path named, rather than falling back to the login or the old place, takes nothing away."
+    },
+    {
+     "id": "2-knobs",
+     "summary": "start-room-mib and start-stall-pct recorded settings through make tiers, read at each ask; the constants are the defaults and what an unread record gives",
+     "class": "within",
+     "why": "The task asks for both as recorded settings. Values are unchanged and labeled guesses."
+    },
+    {
+     "id": "3a-repair-asks",
+     "summary": "tier::owe asks room before briefing a new repair builder; refused, the repair stays the runner's, wakes no session, and starts once there is room, ahead of new picks, whatever run-dispatch says",
+     "class": "within",
+     "why": "This is the memory ask before a red promotion's repair; the wait keeps the repair owned and first in turn, so it is deferred and never dropped."
+    },
+    {
+     "id": "3b-restart",
+     "summary": "A builder restarted for a joined ejection asks no memory",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ask is there to stop a builder being added to a container short of memory. A restart replaces the one just stopped, so none is added, and a refusal after the stop would leave a repair already under way with no builder. The exception reaches only that replacement; every new repair start still asks."
+    },
+    {
+     "id": "3c-validation-fixup",
+     "summary": "A validation batch's fix-up still asks no memory",
+     "class": "within",
+     "why": "The task names a red promotion's repair only; this start is outside it and keeps its present behavior. The block attributes it to 511 T23's plan, which the bundle does not carry, so that attribution was not checked."
+    },
+    {
+     "id": "4-quiet",
+     "summary": "quiet::on reads whether the runner dispatches, so the wait is quiet with no run list at run-dispatch runner and not at session; a list's landing text still reads the list",
+     "class": "within",
+     "why": "The task asks for the quiet wait with no run list."
+    },
+    {
+     "id": "5-other-ticks",
+     "summary": "Other boxes ticked while their plan's waiting items were out are not searched for, and no check for it is built here",
+     "class": "within",
+     "why": "The task is the four named items; neither the GM's words nor the spec asks this task for a search or a check."
+    },
+    {
+     "id": "6-fifth-item",
+     "summary": "The documents' builders stay with 516 T50; this task's report tells the session to add the three memory-limiting wrappers to its line",
+     "class": "within",
+     "why": "The task line itself gives the fifth item to 516 T50 and notes the missing wrappers; the hand-over is carried, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }
