@@ -3,7 +3,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::introduced;
-use crate::testkit::{repo, TASKS};
+use crate::testkit::{held::repo, TASKS};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 

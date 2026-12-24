@@ -6,7 +6,8 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use crate::scratch_tree::standing;
-use crate::testkit::{coordinator, has, hook, repo, TASKS};
+use crate::testkit::held::{self, repo};
+use crate::testkit::{coordinator, has, TASKS};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
@@ -64,7 +65,8 @@ fn a_standing_tree_is_kept_and_brought_clean_to_the_next_commit() {
     let again = standing(&root, "HEAD").unwrap();
     assert_eq!(again.at(), at);
     assert_eq!(git(&at, &["rev-parse", "HEAD"]), second);
-    assert_eq!(git(&at, &["status", "--porcelain", "--ignored"]), "");
+    assert_eq!(git(&at, &["status", "--porcelain"]), "");
+    assert!(!at.join(".gitignore").exists() && !at.join("ignored").exists());
     assert!(!admin.join("MERGE_HEAD").exists());
     assert!(admin.join("kept-mark").exists(), "the tree was made anew");
 }
@@ -74,6 +76,8 @@ fn a_standing_tree_is_kept_and_brought_clean_to_the_next_commit() {
 #[test]
 fn a_standing_tree_has_one_holder_and_a_broken_one_is_made_again() {
     let (_dir, root) = repo("base-standing-broken");
+    // two holders at once: the lock is the real one
+    held::locks_real();
     let one = standing(&root, "HEAD").unwrap();
     let two = standing(&root, "HEAD").unwrap();
     assert_ne!(one.at(), two.at());
@@ -141,23 +145,14 @@ fn a_spared_staged_path_is_no_begun_commit_and_every_git_is_recorded() {
     assert!(spared.is_empty(), "{spared:?}");
 }
 
-// Catches the fixture's registry losing an entry it holds, or growing a second coordinator; and a hook that acts more than once.
+// Catches the fixture's registry losing an entry it holds, or growing a second coordinator.
 #[test]
-fn the_fixtures_registry_keeps_one_coordinator_and_a_hook_acts_once() {
+fn the_fixtures_registry_keeps_one_coordinator() {
     let (_dir, root) = repo("base-fixtures");
     coordinator(&root);
     coordinator(&root);
     let pool = l7r_base::builder_pool::read_all(&root.join(".git"));
     assert_eq!(pool.iter().filter(|t| t.coordinator()).count(), 1);
-    hook(
-        &root,
-        "post-commit",
-        "once",
-        "echo acted >> \"$(git rev-parse --git-common-dir)/acted\"",
-    );
-    std::fs::write(root.join(".git/once"), "").unwrap();
-    git(&root, &["commit", "-q", "--allow-empty", "-m", "one"]);
-    git(&root, &["commit", "-q", "--allow-empty", "-m", "two"]);
-    let acted = std::fs::read_to_string(root.join(".git/acted")).unwrap();
-    assert_eq!(acted, "acted\n");
 }
+
+mod e2e;

@@ -229,6 +229,7 @@ fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
 fn between(words: &[&str]) -> bool {
     match words {
         ["remote", "add" | "set-url", _, _]
+        | ["remote", "get-url", "--push", _]
         | ["clone", "-q", _, _]
         | ["clone", "-q", "--bare", _, _] => true,
         ["push" | "fetch", "-q", asked @ ..] => remote::knows(words[0], asked),
@@ -236,10 +237,11 @@ fn between(words: &[&str]) -> bool {
     }
 }
 
-// Where `at` lies under `repo`'s top. Asked in the git directory, or by it, a path is read from the top itself.
+// Where `at` lies under `repo`'s top. Asked in the git directory, or by it, a path is read from the top itself, but not in a tree that
+// stands in that directory, as a filing's own does.
 fn from_top(repo: &Repo, at: &Path) -> String {
     let from = at.strip_prefix(&repo.top).ok();
-    let from = from.filter(|_| !at.starts_with(&repo.common));
+    let from = from.filter(|_| repo.top.starts_with(&repo.common) || !at.starts_with(&repo.common));
     from.map_or(String::new(), |f| f.to_string_lossy().into_owned())
 }
 

@@ -173,6 +173,14 @@ const SCRIPT: &[Step] = &[
     Git("merge --abort"),
     Git("checkout -q -"),
     Git("log -1 --format=%s"),
+    // a merge left uncommitted and gone on with, then none to go on with
+    Git("checkout -q --detach base"),
+    Git("merge -q --no-commit --no-ff l"),
+    Git("-c core.editor=true merge --continue"),
+    Git("rev-list --count HEAD"),
+    Git("status --porcelain"),
+    Git("-c core.editor=true merge --continue"),
+    Git("checkout -q -"),
     // words looked for whole, in what git tracks and in what it does not
     Write("loose.txt", "say A_RULE here\nMY_A_RULE\nB_RULE.\n"),
     Git("grep -n -z -w -E --untracked -e (A_RULE|B_RULE) -- . :(exclude)specs/"),

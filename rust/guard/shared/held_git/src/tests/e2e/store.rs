@@ -62,6 +62,22 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     ask(&["update-index", "-z", "--index-info"], &rows);
     ask(&["ls-files"], "");
     let (_, tree) = asked(at, &["write-tree"], "");
+    // a tree no commit holds is read as a commit's is
+    let tree = tree.trim();
+    ask(&["show", &format!("{tree}:moved/e/z.md")], "");
+    ask(&["show", &format!("{tree}:none.md")], "");
+    ask(&["grep", "-h", "-F", "-e", "last", tree], "");
+    ask(&["cat-file", "-t", &format!("{tree}:moved/e")], "");
+
+    // a file on disk kept by its name, and a path taken off the index apart, which another it never held is not refused
+    ask(&["hash-object", "-w", &format!("{at}/a.md")], "");
+    ask(&["hash-object", "-w", &format!("{at}/none.md")], "");
+    ask(&["read-tree", "HEAD"], "");
+    for path in ["d/x.md", "none.md"] {
+        ask(&["update-index", "--force-remove", "--", path], "");
+    }
+    ask(&["ls-files"], "");
+
     // the repository's own index stands
     said.push(git(at, &["ls-files"]).out);
 
@@ -118,6 +134,23 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     for words in [&["log", "--format=%s"][..], &["show", "HEAD:d/x.md"]] {
         said.push(asked(at, words, "").1);
     }
+    // a file two sides changed, which no commit holds, read out of the tree their merge comes to
+    let write = |text: &str| std::fs::write(Path::new(at).join("a.md"), text).unwrap();
+    let commit = |text: &str| {
+        write(text);
+        let args = [&who[..], &["commit", "-qam", "a side"]].concat();
+        assert!(git(at, &args).ok());
+        git(at, &["rev-parse", "HEAD"]).out.trim().to_owned()
+    };
+    assert!(git(at, &["reset", "-q", "--hard"]).ok());
+    let base = commit("1\n2\n3\n4\n5\n");
+    let ours = commit("one\n2\n3\n4\n5\n");
+    assert!(git(at, &["reset", "-q", "--hard", &base]).ok());
+    let theirs = commit("1\n2\n3\n4\nfive\n");
+    let (_, tree) = asked(at, &["merge-tree", "--write-tree", &ours, &theirs], "");
+    let row = asked(at, &["ls-tree", tree.trim(), "--", "a.md"], "").1;
+    let id = row.split([' ', '\t']).nth(2).unwrap();
+    said.push(asked(at, &["cat-file", "blob", id], "").1);
     said
 }
 

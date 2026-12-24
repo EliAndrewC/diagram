@@ -45,7 +45,9 @@ b fetch -q origin
 b log --format=%s refs/remotes/origin/side
 b for-each-ref --format=%(refname)%09%(subject) refs/heads refs/remotes/origin/main refs/remotes/origin/side
 b fetch -q @/a main
-. remote add far @/far.git";
+. remote add far @/far.git
+b remote get-url --push origin
+b remote get-url --push none";
 
 #[test]
 fn it_pushes_and_fetches_as_the_real_git_does() {

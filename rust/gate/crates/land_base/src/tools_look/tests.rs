@@ -3,28 +3,22 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::put;
 
-use super::super::branches::STAGING;
 use super::{check, SCRIPT};
-use crate::testkit::{coordinator, repo};
+use crate::testkit::{coordinator, held};
 
-// A clone, its registry's coordinator, and `staging` at its commit, the last.
-fn world(tag: &str) -> (TempDir, PathBuf, String) {
-    let (dir, root) = repo(tag);
+// A clone held in memory, and its registry's coordinator.
+fn world(tag: &str) -> (TempDir, PathBuf) {
+    let (dir, root) = held::repo(tag);
     coordinator(&root);
-    let at = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", STAGING, &at]);
-    (dir, root, at)
+    (dir, root)
 }
 
-// The script's stand-in: each call's words and `staging`'s tip as it ran, a line in `<common>/looks`.
+// The script's stand-in: each call's words, a line in `<common>/looks`.
 fn stand_in(root: &Path) -> PathBuf {
     let looks = root.join(".git/looks");
-    let text = format!(
-        "echo \"$1 $2 $(git -C \"$2\" rev-parse staging)\" >> '{}'\n",
-        looks.display()
-    );
+    let text = format!("echo \"$*\" >> '{}'\n", looks.display());
     put(root, SCRIPT, &text);
     looks
 }
@@ -36,7 +30,7 @@ fn said(looks: &Path) -> String {
 // With no script in the clone, no stop.
 #[test]
 fn a_clone_with_no_script_is_no_stop() {
-    let (_dir, root, _) = world("look-none");
+    let (_dir, root) = world("look-none");
     check(&root.join(".git"));
 }
 
@@ -44,9 +38,9 @@ fn a_clone_with_no_script_is_no_stop() {
 // checkout's.
 #[test]
 fn the_look_runs_the_coordinator_s_script_for_the_coordinator() {
-    let (_dir, root, old) = world("look-coordinator");
+    let (_dir, root) = world("look-coordinator");
     let looks = stand_in(&root);
     check(&root.join(".git"));
     let clone = l7r_base::layout::Layout::from_common(&root.join(".git")).switch_home();
-    assert_eq!(said(&looks), format!("check {} {old}\n", clone.display()));
+    assert_eq!(said(&looks), format!("check {}\n", clone.display()));
 }

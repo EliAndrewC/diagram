@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::state::Repo;
-use super::{fails, innermost, outside, refused, shared, Said};
+use super::{fails, innermost, outside, refused, said, shared, Said};
 
 const HEADS: &str = "refs/heads/";
 const NO_TAGS: &str = "--no-tags";
@@ -58,8 +58,8 @@ pub(super) fn knows(sub: &str, asked: &[&str]) -> bool {
     free.len() > usize::from(sub == "push") && free.iter().all(|w| !w.starts_with(['-', '+']))
 }
 
-// `clone -q [--bare] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `push -q <to> <rev>:<ref>...` or `fetch -q
-// [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
+// `clone -q [--bare] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `remote get-url --push <name>`,
+// `push -q <to> <rev>:<ref>...` or `fetch -q [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
 pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
     if let ["clone", _, "--bare", from, to] = words {
         return cloned_bare(repos, &at.join(from), &at.join(to));
@@ -71,6 +71,11 @@ pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
         return outside();
     };
     if let ["remote", how, name, path] = words {
+        if *how == "get-url" {
+            let url = here.config.get(&format!("remote.{path}.url"));
+            let none = || refused(2, format!("error: No such remote '{path}'"));
+            return url.map_or_else(none, said);
+        }
         let key = format!("remote.{name}.url");
         if *how == "set-url" && !here.config.contains_key(&key) {
             return refused(2, format!("error: No such remote '{name}'"));

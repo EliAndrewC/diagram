@@ -67,6 +67,12 @@ const SCRIPT: &[Step] = &[
     Git("rev-parse -q --verify HEAD~"),
     Git("mv docs/log.md docs/moved.md"),
     Git("commit -qm moved"),
+    // a tree that stands in the git directory, asked below its top
+    Git("worktree add -q --detach .git/aside"),
+    Git("-C .git/aside/docs ls-files -- moved.md"),
+    Git("-C .git/aside/docs add -- moved.md"),
+    Git("-C .git/aside/docs add -- none.md"),
+    Git("worktree remove --force .git/aside"),
     // listings by what a commit changed
     Git("log --format= --raw --no-abbrev HEAD -- docs/log.md a.md"),
     Git("log --format= -M --diff-filter=R --name-status --reverse HEAD"),

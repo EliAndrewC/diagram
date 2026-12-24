@@ -34,6 +34,10 @@
       "why": "the refusals of an unfinished carry-over themselves; that each one owes an entry is tested with the check"
     },
     {
+      "tests": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
+      "why": "the refusals of an unfinished carry-over themselves; that each one owes an entry is tested with the check"
+    },
+    {
       "tests": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
       "why": "the other checks of the whole tree that a filing is asked, none of them this decision's"
     }

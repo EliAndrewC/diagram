@@ -533,18 +533,23 @@ impl Repo {
         self.blob(spec).map_or_else(none, said)
     }
 
+    // Whether `<rev>:<path>`, the revision a commit or a tree, is a directory.
+    fn is_dir(&self, spec: &str) -> bool {
+        let Some((rev, path)) = spec.split_once(':') else {
+            return false;
+        };
+        let below = format!("{path}/");
+        let held = self.files_of(rev);
+        held.is_some_and(|tree| tree.keys().any(|p| p.starts_with(&below)))
+    }
+
     // `cat-file --batch`'s answer to `asks`, a `<rev>:<path>` a line. Of a directory only that it is one is told, not its listing.
     pub fn batch(&self, asks: &str) -> String {
         let mut out = String::new();
         for ask in asks.lines() {
-            let (rev, path) = ask.split_once(':').unwrap();
-            let below = format!("{path}/");
-            let dir = |c: &Commit| c.tree.keys().any(|p| p.starts_with(&below));
             let _ = match self.blob(ask) {
                 Some(text) => writeln!(out, "{} blob {}\n{text}", blob_id(&text), text.len()),
-                None if self.commit_of(rev).is_some_and(dir) => {
-                    writeln!(out, "{} tree 0\n", blob_id(""))
-                }
+                None if self.is_dir(ask) => writeln!(out, "{} tree 0\n", blob_id("")),
                 None => writeln!(out, "{ask} missing"),
             };
         }
@@ -590,12 +595,7 @@ impl Repo {
             // a file's text, by where it stands or by its id
             return text.map_or_else(|| self.cat_file(&Words::of(&["blob", named])), said);
         }
-        let dir = || {
-            let (rev, path) = named.split_once(':')?;
-            let below = format!("{path}/");
-            let mut held = self.commit_of(rev)?.tree.keys();
-            held.any(|p| p.starts_with(&below)).then_some("tree")
-        };
+        let dir = || self.is_dir(named).then_some("tree");
         let commit = || self.commit_of(named).map(|_| "commit");
         let text = text.or_else(|| self.files.get(named).cloned());
         let kind = text.as_ref().map(|_| "blob").or_else(dir);

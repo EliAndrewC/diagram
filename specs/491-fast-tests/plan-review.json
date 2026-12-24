@@ -984,6 +984,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T49 (land_filing's fast_track, with land_base and land)": {
+   "sha256": "11a76f1a51b6106181eef7374c0d4651ba9f1b85b8cc603bb6b11159f2ab82e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "4eed8d09f10d1e4837017ae3ea9c06dd22c7d5e06c131e01e43ad146da316c3f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "ef034688820fbd567755889c439359584b12252eb5edab1db28c346b35cdd8b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6852,6 +6870,154 @@
      "why": "The before and after measurement FR-006 asks for; the section sets no target that would stop or excuse the work."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T49 (land_filing's fast_track, with land_base and land)",
+    "### T49 Approach (checklist part A)",
+    "### T49 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-class",
+     "summary": "Every test of fast_track, land_base and land, and process_refs' one, moves onto the git held in memory, not only those over a bar",
+     "class": "within",
+     "why": "The GM asked for every test over 100 ms fixed and those over 10 ms where doable; FR-001 asks for no git subprocess. This reaches at least that far."
+    },
+    {
+     "id": "T49-1",
+     "summary": "Fixtures with an in-memory bare origin, and flock answered as held for n asks",
+     "class": "within",
+     "why": "State and locks as values is what FR-001 and the task ask."
+    },
+    {
+     "id": "T49-2",
+     "summary": "backup.rs takes its lock wait as an argument (LOCK_WAIT_S for every caller) and starts the push through l7r_base::spawn, so a start refused for a passing reason is made again",
+     "class": "within",
+     "why": "The wait is unchanged for callers. The retry is a disclosed change of behavior beside FR-004's 'unchanged', but it removes nothing asked for and the push still does its job; a harmless difference is not a narrowing."
+    },
+    {
+     "id": "T49-3",
+     "summary": "held_git learns remote get-url --push, held to real git by its own e2e script",
+     "class": "within",
+     "why": "Needed by the in-memory fixtures; checked against real git."
+    },
+    {
+     "id": "T49-4",
+     "summary": "That a swap asks git for its given wait is read from the words git is asked; the hold waited out stays on real git, short",
+     "class": "within",
+     "why": "FR-004 asks that the removed check's decision be named against the test that now checks it; the module's decision is which wait it asks for, and the replacing test is named."
+    },
+    {
+     "id": "T49-5",
+     "summary": "A refusal's printed command is run by the in-memory repository, split at blanks; the shell still runs those of merge, revert, rebase and mailbox apply",
+     "class": "within",
+     "why": "The printed command is still run and its effect checked; the shell path stays exercised."
+    },
+    {
+     "id": "T49-kept",
+     "summary": "Kept on real git, at most five a module: backup's hook refusal and missing parent, branches' directory name and held .lock, unfinished's rebase and git am, the fixtures' hook",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module, each with its reason, and the section gives one: the in-memory repository runs no hook, rebase or mailbox apply and holds no lock file."
+    },
+    {
+     "id": "T49-splits",
+     "summary": "No test removed but by a split, the new names given; backup-push's busy-lock words asked of said, not sat out twice through the command line",
+     "class": "within",
+     "why": "FR-004: each decision keeps a named check."
+    },
+    {
+     "id": "T49-rows",
+     "summary": "A test kept over the lower bar or on real git is a row of kept-slow/T49.tsv with reason and times",
+     "class": "within",
+     "why": "Kept tests named with their reason, as FR-003 and the task line ask."
+    },
+    {
+     "id": "T49-measure",
+     "summary": "Serial seconds and each test's time before and after, by the census's scripts, load beside them",
+     "class": "within",
+     "why": "Part of FR-006's measure. The section does not say the tier's test minutes and Phase split, or FR-002's branch coverage, are dropped, so those stay owed under the spec."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T49 (land_filing's fast_track, with land_base and land)",
+    "### T49 Approach (checklist part A)",
+    "### T49 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "All tests of fast_track, land_base and land, and process_refs' one, move to the git held in memory, not only those over the bar",
+     "class": "within",
+     "why": "At least as wide as the GM's bars (over 100 ms definitely, over 10 ms if doable) and the task line; FR-001 wants unit tests that start no git."
+    },
+    {
+     "id": "1",
+     "summary": "with_origin and lock_held(n) make an origin and a held lock values, no wait",
+     "class": "within",
+     "why": "Files, git output and clock as values, as the task asks."
+    },
+    {
+     "id": "2",
+     "summary": "The lock wait is handed in, LOCK_WAIT_S unchanged for callers; the push starts through l7r_base::spawn, so an EAGAIN start is retried",
+     "class": "within",
+     "why": "The seam the test needs; the one effect beyond tests is stated, only retries a start that failed for a passing reason, and takes away nothing asked for."
+    },
+    {
+     "id": "3",
+     "summary": "The git in memory learns more questions (get-url --push, hash-object -w, update-index --force-remove, merge --continue, uncommitted trees), each also asked of real git; held::rival moves a ref in place of a hook",
+     "class": "within",
+     "why": "More tests leave the real git, and each new answer is held to the real one, so nothing is asserted on an unchecked stand-in."
+    },
+    {
+     "id": "4",
+     "summary": "The ref lock wait is read from the words git is asked; one short real hold is kept",
+     "class": "within",
+     "why": "The decision (which wait is asked) stays checked, and the real behavior keeps an end-to-end test, as FR-003 and FR-004 allow."
+    },
+    {
+     "id": "5",
+     "summary": "Printed commands are run by the repository in memory, split at blanks; the shell runs those of the operations kept on real git",
+     "class": "within",
+     "why": "The printed command is still run and its result checked; the shell path keeps its end-to-end tests."
+    },
+    {
+     "id": "kept",
+     "summary": "Kept on real git, at most five a module: hook-refused push, missing parent, directory name, held .lock, revert gone on with + rebase + am in one test, pick of several in another, a hook that acts once",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five named, reasoned tests a module; unfinished has two and each group is given its reason (what the memory repository does not run)."
+    },
+    {
+     "id": "splits",
+     "summary": "No test removed but by a split, the halves named; the merge case becomes its own in-memory test; busy-lock words asked of said",
+     "class": "within",
+     "why": "FR-004's naming of each removed test against what now checks its decision is met."
+    },
+    {
+     "id": "rows",
+     "summary": "A test kept over the lower bar or on real git is a row of kept-slow/T49.tsv with reason and times",
+     "class": "within",
+     "why": "The task line's 'a kept one named with its reason'; the GM's lower bar is 'probably ... if that seems doable'."
+    },
+    {
+     "id": "measure",
+     "summary": "Old and new binaries timed by the census's scripts on one host with its load, in the report and the tsv",
+     "class": "within",
+     "why": "FR-006's before and after for the module's serial seconds; no target is claimed."
+    },
+    {
+     "id": "exits",
+     "summary": "Red: the failure recorded and the task set down, a cannot-be-done claim ruled by the arbiter; one landing",
+     "class": "within",
+     "why": "Leaves nothing asked undone silently."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9508,6 +9674,80 @@
      "summary": "Serial seconds before and after by the census's command, with the load, in kept-slow/T52.tsv and the commit message",
      "class": "within",
      "why": "The before and after measurement FR-006 asks for; the section sets no target that would stop or excuse the work."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "e29d26aec5445c048c9433e7bcb7a52fe9f1d30847dc7fade976f0c2040886ee",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "All tests of fast_track, land_base and land, and process_refs' one, move to the git held in memory, not only those over the bar",
+     "class": "within",
+     "why": "At least as wide as the GM's bars (over 100 ms definitely, over 10 ms if doable) and the task line; FR-001 wants unit tests that start no git."
+    },
+    {
+     "id": "1",
+     "summary": "with_origin and lock_held(n) make an origin and a held lock values, no wait",
+     "class": "within",
+     "why": "Files, git output and clock as values, as the task asks."
+    },
+    {
+     "id": "2",
+     "summary": "The lock wait is handed in, LOCK_WAIT_S unchanged for callers; the push starts through l7r_base::spawn, so an EAGAIN start is retried",
+     "class": "within",
+     "why": "The seam the test needs; the one effect beyond tests is stated, only retries a start that failed for a passing reason, and takes away nothing asked for."
+    },
+    {
+     "id": "3",
+     "summary": "The git in memory learns more questions (get-url --push, hash-object -w, update-index --force-remove, merge --continue, uncommitted trees), each also asked of real git; held::rival moves a ref in place of a hook",
+     "class": "within",
+     "why": "More tests leave the real git, and each new answer is held to the real one, so nothing is asserted on an unchecked stand-in."
+    },
+    {
+     "id": "4",
+     "summary": "The ref lock wait is read from the words git is asked; one short real hold is kept",
+     "class": "within",
+     "why": "The decision (which wait is asked) stays checked, and the real behavior keeps an end-to-end test, as FR-003 and FR-004 allow."
+    },
+    {
+     "id": "5",
+     "summary": "Printed commands are run by the repository in memory, split at blanks; the shell runs those of the operations kept on real git",
+     "class": "within",
+     "why": "The printed command is still run and its result checked; the shell path keeps its end-to-end tests."
+    },
+    {
+     "id": "kept",
+     "summary": "Kept on real git, at most five a module: hook-refused push, missing parent, directory name, held .lock, revert gone on with + rebase + am in one test, pick of several in another, a hook that acts once",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five named, reasoned tests a module; unfinished has two and each group is given its reason (what the memory repository does not run)."
+    },
+    {
+     "id": "splits",
+     "summary": "No test removed but by a split, the halves named; the merge case becomes its own in-memory test; busy-lock words asked of said",
+     "class": "within",
+     "why": "FR-004's naming of each removed test against what now checks its decision is met."
+    },
+    {
+     "id": "rows",
+     "summary": "A test kept over the lower bar or on real git is a row of kept-slow/T49.tsv with reason and times",
+     "class": "within",
+     "why": "The task line's 'a kept one named with its reason'; the GM's lower bar is 'probably ... if that seems doable'."
+    },
+    {
+     "id": "measure",
+     "summary": "Old and new binaries timed by the census's scripts on one host with its load, in the report and the tsv",
+     "class": "within",
+     "why": "FR-006's before and after for the module's serial seconds; no target is claimed."
+    },
+    {
+     "id": "exits",
+     "summary": "Red: the failure recorded and the task set down, a cannot-be-done claim ruled by the arbiter; one landing",
+     "class": "within",
+     "why": "Leaves nothing asked undone silently."
     }
    ],
    "verdict": "CLEAR"

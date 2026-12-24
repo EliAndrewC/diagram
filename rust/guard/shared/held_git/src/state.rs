@@ -400,6 +400,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         ],
         "merge" => &[
             "--abort",
+            "--continue",
             "--ff-only",
             "--no-commit",
             "--no-edit",
@@ -474,7 +475,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "reflog" => &["--all", "--expire=now", "--format=%gs"],
         "read-tree" => &["--empty", "--reset"],
         "checkout-index" => &["-a", "-q"],
-        "update-index" => &["--add", "--cacheinfo"],
+        "update-index" => &["--add", "--cacheinfo", "--force-remove"],
         "hash-object" => &["-w"],
         "config" => &["--get", "--get-all", "--local", "--unset"],
         "stash" => &["-m", "-q"],
@@ -608,6 +609,7 @@ impl Repo {
             ),
             "read-tree" => self.read_tree(w),
             "checkout-index" => self.checkout_index(w),
+            "update-index" if w.has("--force-remove") => self.off_index(w.paths[0]),
             "update-index" => self.put_by_id(w),
             "for-each-ref" => self.refs_listed(args),
             "grep" => self.grep(from, args),
@@ -651,13 +653,20 @@ impl Repo {
             }
             "merge" if w.has("--abort") => self.merge_abort(),
             "merge" if w.has("--quit") => self.quit(),
+            "merge" if w.has("--continue") => match self.own.join("MERGE_HEAD").exists() {
+                true => self.commit(from, &["--no-edit"]),
+                false => refused(
+                    128,
+                    "fatal: There is no merge in progress (MERGE_HEAD missing).",
+                ),
+            },
             "merge" => self.merge(args),
             "config" => self.setting(w),
             "checkout" => self.checkout(from, &w),
             "reset" if w.has("--merge") => self.reset_merge(),
             "reset" if !w.paths.is_empty() => self.restore_staged(from, &w.paths),
             "reset" => self.reset(w),
-            "restore" => self.restore_staged(from, &w.free),
+            "restore" => self.restore_staged(from, &[&w.free[..], &w.paths].concat()),
             _ => panic!("the test's git in memory does not know `git {words:?}`"),
         }
     }
@@ -810,7 +819,7 @@ impl Repo {
             .map_or_else(Tree::new, |c| c.tree.clone())
     }
 
-    // The text at `<rev>:<path>`, `:<path>` in the index, or `:<n>:<path>` at an unmerged path's stage.
+    // The text at `<rev>:<path>`, the revision a commit or a tree, `:<path>` in the index, or `:<n>:<path>` at an unmerged path's stage.
     pub fn blob(&self, spec: &str) -> Option<String> {
         let (rev, path) = spec.split_once(':')?;
         if rev.is_empty() {

@@ -45,7 +45,7 @@ impl LaneSteps for Asked {
 // Catches a lane step skipped or asked out of order, or the landing run outside the lane's hold.
 #[test]
 fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
-    let (_dir, root) = l7r_gate_land_base::testkit::repo("land-lane-door");
+    let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door");
     let args = ["--carry".to_owned()];
     let staged = matches!(
         l7r_gate_land_hand_in::followed_base(&args, &root),
@@ -84,7 +84,7 @@ fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
 // is refused by its usage, and the lane's steps run on that refusal.
 #[test]
 fn a_hand_in_asks_its_onto_staging_variable_before_the_lane_s_steps() {
-    let (_dir, root) = l7r_gate_land_base::testkit::repo("land-lane-door-hand-in");
+    let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door-hand-in");
     let args = ["--hand-in".to_owned()];
     let lane = Asked {
         serves: false,

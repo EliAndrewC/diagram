@@ -9,30 +9,25 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::branches::{advance, Swap, STAGING};
 use super::{
-    after_swap, after_swap_with, cli, common, due, lasting, push, start_from, Pushed, LOCK,
-    STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
+    after_swap, after_swap_with, cli, common, due, due_as, lasting, push, start_from, Pushed, LOCK,
+    LOCK_WAIT_S, STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
 };
-use crate::testkit::repo;
+use crate::testkit::held;
 use l7r_base::names::LANE_DIR;
 
-// A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it.
+// A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it, all held in memory.
 fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
-    let (dir, root) = repo(tag);
-    let origin = dir.join("origin.git");
-    git(
-        &root,
-        &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
-    );
-    git(
-        &root,
-        &["remote", "add", "origin", &origin.to_string_lossy()],
-    );
-    git(&root, &["fetch", "-q", "origin"]);
-    let main = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", STAGING, &main]);
-    // the clone is the coordinator's tree the registry names
-    crate::testkit::coordinator(&root);
+    let (dir, root, origin) = held::with_origin(tag);
+    staged(&root);
     (dir, root, origin)
+}
+
+// `origin` fetched, `staging` made at the clone's commit, and the clone the coordinator's tree the registry names.
+fn staged(root: &Path) {
+    git(root, &["fetch", "-q", "origin"]);
+    let main = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", STAGING, &main]);
+    crate::testkit::coordinator(root);
 }
 
 // `n` commits on the clone's `main`, `staging` moved to the last by the swap: its tip.
@@ -69,12 +64,8 @@ fn now_s() -> u64 {
 }
 
 fn origin_has(origin: &Path) -> Option<String> {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(origin)
-        .args(["rev-parse", "-q", "--verify", "refs/heads/staging"])
-        .output()
-        .unwrap();
+    let args = ["rev-parse", "-q", "--verify", "refs/heads/staging"];
+    let out = held::asked(origin, &args);
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned())
@@ -157,37 +148,6 @@ fn the_count_bound_fires_first_in_a_burst_and_counts_from_the_kept_push() {
 }
 
 #[test]
-fn a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push() {
-    let (_dir, root, origin) = with_origin("backup-fail");
-    let hook = origin.join("hooks/pre-receive");
-    l7r_gate_core::write_executable(
-        &hook,
-        "#!/bin/sh\necho 'backups refused here' >&2\nexit 1\n",
-    );
-    let t = now_s();
-    let tip = ahead(&root, 1);
-    let late = t + STAGE_BACKUP_S + 5;
-    assert_eq!(
-        tried(push(&root, "staging", late, "u")),
-        (tip.clone(), false)
-    );
-    assert_eq!(origin_has(&origin), None);
-    let lines = log_lines(&root);
-    assert_eq!(lines.len(), 1);
-    assert_eq!(lines[0]["ok"], false);
-    let last = lines[0]["last"].as_str().unwrap_or_default().to_owned();
-    // the line that names the cause, not git's last "failed to push"
-    assert!(last.starts_with("! [remote rejected]"), "{last}");
-    assert!(last.contains("pre-receive hook declined"), "{last}");
-    // that bound's push: no retry until another bound's worth
-    assert_eq!(push(&root, "staging", late + 60, "u"), Ok(Pushed::NotDue));
-    assert_eq!(log_lines(&root).len(), 1);
-    // and it holds no swap: staging still moves
-    let next = ahead(&root, 1);
-    assert_ne!(next, tip);
-}
-
-#[test]
 fn the_entry_is_cleared_once_main_holds_the_branch() {
     let (_dir, root, _origin) = with_origin("backup-clear");
     let t = now_s() + STAGE_BACKUP_S + 5;
@@ -198,7 +158,7 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
     ));
     let file = common(&root).unwrap().join(LANE_DIR).join(STATE);
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
-    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["push", "-q", "origin", "main:refs/heads/main"]);
     git(&root, &["fetch", "-q", "origin"]);
     assert_eq!(due(&root, "staging", t), Ok(None));
     assert!(!std::fs::read_to_string(&file).unwrap().contains("staging"));
@@ -208,19 +168,11 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
         push(&root, "staging", t + 2 * STAGE_BACKUP_S, "u"),
         Ok(Pushed::Tried { .. })
     ));
-    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["push", "-q", "origin", "main:refs/heads/main"]);
     git(&root, &["fetch", "-q", "origin"]);
-    let held = held_lock(&root);
-    assert_eq!(due(&root, "staging", t), Ok(None));
+    held::lock_held(usize::MAX);
+    assert_eq!(due_as(&root, "staging", t, Some(0.0)), Ok(None));
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
-    drop(held);
-}
-
-// The lock of `root`'s clone, taken without waiting.
-fn held_lock(root: &Path) -> std::fs::File {
-    l7r_base::tool::flock_within(&common(root).unwrap().join(LANE_DIR).join(LOCK), 0.0)
-        .unwrap()
-        .unwrap()
 }
 
 // A clone whose staging was pushed, then main pushed and fetched, so main holds it: the push's time and the state file.
@@ -232,7 +184,7 @@ fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
         push(&root, "staging", t, "u"),
         Ok(Pushed::Tried { ok: true, .. })
     ));
-    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["push", "-q", "origin", "main:refs/heads/main"]);
     git(&root, &["fetch", "-q", "origin"]);
     let file = common(&root).unwrap().join(LANE_DIR).join(STATE);
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
@@ -244,17 +196,10 @@ fn pushed_then_held_by_main(tag: &str) -> (TempDir, PathBuf, u64, PathBuf) {
 #[test]
 fn a_cleanup_lock_held_a_moment_past_the_call_is_waited_for_and_the_entry_cleared() {
     let (_dir, root, t, file) = pushed_then_held_by_main("backup-clear-moment");
-    let held = held_lock(&root);
-    // the lock's open file in a child a moment, as a forked child holds it until its exec
-    let mut child = std::process::Command::new("sleep")
-        .arg("0.3")
-        .stdin(held.try_clone().unwrap())
-        .spawn()
-        .unwrap();
-    drop(held);
+    // the first ask finds it held, the next free
+    held::lock_held(1);
     assert_eq!(due(&root, "staging", t), Ok(None));
     assert!(!std::fs::read_to_string(&file).unwrap().contains("staging"));
-    child.wait().unwrap();
 }
 
 // The child asks [`due`] while it holds the lock, so a cleanup that took it again would read the child's own hold as another's and
@@ -274,17 +219,12 @@ fn the_child_clears_the_entry_under_its_own_lock() {
 fn a_second_child_that_finds_the_lock_held_exits() {
     let (_dir, root, _origin) = with_origin("backup-busy");
     ahead(&root, 1);
-    let c = common(&root).unwrap();
-    let held = l7r_base::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
-        .unwrap()
-        .unwrap();
-    assert_eq!(
-        push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u"),
-        Ok(Pushed::Busy)
-    );
-    let r = cli(&["staging".to_owned()], &root);
+    held::lock_held(usize::MAX);
+    let late = now_s() + 2 * STAGE_BACKUP_S;
+    let got = super::push_with(&root, "staging", late, "u", &no_token, 0.0);
+    assert_eq!(got, Ok(Pushed::Busy));
+    let r = super::said("staging", got);
     assert!(r.stdout.contains("holds the lock"), "{}", r.stdout);
-    drop(held);
 }
 
 // A lock can read as held a moment after its holder let it go: a process forked by another test thread holds a copy of its file until
@@ -293,22 +233,12 @@ fn a_second_child_that_finds_the_lock_held_exits() {
 fn a_lock_held_a_moment_past_the_call_is_waited_for_not_read_as_busy() {
     let (_dir, root, _origin) = with_origin("backup-moment");
     let tip = ahead(&root, 1);
-    let c = common(&root).unwrap();
-    let held = l7r_base::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
-        .unwrap()
-        .unwrap();
-    // the lock's open file in a child a moment, as a forked child holds it until its exec
-    let mut child = std::process::Command::new("sleep")
-        .arg("0.3")
-        .stdin(held.try_clone().unwrap())
-        .spawn()
-        .unwrap();
-    drop(held);
+    // the first ask finds it held, the next free
+    held::lock_held(1);
     assert_eq!(
         tried(push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u")),
         (tip, true)
     );
-    child.wait().unwrap();
 }
 
 #[test]
@@ -336,7 +266,7 @@ fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
         push(&root, "staging", t, "u"),
         Ok(Pushed::Tried { ok: true, .. })
     ));
-    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["push", "-q", "origin", "main:refs/heads/main"]);
     git(&root, &["fetch", "-q", "origin"]);
     let c = common(&root).unwrap();
     // a directory where the lock's file stands: the file cannot be opened
@@ -391,8 +321,8 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
         "develop"
     ));
     // slept first, so each line of the wait runs however soon the detached start writes its mark
-    let _ = (0..250).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(20));
+    let _ = (0..2500).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(2));
         std::fs::read_to_string(&mark).is_ok_and(|t| t.contains("develop"))
     });
     let main = std::fs::canonicalize(&root).unwrap();
@@ -438,40 +368,6 @@ fn a_state_file_that_cannot_be_written_is_an_error() {
     assert!(named, "{got:?}");
 }
 
-#[test]
-fn a_branch_whose_history_git_cannot_read_is_never_due() {
-    // staging names a commit whose parent no object holds: the log of what main lacks fails, and no push is due
-    let (_dir, root, _origin) = with_origin("backup-unreadable");
-    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
-    let body = format!(
-        "tree {tree}\nparent {}\nauthor A <a@b> 0 +0000\ncommitter A <a@b> 0 +0000\n\nno parent\n",
-        "1".repeat(40)
-    );
-    let mut child = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args([
-            "hash-object",
-            "-t",
-            "commit",
-            "-w",
-            "--literally",
-            "--stdin",
-        ])
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .spawn()
-        .unwrap();
-    std::io::Write::write_all(&mut child.stdin.take().unwrap(), body.as_bytes()).unwrap();
-    let out = child.wait_with_output().unwrap();
-    let odd = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    git(&root, &["update-ref", STAGING, &odd]);
-    assert_eq!(
-        due(&root, "staging", now_s() + 2 * STAGE_BACKUP_S),
-        Ok(None)
-    );
-}
-
 // An https `origin` nothing listens on (port 9, discard: refused at once, no DNS, no network).
 fn https_origin(root: &Path) {
     git(
@@ -496,7 +392,7 @@ fn an_https_origin_with_no_credential_is_not_pushed_and_the_line_says_so() {
     let t = now_s();
     let tip = ahead(&root, 1);
     let late = t + STAGE_BACKUP_S + 5;
-    let got = super::push_with(&root, "staging", late, "u", &no_token);
+    let got = super::push_with(&root, "staging", late, "u", &no_token, LOCK_WAIT_S);
     assert_eq!(got, Ok(Pushed::NoCredential { commit: tip }));
     let lines = log_lines(&root);
     assert_eq!(lines.len(), 1);
@@ -506,7 +402,7 @@ fn an_https_origin_with_no_credential_is_not_pushed_and_the_line_says_so() {
     assert!(last.contains("codebuild_pat"), "{last}");
     // that bound's push, as a failed one: none again until another bound's worth
     assert_eq!(
-        super::push_with(&root, "staging", late + 60, "u", &no_token),
+        super::push_with(&root, "staging", late + 60, "u", &no_token, LOCK_WAIT_S),
         Ok(Pushed::NotDue)
     );
 }
@@ -529,7 +425,14 @@ fn an_https_origin_with_the_token_or_a_credential_file_is_pushed() {
         let t = now_s();
         let tip = ahead(&root, 1);
         let late = t + STAGE_BACKUP_S + 5;
-        let got = super::push_with(&root, "staging", late, "u", &|_: &Path| token.to_owned());
+        let got = super::push_with(
+            &root,
+            "staging",
+            late,
+            "u",
+            &|_: &Path| token.to_owned(),
+            LOCK_WAIT_S,
+        );
         // tried (nothing listens there): never the missing credential, never the terminal's username prompt
         assert_eq!(tried(got), (tip, false), "{tag}");
         let last = log_lines(&root)[0]["last"]
@@ -660,3 +563,5 @@ fn the_cause_line_carries_no_credential() {
         "fatal: https://***@h:1/a https://***@w"
     );
 }
+
+mod e2e;
