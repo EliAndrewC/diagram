@@ -516,6 +516,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T44 (process-drift in 500 T33's close-out found five places where the guard passes a write its decision refuses)": {
+   "sha256": "0a10032159f1c4ec60e5cc1d20fb038d3b641ac8dfab43145227b6831d725642",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "e6d9580103823b108d03664744553d7b37f9b6bbc4eda7dd419e09daeb6828ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3174,6 +3186,64 @@
      "summary": "Left as they are: agent-stall-hooks.sh, finished-run-hooks.sh and tests/hooks/test-*.sh, which exist, and the path in runs.rs used against an old range of commits",
      "class": "within",
      "why": "None sends a reader to a deleted file, which is the fault the task names; runs.rs needs the old path to read the old commits."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T44 (process-drift in 500 T33's close-out found five places where the guard passes a write its decision refuses)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-text-stands",
+     "summary": "The decision's text stands and the code follows it; no rule or message changes",
+     "class": "within",
+     "why": "The task line says the text stands and gives 'fix: code' for each of the five faults."
+    },
+    {
+     "id": "T44-1-4",
+     "summary": "at_rev asks gm_box_open, and state_parts (make open-features) gets the same condition in the same change",
+     "class": "within",
+     "why": "Covers faults 1 and 4 as the task states them. Changing the second reader keeps the guard and the list in agreement and fixes the cause, as the GM asked on 2026-12-21."
+    },
+    {
+     "id": "T44-2",
+     "summary": "The PUSH and CD regexes are replaced by the shared command reader; wrapped, indented and multiple runs are judged, each in its own repository; a mention is no run",
+     "class": "within",
+     "why": "Covers both spellings the task names (timeout 600, an indented line) and more. Leaving out a mention is the task's own rule: the guard fires on a session's run of the script."
+    },
+    {
+     "id": "T44-3",
+     "summary": "Disk or index copy is decided per path by the commit's own words; a path committed both ways is judged both ways; an add before a plain commit counts as the disk's, as today",
+     "class": "within",
+     "why": "Named paths, with or without --, are judged on the working tree's copy, which is fault 3; only a plain commit is judged on the index, as the task line says. Keeping the add case leaves today's check in place."
+    },
+    {
+     "id": "T44-5",
+     "summary": "request.md must open with the heading on its first line, not any line",
+     "class": "within",
+     "why": "The task line says 'a request.md that opens # Request: ...'; this is that rule."
+    },
+    {
+     "id": "T44-sibling",
+     "summary": "main_push.rs, which misses bash <script>, is fixed by the same shared helper",
+     "class": "within",
+     "why": "Adds a site with the same cause and drops nothing asked; the GM asked for causes to be fixed rather than symptoms."
+    },
+    {
+     "id": "T44-tests",
+     "summary": "One test per fault with the correct work beside it, each shown failing on the old code first; open-features compared before and after and any moved feature reported",
+     "class": "within",
+     "why": "All five faults are covered and none is left; the report of moved features hides nothing."
+    },
+    {
+     "id": "T44-order-budget",
+     "summary": "Shared readers, then the guard, then main_push.rs, in one landing; a red exit is recorded and ruled through the arbiter",
+     "class": "within",
+     "why": "Orders the work without leaving any of the five faults out."
     }
    ]
   }

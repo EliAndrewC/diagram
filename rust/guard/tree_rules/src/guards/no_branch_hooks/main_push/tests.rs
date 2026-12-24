@@ -49,6 +49,7 @@ fn at_staged_every_route_to_main_is_refused_naming_make_file_staged() {
         (&*format!("git -C {root} push origin HEAD:main"), "/"),
         ("scripts/sync-with-main.sh done", root.as_str()),
         (&*format!("{root}/scripts/sync-with-main.sh push"), ""),
+        ("bash -x scripts/sync-with-main.sh push", root.as_str()),
         (
             &*format!("cd {root} && scripts/sync-with-main.sh done"),
             "/",

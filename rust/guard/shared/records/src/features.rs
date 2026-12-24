@@ -8,7 +8,7 @@
 // (`tasks.md` and the ticked ones archived in `tasks-done.md`, [`tasks`]) hold at least one task and no open one, or when the
 // one box still open is the GM's review, no row waits for that review ([`gm_box_open`]) and the feature's close check passes
 // ([`ask_close_check`]). Otherwise it is open: FILED (no tasks yet), PLANNED (tasks, none ticked), IN PROGRESS (some ticked),
-// or done with only rows for the GM to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
+// or done with only the GM's box open and rows for him to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
 // counts; an indented box is part of its task. `Implemented` closes nothing, since features say it while they hold open tasks.
 // A form of checkbox this does not read leaves the feature open: a parsing miss shows as open work, never as finished work.
 //
@@ -511,8 +511,13 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
             ),
             Some(why) => ("in progress", why),
         }
-    } else if total > 0 && ticked + 1 == total && holding(d)?.is_empty() && gm_rows(d)? > 0 {
-        // landed, the GM's box the one open and rows left to review
+    } else if total > 0
+        && ticked + 1 == total
+        && gm_box_open(&tasks)
+        && holding(d)?.is_empty()
+        && gm_rows(d)? > 0
+    {
+        // landed, the GM's box the one open and rows left to review; a work task as the one open box is work in progress
         (
             "done - GM review pending",
             format!("make gm-reviewed F={}", number_of(&py_name(d))),
