@@ -20,3 +20,4 @@ T83 fix crates=- files=docs/process/PUSH_NEEDS_GREEN_GATE procedure=process-deci
 T84 fix crates=- files=docs/process/PYTHON_FUNCTION_STATEMENT_CAP procedure=process-decision-conversion
 T85 fix crates=- files=docs/process/PYTHON_TYPECHECK_ONE_SHOT procedure=process-decision-conversion
 T86 fix crates=- files=docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX procedure=process-decision-conversion
+T87 fix crates=- files=docs/process/README_WRITTEN_BY_GM procedure=process-decision-conversion
