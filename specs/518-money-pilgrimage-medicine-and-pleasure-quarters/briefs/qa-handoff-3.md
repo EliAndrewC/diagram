@@ -131,3 +131,88 @@ STILL OWED:
 - The archive searches KEY=518a-1 and KEY=518a-2.
 - Okura's and Tanaka's lines for 0531, 0532 and 0540 (under `WAITS ON:`): no session has them yet.
 - Parts 1 and 2's `STILL OWED:` lists stand.
+
+## Session S2b
+
+Written 2026-12-24. The eight sources S2 left for the key cap are read and written in; nothing is left for a continuation.
+
+- SECTION=0541/what-did-a-pilgrim-pay-at-the-shrine
+- SECTION=0542/what-did-a-pilgrimage-club-cost-its-members-and-who-went
+- SECTION=0543/what-did-a-pilgrim-pay-at-a-holy-mountain-or-temple
+
+### Verdicts changed (they replace S2's rows on the same part)
+
+| Part or figure | Verdict | File |
+|---|---|---|
+| Q3, the dance by grade | ATTESTED ONLY FOR sums a library quotes from books not opened: small 12 monme, great 120 (1640); at least 15 ryo, great at least 20, grand about 75 (no years); beside S2's 24 monme (1634) and 100 ryo (1800) | 0541 |
+| Q3, before 1603 | ATTESTED ONLY FOR the dance at Ise, by the same answer: great 12,000 mon, or 8 ryo 3 bu of gold (1584); small 1,200, or 5,000 to 6,000 (two sources, unlike). A bed: SILENT | 0541 |
+| Q3, Ise in the 1700s | ATTESTED ONLY FOR 300 mon of first-fruits from each traveler of a Hanamaki club (1735 on), and the count of dances in 1718. A bed: SILENT | 0541 |
+| Q3, Oyama | ATTESTED: 1 bu a head for lodging, tips and first-fruits on top (Kazusa, eleven records, 1822-1862), beside the 2 bu with tips of 1862 | 0543 |
+| Q3, a scale of lodging by grade | Before 1868: SILENT still. Oyama's of about 1887 (60, 50, 40 sen) is outside the window and has no verdict | 0543 |
+| Q4, a member's due | ATTESTED also for a share paid ONCE: 2,000 to 4,500 mon (Hanamaki, 1735). 3 ryo a share (Tama, 1856), whether at once not said. Neither is a due a year | 0542 |
+| Q4, how the traveler was chosen | ATTESTED also at Tama: lots that set the order for all | 0542 |
+| Q4, members per traveler | ATTESTED also over 96 years: 75 travelers, with 47, 32 and 17 members: about 20 to 40 behind each year's (this project's arithmetic) | 0542 |
+| Q4, what the traveler was given | ATTESTED also: 7,000 mon (Hanamaki); 1,500 for Oyama and 2,000 for Haruna (Miyashiro, 1801-1811) | 0542 |
+
+### The grid
+
+- Q3 periods now also: 1584, 1640, 1718, 1735 on, 1822-62, 1864 (wages). Q4: 1735-1845, 1801-11, 1856. Places: the north has one club (Hanamaki). Still empty: Kyushu, and the towns of Osaka and Kyoto.
+- Wages: Yamada's own of 1864 stand in 0541 (a man 2.3 monme, a woman 1, a carpenter 3.5: a rate ordered by the town office). They are of 1864 by the page itself: the prices before them are headed Genji 1, "the same year" follows, and Keio 1 comes only after. None was found for Hanamaki, Tama or Miyashiro.
+
+### Canon beside the history (additions, for the reply)
+
+At 13 sen a laborer's day, as in S2's section.
+
+- E0418 (10-50 sen a year): the single share of Hanamaki is about 420 to 950 sen once, Tama's about 870 or 3,000. A club that asks once stands outside the estimate's form.
+- E0417 (100-500 sen, ordinary grade): Oyama's bed at 1 bu is 91 to 148 sen for two nights, inside it with the tips. A small dance of 1640 is 156, a great one 1,560.
+- No contradiction of the canon was found.
+
+### Searches
+
+- None new: the archive's 518a-3 and 518a-4 stood done. OWED still: KEY=518a-1 and KEY=518a-2, not in this brief.
+
+### New keys (eight)
+
+`hanamaki-ise-mujinko`, `tama-shishi-iseko`, `mie-library-2022-kagura-fees`, `sugane-2004-oyama-shinko`, `uji-yamada-shishi-1929`, `miyashiro-choshi-mannenko`, `suzuki-1966-oyama-oshi`, `hizakurige-rinko-1147840`.
+
+### Scans (read on the image; NOT-CHECKED by `make quote-verbatim`)
+
+| Key | Archive hash | Pages |
+|---|---|---|
+| uji-yamada-shishi-1929 | 4087a95e8c79, 34dab7007793, b73ffb3f2828 | NDL frames 125, 202, 203 |
+| hizakurige-rinko-1147840 | cc1ac906e181, 8ebb5ab057a0 | NDL frames 152, 151 |
+| sugane-2004-oyama-shinko | 315a1ed9757c | PDF 11 |
+| suzuki-1966-oyama-oshi | 5c33f2209de2 | PDF 1, 7 |
+
+Images: `/tmp/claude-1000/-diagram--worktrees-pages/e01212e8-389a-4c3d-96af-716ed8b261f0/scratchpad/bi/<key>/`, and in the readers' bundles.
+
+### Where the brief and the page differ
+
+- The library's 15 ryo is the least for a dance, not named as grand; the tale has the same 15 ryo as the least for a grand dance CLUB.
+- Hanamaki's money was spent on a new village shrine and on fields as well as on pilgrims, so 125,800 mon is not what the pilgrimages cost.
+- Miyashiro's page gives its book's last year as both Bunka 11 (1814) and 1828; only 1801-1811 is used.
+
+IMPLEMENTATION-CHECK LINES: unchanged; S2's three stand.
+
+LEADS NOT FOLLOWED: the Ise city history of 2013, volume 3, and Kai Motozumi's book on northern Kyushu's diaries (2015), both print only, would give years to the library's sums and fill Kyushu.
+
+FOR THE MERGE:
+
+- none of its own; S2's items stand.
+- For 518's queue C (`pages11`), a price of 1864 in the pilgrims' quarter of Furuichi at Ise, `uji-yamada-shishi-1929`, NDL frame 202 (printed p. 325): 「古市客屋花代四匁宛直上ゲニナリタリ。一步店廿匁、二朱店十二匁ナリ。道者ハ一步二朱ナリシニ、一步三朱ニナリタリ」, "酒代ハ別段". The key is defined in this tree.
+
+WAITS ON: nothing new.
+
+FOR A CORRECTION TASK:
+
+- 0532 (a whole pilgrimage) has no northern trip: a party of the Hanamaki club left on the 9th of the first month of 1781 and was back on the 3rd of the fourth, nearly three months, each with 7,000 mon from the club (`hanamaki-ise-mujinko`).
+- 0274 stands as S2 left it. Parts 1 and 2's items stand.
+
+CHECKS RUN BY S2b (source-reader, 2026-12-24): the eight new sources, bundles `/tmp/l7r-check/518a-<key>-reader`, recorded. By the readers' counts 45 items: 38 READ, 7 CONTRADICTED. No sum, date or count quoted was found wrong; the seven were a place name's reading (Nishibara), "the books disagree" for one book, "only wages of the place" (twice: the same book has 1868's) and three details of write-ups. All 30 edits were applied. `make money-candidates CHECK=1` and `make question-sizes` passed.
+
+STILL OWED:
+
+- source-reader's second look at 0542#hanamaki-ise-mujinko (a clause was added to its fifth quotation after the reading) and whatever else `make record-owed` names.
+- quote-check, translation-check, record-format and intro-check on 0541, 0542 and 0543, and source-applicability on these eight entries with S2's ten: `c1-check.md` must cover all three questions.
+- The rest of S2's list stands, its first line apart.
+- More of `suzuki-1966-oyama-oshi` could be read: 40 sen a head from 1894 (PDF pp. 7-8), after the window; and `uji-yamada-shishi-1929`, NDL frame 204, has some twenty wages of 1868 (a day laborer 6 monme).
