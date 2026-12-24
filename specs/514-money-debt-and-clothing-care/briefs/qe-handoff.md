@@ -16,11 +16,11 @@ Load this file when: you check, continue or merge queue E (sessions S7 and S8, t
 
 ### What the images say, against the brief
 
-- The smith's 11 monme (frame 208) is LABOR (鍜冶手間代) for MENDING: the dogs' chains, the rings and hasps of the enclosure's doors, sickles and hoe blades. It is no price of door rings and hasps, and the image does not part it. 0494 says so. The print's 鍍 is read as a miscopied 鏁, chain (the note's comment).
+- The smith's 11 monme (frame 208) is LABOR (鍜冶手間代) for MENDING: the dogs' chains, the rings and hasps of the enclosure's doors, sickles and hoe blades. It is no price of door rings and hasps, and the image does not part it. 0494 says so. The print's 鍍 is read as a miscopied 鏁, chain, which 0494 and its note tell the reader.
 - The carpenter's 2.5 monme has the rice for his meals IN it (尤飯米共), 48 days, 120 monme: both on the image. So the pages say "the rice for his meals included". No laborer's day on frames 207 to 209; a cooper has the same 2.5.
 - The heading is on frame 207, not 208 or 209: 「武州喜多見村御用屋鋪諸色御入用帳」. Dogs, a sick-dogs' room and a chicken house are named throughout, so the pages say "where the shogunate kept dogs".
 - The pots stand under "tools" (道具入用), with no metal named. 0514 says so.
-- The money box, `inari-jinja-shiryo-7-ndl` frame 173: 「三百五拾文 右、命婦谷散錢入錢箱代」, paid to a 道具屋. It is a plain money box for the offerings, with no size and no word of bands: on 0270 as that. The banded chest stays without a price.
+- The money box, `inari-jinja-shiryo-7-ndl` frame 173: 「三百五拾文 右、命婦谷散錢入錢箱代」, paid to a 道具屋. It is a money box for the offerings, with no size and no word of bands: on 0270 as that. The banded chest stays without a price.
 - 0276's change names the straw mats as "probably", as 0513 does.
 
 ### Verdicts
@@ -50,7 +50,7 @@ Load this file when: you check, continue or merge queue E (sessions S7 and S8, t
 
 - Nails, 0507: at Kitami, a village near Edo where the shogunate kept dogs, 3,750 nails, large and small, were bought in 1692 at an average of 0.6 monme a hundred, beside a carpenter's day of 2.5 monme with the rice for his meals in it: about a quarter of his day. The sizes are not named.
 - How many nails, 0493: those nails went into a year's mending. They came to 22.5 monme, nearly a fifth as much as the 120 paid for 48 days of carpenters.
-- Hasps, 0494: a smith's labor came to 11 monme for mending the dogs' chains, the rings and hasps of the enclosure's doors, sickles and hoe blades together: no price of a hasp.
+- Hasps, 0494: a smith's labor came to 11 monme for mending the rings and hasps of the enclosure's doors, sickles, hoe blades and what seem to be the dogs' chains together: no price of a hasp.
 - Pots, 0514: a pot 1 shaku (30 cm) across was 2 monme with its bail, and one of 6 sun (18 cm) 1 monme: 0.8 and 0.4 of the carpenter's day there. Their metal is not named.
 
 ### Leads
@@ -66,5 +66,15 @@ FOR THE MERGE:
 WAITS ON: none.
 
 FOR A CORRECTION TASK: none beyond the knife for 0276, above.
+
+### Checks
+
+- source-reader, once, on the new notes only, under the arbiter's `continue` on ask:514e-first-read-of-new-notes: `chikkyo-yohitsu-ndl` on 0493, 0494, 0507 and 0514, `morisada-manko-6-ndl` on 0515, `inari-jinja-shiryo-7-ndl-2` on 0270. All READ; three wordings fixed. 0270's other two lock notes copy 0494's, which were read before. By the ruling, no further source-reader round is owed on these.
+- That ruling's row stands in the coordinator tree's `specs/514-money-debt-and-clothing-care/arbiter.jsonl` and is NOT filed on staging: `make file-staged` refused there, since 140 older check passes have no ledger row.
+- `make record CHECK=1` (once, before the readers' wordings), `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`: pass. 0514 stands within 200 bytes of its size cap: any addition splits it.
+- Owed to C5: quote-check, record-format, translation-check and, where named, intro-check on the eight pages; source-applicability on `chikkyo-yohitsu-ndl`. 0270's page now has prices of its own for the lock, beside the link.
+- Scans, all archived: 1920647 frames 207, 208, 209 (archive c6/c699968c3cf1, 3d/3d670f2294f0, 5d/5df2497ad4cb); 2592395 frame 12 (bf/bfe06162d6da); 1230204 frame 173 (c9/c9065649456a). `make quote-verbatim` leaves them NOT-CHECKED. Images: `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/3000,/0/default.jpg`.
+
+IMPLEMENTATION-CHECK LINES: none new; no new question, and 515's lines for its pages stand.
 
 STILL OWED: the four Chinese texts of 515's `qa-handoff-3.md`. Chinese Wikisource refused the first (liubian-jilue) with HTTP 429 on 2026-12-24, on one try, and no other was asked for.
