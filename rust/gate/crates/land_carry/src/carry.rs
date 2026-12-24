@@ -78,6 +78,7 @@ pub mod apply;
 mod boxes;
 mod crossed;
 mod deleted;
+pub mod foresee;
 mod generated;
 pub mod ledger;
 pub mod once;

@@ -767,7 +767,12 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
 fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
     // read before the rules resolve what they can: what they write is no edit of the builder's
-    let untested = confirmed::edited(hand)?;
+    // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
+    let untested = if hand.named.bring {
+        None
+    } else {
+        confirmed::edited(hand)?
+    };
     let read = resumed(hand, scratch);
     let code = match &read {
         Ok(Resumed::Refused(r)) => r.code,
@@ -872,6 +877,7 @@ mod decisions;
 mod direct;
 mod fixup;
 pub use fixup::lane_pass;
+pub mod foreseen;
 mod generated;
 mod integrate;
 mod kept_times;
