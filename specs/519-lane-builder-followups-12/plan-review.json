@@ -1076,6 +1076,28 @@
     "ruled": "ask:ARCHIVE_READ_BEFORE_WEB-format-close",
     "waived": []
    }
+  },
+  "T56": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:28:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T56-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T56-triage3/reply.md",
+    "ruled": "ask:SPEC_REVIEWED_BEFORE_BUILD-format-close",
+    "waived": []
+   }
+  },
+  "T71": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:28:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T56-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T56-triage3/reply.md",
+    "ruled": "ask:SPEC_REVIEWED_BEFORE_BUILD-format-close",
+    "waived": []
+   }
   }
  }
 }

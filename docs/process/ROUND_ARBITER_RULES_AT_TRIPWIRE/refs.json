@@ -710,6 +710,10 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     },

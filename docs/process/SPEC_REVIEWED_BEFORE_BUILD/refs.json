@@ -68,6 +68,7 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/audits/agents-process-judges.md",
+    "docs/process/audits/citation-trials/519-T56.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-1.md",
@@ -79,6 +80,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+    "docs/records/review-ledger/2026-12-98.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "scripts/gates/review-gate.sh",
@@ -93,6 +96,10 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
       "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "scripts/gates/review-gate.sh"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
@@ -113,6 +120,10 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
       "name": "519 T66"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "519 T81"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
@@ -139,6 +150,22 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
     },
     {
       "file": "docs/process/feature-work/part-1.md",

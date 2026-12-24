@@ -282,6 +282,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
@@ -554,6 +555,10 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
