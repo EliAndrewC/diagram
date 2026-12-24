@@ -51,3 +51,10 @@
 - **Measurements**: the guard's recorded firings
   - `measurements/results/2026-12-24T11-21-01Z/`: no refusal of a git write there and no escape since 2026-11-26; the guard's 9
     firings were all of its other decision
+
+## Where the code and the text disagreed at the close-out (522 T67, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `MOUNT` in `repo_safety_hooks.rs` (523 T59): decided: `git_write_refused`. `MOUNT` in `repo_safety_hooks.rs` (523 T59): decided: `read_only_passes`.
+- **Taken**: `git_write_refused` and `read_only_passes` stand as decided before the conversion, and the code is to follow, filed as 523 T59.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, as `git -C /host-l7r-repo pull`, `git -C "/host-l7r-repo" commit` or `git --git-dir=/host-l7r-repo/.git commit` runs unrefused; harmless reads, and a commit in /diagram on the same line as an earlier `cd /host-l7r-repo`, are refused until escaped or retyped.
+- **Reopens**: the GM asks sessions to pull, fetch or prune in /host-l7r-repo for them, so that only the listed verbs are theirs alone (523 T59); a `stash list`, `tag -l` or `merge-base` a session ran in /host-l7r-repo is found to have changed the GM's repository (523 T59).

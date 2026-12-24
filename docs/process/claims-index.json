@@ -7300,6 +7300,35 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work.md::Feature work and the subagent-check TDD procedure#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "79454fd17781932f",
+  "note": "no commit in the GM's repository",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
  "docs/process/feature-work/part-1.md::The feature-work doctrine in full#FEATURE_FILED_WITH_GM_APPROVAL": {
   "checked": "2026-12-21",
   "claim": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->",
@@ -9965,6 +9994,35 @@
   "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "b931f26fbb0aee4c",
+  "note": "no commit or push there",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
@@ -10266,6 +10324,35 @@
   "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-3.md::The tree rules in full#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "a19f1002f086809b",
+  "note": "no commit or push there",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-3.md::The tree rules in full#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
@@ -10329,6 +10416,35 @@
    }
   },
   "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-5.md::The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "b551ffcb8f60537b",
+  "note": "no commit or push there, kept as history",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-5.md::The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04#LANDING_ONLY_IN_LANE": {
@@ -51721,6 +51837,35 @@
   "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::(file)#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused",
+  "code": "b70db17620574bdb",
+  "note": "the header states the rule, the legal edits and the escape as decided",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::FORCE#HISTORY_NEVER_REWRITTEN": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused",
@@ -51748,6 +51893,93 @@
    }
   },
   "research": "7b73bb6fc9140101",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::GUARD#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.edits_pass",
+  "code": "3956192077e5d621",
+  "note": "the matcher is Bash alone, so edits pass",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::MOUNT#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused",
+  "code": "33dedb70865bccd9",
+  "note": "decided: \"A session makes no git write against `/host-l7r-repo`\"; `WRITES` lacks pull, fetch, branch -D, update-ref, config, init, gc and worktree prune, and the two patterns know the repository only as an unquoted `-C /host-l7r-repo` or a `cd` on the same line; fix: code; effect: a wrong write passes, as `git -C /host-l7r-repo pull`, `git -C \"/host-l7r-repo\" commit` or `git --git-dir=/host-l7r-repo/.git commit` runs unrefused; reopens: the GM asks sessions to pull, fetch or prune in /host-l7r-repo for them, so that only the listed verbs are theirs alone",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::MOUNT#HOST_REPO_NO_GIT_WRITES@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.read_only_passes",
+  "code": "33dedb70865bccd9",
+  "note": "decided: \"no git writes to `/host-l7r-repo`\", so writes alone are refused, and the guard's own message calls a misread read \"a bug in this hook\"; `{WRITES}` matches a listed verb anywhere after git, so `stash list`, `tag -l`, `merge-base` and `log --grep commit` are refused, and the `cd` pattern's `[^\\n]*?` reaches a later git command aimed at another tree; fix: code; effect: harmless reads, and a commit in /diagram on the same line as an earlier `cd /host-l7r-repo`, are refused until escaped or retyped; reopens: a `stash list`, `tag -l` or `merge-base` a session ran in /host-l7r-repo is found to have changed the GM's repository",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
   "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::REWRITE#HISTORY_NEVER_REWRITTEN": {
@@ -51837,6 +52069,64 @@
   "research": "7b73bb6fc9140101",
   "verdict": "DRIFTED"
  },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::at_pos#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike",
+  "code": "6692e1508ee0d75e",
+  "note": "one reading of git's spellings serves both decisions",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::decide#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.misread_escape",
+  "code": "03e55b74eebce5b6",
+  "note": "HOST_GIT_OK passes with a reason and is refused without one",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::sanitized#HISTORY_NEVER_REWRITTEN": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes",
@@ -51865,6 +52155,35 @@
   },
   "research": "7b73bb6fc9140101",
   "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::sanitized#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike",
+  "code": "c92206136a7ef514",
+  "note": "payload is blanked and a quoted git kept, once for both decisions",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/source_block_hooks.rs::(file)#GM_SOURCE_BLOCKS_UNEDITABLE": {
   "checked": "2026-12-24",
@@ -56096,6 +56415,35 @@
   "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "fbe6a87e9906319d",
+  "note": "no git against the GM's repository",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->",
@@ -56446,6 +56794,35 @@
    }
   },
   "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Working in the tree#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "dd672d53b5ad1d42",
+  "note": "no git against the GM's repository",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {

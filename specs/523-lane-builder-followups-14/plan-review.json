@@ -59,6 +59,15 @@
     "ruled": "ask:HOOK_EVENTS_LOGGED-format-close",
     "waived": []
    }
+  },
+  "T64": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:15:39Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T67-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
   }
  }
 }
