@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-23T20:03:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897866/1/17",
+ "first": "af/af6e4ea71dc1/20261223T200317Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-inshoku-4-ndl-897866"
+ ],
+ "notes": [
+  "0526-what-did-a-bowl-of-noodles-and-a-cheap-set-meal-cost.notes.html"
+ ],
+ "outcome": "archived",
+ "path": "af/af6e4ea71dc1/20261223T200317Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897866/1/17"
+}

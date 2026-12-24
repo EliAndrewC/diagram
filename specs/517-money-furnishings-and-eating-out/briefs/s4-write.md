@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 517, fine restaurants, and a banquet with entertainers (diagram#55 Q3 and Q4). Session S4: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages9`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/517-money-furnishings-and-eating-out/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#55, verbatim", its opening and its parts 3 and 4. With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `specs/517-money-furnishings-and-eating-out/briefs/qc-handoff.md`. S3 ran before you in this tree: read its section, and its question on ordinary restaurants, first. That question is this queue's own, so shared.md's bar on a page named by file does not cover it: edit it for the link S3 asks for and the Kyoto line below, nothing else, and list the section in your handoff.
 
