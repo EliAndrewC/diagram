@@ -113,3 +113,82 @@ Every NDL note, and the *Umemotoki*'s, stands on a page image: `/tmp/claude-518c
 - https://dl.ndl.go.jp/pid/1444630/1/146 , pp. 190-191. Judged Horeki 2 (1752), 12th month, 18th day. Miyo, daughter of Saburobei of Shitaya, had served at an inn at Shinagawa; Heizaburo then took her over for a wage of 11 ryo (平三郎方より給金拾壹兩差出). Her next term was fixed at seven years by him and Hanshiro, a "woman-looker" (女見) of Hongo (年季七年ニ相極候處), and her sponsor Ichizaemon, telling Heizaburo nothing, added a year and took 3 ryo from Hanshiro (一ケ年を相增半四郎方より金三兩受取候). He was tattooed and banished. The seven years' own price is not given: the 11 ryo is Heizaburo's, before it.
 - https://dl.ndl.go.jp/pid/1050489/1/245 and /246 , pp. 479-480. Handed down Kansei 4 (1792). A runaway bannerman's brother adopted Hama from her uncle Genbei and put her out at Naito-Shinjuku for 15 ryo (給金拾五兩請取), then had 2 ryo 2 bu more from the innkeeper as money for cutting the tie (緣切金); the page counts 17 ryo in all to him. Condemned to death as an abductor. The uncle was told that it was for a month or two. No term of years stands there.
 - https://dl.ndl.go.jp/pid/1218100/1/212 , p. 359, 『大阪市史 第一』: at Shinmachi 年季は必ず十年以內なるべく、十年を超ゆれば、之を抱へたる傾城屋處罰せらる, from orders whose list of sources ends with Keian 1 (1648). A modern history's summary.
+
+## Session S6b
+
+Run in the small hours of 2026-12-24 (UTC 07:00 on). It added to 0546 and 0547 alone. Ten new keys; sources 1 to 7 and 9 to 11 of its brief are in, but for the leads below.
+
+- SECTION=0546/buyout-elsewhere
+- SECTION=0546/buyout-china
+- SECTION=0547/term-sums
+- SECTION=0547/term-debt
+- SECTION=0547/term-law
+- SECTION=0547/term-china
+- 0547's opening account now counts six inn contracts, 1808 to 1866, three years to thirteen.
+
+### S6b: verdicts that moved (S6's table holds for the rest)
+
+| Part and figure | Verdict | Where |
+|---|---|---|
+| Q3 near Kyoto | ATTESTED ONLY FOR an accusation, 150 ryo, Fushimi 1785; Kyoto and Osaka themselves still SILENT | 0546 buyout-elsewhere |
+| Q3 China | ATTESTED in newspaper reports, Shanghai and Suzhou, 1879-1887: 140 (disputed), 480, 700, 750 and 1,300 dollars paid by one side's word, 1,100 agreed, 150 set by a court; Hong Kong 2,300 asked and 2,000 offered, by 1893 | 0546 buyout-china |
+| Q4 before 1800 | A year added for 3 ryo ATTESTED ONLY FOR one case, 1752; 15 ryo for an adopted girl, term not said, ONLY FOR one, 1792. A whole contract SILENT | 0547 term-debt, term-sums |
+| Q4 Japan before 1603 | Sales of kin in the famine of 1231 ATTESTED; a sum, or a brothel, SILENT | 0547 term-law |
+| Q4 China, sum and term together | was SILENT, now ATTESTED ONLY FOR one bargain told at Hong Kong by 1878: 52 dollars for eight months at Singapore, a debtor's own bargain and no parent's. No contract as such | 0547 term-china |
+| Q4 China, the law | ATTESTED: the Qing code's ban, for daughters of good family | 0547 term-china |
+
+### S6b: grid, what is still empty
+
+- Q3: a price at Kyoto, Osaka or Nagasaki; any rank in a document; Japan before 1603; China before 1879.
+- Q4: a whole contract before 1800; Kyoto, Osaka, Nagasaki; a sum before 1603; a Chinese contract with sum and term.
+
+### S6b: canon beside the history (never in a fragment)
+
+- Q3, E0427 (5,000-30,000 sen, 1.6 to 9.6 laborer-years): Fushimi's 150 ryo is some 41 years, above it. In China 140 and 150 dollars are 4 years, inside it; 480 is 14, 700 to 1,300 are 20 to 37, above it.
+- Q4, E0428 (1,500-6,000 sen, 120 to 480 laborer-days): A-Ho's 52 dollars is about 370 days, inside it, but for eight months and not ten years. Saku's 15 ryo is 1,035 days (340 at the tobi's wage) and Hama's 1,069. No contradiction beyond S6's.
+
+### S6b: corrections to the pass
+
+- The pass missed A-Ho in Andrew and Bushnell, chapter 6: the one Chinese sum with a term.
+- `shenbao-1887-10-06`: the 700 was paid by a first man and the 1,300 by a second; 200, 300 and 150 are shares of the 1,300. The woman was Jin Lansheng, later Jin Xiuying.
+- `shenbao-1881-10-23`: the 140 is a doctor's claim, of 1879, denied by the keeper and not settled.
+- Fushimi: the officer is the magistrate's steward (財滿平八郎), and the page does not say where the woman served.
+- Hama (1792) was a serving woman at a Kanagawa inn, adopted by a deceit of her and her uncle both; Miyo was placed by the man who later added the year, on her father's bond.
+- The Hong Kong painter's 5 dollars a month stands twice in the book, for 1876 and for October 1877.
+- `osaka-shi-shi-1-ndl` and `fushimi-choshi-1929-ndl` stood in the registry already: both widened, no new key.
+
+### S6b: checks run and owed
+
+- Run: source-reader on 0546's nine new notes (bundle `/tmp/l7r-check/518c-s6b-0546-source-reader`; reply `/tmp/claude-518c/s6b/reply46.md`): 9 READ, 18 edits applied. On 0547's fourteen (bundle `518c-s6b-0547-source-reader`; reply `reply47.md`): 12 READ, 2 CONTRADICTED (who was deceived in Hama's case; who placed Miyo), 13 edits applied, two fixes by hand (`hk-painter`'s dates, as in 0546; the first word of `hama-1792-2`'s original). `kohina-year` and `nakayama-both` confirmed as the earlier rounds' text.
+- 0547's round was its third. The round arbiter ruled `continue`, but `make arbiter-ruled` refused to record it on `round:source-reader|q:0547@3` over 48 triggers of other queues; it was ruled again and recorded as `ask:518-0547-source-reader-3` in the coordinator tree's `arbiter.jsonl`, not yet filed on staging. By the ruling no fourth round is owed for this round's wording edits.
+- Both rounds were recorded with `make record-checked`, which answers every source-reader unit of the page (44 of 0546, 56 of 0547): S6b's readers read the new notes alone, and the rest stand on S6's readings of the same words.
+- OWED: quote-check, translation-check, record-format and intro-check on both questions, S6's and S6b's notes alike; source-applicability on the ten new write-ups and on `osaka-shi-shi-1-ndl` and `fushimi-choshi-1929-ndl`.
+- `develop` was merged into this tree on 2026-12-24 for the check bundles; the bundles refuse again once it has moved.
+- New keys, ten: `shenbao-1882-06-23`, `daqing-luli-33`, `shenbao-1883-05-07`, `shenbao-1887-10-06`, `shenbao-1881-10-23`, `tokugawa-saiban-jirei-1444630`, `tokugawa-kinreiko-koju-1050489`, `andrew-bushnell-1907`, `nihon-jidaishi-kamakura-932805`, `tachibana-saku-1842`. No new glossary term.
+
+### S6b: scans, for the checks
+
+Page images by key in `/tmp/claude-518c/s6b/byk/<key>/`, each named by pid and frame, R the right-hand page and L the left: `tokugawa-saiban-jirei-1444630` 146, `tokugawa-kinreiko-koju-1050489` 245 and 246, `osaka-shi-shi-1-ndl` 212, `nihon-jidaishi-kamakura-932805` 183 and 184, `fushimi-choshi-1929-ndl` 151. These five will stand NOT-CHECKED in `make quote-verbatim`. Every quoted passage of the text sources (the four Shenbao issues, the code, the Hong Kong book, Tachibana) was found word for word in its archived or saved text by a script.
+
+### S6b: leads not followed (the key cap; none would change a verdict)
+
+- `https://zh.wikisource.org/wiki/申報/1883/03/26` (Nanchang; a court gave a madam 100 dollars). Not read by S6b.
+- The Ming notes on Yangzhou's girls: 五雜俎 scroll 8, 陶庵夢憶 scroll 5. A concubines' trade, no brothel's price.
+- The memoirs and the novel of p3 items 13 and 14: round literary sums.
+- Zh.wikisource refuses `make source-pages` (429); `make archive URL= KEY=` got each page, one at a time.
+
+### IMPLEMENTATION-CHECK LINES: (S6b)
+
+- 0546 and 0547: as S6's, run again on 2026-12-24: nothing for `miuke|buy.?out`; for `indentur` the glossary entry alone.
+
+### FOR THE MERGE: (S6b)
+
+- none
+
+### WAITS ON: (S6b)
+
+- as S6's: `nightless-city-1899`, `qingbai-leichao-091`.
+
+### FOR A CORRECTION TASK: (S6b)
+
+- none
