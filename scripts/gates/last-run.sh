@@ -27,6 +27,9 @@
 # moved, so a run no call followed was ended. A run is ended on a key read and different alone ([stands]). Where the checks' own rewrite
 # could not read the code, its file says `unread`: what the run checks is not known, so nothing ends it and no ask takes its answer -
 # one that follows it asks once more at its end, where make's kept greens spare what still holds.
+# NOR IS A NAME GIT SPELLS LONGER (511 T84): a diff shortens each object's name by how many the repository's packs hold, and a repack in
+# any tree holds each twice till the old pack goes, so the names read 11 digits long, then 10 again, and two runs were ended over the
+# same files (2026-12-23). The diff is read with whole names (`--full-index`), which its files alone decide.
 # NEVER KEPT: a run killed, or one whose tree anything else moved. An untracked `.log` outside rust/ is no part of the key: builders
 # write this very output to one.
 # A HAND-IN IS FOLLOWED TOO (497 T14; 495 T29's, building its tree's tools cold, was cut twice by its call's limit): `builder-done`, refused
@@ -107,7 +110,7 @@ hashed() (
   shift
   {
     git rev-parse HEAD || exit 1
-    git diff HEAD --binary --no-ext-diff --no-textconv -- "$@" || exit 1
+    git diff HEAD --binary --full-index --no-ext-diff --no-textconv -- "$@" || exit 1
     among "$@" <<< "$new" | { grep -vE '^([^r]|r[^u]|ru[^s]|rus[^t]|rust[^/]).*\.log$' || true; } | while IFS= read -r f; do
       [ -n "$f" ] || continue
       h=$(git hash-object -- "$f") || exit 1

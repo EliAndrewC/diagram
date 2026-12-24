@@ -276,6 +276,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T84 (501 T45, 2026-12-23: a followed check ended as moved code while no file had moved)": {
+   "sha256": "e87c3914b8667f7984fcfb77da5cb56baafe5a8b3731fb33bf1b466cd377f587",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "bb39322bbdc70b8a91e6a7efb6f967269dfe4dc94c95d8cade584f16ce3ad938",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2683,6 +2695,52 @@
      "why": "The task line names CONTAINER_KILL_REFUSED; the tests cover its four commands."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T84 (501 T45, 2026-12-23: a followed check ended as moved code while no file had moved)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key's diff is read with --full-index, so git's changing name length no longer alters it",
+     "class": "within",
+     "why": "The task asks what the key read at 07:23 and that it stop ending runs; the plan names a cause that fits the times and the there-and-back key, though not one of the line's guesses, and removes it. The repack is stated as inferred."
+    },
+    {
+     "id": "D2",
+     "summary": "'A key that differs once end no run' is met by the existing second look plus the cause's removal; no longer wait is added",
+     "class": "within",
+     "why": "The line's clause still holds as written: one differing look ends no run, and the false reading that outlasted both looks can no longer come from the names. A run on code that did move still ends soon."
+    },
+    {
+     "id": "D3",
+     "summary": "Kept answers, which use the same key, are mended by the same flag",
+     "class": "within",
+     "why": "Same cause and same line of code; nothing asked for is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "Other places that hash a patch were searched for and none found, so only last-run.sh changes",
+     "class": "within",
+     "why": "The task names last-run.sh alone; the search goes beyond it and leaves no known defect."
+    },
+    {
+     "id": "D5",
+     "summary": "Tests cover a live run and a kept answer, with core.abbrev standing in for the repack",
+     "class": "within",
+     "why": "It exercises the effect that ended the runs, a changed name length under unchanged files."
+    },
+    {
+     "id": "D6",
+     "summary": "Recorded in the last-run audit document with its falsifier; no refusal or message changes",
+     "class": "within",
+     "why": "The task asks for no message change."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3709,6 +3767,50 @@
      "summary": "A keep_alive rule in CONTAINER_KILL_REFUSED; tests over a made /proc and the hook suite, no signal sent",
      "class": "within",
      "why": "The task line names CONTAINER_KILL_REFUSED; the tests cover its four commands."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T84": {
+   "section_sha256": "6e9fd6540a71f1cf8273f3c9ab8fce85f35ecef0139d62ae7e6d3a8d6f24a867",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key's diff is read with --full-index, so git's changing name length no longer alters it",
+     "class": "within",
+     "why": "The task asks what the key read at 07:23 and that it stop ending runs; the plan names a cause that fits the times and the there-and-back key, though not one of the line's guesses, and removes it. The repack is stated as inferred."
+    },
+    {
+     "id": "D2",
+     "summary": "'A key that differs once end no run' is met by the existing second look plus the cause's removal; no longer wait is added",
+     "class": "within",
+     "why": "The line's clause still holds as written: one differing look ends no run, and the false reading that outlasted both looks can no longer come from the names. A run on code that did move still ends soon."
+    },
+    {
+     "id": "D3",
+     "summary": "Kept answers, which use the same key, are mended by the same flag",
+     "class": "within",
+     "why": "Same cause and same line of code; nothing asked for is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "Other places that hash a patch were searched for and none found, so only last-run.sh changes",
+     "class": "within",
+     "why": "The task names last-run.sh alone; the search goes beyond it and leaves no known defect."
+    },
+    {
+     "id": "D5",
+     "summary": "Tests cover a live run and a kept answer, with core.abbrev standing in for the repack",
+     "class": "within",
+     "why": "It exercises the effect that ended the runs, a changed name length under unchanged files."
+    },
+    {
+     "id": "D6",
+     "summary": "Recorded in the last-run audit document with its falsifier; no refusal or message changes",
+     "class": "within",
+     "why": "The task asks for no message change."
     }
    ],
    "verdict": "CLEAR"

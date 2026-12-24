@@ -1,4 +1,5 @@
-// What is no moved code: a key no git call could read, and a base with develop that moved under the same files.
+// What is no moved code: a key no git call could read, a base with develop that moved under the same files, and
+// object names git spells longer.
 
 use std::process::Command;
 
@@ -167,4 +168,30 @@ fn a_base_that_moves_under_the_same_files_stops_no_run() {
         // what it ended with stands for the base it began on alone
         assert_eq!(shell(&w, &cmd).1, 2, "{tag}");
     }
+}
+
+// Git shortens the object names in a diff by how many objects its packs hold, so a repack in any tree spells them longer for a while.
+// `core.abbrev` stands in for one here: the same files must stay the same code, to a run under way and to a kept answer.
+#[test]
+fn object_names_spelled_longer_stop_no_run_and_lose_no_kept_answer() {
+    let w = gated("last-run-abbrev");
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    put(&w.tree.join("rust/old.rs"), "fn x() {}\n");
+    git(&w, &["add", "rust/old.rs"]);
+    let commit = ["commit", "-q", "--no-verify", "-m", "x"];
+    git(&w, &[&who[..], &commit[..]].concat());
+    put(&w.tree.join("rust/old.rs"), "fn y() {}\n");
+    let mut call = start(&w, "0.2");
+    assert_eq!(first(&mut call), "one\n");
+    cut(call, SIGKILL);
+    git(&w, &["config", "core.abbrev", "12"]);
+    // five looks of the run's own watch
+    std::thread::sleep(std::time::Duration::from_secs(1));
+    let mut next = start(&w, "0.2");
+    assert_eq!(first(&mut next), "one\n");
+    put(&w.base.join("gate"), "");
+    assert_eq!(next.wait().unwrap().code(), Some(2));
+    assert_eq!((lines(&w, "count"), lines(&w, "ends")), (1, 1));
+    git(&w, &["config", "core.abbrev", "14"]);
+    assert_eq!(shell(&w, CHECK).1, 1);
 }
