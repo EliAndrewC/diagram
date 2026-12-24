@@ -1,14 +1,14 @@
 // The weekly soft cap's pause lets what is under way finish and starts no new task: the runner's walk names no run-list task for a free
 // tree, but a lane repair the promotion owes is still its pick. Under the GM's own pause neither is, and with the pause lifted the repair
 // comes first again. With the runner's builders on an API key with budget left, the soft cap's pause holds no listed task; the GM's still
-// holds all.
+// holds all. It asks the runner's pick alone, no outcome of git's, so it stands on `light.rs`'s described repository.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_lane::pool_hold::{self, Pause};
 use l7r_queue::builder_queue::Verdict;
 use serde_json::json;
 
-use super::World;
+use super::light::{world, World};
 
 // The runner's pick for a free tree: its tasks, and whether it is a lane repair.
 fn picked(w: &World) -> Option<(Vec<String>, bool)> {
@@ -25,9 +25,11 @@ fn picked_on(w: &World, keyed: bool) -> Option<(Vec<String>, bool)> {
 
 #[test]
 fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
-    let w = World::new("flow-soft-cap");
+    let w = world(
+        "flow-soft-cap",
+        "- [ ] T08 [kind: local/tooling] more code\n",
+    );
     let now = "2026-12-20T12:00:00Z";
-    w.file_tasks(&|text| format!("{text}- [ ] T08 [kind: local/tooling] more code\n"));
     let listed = [("900 T08".to_owned(), None)];
     pool_hold::run::set(&w.common, &listed, ("the run", now), (false, 2, 10)).unwrap();
     let free = w.root.parent().unwrap().join("b2");

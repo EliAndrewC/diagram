@@ -13,6 +13,7 @@ reads = ["scripts/hooks/lib/"]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_measure_time = { path = "../measure_time" }
+l7r_gate_measure_where = { path = "../measure_where" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)

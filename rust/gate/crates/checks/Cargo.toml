@@ -12,6 +12,7 @@ reads = ["."]
 # - 75 of 407 tests, 5.4 s of 29.3 s run one at a time (2026-12-08). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
 # outside them is refused by `make rust-test` until it is named here.
 readers = [
+  "checks::coverage_marks::tests::no_shipped_code_of_the_repository_is_left_out",
   "checks::documents::",
   "checks::guard_deps::feature_sets::",
   "checks::guard_deps::outside_sets::tests::every_test_build_of_the_gate_compiles_an_outside_library_with_one_feature_set",
@@ -42,6 +43,7 @@ l7r_gate_downloads = { path = "../downloads" }
 l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
+l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)

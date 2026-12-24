@@ -10,7 +10,7 @@ use l7r_queue::builder_queue::light;
 
 use super::start::{cold_at, Start};
 use super::{
-    builders, credentials, keep, last_handout, note, refused, release, save, Env, How, Lock, Pool,
+    builders, credentials, handed_out_at, keep, note, refused, release, save, Env, How, Lock, Pool,
 };
 use crate::{git, reply};
 
@@ -135,8 +135,7 @@ pub(super) fn make_cold(
     notes.push_str(&credentials::note(&p.common, &tree));
     note(p, env, "make", &tree, &trees[trees.len() - 1].holder());
     drop(turn);
-    // a new tree's cache is warm for nothing: its first handout is what the next one's pre-warm is measured from
-    last_handout(&tree, &p.head, &p.head);
+    handed_out_at(&tree, &p.head);
     if light {
         let _ = writeln!(
             notes,

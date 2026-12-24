@@ -3,10 +3,11 @@
 use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;
 use l7r_lane::lane_wake::take_unread_split;
+use l7r_lane::tiers::{set, RUN_DISPATCH};
 
-use super::super::pick;
 use super::super::sized::{said, SIZED};
-use super::{git, moves_named, repo, run_list};
+use super::super::{handouts, pick};
+use super::{git, moves_named, repo, run_list, BY};
 
 const NOW: &str = "2026-12-20T15:36:43Z";
 
@@ -56,4 +57,11 @@ fn a_listed_task_set_aside_for_its_size_is_said_once_a_list_and_the_next_picked(
     pool("");
     assert_eq!(said(&common, NOW, false).len(), 2);
     assert_eq!(moves_named(&common, SIZED).len(), 2);
+    // the runner's sweep says it, at the knob, once
+    run_list(&common, &["494 T98", "494 T99"], "u3");
+    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+    for _ in 0..2 {
+        let _ = handouts(&common, &|_| None, NOW);
+        assert_eq!(moves_named(&common, SIZED).len(), 3);
+    }
 }

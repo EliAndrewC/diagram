@@ -26,7 +26,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 |---|---|
 | [`checks`](crates/checks/CLAUDE.md) | `l7r-gate check <name>`: text, documents, agent files, the spec lint |
 | [`process_checks`](crates/process_checks/CLAUDE.md) | the process decisions' checks: idents, coverage, self-assessment, the quiz |
-| [`rustc`](crates/rustc/CLAUDE.md) | `make rust-test`, `lint-fix`, `format`, coverage, build slots, a tree's pre-warm; its own program, `l7r-rust` |
+| [`rustc`](crates/rustc/CLAUDE.md) | `make rust-test`, `lint-fix`, `format`, coverage, build slots; its own program, `l7r-rust` |
 | [`rustc_base`](crates/rustc_base/CLAUDE.md) | what both the Rust checks and the lane read: a crate's manifest and sources, the critical build's mark |
 | [`claims`](crates/claims/CLAUDE.md) | the research claims in the code: what is owed a check, the bundles, the replies |
 
@@ -77,8 +77,11 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 
 | crate | open it for |
 |---|---|
-| [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure <verb>`'s command line, and the reports the three below do not hold |
-| [`measure_time`](crates/measure_time/CLAUDE.md) | where a task's or a gate's time went |
+| [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure <verb>`'s command line, and the reports the six below do not hold |
+| [`measure_where`](crates/measure_where/CLAUDE.md) | where a feature's time went; the event lines; what the reports of time share |
+| [`measure_time`](crates/measure_time/CLAUDE.md) | where a task's time went |
+| [`measure_usage`](crates/measure_usage/CLAUDE.md) | the log of each finished task's tokens, and its report |
+| [`measure_sampler`](crates/measure_sampler/CLAUDE.md) | the memory and load sampler, and its steps of the builder count |
 | [`measure_lane`](crates/measure_lane/CLAUDE.md) | the lane's, the builder trees' and the build slots' reports |
 | [`measure_session`](crates/measure_session/CLAUDE.md) | the sessions', the hooks' and the reviews' reports |
 | [`trials`](crates/trials/CLAUDE.md) | model trials, what subagents cost, the work budget |

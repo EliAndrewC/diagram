@@ -165,7 +165,7 @@
   ]
  },
  "Kamakura period": {
-  "def": "The Kamakura period, 1185 to 1333, the age of the first warrior government - earlier than the Muromachi and Edo periods the record mostly draws on.",
+  "def": "The Kamakura period, 1185 to 1333, the age of the first warrior government - earlier than the Muromachi and Edo periods the record mostly draws on. It is named for Kamakura, the town on the coast south of Edo where that government sat; after 1333 the name alone means the town.",
   "variants": [
    "Kamakura period",
    "Kamakura"
@@ -17740,7 +17740,7 @@
   ]
  },
  "white oil": {
-  "def": "Rapeseed oil refined to a clear, clean-burning lamp oil, priced in Shinbo's Osaka table beside the cruder seed oil.",
+  "def": "A pale, clean-burning lamp oil: rapeseed oil refined until it was clear, as in Shinbo's Osaka table, or, in an answer given to Edo's magistrates, the oil of cottonseed.",
   "variants": [
    "white oil"
   ]
@@ -26012,6 +26012,232 @@
   "def": "\"Temple money\": the coins the keeper of a gambling place in Edo-period Japan took from the players as the house's share.",
   "variants": [
    "terasen"
+  ]
+ },
+ "water oil": {
+  "def": "The Edo oil dealers' name for ordinary lamp oil. Their price lists set it apart from sesame, perilla and fish oil.",
+  "variants": [
+   "water oil"
+  ]
+ },
+ "white-pressed oil": {
+  "def": "Rapeseed oil refined until it was pale. It sold for more than plain lamp oil in the Edo period.",
+  "variants": [
+   "white-pressed oil"
+  ]
+ },
+ "torch pine": {
+  "def": "Resinous pine wood sold in sticks and burned for its light, in place of oil.",
+  "variants": [
+   "torch pine"
+  ]
+ },
+ "full count": {
+  "def": "Of copper coin, every coin counted at its face number, unlike the common custom of letting a string of 96 pass for 100 mon.",
+  "variants": [
+   "full count"
+  ]
+ },
+ "insect wax": {
+  "def": "A hard white wax made by scale insects kept on trees in China. It was made into costly candles, or added to softer oils to stiffen them.",
+  "variants": [
+   "insect wax"
+  ]
+ },
+ "lux": {
+  "def": "A unit for how much light falls on a surface. One old-style Japanese candle gives about 1 lux at a distance of one meter (~3 feet).",
+  "variants": [
+   "lux"
+  ]
+ },
+ "Gion quarter": {
+  "def": "A district of Kyoto known for its pleasure houses, where guests were entertained at night.",
+  "variants": [
+   "Gion quarter"
+  ]
+ },
+ "rush wick": {
+  "def": "A lamp wick made from the soft white pith of a rush, laid in a dish of oil with its lit end over the rim.",
+  "variants": [
+   "rush wick",
+   "rush wicks"
+  ]
+ },
+ "Konoe": {
+  "def": "A great noble house of the imperial court at Kyoto, whose daughters were among the emperors' consorts.",
+  "variants": [
+   "Konoe",
+   "Konoe house"
+  ]
+ },
+ "tallow tree": {
+  "def": "A Chinese tree whose seeds have a waxy coat, used for candles, and a kernel pressed for a clear lamp oil.",
+  "variants": [
+   "tallow tree",
+   "tallow trees",
+   "tallow tree's",
+   "tallow-tree"
+  ]
+ },
+ "Great Interior": {
+  "def": "The ooku, the private rear of the shogun's palace at Edo, where the shogun's wife, consorts and their women lived.",
+  "variants": [
+   "Great Interior"
+  ]
+ },
+ "illuminance": {
+  "def": "The amount of light that falls on a surface, measured in lux.",
+  "variants": [
+   "illuminance"
+  ]
+ },
+ "plum-blossom oil": {
+  "def": "A Japanese oil for dressing the hair, not for lamps.",
+  "variants": [
+   "plum-blossom oil"
+  ]
+ },
+ "andon": {
+  "def": "A Japanese standing lamp for the house: an oil light inside a frame with a paper shade.",
+  "variants": [
+   "andon",
+   "andons",
+   "andon's"
+  ]
+ },
+ "chochin": {
+  "def": "A Japanese paper lantern, carried in the hand or hung up: paper over thin ribs, which in the later kind folds flat.",
+  "variants": [
+   "chochin"
+  ]
+ },
+ "bow lantern": {
+  "def": "A paper hand lantern held stretched open by a springy bow of bamboo or whalebone, which is also its handle.",
+  "variants": [
+   "bow lantern",
+   "bow lanterns"
+  ]
+ },
+ "box lantern": {
+  "def": "A round paper lantern with a stiff lid and base, which folds down between them so that the two close into a flat box.",
+  "variants": [
+   "box lantern",
+   "box lanterns"
+  ]
+ },
+ "hachiken": {
+  "def": "A large hanging lamp for lighting a whole room.",
+  "variants": [
+   "hachiken",
+   "hachiken lamp",
+   "hachiken lamps"
+  ]
+ },
+ "Enjuo-in": {
+  "def": "The temple residence at Dazaifu where the five exiled court nobles were lodged from 1865.",
+  "variants": [
+   "Enjuo-in"
+  ]
+ },
+ "shunkei": {
+  "def": "A Japanese lacquer finish: a clear or lightly tinted coat that lets the grain of the wood show through.",
+  "variants": [
+   "shunkei",
+   "shunkei lacquer"
+  ]
+ },
+ "fire steel": {
+  "def": "A piece of steel struck against a flint to throw sparks into tinder, the usual way of making fire before matches. In the oldest accounts the word may mean the steel alone or the steel with its flint.",
+  "variants": [
+   "fire steel",
+   "fire steels",
+   "fire striker",
+   "fire strikers"
+  ]
+ },
+ "lumen-hour": {
+  "def": "A lumen is a unit of the light a lamp or candle gives off, and a lumen-hour is one lumen kept up for one hour. One economist takes a candle of a sixth of a pound to give 13 lumens for 7 hours.",
+  "variants": [
+   "lumen-hour",
+   "lumen-hours",
+   "lumens"
+  ]
+ },
+ "shekel": {
+  "def": "A weight of silver used as money in ancient Babylon. Around 1750 BC, by one economist's reckoning, it was about a month's wages and bought some ten liters of sesame oil.",
+  "variants": [
+   "shekel",
+   "shekels"
+  ]
+ },
+ "foot-candle": {
+  "def": "A unit of how brightly a surface is lit: about the light that falls on a surface one foot from a single candle.",
+  "variants": [
+   "foot-candle",
+   "foot-candles"
+  ]
+ },
+ "tallow": {
+  "def": "The hard fat of cattle or sheep, melted down to make cheap candles.",
+  "variants": [
+   "tallow"
+  ]
+ },
+ "Hojo Sadatoki": {
+  "def": "A regent of the warrior government at Kamakura. The thirteenth-year memorial service for them was held there in 1323.",
+  "variants": [
+   "Hojo Sadatoki"
+  ]
+ },
+ "bonso betto": {
+  "def": "An office held by a priest of the Kyoto temple To-ji. In 1298 the temple listed what the installing of a new one would cost, oil included.",
+  "variants": [
+   "bonso betto"
+  ]
+ },
+ "ajari": {
+  "def": "A title of a Buddhist priest qualified as a master who may teach. To-ji at Kyoto had junior ones, installed with a rite whose expenses were listed in 1298.",
+  "variants": [
+   "ajari"
+  ]
+ },
+ "yoseba": {
+  "def": "The shogunate's workhouse in Edo, opened in 1790 on Ishikawa Island, where homeless men and minor offenders were held, put to work and taught a trade; from the 1840s one of its trades was pressing lamp oil.",
+  "variants": [
+   "yoseba"
+  ]
+ },
+ "spermaceti": {
+  "def": "A white wax from the head of the sperm whale, made into fine candles that burned brighter than tallow ones.",
+  "variants": [
+   "spermaceti"
+  ]
+ },
+ "stearic acid": {
+  "def": "A hard, waxy substance separated from tallow and other fats, used from the 1800s to make firmer, cleaner-burning candles.",
+  "variants": [
+   "stearic acid"
+  ]
+ },
+ "Odawara lantern": {
+  "def": "A small kind of Japanese paper hand lantern, named for the castle town of Odawara. In a price list of Edo in 1842 those of 5 sun, about 15 cm, were the cheapest lanterns.",
+  "variants": [
+   "Odawara lantern",
+   "Odawara lanterns"
+  ]
+ },
+ "gokata": {
+  "def": "Literally \"the five sides\": the name on a set of account papers of the Kyoto temple To-ji, which in the 1400s enter such things as the price of a brazier.",
+  "variants": [
+   "gokata",
+   "gokata accounts"
+  ]
+ },
+ "Yuima rite": {
+  "def": "A yearly Buddhist rite at Nara, a lecture and debate on the Yuima (Vimalakirti) sutra.",
+  "variants": [
+   "Yuima rite",
+   "Yuima"
   ]
  }
 }

@@ -22,7 +22,7 @@ fn green() -> Make {
 
 #[test]
 fn at_staged_to_develop_a_green_snapshot_holds_develop_until_its_review_is_recorded() {
-    let w = World::new("check-review-held");
+    let w = World::real("check-review-held");
     staged_to_develop(&w);
     let m = green();
     let mut seen = None;
@@ -53,7 +53,7 @@ fn record(w: &World, id: &str, text: &str) -> String {
 
 #[test]
 fn a_held_snapshot_waits_while_owed_and_moves_develop_once_its_review_is_clear() {
-    let w = World::new("check-review-clear");
+    let w = World::real("check-review-clear");
     staged_to_develop(&w);
     let m = green();
     let mut seen = None;
@@ -81,7 +81,7 @@ fn a_held_snapshot_waits_while_owed_and_moves_develop_once_its_review_is_clear()
 
 #[test]
 fn a_red_review_ejects_the_change_its_finding_names_and_the_snapshot_runs_again() {
-    let w = World::new("check-review-red");
+    let w = World::real("check-review-red");
     staged_to_develop(&w);
     let m = green();
     let mut seen = None;
@@ -126,7 +126,7 @@ fn a_red_review_ejects_the_change_its_finding_names_and_the_snapshot_runs_again(
 
 #[test]
 fn a_finding_no_ejection_takes_out_files_one_repair_and_the_snapshot_is_not_run_again() {
-    let w = World::new("check-review-spent");
+    let w = World::real("check-review-spent");
     staged_to_develop(&w);
     let m = green();
     let mut seen = None;
@@ -173,7 +173,7 @@ fn a_finding_no_ejection_takes_out_files_one_repair_and_the_snapshot_is_not_run_
 
 #[test]
 fn at_staged_to_develop_a_green_prefix_of_a_bisection_moves_no_develop() {
-    let w = World::new("check-review-bisect");
+    let w = World::real("check-review-bisect");
     staged_to_develop(&w);
     let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);
@@ -195,7 +195,7 @@ fn at_staged_to_develop_a_green_prefix_of_a_bisection_moves_no_develop() {
 
 #[test]
 fn at_another_tier_the_correctness_tier_asks_no_review() {
-    let w = World::new("check-review-none");
+    let w = World::real("check-review-none");
     let m = green();
     let mut seen = None;
     w.hand_in("a.txt");
@@ -208,7 +208,7 @@ fn at_another_tier_the_correctness_tier_asks_no_review() {
 // is read again at the move.
 #[test]
 fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop() {
-    let w = World::new("check-review-switch");
+    let w = World::real("check-review-switch");
     let before = w.tip(DEVELOP);
     let s = w.hand_in("b.txt");
     let checks = checks();
@@ -260,7 +260,7 @@ fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
 // review and moves `develop`.
 #[test]
 fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_owes_none() {
-    let w = World::new("check-review-twice");
+    let w = World::real("check-review-twice");
     staged_to_develop(&w);
     let m = green();
     let mut seen = None;
@@ -305,7 +305,7 @@ fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_o
 #[test]
 fn a_held_green_that_cannot_merge_with_a_filing_ends_its_hold_and_is_kept() {
     const NOTE: &str = "specs/451-x/note.md";
-    let w = World::new("check-review-kept");
+    let w = World::real("check-review-kept");
     staged_to_develop(&w);
     let m = green();
     let mut seen = None;

@@ -169,3 +169,12 @@
 - **Taken**: the text stands, decided before the conversion (451 T334 for `measurement_edits_nothing`; 477 T386, the order alone, for `no_build_on`), and the code is to follow, filed as 502 T99.
 - **Rejected**: the text brought to the code: it would let a measurement brief that orders a fix through on the coverage note's escape, and would take back 477 T386's choice of the order alone.
 - **Reopens**: the guard log shows measurement briefs sent on `COVERAGE_ASK_OK` whose `Job <n>` fix had to be made by that same builder for its coverage figure to be taken; a builder's HEAD moved on a `git` line that read as a report (502 T99).
+
+## 2026-12-23: the guard brought to the text (502 T99)
+
+- **Weighed**: for `no_build_on`, a `git` command read as an order by where it stands in its line; every one refused but those a list of
+  reporting words marks. For `measurement_edits_nothing`, the coverage note's escape opening the coverage rule alone.
+- **Taken**: the order by its place, in `no_build_on`, for a `git` command and for a tree's HEAD moved; the escape held to its own rule,
+  in `measurement_edits_nothing`.
+- **Rejected**: the list of reporting words by itself: a report can be worded in any way, and each new wording would be refused again.
+- **Reopens**: a builder's HEAD moved on an order the place did not show.

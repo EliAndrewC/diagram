@@ -9,8 +9,7 @@
 // stand. The local refs are the truth: nothing here reads origin's copies of them.
 //
 // [`advance`] is the one function that moves either ref, for the hand-in, the filings, the taking of main, the correctness tier and the
-// ejection alike. After each swap it asks the backup push's check ([`super::backup`]) and, for `staging`, starts the shared build of
-// its tools ([`super::tools_look`]).
+// ejection alike. After each swap it asks the backup push's check ([`super::backup`]).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -92,7 +91,6 @@ fn advance_within(
     let (rc, out) = git(root, &["-c", &wait, "update-ref", name, new, old])?;
     if rc == 0 {
         super::backup::after_swap(root, name); // past its bound: a detached backup push
-        super::tools_look::after_swap(root, name); // staging's new tip: its tools built before a tree asks
         return Ok(Swap::Moved);
     }
     match tip(root, name)? {

@@ -329,7 +329,6 @@ fn write(dir: &Path, name: &str, pid: u32, head: &str) -> Option<PathBuf> {
 }
 
 // `text` written as a record of `pid`, cut at `CAP`, and the directory pruned to `KEEP`: its path, none where it could not be written.
-// A hung pre-warm build's record goes here too.
 pub(super) fn keep(dir: &Path, name: &str, pid: u32, text: String) -> Option<PathBuf> {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)

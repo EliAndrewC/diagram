@@ -194,7 +194,13 @@ fn a_build_waits_for_no_place_and_one_word_brings_the_places_back() {
 
 // Whether a critical build that is building asks for more at this instant: the mark its broker holds.
 fn asks_more(dir: &Path) -> bool {
-    Pool::of(&none, dir, true).unwrap().asked() && !wide(dir).wanted()
+    use std::os::unix::io::AsRawFd as _;
+    let mark = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(dir.join("token-want-more"));
+    // SAFETY: flock(2) on a descriptor this process holds open touches no memory; 6 is LOCK_EX | LOCK_NB, let go as the file closes
+    mark.is_ok_and(|f| unsafe { flock(f.as_raw_fd(), 6) } != 0)
 }
 
 // Two long builds and a critical one in `dir`, every token held: the critical on its first alone, the first long grown by five.
@@ -247,16 +253,6 @@ fn a_critical_build_that_leaves_its_offer_unread_lets_the_long_ones_grow() {
     drop((critical, long, other));
 }
 
-// Catches a pre-warm, which nobody waits on, taking a token a critical build asks for.
-#[test]
-fn a_critical_build_asking_for_more_is_asked_for_until_it_ends() {
-    let dir = scratch("borrow-critical-asked");
-    let [(critical, _c), _long, _other] = crowd(&dir);
-    assert!(wide(&dir).asked());
-    drop(critical);
-    assert!(soon(|| !wide(&dir).asked()));
-}
-
 extern "C" {
     fn flock(fd: i32, operation: i32) -> i32;
 }
@@ -277,7 +273,7 @@ fn gate_mark(dir: &Path, name: &str) -> File {
     file
 }
 
-// Catches a test, lint or pre-warm build growing by a token freed while a builder's `l7r-gate` build, which its builder waits on,
+// Catches a test or lint build growing by a token freed while a builder's `l7r-gate` build, which its builder waits on,
 // is short of one, and a critical build held back by it.
 #[test]
 fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones() {
@@ -285,10 +281,6 @@ fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones(
     let (long, mut l) = joined(&wide(&dir));
     let mark = gate_mark(&dir, "token-want-gate-more");
     assert!(nothing(&mut l), "the long build grew past the gate build");
-    assert!(
-        wide(&dir).asked(),
-        "a pre-warm reads the gate build as asked"
-    );
     let (critical, mut c) = joined(&Pool::of(&none, &dir, true).unwrap());
     assert_eq!(one_byte(&mut c), Some(b'+'));
     drop(mark);

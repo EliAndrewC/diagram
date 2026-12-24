@@ -249,7 +249,6 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T02", &sha]);
     let mut e = Env {
-        prewarm: false,
         apply: applier(&dir, "exec git cherry-pick -n \"$5\""),
         ..crate::world::env(&dir)
     };

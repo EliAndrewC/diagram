@@ -1,4 +1,4 @@
-// A tree git cannot name: its credential file not copied, its store of rendered messages not emptied, its pre-warm not started, and
+// A tree git cannot name: its credential file not copied, its store of rendered messages not emptied, and
 // its work never read as landed. Each is said or passed over, and none fails the handout.
 
 use l7r_base::builder_pool;

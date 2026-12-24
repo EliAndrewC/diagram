@@ -1,6 +1,6 @@
 // `make lane`'s line of the validation switch: none while it is on; off, its reason and age, the batch it parks and what goes on.
 
-use l7r_gate_core::ci::fixtures::repo;
+use crate::asks::tests::repo;
 use serde_json::json;
 
 use crate::lane::tests::ask;

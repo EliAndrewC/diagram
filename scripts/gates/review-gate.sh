@@ -77,12 +77,13 @@ fail=""
 # a new spec directory, and the moment one other file joins it the verdict is required again. A
 # MODIFIED existing spec is judged exactly as before, so a spec cannot be smuggled past by editing it
 # after the claim.
+# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes
 claim_only=""
 # GUARD_EDIT_OK: 498 T05 - the features the push changes a file of, asked of the one lookup in either layout (`l7r-gate find --paths`); a
 # gate that cannot say which refuses, since no spec would be asked for
 spec_dirs=""
 if grep -q '^specs/' <<< "$changed"; then
-  # PROCESS: SPEC_REVIEWED_BEFORE_BUILD
+  # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
   named=$("$RG_HERE/l7r-gate.sh" find --paths <<< "$changed") || { [ -n "$escaped" ] && bypassed; printf 'review-gate: l7r-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
   spec_dirs=$(awk -F'\t' '$3 != "" {print $2}' <<< "$named" | sort -u)
 fi
@@ -106,6 +107,8 @@ fi
 # looks at the spec again. Judging the directory closes it: every later push for that feature carries
 # the verdict requirement with it. (Feature 165; the exemption is the GM's ruling, the hole is this
 # session's own finding while implementing it.)
+# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
+# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt
 touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< "$spec_dirs")
 for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); do
   [ -f "$spec" ] || continue

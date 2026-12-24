@@ -1,6 +1,7 @@
 // The status segment with the validation switch off.
 
-use l7r_gate_core::ci::fixtures::{put, repo};
+use crate::asks::tests::repo;
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{lines, segment, AT, BATCH_AT};
@@ -24,10 +25,7 @@ fn validation_switched_off_reads_off_and_its_queue() {
     );
     let a = super::hand_in(dir.path(), "470 T1");
     for b in ["develop", "staging"] {
-        l7r_gate_core::ci::fixtures::git(
-            dir.path(),
-            &["update-ref", &format!("refs/heads/{b}"), &a],
-        );
+        crate::asks::tests::point(dir.path(), &format!("refs/heads/{b}"), &a);
     }
     let line = segment(dir.path());
     assert!(line.ends_with(" · validation off, 2 queued\n"), "{line}");

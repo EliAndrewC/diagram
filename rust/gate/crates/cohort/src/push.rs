@@ -214,8 +214,9 @@ struct Row(
     &'static str,
 );
 
-const CHECKS: [Row; 30] = [
+const CHECKS: [Row; 31] = [
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
+    // PROCESS: FILE_LINE_CAP.over_bar_refused
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a source file is past the ~1,000-line bar (above) - docs/process/FILE_LINE_CAP/, gated since feature 173", false, ""),
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/generated/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/generated/make-targets.html"),
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
@@ -230,10 +231,12 @@ const CHECKS: [Row; 30] = [
     Row("process-idents", Tool::Gate, &["check", "process-idents", "{root}"], "a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation or a COVERED row names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix", false, ""),
     Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/process/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in docs/records/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
     Row("downloads selftest", Tool::Gate, &["record", "downloads", "selftest"], "the download-list check's selftest failed - the guard itself is broken; fix rust/gate/crates/downloads/src/record/downloads/check.rs before pushing", true, ""),
+    // PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
     Row("downloads", Tool::Gate, &["record", "downloads", "check"], "the canonical download list is not append-only against main (above) - feature 313; `make download-add FILE=<draft.md>` appends an entry", false, ""),
     Row("spec-lint selftest", Tool::Gate, &["check", "spec-lint", "--selftest"], "spec-lint selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/spec_lint.rs before pushing", true, ""),
     // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
     Row("spec-lint", Tool::Gate, &["check", "spec-lint", "--delta", "{root}"], "spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply", false, ""),
+    Row("spec-paths", Tool::Gate, &["check", "spec-paths", "--delta", "{root}"], "spec-paths found a new reference to a feature or a task by its path (above) - 498 FR-007; write each by its number, as its line says", false, ""),
     Row("audit-register selftest", Tool::Gate, &["check", "audit-register", "--selftest"], "audit-register selftest failed - the check itself is broken; fix rust/gate/crates/checks/src/checks/audit_register.rs before pushing", true, "docs/process/audits"),
     Row("audit-register", Tool::Gate, &["check", "audit-register", "--delta", "{root}"], "a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (docs/process/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)", false, "docs/process/audits"),
     // an eject keeps the review ledger's rows, harmless while no reader takes one for a task's state
@@ -248,6 +251,8 @@ const CHECKS: [Row; 30] = [
     Row("gate-stamp selftest", Tool::Gate, &["stamp", "--selftest"], "gate-stamp selftest failed - the guard itself is broken; fix rust/gate/crates/tree/src/stamp.rs before pushing", true, ""),
     Row("gate-stamp", Tool::Gate, &["stamp", "--check", "origin/main"], "push refused by the green-gate guard (above)", false, ""),
     Row("gm-questions", Tool::Gate, &["gm-review", "owed-check"], "a question for the GM in this push is still owed escalation-check (above) - the one door to him (feature 432, FR-002)", false, "specs"),
+    // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
+    // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),
 ];
 

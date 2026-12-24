@@ -24,18 +24,12 @@
 # passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it
 # was built from, 463 T147); `failed` the sha whose build did not pass, never retried until develop moves; `on` the clone the tools
 # come from, present while its record reads `staged`; `notice` the failed build's one line, said once by the next gate call; `lock`
-# one refresh at a time; `build.log`. `staging/` is staging's own checkout, cargo target and lock, and `staging/at` its last look.
+# one refresh at a time; `build.log`.
 #
-# STAGING'S TOOLS ARE KEPT TOO (495 T36): while staging holds a tool change develop lacks, a pool tree standing at staging matched no
-# kept build and built its own `l7r-gate` at its first judging command - `make decide` 104 builds, 11,222 s, `make process-refs` 51,
-# 6,197 s on 2026-12-18 and 19 (the `tool-build` lines of `l7r-events/`, trees that did edit a tool counted in). So the look that
-# keeps develop's build also keeps one of staging's tip (`tools_staging`), a `good.<sha>/` like the others, which `tools_same` finds;
-# `good` never points at it until develop takes that very commit, and then it is adopted, not built again. ITS OWN CHECKOUT, TARGET
-# AND LOCK, so develop's refresh, which the lane's runner waits on, never waits behind it: the price is a second target on the disk
-# (develop's is 3.8 GB, 2026-12-19) and one cold build.
-# THE LOOK STARTS AS STAGING MOVES (501 T73): `check`, run by the one function that moves the branch (`land_base`'s `tools_look.rs`), and a
-# tip that moved while a look ran is looked at when that one ends. WHY: started by the next gate call alone, a new tip's l7r-gate was
-# kept a median of 1.9 minutes after the move, 8.5 at the 90th percentile, and 15 of 193 never (docs/process/audits/build-slot.md).
+# NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there that
+# matches no kept build and is no builder's builds the one program it runs, and the store (`tool-store.sh`) hands that build to every
+# other tree at the same code and to develop's refresh. A builder's tree builds none (`tools_kept_any`). The builds made as staging moved
+# cost more compile minutes than they saved (docs/process/audits/build-slot/part-8.md, with what would bring them back).
 #
 # KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
 # stamped `failed` and leaves `good` where it was; with no good build yet every call runs its tree's own build, as before.
@@ -185,7 +179,6 @@ tools_check() {
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && tools_holds "$TOOLS_LINE" "$clone" && return 0
   mkdir -p "$TOOLS" || return 0
   [ "$TOOLS_LINE" = "$clone" ] || printf '%s\n' "$clone" > "$TOOLS/on"
-  tools_staging "$clone"
   # a good build of develop's very tip is the same program whichever clone built it: stamped this clone's, so `tools_use` serves it
   tools_first "$TOOLS/good/commit"
   if [ "$TOOLS_LINE" = "$TOOLS_WANT" ]; then
@@ -205,42 +198,10 @@ tools_check() {
 # `$TOOLS/tmp`, never the caller's. WHY (499 T29): staging's c76a8b5e1b refresh, started at 2026-12-21T19:47:57Z by a call inside a
 # hooks suite, compiled in that suite's working directory and `TMPDIR`; the suite ended and removed both, so rustc stopped on
 # "couldn't create a temp dir ... /tmp/l7r-hooks-suite-l7r-gate.sh-p3648486.FHwFO5/rustchwWzuO" (build.log) and sh on `getcwd()`,
-# the store logged three `failed`, and `staging/at` stood `failed` for code that compiles, each tree there building its own
+# the store logged three `failed`, and the build stood failed for code that compiles, each tree there building its own
 tools_detached() {
   mkdir -p "$TOOLS/tmp" 2>/dev/null
   ( cd / && TMPDIR=$TOOLS/tmp exec "$@" )
-}
-
-# tools_staging_owed <clone>: TOOLS_REF, staging's tip, and true where no look has settled it: it is not develop's own tip (TOOLS_WANT,
-# `tools_develop` first), and `staging/at` - the tip last looked at, then the kept build that holds its tools or `failed` - names
-# another tip or a build since removed. Read with no process started: every gate call that keeps the tools asks it.
-tools_staging_owed() {
-  local tip= kept=
-  tools_ref "$1" staging
-  [ -n "$TOOLS_REF" ] && [ "$TOOLS_REF" != "$TOOLS_WANT" ] || return 1
-  [ -r "$TOOLS/staging/at" ] && { read -r tip; read -r kept; } < "$TOOLS/staging/at"
-  [ "$tip" != "$TOOLS_REF" ] && return 0
-  [ "$kept" != failed ] && [ ! -d "$TOOLS/good.$kept" ]
-}
-
-# tools_staging <clone>: the look at staging's tip where one is owed (`tools_staged`, under staging's lock), detached, and so never on
-# the critical slot a caller may hold
-tools_staging() {
-  local lib=${BASH_SOURCE[0]} dir="$TOOLS/staging"
-  [[ $lib == /* ]] || lib=$PWD/$lib  # run from `/` when detached (`tools_detached`)
-  tools_staging_owed "$1" || return 0
-  mkdir -p "$dir" || return 0
-  tools_detached env -u L7R_BUILD_CRITICAL L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1 &
-  return 0
-}
-
-# tools_tip_owed <clone> <tip>: true while no look has settled staging's <tip>: its own build is not kept, and `staging/at` names neither
-# it nor a later tip (staging moves only forward)
-tools_tip_owed() {
-  ! tools_kept "$2" || return 1
-  tools_first "$TOOLS/staging/at"
-  [ -n "$TOOLS_LINE" ] || return 0
-  [ "$TOOLS_LINE" != "$2" ] && ! git -C "$1" merge-base --is-ancestor "$2" "$TOOLS_LINE" 2>/dev/null
 }
 
 # tools_unedited <tree> <sha> <path>...: true where the tree's <path>s are commit <sha>'s, uncommitted and untracked files included
@@ -268,8 +229,9 @@ tools_wait_said() {
   BUILD_SLOT_T0= build_slot_phase "$gate" "$1" "$(_build_slot_s "$2")" 0 "${SHARED:-l7r-gate}" "" "" tool-wait
 }
 
-# tools_develop_wait <clone> <tree> <path>...: as `tools_staging_wait`, for a tree whose <path>s are develop's tip's (489 T67): a pool
-# tree is handed out there while the refresh `tools_check` started may still be compiling. The lock is asked a second at a time, since
+# tools_develop_wait <clone> <tree> <path>...: a tree that matched no kept build, its <path>s develop's tip's own (489 T67), waits for
+# develop's shared build where that is still owed, or it would build the same program at the same time; false, nothing waited on, for any
+# other tree. A tree is brought there while the refresh `tools_check` started may still be compiling. The lock is asked a second at a time, since
 # the refresh holds it on through any newer develop: the tree leaves once its own commit's build is kept. Where the lock comes free with
 # the build still owed, the refresh runs here, at develop's tip as it then stands, so an older tip never replaces a newer good build.
 tools_develop_wait() {
@@ -284,91 +246,6 @@ tools_develop_wait() {
   done
   tools_wait_said "$tree" "$us"
   return 0
-}
-
-# tools_staging_wait <clone> <tree> <path>...: a tree that matched no kept build, its <path>s staging's tip's own (it edited no tool),
-# waits for staging's shared build where that is still owed, and true once it was looked at: the tree would else build the same program
-# at the same time. False, nothing waited on, for any other tree. The lock is asked a second at a time, as `tools_develop_wait` asks
-# develop's, since a look holds it on through any newer tip (501 T73): the tree leaves once its own tip is settled.
-# A PROMOTION WAITS BEHIND NO OLDER TIP'S BUILD (502 T67): the wait is written for the look to read (`tools_waited`), which builds a marked
-# run's tip next and on its mark (`tools_leave`); where an older tip is compiling already, a marked run is false too and builds its own.
-tools_staging_wait() {
-  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} us=${EPOCHREALTIME/[.,]/} tip mark tfd wfd= rc=0 end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
-  shift 2
-  tools_staging_owed "$clone" && tools_unedited "$tree" "$TOOLS_REF" "$@" || return 1
-  echo "l7r-gate: waiting for the shared build of staging's tools, ${TOOLS_REF:0:10}, in place of this tree's own (495 T36)" >&2
-  tip=$TOOLS_REF; mkdir -p "$TOOLS/staging" || return 1
-  mark=${L7R_BUILD_CRITICAL:-}; mark=${mark//[[:space:]]/}
-  # (the descriptors closed in each child: a look left running would else read as this waiter)
-  { exec {tfd}<> "$TOOLS/staging/wait.$tip"; } 2>/dev/null || return 1
-  flock -s "$tfd"
-  if [ -n "$mark" ] && { exec {wfd}<> "$TOOLS/staging/wait-critical"; } 2>/dev/null; then
-    flock -s "$wfd"; printf '%s\n' "$tip" > "$TOOLS/staging/wait-critical"
-  fi
-  while tools_tip_owed "$clone" "$tip" && [ "$SECONDS" -lt "$end" ]; do
-    (
-      exec {tfd}>&-; [ -z "$wfd" ] || exec {wfd}>&-
-      L7R_TOOLS_DIR="$TOOLS" exec setsid -w flock -E 75 -w 1 "$TOOLS/staging/lock" bash "$lib" staging "$clone" "$tip"
-    ) < /dev/null >> "$TOOLS/build.log" 2>&1
-    [ $? -eq 75 ] || break
-    [ -n "$mark" ] || continue
-    tools_first "$TOOLS/staging/compiling"
-    if [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$tip" ]; then
-      echo "l7r-gate: staging's older ${TOOLS_LINE:0:10} is compiling, so this tree builds its own now (502 T67)" >&2
-      rc=1; break
-    fi
-  done
-  [ -z "$wfd" ] || exec {wfd}>&-
-  ! flock -n "$tfd" || rm -f "$TOOLS/staging/wait.$tip"  # the last to wait for it
-  exec {tfd}>&-
-  tools_wait_said "$tree" "$us"
-  # a look this wait ran ended at its tip; one that came meanwhile is a detached look's
-  tools_staging "$clone"
-  return $rc
-}
-
-# tools_sought <sha>: true where a `tools_staging_wait` waits for staging's <sha>: it holds `staging/wait.<sha>`, a file a tip, since trees
-# wait for several at once (516 T54: one file for all named the last one's tip alone, and an earlier tree's build read as nobody's)
-tools_sought() { [ -e "$TOOLS/staging/wait.$1" ] && ! flock -n "$TOOLS/staging/wait.$1" true 2>/dev/null; }
-
-# tools_stood <clone> <sha>: true where a tree on its task branch stands at <sha>: its next gate call runs that build. The branch alone is
-# asked, not `tools_builder_tree`: a free pool tree is detached and runs nothing, so it holds no build back
-tools_stood() {
-  git -C "$1" worktree list --porcelain 2>/dev/null \
-    | awk -v sha="$2" '$1 == "HEAD" { at = $2 == sha } at && $1 == "branch" && $2 ~ /^refs\/heads\/task\// { found = 1 } END { exit !found }'
-}
-
-# tools_waited <file>: true where a `tools_staging_wait` marked `L7R_BUILD_CRITICAL` holds <file> (`staging/wait-critical`), TOOLS_LINE the
-# tip it waits for - the last one's, where several do
-tools_waited() {
-  tools_first "$TOOLS/staging/$1"
-  [ -n "$TOOLS_LINE" ] && ! flock -n "$TOOLS/staging/$1" true 2>/dev/null
-}
-
-# tools_staging_next <clone> [<sha>]: TOOLS_NEXT, the tip staging's look takes now, empty for none: the one a marked run waits for, else
-# staging's own where it is owed. With <sha>, the tip whose build stands in line: that one while anything still waits for it
-tools_staging_next() {
-  TOOLS_NEXT=
-  if tools_waited wait-critical; then
-    TOOLS_NEXT=$TOOLS_LINE
-    [ "$TOOLS_NEXT" = "${2:-}" ] && return 0
-    tools_tip_owed "$1" "$TOOLS_NEXT" && return 0
-  fi
-  TOOLS_NEXT=${2:-}
-  [ -n "$TOOLS_NEXT" ] && tools_sought "$TOOLS_NEXT" && return 0
-  TOOLS_NEXT=
-  tools_staging_owed "$1" && TOOLS_NEXT=$TOOLS_REF
-  return 0
-}
-
-# tools_leave: `build_slot_take`'s BUILD_SLOT_LEAVE for staging's build, asked at each look while it stands in line (502 T67), in
-# tools_build's names: `moved` where another tip is the one to build now, `marked` where a marked run came to wait for this one, which
-# then asks for its place again as a critical build. WHY: staging's 4b99e5a2ac stood 1,140 s in line for a common token from
-# 2026-12-22T22:26:21Z, holding staging's lock, and a promotion, marked, stood over 10 minutes behind it with the reserved tokens unasked
-tools_leave() {
-  tools_staging_next "$clone" "$sha"
-  if [ -n "$TOOLS_NEXT" ] && [ "$TOOLS_NEXT" != "$sha" ]; then BUILD_SLOT_OUT=moved; return 0; fi
-  [ -z "$critical" ] && tools_waited wait-critical && BUILD_SLOT_OUT=marked
 }
 
 # tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone and the good build is one
@@ -631,7 +508,7 @@ tools_paperwork() {
   case "${1:-} ${2:-}" in
     "plan decide"|"plan delta"|"plan record"|"plan record-task"|"plan record-blocks"|"plan arbiter-accept") c="plan checks" ;;
     "check process-idents") [ "${3:-}" = --refs ] || return 1; c="checks process_checks" ;;  # its code is the second's (499 T91)
-    "measure task-time") c="measure measure_time" ;;
+    "measure task-time") c="measure measure_time measure_where" ;;
     "task-withdraw "*) c=task ;;
     "claims --root") [ "${4:-}" = triage ] || return 1; c=claims ;;
     *) return 1 ;;
@@ -810,7 +687,8 @@ tools_own_same() {
 
 # tools_older_key <word>...: TOOLS_KEY, the words that name an l7r-gate command an OLDER build may answer in the coordinator's tree (497
 # T30): it files, briefs, reports or coordinates, and gives no verdict on the tree's code or records. `find` (498 T02) is one: it reads
-# the tree or a revision, prints where a feature or task stands and writes nothing. False for every other:
+# the tree or a revision, prints where a feature or task stands and writes nothing. `meets-staging` is one: it reads git alone and its
+# script asks for a kept build. False for every other:
 # - a command that gives a verdict, or the key one is kept by (check, plan, claims, impl-check, record, registry, reviews, gm-review, arbiter,
 #   ci, cohort, preflight, the push and close checks, pool, stamp, delta, content-ids, coverage-exempt, diff-run, work-budget-bundle and
 #   `measure`'s judging verbs): it comes from the code it judges (451 T41, 477 T72);
@@ -827,7 +705,7 @@ tools_older_key() {
     "measure figures"|"measure ratchet"|"measure gatecost"|"measure audit"|"measure docs-audit"|"measure maps-moved"|"measure spec"|"measure work-budget"*) return 1 ;;
     "lane "*|"measure "*|"state "*|"log "*) TOOLS_KEY="$1${2:+ $2}" ;;
     tick\ *|task-*|set-down\ *|phase-read\ *|builder-*|queue\ *|queue-add\ *|closing-split\ *|own-split\ *|pool-hold\ *|pool-pause\ *|pool-resume\ *|pool-run\ *|prioritize\ *|paperwork-*) TOOLS_KEY=$1 ;;
-    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|open-features\ *|layout\ *|find\ *) TOOLS_KEY=$1 ;;
+    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|meets-staging\ *|open-features\ *|layout\ *|find\ *) TOOLS_KEY=$1 ;;
     page-session\ *|brief-load\ *|coord\ *|research-claims\ *) TOOLS_KEY=$1 ;;
     *) return 1 ;;
   esac
@@ -856,14 +734,14 @@ tools_newest() {
 # THE CASES THAT BUILD:
 # - a command `tools_older_key` leaves out, each kind there with its reason (develop's reader printed 8 false problems over staging's, 477 T72);
 # - a tool file uncommitted or untracked, or a tool commit that neither staging nor develop holds;
-# - the tree's tools staging's or develop's tip's, whose shared build failed: the tree's own says why;
+# - the tree's tools develop's tip's, whose shared build failed: the tree's own says why;
 # - a command word or flag the older build's dispatch and crate do not name, or a Makefile line calling the command that differs;
 # - a filing where the writer of the idents' `refs.json` differs from the older build's.
-# TOOLS_MAKING is empty where a shared build of the tree's tools is being made already (`tools_check` first), else 1: the caller starts one.
+# No build of the tree's own is started for it: its tools are staging's or develop's, whose next refresh builds them.
 tools_older() {
-  local tree=$1 name=$2 key d w sha tips=() pats=() calls
+  local tree=$1 name=$2 key w sha tips=() pats=() calls
   shift 2
-  TOOLS_BIN= TOOLS_MAKING=1
+  TOOLS_BIN=
   [ "$name" = l7r-gate ] || return 1
   tools_older_key "$@" || return 1
   key=$TOOLS_KEY; tools_crate_of "$name" "$1"
@@ -871,13 +749,8 @@ tools_older() {
   for w in staging develop; do
     tools_ref "$tree" "$w"; [ -n "$TOOLS_REF" ] || continue
     tips+=("^$TOOLS_REF")
-    git -C "$tree" "${TOOLS_QUIET[@]}" "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
-    TOOLS_MAKING=
-    if [ "$w" = develop ]; then tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_REF" ] || return 1
-    elif [ -r "$TOOLS/staging/at" ]; then
-      { read -r sha; read -r d; } < "$TOOLS/staging/at"
-      [ "$sha $d" != "$TOOLS_REF failed" ] || return 1
-    fi
+    [ "$w" = develop ] && git -C "$tree" "${TOOLS_QUIET[@]}" "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
+    tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_REF" ] || return 1
   done
   [ "${#tips[@]}" -gt 0 ] && sha=$(git -C "$tree" rev-list -1 HEAD "${tips[@]}" -- "${TOOLS_SOURCES[@]}" 2>/dev/null) && [ -z "$sha" ] || return 1
   tools_nearest "$tree" "$name" || return 1
@@ -895,29 +768,13 @@ tools_older() {
   TOOLS_BIN=$TOOLS/good.$sha/$name
 }
 
-# `check <clone>`: tools_check from outside a gate call (464 T71) - run right after develop or staging moves (501 T73), so the
+# `check <clone>`: tools_check from outside a gate call (464 T71) - run right after develop moves, so the
 # refresh of develop's new tip starts then (detached, never waited on), not at the next gate call in the clone or runner's query;
 # under the account's home, as l7r-gate.sh's own call reads it. Off the staged tiers it does nothing.
 if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_cargo
   tools_at "$TOOLS_REAL"
   tools_check "$2"
-  exit 0
-fi
-
-# `staging <clone> [<tip>]`, under staging's lock: the tip to look at now (`tools_staging_next`); nothing where the look that held the lock before settled it.
-# After each look the branch is read again and a newer tip looked at, as `refresh` does for develop: a move made meanwhile found the
-# lock held (`tools_staging`'s `flock -n`) and left (501 T73). With <tip>, a waiter's own look: it ends once <tip> is settled (502 T67)
-if [ "${1:-}" = staging ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
-  tools_at "$HOME"
-  sha= TOOLS_TO_END=; rm -f "$TOOLS/staging/compiling"  # one a killed look left
-  for f in "$TOOLS"/staging/wait.*; do [ ! -e "$f" ] || flock -n "$f" rm -f "$f"; done  # a killed waiter's
-  while tools_develop "$2"; tools_staging_next "$2"; [ -n "$TOOLS_NEXT" ] && [ "$TOOLS_NEXT" != "$sha" ]; do
-    sha=$TOOLS_NEXT; tools_staged "$2" "$sha"
-    # cut by a newer tip, the next build that compiles runs to its end (516 T54); one that left the line compiled nothing
-    case $? in 75) TOOLS_TO_END=1 ;; 76) ;; *) TOOLS_TO_END= ;; esac
-    [ -z "${3:-}" ] || tools_tip_owed "$2" "$3" || break
-  done
   exit 0
 fi
 

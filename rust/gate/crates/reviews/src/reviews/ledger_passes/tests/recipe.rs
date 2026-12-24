@@ -60,4 +60,18 @@ fn make_ledger_owed_hands_the_gate_the_ledger_folder_and_write_as_separate_words
             vec![format!("{ledger}[--write][a note][--by-hand]")]
         )
     );
+    // a session writes its own passes, and with BEFORE= every session's of before that day
+    let session = "CLAUDE_CODE_SESSION_ID=s1";
+    assert_eq!(
+        ledger_owed(root, &["WRITE=a note", session]).1,
+        [format!(
+            "{ledger}[--write][a note][--by-hand][--session][s1]"
+        )]
+    );
+    assert_eq!(
+        ledger_owed(root, &["WRITE=a note", session, "BEFORE=2026-12-22"]).1,
+        [format!(
+            "{ledger}[--before][2026-12-22][--write][a note][--by-hand]"
+        )]
+    );
 }

@@ -28,6 +28,19 @@ pub(crate) fn age(path: &Path, days: u64) {
     }
 }
 
+// A pipe at `path`, it and its directory `days` ago: set by `touch`, since opening a pipe to set it waits for a writer.
+pub(crate) fn pipe(path: &Path, days: u64) {
+    let dir = path.parent().unwrap();
+    std::fs::create_dir_all(dir).unwrap();
+    let made = Command::new("mkfifo").arg(path).status();
+    assert!(made.is_ok_and(|s| s.success()));
+    let aged = Command::new("touch")
+        .args(["-d", &format!("{days} days ago")])
+        .args([path, dir])
+        .status();
+    assert!(aged.is_ok_and(|s| s.success()));
+}
+
 // A detached worktree on `main` of `<clones>/git-clone` (a repository with one commit, made on the first call) at `tree`.
 pub(crate) fn worktree(clones: &Path, tree: &Path) -> PathBuf {
     worktree_of(&clones.join("git-clone"), tree)

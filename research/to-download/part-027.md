@@ -49,3 +49,14 @@
 - Fallback: [the article at Steiner](https://elibrary.steiner-verlag.de/article/10.25162/vswg-2021-0016)
 - **Rests on it:** `research/questions/0509-what-did-a-years-goods-and-a-days-labor-cost-in-northern-and-central-european-cities-from-1500-to-1820.html` (Vienna's basket about 1820 is empty there)
 - Blocked by: a bot check at the data site; the publisher's page offers no open text
+
+### 344. [money] Kyoto Prefectural Library and Archives, Toji hyakugo monjo WEB (東寺百合文書WEB), the two column pages on Toji's lamp oil and the Oyamazaki oil sellers
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[Page 134](https://hyakugo.pref.kyoto.lg.jp/?p=134)**, and [page 403](https://hyakugo.pref.kyoto.lg.jp/?p=403)
+- Fallback: [Google search](https://www.google.com/search?q=%22%E6%9D%B1%E5%AF%BA%E7%99%BE%E5%90%88%E6%96%87%E6%9B%B8WEB%22+%E5%A4%A7%E5%B1%B1%E5%B4%8E+%E7%87%88%E6%B2%B9)
+- **Rests on it:** `research/questions/0490-what-did-lamp-oil-cost.html` - what lamp oil cost in Japan before 1603, where only oil of unnamed use in 762 and 889-898 has a price
+- Blocked by: the site answers every automated request with 403 Forbidden; both pages open in a browser

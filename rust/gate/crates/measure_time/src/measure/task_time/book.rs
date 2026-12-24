@@ -34,9 +34,6 @@ use super::super::events::{get, is, or_s, Event, Raised, IDLE_CAP_S};
 use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
 use super::program;
 
-// (feature, task), since two features can both have a task of the same number.
-pub type Key = (String, String);
-
 // The time booked to one (key, category, target).
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Cell {
@@ -65,7 +62,7 @@ pub struct Ledger {
     // start and stop lines, without the time it was stopped, and never what the builder's own report says, which has been far off. A
     // builder that runs as a session of its own has no such lines; its seconds are its session's, without waits on the GM and idle hours.
     pub builders: HashMap<Key, (f64, usize)>,
-    // The builds, tests and other counted steps that each key's runs held, and the pre-warm builds of its trees.
+    // The builds, tests and other counted steps that each key's runs held.
     pub ran: HashMap<Key, Vec<Ran>>,
     // Seconds of the builders' OWN PATH by (key, category, target): each second of a builder's clock is booked once, to what its next
     // step waited on. Its background work is not on the path, and a builder that runs as a session of its own has none here.
@@ -851,9 +848,6 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
             }
         }
     }
-    for p in w.runs.prewarm.iter().filter(|p| p.t1 >= lo && p.t0 <= hi) {
-        l.ran.entry(p.key.clone()).or_default().push(p.clone());
-    }
     span_minutes(w, &ix, &mut l);
     builder_minutes(w, &ix, &mut l);
     l.at_once = at_once(w, &ix, &order, &paged);
@@ -874,7 +868,6 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
 }
 
 pub(super) mod capped;
-mod cats;
 mod clue;
 mod gates;
 pub mod loops;
@@ -882,7 +875,8 @@ pub use loops::Loop;
 pub mod lane;
 pub mod memheld;
 pub mod tier;
-pub use cats::*;
+pub use super::super::shared::cats::*;
+pub use super::super::shared::Key;
 mod segments;
 mod window;
 use tier::Blocks;

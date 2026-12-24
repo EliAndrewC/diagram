@@ -1,4 +1,4 @@
-// PROCESS: `FEATURE_CLOSES_WITH_REPORT`
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 //
 // Why a feature may not close. A feature closes in three ways - its last `make tick`, a status line turned `Done` (or `Superseded by`,
 // `Withdrawn`), `make gm-reviewed` - and each asks this one check, since a step that someone must remember is a step that is missed.
@@ -29,6 +29,7 @@ use serde_json::Value;
 use super::gm_review::name;
 
 // The names of the features that had closed before this check existed, a file of the tree whose tools run.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
 pub const GRANDFATHERED: &str = "scripts/gates/closed-before-375.txt";
 
 static CARRY: LazyLock<Regex> = LazyLock::new(|| {
@@ -43,6 +44,7 @@ pub type Carry = (String, String, String, String);
 //
 // # Errors
 // A `spec.md` that cannot be read, a directory or a dangling link among them.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held
 pub fn carries(specs: &Path) -> Result<Vec<Carry>, String> {
     // `spec.md` is looked for without following a link, so that a dangling one is an error and not a feature with no spec
     let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(specs);
@@ -197,19 +199,23 @@ pub fn fix_hold(d: &Path) -> String {
 // in `rust/` (such a fix lands with its task, by `LANDING=`) and a builder commits nothing by hand in its pool tree (`make builder-done
 // ... ARBITER_FIX=`); and a fourth way, to decline a fix that would overhaul a process.
 fn hold_of(fixes: &[(String, String)]) -> String {
-    hold_made(fixes, &|_| None)
+    hold_made(fixes, &|_| None, &|_| None)
 }
 
 // [`hold_of`], with what `made` says of a fix that is made and pending on another task written under it. Where every fix is so, the hold
-// asks for none to be made: that other task's hand-in carries it.
-fn hold_made(fixes: &[(String, String)], made: &dyn Fn(&str) -> Option<String>) -> String {
+// asks for none to be made: that other task's hand-in carries it. What `lacks` says of a fix not made is written under it the same way.
+fn hold_made(
+    fixes: &[(String, String)],
+    made: &dyn Fn(&str) -> Option<String>,
+    lacks: &dyn Fn(&str) -> Option<String>,
+) -> String {
     if fixes.is_empty() {
         return String::new();
     }
     let listed = fixes
         .iter()
         .map(|(t, fix)| {
-            made(t).map_or_else(
+            made(t).or_else(|| lacks(t)).map_or_else(
                 || format!("    {t}: {fix}"),
                 |m| format!("    {t}: {fix}\n      {m}"),
             )
@@ -255,6 +261,7 @@ fn first_reasons(
 ) -> Result<Vec<String>, String> {
     let n = name(d);
     let mut out = Vec::new();
+    // PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands
     if !d.join("report.md").is_file() {
         let f = py_int_text(n.split('-').next().unwrap_or_default())?;
         out.push(format!(
@@ -271,6 +278,7 @@ fn first_reasons(
         *carried = Some(carries(specs)?);
     }
     for (decl, sc, k, key) in carried.iter().flatten() {
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held
         if k.trim_start_matches('0') == num && !have.contains(key) {
             out.push(format!(
                 "{decl}'s {sc} is carried here and `{key}` is not in {n}/measurements.json (FR-014)"
@@ -296,6 +304,7 @@ pub fn reasons(tools: &Tools, specs: &Path, dirs: &[PathBuf]) -> Result<Closing,
             Some(k) => k,
             None => known.insert(grandfathered(tools.tree)?),
         };
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
         if old.contains(&name(d)) {
             firsts.push(None);
             continue;

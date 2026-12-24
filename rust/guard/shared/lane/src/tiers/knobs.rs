@@ -6,7 +6,9 @@
 // no words on what they set. It serves where the tree has no list, as a test's repository and a coordinator's tree that stands behind
 // this build have none, and for a name the tree's list lacks. A test holds its rows equal to the tracked list's.
 
+use std::cell::RefCell;
 use std::path::Path;
+use std::sync::{Arc, LazyLock};
 
 use serde_json::{Map, Value};
 
@@ -15,6 +17,33 @@ pub const LIST: &str = "docs/settings/knobs.json";
 
 // The rows of the knobs this crate's code names.
 pub(super) const BUILT_IN: &str = include_str!("built_in.json");
+
+// The built-in rows, parsed once a process.
+static BUILT_IN_ROWS: LazyLock<Arc<Map<String, Value>>> =
+    LazyLock::new(|| Arc::new(rows(BUILT_IN).unwrap_or_default()));
+
+// The last text read of a settings file and the rows it gave, one a thread. A knob is asked many times in one step of a tool, and the
+// file seldom changes between two of them. The whole text is the key, and the file is read at every call, so a change is seen at once.
+pub(super) type Last = RefCell<Option<(String, Arc<Map<String, Value>>)>>;
+
+thread_local! {
+    static LAST: Last = const { RefCell::new(None) };
+}
+
+// The rows of `text`: the ones `last` keeps where it is the same text, else what `parse` gives, kept in their place. None, and
+// nothing new kept, where it does not parse.
+pub(super) fn kept(
+    last: &Last,
+    text: String,
+    parse: impl FnOnce(&str) -> Option<Map<String, Value>>,
+) -> Option<Arc<Map<String, Value>>> {
+    if let Some((_, rows)) = last.borrow().as_ref().filter(|(was, _)| *was == text) {
+        return Some(Arc::clone(rows));
+    }
+    let rows = Arc::new(parse(&text)?);
+    *last.borrow_mut() = Some((text, Arc::clone(&rows)));
+    Some(rows)
+}
 
 // What a knob takes: a row's `takes`, a list of words or the name of a kind.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,12 +131,23 @@ fn target(word: &str) -> bool {
 }
 
 // The list's text as rows by name; none where it is no JSON object.
-fn rows(text: &str) -> Option<Map<String, Value>> {
+pub(super) fn rows(text: &str) -> Option<Map<String, Value>> {
     serde_json::from_str(text).ok()
 }
 
+// The rows of a tree's list, then the built-in rows it lacks.
+fn with_built_in(text: &str) -> Option<Map<String, Value>> {
+    let mut all = rows(text)?;
+    for (name, row) in BUILT_IN_ROWS.iter() {
+        if !all.contains_key(name) {
+            all.insert(name.clone(), row.clone());
+        }
+    }
+    Some(all)
+}
+
 // The knobs of one tree: its list's rows in their order, then the built-in rows it lacks.
-pub struct Knobs(Map<String, Value>);
+pub struct Knobs(pub(super) Arc<Map<String, Value>>);
 
 impl Knobs {
     // The knobs the tree `clone` lists.
@@ -116,17 +156,16 @@ impl Knobs {
     // A list that is no JSON object, its file named.
     pub fn of(clone: &Path) -> Result<Self, String> {
         let path = clone.join(LIST);
-        let text = std::fs::read_to_string(&path).unwrap_or_else(|_| "{}".to_owned());
-        let mut all = rows(&text).ok_or_else(|| {
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            return Ok(Self(Arc::clone(&BUILT_IN_ROWS)));
+        };
+        let all = LAST.with(|last| kept(last, text, with_built_in));
+        all.map(Self).ok_or_else(|| {
             format!(
                 "{} is MALFORMED (no JSON object), so no knob reads: mend it",
                 path.display()
             )
-        })?;
-        for (name, row) in rows(BUILT_IN).unwrap_or_default() {
-            all.entry(name).or_insert(row);
-        }
-        Ok(Self(all))
+        })
     }
 
     // Every knob's name, in the list's order.

@@ -13,19 +13,25 @@ use std::path::Path;
 use l7r_lane::lane_log::promotion;
 use serde_json::Value;
 
-use super::{staged_after, stuck};
+use super::stuck;
+use crate::asks::Asks;
 
-// The wait that holds promotion, from the tier's lines `newest` first and the branches read from `cwd`.
-pub(super) fn held<'a>(newest: impl Iterator<Item = &'a Value>, cwd: &Path) -> Option<&'a Value> {
-    let wait = promotion::held_short(newest, cwd)?;
-    (staged_after(cwd, "develop") > 0).then_some(wait)
+// The wait that holds promotion, from the tier's lines `newest` first and the branches as `asks` gives them: the standing wait once
+// `develop` has reached the commit it is cut to (`promotion::held_short`), while `staging` holds more.
+pub(super) fn held<'a>(
+    newest: impl Iterator<Item = &'a Value>,
+    asks: &dyn Asks,
+) -> Option<&'a Value> {
+    let wait = promotion::standing(newest)?;
+    let short = asks.holds("develop", wait["cut"].as_str()?) && asks.staged_after("develop") > 0;
+    short.then_some(wait)
 }
 
 // `make lane`'s line of the wait that holds promotion under `common`; empty where none does.
 #[must_use]
-pub fn status_line(common: &Path, cwd: &Path) -> String {
+pub(crate) fn status_line(common: &Path, asks: &dyn Asks) -> String {
     let own = crate::tier::lines(common);
-    let Some(wait) = held(own.iter().rev(), cwd) else {
+    let Some(wait) = held(own.iter().rev(), asks) else {
         return String::new();
     };
     let short = |k: &str| {

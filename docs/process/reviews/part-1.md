@@ -116,6 +116,7 @@ almost all of it). The GM (2026-08-26), `specs/503-top-level-tidy/rulings-2026-0
   round. Nothing makes it run first.
 - **What no occasion names still gets a second reader where practical**: the author of a page or a piece of prose is not a reliable
   reviewer of it, so another agent looks. No check asks for it.
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
 - **Four or more of one type go as ONE workflow** (feature 383 amendment 7): each hand-launched agent wakes the session when it
   finishes, and each wake re-reads the whole context; `check-wave` wakes it once, staggers the launches itself, and is guarded
   unit by unit as hand launches are. A verify step that runs on a unit's reply is declared with the unit:

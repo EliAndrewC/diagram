@@ -1,7 +1,7 @@
 // THE CEILING ONLY PAST A HUNG HOLDER. A ceiling that let every call run without a slot once it had waited `L7R_BUILD_SLOT_CEILING`
 // would open exactly when the slots were full, each such call adding a cargo call past their count (and, with no token pool, its
 // whole compile). So past the ceiling a call keeps waiting while any slot it waits on is held by a LIVE compile of another process:
-// the holder's signature names its pid (`(pid <n>`, as `slot.rs`'s `around_of`, the pre-warm's and `build-slot.sh`'s write it), and
+// the holder's signature names its pid (`(pid <n>`, as `slot.rs`'s `around_of` and `build-slot.sh`'s write it), and
 // a cargo, rustc or clippy-driver runs in that pid's process tree. It runs without a slot only where no holder is: every holder
 // gone, unnamed, or with no compiler of its own running
 // - a hung holder, which would otherwise hold every later compile on the machine with it. A holder in the waiter's own process is

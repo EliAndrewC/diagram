@@ -7,7 +7,7 @@
 // in that directory: `{"ev": "Hold", "src", "t0", "clone", "make", "step", "crates", "pid", "slot"}`. `slot` is one of `wide`,
 // `every` (a workspace coverage build's every counted slot), `small` (the lane), `critical` (`critical.rs`), `overflow` (a wide
 // slot the lane overflowed into) or `room` (a room slot past the count, `room.rs`, whichever path took it, `Hold::mark_as`;
-// `room-2` any past the first); a pre-warm's build marks its slot as step `prewarm` (`prewarm.rs`). The shell's tool builds write
+// `room-2` any past the first). The shell's tool builds write
 // the same line (`scripts/hooks/lib/build-slot.sh`: step `tool-build`, `name` the binary, `who` the slot's signature). THE JOIN: a
 // mark is closed by the first `Phase` line of its `clone`, `make`, `step` and `crates` (a tool build's by its `name`) whose `t1` is
 // at or after the mark's `t0`; a mark no such line closes is a holder killed, or one still running. A call that holds no slot (past

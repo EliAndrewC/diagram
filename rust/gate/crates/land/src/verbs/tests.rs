@@ -14,6 +14,7 @@ fn a_verb_is_told_from_a_landing() {
         &["--hand-in", "a"],
         &["--merge-union"],
         &["--merge-tasks"],
+        &["--merge-plan"],
         &["--pull-stubs", "x"],
         &["--merge-archive"],
         &["--tiers-init"],

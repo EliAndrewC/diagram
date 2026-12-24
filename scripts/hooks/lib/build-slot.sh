@@ -207,12 +207,12 @@ build_slot_take() {
         place=${f%%-*}
         # a room slot's mark names its place, as slot.rs's `mark_as` does: `room`, and `room-2` for any past the first
         if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
-        [ -n "${BUILD_SLOT_STORE:-}${BUILD_SLOT_LEAVE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
+        [ -n "${BUILD_SLOT_STORE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
         _build_slot_join "$tokens" "$critical" "$gate" "$tree"
-        [ -n "${BUILD_SLOT_STORE:-}${BUILD_SLOT_LEAVE:-}" ] || return 0
-        # PROCESS: NONE - a word for why the line was left, no setting
-        if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=${BUILD_SLOT_OUT:-1}; return 0; fi
+        [ -n "${BUILD_SLOT_STORE:-}" ] || return 0
+        # PROCESS: NONE - the line was left, no setting
+        if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=1; return 0; fi
         _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         return 0
       fi
@@ -220,8 +220,8 @@ build_slot_take() {
     done
     now=${EPOCHREALTIME/[.,]/}
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
-    # A CRITICAL BUILD WAITS IN THE OPEN (477 T706): while it waits it holds `critical-wait` beside the slots, which a pre-warm
-    # reads - it starts no build, and yields the one in flight (`slot/critical.rs`'s `WAIT`); let go at its take or its end
+    # A CRITICAL BUILD WAITS IN THE OPEN (477 T706): while it waits it holds `critical-wait` beside the slots, which a run
+    # keeping its place between builds reads and gives that up (`slot/critical.rs`'s `WAIT`); let go at its take or its end
     if [ "$crit" -gt 0 ] && [ -z "$wfd" ] && { exec {wfd}<> "$dir/critical-wait"; } 2>/dev/null; then
       if flock -n "$wfd" 2>/dev/null; then printf '%s\n' "$who" > "$dir/critical-wait"; else exec {wfd}>&-; wfd=; fi
     fi
@@ -243,11 +243,9 @@ build_slot_take() {
 }
 
 # _build_slot_leaves: true where a build still in line, for its slot or its first token, leaves it with nothing taken, BUILD_SLOT_OUT saying
-# why: `1`, its binaries kept or compiling elsewhere (BUILD_SLOT_STORE, 497 T90), or the word the caller's own BUILD_SLOT_LEAVE, a
-# function asked at each look, sets there (502 T67, `tool-source.sh`'s `tools_leave`)
+# so: its binaries are kept or compile elsewhere (BUILD_SLOT_STORE, 497 T90)
 _build_slot_leaves() {
-  if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then BUILD_SLOT_OUT=1; return 0; fi
-  [ -n "${BUILD_SLOT_LEAVE:-}" ] && "$BUILD_SLOT_LEAVE"
+  [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled && BUILD_SLOT_OUT=1
 }
 
 # _build_slot_live <dir> <file>...: true where a held file's signature names the pid (`(pid <n>`) of another process in whose tree a
@@ -340,9 +338,9 @@ _build_slot_gate() {
   return 1
 }
 
-# build_slot_critical_of <tree> [command]: BUILD_SLOT_CRITICAL, the mark this build of <tree>'s tool runs under - the run's own
+# build_slot_critical_of <tree>: BUILD_SLOT_CRITICAL, the mark this build of <tree>'s tool runs under - the run's own
 # `L7R_BUILD_CRITICAL`, else `1` where the repair the tree's builder holds is one promotion waits for (494 T58), asked of develop's good
-# `l7r-rust` (`critical`; `slot/critical.rs` has the rule and its why). Never for a pre-warm's build (<command> `prewarm`) or under a
+# `l7r-rust` (`critical`; `slot/critical.rs` has the rule and its why). Never under a
 # holder's mark, and empty where that build is missing or too old to know the word. The caller hands it to `build_slot_take` alone.
 # Off the critical path, a builder's tree's build yields the CPU (501 T37, `nice.rs`): the launcher ($$) lowered by `l7r-rust nice`,
 # its build inheriting it - asked only of a build that knows the word (its knob's name in the binary), never of an older one.
@@ -351,10 +349,10 @@ build_slot_critical_of() {
   local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/good/l7r-rust
   BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-} BUILD_SLOT_FIRST=
   [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
-  [ "${2:-}" != prewarm ] && L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
-  [ "${2:-}" != prewarm ] && [ -z "$BUILD_SLOT_CRITICAL" ] && L7R_GATE_TREE=$1 "$ask" first < /dev/null > /dev/null 2>&1 && BUILD_SLOT_FIRST=1
+  L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
+  [ -z "$BUILD_SLOT_CRITICAL" ] && L7R_GATE_TREE=$1 "$ask" first < /dev/null > /dev/null 2>&1 && BUILD_SLOT_FIRST=1
   [ -z "$BUILD_SLOT_CRITICAL" ] && grep -q L7R_BUILDER_NICE "$ask" 2>/dev/null \
-    && L7R_GATE_TREE=$1 "$ask" nice "$$" "${2:-tool-build}" < /dev/null > /dev/null 2>&1
+    && L7R_GATE_TREE=$1 "$ask" nice "$$" < /dev/null > /dev/null 2>&1
   return 0
 }
 
@@ -409,7 +407,7 @@ _build_slot_word() {
 # cargo - its first token taken (`token-<from>` on; `from` 0 for a critical build, else past the reserve and the lane's own tokens,
 # which a build of the lane's class, `L7R_TOOL_BUILD_SLOT=small`, may take for its first alone, 489 T47), waited for while every
 # one is held (a shared lock on each `token-want*` whose tokens it may take held for the wait, `pool.rs`' `WANTS`, said each minute, no ceiling, booked in BUILD_SLOT_T0/T1 as the slot's
-# wait; the line names the build, <who> of `build_slot_take`, its caller, since develop's refresh and staging's write one log, 497 T91), then a fifo `jobserver-<pid>-<n>` made, named to cargo by CARGO_MAKEFLAGS and MAKEFLAGS (CARGO_BUILD_JOBS unset), and its
+# wait; the line names the build, <who> of `build_slot_take`, its caller, since the refreshes write one log, 497 T91), then a fifo `jobserver-<pid>-<n>` made, named to cargo by CARGO_MAKEFLAGS and MAKEFLAGS (CARGO_BUILD_JOBS unset), and its
 # broker started. Nothing at `L7R_BUILD_TOKENS=0`; -j 1 on no token where the token files cannot be opened, or on the first token where
 # the fifo cannot be made (`jobs.rs`' `ALONE`).
 _build_slot_join() {
@@ -810,8 +808,8 @@ _build_slot_make() {
 # _build_slot_s <microseconds>: the same instant in seconds, as the phase writer reads it
 _build_slot_s() { printf '%s.%06d' "$(($1 / 1000000))" "$(($1 % 1000000))"; }
 
-# _build_slot_holders <dir> <file>...: who signed each slot HELD at this look, each with its class (477 T706: check-2996's line named a
-# pre-warm and a tool build by their signatures alone, and the free slots' old signers beside them), for a waiter's line
+# _build_slot_holders <dir> <file>...: who signed each slot HELD at this look, each with its class (477 T706: check-2996's line named two
+# builds by their signatures alone, and the free slots' old signers beside them), for a waiter's line
 _build_slot_holders() {
   local dir=$1 f line out=; shift
   for f in "$@"; do
@@ -822,11 +820,10 @@ _build_slot_holders() {
   printf '%s' "${out:-nobody signed}"
 }
 
-# _build_slot_class <signature>: the holder's class, as `slot.rs`'s `class` reads it - `pre-warm` (its signature's `, pre-warm)`), `tool
+# _build_slot_class <signature>: the holder's class, as `slot.rs`'s `class` reads it - `tool
 # build` (`cargo build --profile tool`, or `dev` for a builder's cheap one), else `check` (a run of the checks: a builder's, the tier's, the gate's)
 _build_slot_class() {
   case $1 in
-    *", pre-warm)"*) printf 'pre-warm' ;;
     *"cargo build --profile "*) printf 'tool build' ;;
     *) printf 'check' ;;
   esac

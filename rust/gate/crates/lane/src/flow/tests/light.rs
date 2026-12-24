@@ -14,13 +14,13 @@ use l7r_lane::tiers;
 use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS};
 
 // The flow's world described: its feature with `lines` added to its tasks on `staging` and `develop`, 900 T01 holding a pool tree.
-struct World {
+pub(super) struct World {
     _told: Told,
-    root: PathBuf,
-    common: PathBuf,
+    pub root: PathBuf,
+    pub common: PathBuf,
 }
 
-fn world(tag: &str, lines: &str) -> World {
+pub(super) fn world(tag: &str, lines: &str) -> World {
     let (told, coordinator) = told::layout_world(tag);
     let common = l7r_base::layout::common_dir(&coordinator).unwrap();
     let root = common.parent().unwrap().to_path_buf();

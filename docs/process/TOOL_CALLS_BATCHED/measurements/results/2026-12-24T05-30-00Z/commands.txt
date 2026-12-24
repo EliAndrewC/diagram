@@ -1,0 +1,3 @@
+grep -h '"src":"coordinator-wake"' <git common dir>/l7r-events/*.jsonl | jq -r '[.t0[0:10],.step,.turns,.calls]|@tsv' > wakes.tsv
+awk '$1>=a && $1<=b && $2=="task-notification"{print $3}' wakes.tsv | sort -n   # a and b a window's first and last day; the middle line, the 90th percentile, the lines above 4
+# run by 519 T61; the log's lines are not kept here, their counts are

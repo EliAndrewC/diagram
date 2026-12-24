@@ -76,6 +76,8 @@ fn usage(root: &Path) -> Vec<String> {
         .collect()
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.report_stands.
+// Asserts FEATURE_CLOSES_WITH_REPORT.carried_key_held.
 #[test]
 fn a_feature_s_reasons_one_a_line() {
     let root = repo("close-one");
@@ -109,6 +111,7 @@ fn a_feature_s_reasons_one_a_line() {
     assert_eq!(usage(&root).len(), 2);
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.carried_key_held.
 #[test]
 fn the_usage_text_and_the_carries() {
     let root = repo("close-usage");
@@ -127,6 +130,7 @@ fn the_usage_text_and_the_carries() {
     assert!(run(&root, &["--carries"]).stderr.contains("OSError"));
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_push_asks_every_touched_feature_that_reads_closed() {
     let root = repo("close-push");
@@ -150,6 +154,7 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
 
 // At a hand-in the push asks the features touched by the work applied on the base the hand-in names. A feature that a staged batch
 // below that base closed is not the work's; one the work closes, still uncommitted, is.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     let root = repo("close-hand-in");
@@ -168,6 +173,7 @@ fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     assert_eq!(at(&["--push", "origin/main...HEAD"]).code, 1);
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt.
 #[test]
 fn the_grandfathered_list_is_written_from_the_closed_features() {
     let root = repo("close-old");
@@ -252,6 +258,7 @@ fn the_process_form_reads_its_working_directory() {
 
 // What a filing asks of the directories it would put on `staging`: each that reads closed and owes is named, with the push's
 // reasons. One that is open, or closed and owing nothing, is not.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn what_each_closed_directory_owes_is_the_push_s_reasons() {
     let root = repo("close-owed");

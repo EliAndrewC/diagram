@@ -28,6 +28,7 @@ message whenever you touch its guard. Finding what misfires: `make audit` and `m
 firings; hook timeouts and crashes are not in the guard log, so `grep -rhoE` the transcripts under
 `~/.claude/projects/*/*.jsonl` (a Python read of the ~12 GB times out).
 
+<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
 **A hook entry's command is short too** (feature 451 T169, the GM 2026-11-23: *"could we accomplish the same thing with no loss
 of fidelity and fewer tokens?"*): the harness prints an entry's command with every block or notice it emits, and the old
 239-330 character commands were 1.66M characters of one session's transcript (6,665 stored occurrences, measured 2026-11-23). Each

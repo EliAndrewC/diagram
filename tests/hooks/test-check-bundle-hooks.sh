@@ -89,6 +89,7 @@ dispatch impl-drift "Read $T/q-0087/MANIFEST.md."
 [ "$(rc)" -eq 2 ] && ok "impl-drift on a bundle that does not owe it is refused" || no "impl-drift on a record bundle passed" "(rc=$(rc))"
 
 echo "5. decide first judges the check's own task, never the mark's (449 T258)"
+# Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 # a tree of two open tasks, through the tree's real gate (the wrapper sets L7R_GUARD_TREE to its own tree): T2's plan section carries
 # no verdict, T1 owes none (no section); the mark's form (no task) names the first open task, T2, as the real gate's did for every one
 # of T197 G1's checks

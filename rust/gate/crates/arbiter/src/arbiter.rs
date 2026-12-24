@@ -231,6 +231,8 @@ static STATUS_UNBUILT: LazyLock<Regex> =
 //
 // - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
 // - A spec filed, withdrawn or superseded, with no tasks.md: it implements nothing.
+// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
+// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt
 #[must_use]
 pub fn spec_owes(d: &Path) -> bool {
     let Ok(body) = std::fs::read_to_string(d.join("spec.md")) else {

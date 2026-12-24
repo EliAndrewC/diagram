@@ -439,6 +439,7 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
 
 // The push's own checks before the gate: a row of the push's table and the record gate would each refuse a landing only after its
 // gate had run. The first pass asks both, told what the push is told, and says every refusal with the rest.
+// Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
 #[test]
 fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     let mut fx = fx("cheap-push-table");

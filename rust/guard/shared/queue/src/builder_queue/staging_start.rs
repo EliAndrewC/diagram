@@ -99,13 +99,12 @@ pub fn staging_start_waiting(
     })
 }
 
-// The queue entry of task `id` (the `queue.txt` of the feature keyed `key` in the clone, as the ranking reads it); none where no entry
+// The queue entry of task `id` (the `queue.txt` of the feature keyed `key` as the ranking reads it, [`super::staged_waits`]); none where no entry
 // names it or the file cannot be read or parsed.
 fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
     let text = l7r_records::features::spec_dir::matching(clone, key)
         .into_iter()
-        .find(|d| d.join(l7r_base::names::QUEUE_FILE).is_file())
-        .and_then(|d| std::fs::read_to_string(d.join(l7r_base::names::QUEUE_FILE)).ok())
+        .find_map(|d| super::staged_waits::read(&d).ok())
         .unwrap_or_default();
     super::parse(&text)
         .unwrap_or_default()

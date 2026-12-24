@@ -1,11 +1,11 @@
 // The container's memory limit, which the host may lower while work runs, and what the build slots and the compiler tokens become
 // under less; the sampler steps the builder count from the same margin
-// (`rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`). The counts were all measured under [`FULL`]; under a lower
+// (`rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`). The counts were all measured under [`FULL`]; under a lower
 // limit the work goes on with fewer compilers, so that it leaves the host its memory and is not killed.
 //
 // Two limits hold, and the lower one counts: this container's own `memory.max`, and that of the slice the containers share, which
 // the host lowers and which no file in here shows. The sampler reads the shared one through `host-diag`
-// (`rust/gate/crates/measure_time/src/measure/sampler/others.rs`) and writes the lower of the two to [`FILE`] beside the build
+// (`rust/gate/crates/measure_sampler/src/measure/sampler/others.rs`) and writes the lower of the two to [`FILE`] beside the build
 // slots at each sample. A reader takes the lower of its own `memory.max` and that file, and the file only while it was written
 // within [`FRESH_S`], so that a sampler that stopped leaves no lowered limit behind.
 //

@@ -21,7 +21,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(&format!("guard-features-{tag}"));
     let at = d.canonicalize().unwrap();
-    assert!(ask(&at, "git", &["init", "-q"], "").ok());
+    assert!(l7r_base::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
     (d, at)
 }
 
@@ -216,6 +216,7 @@ fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
 // A feature whose one open box is the GM review reads closed only when its close check passes too: read closed while it still owed
 // implementation-check entries, a feature would have every push touching it refused. One that owes reads in progress, its why
 // naming what it owes.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
     ask_close_check(owed_in_fixture);
@@ -391,7 +392,7 @@ fn the_active_task_is_the_marks_when_it_names_this_feature() {
 
 // `git <args>` in `at`, its stdout; the test fails where git does.
 fn git(at: &Path, args: &[&str]) -> String {
-    let said = ask(at, "git", args, "");
+    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out
 }

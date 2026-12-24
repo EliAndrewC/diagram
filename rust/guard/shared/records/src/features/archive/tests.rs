@@ -321,15 +321,9 @@ fn a_review_part_is_read_for_its_task_beside_the_live_record() {
 
 // `git <args>` in `at`, asserted to succeed.
 fn git_in(at: &Path, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(args),
-    )
-    .unwrap();
-    assert!(out.status.success(), "git {args:?}");
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}");
+    said.out
 }
 
 // What the archive steps wrote is staged - new parts, the index, the note, a first flat tail and a folded tail's removal - nothing
@@ -350,7 +344,7 @@ fn what_the_archive_wrote_is_staged() {
     std::fs::write(d.join("other.md"), "not the archive's\n").unwrap();
     stage(&d).unwrap();
     let staged = git_in(&d, &["diff", "--cached", "--name-only"]);
-    assert_eq!(staged, "plan-done.md\ntasks-done.md\n");
+    assert_eq!(staged, "plan-done.md\ntasks-done.md");
     git_in(&d, &["commit", "-q", "-m", "tails"]);
     // folded: the parts, the index and the note added, the tails' removal staged, nothing else
     fold(&d, true).unwrap();

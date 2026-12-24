@@ -12,9 +12,11 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_gate_core::spec_dir::rel_at;
 use l7r_gate_process_checks::checks::process_coverage::{
     judge, Tree, LEDGER, NOTES, PARTS, RULINGS,
 };
+use l7r_records::features::lookup::in_numbered;
 
 use l7r_gate_checks::checks::introduced;
 use l7r_gate_land_carry::carry::{is_notes_part, notes_hold_themselves};
@@ -83,8 +85,15 @@ fn carried(path: &str, text: &str) -> Option<String> {
 pub fn judged(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     let listed = super::must_raw(tree, &["ls-tree", "-r", "-z", "--name-only", to])?;
     let files: BTreeSet<&str> = listed.split('\0').filter(|p| !p.is_empty()).collect();
-    let read = |p: &str| show(tree, to, p);
+    // a feature's file by its number, `F498/request.md`, where the commit has the feature
+    let at = |p: &str| match in_numbered(p) {
+        Some((number, file)) => format!("{}/{file}", rel_at(tree, to, number)),
+        None => p.to_owned(),
+    };
+    let read = |p: &str| show(tree, to, &at(p));
     let exists = |p: &str| {
+        let p = at(p);
+        let p = p.as_str();
         files.contains(p)
             || files
                 .iter()

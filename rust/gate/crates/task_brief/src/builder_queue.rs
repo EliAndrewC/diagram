@@ -828,3 +828,4 @@ mod procedure;
 #[cfg(test)]
 mod tests;
 mod waits;
+pub(crate) mod waits_on;

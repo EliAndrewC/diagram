@@ -232,8 +232,7 @@ tool_store_turn() {
     fi
     STORE_MINE=() BUILD_SLOT_OUT=
     BUILD_SLOT_STORE=$STORE_ON "$1"
-    # out of line by the launcher's own word (502 T67): `marked` asks again, now critical; `moved` is the launcher's to end
-    case $BUILD_SLOT_OUT in '') ;; marked) continue ;; moved) return 1 ;; *) STORE_WAITED=waited; continue ;; esac
+    [ -z "$BUILD_SLOT_OUT" ] || { STORE_WAITED=waited; continue; }
     # a call that needed no slot claims here
     [ "${#STORE_MINE[@]}" -gt 0 ] || tool_store_claim || { build_slot_drop; continue; }
     return 1

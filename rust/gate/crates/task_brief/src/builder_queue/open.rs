@@ -142,8 +142,8 @@ pub(super) fn amended(
             let _ = write!(line, " {name}={value}");
         }
     }
-    let path = dir.join(l7r_base::names::QUEUE_FILE);
-    let old = std::fs::read_to_string(&path).unwrap_or_default();
+    // the text the entry was found in, a line `staging` alone holds in it
+    let old = queue::staged_waits::read(dir).unwrap_or_default();
     let mut text = String::new();
     for (i, l) in old.lines().enumerate() {
         let _ = writeln!(text, "{}", if i + 1 == e.line { &line } else { l });

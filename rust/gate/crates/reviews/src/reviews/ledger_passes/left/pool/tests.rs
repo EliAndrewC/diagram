@@ -161,9 +161,9 @@ fn a_builder_s_pass_from_its_pool_tree_is_its_task_s_landing_s_and_no_other_s() 
     assert_eq!((b.code, owed(&b)), (1, UNTIED), "{}", b.stderr);
     let said = b.stdout.contains("the passes of 2 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 451-y T295, 451-y T303");
     assert!(said, "{}", b.stdout);
-    // the push (no landing) leaves them the same way
+    // a push that names no landing leaves none
     let push = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
-    assert_eq!(owed(&push), UNTIED);
+    assert_eq!(owed(&push), [true; 9]);
     // the landing of T295 owes its own two, m1 by its builder's tree though T303 holds that tree now; T303's stays T303's
     let a = landing(&env, "T295");
     assert_eq!((a.code, owed(&a)), (1, T295_S), "{}", a.stderr);

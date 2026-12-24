@@ -5,7 +5,10 @@
 use std::path::Path;
 
 use super::super::unfinished::{git, git_dir, lines};
-use super::{boxes, ident_json, merged_plan, refs_ident, resolved, spec_file, Form, PAGE, RECORD};
+use super::{
+    boxes, claims_rows, ident_json, merged_plan, refs_ident, resolved, spec_file, Form, PAGE,
+    RECORD,
+};
 
 // The stopped pick's conflicts resolved where each has a rule that resolves it, all of them or none (but the archive's rule, which runs
 // first and may have staged what it resolved before another path stops, [`resolve_parts`]): each path resolved with its rule's name, or
@@ -55,7 +58,8 @@ pub(super) fn resolve_parts(
     };
     let merged: Vec<&String> = unmerged
         .iter()
-        .filter(|p| *p != PAGE && refs_ident(p).is_none() && !archived.iter().any(|(a, _)| a == *p))
+        .filter(|p| *p != PAGE && *p != claims_rows::BLOCKS && refs_ident(p).is_none())
+        .filter(|p| !archived.iter().any(|(a, _)| a == *p))
         .collect();
     // each review record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
@@ -84,6 +88,7 @@ pub(super) fn resolve_parts(
                 .filter(|(_, name)| !new_layout(root, name))
                 .map(|(p, _)| format!("{p} (no new-layout ident stands to regenerate it from)")),
         )
+        .chain(claims_rows::stop(root, sha, unmerged)?)
         .collect();
     let archived: Vec<String> = archived
         .iter()
@@ -101,6 +106,8 @@ pub(super) fn resolve_parts(
         done.push(format!("{path} ({rule})"));
     }
     done.extend(kept_once(root, &merged)?);
+    // the process claims' blocks from the index as the rules above left it
+    done.extend(claims_rows::written(root, sha, unmerged)?);
     let paths: Vec<&str> = merged.iter().map(|p| p.as_str()).collect();
     done.extend(super::ledger::rolled(root, &paths)?);
     // the generated page last, from the Makefile as the pick and the rules above left it

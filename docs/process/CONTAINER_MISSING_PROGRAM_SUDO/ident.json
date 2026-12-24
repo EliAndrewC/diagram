@@ -1,7 +1,27 @@
 {
   "label": "RULED",
+  "summary": "In a container, a command that finds a program missing gets a note that the session has passwordless sudo to install it",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "~/.claude/hooks/missing-program-hook.sh, a user-level hook outside this repository, which the harness runs from ~/.claude/settings.json; no file under the citation reader's roots runs it, so none cites it (481 plan D12, class (b))"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a session works around a program its container could have installed, or in the span of the last 50 landed tasks more than 5 notes (a GUESS) name something that is no missing program, each note taken as a task of its own, so the share is a bound"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "~/.claude/hooks/missing-program-hook.sh, a user-level hook outside this repository, run from ~/.claude/settings.json on PostToolUse and PostToolUseFailure of Bash, behind the Rust front ~/.claude/hooks/fast/bin/hookfast, which ends the calls that can need no note and hands it the rest"
+    },
+    {
+      "kind": "tool",
+      "what": "the Makefile's hooks-test runs the hook's self-test, ~/.claude/hooks/test-missing-program-hook.sh, where it is present"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the commands of measurements/CLAUDE.md: the notes given, those naming no missing program, and the self-test; recorded under measurements/results/"
+    }
+  ]
 }

@@ -3,7 +3,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use super::fixture::{age, git, worktree, worktree_of};
+use super::fixture::{age, git, pipe, worktree, worktree_of};
 use super::remove_clean;
 use crate::guards::scratch_sweep_hooks::Config;
 use l7r_base::tempdir::TempDir;
@@ -31,16 +31,19 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     // a worktree inside the clones directory is a clone's own landing tree, never scratch
     let landing = worktree(&c.clones, &c.clones.join("git-clone-land"));
     let admin = c.clones.join("git-clone/.git/worktrees");
-    for t in [&clean, &probe, &unique, &held, &landing, &admin] {
+    // a pipe a process made in it, which git counts as no untracked file and would remove with the tree: kept
+    let piped = wt("t6/piped");
+    for t in [&clean, &probe, &unique, &held, &landing, &piped, &admin] {
         age(t, 9);
     }
+    pipe(&piped.join("p"), 9);
     // touched lately: kept
     let fresh = wt("t5/fresh");
     let cutoff = SystemTime::now() - Duration::from_secs(86_400);
     let gone = remove_clean(&c, cutoff, &[held.join("x.log")]);
     assert_eq!(gone, [clean.clone()]);
     assert!(!clean.exists());
-    for kept in [&probe, &unique, &held, &landing, &fresh] {
+    for kept in [&probe, &unique, &held, &landing, &piped, &fresh] {
         assert!(kept.join("f").exists(), "{}", kept.display());
     }
 }

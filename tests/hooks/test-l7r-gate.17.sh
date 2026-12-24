@@ -17,8 +17,7 @@ printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$M/docs/sett
 git init -q -b main "$M"; git -C "$M" add -A; git -C "$M" commit -qm base; git -C "$M" branch develop; good=$(git -C "$M" rev-parse HEAD)
 git -C "$M" worktree add -q --detach "$B"; echo 'fn b() {}' | tee -a "$B"/rust/{gate,guard}/src/lib.rs > /dev/null; git -C "$B" commit -qam other
 git -C "$M" branch staging "$(git -C "$B" rev-parse HEAD)"; git -C "$M" worktree add -q --detach "$K" staging
-mkdir -p "$TOOLS/good.$good" "$TOOLS/staging"; ln -s "good.$good" "$TOOLS/good"; echo "$good" > "$TOOLS/good.$good/commit"
-printf '%s\nfailed\n' "$(git -C "$M" rev-parse staging)" > "$TOOLS/staging/at"  # no look at staging owed
+mkdir -p "$TOOLS/good.$good"; ln -s "good.$good" "$TOOLS/good"; echo "$good" > "$TOOLS/good.$good/commit"
 echo "$M" | tee "$TOOLS/on" "$TOOLS/good.$good/clone" > /dev/null
 for b in l7r-gate l7r-guard l7r-rust; do printf '#!/usr/bin/env bash\necho "kept %s $*"\n' "$b" > "$TOOLS/good.$good/$b"; chmod +x "$TOOLS/good.$good/$b"; done
 mkdir -p "$TOOLS/store/l7r-mode-a.k"; sed s/l7r-gate/l7r-mode-a/ "$TOOLS/good.$good/l7r-gate" > "$TOOLS/store/l7r-mode-a.k/l7r-mode-a"; chmod +x "$TOOLS/store/l7r-mode-a.k/l7r-mode-a"

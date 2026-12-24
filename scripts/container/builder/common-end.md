@@ -37,6 +37,7 @@ bar split before the conversion rollout). Every builder reads both.
   - After `handed in` it never lands or pushes and touches the tree no more; it reports the outcome, the task branch and the next
     dispatch. Never a hand `git commit` in a pool tree. WHY: when the session ran the hand-in, every conflict and refusal reached
     the coordinator, who re-read what the builder already knew (461 T08).
+<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->
 - A TASK FOUND ALREADY BUILT (468 T104): before building, check `develop` and `staging` (`git -C <tree> log`) for a commit doing
   the task's work. Where one does, change NOTHING in the tree and end with `make builder-done T=<task> F=<feature>
   ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`: it withdraws the task onto `staging`, frees the tree and

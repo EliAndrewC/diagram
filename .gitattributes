@@ -34,3 +34,7 @@ specs/**/tasks/[0-9]*.md merge=tasks
 # the row's old and new states both
 arbiter.jsonl merge=union
 claims-carried.jsonl merge=union
+# a feature's plan and its rolled-over parts (501 T43): by section, `l7r-gate land --merge-plan`, set by `make git-settings`; undefined, or
+# where the section rule stops, git's text merge runs as before
+plan.md merge=plan
+specs/**/plan/[0-9]*.md merge=plan

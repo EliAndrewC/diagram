@@ -75,6 +75,9 @@ fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
             dispatch("9001 T01", 4343, "m2", "o2"),
             json!({"event": "move", "move": super::ENDED, "agent_log": "o2"}),
             dispatch("9001 T05", 4444, "m3", "o3"),
+            // a line of another event that holds the moves' names is neither
+            json!({"event": "note", "move": super::ENDED, "agent_log": "o1"}),
+            json!({"event": "note", "move": super::DISPATCHED, "task": "9001 T01", "agent_log": "o4"}),
         ],
     );
     let open = unended(&common, "9001", &t01());

@@ -34,8 +34,6 @@ fn env(dir: &Path) -> Env {
         lock_tries: 1,
         discard: String::new(),
         reason: String::new(),
-        prewarm: false,
-        prewarm_idle: false,
         sampler: Vec::new(),
         lane_tree: String::new(),
         apply: Vec::new(),

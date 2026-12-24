@@ -345,18 +345,6 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/prewarm_built.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/prewarm_cover.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/prewarm_idle.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded.rs"
     },
     {

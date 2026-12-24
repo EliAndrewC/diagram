@@ -107,13 +107,13 @@ esac
 cd "$ROOT"
 
 # THE GIT SETTINGS ARE NO RUN'S CHECK (494 T93; the GM 2026-12-19: "are we checking my name and email every time? That doesn't seem like
-# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json merge
-# driver and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
+# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json and
+# plan.md merge drivers and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
 # a pool tree is made - in the config every tree shares. A run that STOPS asks whether one is missing and names it with that command.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked
 settings_missing() {
   local key
-  for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver remote.origin.url; do
+  for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver merge.plan.driver remote.origin.url; do
     [ -n "$(git -C "$MAIN" config --get "$key" 2>/dev/null)" ] \
       || echo "sync-with-main: git setting $key is missing on $MAIN - set it: make -C $MAIN git-settings" >&2
   done
@@ -442,6 +442,7 @@ push_cmd() {
   # A spec ships with a fidelity verdict; a re-rolled settlement map ships with its review logged. Both
   # were mandated and unenforced, and both had already been skipped in practice. Checked here
   # because this is the moment work becomes everyone else's problem.
+  # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
   "$(dirname "$0")/gates/review-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 243 - AND A PLAN'S DECISIONS ARE REVIEWED BEFORE ITS TASKS ARE TICKED. review-gate
   # holds the spec; a plan is written after that verdict and nothing read it, so a narrowing reached ticked
@@ -484,6 +485,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 375 FR-009/FR-014, moved into the runner by feature 383 (its plan review: a pass or refusal with an
   # escape, as the two above) - a touched feature that reads closed carries its report and the measurements other specs
   # carried to it; a genuinely exempt case passes CLOSE_OK="<reason>", recorded
+  # PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
   if [ -n "${CLOSE_OK:-}" ] && "$ROOT/scripts/gates/l7r-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null 2>&1; then
     guard_log sync-with-main escaped "$CLOSE_OK" close-ok
     skip+=(--skip closing)

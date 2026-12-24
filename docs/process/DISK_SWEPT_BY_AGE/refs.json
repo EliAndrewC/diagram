@@ -250,6 +250,10 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
     },
@@ -290,6 +294,10 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
     "docs/records/review-ledger/2026-12-51.md",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
@@ -561,6 +569,22 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",

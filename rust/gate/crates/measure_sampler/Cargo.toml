@@ -1,0 +1,25 @@
+# The memory and load sampler and its steps of the builder count (501 T56, split from `l7r_gate_measure_time`): `measure` alone runs it.
+[package]
+name = "l7r_gate_measure_sampler"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_measure_usage = { path = "../measure_usage" }
+l7r_gate_measure_where = { path = "../measure_where" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+
+[lints]
+workspace = true

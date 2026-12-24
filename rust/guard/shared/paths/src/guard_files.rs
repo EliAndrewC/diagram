@@ -25,6 +25,7 @@ static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
 });
 static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^ ]*)$"));
 
+// PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs`, nor a file under a `tests/`
 // directory, unless its path holds a space after `/tests/`), such a crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`,
 // `scripts/hooks/l7r-hook`.
@@ -33,6 +34,7 @@ pub fn source(file: &str) -> bool {
     hit(&GUARD_SOURCE, file) && !hit(&GUARD_TEST, file)
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // A guard file by its name alone, wherever it stands; that a scratch path is none is `guard_file_hooks::held`'s to add. A path
 // within a tree is asked with a leading `/` (`/Makefile`).
 #[must_use]

@@ -6,8 +6,9 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::{env, layout_world, words};
+use super::{env, words};
 use crate::builder_tree::run;
+use crate::told::layout_world;
 
 fn tools(dir: &Path, on: &Path, good: &str) {
     let t = dir.join("tools");

@@ -1,7 +1,7 @@
 // THE TREE'S TARGET LOCK BEFORE THE SLOT. Cargo holds its build directory (`<target>/<profile>/.cargo-lock`, an exclusive `flock`)
 // for the length of a call, so a second cargo of the same tree waits on it. A call of the checks that took its build slot first and
-// then started cargo would hold that slot with no thread running while the tree's background pre-warm (`prewarm.rs`) finished the
-// crate in flight, and other trees would wait for a slot nobody used.
+// then started cargo would hold that slot with no thread running while the tree's other cargo finished its
+// build, and other trees would wait for a slot nobody used.
 //
 // So a call waits for its build directory's lock to be free FIRST, holding nothing, and then takes its slot (`slot::around`,
 // `slot::around_small`). A look is `flock -n` on the lock file, opened read only and never made, dropped at once: it holds the lock
@@ -9,8 +9,7 @@
 // rule, never a refusal: its ceiling, notice and poll are the slot's knobs, past the ceiling the call goes on to its slot all the
 // same (said), and a lock file missing, a `flock` that cannot start, or no slots on the machine (a run under a holder,
 // `L7R_BUILD_SLOTS=0`) is no wait. The lock taken free is not kept: another cargo may take it between the look and this call's
-// cargo, which then waits holding its slot - the pre-warm starts no more builds in this directory once a real run is in its tree,
-// so that is a race of a poll. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
+// cargo, which then waits holding its slot, a race of a poll. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
 // coverage build's falls in none, its clock starting after its slot is taken.
 
 use std::collections::BTreeMap;
@@ -72,7 +71,7 @@ pub(super) fn wait_free(slots: &Slots, lock: &Path, say: &mut dyn FnMut(&str)) {
         }
         if so_far >= next {
             say(&format!(
-                "rust-checks: waiting on this tree's target lock {}, {} s so far - another cargo of this tree (its pre-warm) holds it; no build slot is held meanwhile (feature 461 T253)\n",
+                "rust-checks: waiting on this tree's target lock {}, {} s so far - another cargo of this tree holds it; no build slot is held meanwhile (feature 461 T253)\n",
                 lock.display(),
                 so_far.as_secs()
             ));

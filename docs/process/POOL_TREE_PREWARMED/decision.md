@@ -1,39 +1,19 @@
-# POOL_TREE_PREWARMED: a pool tree's moved crates are built while its builder reads
+# POOL_TREE_PREWARMED: a pool tree's moved crates were built while its builder read
 
 ## The decision
 
-A pool tree handed out (and one released, while it stands idle) is pre-warmed: `l7r-gate rust prewarm --since <the tree's warm
-commit>`, started detached by `make builder-tree`, asks the test build (`cargo test --no-run`) of each crate whose build reads a
-file the commits since moved, fewest dependencies first, then each pass of their lint, so the builder's first run of the checks
-finds them fresh (451 T316, T411; the GM 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a pool tree
-pre-warmed at its handout (451 T316)"). Its rules:
+Retired 2026-12-23: no builder's tree is compiled ahead of its builder. The GM, on the coverage builds a fix-up's handout asked, the
+last part weighed: "We should definitely remove that"; an idle folder not compiling ahead was fine with them too (519 T77).
 
-- **It starts a crate only while a slot is spare.** It takes a build slot only where one is free at that instant and a second is
-  free beside it, never waits in the slots' queue, and with one slot on the machine builds nothing (451 T316).
-- **It never cuts a build in flight.** A real run of the checks in its tree, no slot spare, a moved HEAD or its ceiling ends it
-  before its next crate, the crate in flight always finished, its slot held to that build's end: a rustc killed past its front
-  end leaves an incremental session no later build links from (451 T336, 470 T42, 468 T240). The one exception: while a build on
-  the critical path waits for a slot it kills the build in flight and asks it again once none waits (477 T706).
-- **A hung build is killed.** One crate's build still running at `HUNG_S` is read from `/proc`, then its process group killed,
-  and the pre-warm starts nothing more (470 T18, T20); a build whose pre-warm is gone is swept past the same bound (470 T84).
-- **It fails nothing and is booked apart.** It exits 0 whatever cargo said, one pre-warm a tree at a time (`prewarm.lock`), its
-  cargo calls written as `prewarm` Phase lines that `make task-time` puts in no task's compile; it writes the tree's warm commit
-  only once every build it was asked ended green, and keeps each green build so the next leaves it out (470 T08, 468 T237).
+Until then a pool tree handed out, and one released while it stood idle, was pre-warmed: `l7r-gate rust prewarm`, started detached by
+`make builder-tree`, built the test builds and lint passes of the crates that had moved since the tree's cache was last warm, and on
+a fix-up's handout their coverage builds, so that the builder's first run of the checks would find them fresh (451 T316).
 
-A link a cut or a kill leaves mixed is healed once by the test build itself, `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`'s rule.
-
-## Its knobs
-
-| knob (where) | value | label | the data that retunes it |
-|---|---|---|---|
-| `CEILING_S`, `L7R_PREWARM_CEILING` (`rust/gate/crates/rustc/src/rustc/prewarm.rs`) | 900 s | GUESS | the build slot's own ceiling, past the 4.6 to 5.7 minutes a builder reads before its first edit |
-| `HUNG_S`, `L7R_PREWARM_HUNG` (same file) | 900 s | GUESS | eleven times the longest crate pre-warmed on 2026-11-26 (`rust/mode_a`, 82.7 s); a hung line for a crate whose next build ran under it |
-| `POLL` (same file) | 500 ms | GUESS | the slot's and the run lock's own half second |
-
-`L7R_PREWARM=0` is no pre-warm; `L7R_PREWARM_LINT=0` warms the test builds alone.
+It almost never did. The builder's first run ended it, and it started a crate only while a build slot was spare, so on a busy day it
+built next to nothing.
 
 ## Its record
 
-The measurements, the falsifier, the threshold, the cost accepted and the alternatives priced stand in the audit entry
-`docs/process/audits/builder-prewarm.md` (`make audits`); each rule's own measurement stands at its site in
-`rust/gate/crates/rustc/src/rustc/prewarm.rs`'s header. This decision does not copy them.
+The figures, what was tried and what would reopen it stand in `docs/process/audits/builder-prewarm.md`; the rules it ran by stand in
+this file's and the code's history before 519 T77. A link that a killed build leaves broken is still healed, by
+`COMPILER_RUNS_SUPERVISED.heal_lock_bounded`'s rule.

@@ -460,6 +460,7 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
 }
 
 // Why `d` may not close, from the closing check ([`super::closing`]).
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
     let tools = super::closing::Tools {
         tree: ctx.tree,

@@ -2,8 +2,9 @@
 // still handed back. A second pause keeps the first's start. `unpause` ends it, saying the minutes no handout was taken, and each
 // is a line on the pool's log; an unpause with no pause is a quiet exit 0.
 
-use super::{common_of, env, layout_world, words};
+use super::{common_of, env, words};
 use crate::builder_tree::run;
+use crate::told::layout_world;
 
 #[test]
 fn a_pause_refuses_a_new_handout_hands_a_held_tree_back_and_ends_at_the_unpause() {

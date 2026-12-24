@@ -48,6 +48,10 @@ names_a_target() { # the refusal must say what to run instead (FR-006)
 }
 
 echo "1. IT FIRES - every row of the threat model (FR-015)"
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered.
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.variable_once.
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.makefile_own.
 check "tier 1: a cohort run bare"              blocked "python3 -m l7r.diagram.tools.cohort_audit --count 48"
 check "tier 1: the generator run bare"         blocked "python3 -m l7r.diagram.hamletgen --batch 24"
 check "tier 1: a pool sweep run bare"          blocked "python3 -m l7r.diagram.pipeline.regen pool/hamlets/inashiro/inashiro.gen.py"
@@ -81,6 +85,9 @@ check "tier 4: --makefile spelling"            blocked "make --makefile=/tmp/evi
 
 echo
 echo "2. IT STAYS QUIET - ordinary work must never be blocked (FR-016)"
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.mention_passes.
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
 check "the cheap check"                        ok "make quick"
 check "the gate"                               ok "make done"
 check "the full gate, no inline override"      ok "make done FULL=1"
@@ -117,6 +124,7 @@ check "make hamlet is the compliant form"      ok      "make hamlet SPEC=pool/ha
 
 echo
 echo "2b. TIER 5 VIA BASH - a guard file written by shell rather than the Edit tool"
+# Asserts GUARD_EDIT_STATES_REASON.shell_route.
 check "heredoc python writing the Makefile"   blocked "python3 - <<PY
 import pathlib; pathlib.Path('Makefile').write_text(x)
 PY"
@@ -311,6 +319,7 @@ check "...and the same with a writing git option"         blocked "cd $T63_ROOT 
 
 echo
 echo "3. THE REFUSAL IS USEFUL (FR-006) - it must name the target, not just say no"
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
 names_a_target "a blocked cohort names a target"  "python3 -m l7r.diagram.tools.cohort_audit"
 names_a_target "a forged makefile names a target" "make -f /tmp/evil.mk x"
 
@@ -335,6 +344,7 @@ refused_because() { # label, command, the text the refusal must carry
 }
 echo
 echo "5. AN ENGINE ENTRY POINT A MAKE TARGET WRAPS IS REWRITTEN INTO IT (feature 212)"
+# Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
 # the switches are the one Python-shaped wrapper left in the real Makefile: render-sync, the last `$(RUN).<module>` recipe, runs the Rust
 # since feature 449 T222 and `RUN` left the Makefile with it (GUARD_EDIT_OK: the stand-ins moved, nothing loosened). The `$(ARGS)`,
 # `$(if ...)` and `$(or ...)` forms of a one-line `$(RUN)` recipe stay tested in make_only_hooks/tests.rs's fixture Makefile.

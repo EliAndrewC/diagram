@@ -62,4 +62,15 @@ s=$(date +%s%N); out=$("$HOOK" check "$B"); ms=$(( ($(date +%s%N) - s) / 1000000
 [ "$(grep -c STALLED <<<"$out")" -eq 600 ] && ok || bad "every stalled transcript of 600 is reported"
 [ "$ms" -lt 5000 ] && ok || bad "600 transcripts scanned in ${ms} ms; the hook times out at 15 s - read them in one process"
 [ "$("$HOOK" pending "$B" | wc -l)" -eq 600 ] && ok || bad "pending lists all 600 awaiting a reply"
+# --- 12. an agent a workflow launched, under workflows/<run>/, is reported at a prompt with its run; one that gave its
+# structured answer is not (GUARD_EDIT_OK: 502 T62)
+# Asserts AGENT_STALL_REPORTED.stall_reported.
+# Asserts AGENT_STALL_REPORTED.stall_shape.
+W="$TMP/flow/subagents/workflows/wf_1a2b3c4d-5e6"; mkdir -p "$W"
+{ rec assistant; rec user; } > "$W/agent-hung1.jsonl"
+{ rec assistant; printf '{"type":"user","toolEndsTurn":true,"message":{"role":"user","content":[]}}\n'; } > "$W/agent-answered1.jsonl"
+touch -d '-600 seconds' "$W"/agent-*.jsonl
+out=$(printf '{"transcript_path":"%s/flow.jsonl","session_id":"flow"}' "$TMP" | "$HOOK" prompt)
+grep -q "STALLED hung1.*resumeFromRunId wf_1a2b3c4d-5e6" <<<"$out" && ok || bad "a workflow's stalled agent is reported with its run"
+grep -q "answered1" <<<"$out" && bad "a workflow's agent that gave its answer is not reported" || ok
 echo "agent-stall-hooks: $pass passed, $fail failed"; [ $fail -eq 0 ]

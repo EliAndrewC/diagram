@@ -1,5 +1,5 @@
 // A held tree with no live builder: a pool tree that a task or repair has held past [`ORPHAN_S`] while its builder is gone. No
-// process but the tree's own pre-warm stands in it ([`builders`]: a headless builder runs in its tree, and every command a
+// process stands in it ([`standing`]: a headless builder runs in its tree, and every command a
 // builder runs changes directory there), and no running agent of the session names it in its brief ([`named`]: a builder the
 // session briefs carries `TREE=<its tree>`).
 //
@@ -44,7 +44,7 @@ pub fn orphaned(
 
 // The two halves of the test for a live builder: a process standing in the tree, and a running agent's brief naming it. A release
 // by hand (`make builder-tree-release`) reads the same test.
-pub use l7r_gate_task_tree::builder_tree::occupied::{builders, named};
+pub use l7r_gate_task_tree::builder_tree::occupied::{named, standing};
 
 // The holds already said: each (tree, since) of a [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
 // later. The caller gives an hour back ([`super::stall::AGAIN_S`]), which makes the finding hourly. A wake line with no time

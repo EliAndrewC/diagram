@@ -169,6 +169,7 @@ fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
 
 #[test]
 fn the_guard_refuses_outside_make_and_answers_under_it() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     use crate::ci::via_make::Procs;
     struct Tree(&'static str, String);
     impl Procs for Tree {

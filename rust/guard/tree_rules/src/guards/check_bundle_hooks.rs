@@ -107,6 +107,7 @@ fn git_root(cwd: &str, here: &Path) -> String {
 // What a check that names no task is told.
 const NO_TASK: &str = "it names no task it serves - name it in its description (`<feature> T<n>: ...`) or its prompt's first line";
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
 // DECIDE FIRST: a check waits for ITS OWN task's decisions' verdict. The task is the one its words, its builder or its page session's
 // brief name (`own.rs`), asked of the gate as `plan decided <root> <feature> <task>`. The clone's one mark names whichever task started
 // last, so it is asked only where none of these names a task. The refusal, or None; an escape is logged here.

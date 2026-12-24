@@ -51,7 +51,7 @@ pub fn stale(
         return Err(refused(format!("builder-tree: refused - {shown} is held by {} from a plain handout at {}'s tip, and it carries work ({how}): a repair's handout stands at {at} with its ejected changes applied, so it is not handed back as it stands nor moved under that work - hand it in (make builder-done) or let it go (make builder-tree-release T={} F={}), then brief the repair again (477 T491)\n", t.holder(), started.start, t.tasks.join(","), t.feature)));
     }
     // a release whose registry could not be saved leaves the hold, which the take then hands back as before, its failure said
-    let (said, _) = freed(p, tasks, feature, env);
+    let said = freed(p, tasks, feature, env);
     Ok(format!("builder-tree: {shown} was held by {} from a plain handout at {}'s tip ({}), carrying no work: released, and handed out again as the repair's at {at} (477 T491)\n{}{}", t.holder(), started.start, short(&started.base), said.stdout, said.stderr))
 }
 
@@ -73,7 +73,7 @@ fn merging(
         let unsaved = stopped_merge::apart(p, t, &owed, env);
         return format!("builder-tree: {shown} stays with fix-up {}'s builder, at work there on its merge into staging ({work}): this fix-up takes another tree, that merge left to the taking of main (497 T48)\n{unsaved}", owed.repair);
     }
-    let (said, _) = freed(p, tasks, feature, env);
+    let said = freed(p, tasks, feature, env);
     format!("builder-tree: {shown} was held for fix-up {}'s merge into staging, its builder gone: put back and released, the merge left to the taking of main (497 T48)\n{}{}", owed.repair, said.stdout, said.stderr)
 }
 

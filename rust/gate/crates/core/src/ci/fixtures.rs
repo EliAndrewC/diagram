@@ -18,6 +18,28 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
+// `git -C dir <args>`, its author and committer fixed and both dates `when`: for a report that reads a commit's time.
+//
+// # Panics
+//
+// Where git fails, its arguments named.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a fixture runs git for what it does; most callers drop what it printed"
+)]
+pub fn git_at(dir: &Path, when: &str, args: &[&str]) -> String {
+    let mut run = Command::new("git");
+    run.arg("-C")
+        .arg(dir)
+        .args(["-c", "user.name=a", "-c", "user.email=a@b"])
+        .args(args)
+        .env("GIT_AUTHOR_DATE", when)
+        .env("GIT_COMMITTER_DATE", when);
+    let done = crate::spawn::output(&mut run).unwrap();
+    assert!(done.status.success(), "{args:?}");
+    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+}
+
 // # Panics
 //
 // Where the fixture cannot be made, which fails the test that asked for it.

@@ -44,6 +44,7 @@ fn ask(
     reasons(&tools, &root.join("specs"), &dirs).map(|found| found.each)
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.carried_key_held.
 #[test]
 fn the_carries_are_read_from_every_spec_in_order() {
     let d = dir("closing-carries");
@@ -77,6 +78,8 @@ fn the_carries_are_read_from_every_spec_in_order() {
         .starts_with("OSError"));
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.report_stands.
+// Asserts FEATURE_CLOSES_WITH_REPORT.carried_key_held.
 #[test]
 fn a_feature_owes_its_report_its_carried_keys_and_its_implementation_check() {
     let d = dir("closing-reasons");
@@ -165,6 +168,7 @@ fn a_feature_s_number_is_read_as_python_s_int_reads_it() {
     assert_eq!(super::py_int_text("-0").unwrap(), "0");
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt.
 #[test]
 fn a_feature_closed_before_the_check_is_not_asked() {
     let d = dir("closing-old");

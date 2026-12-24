@@ -237,7 +237,7 @@ pub fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said) -> i3
 // A stopped no-commit apply of `sha` in `root` resolved as far as its rules go. [`super::resolve_all`] resolves all or none, so here the
 // paths no rule resolves are set aside and the rest asked again, until a pass resolves what is asked or nothing more can be told apart.
 // A file whose rule reads one set aside is set aside with it: a review record beside its plan.md, the generated page beside the
-// Makefile, an ident's `refs.json` beside a file of its directory. Returns what was resolved, each with its rule, and the paths still
+// Makefile, the process claims' blocks beside their index, an ident's `refs.json` beside a file of its directory. Returns what was resolved, each with its rule, and the paths still
 // unmerged.
 pub(in super::super) fn resolve_kept(
     root: &Path,
@@ -253,6 +253,8 @@ pub(in super::super) fn resolve_kept(
     while more {
         let reads_aside = |p: &String| {
             (p == super::PAGE && aside.iter().any(|a| a == "Makefile"))
+                || (p == super::claims_rows::BLOCKS
+                    && aside.iter().any(|a| a == super::claims_rows::INDEX))
                 // an ident's refs.json reads its own directory
                 || super::refs_ident(p).is_some_and(|name| {
                     let own = format!("{}/{name}/", l7r_gate_process_checks::checks::process_idents::DIR);

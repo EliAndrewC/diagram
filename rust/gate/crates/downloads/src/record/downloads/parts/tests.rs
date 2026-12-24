@@ -82,6 +82,7 @@ fn no_sets() -> (HashSet<String>, HashSet<String>, HashMap<String, String>) {
     (HashSet::new(), HashSet::new(), HashMap::new())
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn add_appends_to_the_last_part_and_starts_the_next_past_its_fill() {
     let root = repo("parts-add");
@@ -125,6 +126,7 @@ fn a_legacy_file_is_read_and_its_first_write_rolls_it_into_parts() {
     assert!(sizes.iter().all(|s| (1..=20_000).contains(s)));
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first.
 #[test]
 fn sync_and_ingest_read_and_write_the_parts() {
     let root = repo("parts-sync");
@@ -159,6 +161,7 @@ fn sync_and_ingest_read_and_write_the_parts() {
     assert!(sync(&c, "d").unwrap_err().contains("uncommitted changes"));
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.list_appended.
 #[test]
 fn the_push_check_reads_the_parts_at_the_base() {
     let root = repo("parts-check");

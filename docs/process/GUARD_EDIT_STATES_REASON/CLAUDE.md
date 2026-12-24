@@ -1,0 +1,15 @@
+A guard file is edited only with its reason stated
+
+- `reason_stated`: an Edit or Write of a guard file with no reason is refused. The reason, two words and eight characters or more,
+  comes first by `make guard-edit FILE=<the file> WHY="<reason>"`, or stands in the edit's own text as `GUARD_EDIT_OK: <reason>`.
+- `files_held`: the guard files, by name: any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`,
+  `docs/settings/switches.json`, `docs/settings/work-budget.json`, the sources and manifests of the crates under `rust/guard/`,
+  `scripts/hooks/l7r-guard.sh` and `scripts/hooks/l7r-hook`. The guards' tests and suites are free.
+- `scratch_free`: such a name under `/tmp` or `$TMPDIR` is free, unless its real path is in a project tree or in a git worktree of one,
+  or the shell command writing it names `CDPATH` or `worktree add`.
+- `permit_an_hour`: a permit covers the one file it names for 60 minutes. It is refused for a file that is no guard file, for a
+  short reason and for a file in no repository.
+- `makefile_permit_only`: the root Makefile takes a permit alone; an edit adding the marker is refused, and the file holds none.
+- `budget_by_its_targets`: `make guard-edit` refuses `work-budget.json`; its refusal names the budget targets that write it.
+- `told_on_read`: a Read of a guard file says beforehand what an edit of it needs.
+- `shell_route`: a shell command's write of a guard file is refused on the same list; `EVERYTHING_RUNS_THROUGH_MAKE` holds that guard.

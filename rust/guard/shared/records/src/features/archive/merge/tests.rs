@@ -3,7 +3,6 @@
 
 use std::fmt::Write as _;
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::{json, Value};
 
@@ -14,11 +13,8 @@ use l7r_base::tempdir::TempDir;
 const D: &str = "specs/461-x";
 
 fn sh(root: &Path, args: &[&str]) -> (bool, String) {
-    let o = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).unwrap();
-    (
-        o.status.success(),
-        String::from_utf8_lossy(&o.stdout).trim().to_owned(),
-    )
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    (said.ok(), said.out.trim().to_owned())
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
@@ -121,35 +117,8 @@ fn two_ticks_parts_numbered_alike_merge_with_the_stopped_sides_part_renumbered_a
 fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     let t = TempDir::new("archive-merge-bad");
     let (root, unmerged) = stopped(&t);
-    let bad = l7r_base::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(["hash-object", "-w", "--stdin"])
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped()),
-    )
-    .and_then(|mut c| {
-        use std::io::Write as _;
-        c.stdin.take().unwrap().write_all(b"not json")?;
-        c.wait_with_output()
-    })
-    .unwrap();
-    let sha = String::from_utf8_lossy(&bad.stdout).trim().to_owned();
-    let info = format!("100644 {sha} 2\t{D}/{INDEX}\n");
-    let mut c = l7r_base::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(["update-index", "--index-info"])
-            .stdin(std::process::Stdio::piped()),
-    )
-    .unwrap();
-    {
-        use std::io::Write as _;
-        c.stdin.take().unwrap().write_all(info.as_bytes()).unwrap();
-    }
-    assert!(c.wait().unwrap().success());
+    let index = format!("{D}/{INDEX}");
+    l7r_base::testkit::git::stage(&root, &index, [Some("{}"), Some("not json"), Some("{}")]);
     let why = resolve(&root, &unmerged).unwrap_err();
     assert!(why.starts_with(&format!("{D}/{INDEX} (stage 2 is not JSON")));
     assert_eq!(
@@ -680,21 +649,7 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     // the same stop with its stopped side's stage gone too: no side to check out, the part left unmerged and unnamed
     git(&root, &["merge", "--abort"]);
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
-    let mut c = l7r_base::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(["update-index", "--index-info"])
-            .stdin(std::process::Stdio::piped()),
-    )
-    .unwrap();
-    {
-        use std::io::Write as _;
-        let base = git(&root, &["rev-parse", &format!(":1:{at}")]);
-        let gone = format!("0 {z} 0\t{at}\n100644 {base} 1\t{at}\n", z = "0".repeat(40));
-        c.stdin.take().unwrap().write_all(gone.as_bytes()).unwrap();
-    }
-    assert!(c.wait().unwrap().success());
+    l7r_base::testkit::git::stage(&root, &at, [Some("A\n"), None, None]);
     let staged = |root: &Path| git(root, &["ls-files", "-u", "--", &at]);
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
     assert_eq!(resolve(&root, &unmerged), Ok(Vec::new()));

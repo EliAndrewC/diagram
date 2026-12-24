@@ -34,6 +34,7 @@ const REPO: &str = "/repo";
 
 #[test]
 fn a_python_or_a_gate_between_make_and_this_process_changes_nothing() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     let mut t = Tree::default();
     t.0.insert(1, ("l7r-gate", "/repo", argv(&["l7r-gate"])));
     t.0.insert(2, ("bash", "/repo", argv(&["bash"])));
@@ -44,6 +45,7 @@ fn a_python_or_a_gate_between_make_and_this_process_changes_nothing() {
 
 #[test]
 fn no_make_a_make_elsewhere_and_a_foreign_makefile_are_refused() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     let mut t = Tree::default();
     t.0.insert(1, ("bash", "/repo", argv(&["bash"])));
     assert_eq!(
@@ -68,6 +70,7 @@ fn no_make_a_make_elsewhere_and_a_foreign_makefile_are_refused() {
 
 #[test]
 fn every_spelling_of_a_makefile_is_judged_where_make_stood() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     let repo = Path::new(REPO);
     let foreign = |words: &[&str]| foreign_makefile(&argv(words), "/repo", repo);
     assert!(

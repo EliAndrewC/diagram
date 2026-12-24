@@ -13,21 +13,21 @@ use super::super::take_main::TAKE_TRIES;
 use super::{cli, file, file_from};
 use l7r_gate_land_base::testkit::{repo, TASKS};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+pub(super) const TASKS_MD: &str = "specs/451-x/tasks.md";
 // A spec the review gate passes: its Review history records FAITHFUL.
 const FAITHFUL_SPEC: &str =
     "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
-const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
+pub(super) const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
 
 // A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
-struct World {
+pub(super) struct World {
     dir: TempDir,
-    root: PathBuf,
+    pub(super) root: PathBuf,
     tool: PathBuf,
 }
 
 impl World {
-    fn new(tag: &str, knob: &str) -> Self {
+    pub(super) fn new(tag: &str, knob: &str) -> Self {
         let (dir, root) = repo(tag);
         put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
@@ -51,7 +51,7 @@ impl World {
         hand_in_at(&self.tool, files)
     }
 
-    fn rev(&self, name: &str) -> String {
+    pub(super) fn rev(&self, name: &str) -> String {
         git(&self.root, &["rev-parse", name])
     }
 }

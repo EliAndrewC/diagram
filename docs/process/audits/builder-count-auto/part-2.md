@@ -51,7 +51,7 @@ with `"why":"memory-limit"` and each sample's `limit`.
 (`docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
 runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
 2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has
-stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`, a GUESS: eighteen
+stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`, a GUESS: eighteen
 samples, longer than one crate's compile peak). Their falsifier and threshold are this entry's memory lines (a memguard kill with no
 step or refused handout in the hour before it, the reserve too small; a step down on a passing peak, the wait too short). Covered
 here by 474 T40 (2026-12-02), after both reached main with no entry by the staged route.

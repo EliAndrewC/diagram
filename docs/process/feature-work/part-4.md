@@ -29,6 +29,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   GM's request verbatim; if it agrees, carry on and raise it with the GM once the implementation
   works.
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused -->
 - A spec is reviewed against the GM's own words by `spec-fidelity` before implementation
   (`scripts/gates/review-gate.sh` refuses the push otherwise). **Building may begin before the PLAN review returns** (the GM
   2026-11-25, pre-approving the talk's item 6, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "A bundle of small tasks pays the fixed cost once (2026-11-25)"): once the spec is FAITHFUL, a new feature's first task may
@@ -123,6 +125,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   (`make open-features BY=affects`, `CHECK=1` at the push). An item owed at a tier goes into that tier's placeholder (380 village,
   381 town, 382 provincial city), never filed alone. A feature closes when every task is ticked, or when its status line opens
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
 - Decide first, then check: a task's decisions carry a verdict before its checks run (`make decide`). The TRIPWIRES -
   a check's third round on one subject, a block an earlier version had and a later dropped coming back,
   a second red gate in a row, check dispatches past 1.0 a changed line - each owe the `round-arbiter`'s ruling

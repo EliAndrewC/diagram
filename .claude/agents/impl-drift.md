@@ -164,6 +164,7 @@ each on its own line, with no backticks needed:
   "no page says".
 - Nothing else is needed: no restated code, no reasoning for a pass. Every character stays in the session's context.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads and greps you already know you need in ONE message.
 
 ## What you never do

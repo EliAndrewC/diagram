@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{
     dispatched_tree, hold, launched, live, purge, refusal, restore, returned, snapshot, tree_key,
 };
-use l7r_base::testkit::{clone_at, dir};
+use l7r_base::testkit::{dir, memory_clone_at as clone_at};
 
 const PLAN: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n## T02 other\n\nother text\n";
 
@@ -18,6 +18,7 @@ fn running(task: &str, blocks: &[&str], t: f64) -> Value {
     json!({"feature": "900-a", "task": task, "blocks": blocks, "t": t, "state": "running", "aid": "ag"})
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_dispatch_takes_a_hold() {
     let d = dir("hold");
@@ -78,6 +79,7 @@ fn a_dispatch_takes_a_hold() {
     assert!(state["plan_holds"].get("t1").is_none());
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
 #[test]
 fn a_hold_is_live_or_dead_by_its_age() {
     assert!(live(&running("T01", &[], 100.0), 1000.0));
@@ -91,6 +93,7 @@ fn a_hold_is_live_or_dead_by_its_age() {
     purge(&mut json!({}), 1.0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_snapshot_is_written_back_when_held_text_changes() {
     let root = clone_at("restore");
@@ -137,6 +140,7 @@ fn a_snapshot_is_written_back_when_held_text_changes() {
     assert_eq!(restore(&mut gone_hold, Some(&root), "x"), "");
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_held_block_is_written_back() {
     let root = clone_at("blocks");
@@ -204,6 +208,8 @@ fn a_held_block_is_written_back() {
     );
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -346,6 +352,7 @@ fn a_write_to_held_text_is_refused() {
 
 // An Edit is refused when its text overlaps the held section, the section's end exclusive, so that an edit of the next section's heading
 // passes.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn an_edit_is_held_only_where_it_overlaps_the_section() {
     let root = clone_at("boundary");
@@ -383,6 +390,7 @@ fn an_edit_is_held_only_where_it_overlaps_the_section() {
 
 // A shell write is refused on text standing only in the held section where the write-back would catch the rest - a live hold and a
 // foreground call - and on any held text otherwise. Text every section shares would refuse a write to another section.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     let root = clone_at("shared");
@@ -444,29 +452,6 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     assert_eq!(refusal(&state, Some(&root), "Bash", &ti, 1000.0), "");
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
-// hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// A write past a million steps of command, where `fancy_regex`'s default limit would make `WRITE` err and read as no write, so a held
-// plan's `tee` would go unseen.
-#[test]
-fn a_write_past_a_million_steps_is_seen() {
-    let command = format!(
-        "{}| tee plan.md",
-        "plain words of a long text ".repeat(50_000)
-    );
-    assert_eq!(
-        within(move || super::WRITE.is_match(&command).ok()),
-        Some(true)
-    );
-}
-
 // T01's section stands in two places: its own heading and Approach together, its part B past T02.
 const SPLIT: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n### T01 Approach\n\nthe approach held too\n\n## T02 other\n\nother text\n\n## T01 part B\n\nthe far part of the held section\n";
 
@@ -492,6 +477,7 @@ fn split_after(
 
 // A task whose own headings stand apart is written back in each place it stands, and the answer says what it restored: the section joined
 // stands nowhere in the plan, so replacing that would restore nothing.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_split_section_is_written_back_in_each_place() {
     let far = |p: &str| p.replace("the far part", "CHANGED far part");
@@ -526,6 +512,7 @@ fn a_split_section_is_written_back_in_each_place() {
 // A write is judged against each place a split section stands, not their joined text, which stands nowhere in the plan: judged by that, a
 // Write of the plan unchanged would be refused, an Edit running into the far place would go unseen, and a live foreground shell write on
 // text every section shares would be refused for such a section alone.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_split_section_is_judged_in_each_place() {
     let root = clone_at("split-refusal");
@@ -589,6 +576,7 @@ fn a_split_section_is_judged_in_each_place() {
 
 // The first held heading gone leaves the text under it outside the section, and the next heading heads the place: writing the old text over
 // that place would stand the held body twice, so nothing is written back and the answer says so.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_first_heading_gone_is_not_written_twice() {
     let cut = |p: &str| p.replace("## T01 the bath\n\n", "");
@@ -602,6 +590,7 @@ fn a_first_heading_gone_is_not_written_twice() {
 
 // A held heading gone from the plan restores the places still standing and names the one it could not, and a write that restores nothing
 // says so: no text is dropped or duplicated.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_place_no_write_back_can_find_is_named() {
     let cut = |p: &str| {
@@ -629,6 +618,8 @@ fn a_place_no_write_back_can_find_is_named() {
 
 // A hold is the tree's it was taken in: a clone's worktrees share its check state, so a hold that reached them all would be snapshotted,
 // written back and refused on a worktree's own plan. A hold that recorded no root reaches every tree.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let clone = clone_at("tree-clone");
@@ -722,6 +713,7 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
 // A hold is the tree's its bundle was built from: a builder's dispatch runs with the session's clone as its cwd while its bundle is built
 // from its worktree's plan, so a hold of the clone would blame a call there for changing the worktree's reviewed section and write the
 // clone's plan back. A bundle naming no tree keeps the call's.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_hold_is_the_tree_its_bundle_was_built_from() {
     let clone = clone_at("built-clone");
@@ -789,6 +781,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
 
 // A held section rolled over into a `plan/` part is held there - an Edit of the part through it refused, a change written back into the
 // part, named by the part's path.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_held_section_in_a_rolled_over_part_is_held_there() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
@@ -824,6 +817,7 @@ fn a_held_section_in_a_rolled_over_part_is_held_there() {
 
 // A held plan whose feature stands in a folder by its state (`specs/open/features/`) is judged and written back there, and named by that
 // path.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
     let root = l7r_base::tempdir::TempDir::new("planhold-moved");

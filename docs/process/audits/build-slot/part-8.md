@@ -65,3 +65,29 @@ built the other tools nine times, 48 minutes.
 Price: a red from a kept tool may be a rule the tree has already changed, and a changed rule is first run at promotion; the crates' own tests try it
 before. Falsifier: builders' `tool-build` minutes in `make tool-builds` not near nothing after a day, or promotions red on a tool's own edit
 more often than they were.
+
+## Staging's tools are built when a tree runs one
+
+Adopted 2026-12-23, by hand on the GM's expedited route: the shared builds of `staging`'s tools, made ahead of any ask, are taken out, since they
+cost more compiling than they saved. That ends 495 T36 (one shared build of `staging`'s tip, waited for by the trees there), 501 T73 (started
+as the tip moves), 502 T67 (a promotion's wait for it) and the third part of 516 T54 (one cut when its tip is left).
+
+Compile minutes of those builds against the minutes they saved `develop`'s own builds, the lower and the upper reading:
+
+| window (UTC) | compiled | saved |
+|---|---|---|
+| 2026-12-22 | 136 | 76 to 369 |
+| 2026-12-23 | 527 | 137 to 309 |
+| 2026-12-23 19:58 to 2026-12-24 03:23 | 219 | 82 to 131 |
+
+The last window overlaps the day above it. Of the 89 tips compiled on 12-23, 29 were never used. Promotions gained little: over 82 check runs from
+2026-12-23T18:00Z to 12-24T03:26Z the median gained 0 and the mean at most 32 s, since at most 17 of them leaned on such a build.
+
+- **What runs now.** `develop`'s refresh is the one shared build. A tree at `staging` that is no builder's and matches no kept build compiles the
+  one program it runs, and the store (497 T90) hands it to other trees and to `develop`'s refresh. A builder's tree runs the nearest kept build.
+- **The coordinator's tree.** A brief or a filing runs the newest kept build its HEAD holds, as before; no build is started for it (497 T30).
+- **Not taken**: a shared build of `staging`'s made on demand. The store already hands one tree's build to the next.
+
+Price: `develop`'s refresh after a promotion takes a median of about 3.5 minutes with no build made ahead, and it compiles `l7r-gate` and
+`l7r-guard` itself, since the check tree makes `l7r-rust` alone. No promotion waits for it: the check runner's own wait for it is a median of 0.2 s.
+What would reopen it: that refresh shown to hold work up.

@@ -1,4 +1,4 @@
-// PROCESS: `TOOL_CALLS_BATCHED`
+// PROCESS: TOOL_CALLS_BATCHED
 // `batching-hooks`: A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a round trip of the whole context, so lookups a session already
 // knows it needs go together, as parallel tool calls. History is one entry a TURN, `1` for a bare quick read and `0` for anything else. A
 // notice speaks from one turn before the bar, on a turn's first call, and costs no round trip. A refusal clears the window and doubles
@@ -21,6 +21,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted
 const NOT_RECON: [&str; 13] = [
     "<<",
     "&&",
@@ -83,6 +84,7 @@ struct State {
 
 impl State {
     fn read(c: &Config, sid: &str) -> Self {
+        // PROCESS: TOOL_CALLS_BATCHED.window_per_session
         let name: String = sid
             .chars()
             .map(|ch| {
@@ -128,6 +130,7 @@ impl State {
     }
 }
 
+// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted
 fn is_recon(event: &Event, text: &str) -> bool {
     match event.tool() {
         "Read" => {
@@ -203,7 +206,9 @@ fn pretool(
     };
     let n = st.serial();
     let turns = st.hist.len();
+    // PROCESS: TOOL_CALLS_BATCHED.run_refused
     if st.calls == 1 && !is_background(event) && n >= st.rearm && is_recon(event, text) {
+        // PROCESS: TOOL_CALLS_BATCHED.bar_rearmed
         st.rearm = (st.rearm * 2).min(c.window as u64); // a bar above the window could never fire
         st.write(c.now_ms, ""); // clear the window: no deadlock
         let detail = format!(
@@ -224,6 +229,7 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
         ))];
     }
     let mut out = Vec::new();
+    // PROCESS: TOOL_CALLS_BATCHED.notice_first
     if st.calls == 1 && n + 1 >= st.rearm {
         out.push(Answer::Notice(format!(
             // short, since it is said often and each saying is text the agent must read
@@ -255,10 +261,12 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
 fn posttool(event: &Event, c: &Config, st: &mut State, text: &str) {
     let dur = c.now_ms.saturating_sub(st.last_pre);
     st.hist.pop();
+    // PROCESS: TOOL_CALLS_BATCHED.bare_read_counted
     if st.calls <= 1 && dur < c.cheap_ms && !is_background(event) && is_recon(event, text) {
         st.hist.push('1');
     } else {
         st.hist.push('0');
+        // PROCESS: TOOL_CALLS_BATCHED.bar_rearmed
         if st.rearm > c.threshold {
             st.rearm -= 1; // backoff decays as turns batch
         }

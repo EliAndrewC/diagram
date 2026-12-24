@@ -99,11 +99,11 @@ repository root; a test is in its module's `tests.rs` or the `*_tests.rs` file n
 | concept | module | the test that pins it |
 |---|---|---|
 | an actor's time booked by category, every second once | `rust/gate/crates/measure_time/src/measure/task_time/book.rs` | `every_second_of_the_day_is_booked_by_what_it_was` (`task_time/book/tests.rs`) |
-| a model turn's category by its tool; a review agent's kind | `rust/gate/crates/measure_time/src/measure/task_time/book/cats.rs` | `the_kinds_and_the_runs_are_named` (`task_time/book/tests.rs`) |
+| a model turn's category by its tool; a review agent's kind | `rust/gate/crates/measure_where/src/measure/shared/cats.rs` | `the_kinds_and_the_runs_are_named` (`task_time/book/tests.rs`) |
 | a run's category by its make target (`BUCKETS`) | `rust/guard/shared/event_log/src/guards/event_log_hooks/buckets.rs` | `the_category_table_books_a_target_by_its_bucket` (`event_log_hooks/tests.rs`) |
-| a run with no make target, by its program | `rust/gate/crates/measure_time/src/measure/task_time/program.rs` | `each_measured_kind_is_named` (in `program.rs`) |
+| a run with no make target, by its program | `rust/gate/crates/measure_where/src/measure/shared/program.rs` | `each_measured_kind_is_named` (in `program.rs`) |
 | the summary groups | `rust/gate/crates/measure_time/src/measure/task_time/beside.rs` | `every_category_has_its_group` (`task_time/sized_tests.rs`) |
-| the per-feature buckets and the gap's task | `rust/gate/crates/measure_time/src/measure/where_time.rs` | `categories_go_to_buckets_and_gaps_to_tasks` (`where_time/tests.rs`) |
+| the per-feature buckets and the gap's task | `rust/gate/crates/measure_where/src/measure/where_time.rs` | `categories_go_to_buckets_and_gaps_to_tasks` (`where_time/tests.rs`) |
 | the blocking clue and the defaults | `rust/gate/crates/measure_time/src/measure/task_time/book/clue.rs` | `blocking_follows_each_default_and_each_clue` (`task_time/book/blocking_tests.rs`) |
 | a page session blocks only the task its brief names; working at once | `rust/gate/crates/measure_time/src/measure/task_time/book/window.rs` | `a_page_session_blocks_only_the_task_its_brief_names` (`task_time/book/blocking_tests.rs`) |
 | the clue carried on a dispatch's or a command's line (`blocks`) | `rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs` | `a_dispatch_or_a_command_carries_its_blocks_clue` (`event_log_hooks/tests.rs`) |
@@ -112,16 +112,16 @@ repository root; a test is in its module's `tests.rs` or the `*_tests.rs` file n
 | the cross-blocking and its two sources | `rust/gate/crates/measure_time/src/measure/task_time/cross.rs` | `a_task_s_wait_on_a_landing_names_each_source` (`task_time/cross_tests.rs`) |
 | the second tier's blocking (a batch's landing) | `rust/gate/crates/measure_time/src/measure/task_time/book/tier.rs` | `the_session_waiting_on_the_gm_inside_a_batch_is_the_gm_s_row` (`task_time/tier_tests.rs`) |
 | a task's turns: the main session's calls booked by the task they name | `rust/gate/crates/measure_time/src/measure/task_time/turns.rs` | `a_session_call_books_to_the_task_its_own_tool_calls_name` (`task_time/turns_tests.rs`) |
-| tokens per agent, each message id once, advisor apart | `rust/gate/crates/measure_time/src/measure/where_time/columns/spent.rs` | `an_advisor_calls_tokens_are_booked_beside_the_builders_own` (`where_time/columns/spent_tests.rs`) |
-| an agent's minutes and tokens under its task, overlapping waits once | `rust/gate/crates/measure_time/src/measure/where_time/columns/spent.rs` | `two_agents_over_one_wait_are_booked_once_and_spent_under_their_tasks` (`where_time/columns/spent_tests.rs`) |
+| tokens per agent, each message id once, advisor apart | `rust/gate/crates/measure_where/src/measure/where_time/columns/spent.rs` | `an_advisor_calls_tokens_are_booked_beside_the_builders_own` (`where_time/columns/spent_tests.rs`) |
+| an agent's minutes and tokens under its task, overlapping waits once | `rust/gate/crates/measure_where/src/measure/where_time/columns/spent.rs` | `two_agents_over_one_wait_are_booked_once_and_spent_under_their_tasks` (`where_time/columns/spent_tests.rs`) |
 | a turn as a reply after a tool result, against its context | `rust/gate/crates/measure_session/src/measure/turn_time.rs` | `a_turn_is_a_reply_after_a_tool_result` (`turn_time/tests.rs`) |
 | a review agent's cost from its transcript | `rust/gate/crates/reviews/src/reviews/ledger.rs` | `a_reviews_cost_is_its_transcripts_one_line_a_return` (`reviews/ledger/tests.rs`) |
 | each subagent check's cost by agent type | `rust/gate/crates/trials/src/record/agent_census.rs` | `the_census_renders_each_agent_with_its_means_and_the_adhoc_block` (`agent_census/tests.rs`) |
 | the event-log line, appended and never refused | `rust/gate/crates/measure_session/src/measure/event_log.rs` (the line itself: `rust/guard/shared/event_log/src/guards/event_log_hooks.rs`) | `a_hook_payload_is_appended_and_never_refused` (`event_log/tests.rs`) |
 | a Phase line, one a timed step | `rust/gate/crates/measure_session/src/measure/event_log/phase.rs` | `each_span_writes_its_phase_line` (`event_log/phase/tests.rs`) |
-| the event log read back, deduplicated and in time order | `rust/gate/crates/measure_time/src/measure/events.rs` | `events_load_deduplicated_and_in_time_order` (`events/tests.rs`) |
-| a transcript or log row read by its few fields | `rust/gate/crates/measure_time/src/measure/lean.rs` | `a_usage_row_takes_the_message_fields_and_content_only_where_asked` (`lean/tests.rs`) |
-| a tool call told the session's or a subagent's | `rust/gate/crates/measure_time/src/measure/task_phases.rs` | `a_subagent_call_is_told_by_its_transcript_hook_or_window` (`task_phases/tests.rs`) |
+| the event log read back, deduplicated and in time order | `rust/gate/crates/measure_where/src/measure/events.rs` | `events_load_deduplicated_and_in_time_order` (`events/tests.rs`) |
+| a transcript or log row read by its few fields | `rust/gate/crates/measure_where/src/measure/lean.rs` | `a_usage_row_takes_the_message_fields_and_content_only_where_asked` (`lean/tests.rs`) |
+| a tool call told the session's or a subagent's | `rust/gate/crates/measure_where/src/measure/task_phases.rs` | `a_subagent_call_is_told_by_its_transcript_hook_or_window` (`task_phases/tests.rs`) |
 | a tool's uses against its interventions and misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` | `every_tool_is_counted_and_reported` (`tool_yield/tests.rs`) |
 | the tasks in flight now | `rust/gate/crates/measure_time/src/measure/task_time/progress.rs` | `a_builder_mid_compile_shows_its_open_run_its_last_phase_and_its_categories` (`task_time/progress/tests.rs`) |
 | two windows compared | `rust/gate/crates/measure_time/src/measure/task_time/compare.rs` | `the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side` (`task_time/compare_tests.rs`) |
@@ -135,11 +135,10 @@ other crates are not listed here):
 | `rust/gate/crates/measure_lane/src/measure/census.rs` | `each_compiler_is_named_by_the_first_ancestor_that_names_it` |
 | `rust/gate/crates/measure_lane/src/measure/check_changes.rs` | `each_change_is_classed_and_each_kind_costed` |
 | `rust/gate/crates/measure_lane/src/measure/cover_builds.rs` | `the_workspace_builds_their_peaks_and_the_kills_are_counted` |
-| `rust/gate/crates/measure_time/src/measure/feature_report.rs` | `a_feature_reports_where_its_time_went` |
+| `rust/gate/crates/measure_where/src/measure/feature_report.rs` | `a_feature_reports_where_its_time_went` |
 | `rust/gate/crates/measure_time/src/measure/figures.rs` | `a_moved_count_fails_and_a_timing_is_reported` |
 | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` | `the_readings_in_their_order` |
 | `rust/gate/crates/measure_lane/src/measure/fixup_builders.rs` | `the_report_reads_each_builder` |
-| `rust/gate/crates/measure_lane/src/measure/fixup_prewarm.rs` | `the_report_reads_each_fixup` |
 | `rust/gate/crates/measure_lane/src/measure/fixup_reruns.rs` | `the_report_reads_each_batch` |
 | `rust/gate/crates/measure_session/src/measure/fresh_tally.rs` | `fresh_seeds_are_pooled_by_form_and_cause_and_fixed_and_pinned_seeds_are_left_out` |
 | `rust/gate/crates/measure/src/measure/gatecost.rs` | `the_median_ignores_short_circuits_failures_and_other_scopes` |
@@ -152,11 +151,11 @@ other crates are not listed here):
 | `rust/gate/crates/measure_session/src/measure/pre_review.rs` | `the_five_figures_over_a_window_and_the_last_changes` |
 | `rust/gate/crates/measure/src/measure/push_check_times.rs` | `each_row_reports_its_last_run_and_its_exit` |
 | `rust/gate/crates/measure_session/src/measure/reads.rs` | `the_lines_known_are_the_files_now_and_their_history` |
-| `rust/gate/crates/measure_time/src/measure/regressions.rs` | `the_window_classes_each_filing_and_drops_none` |
+| `rust/gate/crates/measure_where/src/measure/regressions.rs` | `the_window_classes_each_filing_and_drops_none` |
 | `rust/gate/crates/measure_session/src/measure/review_yield.rs` | `each_column_is_counted_from_its_cells` |
 | `rust/gate/crates/measure/src/measure/runstats.rs` | `end_without_a_start_is_empty_and_end_reports_both_ends_and_the_deltas` |
-| `rust/gate/crates/measure_time/src/measure/sampler.rs` | `a_second_start_says_one_is_running_and_a_stop_ends_it` |
-| `rust/gate/crates/measure_time/src/measure/sampler/report.rs` | `a_row_for_each_count_of_trees_at_work` |
+| `rust/gate/crates/measure_sampler/src/measure/sampler.rs` | `a_second_start_says_one_is_running_and_a_stop_ends_it` |
+| `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs` | `a_row_for_each_count_of_trees_at_work` |
 | `rust/gate/crates/measure/src/measure/spec.rs` | `an_unknown_measurement_is_refused_with_the_list` |
 | `rust/gate/crates/measure_session/src/measure/stepback_bundle.rs` | `the_bundle_holds_every_file` |
 | `rust/gate/crates/measure_lane/src/measure/tier_counts.rs` | `the_window_is_cut_at_each_knob_line_and_its_first_piece_is_what_the_first_knob_moved_from` |

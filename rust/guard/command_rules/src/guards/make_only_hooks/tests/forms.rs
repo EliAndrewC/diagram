@@ -106,6 +106,7 @@ const WRITE_FORMS: [&str; 55] = [
 // A guard file written from the shell is refused in every form a session uses, and every miss is listed at once.
 #[test]
 fn every_shell_write_of_a_guard_file_is_refused() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     let verdicts: Vec<(String, String)> = HELD
         .iter()
         .flat_map(|(file, dir, base)| {

@@ -1,19 +1,21 @@
 {
-  "label": "CONVENTION",
+  "summary": "The GM's copy of the download list is written only by its sync, and a session adds to the canonical list, at its end",
+  "label": "RULED",
   "values": [],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "a mark of the GM's is lost from the copy, the hook refuses a command that would not have written it, or DOWNLOAD_COPY_OK is used"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/tree_rules/src/guards/download_copy_hooks.rs refuses an Edit, Write or shell write to the GM's copy, escape DOWNLOAD_COPY_OK"
-    }
+    {"kind": "tool", "what": "the hook download-copy-hooks (rust/guard/tree_rules/src/guards/download_copy_hooks.rs) refuses a session's write to the copy"},
+    {"kind": "tool", "what": "make downloads-sync refuses while the copy holds anything not ingested, or the canonical list has uncommitted changes"},
+    {"kind": "tool", "what": "the push runs l7r-gate record downloads check, which refuses a canonical list that is not append-only against main"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "the hook's refusals and escapes from its log, and the copy's fingerprint against the last recorded sync and ingest, by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/downloads/src/record/downloads/tests.rs", "why": "the list's text read, merged and written back, its one import and its command line: how the commands work, no rule of the card"},
+    {"tests": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs", "why": "how the list's text is cut into parts and joined again, no rule of the card"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "how the push runs its table of checks; the download list's own check is tested in the downloads crate"}
+  ]
 }

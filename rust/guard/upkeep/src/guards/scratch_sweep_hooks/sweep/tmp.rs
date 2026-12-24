@@ -6,8 +6,8 @@
 //   them to the age rule. One naming its feature, `/tmp/<F>-t<N>...` (the place `make builder-brief` names), goes when that feature's
 //   task lands, whatever another started, and until then by the age rule of the next line.
 // - Every other top-level entry of this uid's, a name no rule reads, goes once nothing in it changed in the sessions' threshold
-//   (`SCRATCH_SWEEP_DAYS`), but not the session root, the directories a later step reads (`READ_LATER`) or an entry holding a socket
-//   or a pipe.
+//   (`SCRATCH_SWEEP_DAYS`), but not the session root or the directories a later step reads (`READ_LATER`).
+// - No age takes an entry holding a socket or a pipe (`unused`), whatever its name.
 // - Either is kept while it holds a registered worktree's tree or a live process holds a path under it (the sweep's filter). A clean
 //   idle worktree goes first (`sweep/trees.rs`), and this entry with it; `make land` names any other worktree it leaves.
 // - A task's output (`<root>/<slug>/<session>/tasks/*.output`), a live session's too, goes once idle past the outputs threshold
@@ -88,6 +88,13 @@ fn rendezvous(path: &Path) -> bool {
     })
 }
 
+// Whether the age rule may take `path`: nothing in it changed since `cutoff`, and it holds no socket or pipe. Every scratch entry a
+// process could have bound a socket in is asked this one question, whichever step lists it.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
+pub(super) fn unused(path: &Path, cutoff: SystemTime) -> bool {
+    idle(path, cutoff) && !rendezvous(path)
+}
+
 // The scratch entries idle: a builder's or a `mktemp -d`'s since `cutoff` (the scratch threshold), and every other name of this uid's
 // since `wide` (the sessions' threshold, `SCRATCH_SWEEP_DAYS`), but none of those holding a socket or a pipe. A hand-named entry is a
 // session's or a builder's scratch under a name the rule cannot read, so it goes when a finished session's own would; the threshold is
@@ -101,8 +108,8 @@ pub(super) fn idle_scratch(
     scratch(c)
         .into_iter()
         .filter_map(|(p, n)| match n {
-            Some(_) if idle(&p, cutoff) => Some((p, "/tmp scratch, nothing inside changed")),
-            None if idle(&p, wide) && !rendezvous(&p) => Some((
+            Some(_) if unused(&p, cutoff) => Some((p, "/tmp scratch, nothing inside changed")),
+            None if unused(&p, wide) => Some((
                 p,
                 "/tmp, a name no rule reads, nothing inside changed for the sessions' threshold",
             )),
@@ -111,7 +118,8 @@ pub(super) fn idle_scratch(
         .collect()
 }
 
-// Every task output idle since `cutoff`, under every session of every slug of the root.
+// Every task output idle since `cutoff`, under every session of every slug of the root, a running session's too: a running task's is
+// held open by the shell writing it, so the sweep's filter keeps it.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn outputs(root: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     let mut out = Vec::new();

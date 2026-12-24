@@ -21,3 +21,5 @@ Weighed and not taken: a refusal past the bar (a long wake can be right - a GM q
 turn of its own, the thing it counts); a count kept as hook state across calls (it can drift from what happened; the transcript is
 the record, and the asked call is already written there before its PreToolUse, observed 2026-12-02). Not yet built: `make
 task-time` reading the lines into a per-window figure, filed as 470 T77.
+
+The decision that owns the notice and the log line: `docs/process/TOOL_CALLS_BATCHED/` (`wake_turns_noticed`, `wake_count_logged`; 519 T61).

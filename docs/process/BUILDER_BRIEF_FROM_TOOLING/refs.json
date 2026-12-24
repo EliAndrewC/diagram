@@ -170,6 +170,9 @@
     ".claude/agents/builder.md",
     "Makefile",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
@@ -200,6 +203,7 @@
     "rust/guard/session/src/guards/builder_brief_hooks.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/resume.rs",
     "rust/guard/session/src/guards/workflow_hooks.rs",
     "rust/guard/session/src/guards/workflow_hooks/tests.rs",
@@ -1952,6 +1956,10 @@
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
     },
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/resume.rs",

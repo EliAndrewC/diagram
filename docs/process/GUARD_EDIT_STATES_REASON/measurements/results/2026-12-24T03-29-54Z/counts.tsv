@@ -1,0 +1,11 @@
+event	count
+blocked/GUARD_EDIT_OK-no-reason	7
+blocked/makefile-marker	1
+blocked/no-marker	224
+escaped/guard-edit-ok	555
+escaped/guard-permit	1026
+reminded/read-reminder	459
+no-marker refusals	224
+the path was read with a reminder in the 24 h before	36
+the path then edited with a reason within the hour (once a run of refusals)	176
+tasks named by the subjects of the commits on develop in the window	1444

@@ -27,6 +27,7 @@ case "$OUT" in *"git setting"*) no_ "a sync-in that passed spoke of a git settin
 ( export "${who[@]}"; cd "$D/main" && echo rogue > rogue && git add -A && git commit -qm rogue )
 OUT=$(syncmain "$D" sync-in); check "a sync-in that stops" 1 $?
 expect_out "git setting merge.plan-review.driver is missing on $D/main - set it: make -C $D/main git-settings"
+expect_out "git setting merge.plan.driver is missing on $D/main - set it: make -C $D/main git-settings"
 }
 
 case_03() {  # 1 s measured 2026-10-11

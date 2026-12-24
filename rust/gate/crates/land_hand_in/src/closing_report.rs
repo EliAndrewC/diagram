@@ -22,7 +22,7 @@ pub type Writer<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
 // # Errors
 // The report's refusal, as it said it.
 pub fn write(tree: &Path, feature: &str) -> Result<(), String> {
-    use l7r_gate_measure_time::measure::feature_report;
+    use l7r_gate_measure_where::measure::feature_report;
     let args: Vec<String> = [feature, "--write", "--root", &tree.to_string_lossy()]
         .iter()
         .map(|a| (*a).to_owned())

@@ -1,0 +1,48 @@
+# 491 T33: the lane crate's tests outside `flow` - each one still at 100 ms or more, or over a real git or process, with why, and where each removed or folded one's decision is checked now. A test moved into its module's `e2e` with the same name is not listed as removed. Milliseconds: the least of five passes of the census's run-binaries.sh command, one test at a time, 2026-12-24, load 47 to 62; one test's time moved up to sixfold between passes on that host, so a test that starts nothing can stand here for the load alone
+test	status	ms	why, or checked by
+segment::tests::e2e::a_real_clone_s_open_snapshot_and_batch_read_as_the_line_shows_them	kept	874	the line over a real repository, which holds the seam's git commands to their meaning for the line (76 git starts)
+end::tests::e2e::a_fix_up_that_is_not_to_be_carried_is_kept_and_named	kept	672	the end's moves of refs, the fix-up's commit kept, read back from git
+end::tests::e2e::a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answered_moot	kept	565	git's cherry-pick stops on a real clash, and staging must not have moved
+asks::tests::e2e::the_programs_answer_as_the_value_told_in_their_place	kept	500	the real git and the tests' value asked the same questions of the same history and compared: what every other test here stands on
+lane::tests::e2e::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line	kept	464	the Makefile's own recipe, run by make, and the commit it makes
+end::tests::e2e::an_ended_batch_s_arrived_fix_up_is_carried_onto_staging	kept	448	git's cherry-pick of the fix-up onto staging, its commit read back
+end::tests::e2e::the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept	kept	431	a real worktree freed, its uncommitted work kept as a commit
+segment::tests::a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue	kept	350	no program started: the line made anew for each state a batch passes through, one after another on one log; each reading takes a few milliseconds of an unoptimized build
+lane::tests::e2e::status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repairs	kept	287	make lane over a real repository: a side branch, a cherry-picked copy and origin/main read by git
+segment::tests::outside::once::a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promotion	kept	273	the repair tools' own question of git (11 starts), asked in the queue's crate through no value here
+lane::tests::the_runner_s_verbs_are_asked_of_the_clone_s_common_directory	kept	269	each runner verb asked once, some answered by the runner's and tools' crates, which ask git themselves (12 starts)
+end::fixup_tree::tests::e2e::a_kept_ref_already_standing_leaves_the_tree_held_and_a_refused_release_is_named	kept	260	a real worktree whose uncommitted work git keeps as a commit under a ref
+hold::tests::a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch	kept	258	a real runner process whose lock and pid the hold reads, and whose end it waits for
+end::tests::e2e::lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_its_hand_ins_waiting	kept	243	the candidate's ref deleted by the end, left by a refused one, and the hand-ins' refs kept
+asks::tests::e2e::a_time_reads_in_the_machine_s_zone_and_none_where_date_cannot_read_it	kept	241	the real date program, for the zone and for a time it cannot read
+lane::stop::tests::the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on	kept	236	two real runner processes, one stopped and one that must live on
+lane::stop::tests::both_live_runners_stopped_at_once_are_named_in_the_last_line	kept	236	two real runner processes, both stopped
+segment::tests::kept::a_blank_redraw_logs_its_cause_beside_the_kept_line	kept	221	a real refresh process that prints nothing: its log line is written by the process that waits for it
+lane::stop::tests::now_with_no_runner_named_stops_neither_and_says_what_each_would_lose	kept	213	two real runner processes that must both live on
+lane::tests::e2e::a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone	kept	199	the correctness tier's runner starts only where git names its two branches, and what starts is a process
+segment::tests::took::lane_211_reads_each_landing_that_took_the_gate_beside_it_as_no_gate_run	kept	182	no program started: the recorded log of one batch, the line made anew at each of its steps
+segment::format::tests::a_draft_s_faults_name_a_misspelt_field_and_an_error_in_a_state_not_reached_now	kept	172	no program started: a template is tried over every state the line can reach, which is the question
+segment::tests::lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_first_numbered	kept	164	no program started: the recorded log of one batch, the line made anew at each of its steps
+lane::ticked_ejected::tests::e2e::a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed	kept	148	origin/main's own tasks file, read from git at that commit
+segment::tests::stuck::a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries	kept	136	no program started: the line made anew for each cause
+segment::tests::promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once_develop_moved	kept	124	no program started: the line made anew for each state of one snapshot
+lane::ticked_ejected::tests::e2e::a_ticked_task_whose_newest_hand_in_is_ejected_is_named	kept	121	origin/main's own tasks file, read from git at that commit
+segment::tests::kept::with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_none_without_one	kept	119	a real refresh process waited for, which is the case asked
+segment::format::tests::tracked::the_tracked_format_reads	kept	109	no program started: the tracked template is read and tried over the states of the line
+segment::tests::outside::once::a_repair_the_stuck_phrase_names_as_running_has_no_mark_and_another_keeps_its_own	kept	108	the queue's crate asks git which tree it reads (4 starts), through no value here
+segment::tests::rebuild::a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuilding_tools_since_its_start	kept	101	no program started: the line made anew for each order of the rebuild's lines; under 100 ms in passes on a quieter host
+hold::tests::e2e::a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase_2_s_base	kept	94	which hand-in waits is read from its done ref and what origin/main holds
+pool_run::tests::a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does	kept	94	a real runner process started by the verb
+hold::tests::wind::a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight	kept	87	a real runner process whose lock and pid the hold reads
+segment::tests::script::a_build_before_cached_falls_back_to_the_plain_segment	kept	58	runs the checked-in script scripts/statusline-segment under bash, which is what is asked
+segment::tests::script::a_build_with_cached_shows_its_line_alone	kept	44	runs the checked-in script scripts/statusline-segment under bash, which is what is asked
+lane::tests::e2e::the_lane_s_command_line_as_the_make_recipe_runs_it	kept	0	no case of its own: the gate binary that the recipe of the test above starts
+segment::tests::a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_none_where_date_cannot_read_it	removed	-	asks::tests::e2e::a_time_reads_in_the_machine_s_zone_and_none_where_date_cannot_read_it
+segment::tests::shown::a_clone_s_open_snapshot_and_batch_are_shown_at_work	removed	-	segment::tests::e2e::a_real_clone_s_open_snapshot_and_batch_read_as_the_line_shows_them
+segment::tests::kept::a_fresh_line_is_shown_and_no_refresh_started	removed	-	segment::tests::kept::a_fresh_line_is_shown_with_no_refresh_and_an_older_one_at_once_with_one_beside_it
+segment::tests::kept::an_older_line_is_shown_at_once_and_a_refresh_started_beside_it	removed	-	segment::tests::kept::a_fresh_line_is_shown_with_no_refresh_and_an_older_one_at_once_with_one_beside_it
+end::tests::a_batch_awaiting_its_fix_up_ended_closes_the_fix_up_s_entry	removed	-	end::tests::e2e::the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept
+end::tests::a_fix_up_that_cannot_be_carried_is_kept_and_named	removed	-	end::tests::e2e::a_fix_up_that_is_not_to_be_carried_is_kept_and_named; its clash half: end::tests::e2e::a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answered_moot
+end::tests::a_fix_up_a_run_dropped_is_kept_not_carried	removed	-	end::tests::e2e::a_fix_up_that_is_not_to_be_carried_is_kept_and_named
+end::tests::a_fix_up_whose_carry_stops_is_filed_for_a_builder	removed	-	end::tests::e2e::a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answered_moot
+end::tests::a_fix_up_filed_as_an_integrate_repair_is_answered_moot_by_the_filing	removed	-	end::tests::e2e::a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answered_moot

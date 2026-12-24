@@ -38,6 +38,8 @@ A page the container cannot fetch is not thereby unreadable - if the GM can open
 and the quote-check runs against the copy; a paywalled text with a public abstract is cited for the abstract's words only;
 what a read copy does NOT say is written down where the claim stands, and the rest labeled GUESS.
 
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 **Asking for one** (feature 313): append it to the canonical download list `research/to-download/` with `make
 download-add FILE=<draft.md>`, one entry per work headed `### NEW. <the work>`: a link to where the session believes it
 lives (`- **[...](https://...)**`), `- Fallback:` with a Google-search link that uniquely finds it, `- **Rests on it:**`
@@ -45,6 +47,7 @@ naming the `research/questions/` files, and `- Blocked by:` - BOTH links, always
 host-wide lock and appends it at the end; the push refuses an entry lost, moved or inserted (`l7r-gate record downloads check`).
 Never write the GM's copy, `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` (`download-copy-hooks.sh` refuses it).
 
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first -->
 ## The GM's two words (feature 313)
 
 The GM marks their copy - downloaded, partial, paywalled, not found, found elsewhere - and says:

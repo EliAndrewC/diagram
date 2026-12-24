@@ -14,10 +14,10 @@
 //
 // A slot's wait or use on a scratch slot directory says `"scratch": true`, and its wait is booked to no category.
 //
-// WHETHER A COMPILE COMPILED: each `build`, `cover-build`, `check`, `lint` and `prewarm` line carries `compiled`, the crates cargo
+// WHETHER A COMPILE COMPILED: each `build`, `cover-build`, `check` and `lint` line carries `compiled`, the crates cargo
 // built afresh - read from its JSON messages ([`JSON`]: a `compiler-artifact` whose `fresh` is false) - so that `make task-time` tells
 // a check with nothing to compile from real work by cargo's word, not by its span. The field is left out where cargo exited non-zero or
-// named no artifact (a fake cargo, a spawn that failed), and on the pre-warm's `l7r-gate` build, whose cargo the launcher runs; the
+// named no artifact (a fake cargo, a spawn that failed); the
 // reader goes by the span for those. WHY JSON and not the `Checking` lines: every pass runs `--quiet`, which prints none. The JSON
 // build leaves the run after it fresh, and a red pass's diagnostics stay rendered on stderr.
 //

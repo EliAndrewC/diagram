@@ -42,6 +42,7 @@ You apply what `process-format` found; you judge nothing it did not. Your input 
 source notes, no sources, no other decision's directory. The next `process-format` run, or the round arbiter's ruling, checks
 your edit (the procedure's close-out).
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Everything you read, run and write is in `TREE`, never in `/diagram`. Use absolute paths, put `cd <TREE> &&` in the same command
 as each `make`, and write every git call as `git -C <TREE>`. Send the reads you already know you need in ONE message.
 
@@ -56,6 +57,7 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      stays as it is, even where you would write it otherwise.
    - A finding placed outside the directory (a test whose behavior the card must state) is applied in the directory's text, as
      its FIX says.
+   <!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
    - A CITATION A FINDING ASKS FOR (495 T34): where step 1 prints `may add one PROCESS: <IDENT>.<rule> comment line in <file>`, add
      that one line there, directly above the code that carries the rule, at its indentation, in the file's comment form (`//`, `#`,
      or `<!-- ... -->` in `.md`), nothing after the rule; `grep -n` the file for the words the FIX names and read only the lines

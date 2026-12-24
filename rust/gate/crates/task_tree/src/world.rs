@@ -26,9 +26,6 @@ pub fn env(dir: &Path) -> Env {
         lock_tries: 1,
         discard: String::new(),
         reason: String::new(),
-        prewarm: true,
-        // off, since the other tests count the handouts' pre-warms; a release's own is tested in `builder_tree/tests/prewarm_idle.rs`
-        prewarm_idle: false,
         sampler: Vec::new(),
         lane_tree: String::new(),
         apply: Vec::new(),
@@ -57,10 +54,6 @@ pub fn env(dir: &Path) -> Env {
 // The guard wrapper of [`world`]: called at all, it leaves `<tree>.guard-built` beside the tree it runs from.
 const GUARD_WRAPPER: &str =
     "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
-
-// The gate wrapper of `warm_world`: it notes its words in `<tree>.prewarm` beside the tree it runs from.
-#[cfg(test)]
-pub(crate) const GATE_WRAPPER: &str = "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && echo \"$@ in $(pwd)\" >> \"$tree.prewarm\"\n";
 
 // The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
 pub fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
@@ -193,26 +186,23 @@ pub fn staged(dir: &Path) -> Env {
         origin: true,
         staged: true,
         develop: true,
-        prewarm: false,
         land: doors(dir),
         apply: apply(dir),
         ..env(dir)
     }
 }
 
-// Catches a wrapper that outlives its temporary directory leaving a `.guard-built` or a `.prewarm` in the directory it was started
-// from: its tree gone, it writes nothing there.
+// Catches a wrapper that outlives its temporary directory leaving a `.guard-built` in the directory it was started from:
+// its tree gone, it writes nothing there.
 #[test]
 fn a_wrapper_whose_tree_is_gone_writes_nothing() {
     let dir = l7r_base::tempdir::TempDir::new("wrapper-gone");
-    for wrapper in [GUARD_WRAPPER, GATE_WRAPPER] {
-        let out = std::process::Command::new("sh")
-            .args(["-c", wrapper])
-            .arg(dir.path().join("gone/scripts/hooks/wrapper.sh"))
-            .current_dir(dir.path())
-            .output()
-            .unwrap();
-        assert!(!out.status.success());
-        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
-    }
+    let out = std::process::Command::new("sh")
+        .args(["-c", GUARD_WRAPPER])
+        .arg(dir.path().join("gone/scripts/hooks/wrapper.sh"))
+        .current_dir(dir.path())
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
 }
