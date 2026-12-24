@@ -41,6 +41,7 @@ mod lock_wait;
 mod merge_back;
 mod moved;
 mod onto_staging;
+mod owed_pass;
 mod priority;
 mod promotion;
 mod relaid;

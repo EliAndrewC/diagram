@@ -888,6 +888,86 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "8b70cdac7eaa08b669d5b6265d58a59e1a865a234df2f7752ffc8bab5653f2a9",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A",
+     "summary": "A push that names no landing and is not the lane's, and make land-tooling, refuse on every pass with no row, another open task's included.",
+     "class": "within",
+     "why": "It is 371 FR-004 as written: the push refuses while a pass has no row. It removes an exemption rather than adding one."
+    },
+    {
+     "id": "A-lane",
+     "summary": "The lane's push stays unchanged: it answers for its batch's own tasks alone, though every push is now the lane's.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004 says the push refuses while any pass has no row. Asked literally of the lane, it would hold each batch on passes of tasks still in flight, whose rows their own hand-ins write, and gain the log nothing. The purpose, a log of how often checks pay off, is kept because every pass still meets a stop: an open task's at its hand-in, every other at the filing item B adds. The exemption is the standing one the section cites (461 T122, T124), not one this plan creates."
+    },
+    {
+     "id": "B-stop",
+     "summary": "make file-staged MSG= refuses, before committing anything, while a pass tied to no open task has no row.",
+     "class": "within",
+     "why": "It restores a refusal for the session's own passes at the stop the task line names. FR-004's 'never refuses an unrelated commit' is about the per-commit report, which stays a report; the filing is what took the place of the session's push."
+    },
+    {
+     "id": "B-open-tasks",
+     "summary": "The filing does not ask for passes tied to an open task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's hand-in asks for them and writes their rows; once the task is ticked or withdrawn they are tied to no open task and the filing asks. None is lost."
+    },
+    {
+     "id": "B-wait",
+     "summary": "The filing asks only for passes dated before yesterday (FILING_WAIT_DAYS 1, a GUESS).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pass of a session still running may have no verdict to record yet, and a row written early for one is written again at that session's end, which would count the check twice in the totals the GM asked for. The wait delays the refusal and drops no pass: each is told at every commit and refused on once old."
+    },
+    {
+     "id": "C-committed",
+     "summary": "COMMITTED=1 filings (the tier-cycle's, the close-out's, make task-add's) are not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These file a commit a tool has already made and are not the session's own stop, which is what the task line asks to use. The same passes are asked for at the session's next MSG filing."
+    },
+    {
+     "id": "C-tick",
+     "summary": "make tick is not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick records one task's state. A pass left by the ticked task becomes tied to no open task and is refused on at the session's next filing once old, so nothing leaves the log."
+    },
+    {
+     "id": "C-other-trees",
+     "summary": "A paperwork dispatch's tree and the pages tree's queue are not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They are not the session's filings and would be refused over passes that are not theirs. The section's count, taken in one tree, includes page sessions' passes, so the coordinator's filing sees and asks for them."
+    },
+    {
+     "id": "C-arbiter",
+     "summary": "The arbiter's row filed with MSG from the coordinator's tree is asked; refused, it is left written for the named command to file.",
+     "class": "within",
+     "why": "It applies the rule with no carve-out."
+    },
+    {
+     "id": "D",
+     "summary": "The escape is LEDGER_ROWS_OK with a reason, held to the push's floor and logged at each use.",
+     "class": "within",
+     "why": "FR-004 requires an escape that states a reason and is recorded."
+    },
+    {
+     "id": "E",
+     "summary": "The lane's and hand-in's notes name the session's filing in place of its own push.",
+     "class": "within",
+     "why": "Wording made true to what the change does."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1151,6 +1231,18 @@
   },
   "### T62 Approach (checklist part A)": {
    "sha256": "96a207e503ff591fe45bbad9782379d2e00a369531cf75d5ec82eb8aab844205",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (the session's own passes are asked at its filing, and a push that is not the lane's asks for every pass)": {
+   "sha256": "0a99e98ef44823e16139299ef3dbd703372b1ec29cb9c0df08c2101b9b8f96b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "f558faa028ac78b18e473d7d40059db86ec68fabf6f3b47b95c407a84ebee0a8",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -3024,6 +3116,88 @@
      "summary": "lane_wake/silent.rs and lane_watch watchdog/still.rs left as they are",
      "class": "within",
      "why": "Outside the task's guard. On the plan's account they judge a tree's builder, which may start no workflow, and a label with a fallback, so no wrong outcome is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T71 (the session's own passes are asked at its filing, and a push that is not the lane's asks for every pass)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A",
+     "summary": "A push that names no landing and is not the lane's, and make land-tooling, refuse on every pass with no row, another open task's included.",
+     "class": "within",
+     "why": "It is 371 FR-004 as written: the push refuses while a pass has no row. It removes an exemption rather than adding one."
+    },
+    {
+     "id": "A-lane",
+     "summary": "The lane's push stays unchanged: it answers for its batch's own tasks alone, though every push is now the lane's.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004 says the push refuses while any pass has no row. Asked literally of the lane, it would hold each batch on passes of tasks still in flight, whose rows their own hand-ins write, and gain the log nothing. The purpose, a log of how often checks pay off, is kept because every pass still meets a stop: an open task's at its hand-in, every other at the filing item B adds. The exemption is the standing one the section cites (461 T122, T124), not one this plan creates."
+    },
+    {
+     "id": "B-stop",
+     "summary": "make file-staged MSG= refuses, before committing anything, while a pass tied to no open task has no row.",
+     "class": "within",
+     "why": "It restores a refusal for the session's own passes at the stop the task line names. FR-004's 'never refuses an unrelated commit' is about the per-commit report, which stays a report; the filing is what took the place of the session's push."
+    },
+    {
+     "id": "B-open-tasks",
+     "summary": "The filing does not ask for passes tied to an open task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's hand-in asks for them and writes their rows; once the task is ticked or withdrawn they are tied to no open task and the filing asks. None is lost."
+    },
+    {
+     "id": "B-wait",
+     "summary": "The filing asks only for passes dated before yesterday (FILING_WAIT_DAYS 1, a GUESS).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pass of a session still running may have no verdict to record yet, and a row written early for one is written again at that session's end, which would count the check twice in the totals the GM asked for. The wait delays the refusal and drops no pass: each is told at every commit and refused on once old."
+    },
+    {
+     "id": "C-committed",
+     "summary": "COMMITTED=1 filings (the tier-cycle's, the close-out's, make task-add's) are not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These file a commit a tool has already made and are not the session's own stop, which is what the task line asks to use. The same passes are asked for at the session's next MSG filing."
+    },
+    {
+     "id": "C-tick",
+     "summary": "make tick is not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick records one task's state. A pass left by the ticked task becomes tied to no open task and is refused on at the session's next filing once old, so nothing leaves the log."
+    },
+    {
+     "id": "C-other-trees",
+     "summary": "A paperwork dispatch's tree and the pages tree's queue are not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They are not the session's filings and would be refused over passes that are not theirs. The section's count, taken in one tree, includes page sessions' passes, so the coordinator's filing sees and asks for them."
+    },
+    {
+     "id": "C-arbiter",
+     "summary": "The arbiter's row filed with MSG from the coordinator's tree is asked; refused, it is left written for the named command to file.",
+     "class": "within",
+     "why": "It applies the rule with no carve-out."
+    },
+    {
+     "id": "D",
+     "summary": "The escape is LEDGER_ROWS_OK with a reason, held to the push's floor and logged at each use.",
+     "class": "within",
+     "why": "FR-004 requires an escape that states a reason and is recorded."
+    },
+    {
+     "id": "E",
+     "summary": "The lane's and hand-in's notes name the session's filing in place of its own push.",
+     "class": "within",
+     "why": "Wording made true to what the change does."
     }
    ]
   }

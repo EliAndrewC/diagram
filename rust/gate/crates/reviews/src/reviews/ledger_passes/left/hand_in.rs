@@ -40,14 +40,14 @@ pub fn held(repo: &Path, landing: &Landing) -> bool {
         })
 }
 
-// The note line of a hand-in's refusal: how many passes, tied to none of the tasks handed in, were left to the session's own push;
+// The note line of a hand-in's refusal: how many passes, tied to none of the tasks handed in, were left to the session's own filing;
 // "" where none was.
 #[must_use]
 pub fn note(landing: &Landing, left: usize) -> String {
     if left == 0 {
         return String::new();
     }
-    format!("ledger-owed: the hand-in of {} {}: {left} pass(es) tied to none of its tasks left to the session's own push, which refuses them (461 T124)\n", landing.feature, landing.tasks.join(","))
+    format!("ledger-owed: the hand-in of {} {}: {left} pass(es) tied to none of its tasks left to the session's own filing (make file-staged), which refuses them once a day old (461 T124)\n", landing.feature, landing.tasks.join(","))
 }
 
 #[cfg(test)]
