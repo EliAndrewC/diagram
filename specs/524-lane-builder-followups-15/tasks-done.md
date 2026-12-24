@@ -32,6 +32,9 @@
 - [x] T29 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T79, the conversion of `POOL_TREE_PREWARMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T84, the conversion of `PYTHON_FUNCTION_STATEMENT_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T38 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T85, the conversion of `PYTHON_TYPECHECK_ONE_SHOT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
