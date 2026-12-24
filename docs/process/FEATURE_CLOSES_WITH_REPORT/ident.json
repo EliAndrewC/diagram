@@ -1,31 +1,31 @@
 {
   "label": "CONVENTION",
+  "summary": "No route closes a feature without its report and the measurements other specs carried to it",
   "values": [
     {
       "name": "INLINE",
       "value": 16384,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/guard/shared/records/src/features/archive/report.rs:INLINE"
     }
   ],
-  "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
-  ],
+  "triggers": [{"kind": "event", "case": "CLOSE_OK used in more than 10% of the last 50 landed tasks (each escape counted as a task of its own, an upper bound; make guard-log, rule close-ok), or a feature found closed with no report or without a carried key"}],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/closing.rs cites it"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/records/src/features/archive/report.rs cites it at its knob constant(s)"
-    }
+    {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/closing.rs gives the reasons a feature may not close"},
+    {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick.rs, rust/gate/crates/reviews/src/reviews/gm_review.rs and rust/gate/crates/cohort/src/push.rs refuse the last tick, the GM's box and the push with them"},
+    {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/report.rs cuts a large report"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [{"kind": "tool", "what": "the closed features the check asks that have no report.md, the carried keys that stand, and the closing-owes and close-ok rows of make guard-log, by the commands in a run's commands.txt"}],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/cohort/src/close_check/tests.rs", "why": "the path resolver and the process form of the command"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push table's runner and its other rows: each gate's own delta, the passes kept, the words of a refusal"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass and its other refusals"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/", "why": "the first pass at a hand-in, and what it shares with the push in its other rows"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/closing/tests.rs", "why": "the number reader and the errors the check raises; an_open_tooling_fix_holds_the_feature_until_settled is ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held's"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs", "why": "the GM's review rows, their verdicts and the question queue"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "the tick's other refusals, its archive and its ejected tasks"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests/", "why": "the tick at a filing, at a briefed tier, of a late note, of a split file and of a procedure task; the fix_ files are ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held's"},
+    {"tests": "rust/guard/shared/records/src/features/tests.rs", "why": "the state rule's other arms and the readers of the spec, the vocabulary and the started tasks"}
+  ]
 }

@@ -38,6 +38,9 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 - Every task is `research: rendering` or `research: physical`; a physical task carries the boxes
   `research pass`, `source-reader confirmed`, `recorded and cited`, `quote-check confirmed` and
   `source-applicability confirmed`, ticked before the task is (`rust/gate/crates/checks/src/checks/documents/research_boxes.rs`, the port of `tests/test_task_research_boxes.py`, feature 449 T131).
+<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks -->
+<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->
+<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held -->
 - Every feature ends with `make feature-report F=NNN WRITE=1` - where its time and dispatches went, from the hooks' event
   log; its last `make tick`, a closing status line and `make gm-reviewed` refuse without it, and without any measurement
   another spec carried to it (`Carried: SC-nnn -> NNN <key>`). A feature lands with the GM's review open when it has a row

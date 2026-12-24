@@ -498,6 +498,7 @@ fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
 }
 
 // The closing row's refusal ends the run, and its guard-log row lands in the crate's scratch log, never under `$HOME`.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_closing_refusal_ends_the_run() {
     let root = tree();

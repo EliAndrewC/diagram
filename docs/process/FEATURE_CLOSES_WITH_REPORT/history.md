@@ -1,11 +1,38 @@
-# FEATURE_CLOSES_WITH_REPORT: history
+## No close without the report and the carried keys (375 FR-009, FR-014, 375 D13)
 
-Append-only: one dated entry a change.
+- **Weighed**: which routes ask, and what the features already closed owe.
+- **Taken**: one check asked by every closing route, `every_route_asks`, for the report, `report_stands`, and the carried keys,
+  `carried_key_held`; the features closed at its landing listed once, `earlier_closed_exempt`, and nothing else exempt.
+- **Taken**: `CLOSE_OK` at the push alone, `push_escape`, its reason held to the floor and recorded (375 amendment 2).
+- **Reopens**: `CLOSE_OK` used in more than 10% of the last 50 landed tasks (each escape counted as a task of its own, so an upper
+  bound; `make guard-log`, rule `close-ok`), or a feature found closed with no report or without a carried key. The share and the
+  window are a GUESS.
+- **Measurements**:
+  - `measurements/results/2026-12-24T06-14-10Z/` - 127 of 377 closed features are asked by the check: 123 have a report, and
+    456, 457, 458 and 466 have none, so this entry's second Reopens case is met (filed as 522 T36). The 4 carried keys all stand.
+    `CLOSE_OK` was never recorded.
 
-## 2026-12-07
+## A large report cut into an index and parts (462 T555)
 
-Made by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "NO ROUTE CLOSES A FEATURE WITHOUT ITS REPORT AND ITS CARRI" (line 7). Cited by `rust/gate/crates/reviews/src/reviews/closing.rs`.
+- **Weighed**: a report kept whole, against one cut at its tables' rows; 451's `report.md` was 1,496,878 bytes, nearly all in a
+  few tables.
+- **Taken**: the cut, `large_report_cut`, with `INLINE` at 16 KiB, a GUESS beside 451's sections. `report.md` stays as the
+  index, so `report_stands` holds.
+- **Reopens**: a report whose index moves most of its sections to parts, which would say `INLINE` is set too low.
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+## The cut at the md-size bar, with or without `archive/` (477 T245)
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `INLINE` (line 31). Cited now by `rust/guard/shared/src/speckit/archive/report.rs` `INLINE`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `INLINE` 16384 (at `rust/guard/shared/src/speckit/archive/report.rs:INLINE`). No knob's value moved.
+- **Weighed**: cutting a report past 65,536 bytes, and only in a feature that has an `archive/` folder, against cutting every
+  report at the md-size bar.
+- **Rejected**: the larger bound and the folder's condition: 484's 27,274-byte `report.md` went out whole and turned lane-354 red
+  on `md-size`.
+- **Taken**: 20,000 bytes for every file the writer leaves, the index among them, `large_report_cut`.
+- **Reopens**: a change of the md-size bar.
+
+## A feature with only the GM's box open (477 T07)
+
+- **Weighed**: writing the checks 385 and 413 owed, against changing when such a feature reads closed.
+- **Rejected**: mending 385 and 413 inside that task: their checks are those features' own work.
+- **Taken**: such a feature reads closed only where the check passes, and in progress, saying what it owes, where it does not; a
+  bound on what the push asks under `every_route_asks`.
+- **Reopens**: a push refused for a feature whose one open box is the GM's review.

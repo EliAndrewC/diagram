@@ -251,6 +251,7 @@ fn no_dir(feature: &str, root: &Path) -> Reply {
 }
 
 // The closing check at the tick that would close the feature: may it close? The refusal goes to `err`.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 fn closing(ask: &Ask, err: &mut String) -> Raise<bool> {
     let reasons = closing_reasons(ask)?;
     if reasons.is_empty() {

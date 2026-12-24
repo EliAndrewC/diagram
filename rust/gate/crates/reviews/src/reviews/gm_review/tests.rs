@@ -477,6 +477,7 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
     assert_eq!(found[1]["finding"], json!("overturned by the GM: the fix"));
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_closing_check_stands_before_the_gms_last_box() {
     let d = dir("gm-reviewed-close");
@@ -707,6 +708,7 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
 
 // A tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's last open one
 // and no closing check is asked. The box is ticked in tasks.md, where it stays.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};

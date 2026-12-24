@@ -127,6 +127,7 @@
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
