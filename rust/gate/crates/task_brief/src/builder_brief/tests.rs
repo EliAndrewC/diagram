@@ -785,7 +785,9 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
     assert!(covered.contains(&format!("{note}{wait}")), "{covered}");
     let linted = at(&["rust/x lint"]);
     assert!(!linted.contains(note), "{linted}");
-    assert!(linted.contains(&format!("the landing tier's.{wait}")),);
+    // a repair's line leaves the landing tier's checks to common.md, which says them whole
+    let short = format!("SUITE=<guard changed>`.{wait}");
+    assert!(linted.contains(&short), "{linted}");
 }
 
 // A fix's ask of 9001 for repair r3.

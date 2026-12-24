@@ -72,7 +72,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(r.stdout.contains(
         "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.\n"
     ));
-    let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {at} onto it");
+    let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {at} onto it");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
     assert!(r.stdout.contains("Read first: scripts/container/builder/common.md, fixup.md. Scratch files: `/tmp/9001-t01-*`."));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);

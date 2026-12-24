@@ -366,6 +366,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "round-arbiter"
+  },
+  "### T75 (a repair's brief block over the prefix guard's 2,000 characters)": {
+   "sha256": "e7f16e7d8650813679ff58d7ea82c019c1a9f1533b8a7c78a15c28b491118636",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "efc9fefe7e9ef7d8f4e8bc649a29554975498eb9f154424fa7624fff2b407576",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2760,6 +2772,116 @@
    "tasks": [
     "T58"
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 (a repair's brief block over the prefix guard's 2,000 characters)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-fit-where-built",
+     "summary": "The cap is met in the brief's own `block`, for a block with a REPAIR line alone; every other block is unchanged",
+     "class": "within",
+     "why": "The task asks for a repair's block to pass the cap; kinds with no REPAIR line are not its subject."
+    },
+    {
+     "id": "D2-task-list-once",
+     "summary": "Tree line says `held for r<n>`; past the stated counts the plan-section and hand-in lines name the first line's tasks; the marker keeps the whole list",
+     "class": "within",
+     "why": "Drops repeats of a list the block still prints whole once, which is the task's 'drop a standing line'."
+    },
+    {
+     "id": "D3-stop-point-words",
+     "summary": "The STOP POINT names the REPAIR line's work, and the changes-left clause loses spare words",
+     "class": "within",
+     "why": "A repair's block prints no SHAPE line, so nothing the builder can use is lost."
+    },
+    {
+     "id": "D4-cut-reading",
+     "summary": "A block still over has its reading cut at a word, never under 160 characters, says it is cut and gives the grep that prints the entry whole",
+     "class": "within",
+     "why": "The task says to shorten the REPAIR line; the whole entry stays one stated command away, and what to do and where the tree stands are never cut."
+    },
+    {
+     "id": "D5-queue-offer-left",
+     "summary": "`Repair::read` and the queue's offer are left alone",
+     "class": "within",
+     "why": "The cap holds the brief only."
+    },
+    {
+     "id": "D6-done-at-three-tasks",
+     "summary": "Done is measured only on recorded entries of three tasks or fewer (Approach item 9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task and the section's own goal cover any repair. 158 of the 702 recorded entries have more than three tasks and 150 of them are over the cap, more than half of the 273 (tallied from the section's /tmp/491-t75-probe.tsv, 2026-12-23). The Bound's reason speaks of dozens of tasks; 102 of the 158 have 4 to 12, 94 over, and no reason is given for leaving those out of the done measure."
+    },
+    {
+     "id": "D7-dozens-of-tasks-left-over",
+     "summary": "A block whose marker lists dozens of tasks may still pass the cap; the number left is only stated in the report",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Such a repair's second dispatch is still refused as a repeat, the defect this task exists to end. The reason given, that the guards read the marker's list, is a property of this project's own tooling and not an impossibility, and the section shows no reason the marker or its reader cannot change. It names no task for the rest and answers 'Found and left? none' while leaving it."
+    }
+   ],
+   "tasks": [
+    "T75"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 (a repair's brief block over the prefix guard's 2,000 characters)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-fit-where-built",
+     "summary": "The block is fitted to the cap in the brief's `block`, for blocks with a REPAIR line alone; Repair::read and every other kind of block are unchanged",
+     "class": "within",
+     "why": "The task is a repair's brief block; the queue's offer is under no cap and the other kinds are length-tested already."
+    },
+    {
+     "id": "D2-standing-words-dropped",
+     "summary": "A repair's block leaves out what common.md and its kind's file already say, and a fix-up's the file-what-you-find line its STOP POINT and fixup.md forbid",
+     "class": "within",
+     "why": "The task line names dropping a standing line for a repair as a means; the words stay where the builder reads them, and the fix-up line contradicted its own instructions."
+    },
+    {
+     "id": "D3-task-list-once",
+     "summary": "The tree line says held for r<n> with several tasks and the hand-in's T= points at the first line past three; the marker keeps the whole list",
+     "class": "within",
+     "why": "Shortening as the task asks; the whole list still stands in the same block, so nothing is lost."
+    },
+    {
+     "id": "D4-reading-cut-with-grep",
+     "summary": "A block still over has its growing part (the reading, or a fix-up's refused rows then reds) cut at a word, never under 120 characters, saying it is cut and giving the grep that prints the entry whole",
+     "class": "within",
+     "why": "The task asks for the REPAIR line to be shortened; the full text is one stated command away, and what to do and where the tree stands are never cut."
+    },
+    {
+     "id": "D5-second-line-for-long-lists",
+     "summary": "A block its task list alone takes past the cap stays over 2,000 characters whole and gets a line `Briefed at <time>.`, so the repeated run after the marker is under the cap (37 of 702 recorded entries)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the literal reading (the whole block under 2,000). The literal reading cannot be met for the long lists while the marker keeps the list its readers parse: 943 characters of list for 118 tasks beside a remainder of 1,734 with its growing part already cut. The purpose, a stopped repair briefed again and not refused, is met for these entries too, and the cap still holds on what is repeated after the marker: the longest remainder is 1,924 in the plan's own probe file. It rests on the plan's statement that the guard compares runs of whole lines, and on the time differing between two briefings; neither was checked in this review."
+    },
+    {
+     "id": "D6-marker-not-shortened",
+     "summary": "The task list is not shortened in the marker, since the hooks, usage reports and lane runner read the tasks from it",
+     "class": "within",
+     "why": "The means is left open by the task; the refusal ends without it."
+    },
+    {
+     "id": "D7-done-on-every-entry",
+     "summary": "Done is that no recorded entry, whatever its count of tasks, gives a second briefing 2,000 characters to repeat: 702 of 702",
+     "class": "within",
+     "why": "Replaces the bound of three tasks or fewer ruled NOT LEGITIMATE in round 1, and the dozens-of-tasks remainder is no longer left over; the probe file shows 0 of 702 at 2,000 or over."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3085,6 +3207,57 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T75": {
+   "section_sha256": "fe68d6ddbc2ff2da76f5447626623ee53268f0df6d8b0c7bdcb664f8c48ecfc7",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-fit-where-built",
+     "summary": "The block is fitted to the cap in the brief's `block`, for blocks with a REPAIR line alone; Repair::read and every other kind of block are unchanged",
+     "class": "within",
+     "why": "The task is a repair's brief block; the queue's offer is under no cap and the other kinds are length-tested already."
+    },
+    {
+     "id": "D2-standing-words-dropped",
+     "summary": "A repair's block leaves out what common.md and its kind's file already say, and a fix-up's the file-what-you-find line its STOP POINT and fixup.md forbid",
+     "class": "within",
+     "why": "The task line names dropping a standing line for a repair as a means; the words stay where the builder reads them, and the fix-up line contradicted its own instructions."
+    },
+    {
+     "id": "D3-task-list-once",
+     "summary": "The tree line says held for r<n> with several tasks and the hand-in's T= points at the first line past three; the marker keeps the whole list",
+     "class": "within",
+     "why": "Shortening as the task asks; the whole list still stands in the same block, so nothing is lost."
+    },
+    {
+     "id": "D4-reading-cut-with-grep",
+     "summary": "A block still over has its growing part (the reading, or a fix-up's refused rows then reds) cut at a word, never under 120 characters, saying it is cut and giving the grep that prints the entry whole",
+     "class": "within",
+     "why": "The task asks for the REPAIR line to be shortened; the full text is one stated command away, and what to do and where the tree stands are never cut."
+    },
+    {
+     "id": "D5-second-line-for-long-lists",
+     "summary": "A block its task list alone takes past the cap stays over 2,000 characters whole and gets a line `Briefed at <time>.`, so the repeated run after the marker is under the cap (37 of 702 recorded entries)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the literal reading (the whole block under 2,000). The literal reading cannot be met for the long lists while the marker keeps the list its readers parse: 943 characters of list for 118 tasks beside a remainder of 1,734 with its growing part already cut. The purpose, a stopped repair briefed again and not refused, is met for these entries too, and the cap still holds on what is repeated after the marker: the longest remainder is 1,924 in the plan's own probe file. It rests on the plan's statement that the guard compares runs of whole lines, and on the time differing between two briefings; neither was checked in this review."
+    },
+    {
+     "id": "D6-marker-not-shortened",
+     "summary": "The task list is not shortened in the marker, since the hooks, usage reports and lane runner read the tasks from it",
+     "class": "within",
+     "why": "The means is left open by the task; the refusal ends without it."
+    },
+    {
+     "id": "D7-done-on-every-entry",
+     "summary": "Done is that no recorded entry, whatever its count of tasks, gives a second briefing 2,000 characters to repeat: 702 of 702",
+     "class": "within",
+     "why": "Replaces the bound of three tasks or fewer ruled NOT LEGITIMATE in round 1, and the dozens-of-tasks remainder is no longer left over; the probe file shows 0 of 702 at 2,000 or over."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }
