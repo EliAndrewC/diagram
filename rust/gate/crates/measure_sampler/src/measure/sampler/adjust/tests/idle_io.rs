@@ -39,6 +39,7 @@ fn hist(row: &serde_json::Value, end: u64, secs: u64) -> Vec<Seen> {
         .collect()
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn an_idle_container_s_io_wait_alone_steps_nothing_down() {
     for row in [at_2204(), at_2236()] {
@@ -47,6 +48,7 @@ fn an_idle_container_s_io_wait_alone_steps_nothing_down() {
     }
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_container_over_its_cpu_line_still_steps_down_its_io_reported() {
     let row = row(&[("dc6e13224c48", [24.5, 6.95, 4.25], 2.5)]);

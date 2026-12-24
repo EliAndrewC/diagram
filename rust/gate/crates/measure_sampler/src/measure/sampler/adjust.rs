@@ -402,6 +402,7 @@ impl Last {
 }
 
 // The rule of the opening comment, under the knobs `deciding` holds.
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 #[must_use]
 pub fn decide_rule(
     hist: &[Seen],

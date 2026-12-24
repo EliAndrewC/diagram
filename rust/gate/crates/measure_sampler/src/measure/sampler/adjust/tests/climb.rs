@@ -28,6 +28,7 @@ fn climbing(climb: usize) -> Deciding {
     }
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_lifted_cap_takes_the_count_to_the_ceiling_in_one_step_once_its_window_has_passed() {
     // two steps owed, the rest of the room a ceiling raised meanwhile
@@ -42,6 +43,7 @@ fn a_lifted_cap_takes_the_count_to_the_ceiling_in_one_step_once_its_window_has_p
     assert_eq!(decide_owed(&whole, 3, 8, soon, 10, owed), None);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_whose_reason_still_stands_is_kept_and_the_rest_given_back() {
     // a busy container five minutes ago: its own two steps stand, the process slots' three are given back
@@ -66,6 +68,7 @@ fn a_step_whose_reason_still_stands_is_kept_and_the_rest_given_back() {
     assert_eq!(decide_owed(&h, 3, 8, None, 10, stands), None);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_ceiling_raised_over_a_lowered_limit_is_reached_but_for_the_one_step_that_stands() {
     let h = capped_until(NOW + 10);
@@ -79,6 +82,7 @@ fn a_ceiling_raised_over_a_lowered_limit_is_reached_but_for_the_one_step_that_st
     assert_eq!((up.to, up.owed), (3, first));
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_knob_bounds_one_step_up() {
     let h = hist(NOW, HOST_UP_S, calm);
@@ -94,6 +98,7 @@ fn the_knob_bounds_one_step_up() {
     assert_eq!(step(0, 4, owed), (8, Owed::default()));
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_down_waits_for_no_gap_after_a_step_up_and_for_one_after_a_step_down() {
     let h = hist(
@@ -116,6 +121,7 @@ fn a_step_down_waits_for_no_gap_after_a_step_up_and_for_one_after_a_step_down() 
 }
 
 // The sampler itself: the record's step read as up or down, and the knob read from the clone's record.
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_sampler_climbs_by_the_recorded_knob_and_steps_down_at_the_next_sample() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-climb");

@@ -57,6 +57,7 @@ fn run(common: &std::path::Path) -> Option<String> {
     said
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn with_the_knob_on_build_slot_waits_step_nothing_down() {
     // with the knob unread, the slot waits held over their line for 10 min would step 5 to 4
@@ -98,6 +99,7 @@ const SLOT_ONLY_REPORTED: Deciding = Deciding {
     ..Deciding::ALL
 };
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down() {
     let h = hist(10_000, HOST_UP_S, slow);

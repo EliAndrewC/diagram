@@ -10,6 +10,13 @@
       "at": "rust/guard/shared/lane/src/builder_auto.rs:BUILDERS"
     },
     {
+      "name": "FLOOR",
+      "value": 2,
+      "date": "2026-11-30",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/builder_auto.rs:FLOOR"
+    },
+    {
       "name": "CAP",
       "value": 4,
       "date": "2026-12-07",
@@ -49,7 +56,11 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task_tree/src/builder_tree/count.rs refuses a light tree at the light builders' count"
+      "what": "rust/gate/crates/task_tree/src/builder_tree/count.rs refuses a new tree at the builder count, and a light tree at the light builders' count"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs steps the count kept filled down and back up"
     }
   ],
   "self_assessment": [
@@ -60,16 +71,48 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
-      "why": "the handout's refusal at the builder count and what passes it, which no decision records yet (523 T94 rules on its owner); the light count's test there names its rule"
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_row_is_read_for_its_host_and_its_busy_others",
+      "why": "a sample's row parsed; what the reading steps is asserted by the tests that name the rule"
+    },
+    {
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_they_grow",
+      "why": "how the slot-wait reading is computed from the event logs, not what it steps"
+    },
+    {
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten_shorter",
+      "why": "a log's reading by whole lines, plumbing"
+    },
+    {
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs::a_limit_changed_while_no_sampler_ran_is_said_by_the_next",
+      "why": "the line that says the memory limit changed, not a step"
+    },
+    {
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs::a_change_is_told_only_where_both_limits_are_known",
+      "why": "the line that says the memory limit changed, not a step"
+    },
+    {
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/mirror.rs::a_sampler_re_run_takes_its_history_back_from_its_own_samples_file",
+      "why": "the sampler's history kept over its re-run, plumbing"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/handout/tests.rs::each_refusal_is_said_in_the_handout_s_words",
+      "why": "the wording of a refusal"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/handout/tests.rs::a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_them",
+      "why": "the wording of the queue's walk, POOL_TREES_KEPT_BUSY's"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/handout/tests.rs::the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one",
+      "why": "a seam: which reading of the trees the owed repairs are taken from"
+    },
+    {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs::a_ticked_task_s_tree_is_named_held_before_the_count_refuses",
+      "why": "the order of two messages: a ticked task's held tree is named ahead of the refusal"
     },
     {
       "tests": "rust/guard/shared/base/src/builder_pool.rs",
       "why": "the registry's reading and writing and the trees' roles and names, plumbing no rule of this card states; the cap's test names its rule"
-    },
-    {
-      "tests": "rust/guard/shared/lane/src/builder_auto.rs::a_stepped_count_holding_the_pool_under_the_recorded_one_is_said_with_its_reading_and_age",
-      "why": "the line that says a stepped count holds the pool, part of the sampler's steps, which no decision records yet (523 T94)"
     },
     {
       "tests": "rust/guard/shared/lane/src/builder_auto.rs::the_machine_s_own_processes_answer_for_the_stepped_count",
