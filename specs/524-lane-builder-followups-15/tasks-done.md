@@ -47,3 +47,6 @@
 - [x] T57 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T88, the conversion of `RECIPE_COMMENT_NEVER_RUNS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T65 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T90, the conversion of `RECORD_CHECKS_OWED_BY_WORDS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

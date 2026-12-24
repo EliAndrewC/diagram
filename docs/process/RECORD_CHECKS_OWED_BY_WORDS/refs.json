@@ -240,12 +240,16 @@
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/why.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/523-T90.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+    "docs/records/review-ledger/2026-12-120.md",
     "research/CLAUDE.md",
     "research/citing.md",
     "research/editing-the-record.md",
@@ -306,6 +310,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "461 T34"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "462 T592"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
@@ -496,6 +504,70 @@
     {
       "file": ".claude/agents/translation-check.md",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
     },
     {
       "file": "research/CLAUDE.md",
