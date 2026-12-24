@@ -253,3 +253,4 @@
 {"id": "RN-253", "source": "docs/process/reviewer-notes.md", "anchor": "The coordinating session's turns are counted by what started them", "status": "UNCOVERED", "returns": []}
 {"id": "RN-254", "source": "docs/process/reviewer-notes.md", "anchor": "A limit on the machine is set by the work finished, and is meant to be hit now and then", "status": "UNCOVERED", "returns": []}
 {"id": "RN-255", "source": "docs/process/reviewer-notes.md", "anchor": "Where load exposes a bug, the load is kept on until the bug is found and mended for good", "status": "UNCOVERED", "returns": []}
+{"id": "RN-256", "source": "docs/process/reviewer-notes.md", "anchor": "Work that meets what was already ruled to be high priority is given it when it is found, without the GM naming it", "status": "UNCOVERED", "returns": []}

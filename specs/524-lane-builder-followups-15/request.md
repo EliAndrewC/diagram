@@ -99,3 +99,13 @@ rerun those at once; if they pass, promote the batch and report the unreliable t
 - After check-3873 no batch ran for about 6 minutes, while develop was probed and the red crate run again.
 - A red batch is followed by a new snapshot that runs its checks from the start.
 - Hand-fix sessions carrying the critical mark took the compile slot kept for promotion.
+
+## 2026-12-24: work that meets the rules for high priority gets it without the GM saying so (RN-256)
+
+The GM, about 12:00 PM ET, asking after the crate splits found the evening before:
+
+> My guess is that it didn't get worked, just because in general, my experience has been that identifying something as a huge savings does not cause it to get prioritized, even though it is supposed to. And since I never explicitly said, "Hey, make this your highest priority," then you probably just did other stuff instead.
+
+And at about 12:03 PM:
+
+> Okay, so more generally, this is probably a good thing to pass to our process reviewer notes, because the general pattern here is we identify something that would be extremely high impact. We talk about the impact it would have. We measure the impact it would have. We say that things that are high impact like this should be prioritized. But then, because I do not explicitly say, "Okay, and so as per our logic, this should be high priority," right? Then it doesn't get marked as high priority, and then it just doesn't get worked for hours and hours until I ask about it later. So, how do we make that not happen? I mean, I don't know that that's something that you and I should try to answer now. Maybe this just gets passed off to our process reviewer notes, but this is such a consistent pattern that we need to figure out something, because I realize that I can just be more clear, and I can personally dictate the priority of every single task. But the goal is that I shouldn't have to, because if we establish that things with properties A, B, and C should be high priority, and then a task has properties A, B, and C, then by the transitive property, it should have high priorities without me needing to say, "Okay, now do the thing."
