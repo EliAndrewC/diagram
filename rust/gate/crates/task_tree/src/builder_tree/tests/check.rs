@@ -107,6 +107,7 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
 #[test]
 fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_no_runner_lives() {
     let (dir, root) = layout_world("pool-check-gone");
+    dir.real_locks();
     let mut e = env(&dir);
     let tree = dir.join("repo/.worktrees/check");
     let tree_text = tree.to_string_lossy().into_owned();

@@ -810,6 +810,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T43 (task_tree's builder_tree, the rest)": {
+   "sha256": "fa9be3ab639d340ef2fe1507e880cdd18cd65fe2b519f51e0fd434402ef6980d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "2f0b8306e7cc6b59419ddd2460e0aedcc9250eb5444ce119425417469f124ff4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "930d0468457a8895af3db02eb767a9ea32ce6af9dd4d4501e489f665f5f1a2cf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5684,6 +5702,148 @@
    "tasks": [
     "T39"
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (task_tree's builder_tree, the rest)",
+    "### T43 Approach (checklist part A)",
+    "### T43 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "way",
+     "summary": "T34's described repository replaces the real clone in every module T34 left and in builder_tree::pushed; the code under test does not change",
+     "class": "within",
+     "why": "This is FR-001 and the task line's rewrite to values, with behavior unchanged as FR-004 asks."
+    },
+    {
+     "id": "layout-left",
+     "summary": "builder_tree::layout's sites are left to T52",
+     "class": "within",
+     "why": "The section says the census gives them to T52, so the work is assigned and not dropped."
+    },
+    {
+     "id": "held-git-gains",
+     "summary": "held_git learns GIT_INDEX_FILE, read-tree, config --unset/--get-all, remote set-url and the ref and worktree refusals, in part in own_index.rs",
+     "class": "within",
+     "why": "It is what the descriptions need for FR-001; the file split is layout only."
+    },
+    {
+     "id": "one-not-compared",
+     "summary": "Each new answer is compared with real git in held_git's e2e, except the directory that cannot be made, which a builder_tree test checks",
+     "class": "within",
+     "why": "Nothing asked requires a comparison with real git, and the one left out is disclosed and still checked by a test."
+    },
+    {
+     "id": "told-gains",
+     "summary": "told.rs gains origin and keeping, the keep door given by its exit in place of a shell script",
+     "class": "within",
+     "why": "Takes a subprocess's result as a value, which is what the task asks."
+    },
+    {
+     "id": "splits",
+     "summary": "Two tests become pairs, none dropped; the lock test keeps real flocks",
+     "class": "within",
+     "why": "FR-004 is kept, and FR-001 bars git and make subprocesses, not a lock whose file is the thing checked."
+    },
+    {
+     "id": "assertion-moved",
+     "summary": "The no-guard-wrapper assertion moves to a named kept test on a real clone that has the wrapper",
+     "class": "within",
+     "why": "The decision is still checked and its new test is named, as FR-004 asks."
+    },
+    {
+     "id": "least-run",
+     "summary": "The 100 ms bar is judged by a test's least run, though 0 to 5 a run stood over it on the loaded host",
+     "class": "within",
+     "why": "The GM's bar is on what a test costs. The least of six runs at load 48 to 51 takes the host's load out, and the per-run count is disclosed."
+    },
+    {
+     "id": "over-10ms-kept",
+     "summary": "Tests past 10 ms but under 100 ms are not split; each is a row of kept-slow/T43.tsv with its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said definitely over 100 ms and probably over 10 ms 'if that seems doable', and the task line allows a kept one named with its reason. The stated reason meets his purpose: a split pays the fixture and the earlier asks again, so the suite would take longer in total."
+    },
+    {
+     "id": "git-starters-uncounted",
+     "summary": "A few tests outside the kept set still start real git (four starts, no repository or a broken one); they are held not to count toward D4's cap because they are not 'on a repository', and are not named",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 says the unit tests run no git subprocess and SC-001 leaves out only the kept end-to-end tests. FR-003 and D4 let a real-git test stay if it is in the e2e module, named with its reason and counted toward KEPT_E2E; neither limits that to tests on a repository. Reading git's own refusal may be a good reason to keep them, but it is a reason to name and count them, not to exempt them. Counting and naming them is possible and defeats no purpose of the request."
+    }
+   ],
+   "tasks": [
+    "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (task_tree's builder_tree, the rest)",
+    "### T43 Approach (checklist part A)",
+    "### T43 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "described-repo-everywhere",
+     "summary": "told::layout_world replaces world::layout_world in every builder_tree test module T34 left and in builder_tree::pushed; the code under test does not change; layout's other site stays T52's by the census",
+     "class": "within",
+     "why": "The rewrite onto values the task line and FR-001 ask for; the site left out is another census task's, not dropped."
+    },
+    {
+     "id": "held-git-gains",
+     "summary": "The in-memory git learns config --unset/--get-all, remote set-url, ref/branch conflicts and worktree refusals; GIT_INDEX_FILE is T96's, with told.rs passing the command's environment on",
+     "class": "within",
+     "why": "Only what these tests ask, so none has to start git; the index file is supplied by a named task, not left out."
+    },
+    {
+     "id": "compared-with-real-git",
+     "summary": "held_git's own e2e tests compare each new answer with real git, except the directory that cannot be made, checked by the builder_tree test that asks it",
+     "class": "within",
+     "why": "Holds the double to git; the single uncompared case is named and still checked. Nothing the GM or spec asked is narrowed."
+    },
+    {
+     "id": "keep-door-as-value",
+     "summary": "origin and keeping stand in told.rs in place of a bare clone and a shell script",
+     "class": "within",
+     "why": "Script and repository replaced by values, as the task line asks."
+    },
+    {
+     "id": "tests-split",
+     "summary": "Two tests are each split into a pair, none dropped; the lock test keeps real flocks",
+     "class": "within",
+     "why": "Brings tests under the upper bar with every decision still checked (FR-004); a flock is neither a git nor a make process."
+    },
+    {
+     "id": "assertion-moved",
+     "summary": "The no-guard-wrapper assertion moves from tests.rs and light.rs to an existing kept test on a real clone holding the wrapper",
+     "class": "within",
+     "why": "FR-004 asks that a removed check be named against the one now making it; it is, and it would have checked nothing in the described clone."
+    },
+    {
+     "id": "no-real-git-kept",
+     "summary": "No test of these modules is kept on real git, git's own refusals included, which are now given as values; D4's count stands at T34's kept tests",
+     "class": "within",
+     "why": "Meets FR-001 and D4 and removes round 1's NOT LEGITIMATE item git-starters-uncounted: the section states that with git and make replaced by failing stand-ins neither was started and every test passed."
+    },
+    {
+     "id": "upper-bar-by-least-run",
+     "summary": "Whether a test is past 100 ms is judged by its least run of several on a loaded host",
+     "class": "within",
+     "why": "The bar is on what a test costs; the least run is the reading least inflated by other work on the shared host, and the 0 to 13 a run seen above it under load are reported openly."
+    },
+    {
+     "id": "over-10ms-kept",
+     "summary": "Tests past 10 ms but under 100 ms are not split further; each is a row of kept-slow/T43.tsv with its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition the lower bar: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already moved off git; a further split repeats the fixture and earlier asks in every test, adding total time against the request's purpose. Each is named with its reason."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7675,6 +7835,69 @@
     ],
     "verdict": "CLEAR"
    }
+  },
+  "T43": {
+   "section_sha256": "96eb23391eaf1150833128b77fc30ab660a2a5605c1d636d9d24fe8368b107c5",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "described-repo-everywhere",
+     "summary": "told::layout_world replaces world::layout_world in every builder_tree test module T34 left and in builder_tree::pushed; the code under test does not change; layout's other site stays T52's by the census",
+     "class": "within",
+     "why": "The rewrite onto values the task line and FR-001 ask for; the site left out is another census task's, not dropped."
+    },
+    {
+     "id": "held-git-gains",
+     "summary": "The in-memory git learns config --unset/--get-all, remote set-url, ref/branch conflicts and worktree refusals; GIT_INDEX_FILE is T96's, with told.rs passing the command's environment on",
+     "class": "within",
+     "why": "Only what these tests ask, so none has to start git; the index file is supplied by a named task, not left out."
+    },
+    {
+     "id": "compared-with-real-git",
+     "summary": "held_git's own e2e tests compare each new answer with real git, except the directory that cannot be made, checked by the builder_tree test that asks it",
+     "class": "within",
+     "why": "Holds the double to git; the single uncompared case is named and still checked. Nothing the GM or spec asked is narrowed."
+    },
+    {
+     "id": "keep-door-as-value",
+     "summary": "origin and keeping stand in told.rs in place of a bare clone and a shell script",
+     "class": "within",
+     "why": "Script and repository replaced by values, as the task line asks."
+    },
+    {
+     "id": "tests-split",
+     "summary": "Two tests are each split into a pair, none dropped; the lock test keeps real flocks",
+     "class": "within",
+     "why": "Brings tests under the upper bar with every decision still checked (FR-004); a flock is neither a git nor a make process."
+    },
+    {
+     "id": "assertion-moved",
+     "summary": "The no-guard-wrapper assertion moves from tests.rs and light.rs to an existing kept test on a real clone holding the wrapper",
+     "class": "within",
+     "why": "FR-004 asks that a removed check be named against the one now making it; it is, and it would have checked nothing in the described clone."
+    },
+    {
+     "id": "no-real-git-kept",
+     "summary": "No test of these modules is kept on real git, git's own refusals included, which are now given as values; D4's count stands at T34's kept tests",
+     "class": "within",
+     "why": "Meets FR-001 and D4 and removes round 1's NOT LEGITIMATE item git-starters-uncounted: the section states that with git and make replaced by failing stand-ins neither was started and every test passed."
+    },
+    {
+     "id": "upper-bar-by-least-run",
+     "summary": "Whether a test is past 100 ms is judged by its least run of several on a loaded host",
+     "class": "within",
+     "why": "The bar is on what a test costs; the least run is the reading least inflated by other work on the shared host, and the 0 to 13 a run seen above it under load are reported openly."
+    },
+    {
+     "id": "over-10ms-kept",
+     "summary": "Tests past 10 ms but under 100 ms are not split further; each is a row of kept-slow/T43.tsv with its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition the lower bar: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already moved off git; a further split repeats the fixture and earlier asks in every test, adding total time against the request's purpose. Each is named with its reason."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

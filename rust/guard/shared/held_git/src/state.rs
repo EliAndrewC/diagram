@@ -443,7 +443,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "checkout-index" => &["-a", "-q"],
         "update-index" => &["--add", "--cacheinfo"],
         "hash-object" => &["-w"],
-        "config" => &["--get", "--local"],
+        "config" => &["--get", "--get-all", "--local", "--unset"],
         "symbolic-ref" => &["--short", "-q"],
         "branch" | "check-attr" | "mv" | "write-tree" => &[],
         _ => return None,
@@ -688,8 +688,12 @@ impl Repo {
         written.or_else(of_a_commit).map(Cow::Borrowed)
     }
 
-    // `config [--local] [--get] <key>`, and with a value the setting made.
+    // `config [--local] [--get | --get-all | --unset] <key>`, and with a value the setting made. A key holds one value here.
     fn setting(&mut self, w: &Words) -> Said {
+        if w.has("--unset") {
+            let was = self.config.remove(w.free[0]);
+            return fails(if was.is_some() { 0 } else { 5 });
+        }
         if let [key, value] = w.free[..] {
             self.config.insert(key.to_owned(), value.to_owned());
             return fails(0);
