@@ -642,6 +642,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T25 (test-l7r-gate.13.sh's refresh case went red twice under the lane's load, 2026-12-21)": {
+   "sha256": "3eb3bae6afe8c74d3397c072a59f4b3ac41d86a68bf3aa49c2176eff1e50aad4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "b85441661534470f684f531a056e000dfa8df00bb34c4c3cb6ea6c312314178d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5090,6 +5102,64 @@
      "summary": "tasks.md, plan-review.json and request.md get no change",
      "class": "within",
      "why": "The line is about plan stubs; the plan gives for each file why the shared-body loss cannot happen there or is already covered."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (test-l7r-gate.13.sh's refresh case went red twice under the lane's load, 2026-12-21)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-look",
+     "summary": "tool_store_open's look takes the file clock's own time and nothing is read until that clock has moved past it, replacing the stamp set a hundredth of a second early",
+     "class": "within",
+     "why": "It is the fix the task line asks for, in the file it names, at the condition the asks.log reason names (unkept moved)."
+    },
+    {
+     "id": "T25-reproduced",
+     "summary": "The cause is found by looping the case under load until it went red and reading the logged reason, rather than waiting for the lane's next red",
+     "class": "within",
+     "why": "The task asks that a red's asks.log lines be read and that condition fixed; a reproduced red with both old reds' words gives the same evidence sooner."
+    },
+    {
+     "id": "T25-still-unkept",
+     "summary": "A build whose sources were edited while it compiled, put back or not, is still never kept",
+     "class": "within",
+     "why": "Keeps the existing safety; the fix does not buy green by keeping stale builds."
+    },
+    {
+     "id": "T25-price",
+     "summary": "Each ask waits one tick of the file clock, 0.9 ms at the median",
+     "class": "within",
+     "why": "Milliseconds an ask against a guard built twice; it does not slow builders in the sense the GM's RN-232 words warn of."
+    },
+    {
+     "id": "T25-clock-still",
+     "summary": "A clock that stands still 2 s (GUESS) asks no store and the tree builds as it did before the store",
+     "class": "within",
+     "why": "A fallback for a broken clock that costs a build and never serves a wrong one; it takes nothing from what was asked."
+    },
+    {
+     "id": "T25-other-sites",
+     "summary": "The same back-dated stamp in build_slot_began and in stale is left as it is",
+     "class": "within",
+     "why": "The task names tool-store.sh only. By the plan's account a file read newer there costs one more look and never a lost build, and neither has a red: no wrong outcome is left, so it is not a defect."
+    },
+    {
+     "id": "T25-tests",
+     "summary": "A new shard 13 case checks both sides of the look, red on the old library and green on the new, plus a 40-run loop with no moved",
+     "class": "within",
+     "why": "Tests the asked fix and the kept safety; the existing case is not loosened or retried."
+    },
+    {
+     "id": "T25-exits",
+     "summary": "One landing; on red the failure is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Ordinary work order; it drops nothing on the session's own word."
     }
    ]
   }
