@@ -344,6 +344,7 @@ fn ancestors(pid: u32, table: &dyn Table) -> Vec<u32> {
     out
 }
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.own_record
 // Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile runs the
 // gate as `idle-done` where it does, so that an unattended gate neither grants nor revokes a push.
 pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {

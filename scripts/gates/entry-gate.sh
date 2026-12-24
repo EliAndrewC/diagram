@@ -65,6 +65,7 @@ if [ -n "${RECORD_CHECKS_OK:-}" ]; then
   exit 0
 fi
 SKIP=""
+# PROCESS: MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep
 if [ -n "${ENTRY_DRIFT_OK:-}" ]; then
   record_bypass ENTRY_DRIFT_OK "$ENTRY_DRIFT_OK" || exit 1
   SKIP="--skip-check entry-drift"
@@ -81,6 +82,8 @@ most=900; [ -z "${L7R_DELTA_BASE:-}" ] || most=""
 OWED="$(L7R_RECORD_PLACES_MOST=$most "$EG_HERE/l7r-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2) || true)"  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
 case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/l7r-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
 
+# PROCESS: RECORD_CHECKS_OWED_BY_WORDS
+# PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses
 guard_log entry-gate blocked "$(printf '%s' "$OWED" | head -c 400)" record-owed
 printf '\n\033[1mRECORD GATE: the delta owes record checks that have no answer at the content being pushed.\033[0m\n' >&2
 printf '%s\n' "$OWED" | sed 's/^/  /' >&2

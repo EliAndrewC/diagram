@@ -3,9 +3,9 @@
 - **Weighed**: the transcripts replayed at each question, against a log the guards write. The GM asked whether a refusal should
   come sooner (162's `request.md`), and the answer took a replay of 715 MB. For the log's place, a directory in each tree against
   one for the host; for its form, a shared file against a file an entry.
-- **Rejected**: the transcripts: a search for a guard's name in them found 277 mentions, 13 of them firings (162 research R6). The
-  directory in each tree: the hook would have to guess the tree (162's `plan.md`, Phase 4). The shared file: it conflicts on every
-  concurrent write (162 FR-006).
+- **Rejected**: the transcripts: a search for a guard's name in them found 277 mentions, 13 of them firings (162 research R6).
+  The directory in each tree: the hook would have to guess the tree (162's `plan.md`, Phase 4). The shared file: a shared,
+  append-only log conflicts on every concurrent push, the run log's reason (162 research R6).
 - **Taken**: `one_file_each`, `log_on_host`, `census_rates` and `failure_swallowed` (162 T02, T03), for the two guards that feature
   touched.
 - **Reopens**: a guard whose escape rate has to be worked out from the transcripts again.
@@ -25,9 +25,11 @@
 - **Weighed**: the log kept to two guards, against all of them; and for all, a list of the guards to cover against a criterion. The
   GM asked that the log record more, to serve later improvements (168's `request.md`).
 - **Rejected**: the list: the first one written named as unrecorded five guards that already recorded (168 FR-002). The two guards
-  alone: `batching`, outside them, had fired 119 times in six days, more than all the others together.
+  alone: `batching`, outside them, had fired 119 times (162 research R6).
 - **Taken**: `act_logged`, with the escape as a branch and a guard's own permits recorded; `rule_named` (168 FR-003);
   `suites_log_apart` (168 FR-005), after 24 entries of a suite's run had been found in the log; `runner_exempt` (168 FR-002).
+  The test file that drove the guards, and that refused a call with no rule in a guard of several branches, was deleted with the
+  Python tests (449 T78) and not ported: two faults 522 T60's close-out found, filed as 523 T47 (the test) and 523 T46 (the rule).
 - **Reopens**: a guard that acts and has no entries in the log, or `idle-tests` given a branch that refuses or corrects a command.
 - **Measurements**:
   - `measurements/results/2026-12-24T08-49-44Z/` - the log of 2026-11-24 to 2026-12-24: 194,746 entries of 68 guards, 32,992
@@ -39,16 +41,17 @@
 - **Weighed**: the entry as it was, against one with the whole command, the session's name, the directory and what the guard decided
   on; and a new store, or the transcripts, against the same log. The GM asked for these fields, so that refusals could be judged
   for rewriting afterward, and left the place open (204's `request.md`).
-- **Rejected**: the entry as it was: 2,049 of 2,371 gave the session as unknown. A log in source control: concurrent writers
-  conflict, and 2,371 files a week are no history anyone wants. The transcripts: complete, but deleted in time and slow to read, and
-  they do not say why a guard decided (204 research R2).
+- **Rejected**: the entry as it was: it lacked the fields the GM asked for. A log in source control: concurrent writers
+  conflict, and 2,371 files a week are no history anyone wants. The transcripts: complete, but deleted in time and slow to read,
+  and they do not say why a guard decided (204 research R2).
 - **Taken**: `audit_fields`, with `make guard-log` to list the entries (204 FR-009); `log_on_host` stands.
 - **Reopens**: an audit of refusals that needs a field no entry holds.
 
 ## Who writes an entry where no guard binary exists (2026-11-16, 449 T143)
 
 - **Weighed**: one writer in Rust for every entry, against a second in shell for the tree where nothing has been built.
-- **Rejected**: the Rust writer alone: the entry that says the guards did not run would be lost on the one tree where it arises.
+- **Rejected**: the Rust writer alone: it needs a binary, and a tree with nothing built has none (449 T143's plan section, "The
+  no-binary entry").
 - **Taken**: `act_logged` holds there as well: the shell writes the `failed-open` entry, and that one alone.
 - **Reopens**: a second kind of entry that has to be written with no binary.
 
@@ -56,8 +59,8 @@
 
 - **Weighed**: the rows moved out of the live log, against a rule in `make audit` that leaves them out; and for `sync-with-main`'s
   rows, which no content tells apart, all counted, or the times of the test runs as the sign.
-- **Rejected**: the move: it changes the live log, where a rule is undone by reverting it. All counted: the rate would rest on a
-  split nobody knows.
+- **Rejected**: the move: it changes the live log, where a rule in the reader changes no live file and is undone by reverting
+  the code (451 T444's plan section, Approach). All counted: the rate would rest on a split nobody knows.
 - **Taken**: `fixtures_left_out`; the rows older than any record of a test run stay counted, and that guard's rate reads `unknown`
   (`told_rate`).
 - **Reopens**: a real refusal found among the rows left out.
@@ -76,3 +79,11 @@
 - **Rejected**: the live directory alone: a count over the last 50 landed tasks could not be made.
 - **Taken**: `census_rates` over the archives and today's entries together, by `make audit` and `make guard-log` alike.
 - **Reopens**: a question that needs more than the 30 days the job keeps.
+
+## Where the code and the text disagreed at the close-out (522 T60, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for the fault of `write_entry` in `log.rs` that `why.md`
+  states under `rule_named` (523 T48).
+- **Taken**: `rule_named` stands as decided before the conversion, for its reason in `why.md`; the code is to follow, filed as 523 T48.
+- **Rejected**: the text brought to the code: it would accept what the faults do: the census cannot say which rule of such a guard carries the cost, and nothing tells the guard's author that the rule is missing.
+- **Reopens**: a tuning of a guard whose entries carry only the event's name finds the rule that acted from those entries alone, because each of its events has a single rule behind it (523 T48).

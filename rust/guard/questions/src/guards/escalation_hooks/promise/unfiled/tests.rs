@@ -1,7 +1,6 @@
 // The unfiled Stop rule, on a coordinator's tree of the develop branch layout whose `staging` lacks its filings.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde_json::{json, Value};
 
@@ -16,12 +15,8 @@ const SWITCHES: &str = "docs/settings/switches.json";
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
 fn git(dir: &Path, args: &[&str]) {
-    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let mut call = Command::new("git");
-    let ran = call.arg("-C").arg(dir).args(who).args(args).output();
-    let ran = ran.unwrap();
-    let err = String::from_utf8_lossy(&ran.stderr).into_owned();
-    assert!(ran.status.success(), "{args:?}: {err}");
+    let ran = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(ran.ok(), "{args:?}: {}", ran.err);
 }
 
 fn write(d: &Path, rel: &str, text: &str) {
@@ -237,7 +232,10 @@ fn a_running_agent_passes_its_own_work_alone() {
     write(&d, "specs/open/features/494-x/notes.md", "one\n");
     git(&d, &["add", "specs"]);
     assert_eq!(stop(&d, "Done.", &mine), "");
-    git(&d, &["rm", "-qf", "specs/open/features/494-x/notes.md"]);
+    git(
+        &d,
+        &["rm", "-q", "-f", "specs/open/features/494-x/notes.md"],
+    );
     // the same for an edit, and the cycle's ledger rows pass
     write(&d, TASKS, "- [ ] T02 two, corrected\n");
     write(&d, "docs/records/review-ledger/2026-12.md", "| a row |\n");

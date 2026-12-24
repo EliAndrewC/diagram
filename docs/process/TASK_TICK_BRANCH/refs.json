@@ -42,6 +42,10 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/open_copy.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
@@ -157,9 +161,12 @@
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/direct.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/own_tick/open_copy.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/own_tick/open_copy/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/lib.rs",
@@ -1072,6 +1079,14 @@
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/open_copy.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/open_copy/tests.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
@@ -1081,6 +1096,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {

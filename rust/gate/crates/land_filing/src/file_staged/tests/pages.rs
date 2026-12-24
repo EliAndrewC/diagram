@@ -287,12 +287,7 @@ fn merged_on(
 ) -> String {
     git(tree, &["checkout", "-q", "--detach", ours]);
     // the merge conflicts: its rc is the hand's, never asserted
-    let _ = std::process::Command::new("git")
-        .arg("-C")
-        .arg(tree)
-        .args(["merge", "-q", "--no-commit", "--no-ff", theirs])
-        .output()
-        .unwrap();
+    let _ = crate::held::asked(tree, &["merge", "-q", "--no-commit", "--no-ff", theirs]);
     for (rel, text) in files {
         put(tree, rel, text);
     }

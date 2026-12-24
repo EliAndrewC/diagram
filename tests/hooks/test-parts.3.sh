@@ -107,6 +107,7 @@ check "... and its rendering at that stamp's key is the one judged, not the tree
 check "(b) the run is not judged on another tree's guard" '[ "$(owed "$out" only-b-hooks)" = 0 ]'
 check "a rendering of a guard the tree does not hold is not judged, and goes" '[ "$(owed "$out" gone-hooks)" = 0 ] && [ ! -e "$A/.git/hooks-test/messages/gone-hooks.sh.jsonl" ]'
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
 # feature 451 T304: TWO TREES OF DIFFERENT CONTENT KEEP EACH OTHER'S STAMPS. A suite's stamp held ONE key, so a tree's green run at its
 # content replaced the key another tree's content had gone green at, and the trees, run in turn, reran each other's suites (60 of 63
 # stamps rewritten within an hour with three builders live, 2026-11-26). B's state-sync suite now differs from A's by a comment alone:
@@ -208,6 +209,7 @@ touch "$R/state-sync.sh@ffffffffffffffff.jsonl"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "its rendering at this tree's key is judged, the newer one at another tree's not" '[ "$rc" != 0 ] && [ "$(owed "$out" fx-hooks)" = 1 ] && case $out in *"| a wording of fx at this tree"*) true ;; *) echo "$out"; false ;; esac'
 mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
 # test-l7r-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
 # had been red since check-1591 (477 T73), so a red seen only in the tier stayed hidden. A tier run (HOOKS_OWN) skips a suite only at
@@ -231,6 +233,7 @@ check "... and runs again when named again, its own green stamp at that key stan
 s0=$(runs "$A" state-sync)
 mk "$A" hooks-test > /dev/null
 check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.affected_alone.
 # 477 T182: `make hooks-test SUITE=<guard>` RUNS THAT ONE SUITE. hooks-test took no SUITE=, so 484 T28's builder, briefed to run it,
 # got "0 guard suites green, 16 unchanged" and nothing run; now it runs that guard's suite (every shard) even at a stamped key, and no other.
 out=$(mk "$A" hooks-test SUITE=fx-hooks)

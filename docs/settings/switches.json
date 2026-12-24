@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "memory back to 10 GB at 6 AM ET: the GM's night setting ends",
+    "state": "4",
+    "why": "the containers re-read programs that do not fit in memory (381 MB/s, Host 8:12 AM ET); up again once the file cache holds",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T10:28:40Z"
+    "utc": "2026-12-24T13:13:19Z"
   },
   "builders-light": {
     "state": "9",
@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "6",
-    "why": "memory back to 10 GB at 6 AM ET: the GM's night setting ends",
+    "state": "4",
+    "why": "the same: file cache 0.68 GB of 10",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T10:28:42Z"
+    "utc": "2026-12-24T13:13:20Z"
   }
 }

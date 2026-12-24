@@ -131,6 +131,7 @@ fn the_walk_ends_at_init_at_a_vanished_process_and_at_its_depth_cap() {
     assert_eq!(ancestors(2, &deep).len(), 64);
 }
 
+// Asserts IDLE_SESSION_RUNS_TESTS.own_record.
 #[test]
 fn idle_needs_the_marker_an_ancestor_and_the_timer_s_command_line() {
     let dir = scratch("idle");
@@ -305,6 +306,7 @@ fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
 
 // A tree whose `.git` is a file, as every worktree's is, reads the idle timer's mark from the git common directory, where the timer
 // writes it (`idle_tests_hooks::state_file`), never `<tree>/.git/...`.
+// Asserts IDLE_SESSION_RUNS_TESTS.own_record.
 #[test]
 fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
     let dir = scratch("idle-layout");

@@ -251,3 +251,42 @@ fn released_rows_are_dropped_unless_held_or_another_directory_s() {
     assert!(reread(&log(&t)));
     assert!(!reread(&log(&other)));
 }
+
+// With the tail reader off, a short log's rows are parsed once for each text. Catches a second parse of the same text, rows added to where
+// the log was rewritten or its last line was unended, a reader's rows changed under it, one log's rows given for another's, and a long log
+// or another file kept.
+#[test]
+fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
+    let t = TempDir::new("tail-whole");
+    let [lane, pool] = super::KEPT_LOGS.map(|n| t.path().join(n));
+    let of = |file: &Path| -> Vec<u64> {
+        super::rows(file)
+            .iter()
+            .map(|v| v["n"].as_u64().unwrap())
+            .collect()
+    };
+    let same = |file: &Path| std::sync::Arc::ptr_eq(&super::rows(file), &super::rows(file));
+    std::fs::write(&lane, "{\"n\":1}\n").unwrap();
+    std::fs::write(&pool, "{\"n\":9}\n").unwrap();
+    assert_eq!((of(&lane), of(&pool)), (vec![1], vec![9]));
+    assert!(same(&lane) && same(&pool));
+    let held = super::rows(&lane);
+    append(&lane, "{\"n\":2}\n{\"n\":");
+    assert_eq!((of(&lane), held.len()), (vec![1, 2], 1));
+    append(&lane, "3}\n");
+    assert_eq!(of(&lane), [1, 2, 3]);
+    // rewritten in place, to another text of the same length and to a shorter one
+    std::fs::write(&lane, "{\"n\":1}\n{\"n\":5}\n{\"n\":3}\n").unwrap();
+    assert_eq!(of(&lane), [1, 5, 3]);
+    std::fs::write(&lane, "{\"n\":1}\n").unwrap();
+    assert_eq!(of(&lane), [1]);
+    std::fs::remove_file(&lane).unwrap();
+    assert!(of(&lane).is_empty());
+    // a long log and a file that is neither log are parsed at each reading
+    big(&lane, 10_000);
+    assert_eq!(of(&lane).len(), 10_000);
+    assert!(!same(&lane));
+    let other = t.path().join("other.jsonl");
+    std::fs::write(&other, "{\"n\":7}\n").unwrap();
+    assert!(of(&other) == [7] && !same(&other));
+}

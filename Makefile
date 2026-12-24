@@ -361,10 +361,14 @@ fragment-move:  ## [docs] rename or renumber a question - every file of its stem
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record fragment-move "$(FROM)" "$(TO)" --root "$$(git rev-parse --show-toplevel)"
 
 # The suites fan out in parallel. A suite that turns out to race is serialized, never retried: a retry hides the race.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
 hooks-changed:  ## [tests] the correctness tier's hook suites (461 T182; the GM 2026-11-29: "if we do change a hook, then we should rerun the tests for that specific hook ... we certainly don't need to run all 72 every time"): make hooks-test HOOKS_OWN=develop, only the suites whose hook's own sources (its module, script, suite and fixtures) changed since develop, without the guard-messages step (462 T603); every suite and the guard-messages step run in the full make hooks-test, at make done and the develop-to-main promotion
 hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
@@ -556,6 +560,7 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 # PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a build directory proven dead (no code path builds into its name, every tree its dep-info names gone), what at its root is no build directory once idle (a loose file, a shell of cargo's markers alone; 451 T523), past the budget (L7R_CACHE_BUDGET_GB, 100) live trees' profiles idle HOURS (12), an idle tree's first, and a crate's variants past its newest 16, never while a build runs; and inside every live profile no process holds, a crate's incremental directories unwritten L7R_CACHE_STALE_HOURS (48) before the profile's last build, its newest kept while a manifest names the crate, a build elsewhere or not (451 T515); and first the builds a tree's own Cargo.lock says no code there can use (494 T97); names the scratch worktrees to remove (451 T158, T245)   [DRY=1] [HOURS=<n>]
 	@$(if $(HOURS),L7R_CACHE_IDLE_HOURS="$(HOURS)" ,)"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),cache-dry,cache) </dev/null
+# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed
 # THE AUDIT REGISTER (451 T259): one entry per optimization or procedure that costs time or tokens, each with its measurement and its
 # falsifier; `make static` and the push refuse a new guard module, threshold, gate-chain target or agent file that no entry names.
 audits:         ## [project] the audit register (docs/process/audits/): every entry, the overdue first by its cadence, each with its falsifier, threshold and last audit (451 T259)
@@ -653,6 +658,7 @@ LOGESCAPE = @root=$$(git rev-parse --show-toplevel) && bash -c '. "$$0/scripts/h
     guard_log make blocked "$$2" "$$1-no-reason"; exit 2; }; \
   guard_log make escaped "$$2" "$$(printf "%s" "$$1" | tr "[:upper:]_" "[:lower:]-")"' "$$root"
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 QUICK_BUDGET = 60
@@ -1098,6 +1104,8 @@ status-line:    ## [project] the line a draft of the status line's format would 
 lane-start:     ## [project] start the landing lane's runner, detached (l7r-gate lane --work, a session and process group of its own), one a repository by its flock on l7r-lane/lane.lock in the git common directory - a second start says the first's pid; it resumes the log's last open batch, and ends after LANE_IDLE_S (3600, a GUESS knob) with no hand-in; every hand-in starts it from phase 2's base (HAND_IN_BASE=origin) (feature 461 T12); and beside it the correctness tier's runner (l7r-gate lane --work --tier check, its lock l7r-lane/check.lock), where make tiers-init's staging and develop stand - each poll main taken into staging in its tree .worktrees/check, staging's tip frozen as a snapshot, check-tier-checks run there, develop moved to it on green, one owed line on red (461 T135); TIER=lane (validation's runner) or TIER=check (promotion's) starts that one alone (497 T86)   [TIER=lane|check] [LANE_IDLE_S=<seconds>] [LANE_POLL_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane start $(if $(TIER),--tier "$(TIER)",)
 
+# PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command
+# PROCESS: LANE_STOPPED_BY_COMMAND.tier_named
 lane-stop:      ## [project] stop the landing lane's runner: after the batch in flight (waited for up to 10 s, then left asked), or with NOW=1 at once - its process group ended and its stop line written, its open batch resumed at the next make lane-start (feature 461 T12); the correctness tier's runner beside it, after its snapshot in flight (461 T135); TIER=lane (validation's runner) or TIER=check (promotion's) stops that one alone, the other's check or batch untouched, and NOW=1 with no TIER stops neither: it says what each would lose and asks for the one (497 T86)   [NOW=1] [TIER=lane|check]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane stop $(if $(NOW),--now,) $(if $(TIER),--tier "$(TIER)",)
 
@@ -1548,14 +1556,17 @@ append: ## [project] append ONE line to a coordination file without reading or p
 	@if [ -z "$(FILE)" ]; then printf 'make append: FILE=<file> LINE="<text>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coord append "$(FILE)"
 
+# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock
 research-claim: ## [project] claim research questions for this tree, refused when another session holds one; STATUS=done releases (feature 376)   Q="0060 0246" FEATURE=<n> [STATUS="in progress"] [RELEASE=<owner> WHY="<reason>"]
 	@if [ -z "$$Q" ] || [ -z "$(FEATURE)" ]; then printf 'make research-claim: Q="<question numbers>" FEATURE=<n> are required - e.g. make research-claim Q="0060 0246" FEATURE=376\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims claim "$$Q" --feature "$(FEATURE)" $(if $(STATUS),--status "$$STATUS",) $(if $(RELEASE),--release "$(RELEASE)" --why "$$WHY",)
 
+# PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed
 research-claims: ## [project] the live claims on research questions, and nothing else of the sheet (feature 376)   Q="0060 0246"
 	@if [ -z "$$Q" ]; then printf 'make research-claims: Q="<question numbers>" is required - e.g. make research-claims Q="0060 0246"\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims query "$$Q"
 
+# PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock
 research-claims-move: ## [project] the claims sheet MOVED the one way that keeps every live claim - its lock taken waiting at most 2 s (still held: a claim mid-write, refused), copied to TO by temp and rename, compared byte for byte, THEN (the registry switch) run inside the hold, the old sealed read-only; a copy there that differs refused, an equal one reused; REOWN moves FROM's live claims to TO under the hold, one release and one reclaim line each (463 T104, T105, step 8 of the develop branch layout)   TO=<dir> [THEN="<switch command>"] [REOWN=<from>=<to>]
 	@if [ -z "$(TO)" ]; then printf 'make research-claims-move: TO=<dir> is required - e.g. make research-claims-move TO=/diagram/.worktrees THEN="<the registry write>"\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims move --to "$(TO)" $(if $(THEN),--then "$$THEN",) $(if $(REOWN),--reown "$$REOWN",)
@@ -1847,6 +1858,8 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 _reference:
 	@:
 
+# PROCESS: IDLE_SESSION_RUNS_TESTS.own_record
+# PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate
 IDLE_CTX = $(eval IDLE_CTX := $(shell $(SWITCH) idle 2>/dev/null || echo unreadable))$(IDLE_CTX)
 DONE_NAME = $(if $(filter 0,$(IDLE_CTX)),done,idle-done)
 idle-tests:     ## [tests] {inactive: arming is disabled - the GM turned it off 2026-09-06; the target still runs by hand} what an idle session runs unattended (feature 136): the whole gate, never FULL, recorded as `idle-done`
@@ -1997,6 +2010,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # citations at the end of a run of over 20 min. So the format (first, as it rewrites what the rest read), the
 # audit register on its knob, spec-lint, process-idents and the comment form all run, each red printed, and one red or more ends it
 # there: no test, no compile, no build slot.
+# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 # THE HAND-IN'S DELTA CHECKS ARE ASKED HERE ALONE (516 T01; the GM, 2026-12-23: "why any testing is happening at hand-in at all"):
 # spec-lint, md-size, comment-form and process-idents, the last over the refs.json lists written first; audit-register is the landing
 # tier's (462 T592). The green is kept for exactly the files it read (scripts/gates/builder-green.sh), and make builder-done confirms it and

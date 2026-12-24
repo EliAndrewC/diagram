@@ -2,9 +2,10 @@
 // index of the repository's and no ref moves.
 
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_base::tempdir::TempDir;
+use l7r_gate_core::spawn;
 
 use super::Sides;
 
@@ -17,7 +18,7 @@ pub(super) struct Entry {
 
 pub(super) struct Store<'a> {
     root: &'a Path,
-    // where the index stands, and what a git command reads on its stdin
+    // where the index stands
     dir: TempDir,
 }
 
@@ -33,24 +34,17 @@ impl<'a> Store<'a> {
 
     // `git <args>` on the store's own index, `input` on its stdin: its stdout.
     fn git(&self, args: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
-        let said = |e: std::io::Error| format!("git {}: {e}", args[0]);
-        let at = self.dir.path().join("stdin");
-        std::fs::write(&at, input).map_err(said)?;
-        let stdin = std::fs::File::open(&at).map_err(said)?;
-        // not `spawn::output`, which gives its command no stdin; the input is a file, so a long one blocks nothing
-        let child = l7r_gate_core::spawn::spawn(
-            Command::new("git")
-                .arg("-C")
-                .arg(self.root)
-                .env("GIT_INDEX_FILE", self.dir.path().join("index"))
-                .args(args)
-                .stdin(Stdio::from(stdin))
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped()),
-        );
-        let out = child
-            .and_then(std::process::Child::wait_with_output)
-            .map_err(said)?;
+        let mut cmd = Command::new("git");
+        cmd.arg("-C")
+            .arg(self.root)
+            .env("GIT_INDEX_FILE", self.dir.path().join("index"))
+            .args(args);
+        let out = if input.is_empty() {
+            spawn::output(&mut cmd)
+        } else {
+            spawn::fed_bytes(&mut cmd, input.to_vec())
+        };
+        let out = out.map_err(|e| format!("git {}: {e}", args[0]))?;
         if out.status.success() {
             return Ok(out.stdout);
         }
@@ -143,8 +137,7 @@ impl<'a> Store<'a> {
         self.line(&["write-tree"])
     }
 
-    // The commit `sha` again with the tree `tree` and the one parent `parent`: its author, its times and its message its own, or
-    // `message`. A signature is left out, since it signs the commit as it was.
+    // The commit `sha` again, as [`again`] writes it.
     pub fn commit(
         &self,
         sha: &str,
@@ -153,22 +146,29 @@ impl<'a> Store<'a> {
         message: Option<&str>,
     ) -> Result<String, String> {
         let raw = self.git(&["cat-file", "commit", sha], b"")?;
-        let end = raw.windows(2).position(|w| w == b"\n\n");
-        let (head, said) = raw.split_at(end.map_or(raw.len(), |at| at + 1));
-        let mut out = format!("tree {tree}\nparent {parent}\n").into_bytes();
-        for line in head.split_inclusive(|b| *b == b'\n') {
-            let kept: [&[u8]; 3] = [b"author ", b"committer ", b"encoding "];
-            if kept.iter().any(|k| line.starts_with(k)) {
-                out.extend(line);
-            }
-        }
-        match message {
-            Some(message) => {
-                out.push(b'\n');
-                out.extend(message.as_bytes());
-            }
-            None => out.extend(said),
-        }
+        let out = again(&raw, tree, parent, message);
         self.made(&["hash-object", "-t", "commit", "-w", "--stdin"], &out)
     }
+}
+
+// The commit `raw`, as git's object store has it, with the tree `tree` and the one parent `parent`: its author, its times and its message
+// its own, or `message`. A signature is left out, since it signs the commit as it was.
+pub(super) fn again(raw: &[u8], tree: &str, parent: &str, message: Option<&str>) -> Vec<u8> {
+    let end = raw.windows(2).position(|w| w == b"\n\n");
+    let (head, said) = raw.split_at(end.map_or(raw.len(), |at| at + 1));
+    let mut out = format!("tree {tree}\nparent {parent}\n").into_bytes();
+    for line in head.split_inclusive(|b| *b == b'\n') {
+        let kept: [&[u8]; 3] = [b"author ", b"committer ", b"encoding "];
+        if kept.iter().any(|k| line.starts_with(k)) {
+            out.extend(line);
+        }
+    }
+    match message {
+        Some(message) => {
+            out.push(b'\n');
+            out.extend(message.as_bytes());
+        }
+        None => out.extend(said),
+    }
+    out
 }

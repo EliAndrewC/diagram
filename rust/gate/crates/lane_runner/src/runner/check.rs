@@ -214,6 +214,7 @@ fn start_by(
     )
 }
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command
 // The tier's stop: the runner is asked to end after its snapshot in flight and waited for `wait_s`. With `now` its process group is
 // ended at once and its `stop` line written here. With no runner it says so. Exit 0, or 1 where the request could not be written.
 #[must_use]

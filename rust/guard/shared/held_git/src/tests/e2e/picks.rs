@@ -213,6 +213,32 @@ const SCRIPT: &[Step] = &[
     Git("rev-parse -q --verify HEAD^2^{commit}"),
     Git("rev-parse -q --verify HEAD^1^2"),
     Git("ls-tree -d --name-only HEAD none"),
+    Git("grep -l -F -e keep -e theirs side"),
+    Git("grep -h -F -e nowhere-said -e THEIRS side -- near.md sub"),
+    Git("grep -l -F -e keep HEAD -- :(glob)*/keep.md :(glob)*.md"),
+    // one change made on two sides, and what one side alone has
+    Git("checkout -q -b left base"),
+    Write("near.md", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nK\nl\n"),
+    Write("both.md", "a\nb\nc\nd\nE\nf\ng\nh\ni\nj\nk\nl\n"),
+    Git("commit -q -am left"),
+    Write("list.md", "- one\n- two\n- three\n\nend\n"),
+    Git("commit -q -am three"),
+    Git("checkout -q -b right base"),
+    Write("rows.md", "| a |\n| right |\n"),
+    Git("commit -q -am right"),
+    Git("cherry-pick left^"),
+    // the left side's other change, its lines around it not the same
+    Write("list.md", "- zero\n- two\n- three\n\nend\n"),
+    Git("commit -q -am three-beside-zero"),
+    Git("log --no-merges --cherry-pick --right-only --name-only --format=%h%x00%s left...right"),
+    Git("log --no-merges --cherry-pick --right-only --name-only --format=%h%x00%s left...right ^right^^"),
+    Git("log --no-merges --cherry-pick --right-only --format=%s left...nowhere"),
+    Git("show --format= -U0 --no-renames left -- list.md"),
+    Git("show --format= -U0 --no-renames left -- near.md"),
+    Git("show --format= -U0 --no-renames nowhere"),
+    Git("diff-tree --no-commit-id --no-renames --name-only -r --root base"),
+    Git("cat-file -p left:list.md"),
+    Git("cat-file -p 1234567890123456789012345678901234567890"),
 ];
 
 #[test]

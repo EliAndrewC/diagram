@@ -121,6 +121,8 @@ fn move_findings(root: &Path) {
     );
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.findings_compared.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named.
 #[test]
 fn nothing_moved_names_nothing_and_an_intro_a_write_up_or_a_new_page_moves_nothing() {
     let root = repo("entry-quiet");
@@ -139,6 +141,8 @@ fn nothing_moved_names_nothing_and_an_intro_a_write_up_or_a_new_page_moves_nothi
     assert!(owed_from(&root, &root, &few).unwrap().1.is_empty());
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.explanation_compared.
 #[test]
 fn a_kind_is_named_when_its_section_s_findings_moved_and_its_prose_did_not() {
     let root = repo("entry-named");
@@ -175,6 +179,7 @@ fn a_registry_that_does_not_load_fails_the_report() {
     assert!(owed_from(&root, &root, &few).is_err());
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named.
 #[test]
 fn a_renumbered_page_is_compared_with_the_one_it_was() {
     let root = repo("entry-renamed");
@@ -195,6 +200,7 @@ fn a_renumbered_page_is_compared_with_the_one_it_was() {
     assert!(lines[0].starts_with("alder - 0006-old-slug.html - prose at "));
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named.
 #[test]
 fn two_pages_of_the_old_slug_name_no_page_it_was() {
     let root = repo("entry-renamed-two");
@@ -223,6 +229,7 @@ fn two_pages_of_the_old_slug_name_no_page_it_was() {
     assert!(owed_from(&root, &root, &few).unwrap().1.is_empty());
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named.
 #[test]
 fn a_page_deleted_a_drawing_renumbered_and_a_kind_with_no_text_then() {
     let root = repo("entry-edges");
@@ -336,6 +343,7 @@ fn the_command_line_s_refusals() {
 
 // At a hand-in the entries owed are read against the base it names, for the work uncommitted on it. The merge base with origin/main would
 // owe the moved findings of another task's staged batch below that base too.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named.
 #[test]
 fn at_a_hand_in_the_entries_owed_are_the_work_s() {
     let root = repo("entry-hand-in");

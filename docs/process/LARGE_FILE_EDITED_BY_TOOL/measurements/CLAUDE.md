@@ -1,0 +1,3 @@
+- `make guard-log GUARD=claims-file SINCE=<date> FULL=1`: each refusal with its command. Sort each by hand into a hand read or write of the
+  sheet, a mention, or a listing, a line each in the run's `counts.tsv`; mentions and listings are refusals the rules do not ask for.
+- Its limits: it shows what was refused, never a hand read that passed, and a long command is cut, so a mention is judged by the part shown.

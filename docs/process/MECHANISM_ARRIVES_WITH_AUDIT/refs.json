@@ -1,0 +1,395 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "docs/process/process-decisions/part-1.md",
+      "citation": "<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing -->"
+    },
+    {
+      "file": "docs/process/process-decisions/part-1.md",
+      "citation": "<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed -->"
+    },
+    {
+      "file": "docs/process/process-decisions/part-1.md",
+      "citation": "<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.prose_by_hand -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.agent_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.chain_target"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.guard_module"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/process-decisions/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/checks/src/checks/audit_register.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land_base/src/unfinished.rs",
+    "rust/gate/crates/land_filing/src/file_staged/register.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/register.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "scripts/gates/static-run.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "docs/process/audits/audit-register.md"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "specs/451-time-retro-and-efficiency/request.md"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "specs/462-efficiency-backlog/request.md"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "specs/516-lane-builder-followups-11/request.md"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "451 T259"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "451 T292"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "461 T37"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "462 T592"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "464 T146"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "474 T13"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "474 T40"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "489 T37"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "494 T50"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "516 T09"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "519 T18"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "523 T09"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/audit_register/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/results/2026-12-24T12-51-28Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/guard"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "Makefile",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "docs/process/process-decisions/part-1.md",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "docs/process/process-decisions/part-1.md",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "docs/process/process-decisions/part-1.md",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.prose_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.entry_whole"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.agent_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.chain_target"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.guard_module"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.agent_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.chain_target"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.entry_whole"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.guard_module"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/unfinished.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/register.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/register.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    }
+  ]
+}

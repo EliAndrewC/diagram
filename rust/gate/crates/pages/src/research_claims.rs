@@ -211,6 +211,7 @@ fn runnable(path: &Path) -> bool {
 
 // question -> the live claims on it (the latest line of each owner naming it, carrying no released word), the owners in the order their
 // first lines stand in.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.latest_line_live
 fn live(lines: &[&str], top: &Path) -> BTreeMap<String, Vec<Row>> {
     let olds = old_map(top);
     let mut order: Vec<(String, String)> = Vec::new();
@@ -309,6 +310,7 @@ fn append(sheet: &Path, lines: &[String]) -> Result<(), String> {
 // # Errors
 //
 // What the lock or the write raised.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.forgotten_swept
 pub fn sweep(top: &Path, sheet: &Path, today: &str) -> Result<String, String> {
     let done = settled_features(top);
     let _lock = locked(sheet)?;
@@ -378,6 +380,7 @@ fn show(row: &Row) -> String {
 }
 
 // The live claims on `qs`: (1 when there are some, else 0; what is printed).
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed
 #[must_use]
 pub fn query(qs: &[String], top: &Path, sheet: &Path) -> (i32, String) {
     let text = read_lines(sheet);
@@ -415,6 +418,7 @@ pub struct Ask<'a> {
 // # Errors
 //
 // What the lock or the write raised.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock
 pub fn claim(ask: &Ask, top: &Path, sheet: &Path, today: &str) -> Result<(i32, String), String> {
     let owner = py_name(top);
     let qs = ask.qs.join(",");

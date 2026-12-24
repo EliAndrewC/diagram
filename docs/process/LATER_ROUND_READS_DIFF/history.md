@@ -1,23 +1,84 @@
-# LATER_ROUND_READS_DIFF: history
+## The tooling rewrites a later round's dispatch (2026-09-14, 249 research R1, R3 and R4)
 
-Append-only: one dated entry a change.
+- **Weighed**: how a round after the first is kept to what changed, when the reviewer's contract already asked for it and the two
+  rounds of one amendment read everything all the same.
+- **Rejected**: a fourth copy of the instruction, since the contract had the rule and the dispatches asked for more than it; a commit as
+  the diff's base, since a round's fixes may share one commit, span several or stand uncommitted; and the bare words "plan" and
+  "exception" as the marks of the other two reviews, since correct prompts of a spec round use them.
+- **Taken**: `later_round_rewritten`, `changes_read_alone`, `verdict_recovered`, `snapshot_base`, `mode_told_apart` and
+  `full_read_escapes`, on the GM's words in 249's request of that day. The reasons are in why.md.
+- **Reopens**: a round given the diff that misses a contradiction the change made, in a passage no grep of its ids and terms reaches.
 
-## 2026-12-07
+## A later round goes to a narrower agent (2026-09-19, 251 research R4)
 
-Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "**A SPEC-FIDELITY ROUND AFTER THE FIRST READS THE DIFF, BY T". Cited by `rust/guard/src/guards/review_round_hooks.rs`.
+- **Weighed**: the later round run by the whole contract of `spec-fidelity`, against a twin that holds the later round alone.
+- **Rejected**: the instruction prepended with the agent's type left as it was. It was the fallback had the harness not honored a
+  changed type, and a probe showed that it does.
+- **Taken**: `routed_to_verify`.
+- **Reopens**: a harness version that ignores a type a hook changes.
 
-Extended by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**FEATURE 295's FIXES TO FOUR GUARDS AND THE RUNNER** (2026-" (line 10), and a paragraph of its decision. Its part of the row is carried by `rust/guard/src/guards/review_round_hooks.rs`, which cites it already.
+## A first reading that never happened is no round (2026-09-27, 266 T13)
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+- **Weighed**: a round the reviewer returned NOT-REVIEWABLE counted as the first, against its next dispatch taken as a first reading.
+- **Taken**: `pass_restarted`, its part on NOT-REVIEWABLE: the next dispatch is a first reading.
+- **Reopens**: a spec returned NOT-REVIEWABLE again and again, its rounds never counted.
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 12 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-12: cited, both: the row states both.
+## The prompt's own `MODE` line decides (2026-09-30, 295 research R2)
 
-| guard | what it does | escape |
-|---|---|---|
-| `review_round_hooks.rs` | a later `spec-fidelity` round is handed the diff and routed to `spec-fidelity-verify`; refused first when the feature still carries the OLD value of something the change moved (`make stale-terms`); a plan review's rounds are counted per task by its own heading or a bundle's heading listing it (`### Ta, Tb, Tc (bundle)`), so a bundle's rounds count once under the task the mark names (451 T141) | `REVIEW_ROUND_OK`, `STALE_TERMS_OK` |
+- **Weighed**: how an exception check that opened "MODE: a proposed EXCEPTION" was taken for a spec round. No mark matched it, and what
+  no mark decides is a spec round. The later-round agent declined it, and it was sent again with the escape.
+- **Taken**: `mode_told_apart` reads the line opening `MODE` after `MODE 2` and `MODE 3` and before the heading forms.
+- **Reopens**: a spec round whose own line opening `MODE` names a plan or an exception, passed without its diff.
 
-## 2026-12-12: the frozen ask's after-measurement (477 T391)
+## A full reading after an accepted pass opens a new one (2026-10-10, commit 8a53fbf003)
 
-Measured by 477 T391, its label kept: the first three spec-cycles run with `REQUEST_AT=<START>` (477 T389, which this ident's guard
-carries), recorded as `measurements.jsonl` line 1 from `docs/records/measurements/2026-12-12/477-t391-frozen-spec-cycles/`. No
-rule changed.
+- **Weighed**: a `REVIEW_ROUND_OK` reading that keeps the round's number, against one that starts again after an accepted pass. 379's
+  third amendment had its first round counted as the finished pass's fourth.
+- **Taken**: `full_read_escapes` opens a new pass where the last one was accepted, and keeps the number otherwise.
+- **Reopens**: an amendment's first reading counted on the pass before it.
+
+## The rounds are the checkout's, not the work tree's (2026-11-27, 451 T441)
+
+- **Weighed**: state joined onto the `.git` of the tree the session stands in, against the common git directory of its checkout. A
+  linked work tree's `.git` is a file, so there the state was lost.
+- **Taken**: `snapshot_base` keeps the snapshot and the round in the common git directory.
+- **Reopens**: one feature reviewed in two work trees at once, each round's diff showing the other's changes.
+
+## The previous verdict is a reviewer's (2026-12-13, 477 T431)
+
+- **Weighed**: the newest transcript that names the feature, against the newest one of a reviewer. A plan's round 2 was given the review
+  cycle's own FAITHFUL, called round 1 of a new pass and returned unreviewed, about 3.5 minutes lost.
+- **Taken**: `verdict_recovered` passes over a transcript whose agent type is another's.
+- **Reopens**: a third reviewer type that judges specs, its verdicts passed over.
+
+## A round is spent when its dispatch goes (2026-12-15, 477 T566)
+
+- **Weighed**: the round written at the guard's own decision. An amendment allowed one more round had it used up by a dispatch that
+  another guard refused, and the next try was held as a round later.
+- **Rejected**: counting at the reviewer's start, since that event carries no prompt and would need a pending record to match.
+- **Taken**: `spent_when_sent`, the write applied once every guard has passed the call.
+- **Reopens**: a dispatch every guard passed that starts no reviewer, its round spent.
+
+## A close the session records ends the pass (2026-12-15, 477 T581)
+
+- **Weighed**: a pass ended only by the reviewer's word or the arbiter's closing ruling, against one also ended by the session's recorded
+  close. An amendment had closed FAITHFUL on a ruling to continue, and the next amendment's first review was refused as round 8.
+- **Taken**: `pass_restarted` counts such a close where a ruling on the pass backs it. The dated spec parts are read too, there and in
+  `verdict_recovered`, since that amendment's rounds were recorded in one.
+- **Reopens**: a pass ended by a recorded close whose ruling did not direct it.
+
+## The later round's own rules alone (2026-12-24, 523 T07)
+
+- **Weighed**: the guard-table rows this decision held whole, against the rules of a later round alone.
+- **Rejected**: the rest of those rows. The search for old values is `STALE_TERMS_SEARCHED`'s, the round caps are
+  `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s, the waiter's log is `FINISHED_RUN_REPORTED`'s, the resumed headless session is
+  `HEADLESS_SESSION_RESUMED`'s and the periodic report is `NO_POLLING`'s. The request frozen at a review cycle's start, whose files the
+  guard leaves out of the diff, has no decision yet: 492 T26 rules where it goes.
+- **Taken**: the nine rules of the card. Files the snapshot does not hold are missing from the diff unsaid: a fault of the code, filed as
+  523 T91, not a limit of the rule. That `REVIEW_ROUND_OK` also skips the two other holds is another, filed as 523 T93.
+- **Measurements**: the first run of its self-assessment, and two older ones kept for the frozen request.
+  - `measurements/results/2026-12-24T12-32-31Z/` - since 2026-11-24, 183 rounds rewritten and 21 full-reading escapes, 0 of them in the
+    span of the last 50 landed tasks. 11 of the 21 were for a document no round had read, such as a feature's first plan, and none for
+    the restructured spec the escape is meant for.
+- **Reopens**: the trigger of `ident.json`: the escapes growing common, most of them for new documents that the feature's snapshot makes
+  into later rounds.

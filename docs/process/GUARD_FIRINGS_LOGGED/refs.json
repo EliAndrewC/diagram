@@ -85,6 +85,10 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/IDLE_SESSION_RUNS_TESTS/refs.json",
+    "docs/process/audits/citation-trials/522-T60.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -94,6 +98,8 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
+    "docs/records/review-ledger/2026-12-108.md",
     "rust/gate/crates/core/src/logs/guard.rs",
     "rust/gate/crates/core/src/logs/guard/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
@@ -144,6 +150,18 @@
       "name": "522 T60"
     },
     {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "523 T46"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "523 T47"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "523 T48"
+    },
+    {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "rust/gate/crates/core/src/logs/guard/tests.rs"
     },
@@ -185,6 +203,54 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.audit_fields"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.failure_swallowed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.fixtures_left_out"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.log_on_host"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.one_file_each"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.runner_exempt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.suites_log_apart"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_FIRINGS_LOGGED.told_rate"
+    },
     {
       "file": "docs/process/efficiency-tooling/part-1.md",
       "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"

@@ -1,19 +1,50 @@
 {
   "label": "RULED",
-  "values": [],
+  "summary": "An idle session runs the expensive tests unattended, staggered and one at a time; the arming is switched off",
+  "values": [
+    {"name": "DEF_ARM", "value": false, "date": "2026-09-06", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:DEF_ARM"},
+    {"name": "IDLE_WAIT_MIN", "value": 60, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"},
+    {"name": "IDLE_WAIT_SPAN", "value": 60, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"},
+    {"name": "IDLE_TICK", "value": 60, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"},
+    {"name": "IDLE_SUSPEND_S", "value": 300, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"},
+    {"name": "IDLE_DEFER_MIN", "value": 5, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"},
+    {"name": "IDLE_DEFER_SPAN", "value": 10, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"},
+    {"name": "IDLE_GIVE_UP_S", "value": 21600, "date": "2026-08-28", "measurement": null, "at": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs:Config.from_vars"}
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the GM raises turning the idle runs on again, or an idle run holds up a session's own make or push"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs cites it: a Stop arms the idle timer, a prompt disarms it"
+      "what": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs: a Stop arms the timer (switched off), a prompt disarms it, aborts a run and says the last verdict; the timer waits, takes the lock, runs and records"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/ci/src/ci/switches.rs idle_context tells the Makefile a run is the timer's, which it then records as idle-done"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the idle runs' records in the run records' idle-log/ counted: green, red, aborted and skipped, their seconds, suspends and deferrals, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/records/src/records.rs",
+      "why": "where the store of every run record lies, the idle runs' among them; no rule of this card"
+    },
+    {
+      "tests": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "why": "the timer's early ends, its command line, the whole write of its state file and the abort's signal targets: plumbing; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "why": "the other switches, their file and their command line; no rule of this card"
+    }
+  ]
 }

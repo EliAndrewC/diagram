@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 
 use super::{decide, GUARD, SLOW};
-use crate::guards::builder_confine_hooks::tests::{put, world, World};
+use crate::guards::builder_confine_hooks::tests::{put, real_world as world, World};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 

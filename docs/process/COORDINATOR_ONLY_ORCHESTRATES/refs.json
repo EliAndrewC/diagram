@@ -301,9 +301,13 @@
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -335,8 +339,10 @@
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
@@ -1793,11 +1799,19 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {

@@ -130,6 +130,7 @@ fn a_start_with_no_tiers_branches_starts_nothing_and_says_so() {
     );
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn the_tier_s_runner_starts_once_and_stops_asked_or_at_once() {
     let w = world("check-runner-spawn", true);
@@ -396,6 +397,7 @@ fn deaf_launcher(dir: &Path) -> PathBuf {
     exe
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_said() {
     let w = world("check-runner-deaf", true);
@@ -415,6 +417,7 @@ fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_sai
     assert!(holder(&w.common).is_none());
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_runner_that_heeds_its_stop_request_is_said_stopped_after_its_snapshot() {
     let w = world("check-runner-heeds", true);

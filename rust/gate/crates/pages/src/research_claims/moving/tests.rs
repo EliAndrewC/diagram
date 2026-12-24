@@ -37,6 +37,7 @@ fn run(env: &Env, words: &[&str]) -> l7r_gate_core::Reply {
     cli(&args(words), env)
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_move_copies_compares_switches_inside_the_hold_and_seals_the_old() {
     let (d, env) = world("claims-move-ok", LINES);
@@ -68,6 +69,7 @@ fn a_move_copies_compares_switches_inside_the_hold_and_seals_the_old() {
     assert!(again.stdout.contains("already moved"), "{}", again.stdout);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_move_with_no_switch_still_seals_and_an_equal_copy_there_is_reused() {
     let (d, env) = world("claims-move-noswitch", LINES);
@@ -80,6 +82,7 @@ fn a_move_with_no_switch_still_seals_and_an_equal_copy_there_is_reused() {
     assert!(r.stdout.contains("no switch"), "{}", r.stdout);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_held_lock_is_a_claim_mid_write_and_refuses_with_nothing_copied() {
     let (d, env) = world("claims-move-held", LINES);
@@ -97,6 +100,7 @@ fn a_held_lock_is_a_claim_mid_write_and_refuses_with_nothing_copied() {
     drop(lock);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_half_written_last_line_refuses() {
     let (d, env) = world("claims-move-half", "me | 378 | Q=0070 | in prog");
@@ -108,6 +112,7 @@ fn a_half_written_last_line_refuses() {
     assert!(writable(&env.sheet));
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn no_sheet_refuses() {
     let (d, mut env) = world("claims-move-none", LINES);
@@ -117,6 +122,7 @@ fn no_sheet_refuses() {
     assert!(r.stderr.contains("no sheet"), "{}", r.stderr);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_different_copy_there_refuses_and_a_sealed_sheet_with_no_equal_copy_too() {
     let (d, env) = world("claims-move-differs", LINES);
@@ -139,6 +145,7 @@ fn a_different_copy_there_refuses_and_a_sealed_sheet_with_no_equal_copy_too() {
     );
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_failed_switch_leaves_the_old_live_and_the_equal_copy_in_place() {
     let (d, env) = world("claims-move-switchfails", LINES);
@@ -160,6 +167,7 @@ fn a_failed_switch_leaves_the_old_live_and_the_equal_copy_in_place() {
     assert!(!writable(&env.sheet));
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_destination_that_cannot_be_made_raises_and_a_move_onto_itself_refuses() {
     let (d, env) = world("claims-move-raise", LINES);
@@ -180,6 +188,7 @@ fn a_destination_that_cannot_be_made_raises_and_a_move_onto_itself_refuses() {
     );
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_move_names_its_destination() {
     let (_d, env) = world("claims-move-usage", LINES);
@@ -188,6 +197,7 @@ fn a_move_names_its_destination() {
     assert!(r.stderr.contains("--to"), "{}", r.stderr);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.moved_under_lock.
 #[test]
 fn a_copy_read_back_unequal_or_unreadable_is_an_error() {
     let (d, _env) = world("claims-move-verify", LINES);
@@ -218,6 +228,7 @@ fn ask(qs: &[String]) -> super::super::Ask<'_> {
     }
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
 #[test]
 fn a_reown_moves_the_live_claims_to_the_new_owner_under_the_hold() {
     let (d, env) = world("claims-move-reown", OWNED);
@@ -288,6 +299,7 @@ fn a_reown_moves_the_live_claims_to_the_new_owner_under_the_hold() {
     );
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
 #[test]
 fn a_reown_after_a_failed_switch_replaces_the_copy_it_left_and_a_bad_reown_is_refused() {
     let (d, env) = world("claims-move-reown-rerun", OWNED);
@@ -331,6 +343,7 @@ fn a_reown_after_a_failed_switch_replaces_the_copy_it_left_and_a_bad_reown_is_re
     }
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
 #[test]
 fn a_switch_failed_after_a_reown_gives_the_claims_back_and_the_live_tree_still_claims() {
     let (d, env) = world("claims-move-reown-fails", OWNED);
@@ -380,6 +393,7 @@ fn a_switch_failed_after_a_reown_gives_the_claims_back_and_the_live_tree_still_c
     );
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
 #[test]
 fn a_reown_with_no_live_claim_of_its_owner_writes_nothing_and_reuses_an_equal_copy() {
     let (d, env) = world("claims-move-reown-none", LINES);
@@ -404,6 +418,7 @@ fn a_reown_with_no_live_claim_of_its_owner_writes_nothing_and_reuses_an_equal_co
 
 // An I/O error after the reown - the copy's placement, the new lock's opening - gives the claims back on the still-live sheet, as a
 // failed switch does, so the tree named FROM still claims its own questions there.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
 #[test]
 fn an_error_after_a_reown_gives_the_claims_back_on_the_live_sheet() {
     for blocked in ["s.md.moving", "s.md.lock"] {
@@ -446,6 +461,7 @@ fn an_error_after_a_reown_gives_the_claims_back_on_the_live_sheet() {
     }
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
 #[test]
 fn a_give_back_that_cannot_place_the_copy_again_says_both() {
     let (d, _env) = world("move-give-back-raises", LINES);

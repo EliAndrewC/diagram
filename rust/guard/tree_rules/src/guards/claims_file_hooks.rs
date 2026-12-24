@@ -1,4 +1,5 @@
-// PROCESS: `LARGE_FILE_EDITED_BY_TOOL`
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes
 //
 // `claims-file-hooks`: THE RESEARCH CLAIMS SHEET IS CLAIMED AND ASKED THROUGH `make research-claim` AND `make research-claims`, NEVER OPENED
 // BY HAND, since a file that can grow large is edited by a tool wherever a process asks for the edit. A read, an edit, or a Bash command
@@ -38,6 +39,7 @@ static VERB: LazyLock<Regex> = LazyLock::new(|| {
 
 // Whether the piece runs `make lines` or `make append`, read by the one make detector (`l7r_base::make::invoked`): the words alone would
 // take a script quoting such a command (`old='e.g. make lines FILE=.../RESEARCH-CLAIMS.md ...'`) for a touch.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes
 fn makes_a_touch(piece: &str) -> bool {
     l7r_base::make::invoked(piece)
         .iter()
@@ -46,6 +48,7 @@ fn makes_a_touch(piece: &str) -> bool {
 
 // Whether this one piece of a command really touches the sheet: a search's pattern is not the file it searches, and a git command
 // is git's however git is spelled (`\git mv`, `command git rm`).
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes
 fn piece_touches(piece: &str) -> bool {
     let words: Vec<&str> = piece.split_whitespace().collect();
     let mut text = unquoted(piece);
@@ -66,6 +69,7 @@ fn piece_touches(piece: &str) -> bool {
 // `piece` with each quoted argument of several words blanked: a `make task-add` TITLE naming the sheet's file and the word cp is a
 // mention, not a touch. Three quotes are kept: a quoted lone word (`cat "<the sheet>"`) is still an argument, a quoted script is read
 // ([`a_script`]), and a double quote holding `$(` or a backtick runs a command (`echo "$(cat <the sheet>)"`).
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes
 fn unquoted(piece: &str) -> String {
     let spans = l7r_base::shape::quoted_spans(piece);
     let mut masked = piece.as_bytes().to_vec();
@@ -92,6 +96,7 @@ const SCRIPTED: &[&str] = &[
 // stands in names a [`SCRIPTED`] program, or the quote follows a flag that takes a script: `-e`, `-c` or a combined short flag ending in
 // `c` (`python3 -c "..."`, `bash -lc "..."`). The segment starts after the last `|`, `(` or backtick, and any of its words may be the
 // program, so `echo x | awk '...'`, `find -exec awk '...'` and `xargs sed '...'` are read too.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes
 fn a_script(before: &[u8]) -> bool {
     let from = before
         .iter()
@@ -111,6 +116,7 @@ fn a_script(before: &[u8]) -> bool {
 }
 
 // The tool that would touch the sheet, or None.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused
 pub(crate) fn hit(event: &Event) -> Option<String> {
     let tool = event.tool();
     let input = event.input.get("tool_input")?;

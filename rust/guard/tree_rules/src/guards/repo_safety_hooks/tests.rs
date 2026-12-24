@@ -67,6 +67,9 @@ fn a_history_rewrite_is_refused_and_the_flag_forbidding_it_is_not() {
 
 #[test]
 fn a_git_write_at_the_mount_is_refused_a_read_is_not_and_the_escape_lifts_it() {
+    // Asserts HOST_REPO_NO_GIT_WRITES.git_write_refused.
+    // Asserts HOST_REPO_NO_GIT_WRITES.read_only_passes.
+    // Asserts HOST_REPO_NO_GIT_WRITES.misread_escape.
     // Asserts HISTORY_NEVER_REWRITTEN.no_escape.
     assert_eq!(v("git -C /host-l7r-repo commit -a"), Some("host-git-write"));
     assert_eq!(
@@ -80,6 +83,7 @@ fn a_git_write_at_the_mount_is_refused_a_read_is_not_and_the_escape_lifts_it() {
 
 #[test]
 fn payload_is_not_a_command() {
+    // Asserts HOST_REPO_NO_GIT_WRITES.git_read_alike.
     // Asserts HISTORY_NEVER_REWRITTEN.mention_passes.
     assert_eq!(v("git commit -m \"never git push --force\""), None);
     assert_eq!(v("git commit -m 'no git commit --amend'"), None);
@@ -89,6 +93,7 @@ fn payload_is_not_a_command() {
 
 #[test]
 fn an_escape_is_recorded_with_its_reason() {
+    // Asserts HOST_REPO_NO_GIT_WRITES.misread_escape.
     l7r_base::log::quiet();
     let why = "a read misdetected, unique to this firing record test";
     let e = Event {
@@ -106,6 +111,9 @@ fn an_escape_is_recorded_with_its_reason() {
 
 #[test]
 fn the_refusals_and_the_escape() {
+    // Asserts HOST_REPO_NO_GIT_WRITES.git_write_refused.
+    // Asserts HOST_REPO_NO_GIT_WRITES.misread_escape.
+    // Asserts HOST_REPO_NO_GIT_WRITES.edits_pass.
     // Asserts HISTORY_NEVER_REWRITTEN.force_push_refused.
     // Asserts HISTORY_NEVER_REWRITTEN.rewrite_refused.
     l7r_base::log::quiet();
@@ -143,6 +151,7 @@ fn the_refusals_and_the_escape() {
 // Git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
 #[test]
 fn git_is_read_however_it_is_spelled() {
+    // Asserts HOST_REPO_NO_GIT_WRITES.git_read_alike.
     // Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
     for s in [
         "/usr/bin/",
@@ -184,6 +193,7 @@ fn git_is_read_however_it_is_spelled() {
 // A quoted git is git (`"git" push -f`), not a payload to blank; a quoted `git` that is not the command word stays payload.
 #[test]
 fn a_quoted_git_is_read_as_git() {
+    // Asserts HOST_REPO_NO_GIT_WRITES.git_read_alike.
     // Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
     // Asserts HISTORY_NEVER_REWRITTEN.mention_passes.
     for (cmd, rule) in [
