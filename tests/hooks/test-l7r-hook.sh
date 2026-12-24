@@ -138,6 +138,11 @@ git -C "$C" checkout -q "$S1" 2>/dev/null; git -C "$C" rm -rq scripts; S4=$(comm
 tools_shell "$C" "$S4" "$TOOLS/good.$S4" > "$TMP/none" 2>&1
 is "a commit with no dispatcher keeps none, and says nothing" "0||" "$?|$TOOLS_SHELL_WHY|$(cat "$TMP/none")"
 
+git -C "$C" checkout -q "$S1" 2>/dev/null; programs "$TOOLS/good.probe"
+printf '#!/usr/bin/env bash\nfor v in HOME GUARD_LOG_DIR L7R_EVENTS_DIR MEASURE_STATE_DIR BATCH_STATE_DIR L7R_ARCHIVE_FIRST_STATE L7R_TOOLS_DIR L7R_GUARD_TREE PWD; do\n  case ${!v:-} in "$TMPDIR"/*) ;; *) echo "$v=${!v:-}" >> "%s" ;; esac\ndone\n' "$TMP/outside" > "$TOOLS/good.probe/l7r-guard"
+tools_shell "$C" "$S1" "$TOOLS/good.probe" > /dev/null 2>&1
+is "a check's calls keep their state in its own scratch directory" "0|" "$?|$(cat "$TMP/outside" 2>/dev/null)"
+
 echo "6. the refresh: the scripts given to a build kept without them, and a refusal said"
 git -C "$C" checkout -q "$S1" 2>/dev/null
 tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }

@@ -163,6 +163,8 @@ tools_shell_none() { rm -f "${1:?}/main-checkout"; rm -rf "${1:?}/scripts" "${1:
 # tools_shell_passes <directory>: each script there parses, and its dispatcher passes one harmless call of every event the settings
 # hook, by the launcher's own exits (80 a pass). A call's world is a scratch one - its home, logs, events and working directory, a main
 # checkout with nothing in it, no session named - and starts no watchdog (`L7R_SELF_CHECK`), so nothing live is read or written.
+# EVERY GUARD'S STATE THAT DEFAULTS TO /tmp IS NAMED THERE: calls with no session share one file of it, and the batching guard's made the
+# sixth check in a row a block (2026-12-24)
 tools_shell_passes() {
   # PROCESS: GUESS - 30 seconds for a call that takes under 1, unmeasured at load
   local at=$1 f ev try rc secs=${L7R_TOOLS_SHELL_SECS:-30}
@@ -180,7 +182,7 @@ tools_shell_passes() {
     ( cd "$try/main" && printf '{"hook_event_name": "%s", "tool_name": "Bash", "tool_input": {"command": "true"}}' "$ev" \
       | timeout "$secs" env -i PATH="$PATH" HOME="$try/home" TMPDIR="$try" L7R_TOOLS_DIR="$try/tools" CLONE_MAIN="$try/main" \
         GUARD_LOG_DIR="$try/log" L7R_EVENTS_DIR="$try/events" MEASURE_STATE_DIR="$try/state" L7R_SELF_CHECK=1 \
-        L7R_GUARD_HOOK=1 sh "$at/scripts/hooks/l7r-kept.sh" "$ev" ) > "$try/said" 2>&1 9>&-
+        BATCH_STATE_DIR="$try/state" L7R_ARCHIVE_FIRST_STATE="$try/state" L7R_GUARD_HOOK=1 sh "$at/scripts/hooks/l7r-kept.sh" "$ev" ) > "$try/said" 2>&1 9>&-
     rc=$?
     [ "$rc" -eq 80 ] || { TOOLS_SHELL_WHY="failed a $ev call (exit $rc)"; cat "$try/said"; }
   done
