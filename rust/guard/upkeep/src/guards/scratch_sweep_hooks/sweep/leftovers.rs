@@ -33,16 +33,16 @@ use super::{children, idle, Config};
 const LIVE_STORE: &str = "rust";
 
 // The GitHub credential file is never swept: the container's credential helper reads it from a tree's own git directory (`<git
-// dir>/github-credentials`, a linked worktree's `<common>/worktrees/<name>`), and nothing in the tree can make it again. No sweep's
-// rule matches its name today; this keeps it so whatever a later rule matches, since an entry that is the file, or a directory holding
-// it, is never planned (`sweep::items`, every plan's last step).
+// dir>/github-credentials`, a linked worktree's `<common>/worktrees/<name>`), and nothing in the tree can make it again. So an
+// entry that is the file, or holds it at any depth (a scratch clone's `<entry>/<clone>/.git`), is never planned (`sweep::items`, every
+// plan's last step), never deleted (`sweep::remove`, which asks again) and no scratch worktree's (`trees::removable`).
 pub(crate) const CREDENTIALS: &str = "github-credentials";
 
-// Whether `path` is the credential file or a directory holding it directly, which no sweep takes.
+// Whether `path` is the credential file or holds it at any depth, which no sweep takes: a removal takes everything under its entry, so
+// all of it is asked. One with a directory that cannot be read is kept, since nothing proves it holds none.
 // PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn credentials_kept(path: &Path) -> bool {
-    path.file_name().is_some_and(|n| n == CREDENTIALS)
-        || std::fs::symlink_metadata(path.join(CREDENTIALS)).is_ok()
+    !super::walk(path, |p, _| p.file_name().is_none_or(|n| n != CREDENTIALS))
 }
 
 // The mirror and every directory under the clones directory, and in the develop branch layout every directory under the main

@@ -528,6 +528,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T79 (process-drift in 500 T60's close-out: the sweep takes a credential file two levels down)": {
+   "sha256": "79dc3fd04fee9b10ea8b568c44a3fd214ca3efd122256fd304f640ae5d501482",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "bd16f9bf485fde110ea0bfa7d01f2e4690e5327dae286d80cf2f93b1dff48f4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3244,6 +3256,58 @@
      "summary": "Shared readers, then the guard, then main_push.rs, in one landing; a red exit is recorded and ruled through the arbiter",
      "class": "within",
      "why": "Orders the work without leaving any of the five faults out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T79 (process-drift in 500 T60's close-out: the sweep takes a credential file two levels down)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-D1",
+     "summary": "The decision's text stands and the code follows it; no text, refusal or message changes",
+     "class": "within",
+     "why": "The task line says the text stands and the fix is code."
+    },
+    {
+     "id": "T79-D2",
+     "summary": "credentials_kept walks an entry at every depth, following no symlink, instead of its name and direct children",
+     "class": "within",
+     "why": "It is the fix the task names: no credential file is taken, however deep; a removal does not follow a symlink either."
+    },
+    {
+     "id": "T79-D3",
+     "summary": "Every removal site asks it: sweep::items, sweep::remove at the moment of deletion, trees::remove_clean",
+     "class": "within",
+     "why": "The text covers every sweep, and the GM asks for causes to be fixed, not symptoms (2026-12-21); mending the one named function would leave the same loss at two sites."
+    },
+    {
+     "id": "T79-D4",
+     "summary": "An entry with a directory it cannot read is kept",
+     "class": "within",
+     "why": "It serves the rule that no credential file is taken where its absence cannot be shown; it excepts nothing from that rule."
+    },
+    {
+     "id": "T79-D5",
+     "summary": "A worktree is kept where its tree or administrative directory holds a credential file, a copy of the clone's included",
+     "class": "within",
+     "why": "The text as the task line gives it excepts no credential file; leaving out copies would be the exception. The worktrees this keeps are not named in the block's 'What it leaves standing'."
+    },
+    {
+     "id": "T79-D6",
+     "summary": "A dead /tmp entry holding a file of that name stays until removed by hand",
+     "class": "within",
+     "why": "It is the text's own consequence: a directory holding the file is kept."
+    },
+    {
+     "id": "T79-D7",
+     "summary": "Tests with a dummy file at every site, red on the old code first; worked in one landing, independent of T78 and T80",
+     "class": "within",
+     "why": "Order and proof of the work; nothing asked is reduced."
     }
    ]
   }
