@@ -8,6 +8,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0555, 0556, 0558, 0559, 0560, 0563 and 0571 on staging, their checks closed at d3af1c2845 (briefs/c3-checks.md); make record-owed names no unit of them and make record CHECK=1 passes, 2026-12-24
+- [x] T04 [kind: docs/map] What of diagram#59 waited, after T01: each `WAITS ON:` line of queue A's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#59 waited is answered in briefs/qa-handoff-3.md; staging c21b64d09a and the three commits before it write the six sources queue A left for the merge; no question's words changed; source-applicability two rounds; Bakin's bill of 1828 for 0564 is tree pages6's, not yet on staging
 - [x] T08 [kind: docs/map] What of diagram#61 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
