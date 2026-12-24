@@ -240,7 +240,8 @@ fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling(
         lines[0].contains("waiting on a compiler token"),
         "{lines:?}"
     );
-    // a token freed while it waits is taken
+    // a token freed while it waits is taken - the wait before has let go its mark, which `waits` would read as this one's
+    assert!(until(FIVE_S, Duration::from_millis(1), || !p.wanted()));
     let w = Wait {
         ceiling: Duration::from_secs(10),
         ..w
