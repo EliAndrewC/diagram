@@ -27,3 +27,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T15 [kind: local/tooling] git's own cleanup runs once a night and not after a commit: at its default of 6,700 loose objects it ran for 60 to 90 s after nearly every commit on 2026-12-24; gc.auto 30000 was set by hand at 12:09 PM ET and nothing in the repository carries it
       research: rendering
+- [ ] T20 [bugfix] [kind: mechanism/tooling] the coordinating session writes to the GM only where something changed for them (RN-253; the GM again, 2026-12-24 1:15 PM ET: "still seems super-chatty"): (1) the Stop's line 'a make run this session started is still running' passes over a make builder-brief that the documentation launcher or the runner started, four needless turns in half an hour; (2) a background job's end that needs no act wakes no turn: its result goes to a file the half-hourly check reads
+      research: rendering
