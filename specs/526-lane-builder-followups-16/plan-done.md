@@ -76,3 +76,65 @@
 3. **What it must run before.** nothing waits for it, and it waits for nothing
 4. **What is left and where filed.** Nothing left.
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T12 (develop's kept tools were built again for changes no tool is compiled from)
+
+- **Approach**: whether a move of develop changes a tool is decided on cargo's own list of the files the three programs were compiled from,
+  not on every file under `rust/gate` and `rust/guard`.
+  - **The cause**: 516 T51's shortcut (`TOOLS_QUIET` in `scripts/hooks/lib/tool-source.sh`) leaves out changes of `//` comments, in any file.
+    A test file, or a crate only tests use, is still compared, so one line in it owes a build of all three programs. The store beside it
+    (`tool-store.sh`) leaves test files out of its key but not comments, so a move holding both misses both.
+  - **The rule**: a build of develop keeps `compiled` beside its programs, the union of the three `.d` lists cargo writes. The new
+    `tools_quiet` drops a changed file that is not on the list, and asks 516 T51's comment compare of the rest. A
+    file still changed is compared once more without the test module that closes it (`tools_untested`). `Cargo.toml`, `Cargo.lock`,
+    `build.rs`, the toolchain file and `.cargo/` always count, since no list names them all.
+  - **Why it is safe**: a file new to the programs is on no list, but the `mod` line, `include_str!` or manifest line that brings it in is
+    itself a change of a file that counts. The repository has no build script and no procedural macro (`git ls-files`, 2026-12-24).
+  - **Why not by name**: a file is test-only by its `mod` line's `cfg`, not by its name (`rust/gate/crates/core/src/build.rs`, `runs_in`).
+    The lists decide it exactly, and take in `held_git`, `testkit` and notes with no rule for each.
+  - **A build taken over** (`tools_adopt`) takes the list with it: no line that brings a file in moved. Where one of the three lists cannot be
+    read, none is kept, and every file counts as it does today.
+  - **Every site of the cause** (observed 2026-12-24, method: `git grep TOOLS_QUIET`): changed are the refresh's `tools_adopt` and
+    `tools_alike`, and every compare of a tree with a kept build: `tools_same`, `tools_same_at`, `tools_beside` and the one in `tools_older`
+    of the filing's own files. Left are `tools_unedited` and the other in `tools_older`, which compare a tree with its own HEAD or HEAD with
+    a branch: a list is sound only where one side is the build it came from. There a file brought in by a `mod` line committed since the
+    build is on no list, and an edit of it would be missed.
+  - **Measured**, 2026-12-24, by replaying develop's builds in the tools' `build.log` from 2026-12-23T06:30Z to 2026-12-24T18:30Z with
+    today's list: 120 built a move of the tool sources. 24 of them changed no program: 14 by comments alone, all before 516 T51 landed
+    at 2026-12-23T17:17Z, 9 by files no tool is compiled from, 7 of them after it, and 1 by a closing test module. Six of those 7 have a build time in the event log,
+    766 s together, measured 2026-12-24 (its `tool-build` Phase lines), so this saves about 12 minutes a day, measured 2026-12-24 (766 s
+    over 25 hours). The task line's 82 counts the window before 516 T51 too.
+  - **Tests written inside a compiled file**: the `#[cfg(test)] mod <name> { ... }` that is the file's last item is left out of the compare.
+  - **What still counts, each because a kept build could otherwise answer for another program**: a `mod tests;` line, since the rule rests
+    on every changed `mod` line counting; a test-only dependency, since no list names what a manifest changes; and a test item with code
+    after it, since the same lines can stand inside a string literal of the program, and lines alone do not say where an item ends. As
+    the file's last item it cannot be inside a literal, whose end would follow it.
+  - **Fixed here**: `test-l7r-gate.10.sh` was red on develop, since the command `word-origin` stood on neither of its two lists. It reads
+    git's history and gives no verdict, so `tools_older_key` names it beside `find`.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: no map code | - | - | - | - |
+
+
+### T12 Approach (checklist part A)
+
+1. **The goal, in the world.** A move of develop that changes no tool costs no tool build.
+2. **The constraints.** A verdict comes from the code it judges (451 T41): a kept build answers only where its programs are the tree's.
+3. **Where each comes from.** O: the replay above; G: the GM on comment-only changes, 2026-12-23 (516 T51).
+4. **Do they describe the world here?** Yes: the lists are those of the builds in the tools' store, 2026-12-24.
+5. **The order.** Before T23, which changes when a new build is waited for, not whether there is one.
+6. **The exits.** Green: the cases of `test-l7r-gate.5.sh` 10c and `test-l7r-gate.6.sh`. Red: what
+   failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `build.log` says `changes no line a tool is built from` for a move of test files alone.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding: 7 builds in the day after 516 T51 gave the programs that stood.
+
+**Found and left?** none
+
+**Performance work?** yes: the wait for the tools' build. Not engine speed, so no checklist.
+
+**Decided by a measurement?** yes, adopted: `docs/process/audits/build-slot/part-8.md`, "A tool is compared by the files it is compiled from (526 T12)".
