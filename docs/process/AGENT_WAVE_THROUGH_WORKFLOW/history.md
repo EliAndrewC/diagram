@@ -86,13 +86,17 @@
 - **Weighed**: the Workflow guard's rules left without an owner, against taken here, where this decision's old history recorded them
   and `docs/process/AGENT_MODEL_BY_WORK_KIND/why.md` points for them.
 - **Taken**: taken here. The repeated-block rule, which the old text also held, stays with `docs/process/AGENT_SHARED_PROMPT_IN_FILE/`
-  alone, and the model a script's call names with `docs/process/AGENT_MODEL_BY_WORK_KIND/`. The text stands where the code passes a `WAVE_OK` with no reason of its own (`wave_ok_with_reason`). That
-  fault is not filed again: the same one in `AGENT_PREFIX_OK`'s pattern was withdrawn on the GM's word (502 T60).
+  alone, and the model a script's call names with `docs/process/AGENT_MODEL_BY_WORK_KIND/`. The text stands where the code passes a `WAVE_OK` with no reason of its own (`wave_ok_with_reason`). No
+  open task holds that fault; the entry below says why.
 - **Reopens**: a wave seen to pass on a bare `WAVE_OK`.
 
 ## Where the code and the text disagreed at the close-out (519 T85, drift run 1)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `WAVE_ESCAPE` in `agent_prefix_hooks.rs` (522 T55): `wave_ok_with_reason`. `waved` in `agent_prefix_hooks.rs` (522 T55): `fourth_launch_refused`.
-- **Taken**: the text of `wave_ok_with_reason` and `fourth_launch_refused` stands, and the code is to follow (522 T55).
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `WAVE_ESCAPE` in `agent_prefix_hooks.rs` (first filed as part 1 of 522 T55): `wave_ok_with_reason`. `waved` in `agent_prefix_hooks.rs` (522 T55): `fourth_launch_refused`.
+- **Taken**: the text of both rules stands. For `fourth_launch_refused` the code is to follow (522 T55). For `wave_ok_with_reason` the
+  withdrawal of 502 T60 on the GM's word (2026-12-23) stands, and the code stays as it is: part 1 was taken out of 522 T55 on
+  2026-12-24. That withdrawal's line names `AGENT_PREFIX_OK` alone, but its third part is this same fault, a pattern of the same shape
+  in the same file crossing line ends, and its reason, never seen to happen, is not particular to one token. Its other reason, the
+  cost of a hash store, belongs to 502 T60's identical-prompt part and has no bearing here.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a fourth hand launch that states no reason goes through; within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th.
-- **Reopens**: hand waves let through on a bare `WAVE_OK` prove as well justified on review as those whose prompt states a reason (522 T55); hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does (522 T55).
+- **Reopens**: hand waves let through on a bare `WAVE_OK` prove as well justified on review as those whose prompt states a reason; hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does (522 T55).
