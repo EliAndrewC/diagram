@@ -22,10 +22,13 @@ use crate::record::bundle::py_repr;
 use crate::Reply;
 
 // The switch: absent, or any state but "off", means the step-back runs.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 const SWITCH: &str = "docs/settings/step-back.json";
 // A gap in the feature's own event log longer than this, with no Stop before it, is time the feature was not worked.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
 const IDLE_S: f64 = 20.0 * 60.0;
 // Dispatches this close after an admitted one are the same assistant message.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour
 const SAME_MESSAGE_S: f64 = 5.0;
 const ADMITTED: &str = "checkpoint-admitted";
 
@@ -51,6 +54,7 @@ fn save(path: Option<&Path>, clock: Map<String, Value>) {
 }
 
 // The switch's record while the step-back is suspended (`{state, why, who, utc}`), or an empty one.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 #[must_use]
 pub fn suspended(root: &Path) -> Map<String, Value> {
     let sw = read_object(Some(&root.join(SWITCH)));
@@ -167,6 +171,7 @@ pub fn state_in(root: &Rooted, at: Option<f64>) -> Map<String, Value> {
 }
 
 // [`state_in`] with what it reads by command handed in.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
 fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value> {
     let at = at.unwrap_or_else(now);
     let feature = active_feature(root, by);
@@ -256,6 +261,7 @@ fn text(m: &Map<String, Value>, k: &str) -> String {
 }
 
 // `make step-back`: the hour's trigger, opened once - its time and the units owed then kept with it; refused before the hour is up.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour
 fn open_checkpoint(
     root: &Rooted,
     at: f64,
@@ -326,6 +332,7 @@ fn open_checkpoint(
 }
 
 // The hour's ruling is recorded (`l7r-gate arbiter ruled`): the clock restarts from when the checkpoint opened.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour
 pub fn close_checkpoint(root: &Path, trigger: &str) {
     let (path, mut clock) = clock(root);
     for mine in clock.values_mut().filter_map(Value::as_object_mut) {
@@ -407,7 +414,7 @@ fn undispatched(root: &Path, units: &[String], since: f64, by: &Readings) -> Vec
 }
 
 // The refusal `make tick` prints while the checkpoint holds it, or "".
-// PROCESS: GLYPH_CHECK_HOURLY.checkpoint_holds_tick
+// PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held
 #[must_use]
 pub fn hold(root: &Path, at: Option<f64>) -> String {
     hold_in(&Rooted::process(root), at)
@@ -467,6 +474,7 @@ fn hold_by(root: &Rooted, at: Option<f64>, by: &Readings) -> String {
 }
 
 // The refusal a `make done` or an agent dispatch gets when the feature's hour is up and its step-back is not yet open, or "".
+// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour
 fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String {
     if tool == "Agent" && atype == "round-arbiter" {
         return String::new();
@@ -514,6 +522,7 @@ const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 // build that already stands is asked; none is made here. With no such build, with this build itself, or with any other answer, the
 // switch reads on and the refusal says the file is missing.
 // The build asked is the newer of `l7r-gate` and the reviews program, since a tree may have built only the second for this verb.
+// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 fn own_build_suspends(root: &Rooted) -> bool {
     let script = root.join("scripts/gates/l7r-gate.sh");
     let Some(bin) = l7r_base::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))

@@ -887,6 +887,7 @@ use-feature:  ## [project] make F this tree's active feature for the hooks (.too
 	@if [ -z "$(F)" ]; then printf 'make use-feature: F=<feature number> is required - e.g. make use-feature F=396\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && d=$$(scripts/gates/l7r-gate.sh find "$(F)") || exit 2; mkdir -p .tooling && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d##*/}"
 
+# PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour
 step-back:  ## [project] the feature's hourly checkpoint: open it and build the round arbiter's step-back bundle (feature 383)   [TRIGGER=hour:<f>@<n> TRANSCRIPT=<jsonl> SINCE=<ISO> UNTIL=<ISO>: replay an hour]
 	@cd "$$(git rev-parse --show-toplevel)" && if [ -n "$(TRIGGER)" ]; then scripts/gates/l7r-gate.sh measure step-back "$(TRIGGER)" --root "$$(pwd)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(OUT),--out "$(OUT)",); else t=$$(scripts/gates/l7r-gate.sh reviews checkpoint open) && scripts/gates/l7r-gate.sh measure step-back "$$t" --root "$$(pwd)"; fi
 
@@ -916,8 +917,10 @@ arbiter-fix-declined:  ## [project] the round arbiter's tooling fix OVERHAULS a 
 	@if [ -z "$(ID)" ] || [ -z "$$REASON" ]; then printf 'make arbiter-fix-declined: ID= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh arbiter fix declined "$(ID)" "$$REASON"
 
+# PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && git add docs/settings/step-back.json && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- docs/settings/step-back.json && echo "committed docs/settings/step-back.json"
+# PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REASON="..."
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && git add docs/settings/step-back.json && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- docs/settings/step-back.json && echo "committed docs/settings/step-back.json"
 # THE LANDING (feature 449 T121, `ask:449-T83-scope`): `l7r-gate land`, the Rust port of `scripts/land.py`, the same in `make land`,

@@ -1,0 +1,8 @@
+# at 6600d0b33c, 2026-12-24T14:00Z
+cat specs/*/arbiter.jsonl | jq -r 'select(.kind=="hour")|[.utc,.ruling,(.tooling_fix!=null),(.for_gm!=null)]|@tsv' | sort
+cat docs/settings/step-back.json
+A=~/.claude/guard-log    # 2026-11-24 to 2026-12-23 archived, and the live days; no read failed
+F='select(.rule=="step-back-due")|[.utc,.event]|join(" ")'
+for f in $A/archive/*.tar.gz; do tar -xzOf "$f" | jq -r "$F" || echo "FAILED $f"; done
+find $A -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -r "$F"
+git log --format='%h %ad %s' --date=iso-strict -- docs/settings/step-back.json dev/step-back.json    # moved in b39f875c33, 2026-12-08

@@ -86,6 +86,8 @@ next hour. A change with no live feature (none named, or the named one closed) o
 names the glyph units waiting and when they come due; the pair guard refuses an early glyph dispatch (`GLYPH_DUE_OK="<why>"`).
 The other checks are owed on their occasion, as the table says.
 
+<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held -->
+<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends -->
 **The hourly checkpoint** (feature 383, the GM 2026-10-12, `specs/383-tooling-caches-and-hourly-step-back/request.md`, "Feature 383 - the GM's request"). The glyph
 clock is the feature's checkpoint. When its hour is up, `make tick` refuses until `make step-back` has opened the checkpoint
 and the round arbiter has ruled on its step-back bundle (a loop, packing against an unresearched number, a slow step or a
