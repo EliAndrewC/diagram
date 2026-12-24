@@ -223,6 +223,13 @@ fn the_answers() {
     let edited = run("sed -i \"${n}s/a/b/\" f");
     assert!(refused(&edited, "BLOCKED: `sed -i` with the script"));
     assert!(!refused(&edited, "rule \""));
+    // a search of the whole container, refused whole under its own rule: of plain words alone, and with a quote
+    for walk in ["find / -name x", "find / -name 'x*'"] {
+        let walked = run(walk);
+        assert!(refused(&walked, "BLOCKED: this `find` walks the whole"));
+        assert!(!refused(&walked, "rule \""));
+    }
+    assert!(run("find / -name x  # SHELL_CHECK_OK: the file may be anywhere").is_empty());
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"cwd": "/", "tool_input": {"command": "echo ok"}}),
