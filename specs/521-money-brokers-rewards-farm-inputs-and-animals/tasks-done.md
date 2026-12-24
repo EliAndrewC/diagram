@@ -4,3 +4,7 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. queue B written, checked in two rounds and filed onto staging as 86ff4a2b91: 0569 and 0573 (rewards, Japan and China), 0570 (thief-takers), 0574 (the watch), 0575 (ransoms); briefs/c2-checks.md holds the verdicts; make record, money-candidates and question-sizes pass, record-owed names no unit of the five
+- [x] T07 [kind: docs/map] What of diagram#63 waited, after T02: each `WAITS ON:` line that bears on it in the qb handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. nothing of diagram#63 waited: all four WAITS ON lines of queue B read none. The two registry uses left for the merge written in (shen-bang-wanshu-zaji, jawiki-sanka-seido), each with a limit source-applicability found, round 2 clean; no question's words changed, so no source-reader or quote-check was owed on them. make record CHECK=1, money-candidates and question-sizes pass
