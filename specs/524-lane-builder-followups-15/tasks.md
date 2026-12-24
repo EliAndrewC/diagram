@@ -34,3 +34,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T19 [kind: docs/tooling] .claude/agents/modal-triage.md, What this check is for, says the tool sends a pop-up on when a new finding meets a single case it states; 451 T209 and T212 replaced that by the addition rule (rust/gate/crates/owed/src/record/triage/change.rs, SUBJECT_WORDS 3): a new sentence repeating three words in a row of the pop-up own subject (found by 523 T10)
       research: rendering
+- [ ] T20 [kind: docs/tooling] docs/process/performance-checklist.md question 5 (lines 56-60) still instructs `make perf-ab` in the present tense - the quick form, its noise floor, a wider run refused without a quick one - though the target and its refusal were deleted with the Python engine (444 T39, 449 T223), as the page itself says at its head: rewrite the question for the Rust stages and take out its citation of PERF_AB_QUICK_FIRST, retired (found by 523 T15)
+      research: rendering
+- [ ] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T15, the conversion of `PERF_AB_QUICK_FIRST`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
