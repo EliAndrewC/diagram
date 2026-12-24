@@ -143,6 +143,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "inherit",
             // embed-places
             "1",
+            // compiler-places
+            "8",
             // record-places, then research-trees
             "3",
             "3",
@@ -246,7 +248,9 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builders-light, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, step-up-builders, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees, coordinator-foreground-s");
+    let knobs = Knobs::of(t.path()).unwrap();
+    let names = knobs.names().collect::<Vec<_>>().join(", ");
+    assert_eq!(err, format!("no knob \"tier\": the knobs are {names}"));
 }
 
 #[test]
@@ -335,7 +339,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
-    assert_eq!(lines.len(), 63);
+    let knobs = Knobs::of(t.path()).unwrap().names().count();
+    assert_eq!(lines.len(), 1 + 2 * knobs);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -784,6 +789,14 @@ fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
         assert_eq!(super::research_trees(&common), trees, "{record}");
     }
     assert_eq!(super::embed_places_at(Path::new("/no/such/tree")), 1);
+    // the compiler places, their default the pool's
+    let (_repo, common) = recorded("tiers-compiler-places", &set("compiler-places", "10"));
+    assert_eq!(crate::compiler_places::recorded(&common), 10);
+    let (_repo, common) = recorded("tiers-compiler-places-none", &json!({}));
+    let default = l7r_base::mem_limit::TOKENS;
+    assert_eq!(crate::compiler_places::recorded(&common), default);
+    let row = built_in(crate::compiler_places::KNOB);
+    assert_eq!(row.default, default.to_string());
     // the record's heavy commands
     let (repo, _) = recorded("tiers-record-places", &set("record-places", "2"));
     assert_eq!(super::record_places_at(repo.path()), 2);

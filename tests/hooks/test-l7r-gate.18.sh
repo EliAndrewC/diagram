@@ -25,6 +25,34 @@ is "a critical build's" wait-2-0-0-8-111- "$(L7R_TOOL_BUILD_SLOT=small _build_sl
 is "a count set by hand, a reserve past it, at places" wait-0-3-0-4-000- "$(L7R_BUILD_TOKENS=4 L7R_BUILD_POLICY=places _build_slot_kind "$S" 4 9 2 '' '')"
 is "a builder's gate build has a line of its own" wait-gate-4-2-8-111- "$(_build_slot_kind "$S" 8 2 2 '' 1)"
 
+# 1b. the machine's compiler places, `make tiers SET=compiler-places=<n>`: read as `l7r_lane::compiler_places` reads them (its test holds the
+# same words); a build may start on every place added, the memory limit lowers them, and the run's own variable stands over them. In a
+# directory of its own: a build killed here leaves its ticket
+P="$TMP/places"; mkdir -p "$P"
+places() { printf "$1" > "$P/compiler-places"; _build_slot_places "$P"; echo "$_BUILD_SLOT_PLACES"; }
+is "the places: the words that are a count and those that are none" "10 9 99 8 8 8 8 8 8 8" \
+  "$(echo $(for w in '10\n' ' 9 \n12\n' 99 100 0 010 +9 ten '\n' ''; do places "$w"; done))"
+# starts [critical]: how many builds hold a first token at once, each its own process, until one more would wait
+starts() {
+  local n=0 pid pids=()
+  while [ "$n" -lt 20 ]; do
+    rm -f "$TMP/up"
+    ( L7R_BUILD_SLOT_POLL=0.05; _build_slot_join "$P" "${1:-}" '' "$TMP" 2> /dev/null; : > "$TMP/up"; exec sleep 60 ) & pid=$!; pids+=("$pid")
+    for _ in $(seq 60); do [ -e "$TMP/up" ] && break; sleep 0.05; done
+    [ -e "$TMP/up" ] || break
+    n=$((n + 1))
+  done
+  kill "${pids[@]}" 2>/dev/null; wait "${pids[@]}" 2>/dev/null; echo "$n"
+}
+echo 10 > "$P/compiler-places"
+is "at ten: six ordinary builds start, and ten critical ones" "6 10" "$(starts) $(starts 1)"
+echo $((8 << 30)) > "$TMP/cgroup/memory.max"
+is "at ten under an 8 GiB limit: four places, one of them ordinary" 1 "$(starts)"
+echo $((10 << 30)) > "$TMP/cgroup/memory.max"
+is "at ten with L7R_BUILD_TOKENS=5 in the run's own environment: five places" 1 "$(L7R_BUILD_TOKENS=5 starts)"
+rm "$P/compiler-places"
+is "set back: four ordinary builds, as before" 4 "$(starts)"
+
 export L7R_BUILD_TOKENS=1 L7R_BUILD_TOKENS_RESERVED=0 L7R_BUILD_TOKENS_EXPRESS=0
 K=$(_build_slot_kind "$S" 1 0 0 '' '')
 

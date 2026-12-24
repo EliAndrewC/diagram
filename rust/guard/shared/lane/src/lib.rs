@@ -4,6 +4,7 @@ pub mod behind;
 pub mod builder_auto;
 pub mod builder_brief;
 pub mod clone_refused;
+pub mod compiler_places;
 pub mod context;
 pub mod coordinator;
 pub mod fix_task;

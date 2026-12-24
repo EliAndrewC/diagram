@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_base::mem_limit::{self, TOKENS, WIDE};
+use l7r_base::mem_limit::{self, WIDE};
 use l7r_base::memuse::gib;
 use serde_json::{json, Value};
 
@@ -66,10 +66,11 @@ pub fn tell(
     } else {
         format!("builders stay at {to}")
     };
+    let tokens = l7r_lane::compiler_places::recorded(common);
     let of = |limit: u64| {
         (
             mem_limit::wide(Some(limit), WIDE),
-            mem_limit::tokens(Some(limit), TOKENS),
+            mem_limit::tokens(Some(limit), tokens),
         )
     };
     let ((w0, t0), (w1, t1)) = (of(was), of(now));

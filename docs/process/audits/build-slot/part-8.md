@@ -1,0 +1,38 @@
+# build-slot - part 8 of 8
+
+Part 8 of [build-slot.md](../build-slot.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
+
+## The compiler places are a recorded setting
+
+Adopted 2026-12-23, by hand on the GM's expedited route: they want to go up from eight a little at a time and see how it goes. Until now the count was
+`L7R_BUILD_TOKENS`, which the lane's runner hands to every builder it starts, so a new count meant restarting it. One command now sets it for
+every build that starts afterwards, with no restart, and the same command with the old number takes it back:
+
+    make tiers SET=compiler-places=10 REASON="<why>"
+
+The set writes the record, `docs/settings/switches.json`, and then the count to `~/.cache/l7r-build-slots/compiler-places`, beside the tokens. Both
+readers, `slot/pool.rs` and `build-slot.sh`, read that file as a build joins the pool. `L7R_BUILD_TOKENS` in a run's own environment stands
+over it, eight stands where there is none, and a memory limit under 10 GiB lowers it as it lowers the default.
+
+- **Who may start where.** Places 0 and 1 stay the critical path's and 2 and 3 the short builds', so every place added is an ordinary one:
+
+  | places | critical | short | ordinary |
+  |---|---|---|---|
+  | 8 | 2 | 2 | 4 |
+  | 9 | 2 | 2 | 5 |
+  | 10 | 2 | 2 | 6 |
+  | 12 | 2 | 2 | 8 |
+
+  `token-quick`, a short build's extra first place, stands beside these at any count.
+- **While the count changes.** A build keeps the count it began with, waiting ones too. Old and new builds lock the same files, so no place is ever held
+  twice. After a cut, the builds on the places taken away finish there and no new one starts on them. Waiters of the two counts stand in two
+  lines, so for that while a later one may go first.
+- **Not the record read by every build**, as 499 T83's unlanded branch had it (`e68999535c`, by `jq`). A kept tool knows its tokens' directory and no repository, and a test suite would read the live count.
+  Price: the count stands in two places. `make tiers` says so where they differ, as after the cache is cleared, with the line that mends it.
+
+What bounds it is the processor and not memory alone: 12 places with 8 builders on 2026-12-21 ran at load 44 on 22 cores, and compiles took about
+twice as long. Memory's own line (`mem_limit.rs`) holds 13 at 10 GiB, so a count past that does nothing there.
+
+The default stays eight and is a GUESS, as is any count tried. Judge one after a day by `make task-time`'s compile and waiting minutes together.
+Falsifier: the two together no lower than at the count before, or memguard killing a compiler (GUESS); then set the old count back. A tree
+reads the setting once it holds this commit and its tools are built from it; until then its builds count eight.

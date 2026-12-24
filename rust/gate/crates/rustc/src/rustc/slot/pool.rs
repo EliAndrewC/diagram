@@ -3,7 +3,7 @@
 // module are in `docs/process/audits/build-slot.md`, its parts 3 to 6; a builder's gate build's are in
 // `docs/process/audits/declined-rust-compile-levers.md`.
 //
-// So the machine has ONE pool of `L7R_BUILD_TOKENS` compiler tokens, files `token-<i>` beside the slot files, each held by an
+// So the machine has ONE pool of compiler tokens (the setting `compiler-places`, or `L7R_BUILD_TOKENS`), files `token-<i>` beside the slot files, each held by an
 // `flock(2)` of its open file - a holder that dies, killed or not, frees its tokens with no daemon and nothing to clear. Every
 // cargo a slot's take starts joins the pool through a GNU make jobserver of its own: a fifo (`jobserver-<pid>-<n>`) named to it by
 // `CARGO_MAKEFLAGS` and `MAKEFLAGS` as `--jobserver-auth=fifo:<path>`, which cargo joins and hands on to each rustc it starts. The
@@ -24,7 +24,7 @@
 // THE LANE'S OWN TOKENS (`L7R_BUILD_TOKENS_EXPRESS`): the ones just past the reserve start a small-lane build, or a critical one,
 // and no other; the lane asks them where no common one is free - so a short build starts while the long ones hold every token they
 // may. Without them the lane's builds had their place and then waited minutes for a token. At the defaults: 0-1 the critical
-// path's, 2-3 the lane's, 4-7 common; of the four left under an 8 GiB memory limit the lane and the long builds have one each,
+// path's, 2-3 the lane's, 4-7 common (a count set past eight adds common ones alone); of the four left under an 8 GiB memory limit the lane and the long builds have one each,
 // since a common token is always left.
 //
 // IDLE TOKENS ARE LENT (`policy.rs`): kept for their owners alone, those tokens stood idle while the long builds shared four. So a
@@ -85,7 +85,8 @@ use std::time::{Duration, Instant};
 
 use super::ticket::{self, Ticket};
 
-// How many compiler tokens the machine has; `0` is no pool (cargo's own -j: a back-out, never a setting).
+// How many compiler tokens the machine has, for one run: over the machine's setting (`make tiers SET=compiler-places=`,
+// `l7r_lane::compiler_places`), which stands over the default. `0` is no pool (cargo's own -j: a back-out, never a setting).
 pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
 // PROCESS: GUESS
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
@@ -187,7 +188,8 @@ impl Pool {
         critical: bool,
     ) -> Option<Self> {
         let knob = |k: &str, d: usize| env(k).and_then(|v| v.trim().parse().ok()).unwrap_or(d);
-        let count = knob(TOKENS, TOKENS_DEFAULT);
+        let set = l7r_lane::compiler_places::read(dir).unwrap_or(TOKENS_DEFAULT);
+        let count = knob(TOKENS, set);
         let most = count.saturating_sub(1);
         let reserved = knob(RESERVED, RESERVED_DEFAULT).min(most);
         let express = knob(EXPRESS, EXPRESS_DEFAULT).min(most - reserved);
@@ -216,7 +218,7 @@ impl Pool {
 
     // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit, never none. A token held past
     // the lowered count is kept until its build gives it back.
-    fn range(&self) -> std::ops::Range<usize> {
+    pub(in crate::rustc) fn range(&self) -> std::ops::Range<usize> {
         let count = self.counted();
         self.from.min(count.saturating_sub(1))..count
     }

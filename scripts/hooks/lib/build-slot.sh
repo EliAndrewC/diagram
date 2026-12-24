@@ -44,7 +44,8 @@
 # A LOWERED MEMORY LIMIT (489 T76; `rust/guard/shared/base/src/mem_limit.rs` says why and holds the same figures): the wide slots are
 # counted at each look, and the tokens as the build joins the pool, against the live limit - the lower of `memory.max` under
 # `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
-# slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit.
+# slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit; the recorded
+# setting `compiler-places` (`_build_slot_places`) is lowered as the default is.
 
 # THE NINTH TOKEN (497 T96; `slot/pool.rs` says why): `token-quick`, a first token past the eight for a build of the lane's class alone, where every
 # other it may start on is held; never grown by. Left untaken at the policy's word `eight` or `places`, at a count set by hand or lowered
@@ -418,8 +419,7 @@ _build_slot_join() {
   # PROCESS: GUESS - `slot.rs`'s notice, a minute
   local notice=${L7R_BUILD_SLOT_NOTICE:-60000000}; local next=$notice
   count=${count//[[:space:]]/} reserved=${reserved//[[:space:]]/} express=${express//[[:space:]]/}
-  # PROCESS: GUESS - the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`
-  case $count in ''|*[!0-9]*) count=8 ;; esac
+  case $count in ''|*[!0-9]*) _build_slot_places "$dir"; count=$_BUILD_SLOT_PLACES ;; esac
   # PROCESS: GUESS - the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`
   case $reserved in ''|*[!0-9]*) reserved=2 ;; esac
   # PROCESS: GUESS - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`
@@ -504,6 +504,16 @@ _build_slot_join() {
   # launcher's pid read before the fork: a background command's words are expanded in the child, where $BASHPID is its own)
   _build_slot_broker "$dir" "$fifo" "$from" "$count" "$me" ${lent:+"$reserved" "$common" "$gate"} < /dev/null > /dev/null 2>&1 &
   BUILD_SLOT_BROKER=$! BUILD_SLOT_FIFO=$fifo
+}
+
+# _build_slot_places <dir>: the machine's compiler places in _BUILD_SLOT_PLACES - the setting `make tiers SET=compiler-places=<n>` lays beside
+# the tokens, read by the rule of `l7r_lane::compiler_places` (one or two digits, no zero in front), else the default. A run's own
+# `L7R_BUILD_TOKENS` stands over it, and the memory limit's scaling applies to it
+_build_slot_places() {
+  local word=
+  { read -r word < "$1/compiler-places"; } 2>/dev/null
+  # PROCESS: GUESS - the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`
+  case $word in [1-9]|[1-9][0-9]) _BUILD_SLOT_PLACES=$word ;; *) _BUILD_SLOT_PLACES=8 ;; esac
 }
 
 # _build_slot_limit <dir>: the live memory limit in MiB in _BUILD_SLOT_LIMIT, empty where there is none (`mem_limit.rs`' `live`)

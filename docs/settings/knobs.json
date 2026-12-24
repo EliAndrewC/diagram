@@ -198,6 +198,12 @@
     "sets": "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
     "why": "A loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages, on 4 threads."
   },
+  "compiler-places": {
+    "takes": "count",
+    "default": "8",
+    "sets": "the compiler places, the rustc at once over every build on this machine, 99 at most: a build that starts afterwards reads it, in any tree, and one already running keeps the count it began with. Two stay the critical path's and two the short builds', so a place added is an ordinary one. Raise it one or two at a time and watch: at 12 with 8 builders (2026-12-21) compiles took about twice as long, load 44 on 22 cores, so the processor bounds it and not memory alone; a memory limit under 10 GiB lowers it further, and 10 GiB itself holds 13",
+    "why": "Eight is a GUESS; `docs/process/audits/build-slot/part-8.md` holds the trials of other counts."
+  },
   "record-places": {
     "takes": "count",
     "default": "3",

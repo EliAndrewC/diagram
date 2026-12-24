@@ -27,6 +27,7 @@
   "builder-read-bar": {"takes": "whole", "default": "8000"},
   "builder-account": {"takes": ["inherit", "julie", "eli"], "default": "inherit"},
   "embed-places": {"takes": "count", "default": "1"},
+  "compiler-places": {"takes": "count", "default": "8"},
   "record-places": {"takes": "count", "default": "3"},
   "research-trees": {"takes": "count", "default": "3"},
   "coordinator-foreground-s": {"takes": "seconds", "default": "5"}
