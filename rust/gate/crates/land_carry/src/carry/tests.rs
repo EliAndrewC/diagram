@@ -767,6 +767,7 @@ fn the_arguments_are_checked() {
 
 mod appended;
 mod blank;
+mod claims_rows;
 mod ended;
 mod files;
 mod generated;
