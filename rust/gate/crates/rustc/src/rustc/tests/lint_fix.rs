@@ -3,7 +3,24 @@
 // red, and the next is still fixed. Where it can, it first fixes a family's crates together in one call a pass, which `lint_joined.rs`
 // tests; here each crate is fixed alone.
 
-use super::{calls, dispatch, parse, two_crates, world_with};
+use super::fakes::{errs, says, world_of, Call};
+use super::{calls, dispatch, parse, two_crates, world_with, Ran};
+
+// A fake cargo that fails with `code` and `err` on a call opening with `with` that holds each of `parts`, and passes any other.
+fn red_on(
+    with: &'static str,
+    parts: &'static [&'static str],
+    code: i32,
+    err: &'static str,
+) -> impl Fn(&Call) -> Ran + Send + Sync {
+    move |c| {
+        if c.is(with, parts) {
+            errs(code, err)
+        } else {
+            says(0, "")
+        }
+    }
+}
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
@@ -59,8 +76,8 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
 #[test]
 fn a_crate_clippy_cannot_fix_is_red_and_the_next_crate_is_still_fixed() {
     let (root, ..) = two_crates();
-    let body = "case \"$*\" in clippy*/rust/a/*) echo 'error: could not compile' >&2; exit 101;; esac\nexit 0";
-    let world = world_with(&root, body);
+    let red = red_on("clippy", &["/rust/a/"], 101, "error: could not compile\n");
+    let world = world_of(&root, red);
     let done = dispatch(
         &world,
         &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
@@ -87,8 +104,8 @@ fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
     // clippy's fix passes run without `-D warnings`, so a lint it cannot fix by machine leaves them green; the strict pass after the
     // format is what says the crate is clean
     let (root, ..) = two_crates();
-    let body = "case \"$*\" in *--fix*) exit 0;; clippy*json*/rust/a/*) echo 'error: this function has too many lines' >&2; exit 101;; esac\nexit 0";
-    let world = world_with(&root, body);
+    let long = "error: this function has too many lines\n";
+    let world = world_of(&root, red_on("clippy", &["json", "/rust/a/"], 101, long));
     let done = dispatch(
         &world,
         &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
@@ -121,9 +138,10 @@ fn a_lint_held_back_is_allowed_in_every_fix_pass() {
 #[test]
 fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
     let (root, ..) = two_crates();
-    let body =
-        "case \"$*\" in fmt*/rust/a/*) echo 'error: cannot parse' >&2; exit 1;; esac\nexit 0";
-    let world = world_with(&root, body);
+    let world = world_of(
+        &root,
+        red_on("fmt", &["/rust/a/"], 1, "error: cannot parse\n"),
+    );
     let done = dispatch(
         &world,
         &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
@@ -139,23 +157,35 @@ fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 
-// A fake cargo whose fix passes of `rust/a` rewrite its `lib.rs`, with the case arms `then` before that one.
-fn rewriting(root: &std::path::Path, then: &str) -> String {
+// A fake cargo that answers as `then` where that is red, and whose calls opening with `with` over `rust/a` that hold `part` leave `text` in
+// its `lib.rs`.
+fn leaving(
+    root: &std::path::Path,
+    (with, part, text): (&'static str, &'static str, &'static str),
+    then: impl Fn(&Call) -> Ran + Send + Sync,
+) -> impl Fn(&Call) -> Ran + Send + Sync {
     let lib = root.join("rust/a/src/lib.rs");
-    format!(
-        "case \"$*\" in {then} *--fix*/rust/a/*) printf 'fixed\\n' > '{}'; exit 0;; esac\nexit 0",
-        lib.display()
-    )
+    move |c| {
+        let ran = then(c);
+        if ran.code == 0 && c.is(with, &[part, "/rust/a/"]) {
+            std::fs::write(&lib, text).unwrap();
+        }
+        ran
+    }
 }
+
+// Clippy's fix passes of `rust/a` rewriting it, for `leaving`, and its format doing so.
+const FIXED: (&str, &str, &str) = ("clippy", "--fix", "fixed\n");
+const FORMATTED: (&str, &str, &str) = ("fmt", "", "formatted\n");
 
 #[test]
 fn a_crate_whose_fixes_break_its_build_in_a_later_fix_pass_is_left_as_the_call_found_it() {
     // a pass can take out as unused an import that a test still uses (E0432), which breaks the crate; the call then leaves the crate as
     // it found it, so that no broken fix becomes the builder's head start, and the red goes on as the gate named it
     let (root, ..) = two_crates();
-    let then =
-        "*--all-features*--fix*/rust/a/*) echo 'error[E0432]: unresolved import' >&2; exit 101;;";
-    let world = world_with(&root, &rewriting(&root, then));
+    let second = &["--all-features", "--fix", "/rust/a/"];
+    let broken = red_on("", second, 101, "error[E0432]: unresolved import\n");
+    let world = world_of(&root, leaving(&root, FIXED, broken));
     let done = dispatch(
         &world,
         &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
@@ -172,8 +202,9 @@ fn a_crate_whose_fixes_break_its_build_in_a_later_fix_pass_is_left_as_the_call_f
 #[test]
 fn a_crate_whose_fixes_break_its_build_under_the_strict_lint_is_left_as_the_call_found_it() {
     let (root, ..) = two_crates();
-    let then = "clippy*json*/rust/a/*) echo 'error[E0432]: unresolved import' >&2; exit 101;;";
-    let world = world_with(&root, &rewriting(&root, then));
+    let import = "error[E0432]: unresolved import\n";
+    let broken = red_on("clippy", &["json", "/rust/a/"], 101, import);
+    let world = world_of(&root, leaving(&root, FIXED, broken));
     let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
     assert_eq!(done.code, 1);
     assert!(done.stderr.contains("(still red under -D warnings after the fixes: clippy exit 101: its build broken, its fixes rolled back, 1 file(s) as the call found them)"), "{}", done.stderr);
@@ -187,9 +218,9 @@ fn a_crate_whose_fixes_break_its_build_under_the_strict_lint_is_left_as_the_call
 fn a_crate_still_red_in_a_lint_alone_keeps_its_fixes() {
     // a lint clippy cannot fix by machine breaks no build: what it did fix stays, the builder's head start
     let (root, ..) = two_crates();
-    let then =
-        "clippy*json*/rust/a/*) echo 'error: this function has too many lines' >&2; exit 101;;";
-    let world = world_with(&root, &rewriting(&root, then));
+    let long = "error: this function has too many lines\n";
+    let red = red_on("clippy", &["json", "/rust/a/"], 101, long);
+    let world = world_of(&root, leaving(&root, FIXED, red));
     let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
     assert_eq!(done.code, 1);
     assert!(
@@ -209,8 +240,7 @@ fn each_crate_s_verdict_is_written_on_a_phase_line_of_its_own() {
     // `measure fixup-builders` reads from this line, not from the builder's output, which crates came clean inside a red lint-only run;
     // the line's code is the failed step's own, clippy's 101
     let (root, ..) = two_crates();
-    let body = "case \"$*\" in clippy*/rust/a/*) exit 101;; esac\nexit 0";
-    let world = world_with(&root, body);
+    let world = world_of(&root, red_on("clippy", &["/rust/a/"], 101, ""));
     let done = dispatch(
         &world,
         &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
@@ -315,7 +345,7 @@ fn a_plain_lints_green_stands_for_a_fix_and_a_fresh_run_stands_on_nothing() {
 fn a_fix_that_rewrites_its_crate_keeps_the_green_of_what_it_left() {
     // the key kept is read after the fix and its format: the files the strict lint passed, not those the call found
     let (root, ..) = super::kept_crates();
-    let world = world_with(&root, &rewriting(&root, ""));
+    let world = world_of(&root, leaving(&root, FIXED, |_| says(0, "")));
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world, &fix).code, 0);
     assert_eq!(clippies(&world), 4);
@@ -332,8 +362,8 @@ fn a_fix_that_rewrites_its_crate_keeps_the_green_of_what_it_left() {
 #[test]
 fn a_crate_still_red_after_its_fix_keeps_no_green() {
     let (root, ..) = super::kept_crates();
-    let body = "case \"$*\" in clippy*json*/rust/a/*) echo 'error: too many lines' >&2; exit 101;; esac\nexit 0";
-    let world = world_with(&root, body);
+    let long = "error: too many lines\n";
+    let world = world_of(&root, red_on("clippy", &["json", "/rust/a/"], 101, long));
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world, &fix).code, 1);
     assert_eq!(clippies(&world), 3);
@@ -346,9 +376,10 @@ fn a_crate_whose_lint_stands_but_whose_format_fails_is_red() {
     let (root, ..) = super::kept_crates();
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world_with(&root, "exit 0"), &fix).code, 0);
-    let body =
-        "case \"$*\" in fmt*/rust/a/*) echo 'error: cannot parse' >&2; exit 1;; esac\nexit 0";
-    let world = world_with(&root, body);
+    let world = world_of(
+        &root,
+        red_on("fmt", &["/rust/a/"], 1, "error: cannot parse\n"),
+    );
     let done = dispatch(&world, &fix);
     assert_eq!(done.code, 1);
     assert_eq!(clippies(&world), 0);
@@ -363,15 +394,6 @@ fn a_crate_whose_lint_stands_but_whose_format_fails_is_red() {
     );
 }
 
-// A fake cargo whose format rewrites crate a's lib, then answers by `then`'s case arms.
-fn formatting(root: &std::path::Path, then: &str) -> String {
-    let lib = root.join("rust/a/src/lib.rs");
-    format!(
-        "case \"$*\" in fmt*/rust/a/*) printf 'formatted\\n' > '{}'; exit 0;; {then} esac\nexit 0",
-        lib.display()
-    )
-}
-
 #[test]
 fn a_standing_crate_its_format_moved_is_linted_strictly_and_red_where_that_fails() {
     // a standing crate whose format moved its files is linted again: said `kept` with no lint, a lint-red crate could be taken whole as
@@ -379,8 +401,9 @@ fn a_standing_crate_its_format_moved_is_linted_strictly_and_red_where_that_fails
     let (root, ..) = super::kept_crates();
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world_with(&root, "exit 0"), &fix).code, 0);
-    let red = "clippy*json*/rust/a/*) echo 'error: too many lines' >&2; exit 101;;";
-    let world = world_with(&root, &formatting(&root, red));
+    let long = "error: too many lines\n";
+    let red = red_on("clippy", &["json", "/rust/a/"], 101, long);
+    let world = world_of(&root, leaving(&root, FORMATTED, red));
     let done = dispatch(&world, &fix);
     assert_eq!(done.code, 1, "{}", done.stdout);
     assert_eq!(clippies(&world), 1);
@@ -393,7 +416,7 @@ fn a_standing_crate_its_format_moved_and_that_lints_clean_is_clean_and_keeps_its
     let (root, ..) = super::kept_crates();
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world_with(&root, "exit 0"), &fix).code, 0);
-    let world = world_with(&root, &formatting(&root, ""));
+    let world = world_of(&root, leaving(&root, FORMATTED, |_| says(0, "")));
     let done = dispatch(&world, &fix);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(clippies(&world), 2, "the strict lint alone, no fix pass");

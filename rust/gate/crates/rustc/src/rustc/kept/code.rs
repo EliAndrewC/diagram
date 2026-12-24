@@ -29,7 +29,10 @@ const SOURCES: [(&str, &str); 2] = [
 // The views cache's first line: the hash of the code that computes a view (`SOURCES`) and of the Unicode version its `char` methods
 // read. A cache whose first line is another is thrown away whole.
 pub(super) fn stamp() -> String {
-    stamp_of(&SOURCES, char::UNICODE_VERSION)
+    // the program's own text, hashed once a run
+    static STAMP: std::sync::LazyLock<String> =
+        std::sync::LazyLock::new(|| stamp_of(&SOURCES, char::UNICODE_VERSION));
+    STAMP.clone()
 }
 
 fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> String {

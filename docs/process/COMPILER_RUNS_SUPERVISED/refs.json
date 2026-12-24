@@ -100,6 +100,7 @@
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/stale.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/drain.rs",
     "rust/gate/crates/rustc/src/rustc/tests/left.rs",
@@ -649,6 +650,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
     },
     {

@@ -3,32 +3,62 @@
 // which is left to the builders.
 
 use std::path::Path;
+use std::sync::{Condvar, Mutex};
+use std::time::Duration;
 
 use super::super::routed;
-use super::alone::{fixture, lane_world};
+use super::alone::{fixture, lane_of};
+use super::fakes::{errs, noted, passes, says, Call};
 use super::phases::phases;
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
-use crate::rustc::World;
+use crate::rustc::{Ran, World};
 use l7r_base::tempdir::Held;
 
-// A fake cargo whose clippy call waits (2 s at the most) for a second clippy call to be running beside it, and notes `overlap` or
-// `alone` in `seen` and its target directory, slot mark and jobserver (`pool` where it has one) in `dirs`.
-const OVERLAP: &str = r#"[ "$1" = clippy ] || exit 0
-d=$(dirname "$0"); touch "$d/in-$$"
-running() { ls "$d" | grep -c '^in-'; }
-i=0; while [ "$(running)" -lt 2 ] && [ $i -lt 40 ]; do sleep 0.05; i=$((i+1)); done
-if [ "$(running)" -ge 2 ]; then echo overlap >> "$d/seen"; else echo alone >> "$d/seen"; fi
-echo "$CARGO_TARGET_DIR ${L7R_BUILD_SLOT_HELD:-none} ${CARGO_MAKEFLAGS:+pool}" >> "$d/dirs"
-sleep 0.1; rm -f "$d/in-$$"; exit 0"#;
+// A fake cargo whose clippy call, while none has yet had another running beside it, waits for one (30 s at the most: it is woken as the
+// next starts), and notes `overlap` or `alone` in `seen` and its target directory, slot mark and jobserver (`pool` where it has one) in
+// `dirs`.
+fn overlapping() -> impl Fn(&Call) -> Ran {
+    // the calls running, and whether two have met
+    let running = (Mutex::new((0, false)), Condvar::new());
+    move |c| {
+        if !c.opens("clippy ") {
+            return says(0, "");
+        }
+        let (now, woken) = &running;
+        let mut at = now.lock().unwrap();
+        at.0 += 1;
+        at.1 |= at.0 > 1;
+        woken.notify_all();
+        let most = Duration::from_secs(30);
+        at = woken.wait_timeout_while(at, most, |at| !at.1).unwrap().0;
+        let seen = if at.1 { "overlap" } else { "alone" };
+        noted(c.beside, "seen", seen);
+        let held = match c.var("L7R_BUILD_SLOT_HELD") {
+            "" => "none",
+            held => held,
+        };
+        let pool = if c.var("CARGO_MAKEFLAGS").is_empty() {
+            ""
+        } else {
+            "pool"
+        };
+        let line = format!("{} {held} {pool}", c.var("CARGO_TARGET_DIR"));
+        noted(c.beside, "dirs", &line);
+        at.0 -= 1;
+        says(0, "")
+    }
+}
 
 // A fake cargo whose clippy calls over crate `a` fail, each pass with its own words on stderr.
-const A_RED: &str = r#"[ "$1" = clippy ] || exit 0
-case "$*" in
-  *--all-features*rust/a/*) echo 'second pass red' >&2; exit 101 ;;
-  *rust/a/*) echo 'first pass red' >&2; exit 101 ;;
-esac
-exit 0"#;
+fn a_red(c: &Call) -> Ran {
+    if !c.opens("clippy ") || !c.line().contains("/rust/a/") {
+        return says(0, "");
+    }
+    let second = c.words.iter().any(|w| w == "--all-features");
+    let pass = if second { "second" } else { "first" };
+    errs(101, &format!("{pass} pass red\n"))
+}
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
@@ -69,7 +99,7 @@ fn steps_since(root: &Path, before: usize) -> Vec<String> {
 fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-slot");
-    let world = wide(lane_world(&root, OVERLAP, &dir), &root, "3").map(|w| World {
+    let world = wide(lane_of(&root, overlapping(), &dir), &root, "3").map(|w| World {
         slots: crate::rustc::slot::Slots {
             pool: Some(super::pool::pool_at(&dir, 8, 0)),
             ..w.slots
@@ -135,7 +165,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
 fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-red");
-    let world = wide(lane_world(&root, A_RED, &dir), &root, "3");
+    let world = wide(lane_of(&root, a_red, &dir), &root, "3");
     let got = routed(&world, &words(&["lint", "--wide"]));
     assert_eq!(got.code, 1);
     assert!(
@@ -153,7 +183,7 @@ fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
     );
     // one place: every crate's first pass queued before any second, so `a`'s second, queued after its red first ended, never runs
     let dir = scratch("lint-wide-red-one");
-    let one = wide(lane_world(&root, A_RED, &dir), &root, "1");
+    let one = wide(lane_of(&root, a_red, &dir), &root, "1");
     let got = routed(&one, &words(&["lint", "--wide"]));
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains("first pass red"), "{}", got.stderr);
@@ -170,7 +200,7 @@ fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
 fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-none");
-    let none = wide(lane_world(&root, "exit 0", &dir), &root, "0");
+    let none = wide(lane_of(&root, passes, &dir), &root, "0");
     let before = phases(&root).len();
     assert_eq!(routed(&none, &words(&["lint", "--wide"])).code, 0);
     let steps = steps_since(&root, before);
@@ -190,7 +220,7 @@ fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
 fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-default");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let before = phases(&root).len();
     assert_eq!(routed(&world, &words(&["lint", "--wide"])).code, 0);
     let steps = steps_since(&root, before);

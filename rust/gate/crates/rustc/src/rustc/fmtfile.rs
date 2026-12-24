@@ -90,7 +90,23 @@ fn owner(root: &Path, file: &Path) -> Result<(PathBuf, String), String> {
 
 // rustfmt over `text` on its standard input, from `dir`: its output, or its words where it failed.
 fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<String, String> {
-    let spawned = Command::new(rustfmt_exe(&world.path_dir))
+    let exe = rustfmt_exe(&world.path_dir);
+    // a test's fake rustfmt answers here, nothing started; no other build asks
+    #[cfg(test)]
+    if let Some(ran) = super::tests::fakes::answer(
+        Some(dir),
+        &exe,
+        &["--edition".to_owned(), edition.to_owned()],
+        &std::collections::BTreeMap::new(),
+        text,
+    ) {
+        return if ran.code == 0 {
+            Ok(ran.stdout)
+        } else {
+            Err(ran.stderr)
+        };
+    }
+    let spawned = Command::new(exe)
         .args(["--edition", edition])
         .current_dir(dir)
         .stdin(Stdio::piped())

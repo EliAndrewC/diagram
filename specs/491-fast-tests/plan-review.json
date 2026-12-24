@@ -1002,6 +1002,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T59 (rustc's other tests)": {
+   "sha256": "39d7e9419922d8836a2d14476243ebca6818f1e46e3c6a1a2c90d1c435f9b831",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "ce911b77d8b630a4097d121c29ba6cde4ed97f77a98be3189378491c024b1085",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "daaefb94a8bde6c8d94c39721f7183989325efb6502687831d2d29317dcefc78",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7018,6 +7036,72 @@
      "why": "Leaves nothing asked undone silently."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (rustc's other tests)",
+    "### T59 Approach (checklist part A)",
+    "### T59 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "Covers the rest of the rustc crate's tests (those T45 and T50 left); other crates are T60 to T72's",
+     "class": "within",
+     "why": "It is the task's whole line; no module of the crate is left out and the other crates have their own tasks, so 'not limited to the slowest 20' holds."
+    },
+    {
+     "id": "programs",
+     "summary": "Fake cargo, test-binary and formatter scripts become functions asked in a test build; git is answered by the repository held in memory",
+     "class": "within",
+     "why": "FR-001: decisions on a description, no subprocess. Each function answers what its script answered and a real run is unchanged (FR-004)."
+    },
+    {
+     "id": "waits",
+     "summary": "Fixed waits in cover, tmpfs, ceiling and lint_wide become a look, no grace time, an event or a condition variable",
+     "class": "within",
+     "why": "Removes the test's own sleeping, which is what the GM asked to be fixed; what each test decides is still checked."
+    },
+    {
+     "id": "times",
+     "summary": "times measures the wrap's cost on a stand-in, since what the module decides is the arithmetic",
+     "class": "within",
+     "why": "The decisions (cost said, taken off, never below zero) stay checked, as FR-004 asks; taking inputs as values is the method asked for."
+    },
+    {
+     "id": "nice",
+     "summary": "One test writes the session group's niceness, another reads the process's own",
+     "class": "within",
+     "why": "Removes tests waiting on each other for a machine-wide kernel limit; both the write and the read are still tested."
+    },
+    {
+     "id": "kept-real",
+     "summary": "Kept on a real process or the kernel, at most 5 a module: one real cargo run, the linker path, tmpfs's namespace runs, alive's and ceiling's records and kills, the kernel's niceness",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These may stay over the GM's 10 or 100 ms bars, and FR-003 speaks of real-git tests only, so each was weighed apart. Real cargo and the linker path: the subject is the installed toolchain's answer, which a stand-in would only assume. Namespace runs, process records and kills, niceness: the subject is what the kernel does, so no value can stand in. Rewriting them on values would remove the check, not speed it. The GM's own words leave room for 'extremely special circumstances'; the set is named, capped, and each one at the lower bar or over is listed with its reason."
+    },
+    {
+     "id": "e2e-placement",
+     "summary": "A kept test stands in the module's e2e where the module also has tests on values",
+     "class": "within",
+     "why": "D4's e2e rule is written for real-git tests; where a kept process test sits narrows nothing the GM asked."
+    },
+    {
+     "id": "list",
+     "summary": "kept-slow/T59.tsv lists every test still at the lower bar or over with its reason, and each removed or folded one with where its decision is checked now",
+     "class": "within",
+     "why": "It carries what FR-004 and SC-002 ask, and reaches the 10 ms bar, not only the 100 ms one."
+    },
+    {
+     "id": "exits",
+     "summary": "On failure the task is recorded and set down; a claim that it cannot be done goes to the round arbiter",
+     "class": "within",
+     "why": "It does not let the builder excuse a slow test on its own word."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9748,6 +9832,69 @@
      "summary": "Red: the failure recorded and the task set down, a cannot-be-done claim ruled by the arbiter; one landing",
      "class": "within",
      "why": "Leaves nothing asked undone silently."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T59": {
+   "section_sha256": "f2dc2a6ba88c3ec59b8ab0c26136fdbdca4cd281a279dede7d97adb80ac23ea0",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "Covers the rest of the rustc crate's tests (those T45 and T50 left); other crates are T60 to T72's",
+     "class": "within",
+     "why": "It is the task's whole line; no module of the crate is left out and the other crates have their own tasks, so 'not limited to the slowest 20' holds."
+    },
+    {
+     "id": "programs",
+     "summary": "Fake cargo, test-binary and formatter scripts become functions asked in a test build; git is answered by the repository held in memory",
+     "class": "within",
+     "why": "FR-001: decisions on a description, no subprocess. Each function answers what its script answered and a real run is unchanged (FR-004)."
+    },
+    {
+     "id": "waits",
+     "summary": "Fixed waits in cover, tmpfs, ceiling and lint_wide become a look, no grace time, an event or a condition variable",
+     "class": "within",
+     "why": "Removes the test's own sleeping, which is what the GM asked to be fixed; what each test decides is still checked."
+    },
+    {
+     "id": "times",
+     "summary": "times measures the wrap's cost on a stand-in, since what the module decides is the arithmetic",
+     "class": "within",
+     "why": "The decisions (cost said, taken off, never below zero) stay checked, as FR-004 asks; taking inputs as values is the method asked for."
+    },
+    {
+     "id": "nice",
+     "summary": "One test writes the session group's niceness, another reads the process's own",
+     "class": "within",
+     "why": "Removes tests waiting on each other for a machine-wide kernel limit; both the write and the read are still tested."
+    },
+    {
+     "id": "kept-real",
+     "summary": "Kept on a real process or the kernel, at most 5 a module: one real cargo run, the linker path, tmpfs's namespace runs, alive's and ceiling's records and kills, the kernel's niceness",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These may stay over the GM's 10 or 100 ms bars, and FR-003 speaks of real-git tests only, so each was weighed apart. Real cargo and the linker path: the subject is the installed toolchain's answer, which a stand-in would only assume. Namespace runs, process records and kills, niceness: the subject is what the kernel does, so no value can stand in. Rewriting them on values would remove the check, not speed it. The GM's own words leave room for 'extremely special circumstances'; the set is named, capped, and each one at the lower bar or over is listed with its reason."
+    },
+    {
+     "id": "e2e-placement",
+     "summary": "A kept test stands in the module's e2e where the module also has tests on values",
+     "class": "within",
+     "why": "D4's e2e rule is written for real-git tests; where a kept process test sits narrows nothing the GM asked."
+    },
+    {
+     "id": "list",
+     "summary": "kept-slow/T59.tsv lists every test still at the lower bar or over with its reason, and each removed or folded one with where its decision is checked now",
+     "class": "within",
+     "why": "It carries what FR-004 and SC-002 ask, and reaches the 10 ms bar, not only the 100 ms one."
+    },
+    {
+     "id": "exits",
+     "summary": "On failure the task is recorded and set down; a claim that it cannot be done goes to the round arbiter",
+     "class": "within",
+     "why": "It does not let the builder excuse a slow test on its own word."
     }
    ],
    "verdict": "CLEAR"

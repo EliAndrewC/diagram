@@ -4,21 +4,11 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use super::fakes::{commit, held};
+use super::fakes::{commit, held, rustfmt};
 use super::{dispatch, two_crates, world_with};
 use crate::rustc::World;
 
-// The fake rustfmt in the world's toolchain directory: it notes where it ran and its words, squeezes runs of spaces from its input,
-// and fails on an input holding `BROKEN`, as rustfmt fails on a file that does not parse.
-pub(super) fn fake_rustfmt(world: &World) {
-    crate::write_executable(
-        &world.path_dir.join("rustfmt"),
-        &format!(
-            "#!/bin/sh\necho \"$PWD $*\" >> \"{}/rustfmt-calls\"\nin=$(cat)\ncase \"$in\" in *BROKEN*) echo 'error: this file contains an unclosed delimiter' >&2; exit 1;; esac\nprintf '%s\\n' \"$in\" | tr -s ' '\n",
-            world.path_dir.display()
-        ),
-    );
-}
+pub(super) mod e2e;
 
 fn rustfmt_calls(world: &World) -> Vec<String> {
     std::fs::read_to_string(world.path_dir.join("rustfmt-calls"))
@@ -52,8 +42,8 @@ fn unformatted(root: &Path) {
 fn a_file_run_formats_that_file_alone_with_its_crates_edition() {
     let (root, ..) = two_crates();
     unformatted(&root);
-    let world = world_with(&root, "echo cargo-ran; exit 0");
-    fake_rustfmt(&world);
+    let world = world_with(&root, "exit 0");
+    rustfmt(&world);
     let done = dispatch(&world, &words(&["format", "--file", "rust/a/src/lib.rs"]));
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     assert_eq!(read(&root, "rust/a/src/lib.rs"), "mod k;\nfn f( ) {}\n");
@@ -84,7 +74,7 @@ fn several_files_are_each_formatted_and_an_absolute_path_is_one() {
     let (root, ..) = two_crates();
     unformatted(&root);
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let absolute = root.join("rust/b/src/lib.rs").display().to_string();
     let done = dispatch(
         &world,
@@ -104,7 +94,7 @@ fn several_files_are_each_formatted_and_an_absolute_path_is_one() {
 fn a_file_already_formatted_is_not_written() {
     let (root, ..) = two_crates();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let file = root.join("rust/a/src/lib.rs");
     let old = SystemTime::now() - Duration::from_secs(3600);
     std::fs::File::options()
@@ -124,7 +114,7 @@ fn a_check_run_writes_nothing_and_refuses_a_file_rustfmt_would_change() {
     let (root, ..) = two_crates();
     unformatted(&root);
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let done = dispatch(
         &world,
         &words(&["format", "--check", "--file", "rust/a/src/lib.rs"]),
@@ -149,7 +139,7 @@ fn a_check_run_writes_nothing_and_refuses_a_file_rustfmt_would_change() {
 fn a_file_rustfmt_cannot_parse_is_left_as_it_was_with_rustfmts_words() {
     let (root, ..) = two_crates();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     std::fs::write(root.join("rust/a/src/lib.rs"), "fn  f( { BROKEN\n").unwrap();
     let done = dispatch(&world, &words(&["format", "--file", "rust/a/src/lib.rs"]));
     assert_eq!(done.code, 1);
@@ -166,7 +156,7 @@ fn a_file_rustfmt_cannot_parse_is_left_as_it_was_with_rustfmts_words() {
 fn a_file_no_crate_owns_or_none_at_all_is_refused_with_the_form() {
     let (root, ..) = two_crates();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     std::fs::write(root.join("loose.rs"), "fn  f( ) {}\n").unwrap();
     std::fs::write(root.join("rust/a/notes.md"), "x\n").unwrap();
     std::fs::write(
@@ -194,7 +184,7 @@ fn a_file_no_crate_owns_or_none_at_all_is_refused_with_the_form() {
 fn a_file_with_a_crate_or_another_check_or_no_path_is_the_usage() {
     let (root, ..) = two_crates();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     for (args, why) in [
         (
             &["format", "--file", "rust/a/src/lib.rs", "--crate", "rust/b"][..],
@@ -212,7 +202,7 @@ fn a_file_with_a_crate_or_another_check_or_no_path_is_the_usage() {
 }
 
 #[test]
-fn an_unreadable_file_a_rustfmt_that_cannot_start_or_a_write_refused_is_said() {
+fn an_unreadable_file_or_a_write_refused_is_said() {
     use std::os::unix::fs::PermissionsExt as _;
     let (root, ..) = two_crates();
     unformatted(&root);
@@ -226,18 +216,8 @@ fn an_unreadable_file_a_rustfmt_that_cannot_start_or_a_write_refused_is_said() {
         "{}",
         done.stderr
     );
-    // the toolchain's rustfmt there but not a program
-    std::fs::write(world.path_dir.join("rustfmt"), "not a program").unwrap();
-    let done = dispatch(&world, &words(&["format", "--file", "rust/a/src/k.rs"]));
-    assert_eq!(done.code, 1);
-    assert!(
-        done.stderr.contains("cannot start rustfmt"),
-        "{}",
-        done.stderr
-    );
-    assert_eq!(read(&root, "rust/a/src/k.rs"), "fn  g( ) {}\n");
     // a file rustfmt changed but that cannot be written
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let file = root.join("rust/b/src/lib.rs");
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
     let done = dispatch(&world, &words(&["format", "--file", "rust/b/src/lib.rs"]));
@@ -254,7 +234,7 @@ fn an_unreadable_file_a_rustfmt_that_cannot_start_or_a_write_refused_is_said() {
 fn the_toolchains_rustfmt_is_the_one_run_and_the_paths_where_there_is_none() {
     let (root, ..) = two_crates();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     assert_eq!(
         super::super::fmtfile::rustfmt_exe(&world.path_dir),
         world.path_dir.join("rustfmt").display().to_string()
@@ -283,7 +263,7 @@ fn a_changed_run_formats_the_tree_s_changed_files_of_the_crates_named_and_names_
     std::fs::remove_file(root.join("rust/a/src/gone.rs")).unwrap();
     std::fs::write(root.join("rust/b/src/lib.rs"), "fn  h2( ) {}\n").unwrap();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let done = dispatch(
         &world,
         &words(&["format", "--changed", "--crate", "rust/a"]),
@@ -329,7 +309,7 @@ fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() 
     std::fs::write(root.join("rust/a/src/bin.rs"), [0xff, 0xfe]).unwrap();
     std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let done = dispatch(
         &world,
         &words(&["format", "--changed", "--crate", "rust/a"]),
@@ -372,7 +352,7 @@ fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_alr
     std::fs::write(root.join("rust/a/src/k.rs"), &new).unwrap();
     std::fs::write(root.join("rust/a/tests/it.rs"), &new).unwrap();
     let world = world_with(&root, "exit 0");
-    fake_rustfmt(&world);
+    rustfmt(&world);
     let done = dispatch(
         &world,
         &words(&["format", "--changed", "--crate", "rust/a"]),

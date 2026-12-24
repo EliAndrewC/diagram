@@ -1,10 +1,12 @@
 // The coverage run's build: what instruments which crate, and the builds a family's owed crates share.
 
 use std::collections::BTreeMap;
-use std::process::Command;
 
 use super::super::cover::{uncovered_each, workspace_only};
-use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with};
+use super::fakes::{self, errs, lcov_cargo, says, world_of, Call};
+use super::{answer, calls, check, nested_crates, scratch, two_crates, world_with, Ran};
+
+mod e2e;
 
 // Coverage instruments the workspace's crates only: the coverage flags leave RUSTFLAGS, the rest stays for every crate, and a
 // wrapper cargo calls for the workspace's crates alone adds them; written once, and left be while its text is the same; no RUSTFLAGS,
@@ -29,24 +31,14 @@ fn coverage_instruments_the_workspace_s_crates_only() {
         text,
         "#!/bin/sh\nexec \"$@\" -C instrument-coverage --cfg=coverage --cfg=trybuild_no_target\n"
     );
-    // through sh, which reads the script: executing a file this test just wrote raced another test thread's fork, which held its write
-    // handle open ("Text file busy")
-    let ran = Command::new("sh")
-        .arg(&script)
-        .args(["echo", "rustc"])
-        .output()
-        .unwrap();
     assert!(
         std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&script).unwrap().permissions())
             & 0o111
             != 0
     );
-    assert_eq!(
-        String::from_utf8_lossy(&ran.stdout),
-        "rustc -C instrument-coverage --cfg=coverage --cfg=trybuild_no_target\n"
-    );
-    let before = std::fs::metadata(&script).unwrap().modified().unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(20));
+    let before = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1);
+    let file = std::fs::File::options().write(true).open(&script).unwrap();
+    file.set_modified(before).unwrap();
     workspace_only(&mut shown(), &script);
     let after = std::fs::metadata(&script).unwrap().modified().unwrap();
     assert_eq!(after, before, "not written again");
@@ -85,7 +77,7 @@ fn a_family_s_owed_coverage_builds_go_together_and_a_failed_one_crate_by_crate()
         vec![0],
     )]);
     assert_eq!(got[&low], failed);
-    let broke = world_with(&root, "[ \"$2\" = --no-run ] && exit 1\nexit 0");
+    let broke = world_of(&root, |c| says(i32::from(c.words[1] == "--no-run"), ""));
     let (got, said) = uncovered_each(&broke, &[&g, &mid, &low]);
     assert_eq!(builds(&broke).len(), 4);
     assert!(said.contains("cover build of 1 crate(s)"));
@@ -107,16 +99,23 @@ fn two_crates_of_one_directory_name_share_no_report_directory() {
     std::fs::create_dir_all(twin.parent().unwrap().join("src")).unwrap();
     std::fs::write(&twin, "[package]\nname = \"g_program_low\"\n").unwrap();
     std::fs::write(twin.parent().unwrap().join("src/lib.rs"), "").unwrap();
-    let cargo = format!(
-        r#"d="$(dirname "$0")"
-[ "$1 $2" = 'test --no-run' ] || exit 0
-exe="$CARGO_TARGET_DIR/debug/deps/x-keep"; mkdir -p "${{exe%/*}}"
-printf '#!/bin/sh\necho "$LLVM_PROFILE_FILE" >> "%s/profiles"\nexit 1\n' "$d" > "$exe"; chmod +x "$exe"
-for m in '{}' '{}'; do echo '{{"executable":"'"$exe"'","manifest_path":"'"$m"'"}}'; done"#,
-        low.display(),
-        twin.display()
-    );
-    let world = world_with(&root, &cargo);
+    let both = [&low, &twin].map(|m| m.display().to_string());
+    let world = world_of(&root, move |c| {
+        if !c.opens("test --no-run") {
+            return says(0, "");
+        }
+        let exe = std::path::Path::new(c.var("CARGO_TARGET_DIR")).join("debug/deps/x-keep");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, "# a test binary\n").unwrap();
+        let cargo = c.beside.to_path_buf();
+        fakes::give(&exe, move |b| {
+            fakes::noted(&cargo, "profiles", b.var("LLVM_PROFILE_FILE"));
+            says(1, "")
+        });
+        let exe = exe.display();
+        let named = |m| format!("{{\"executable\":\"{exe}\",\"manifest_path\":\"{m}\"}}\n");
+        says(0, &both.each_ref().map(named).concat())
+    });
     let (got, _) = uncovered_each(&world, &[&low, &twin]);
     assert_eq!(got.len(), 2);
     let work = super::super::cover::cover_dir(&world, &low);
@@ -140,7 +139,16 @@ fn a_coverage_build_s_link_on_a_mixed_session_is_healed_once() {
     use super::stale::{cache, link_error};
     let (root, g, mid, low) = nested_crates();
     let fails = |n: usize| {
-        format!("d=$(dirname \"$0\")\nif [ \"$1 $2 $3\" = 'test --no-run --lib' ]; then mkdir -p $(cat \"$d/sessions\"); if [ \"$(grep -c '^test --no-run --lib' \"$d/calls\")\" -le {n} ]; then cat \"$d/link-error\" >&2; exit 101; fi; fi\nexit 0")
+        move |c: &Call| {
+            if !c.opens("test --no-run --lib") {
+                return says(0, "");
+            }
+            std::fs::create_dir_all(c.text("sessions")).unwrap();
+            if c.nth("test --no-run --lib") <= n {
+                return errs(101, &c.text("link-error"));
+            }
+            says(0, "")
+        }
     };
     let heals = |root: &std::path::Path| -> Vec<i64> {
         super::phases::phases(root)
@@ -156,7 +164,7 @@ fn a_coverage_build_s_link_on_a_mixed_session_is_healed_once() {
             .count()
     };
     for (n, built, healed) in [(1, 2, &[0][..]), (99, 5, &[0, 101][..])] {
-        let world = world_with(&root, &fails(n));
+        let world = world_of(&root, fails(n));
         let profile = super::super::cover::cover_dir(&world, &g).join("target/debug");
         cache(&profile);
         std::fs::write(world.target.join("link-error"), link_error(&profile)).unwrap();
@@ -172,11 +180,15 @@ fn a_coverage_build_s_link_on_a_mixed_session_is_healed_once() {
 
 // A fake cargo whose report fails while `report-error` stands beside it and its report calls number at most `report-fails`: the
 // error is its stderr.
-fn report_failing() -> String {
-    format!(
-        "d=\"$(dirname \"$0\")\"\nif [ \"$1 $2\" = 'llvm-cov report' ] && [ -f \"$d/report-error\" ] && [ \"$(grep -c '^llvm-cov report' \"$d/calls\")\" -le \"$(cat \"$d/report-fails\")\" ]; then cat \"$d/report-error\" >&2; exit 1; fi\n{}",
-        super::LCOV_CARGO
-    )
+fn report_failing(c: &Call) -> Ran {
+    let report = "llvm-cov report";
+    if c.opens(report) && c.told("report-error") {
+        let fails: usize = c.text("report-fails").parse().unwrap();
+        if c.nth(report) <= fails {
+            return errs(1, &c.text("report-error"));
+        }
+    }
+    lcov_cargo(c)
 }
 
 // A real red report's words: profiles cut short, then the merge refused.
@@ -203,7 +215,7 @@ fn kept(world: &super::World) -> (std::path::PathBuf, String) {
 #[test]
 fn a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, &report_failing());
+    let world = world_of(&root, report_failing);
     let write = |name: &str, text: &str| std::fs::write(world.target.join(name), text).unwrap();
     write("lcov", "");
     write("report-error", CUT);
@@ -256,7 +268,7 @@ fn a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report() {
 #[test]
 fn a_report_s_other_failures_say_report_and_are_not_run_again() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, &report_failing());
+    let world = world_of(&root, report_failing);
     let write = |name: &str, text: &str| std::fs::write(world.target.join(name), text).unwrap();
     write("lcov", "");
     write("report-fails", "99");
@@ -282,13 +294,12 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
         .contains("p6.profraw: empty raw profile file\n  it refused"));
     assert!(!done.stderr.contains("p1.profraw: empty raw profile file"));
 
-    let silent = world_with(
-        &root,
-        &format!(
-            "[ \"$1 $2\" = 'llvm-cov report' ] && exit 0\n{}",
-            super::LCOV_CARGO
-        ),
-    );
+    let silent = world_of(&root, |c| {
+        if c.opens("llvm-cov report") {
+            return says(0, "");
+        }
+        lcov_cargo(c)
+    });
     let done = check(&silent, "cover", &a, false);
     let (_, line) = kept(&silent);
     let none = "  it exited 0 and wrote no report this check can read\n  fix: run it by hand for its own words - `cargo llvm-cov report --lcov`, in the crate's directory - then ask again\n";
@@ -302,7 +313,7 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
 #[test]
 fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, super::LCOV_CARGO);
+    let world = world_of(&root, lcov_cargo);
     let fail = |text: &str| std::fs::write(world.target.join("failtest"), text).unwrap();
     let (at, line) = kept(&world);
     fail("---- x::one stdout ----\nthread 'x::one' panicked at a/src/lib.rs:3:5:\n---- y::two stdout ----\n");
@@ -323,10 +334,12 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
     );
     assert_eq!(count(&world, "llvm-cov report"), 0);
 
-    let broke = world_with(
-        &root,
-        "[ \"$2\" = --no-run ] && { echo 'error[E0425]: x' >&2; exit 1; }\nexit 0",
-    );
+    let broke = world_of(&root, |c| {
+        if c.words[1] == "--no-run" {
+            return errs(1, "error[E0425]: x\n");
+        }
+        says(0, "")
+    });
     let done = check(&broke, "cover", &a, false);
     let (_, line) = kept(&broke);
     assert_eq!(
@@ -334,27 +347,20 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
         format!("rust-checks: the coverage BUILD failed on a - no test ran and no line is judged; fix what the compiler names, then ask again:\nerror[E0425]: x\nrust-checks: the coverage build named no test binary for {}\n{line}", a.display())
     );
 
-    let left = world_with(
-        &root,
-        &format!(
-            "[ \"$1 $2\" = \"llvm-cov report\" ] && touch \"$TMPDIR/l7r-cover\"\n{}",
-            super::LCOV_CARGO
-        ),
-    );
+    let left = world_of(&root, |c| {
+        if c.opens("llvm-cov report") {
+            let tmp = std::path::Path::new(c.var("TMPDIR"));
+            assert!(tmp.is_absolute());
+            std::fs::write(tmp.join("l7r-cover"), "").unwrap();
+        }
+        lcov_cargo(c)
+    });
     std::fs::write(left.target.join("lcov"), "").unwrap();
     let done = check(&left, "cover", &a, false);
     let (_, line) = kept(&left);
     let head = "rust-checks: the coverage run on a passed its tests and wrote its report, then failed on what the tests left behind - the fix is in its lines:\nrust-checks: the tests left 1 entry in their TMPDIR, which they must remove: l7r-cover\n  fix: hold the directory";
     assert!(done.stderr.starts_with(head), "{}", done.stderr);
     assert!(done.stderr.ends_with(&line));
-}
-
-// The fixture's coverage cargo whose build appends `version`, where the test wrote one, to the instrumented binary: a new binary.
-fn versioned() -> String {
-    super::LCOV_CARGO.replace(
-        "esac\nexit 0",
-        "esac\n[ \"$2\" = --no-run ] && [ -f \"$d/version\" ] && cat \"$d/version\" >> \"$CARGO_TARGET_DIR/debug/deps/l7r_x-keep\"\nexit 0",
-    )
 }
 
 // A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY: a crate whose key moved - a source of its own or of a crate it builds
@@ -365,7 +371,7 @@ fn versioned() -> String {
 #[test]
 fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     let (root, a, _) = super::kept_crates();
-    let world = world_with(&root, &versioned());
+    let world = world_of(&root, lcov_cargo);
     let write = |name: &str, text: &str| std::fs::write(world.target.join(name), text).unwrap();
     write("lcov", "");
     let runs = || {
@@ -450,6 +456,8 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
 fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     use super::super::cover::{EVERY_SLOT, JOBS, WIDE_CRATES};
     use super::pool::pooled;
+    use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB};
+    use std::time::Duration;
     let (root, g, mid, low) = nested_crates();
     // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
     // elsewhere in it holds a copy of the file until it execs), so on shared files the narrow build, which takes the FIRST free
@@ -457,20 +465,41 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     let dirs: Vec<_> = (0..6)
         .map(|i| super::scratch(&format!("rustc-cover-wide-{i}")))
         .collect();
-    let with = |dir: &std::path::Path, vars: &[(&str, &str)]| {
-        // the fake cargo notes, at the coverage build, which slots stand free (a look that waits a moment, as a slot just let go may
-        // read held while another thread's child starts)
-        let body = format!(
-            "d=$(dirname \"$0\")\nif [ \"$2\" = --no-run ]; then for i in 0 1; do flock -w 1 \"{}/slot-$i\" true && echo \"free-$i\" >> \"$d/free\"; done; echo end >> \"$d/free\"; echo \"${{CARGO_MAKEFLAGS:+pool}}${{CARGO_BUILD_JOBS:-}}\" > \"$d/jobs\"; fi\nexit 0",
-            dir.display()
-        );
+    let with = |dir: &std::path::Path, held: &'static [usize], vars: &[(&str, &str)]| {
+        // the fake cargo notes, at the coverage build, which slots stand free: one look at a slot this case holds, and up to 5 s for one it
+        // leaves, which may read held a moment while another thread's child starts
+        let at = dir.to_path_buf();
+        let cargo = move |c: &Call| {
+            if c.words[1] != "--no-run" {
+                return says(0, "");
+            }
+            for slot in 0..2 {
+                let mut open = std::fs::File::options();
+                let file = open.create(true).append(true);
+                let file = file.open(at.join(format!("slot-{slot}"))).unwrap();
+                let secs = if held.contains(&slot) { 0 } else { 5 };
+                let (most, step) = (Duration::from_secs(secs), Duration::from_millis(1));
+                if l7r_base::poll::until(most, step, || asked(&file, LOCK_EX | LOCK_NB).unwrap()) {
+                    fakes::noted(c.beside, "free", &format!("free-{slot}"));
+                }
+            }
+            fakes::noted(c.beside, "free", "end");
+            let pool = if c.var("CARGO_MAKEFLAGS").is_empty() {
+                ""
+            } else {
+                "pool"
+            };
+            let jobs = format!("{pool}{}\n", c.var("CARGO_BUILD_JOBS"));
+            std::fs::write(c.beside.join("jobs"), jobs).unwrap();
+            says(0, "")
+        };
         let root = root.to_path_buf();
         let vars: Vec<(String, String)> = vars
             .iter()
             .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
             .collect();
         let slots = pooled(dir, 2);
-        world_with(&root, &body).map(move |w| super::World {
+        world_of(&root, cargo).map(move |w| super::World {
             root: l7r_base::env::Rooted::with(
                 &root,
                 &vars
@@ -495,23 +524,26 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
         std::fs::read_to_string(world.target.join("jobs")).unwrap_or_default()
     };
     // three crates at a threshold of three: one slot held, joined to the pool (no -j of its own); every slot held only with the knob set
-    let wide = with(&dirs[0], &[(WIDE_CRATES, "3")]);
+    let wide = with(&dirs[0], &[0], &[(WIDE_CRATES, "3")]);
     let _ = uncovered_each(&wide, &[&g, &mid, &low]);
     assert_eq!(free(&wide), "free-1\nend\n", "one wide slot held");
     assert!(build(&wide).ends_with("-p g_low"), "{}", build(&wide));
     assert_eq!(jobs_of(&wide), "pool\n");
-    let every = with(&dirs[5], &[(WIDE_CRATES, "3"), (EVERY_SLOT, "1")]);
+    let every = with(&dirs[5], &[0, 1], &[(WIDE_CRATES, "3"), (EVERY_SLOT, "1")]);
     let _ = uncovered_each(&every, &[&g, &mid, &low]);
     assert_eq!(free(&every), "end\n", "both wide slots held");
     assert!(build(&every).ends_with("-p g_low"), "{}", build(&every));
-    let jobs = with(&dirs[1], &[(WIDE_CRATES, "3"), (JOBS, "4")]);
+    let jobs = with(&dirs[1], &[0], &[(WIDE_CRATES, "3"), (JOBS, "4")]);
     let _ = uncovered_each(&jobs, &[&g, &mid, &low]);
     assert!(build(&jobs).ends_with("-p g_low -j 4"), "{}", build(&jobs));
-    let no_jobs = with(&dirs[2], &[(WIDE_CRATES, "3"), (JOBS, "0")]);
+    let no_jobs = with(&dirs[2], &[0], &[(WIDE_CRATES, "3"), (JOBS, "0")]);
     let _ = uncovered_each(&no_jobs, &[&g, &mid, &low]);
     assert!(build(&no_jobs).ends_with("-p g_low"), "{}", build(&no_jobs));
     // at the default threshold (ten) three crates are no workspace build: one slot held, joined to the pool
-    for narrow in [with(&dirs[3], &[]), with(&dirs[4], &[(WIDE_CRATES, "0")])] {
+    for narrow in [
+        with(&dirs[3], &[0], &[]),
+        with(&dirs[4], &[0], &[(WIDE_CRATES, "0")]),
+    ] {
         let _ = uncovered_each(&narrow, &[&g, &mid, &low]);
         assert_eq!(free(&narrow), "free-1\nend\n", "one slot held");
         assert!(!build(&narrow).contains(" -j "), "{}", build(&narrow));

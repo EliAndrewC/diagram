@@ -10,7 +10,9 @@ use super::super::own_writes::{own, own_in, stands, state, BESIDE, STATE};
 use super::super::run::Ran;
 use super::super::slot::{take, Slots};
 use super::slot::{quiet, telling};
-use super::{dispatch, fmtfile::fake_rustfmt, kept_crates, scratch, two_crates, world_with};
+use super::{
+    dispatch, fmtfile::e2e::scripted_rustfmt, kept_crates, scratch, two_crates, world_with,
+};
 use l7r_base::spawn::{answering, Answers};
 use l7r_base::tempdir::TempDir;
 
@@ -126,7 +128,7 @@ fn followed(root: &TempDir, words: &[&str], cargo: &str) {
     std::fs::write(&lib, "fn  f( ) {}\n").unwrap();
     let _told = told(root);
     let mut world = world_with(root, &cargo.replace("$LIB", lib.to_str().unwrap()));
-    fake_rustfmt(&world);
+    scripted_rustfmt(&world);
     let file = root.join("state");
     world.root = l7r_base::env::Rooted::with(&**root, &[(STATE, file.to_str().unwrap())]);
     let began = state(&world);

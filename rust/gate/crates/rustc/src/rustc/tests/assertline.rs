@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use super::fakes::{give, says, world_of};
 use super::{dispatch, two_crates, world_with};
 use crate::rustc::assertline::{counted, created, listing, scan, Hit, FIX};
 
@@ -137,19 +138,14 @@ fn a_crate_format_names_the_line_it_made_and_its_fix() {
     std::fs::create_dir_all(root.join("rust/a/inner/src")).unwrap();
     std::fs::write(root.join("rust/a/inner/Cargo.toml"), "[package]\n").unwrap();
     std::fs::write(root.join("rust/a/inner/src/lib.rs"), ONE).unwrap();
-    let split = root.join("split.rs");
-    std::fs::write(&split, SPLIT).unwrap();
-    let to = |rel: &str| root.join(rel).display().to_string();
-    let body = format!(
-        "case \"$1\" in fmt) cp '{}' '{}'; cp '{}' '{}'; cp '{}' '{}';; esac; exit 0",
-        split.display(),
-        to("rust/a/src/lib.rs"),
-        split.display(),
-        to("rust/a/tests/t.rs"),
-        split.display(),
-        to("rust/a/inner/src/lib.rs")
-    );
-    let world = world_with(&root, &body);
+    let files = ["src/lib.rs", "tests/t.rs", "inner/src/lib.rs"];
+    let files = files.map(|rel| root.join("rust/a").join(rel));
+    let world = world_of(&root, move |c| {
+        if c.opens("fmt") {
+            files.each_ref().map(|f| std::fs::write(f, SPLIT).unwrap());
+        }
+        says(0, "")
+    });
     let done = dispatch(
         &world,
         &[
@@ -186,12 +182,9 @@ fn a_file_format_names_the_line_it_made_and_its_fix() {
     let (root, ..) = two_crates();
     std::fs::write(root.join("rust/a/src/lib.rs"), ONE).unwrap();
     let world = world_with(&root, "exit 0");
-    let split = root.join("split.rs");
-    std::fs::write(&split, SPLIT).unwrap();
-    crate::write_executable(
-        &world.path_dir.join("rustfmt"),
-        &format!("#!/bin/sh\ncat >/dev/null\ncat '{}'\n", split.display()),
-    );
+    let rustfmt = world.path_dir.join("rustfmt");
+    std::fs::write(&rustfmt, "# rustfmt\n").unwrap();
+    give(&rustfmt, |_| says(0, SPLIT));
     let file = [
         "format".to_owned(),
         "--file".to_owned(),
