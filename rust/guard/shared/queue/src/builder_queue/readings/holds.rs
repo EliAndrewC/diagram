@@ -43,8 +43,8 @@ static HOLD: LazyLock<Regex> = LazyLock::new(|| {
 // A do-not-start clause and the task ids it names, ranges and lists: `Do not start T150-T158`, `do not start T83`.
 static NAMED_HOLD: LazyLock<Regex> = LazyLock::new(|| {
     re(concat!(
-        r"(?i)\b(?:do not|don't|never) start (T\d+[a-z]?(?:-T\d+[a-z]?)?",
-        r"(?:(?:\s*,\s*|\s+(?:and|or|nor)\s+)T\d+[a-z]?(?:-T\d+[a-z]?)?)*)",
+        r"(?i)\b(?:do not|don't|never) start ([ST]\d+[a-z]?(?:-[ST]\d+[a-z]?)?",
+        r"(?:(?:\s*,\s*|\s+(?:and|or|nor)\s+)[ST]\d+[a-z]?(?:-[ST]\d+[a-z]?)?)*)",
     ))
 });
 

@@ -30,7 +30,7 @@ use super::super::super::unfinished::{git, lines};
 // whole: the apply's section merge puts a task's sections together, so the builder's section lands between the stub's blocks.
 fn beside(plan: &str, rest: &str, task: &str) -> Option<String> {
     let heading = l7r_base::regex::build(&format!(
-        r"^#{{2,6}} (?:T[0-9]+[a-z]?, )*{}\b",
+        r"^#{{2,6}} (?:[ST][0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))
     .unwrap_or_else(|e| unreachable!("{e}"));

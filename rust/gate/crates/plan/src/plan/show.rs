@@ -126,7 +126,7 @@ pub fn decision_in(text: &str, id: &str) -> Option<String> {
 
 // Whether `w` is an id a task's or a decision's section is looked up by: `T<n>...`, a bare number, or a decision's.
 fn is_id(w: &str) -> bool {
-    let task = w.strip_prefix('T').unwrap_or(w);
+    let task = w.strip_prefix(['T', 'S']).unwrap_or(w);
     task.starts_with(|c: char| c.is_ascii_digit()) || is_decision(w)
 }
 
@@ -235,7 +235,9 @@ pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
 
 // `section <feature> <task[,task]> [--cited]`: the feature's plan must exist; any fourth word but `--cited` is refused with the usage.
 pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
-    let Some(dir) = super::resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
+    let Some(dir) =
+        super::resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
+    else {
         return super::fail(
             format!("section: no single feature {} with a plan.md\n", words[1]),
             2,
@@ -254,7 +256,7 @@ fn ids(words: &str) -> Vec<String> {
         .split([',', ' '])
         .filter(|w| !w.is_empty())
         .map(|w| {
-            if w.starts_with('T') || is_decision(w) {
+            if w.starts_with(['T', 'S']) || is_decision(w) {
                 w.to_owned()
             } else {
                 format!("T{w}")

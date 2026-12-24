@@ -654,7 +654,7 @@ pub(crate) fn hinted(
     };
     for t in read {
         // another feature's task of a repair spanning features: `<feature>:<task>`, its line read in its own feature
-        let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+        let (f, id) = l7r_base::names::own(key.as_str(), t.as_str());
         let line = if f == key {
             task_line(&all, id).ok_or_else(|| unlined((cwd, &clone), &name, &key, id, env.staged))
         } else {
@@ -867,7 +867,7 @@ pub(crate) fn hinted(
                     // a pending entry is ours where it names one of these tasks, `<feature>:<task>` in its own feature
                     &|feature: &str, task: &str| {
                         lines.iter().any(|(t, _)| {
-                            let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+                            let (f, id) = l7r_base::names::own(key.as_str(), t.as_str());
                             id == task && (feature == f || feature.starts_with(&format!("{f}-")))
                         })
                     },

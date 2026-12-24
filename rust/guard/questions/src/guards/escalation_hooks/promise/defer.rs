@@ -46,11 +46,11 @@ fn could_defer(text: &str) -> bool {
 // work in hand, which the lane-wait rules hold).
 static DEFERS: Lazy = Lazy::new(could_defer, || {
     re(
-        r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:\d{3}\s+)?T\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
+        r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:\d{3}\s+)?[ST]\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
     )
 });
 // A task named: `464 T58` or a bare `T58`.
-static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:(\d{3})\s+)?T(\d+)\b"));
+static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:(\d{3})\s+)?([ST]\d+)\b"));
 
 // Does `text` hold words that put a defect off?
 pub(crate) fn deferred(text: &str) -> bool {
@@ -140,7 +140,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
         .unwrap_or_default();
     let mut out = Vec::new();
     for c in TASK.captures_iter(line).map_while(Result::ok) {
-        let id = format!("T{}", c.get(2).map_or("", |m| m.as_str()));
+        let id = c.get(2).map_or("", |m| m.as_str());
         let given = c.get(1).map(|m| m.as_str());
         for f in FEATURES.iter().filter(|f| given.is_none_or(|g| g == **f)) {
             // a feature with no tasks.md reads as an empty one (an empty path reads as nothing): no open box, passed over below
@@ -155,7 +155,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
             };
             let briefed = trees
                 .iter()
-                .any(|t| t.feature.starts_with(*f) && t.tasks.contains(&id));
+                .any(|t| t.feature.starts_with(*f) && t.tasks.iter().any(|x| x == id));
             let named = format!("{f} {id}");
             if policy::blocking(rest)
                 || briefed

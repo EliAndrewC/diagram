@@ -63,12 +63,15 @@ pub(super) const STALE_START_S: f64 = 72.0 * 3600.0;
 
 pattern!(FEATURE_ARG, r#"(?:^|\s)F=["']?([A-Za-z0-9][\w.-]*)"#);
 // a brief's feature: the number before its task (`451 T26: ...`, `spec-fidelity on 451 T03's section`) ...
-pattern!(FEATURE_BEFORE_TASK, r"\b(\d+)\s+T\d+[a-z]?\b");
+pattern!(FEATURE_BEFORE_TASK, r"\b(\d+)\s+[ST]\d+[a-z]?\b");
 // ... else a number standing alone - never one inside a hyphenated word (`FR-008`, `qingshigao-122`, `375-a1`)
 pattern!(BARE_NUMBER, r"(?<![\w-])(\d+)(?![\w-])");
 // a coordinator's correction: `T101, not T100`. A GUESS knob, fitted to one real case. A correction worded otherwise is missed
 // here, and the builder's own closing step files its lines from that call on
-pattern!(CORRECTION, r"\b(T\d+[a-z]?),?\s+\(?not\s+(T\d+[a-z]?)\b");
+pattern!(
+    CORRECTION,
+    r"\b([ST]\d+[a-z]?),?\s+\(?not\s+([ST]\d+[a-z]?)\b"
+);
 
 // The make targets whose `T=` names the task that a builder itself works on.
 const OWN_STEPS: [&str; 3] = ["closing-checks", "decide", "task-start"];
@@ -187,7 +190,7 @@ fn builder_named(payload: &Value, aid: &str) -> Option<(String, Vec<String>)> {
 
 // Whether `word` is a task id: `T`, digits, at most one lowercase letter (`T07`, `T7a`).
 pub(super) fn is_task(word: &str) -> bool {
-    let Some(rest) = word.strip_prefix('T') else {
+    let Some(rest) = word.strip_prefix(['T', 'S']) else {
         return false;
     };
     let digits = rest.trim_end_matches(|c: char| c.is_ascii_lowercase());

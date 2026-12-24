@@ -295,7 +295,7 @@ fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
 // directory for the feature in the tree, or an error - is a reason too, never a clear.
 pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     let found = l7r_gate_task_base::place::spec_dir(asked.tree, asked.feature)
-        .filter(|d| d.join("tasks.md").is_file());
+        .filter(|d| l7r_records::features::spec_dir::has_tasks(d));
     let Some(d) = found else {
         return vec![format!("no single feature {} with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };

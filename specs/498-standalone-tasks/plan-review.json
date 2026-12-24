@@ -192,6 +192,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T24 (a standalone task worked as a feature's task is)": {
+   "sha256": "2fa33031ea830322eb24808e8da48bfe0cc5b8364aab3651e7191159b19bd7d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "98786c2f07b0538e723a18141b40485406876a4b72f8066dabdc20093a0929f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2017,6 +2029,70 @@
      "why": "T18 is about messages, and those that remain are said to build a path to use, not to print. The block claims no exception for land_carry from FR-006's one lookup or SC-003, which still bind it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T24 (a standalone task worked as a feature's task is)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "answers-as-feature",
+     "summary": "The standalone-tasks folder answers as a feature (key `standalone`, tasks S<n>) to every tool that takes a feature and a task",
+     "class": "within",
+     "why": "It is how FR-005's 'the same tools work both' is met, with the folder the GM drew and all twelve tools of the task's line named."
+    },
+    {
+     "id": "no-feature-otherwise",
+     "summary": "No listing of features holds it; no spec, task cap, archive, close, closing check or report",
+     "class": "within",
+     "why": "FR-005: a standalone task has no spec and no task cap; a standing backlog never closes. The run list still offers its tasks (checklist items 9 and 12)."
+    },
+    {
+     "id": "s-id-alone",
+     "summary": "An S id alone names its task, over any F= or SPECIFY_FEATURE; commit subjects may open `S2:` or `standalone S2:`",
+     "class": "within",
+     "why": "The GM's 'S118' names a standalone task by itself; SC-001 has it worked by its id. The pair is internal to the tools."
+    },
+    {
+     "id": "finish-moves-file",
+     "summary": "Finish, built-inside or withdrawal moves the file to specs/closed/standalone-tasks/ in the recording change; an eject moves it back",
+     "class": "within",
+     "why": "FR-012, in the folders the GM drew."
+    },
+    {
+     "id": "shared-review-record",
+     "summary": "One plan-review.json beside the open files holds the standalone tasks' review verdicts",
+     "class": "within",
+     "why": "FR-005 puts the line, plan section and queue entry in the task's one file, and all three stay there; the verdict record is not among them. Filing still makes one file (SC-001), and the GM's concern with a shared file, conflicts, is met by the merge driver keeping both sides."
+    },
+    {
+     "id": "waits-overlap",
+     "summary": "Waits from the header's waits-on, overlap from touches alone, never the prose",
+     "class": "within",
+     "why": "The machine-readable header the GM asked for, and plan D1's table."
+    },
+    {
+     "id": "prioritize-across",
+     "summary": "make prioritize also pulls forward what a task's file waits on outside its own feature",
+     "class": "within",
+     "why": "waits-on may name S118, F123.T118 or F123, so a wait outside the feature is part of the asked format; it widens nothing else and narrows nothing."
+    },
+    {
+     "id": "left-T23",
+     "summary": "Folded notes and class tag of a task that is a file are left to T23, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names, missing for both kinds alike, and filed with a place in the order; sequenced, not dropped."
+    },
+    {
+     "id": "left-T28",
+     "summary": "Measurements, process checks' history readers and the claims carry still count T<n> alone; left to T28, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names; by the section they work no task and refuse none; filed with a place in the order, so sequenced, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2284,6 +2360,68 @@
      "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
      "class": "within",
      "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "78fc194e23aaebfb79c4485300b6de152a3ea68eca5d6752e2db6386f8c7ac47",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "answers-as-feature",
+     "summary": "The standalone-tasks folder answers as a feature (key `standalone`, tasks S<n>) to every tool that takes a feature and a task",
+     "class": "within",
+     "why": "It is how FR-005's 'the same tools work both' is met, with the folder the GM drew and all twelve tools of the task's line named."
+    },
+    {
+     "id": "no-feature-otherwise",
+     "summary": "No listing of features holds it; no spec, task cap, archive, close, closing check or report",
+     "class": "within",
+     "why": "FR-005: a standalone task has no spec and no task cap; a standing backlog never closes. The run list still offers its tasks (checklist items 9 and 12)."
+    },
+    {
+     "id": "s-id-alone",
+     "summary": "An S id alone names its task, over any F= or SPECIFY_FEATURE; commit subjects may open `S2:` or `standalone S2:`",
+     "class": "within",
+     "why": "The GM's 'S118' names a standalone task by itself; SC-001 has it worked by its id. The pair is internal to the tools."
+    },
+    {
+     "id": "finish-moves-file",
+     "summary": "Finish, built-inside or withdrawal moves the file to specs/closed/standalone-tasks/ in the recording change; an eject moves it back",
+     "class": "within",
+     "why": "FR-012, in the folders the GM drew."
+    },
+    {
+     "id": "shared-review-record",
+     "summary": "One plan-review.json beside the open files holds the standalone tasks' review verdicts",
+     "class": "within",
+     "why": "FR-005 puts the line, plan section and queue entry in the task's one file, and all three stay there; the verdict record is not among them. Filing still makes one file (SC-001), and the GM's concern with a shared file, conflicts, is met by the merge driver keeping both sides."
+    },
+    {
+     "id": "waits-overlap",
+     "summary": "Waits from the header's waits-on, overlap from touches alone, never the prose",
+     "class": "within",
+     "why": "The machine-readable header the GM asked for, and plan D1's table."
+    },
+    {
+     "id": "prioritize-across",
+     "summary": "make prioritize also pulls forward what a task's file waits on outside its own feature",
+     "class": "within",
+     "why": "waits-on may name S118, F123.T118 or F123, so a wait outside the feature is part of the asked format; it widens nothing else and narrows nothing."
+    },
+    {
+     "id": "left-T23",
+     "summary": "Folded notes and class tag of a task that is a file are left to T23, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names, missing for both kinds alike, and filed with a place in the order; sequenced, not dropped."
+    },
+    {
+     "id": "left-T28",
+     "summary": "Measurements, process checks' history readers and the claims carry still count T<n> alone; left to T28, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names; by the section they work no task and refuse none; filed with a place in the order, so sequenced, not dropped."
     }
    ],
    "verdict": "CLEAR"

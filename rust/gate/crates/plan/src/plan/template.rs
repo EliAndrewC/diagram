@@ -152,7 +152,7 @@ pub fn stub_block(task: &str, block: &str) -> bool {
 )]
 pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
     let heading = l7r_base::regex::build(&format!(
-        r"(?m)^#{{2,6}} (?:T[0-9]+[a-z]?, )*{}\b",
+        r"(?m)^#{{2,6}} (?:[ST][0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))
     .unwrap_or_else(|e| unreachable!("{e}"));

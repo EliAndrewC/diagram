@@ -132,9 +132,7 @@ impl Owed {
 #[must_use]
 pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
     let (feature, rest) = match word.split_once(':') {
-        Some((f, rest)) if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => {
-            (Some(f), rest)
-        }
+        Some((f, rest)) if l7r_base::names::is_key(f) => (Some(f), rest),
         _ => (None, word),
     };
     let head = rest

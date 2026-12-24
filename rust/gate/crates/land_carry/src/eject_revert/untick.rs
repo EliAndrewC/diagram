@@ -202,12 +202,24 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
     Ok(true)
 }
 
-// The name of `id`'s own file among `paths`, which are what a tick changed in the feature directory `dir`: the one it moved to
-// `tasks/closed/`. None for a task that is a line of a list.
+// The folders of the open and the finished files of the feature directory `dir`'s tasks: its `tasks/` and `tasks/closed/`, or the two
+// `standalone-tasks/` where `dir` is the standalone tasks' home.
+fn folders(dir: &str) -> (String, String) {
+    if lookup::is_home_dir(Path::new(dir)) {
+        return (dir.to_owned(), dir.replacen("/open/", "/closed/", 1));
+    }
+    (format!("{dir}tasks/"), format!("{dir}tasks/closed/"))
+}
+
+// The name of `id`'s own file among `paths`, which are what a tick changed in the feature directory `dir`: the one it moved among the
+// finished ones ([`folders`]). None for a task that is a line of a list.
 fn own_file<'p>(paths: &'p [String], dir: &str, id: &str) -> Option<&'p str> {
-    let closed = format!("{dir}tasks/closed/");
+    let (_, closed) = folders(dir);
     paths.iter().find_map(|p| {
         let name = p.strip_prefix(&closed)?;
+        if lookup::is_standalone(id) {
+            return (name == format!("{id}.md")).then_some(name);
+        }
         let (_, own) = lookup::task_file(name)?;
         (tasks::id_key(own) == tasks::id_key(id)).then_some(name)
     })
@@ -216,14 +228,16 @@ fn own_file<'p>(paths: &'p [String], dir: &str, id: &str) -> Option<&'p str> {
 // Puts the task file `name` of `dir` back among the open ones, as the parent of the tick `k` held it. False, with nothing written,
 // where that commit or the tree lacks it.
 fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, String> {
-    let (open, closed) = (
-        format!("{dir}tasks/{name}"),
-        format!("{dir}tasks/closed/{name}"),
-    );
+    let (open, closed) = folders(dir);
+    let (open, closed) = (format!("{open}{name}"), format!("{closed}{name}"));
     let Some(text) = show(tree, &format!("{k}^1"), &open).filter(|_| tree.join(&closed).is_file())
     else {
         return Ok(false);
     };
+    // git keeps no empty folder, so the open one is gone where the ticked task was its last
+    if let Some(folder) = tree.join(&open).parent() {
+        std::fs::create_dir_all(folder).map_err(|e| format!("{open}: {e}"))?;
+    }
     put(tree, &open, &text)?;
     std::fs::remove_file(tree.join(&closed)).map_err(|e| format!("{closed}: {e}"))?;
     must(tree, &["add", "-A", "--", &open, &closed]).map(|_| true)

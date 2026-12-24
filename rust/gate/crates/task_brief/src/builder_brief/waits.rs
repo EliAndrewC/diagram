@@ -149,7 +149,7 @@ pub(super) fn unpromoted_wait(
         return None;
     }
     lines.iter().find_map(|(t, _)| {
-        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+        let (f, id) = l7r_base::names::own(key, t.as_str());
         let on = tasks::all_text_at(clone, DEVELOP, f);
         task_line(&on, id).is_none().then(|| {
             let wait = l7r_queue::builder_queue::policy::unpromoted::wait(clone, f, id);

@@ -708,7 +708,9 @@ fn answer(
             split::open_plan(&dir)
         }
         ("slim" | "archive" | "delta" | "split", 2) => {
-            let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
+            let Some(dir) =
+                resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
+            else {
                 return fail(
                     format!("{verb}: no single feature {} with a plan.md\n", words[1]),
                     2,

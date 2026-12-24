@@ -47,14 +47,16 @@ const HEAD: &str = "Filing checklist (in place of the plan review)";
 // The words `make task-add` takes the first items' answers by.
 const GIVEN: [&str; 3] = ["FIGURES", "POPULATION", "BEFORE"];
 
-static HEADING: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^#{3,4}\s+T\d+[a-z]?(?:,\s*T\d+[a-z]?)*\s+Filing checklist\b.*$"));
+static HEADING: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?m)^#{3,4}\s+[ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*\s+Filing checklist\b.*$")
+});
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 // Where an answer ends inside its checklist: the next item, or an HTML comment on a line of its own. No heading stands between a section
 // and the archive markers a tick leaves on its tail (`<!-- plan-archive: T58 to T58 moved ... -->`), so without this the last answer would
 // read a marker's task as what was left. The answer ends there, not the body: an item after a comment is an item still.
 static ANSWER_END: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(?:\d+\.\s|<!--)"));
-static LEFT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnothing (?:is )?left\b|\bT\d+[a-z]?\b"));
+static LEFT: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\bnothing (?:is )?left\b|\b[ST]\d+[a-z]?\b"));
 // What lands no code: the specs, the run records, a glossary entry, the documents but the settings a tool reads, and any other prose but
 // that of `.claude/` and `scripts/`, which agents run on, and `rust/`'s, which the count behind this exemption took as code. A file of no
 // kind here is code, so one not foreseen owes the review.

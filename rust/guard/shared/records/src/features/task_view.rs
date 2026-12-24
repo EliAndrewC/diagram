@@ -13,7 +13,7 @@ use l7r_base::plan_text::leading_tasks;
 
 use super::archive::plan_parts::PLAN;
 use super::archive::tasks_parts;
-use super::lookup::{place_of, task_file, At, Feature, Folder};
+use super::lookup::{is_home_dir, place_of, task_file, At, Feature, Folder};
 use super::py_name;
 use super::spec_dir::places;
 use super::task_file::{listed, listed_at, with_field, Listed, TaskFile};
@@ -38,9 +38,13 @@ pub const BUILT_INSIDE: &str = "built-inside";
 // The field a withdrawal writes: its day and why.
 pub const WITHDRAWN: &str = "withdrawn";
 
-// The task files of the feature directory `d`; none where it has no `tasks/`, or it cannot be listed.
+// The task files of the feature directory `d`, or every standalone task's where `d` is their home; none where it has no `tasks/`, or it
+// cannot be listed.
 #[must_use]
 pub fn of_dir(d: &Path) -> Vec<Listed> {
+    if is_home_dir(d) {
+        return in_order(listed(At::Tree(&place_of(d).0), None).unwrap_or_default());
+    }
     if !d.join(tasks_parts::DIR).is_dir() {
         return Vec::new();
     }
@@ -53,9 +57,32 @@ pub fn of_dir(d: &Path) -> Vec<Listed> {
     listed(At::Tree(&root), Some(&home)).unwrap_or_default()
 }
 
+// The standalone tasks' `files` in the order of their numbers, as a feature's lines stand: by name `S10` would come before `S2`, and the
+// run list offers the first.
+fn in_order(mut files: Vec<Listed>) -> Vec<Listed> {
+    files.sort_by_key(|f| {
+        let name = f.path.rsplit('/').next().unwrap_or_default();
+        let number = name.trim_start_matches('S').trim_end_matches(".md");
+        number.parse::<u64>().unwrap_or(u64::MAX)
+    });
+    files
+}
+
 // The task files of the features `homes`, each a directory's path from `specs/`, as the revision `rev` holds them, in that order.
 #[must_use]
 pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
+    if let Some(at) = homes
+        .iter()
+        .position(|h| is_home_dir(&Path::new("specs").join(h)))
+    {
+        let mut found = of_revision(dir, rev, &[&homes[..at], &homes[at + 1..]].concat());
+        let own = listed(At::Rev(dir, rev), None).unwrap_or_default();
+        found.insert(at, in_order(own));
+        return found;
+    }
+    if homes.is_empty() {
+        return Vec::new();
+    }
     let homes: Vec<Feature> = homes
         .iter()
         .map(|home| Feature {
@@ -196,7 +223,7 @@ fn is_tag(key: &str) -> bool {
     key != BUILT_INSIDE && key != WITHDRAWN && !UNDER.contains(&key)
 }
 
-// The file `file` of the feature directory `d` moved to its `closed/`, its header saying `fields`: the tick of a task that is a file,
+// The file `file` of the feature directory `d` moved to its `closed/` - a standalone task's to `closed/standalone-tasks/` -, its header saying `fields`: the tick of a task that is a file,
 // staged as the archive's new files are. It is moved because a file is open or finished by its folder alone, so no other mark would
 // close it.
 //
@@ -204,8 +231,19 @@ fn is_tag(key: &str) -> bool {
 // The file unreadable or its header with it, `closed/` that cannot be written, or git that cannot stage the move.
 pub fn close(d: &Path, file: &Listed, fields: &[(&str, &str)]) -> Result<(), String> {
     let name = file.path.rsplit('/').next().unwrap_or_default();
-    let folder = d.join(tasks_parts::DIR);
-    let (from, to) = (folder.join(name), folder.join(Folder::Closed.name()));
+    let (old, new) = if is_home_dir(d) {
+        // `specs/open/standalone-tasks` beside `specs/closed/standalone-tasks`
+        let (under, own) = (Path::new("../.."), py_name(d));
+        (
+            Path::new("").to_path_buf(),
+            under.join(Folder::Closed.name()).join(own),
+        )
+    } else {
+        let open = Path::new(tasks_parts::DIR).to_path_buf();
+        let closed = open.join(Folder::Closed.name());
+        (open, closed)
+    };
+    let (from, to) = (d.join(&old).join(name), d.join(&new));
     let said = |e: std::io::Error| format!("{}: {e}", file.path);
     let mut text = std::fs::read_to_string(&from).map_err(said)?;
     for (key, value) in fields {
@@ -214,8 +252,7 @@ pub fn close(d: &Path, file: &Listed, fields: &[(&str, &str)]) -> Result<(), Str
     std::fs::create_dir_all(&to).map_err(said)?;
     std::fs::write(to.join(name), text).map_err(said)?;
     std::fs::remove_file(&from).map_err(said)?;
-    let old = format!("{}/{name}", tasks_parts::DIR);
-    let new = format!("{}/{}/{name}", tasks_parts::DIR, Folder::Closed.name());
+    let [old, new] = [old, new].map(|at| at.join(name).to_string_lossy().into_owned());
     super::archive::stage_paths(d, &[&old, &new])
 }
 

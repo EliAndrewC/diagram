@@ -373,3 +373,29 @@ fn a_deferral_to_the_closed_folder_or_a_shared_number_is_refused() {
         assert!(got.len() == 1 && got[0].contains(says), "{id}: {got:?}");
     }
 }
+
+// A standalone task is found by its id alone from a feature's plan, and a feature's task by its number from a standalone task's section;
+// one finished or filed nowhere is refused as a feature's is.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
+#[test]
+fn a_deferral_to_a_standalone_task_and_from_one_is_read() {
+    let dir = scratch("deferral-standalone");
+    let put = |rel: &str, text: &str| {
+        let p = dir.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    };
+    let own = |id: &str| format!("---\nid: {id}\ntitle: own\n---\n");
+    put("specs/498-x/tasks.md", "- [ ] T1 one\n");
+    put("specs/open/standalone-tasks/S2.md", &own("S2"));
+    put("specs/closed/standalone-tasks/S3.md", &own("S3"));
+    let feature = boxes(&dir.join("specs/498-x"));
+    let state = |b: &Boxes, id: &str| b.state(&b.canon(id));
+    assert_eq!(state(&feature, "S2"), Ok(true));
+    assert_eq!(state(&feature, "S3"), Ok(false));
+    assert!(state(&feature, "S4").is_err());
+    let home = boxes(&dir.join("specs/open/standalone-tasks"));
+    assert_eq!(state(&home, "S2"), Ok(true));
+    assert_eq!(state(&home, "498 T1"), Ok(true));
+    assert!(state(&home, "497 T1").is_err());
+}

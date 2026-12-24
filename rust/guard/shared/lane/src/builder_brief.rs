@@ -253,7 +253,7 @@ fn past_tags(line: &str) -> Option<(Vec<&str>, &str)> {
         .or_else(|| body.strip_prefix("[x]"))
         .unwrap_or(body);
     let mut rest = body.trim_start();
-    if rest.starts_with('T') {
+    if rest.starts_with(['T', 'S']) {
         rest = rest.split_once(' ').map_or("", |(_, r)| r);
     }
     let mut tags = Vec::new();

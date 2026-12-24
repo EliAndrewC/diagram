@@ -818,7 +818,7 @@ pub fn main_held(
     let mut found = Vec::new();
     for (feature, own) in parsed {
         let Some(d) = l7r_gate_task_base::place::spec_dir(&root, &feature)
-            .filter(|d| d.join("tasks.md").is_file())
+            .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
         else {
             eprintln!(
                 "land: no single feature {feature} with a tasks.md under {}",

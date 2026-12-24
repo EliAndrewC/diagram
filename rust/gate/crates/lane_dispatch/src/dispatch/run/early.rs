@@ -101,8 +101,8 @@ fn after(state: &str) -> Option<String> {
     };
     let until = |w: &str| w.eq_ignore_ascii_case("until");
     let task = words.windows(4).find_map(|w| {
-        let feature = !w[1].is_empty() && w[1].bytes().all(|b| b.is_ascii_digit());
-        (until(w[0]) && feature && numbered(w[2], 'T') && w[3] == "lands")
+        let feature = l7r_base::names::is_key(w[1]);
+        (until(w[0]) && feature && (numbered(w[2], 'T') || numbered(w[2], 'S')) && w[3] == "lands")
             .then(|| format!("{} {}", w[1], w[2]))
     });
     task.or_else(|| {
