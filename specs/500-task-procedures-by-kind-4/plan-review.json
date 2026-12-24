@@ -564,6 +564,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T68 (500 T58's reading of the guard and 500 T84's ruling: the measure guard is mended to EXPENSIVE_RUN_NOT_REPEATED's text)": {
+   "sha256": "dc895614a4bab7e181009e070b80edcfbdd5bce6816b60a119f4e6c10caebca7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "99d6e7a5022f7c0a8c70bd68e33275d9153b9c9eee6c1d67276e063e13014d1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3450,6 +3462,78 @@
      "why": "It decides only how the asked fix is shown to work."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T68 (500 T58's reading of the guard and 500 T84's ruling: the measure guard is mended to EXPENSIVE_RUN_NOT_REPEATED's text)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code follows the restored decision text; no rule and no message changes, only why.md and history.md",
+     "class": "within",
+     "why": "T68's line ends with the code being mended to the text 500 T84 restored, which supersedes its earlier clause that the rules change with the code."
+    },
+    {
+     "id": "D2",
+     "summary": "An engine edit is any .rs or Cargo.toml under rust/, test code left out, .py under l7r/ dropped",
+     "class": "within",
+     "why": "T68 asks that a real Rust change reset the streak. Test code is not engine code, so leaving it out does not narrow 'an engine edit', and the task's other reset, a commit, still frees a committed test change."
+    },
+    {
+     "id": "D3",
+     "summary": "An engine edit made from the shell (sed -i) resets the streak too",
+     "class": "within",
+     "why": "It is the same engine edit by another route; without it the refusal would still say no engine change after one."
+    },
+    {
+     "id": "D4",
+     "summary": "The streak counts each call running done with a non-empty FULL= wherever it stands, no dry run; a dry run frees itself alone",
+     "class": "within",
+     "why": "T68 fault (2) as written, and T83 as the section states it."
+    },
+    {
+     "id": "D5",
+     "summary": "The green gate that holds is the gated tree's own, by a new tree field in the run record",
+     "class": "within",
+     "why": "T68 says the green gate is this tree's own; the field is the means."
+    },
+    {
+     "id": "D6",
+     "summary": "A record with no tree field, written before this lands, holds no tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The old record does not say which tree it gated, so attributing it is impossible, and guessing would hold a tree for another tree's gate, the fault being mended. It lapses by itself once the 3-hour window has passed."
+    },
+    {
+     "id": "D7",
+     "summary": "A gate whose tree the command does not tell (make -C $X done) is held for no gate",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule compares the gated tree with its own last gate; with the tree unknown there is nothing to compare, and falling back on the session's directory or the shared store would restore the fault. It covers only a tree the walk cannot tell."
+    },
+    {
+     "id": "D8",
+     "summary": "An already-verified record is passed over: it neither lifts the 3 hours nor starts them again",
+     "class": "within",
+     "why": "T68 names the lifting as the fault; a reused verdict is no gate that ran, so it starts no window either."
+    },
+    {
+     "id": "D9",
+     "summary": "red_rerun_free reads gate-preflight-red in the gated tree's own git directory",
+     "class": "within",
+     "why": "T83 as the section states it, and the same per-tree reading."
+    },
+    {
+     "id": "D10",
+     "summary": "finished_run_hooks is left as it is; 500 T81 stays apart",
+     "class": "within",
+     "why": "The section says it reads the tree's own record, so it lacks the cause; T68 names neither."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4252,6 +4336,76 @@
      "summary": "Tests put a pipe in place at the changed steps and are shown failing on the old code first",
      "class": "within",
      "why": "It decides only how the asked fix is shown to work."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "5010b6488accfe5e7c25b73dc6771aece5c6781db9b4543f6b36da79cc542ee5",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code follows the restored decision text; no rule and no message changes, only why.md and history.md",
+     "class": "within",
+     "why": "T68's line ends with the code being mended to the text 500 T84 restored, which supersedes its earlier clause that the rules change with the code."
+    },
+    {
+     "id": "D2",
+     "summary": "An engine edit is any .rs or Cargo.toml under rust/, test code left out, .py under l7r/ dropped",
+     "class": "within",
+     "why": "T68 asks that a real Rust change reset the streak. Test code is not engine code, so leaving it out does not narrow 'an engine edit', and the task's other reset, a commit, still frees a committed test change."
+    },
+    {
+     "id": "D3",
+     "summary": "An engine edit made from the shell (sed -i) resets the streak too",
+     "class": "within",
+     "why": "It is the same engine edit by another route; without it the refusal would still say no engine change after one."
+    },
+    {
+     "id": "D4",
+     "summary": "The streak counts each call running done with a non-empty FULL= wherever it stands, no dry run; a dry run frees itself alone",
+     "class": "within",
+     "why": "T68 fault (2) as written, and T83 as the section states it."
+    },
+    {
+     "id": "D5",
+     "summary": "The green gate that holds is the gated tree's own, by a new tree field in the run record",
+     "class": "within",
+     "why": "T68 says the green gate is this tree's own; the field is the means."
+    },
+    {
+     "id": "D6",
+     "summary": "A record with no tree field, written before this lands, holds no tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The old record does not say which tree it gated, so attributing it is impossible, and guessing would hold a tree for another tree's gate, the fault being mended. It lapses by itself once the 3-hour window has passed."
+    },
+    {
+     "id": "D7",
+     "summary": "A gate whose tree the command does not tell (make -C $X done) is held for no gate",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule compares the gated tree with its own last gate; with the tree unknown there is nothing to compare, and falling back on the session's directory or the shared store would restore the fault. It covers only a tree the walk cannot tell."
+    },
+    {
+     "id": "D8",
+     "summary": "An already-verified record is passed over: it neither lifts the 3 hours nor starts them again",
+     "class": "within",
+     "why": "T68 names the lifting as the fault; a reused verdict is no gate that ran, so it starts no window either."
+    },
+    {
+     "id": "D9",
+     "summary": "red_rerun_free reads gate-preflight-red in the gated tree's own git directory",
+     "class": "within",
+     "why": "T83 as the section states it, and the same per-tree reading."
+    },
+    {
+     "id": "D10",
+     "summary": "finished_run_hooks is left as it is; 500 T81 stays apart",
+     "class": "within",
+     "why": "The section says it reads the tree's own record, so it lacks the cause; T68 names neither."
     }
    ],
    "verdict": "CLEAR"
