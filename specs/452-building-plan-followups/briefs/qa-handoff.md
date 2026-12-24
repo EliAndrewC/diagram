@@ -102,3 +102,4 @@ FOR THE CASCADE:
 IMPLEMENTATION-CHECK LINES: no new question.
 HELD, FOR THE DRAWING: none. FOR A CORRECTION TASK: none. FOR THE MERGE: none.
 WAITS ON: 新発田藩史料, vol. 2 (藩臣篇, 1988), the domain's printed rolls, the likeliest place for the post; not read, and not put on the download list.
+Session R4's section (T28: 0019, 0027, 0060, 0029) is in F452/briefs/qa-handoff-2.md.
