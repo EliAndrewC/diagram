@@ -1,14 +1,15 @@
-A turn does not end over a make run still going in the session's tree that nothing will wake the session for
+A turn does not end over a gate, test or check run still going in the session's tree that nothing will wake it for
 
 Judged at a session's Stop, from `/proc`, for each live make of the tree:
 
-- `unwatched_refused`: a run nothing will wake the session for refuses the turn, naming it. Instead: arm the wait the refusal
-  gives, then report what the run said.
+- `unwatched_refused`: a run that ends in a verdict, the gate or a test or check target of `VERDICT_RUNS` (`runs.rs`), and that
+  nothing will wake the session for refuses the turn, naming it. Instead: arm the wait the refusal gives, then report what the
+  run said. Any other make (`task-add`, `builder-brief`) passes.
 - `runs_by_tree`: a run is a live process named `make` or `gmake` whose working directory's nearest enclosing `.git` is the
   session's tree; one that ends while it is read is none.
 - `once_per_root`: a run is its root make, its phases speaking through it, and is refused once; ending the turn again closes it.
-- `wait_named`: the refusal gives each run its wait, run in the background: a loop on its own output; `make verify-wait` for a
-  verify gate; with no output file, a loop on its pid.
+- `wait_named`: the refusal gives each run its wait, run in the background: for the gate a loop on its own output;
+  `make verify-wait` for a verify gate; for any other run, or one with no output file, a `tail --pid` on it.
 
 **The turn closes** over a run:
 

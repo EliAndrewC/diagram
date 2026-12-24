@@ -53,8 +53,8 @@ pub(super) struct Repo {
     pub common: PathBuf,
     pub commits: Vec<Arc<Commit>>,
     pub refs: BTreeMap<String, String>,
-    // when each branch and remote branch last moved, in seconds: its newest reflog entry
-    pub moved: BTreeMap<String, u64>,
+    // each branch's and remote branch's moves, the oldest first: when, in seconds, and the commit moved to, as its reflog has them
+    pub moved: BTreeMap<String, Vec<(u64, String)>>,
     // the trees `write-tree` and `merge-tree` wrote, each by its id
     pub written: BTreeMap<String, Arc<Tree>>,
     // the files `hash-object -w` wrote, each by its id
@@ -542,6 +542,8 @@ impl Repo {
         };
         // every commit here is made as the test runs, so `log`'s window in days, unlike its day or its second, holds them all
         let worded = |f: &str| match *sub {
+            // `-<n>` of a reflog's entries
+            "log" if w.has("-g") && f[1..].parse::<usize>().is_ok() => true,
             "log" => ["--since=", "--until=@", "--format=", "--grep=", "-G", "-S"]
                 .iter()
                 .any(|o| f.starts_with(o)),
@@ -602,7 +604,7 @@ impl Repo {
             }
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
-            "log" if w.has("-g") => self.last_move(&w),
+            "log" if w.has("-g") => self.last_moves(&w),
             "stash" => self.stash(args),
             "tag" => self.tag(args),
             "log" => self.log(from, args),

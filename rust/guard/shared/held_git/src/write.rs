@@ -212,7 +212,8 @@ impl Repo {
         let logged = ["refs/heads/", "refs/remotes/"];
         for (name, id) in &self.refs {
             if was.get(name) != Some(id) && logged.iter().any(|p| name.starts_with(p)) {
-                self.moved.insert(name.clone(), super::now());
+                let moves = self.moved.entry(name.clone()).or_default();
+                moves.push((super::now(), id.clone()));
             }
         }
     }

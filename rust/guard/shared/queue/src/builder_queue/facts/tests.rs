@@ -15,17 +15,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{args:?}");
-}
+use crate::testkit::git;
 
 // `held_by` answers as `git merge-base --is-ancestor` answers each commit - an ancestor and the rev itself held, a commit past the
 // rev, an unknown name and an empty one not, a rev git cannot read holding none - each as it was asked, an abbreviated name too; and
@@ -36,16 +26,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    let head = || {
-        let o = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap();
-        String::from_utf8(o.stdout).unwrap().trim().to_owned()
-    };
+    let head = || crate::testkit::git(&clone, &["rev-parse", "HEAD"]);
     let (a, b) = ("specs/1-a", "specs/2-b");
     put(&clone.join(a).join("spec.md"), "one\n");
     git(&clone, &["add", "-A"]);
@@ -187,16 +168,17 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let want: Vec<String> = dirs.iter().map(|d| super::done_text(d)).collect();
     assert!(want[1].contains("T7") && want[1].contains("T8"), "{want:?}");
     let reads = super::Reads::of(&clone, &clone.join(".git"));
-    let spawned = || l7r_base::spawn::SPAWNED.with(std::cell::Cell::get);
-    let before = spawned();
+    let asked = l7r_base::testkit::git::asked;
+    let before = asked();
     reads.preload(&dirs);
-    let preloaded = spawned();
+    let preloaded = asked();
     // the lists and the plans, the archives, and one listing of every feature's task files (498 T07)
-    assert!(preloaded - before <= 3, "{}", preloaded - before);
+    let calls = preloaded - before;
+    assert!((1..=3).contains(&calls), "{calls}");
     let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
     assert_eq!(got, want);
     // Reads::done started no git after the preload
-    assert_eq!(spawned(), preloaded);
+    assert_eq!(asked(), preloaded);
 }
 
 // `spec_texts` reads a rolled-over tasks.md whole - the clone's parts, and at `staged` staging's, read in one more call - and any

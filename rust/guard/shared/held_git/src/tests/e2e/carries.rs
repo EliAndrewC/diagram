@@ -46,6 +46,12 @@ const SCRIPT: &[Step] = &[
     Git("log -1 --format=%s side~0"),
     Git("show --name-only --format=%s side~1"),
     Git("show --name-only --format= side"),
+    Git("show --format= side"),
+    Git("show --format= side~1 -- rows.md"),
+    Git("show --format= side -- rows.md"),
+    Git("show --format= nowhere"),
+    Git("update-ref refs/tags/1234567 side"),
+    Git("log -1 --format=%s 1234567"),
     Write("rows.md", "head\n- one\n  r\n- four\n  r\n- five\n  r\n"),
     Git("commit -qam ours"),
     // where `three` left, git reads the four new lines apart from the row it kept
