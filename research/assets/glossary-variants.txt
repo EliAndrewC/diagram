@@ -3559,6 +3559,7 @@ kujira shaku	whale-foot measure
 kujira-jaku	whale-foot measure
 kujishi	kujishi
 kujiyado	kujiyado
+kujukuri	Kujukuri
 kujuna	kujuna
 kumano	Kumano
 kumano road	Kumano
