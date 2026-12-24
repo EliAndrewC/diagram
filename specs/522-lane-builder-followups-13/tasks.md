@@ -79,3 +79,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T47 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T01, the conversion of `FILE_LINE_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T49 [bugfix] [kind: local/tooling] the make-only guard refuses a Python heredoc that writes only a decision's ident.json when a guard file's path stands in one of its strings (rust/guard/command_rules/src/guards/make_only_hooks.rs; one refusal, 519 T93's report, 2026-12-24)
+      research: rendering
