@@ -325,6 +325,82 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T59": {
+   "section_sha256": "d00d3659c35b9a52158cc1a9508089569cd9c73661a6c309b0dd1ec1089ef5da",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "f1c795ec8b92fe7ac66a78cb486ad51d60b9eb7b19e5cc20d7b308c2e8114716",
+    "reviewed": "2026-12-24",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "7-base-run",
+      "summary": "A prefix red both ways is asked a third run, the shortest prefix holding the base of every cure it lacks, with its cures; not red, the search goes on past it",
+      "class": "within",
+      "why": "It is the task's fix: that run has neither false red, so the sound change is no longer charged there."
+     },
+     {
+      "id": "7-disjoint",
+      "summary": "The search also goes on where any two of the runs each name a failing case of every red unit and share none; the prefix's own two runs are compared first",
+      "class": "within",
+      "why": "A red of the prefix's own would be in every one of the runs, so disjoint cases show it has none."
+     },
+     {
+      "id": "7-charge",
+      "summary": "Where the search ends on a prefix red both ways, each change from it to the base is reverted alone from the base run, and the first whose removal takes the red (or one named case of it) away is ejected",
+      "class": "within",
+      "why": "Answers round 1's finding for a red that one change brings: the change that brought it is charged, not the first in the chain."
+     },
+     {
+      "id": "7-one-ejected",
+      "summary": "The first change so found is ejected and no more are asked",
+      "class": "within",
+      "why": "One charge for each bisection; a second red change is met by the next snapshot."
+     },
+     {
+      "id": "8-left",
+      "summary": "Where no single removal takes a red away, the first red prefix's change is charged, as today, and this is called no task because no run of the chain's changes tells the changes apart",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "It leaves the outcome the task's line names (a change with neither red is ejected), and the impossibility it rests on does not hold for the first case it lists. Chain c1 (sound, the first red prefix), c2 and c3 each bringing the same red, c4 the cure's base, runs naming no case: each single removal stays red, so c1 is ejected. The base run with c2 and c3 both reverted and c1 kept is not red, which clears c1. The list also omits a case: c2 reds one unit and c3 another. Reverting c2 turns its unit green, so by item 7's words the run no longer 'still names each red unit' and is not 'not red' either; c2 is not charged, nor c3, and c1 is, though the run did tell. For a cure or later change that needs the red change's code, or a revert that does not apply, the reason may hold; it has to be shown for those alone."
+     },
+     {
+      "id": "8-not-asked",
+      "summary": "A merge, a revert or a change ejected already is not asked at the charge",
+      "class": "within",
+      "why": "The tier ejects none of them, so asking could lead to no charge; what is charged instead falls under 8-left."
+     },
+     {
+      "id": "9-stands-before",
+      "summary": "stands_before counts a suite red both ways only where the two runs share a failing case of it or either names none; no base run there",
+      "class": "within",
+      "why": "Carries the fix to the other site with the same cause; a change spared there is still bisected by the new rule."
+     },
+     {
+      "id": "9-untouched",
+      "summary": "red_repair, step 2a's run at the charge and the batch's bisection are left as they are",
+      "class": "within",
+      "why": "By the plan's account none of them reads a prefix red both with and without a cure whose base it lacks."
+     },
+     {
+      "id": "3-tests-first",
+      "summary": "The scenario tests are run on the old code first, since the defect was read and never observed",
+      "class": "within",
+      "why": "Shows the defect before the fix; narrows nothing."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -444,6 +520,18 @@
   },
   "### T43 Approach (checklist part A)": {
    "sha256": "479a57581c2cb11700a5179302d87888a71f1a29a21be8884cd27ddf6812ae4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)": {
+   "sha256": "2f8d6b89591b0d3d16ec3d9242237a34c4ccf21110f220942aec6eb057ad106b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "8be14471c3b36bec58a10b98525a1055c622a4d422ed2521339d55b2c53c4861",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "round-arbiter"
@@ -1310,6 +1398,165 @@
    ],
    "tasks": [
     "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-3,6",
+     "summary": "Goal, T46's rules kept, tests run on the old code first, exits",
+     "class": "within",
+     "why": "States the task line's own outcome and how it is shown; nothing asked is dropped."
+    },
+    {
+     "id": "7a",
+     "summary": "Two runs that each name a case of every red unit and share none are two reds; the search goes on past the prefix with no further run",
+     "class": "within",
+     "why": "Mends the line's defect: a change's own red would show in both runs."
+    },
+    {
+     "id": "7b",
+     "summary": "Else run the shortest prefix that holds the base of every cure lacked, with its cures; not red, go on past",
+     "class": "within",
+     "why": "Mends the line's defect where cases do not tell the reds apart."
+    },
+    {
+     "id": "8",
+     "summary": "Where that longer prefix is red too and the cases do not differ, the first red prefix is still charged, though its change may have no red; called a limit of the method and not a task to file",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This leaves part of the very defect in the task's line, a change with no red charged, and breaks the section's own goal (item 1). The ground given is impossibility, but it is shown only for runs of a prefix. The prefix before the charged one was not red both ways, so the red lies between the charged change and the base; the longer prefix with the charged change left out, run with the cures, holds the base and says whether that change brought the red, wherever the rest applies without it. The cases of the longer run are also not used: item 7 charges on any red there, even one naming a case that a complete list from the shorter prefix's runs lacks, which clears the change with no run. The cost ground (one repair) is not shown either: by item 13 the red change stays on staging, so while the red the cure mends stands, the next snapshot can charge the next innocent change the same way."
+    },
+    {
+     "id": "9a",
+     "summary": "stands_before counts a suite red both ways only where the runs share a failing case or either names none",
+     "class": "within",
+     "why": "A sibling site beyond the task's line, which names asked() alone; the change only tightens it."
+    },
+    {
+     "id": "9b",
+     "summary": "red_repair, step 2a's run and lane_snapshot's bisection are left unchanged",
+     "class": "within",
+     "why": "By the section's account none of them meets the state the line describes."
+    },
+    {
+     "id": "10,12",
+     "summary": "At most one more run for each different base, none where the tree is already run; one landing",
+     "class": "within",
+     "why": "Cost and delivery; narrows nothing asked."
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "7-base-run",
+     "summary": "A prefix red both ways is asked a third run, the shortest prefix holding the base of every cure it lacks, with its cures; not red, the search goes on past it",
+     "class": "within",
+     "why": "It is the task's fix: that run has neither false red, so the sound change is no longer charged there."
+    },
+    {
+     "id": "7-disjoint",
+     "summary": "The search also goes on where any two of the runs each name a failing case of every red unit and share none; the prefix's own two runs are compared first",
+     "class": "within",
+     "why": "A red of the prefix's own would be in every one of the runs, so disjoint cases show it has none."
+    },
+    {
+     "id": "7-charge",
+     "summary": "Where the search ends on a prefix red both ways, each change from it to the base is reverted alone from the base run, and the first whose removal takes the red (or one named case of it) away is ejected",
+     "class": "within",
+     "why": "Answers round 1's finding for a red that one change brings: the change that brought it is charged, not the first in the chain."
+    },
+    {
+     "id": "7-one-ejected",
+     "summary": "The first change so found is ejected and no more are asked",
+     "class": "within",
+     "why": "One charge for each bisection; a second red change is met by the next snapshot."
+    },
+    {
+     "id": "8-left",
+     "summary": "Where no single removal takes a red away, the first red prefix's change is charged, as today, and this is called no task because no run of the chain's changes tells the changes apart",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It leaves the outcome the task's line names (a change with neither red is ejected), and the impossibility it rests on does not hold for the first case it lists. Chain c1 (sound, the first red prefix), c2 and c3 each bringing the same red, c4 the cure's base, runs naming no case: each single removal stays red, so c1 is ejected. The base run with c2 and c3 both reverted and c1 kept is not red, which clears c1. The list also omits a case: c2 reds one unit and c3 another. Reverting c2 turns its unit green, so by item 7's words the run no longer 'still names each red unit' and is not 'not red' either; c2 is not charged, nor c3, and c1 is, though the run did tell. For a cure or later change that needs the red change's code, or a revert that does not apply, the reason may hold; it has to be shown for those alone."
+    },
+    {
+     "id": "8-not-asked",
+     "summary": "A merge, a revert or a change ejected already is not asked at the charge",
+     "class": "within",
+     "why": "The tier ejects none of them, so asking could lead to no charge; what is charged instead falls under 8-left."
+    },
+    {
+     "id": "9-stands-before",
+     "summary": "stands_before counts a suite red both ways only where the two runs share a failing case of it or either names none; no base run there",
+     "class": "within",
+     "why": "Carries the fix to the other site with the same cause; a change spared there is still bisected by the new rule."
+    },
+    {
+     "id": "9-untouched",
+     "summary": "red_repair, step 2a's run at the charge and the batch's bisection are left as they are",
+     "class": "within",
+     "why": "By the plan's account none of them reads a prefix red both with and without a cure whose base it lacks."
+    },
+    {
+     "id": "3-tests-first",
+     "summary": "The scenario tests are run on the old code first, since the defect was read and never observed",
+     "class": "within",
+     "why": "Shows the defect before the fix; narrows nothing."
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T59 (a bisection prefix red both with a cure and without it, for two reasons, charges a change that has neither; found by T46's plan review)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T59"
    ]
   }
  ]

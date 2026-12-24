@@ -365,7 +365,20 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
 // built on, it is red for that alone: the red change is ejected, and the blocking one is promoted.
 #[test]
 fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on() {
-    let w = World::new("flow-promotion-cure-base");
+    promoted_but_the_red_change("flow-promotion-cure-base", false);
+}
+
+// The same where `develop` holds the red the blocking hand-in mends, so that a prefix without it is red too: the hand-in such a prefix
+// ends at is not ejected for either.
+#[test]
+fn a_hand_in_red_for_a_blocking_one_s_sake_with_it_and_without_it_is_promoted() {
+    promoted_but_the_red_change("flow-promotion-cure-twice", true);
+}
+
+// A hand-in, what the blocking work uses, a red change and the blocking work, promoted: all but the red change is on `develop`. `mends`,
+// a tree without the blocking work is red.
+fn promoted_but_the_red_change(tag: &str, mends: bool) {
+    let w = World::new(tag);
     handed(&w.hand_in());
     let lane = w.lane();
     let put = |file: &str, text: &str, subject: &str| {
@@ -376,6 +389,8 @@ fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on(
         git(&lane, &["update-ref", STAGING, "HEAD"]);
         git(&lane, &["rev-parse", "HEAD"])
     };
+    // the bisection's first prefix ends here, before what the blocking work uses
+    put("notes/more.txt", "m\n", "901: a sound change");
     let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
     put("notes/bad.txt", "b\n", "901: a change red for good");
     let tasks = "- [x] T01 [blocking] the lane is broken\n";
@@ -388,7 +403,8 @@ fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on(
     let red = |tree: &Path, _: &str| {
         let has = |f: &str| tree.join(f).exists();
         let absent = has("specs/901-b/tasks.md") && !has("notes/base.txt");
-        i32::from(has("notes/bad.txt") || absent)
+        let unmended = mends && !has("specs/901-b/tasks.md");
+        i32::from(has("notes/bad.txt") || absent || unmended)
     };
     w.promote_by(&red);
     w.promote_by(&red);
@@ -399,9 +415,10 @@ fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on(
     let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
     let has = |f: &str| held.lines().any(|l| l == f);
     assert!(
-        has("specs/901-b/tasks.md") && has("notes/base.txt"),
+        has("specs/901-b/tasks.md") && has("notes/base.txt") && has("notes/more.txt"),
         "{held}"
     );
+    assert!(has(super::WORK), "the first hand-in: {held}");
     assert!(!has("notes/bad.txt"), "{held}");
 }
 
