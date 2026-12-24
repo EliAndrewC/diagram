@@ -67,29 +67,51 @@ edition() {
   return 1
 }
 
+# How many rustfmts run at once: a hand-in of 30 files spent 6 to 8 seconds in each of its two commits running them one by one. A
+# GUESS, a knob: each is a fraction of a second of one processor.
+# PROCESS: GUESS
+AT_ONCE=8
+
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+# Staged file `$2` read to `$1.in` and formatted to `$1.out`, its crate's edition in `$1.edition`; `$1.ended` says how that went: `ok`,
+# `unowned`, `no-literal`, `unread` or `unformatted`.
+format() {
+  local owned
+  edition "$2" > "$1.edition"; owned=$?
+  if [ "$owned" = 1 ]; then echo unowned
+  elif [ "$owned" = 2 ]; then echo no-literal
+  elif ! git show ":$2" > "$1.in"; then echo unread
+  elif (cd "$(dirname "$top/$2")" && "${rustfmt[@]}" --edition "$(cat "$1.edition")" < "$1.in" > "$1.out" 2> "$1.err"); then echo ok
+  else echo unformatted
+  fi > "$1.ended"
+}
+for i in "${!staged[@]}"; do
+  while [ "$(jobs -rp | wc -l)" -ge "$AT_ONCE" ]; do wait -n; done
+  format "$scratch/$i" "${staged[i]}" &
+done
+wait
+
 # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 rewrote=()
-for f in "${staged[@]}"; do
-  e=$(edition "$f"); owned=$?
-  [ "$owned" = 1 ] && continue
-  if [ "$owned" = 2 ]; then say "$f: its crate's edition is no literal - left as staged"; continue; fi
-  dir=$(dirname "$top/$f")
-  git show ":$f" > "$scratch/in" || continue
-  if ! (cd "$dir" && "${rustfmt[@]}" --edition "$e" < "$scratch/in" > "$scratch/out" 2> "$scratch/err"); then
-    say "$f: rustfmt cannot format it - left as staged: $(head -1 "$scratch/err")"
-    continue
-  fi
-  cmp -s "$scratch/in" "$scratch/out" && continue
+for i in "${!staged[@]}"; do
+  f=${staged[i]} at=$scratch/$i dir=$(dirname "$top/${staged[i]}")
+  case $(cat "$at.ended") in
+    ok) ;;
+    no-literal) say "$f: its crate's edition is no literal - left as staged"; continue ;;
+    unformatted) say "$f: rustfmt cannot format it - left as staged: $(head -1 "$at.err")"; continue ;;
+    *) continue ;;
+  esac
+  cmp -s "$at.in" "$at.out" && continue
   read -r mode _ < <(git ls-files -s -- "$f")
-  sha=$(git hash-object -w --path "$f" "$scratch/out") || continue
+  sha=$(git hash-object -w --path "$f" "$at.out") || continue
   git update-index --cacheinfo "$mode,$sha,$f" || continue
   # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only
   # the working file: the staged text's formatting where it held nothing more, else its own (unstaged edits kept, formatted)
   if [ -f "$top/$f" ]; then
-    if cmp -s "$scratch/in" "$top/$f"; then
-      cat "$scratch/out" > "$top/$f"
-    elif (cd "$dir" && "${rustfmt[@]}" --edition "$e" < "$top/$f" > "$scratch/work" 2>/dev/null); then
-      cat "$scratch/work" > "$top/$f"
+    if cmp -s "$at.in" "$top/$f"; then
+      cat "$at.out" > "$top/$f"
+    elif (cd "$dir" && "${rustfmt[@]}" --edition "$(cat "$at.edition")" < "$top/$f" > "$at.work" 2>/dev/null); then
+      cat "$at.work" > "$top/$f"
     fi
   fi
   rewrote+=("$f")
