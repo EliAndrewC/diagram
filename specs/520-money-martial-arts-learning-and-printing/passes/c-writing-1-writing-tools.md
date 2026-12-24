@@ -5,10 +5,12 @@ The pass agent's report, saved 2026-12-23; the session's own reading of the page
 
 ## Read again by the session
 
-- **J, pid 2550421 frame 20, on the image: holds.** Low brush 2 fun a pair, before that four pairs to the monme, 5 rin less; fine ink 8 fun a stick, before that the 1-monme kind, 2 fun less (the 分 of 弐分 is written over a corrected character). Frames 19 and 21 (the other grades, the year) were not read again.
+- **J, pid 2550421 frame 20, on the image: holds.** Low brush 2 fun a pair, before that four pairs to the monme, 5 rin less; fine ink 8 fun a stick, before that the 1-monme kind, 2 fun less (the 分 of 弐分 is written over a corrected character). Frames 19 and 21, on the image: hold too - fine brush 4 fun a pair, as before; middling 3 fun, before that two pairs to the monme; middling ink 6 fun, as before; low ink 4 fun, before that the 5-fun kind, 1 fun less; vermilion 5 fun, as before. No year stands on these three frames: 1812 is the pass agent's inference.
 - **A, pid 1909013 frame 22, on the image: holds.** 37 hare-hair brushes 1,480 mon, 12 ink sticks 275 mon, 39 hired women 242 mon. The account itself bears no date: its editor files it under 758 beside a related account and says so on the page.
 - **M, pid 1230204 frame 265 (p. 480-481), on the image: holds.** One inkstone 370 mon to Gyokusendo, 1839; one laborer 248 mon, for the Kyoto deputy's son's sight-seeing on the hill. It is a public work already registered: `inari-jinja-shiryo-7-ndl`.
 - **R, the Wanping text, in the saved pages: the brush, ink, "inkstone tile" and wage figures quoted hold.**
+
+**The archive search 520c-1 (run 2026-12-23) found one more priced buying: `c-writing-1b-archive-search.md`.**
 
 # The pass agent's report
 

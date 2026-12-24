@@ -8,7 +8,8 @@ The pass agent's report, saved 2026-12-23; the session's own reading of the page
 - **J1, Chiba 2020 p. 1, on the page: the five lines and their sums hold** as printed there (13, 13, 10, 3 monme 2 bu); the cherry line and the total are on the next page and were seen in the text layer. The photograph (p. 3) was NOT read again: the "3 and a half" reading is the pass agent's alone. Cite Chiba's 3 monme 2 bu and say that the lines fall short of the total.
 - **J2, p. 4, on the page: holds.** One invoice seal, 4 monme 5 bu, no material named.
 - **C3 and C5 (1882), in the saved web text: hold** as that essay quotes them. The essay is not the original: Lu Liuliang's text was not reached.
-- **C1 and C2 have NO saved page.** They were read as extracts of a web page. They carry the commoner's price in China, so read them on the page before anything rests on them.
+- **C1 and C2, 印人傳 on Chinese Wikisource (revision 2632910, read whole through its API): the words quoted hold.** C1: Xue Hongbi says he has worked at it nearly forty years; "at most ten-odd 錢, at least three or so 錢 a character". C2: the raw stone holds ("at that time", Wen Peng's day; the price then rose until good stone cost its weight in silver and more). The ORDER of the widow's prices is not as the report has it: the text gives "several taels apiece" first, then "at first she asked three or so 錢, then regretted it: not less than one 星 a seal". Cite no rise in price from it.
+- **A second pass and the archive search 520c-2 are in `c-writing-2b-second-pass.md`.**
 
 # The pass agent's report
 
