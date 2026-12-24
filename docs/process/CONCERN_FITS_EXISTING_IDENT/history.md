@@ -20,3 +20,21 @@
 - **Measurements**: the cases so far
   - `2026-12-24T05-16-31Z`: 5 archived plans name this decision, 4 of them placing a concern (481 T02's rows by its plan D11, 490 T25,
     and 490 T49 in two copies), none by a written procedure; 14 task lines ask for or mention a behavior's owning ident
+
+## The first procedure: one checklist for this decision and the next (2026-12-24, 522 T50)
+
+- **Weighed**: the procedure drawn from the placements already made, against waiting for the process reviewer that
+  `first_case_writes_procedure` named, which is not built; one procedure for this decision and `CONCERN_NEEDS_OWN_IDENT`, against one
+  each; and a test by what two rules decide, against one by the code, tool or subject they share.
+- **Taken**: `placed_by_checklist`, for the reasons `why.md` gives, in place of `session_judges` and `first_case_writes_procedure`,
+  which held only until a procedure stood. The checklist serves both decisions. The session's choice throughout: the GM's words of
+  2026-12-07 (479 FR-014, FR-015) ask for a process in time and say nothing of its form.
+- **Rejected**: waiting for the reviewer: concerns are placed meanwhile, 492 T26 standing open on this question.
+- **Rejected**: a checklist each: both would list the same idents and ask the same questions of them.
+- **Rejected**: the shared file or tool as the test: it would have put 490 T25's hold-back under
+  `COORDINATOR_ONLY_ORCHESTRATES`, whose rule is which session files a filing commits.
+- **Reopens**: of the last ten tasks that placed a concern by the checklist, two whose concern was moved afterwards, or that found
+  neither question settled it (a GUESS).
+- **Measurements**: the checklist tried on placements already made
+  - `measurements/results/2026-12-24T13-47-35Z/`: 9 placements, 7 given the ident they were given; 1 not settled (495 T23) and 1 given an ident
+    where the lines were left uncited (495 T99). The questions were drawn from these cases, so this is no blind trial

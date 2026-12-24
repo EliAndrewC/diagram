@@ -36,3 +36,11 @@
   successor and none for a changed rule. The line drawn at the ident's name is the session's.
 - **Rejected**: the new ident for each changed rule: no source gives a reason for it, and no ident was ever made so.
 - **Reopens**: a changed rule kept in its ident that misled a reader who followed an old citation to it.
+
+## The first procedure is the sibling's checklist (2026-12-24, 522 T50)
+
+- **Weighed**: a procedure of its own, against the one checklist `CONCERN_FITS_EXISTING_IDENT` now has.
+- **Taken**: the one checklist, as part of `own_ident_given`, for the reason `why.md` gives. `session_judges` and
+  `first_case_writes_procedure`, which held only until a procedure stood, end here. The self-assessment's count stays.
+- **Rejected**: a procedure of its own, for the reason that entry of `CONCERN_FITS_EXISTING_IDENT`'s history gives.
+- **Reopens**: of the last ten idents made by the checklist, two found to state a rule another ident already held (a GUESS).

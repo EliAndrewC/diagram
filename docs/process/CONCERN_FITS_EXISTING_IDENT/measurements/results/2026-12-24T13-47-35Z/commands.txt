@@ -1,0 +1,16 @@
+# at 7cb26c50c2
+git grep -nEi "ident of its own|own ident|another ident|new ident" -- 'docs/process/*/history.md' ':!docs/process/CONCERN_*'    # 13 lines; the entries that place a concern read whole
+make plan-section T=T25 F=490    # and T=T49 F=490, T=T399 F=477: placements whose plan section gives the reasons
+# Each case put through the checklist's two questions by the author of the checklist, who had read the case first: not a blind trial.
+# case       concern                                     same rule    weighed together   checklist gives                 was decided
+# 490 T25    a filing's hold-back                        yes          -                  LANDING_TAKES_FINISHED_WORK     the same
+# 490 T49    the pool trees' pre-warm                    no           no                 an ident of its own             the same (POOL_TREE_PREWARMED)
+# 477 T399   the coordinator's wake layers               no           no                 an ident of its own             the same (COORDINATOR_KEPT_AWAKE)
+# 485 T113   the review a changed wording owes           no           yes                GUARD_MESSAGE_TERSE             the same
+# 495 T69    the lane hold's effects on the runner       no           yes                LANE_HOLD_RELEASED              the same
+# 495 T98    the tools' house-style writers              yes          -                  HOUSE_STYLE_CORRECTED           the same
+# 519 T61    the notice of a wake's single lookups       yes          -                  TOOL_CALLS_BATCHED              the same
+# 495 T23    a refused dispatch holds the turn's end     no           unclear            not settled                     REVIEW_OWED_ON_OCCASION: its record held the rule already
+# 495 T99, the house-style lines of the guidance files:
+#            rules on words no tool checks               no           no                 an ident of its own             left uncited: its card would hold no enforcement or trigger
+# 481 T02 sorted the guard table's rows by decision and recorded no reason for a row (its groups.tsv), so it tries nothing here.

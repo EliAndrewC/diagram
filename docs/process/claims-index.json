@@ -7398,7 +7398,7 @@
  },
  "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_FITS_EXISTING_IDENT": {
   "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.placed_by_checklist -->",
   "code": "852881254f39b50b",
   "note": "an unplaced behavior is filed as a task to be judged there, as old decision.md says: \"a judgment made on such a case is the session's, recorded in the case's own task or ruling\"",
   "pages": {
@@ -7422,7 +7422,7 @@
  },
  "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_NEEDS_OWN_IDENT": {
   "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.session_judges -->",
+  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.own_ident_given -->",
   "code": "79b346d34e0149d9",
   "note": "an unowned behavior is filed as a task and its owner ruled case by case, as decided",
   "pages": {
@@ -9887,56 +9887,6 @@
    }
   },
   "research": "cd07d31f8478d55a",
-  "verdict": "IN-STEP"
- },
- "docs/process/process-idents/part-1.md::`ident.json`#CONCERN_FITS_EXISTING_IDENT": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->",
-  "code": "227c1a618ea05649",
-  "note": "the event trigger is never due by any tool and a meta-ident's trigger is \"the first case that arises\", as old decision.md and ident.json say",
-  "pages": {
-   "CONCERN_FITS_EXISTING_IDENT": {
-    "blocks": [
-     "2bb02028edcb7993",
-     "466160845295d8de",
-     "8930f524c533a80e",
-     "c98dddbd5d5baf4e",
-     "709e04f5fb42517b",
-     "9bfc75946ad45450",
-     "2ff92b7a7b0b850e",
-     "d4ee5272774b32fa",
-     "86d453cbfda14738"
-    ],
-    "ident": "f6f2fdcc3ac58ef0"
-   }
-  },
-  "research": "cd07d31f8478d55a",
-  "verdict": "IN-STEP"
- },
- "docs/process/process-idents/part-1.md::`ident.json`#CONCERN_NEEDS_OWN_IDENT": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->",
-  "code": "eef73f51b1ef9082",
-  "note": "an event trigger no tool finds due, the first case that arises",
-  "pages": {
-   "CONCERN_NEEDS_OWN_IDENT": {
-    "blocks": [
-     "b1ed2ec49fb85736",
-     "5ddf1ab342159bd2",
-     "db03d50175930fa2",
-     "0d581c28d995b480",
-     "c0175a79d7cf4ad4",
-     "6bdc743de1b65f5e",
-     "da723e437f96797a",
-     "735ec4b7177371e6",
-     "73a5cf7464f4f235",
-     "ba91696d1dbb539d",
-     "2de690082646b268"
-    ],
-    "ident": "b7a55cc78b9fe3e0"
-   }
-  },
-  "research": "5d64309514c038b9",
   "verdict": "IN-STEP"
  },
  "docs/process/process-idents/part-1.md::`ident.json`#IDENT_SPLIT_WHEN_OVERGROWN": {

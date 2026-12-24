@@ -3,15 +3,11 @@
   "citations": [
     {
       "file": "docs/process/conversion-sites.md",
-      "citation": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.session_judges -->"
+      "citation": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.own_ident_given -->"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->"
-    },
-    {
-      "file": "docs/process/process-idents/part-1.md",
-      "citation": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
@@ -20,6 +16,7 @@
   ],
   "named_by": [
     "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
@@ -27,6 +24,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",
+    "docs/process/placement-checklist.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -46,6 +44,10 @@
     {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
       "name": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN"
+    },
+    {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
+      "name": "docs/process/placement-checklist.md"
     },
     {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
@@ -80,6 +82,14 @@
       "name": "522 T31"
     },
     {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+      "name": "522 T50"
+    },
+    {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/ident.json",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/measurements/results/2026-12-24T05-25-29Z/commands.txt",
       "name": "docs/process"
     }
@@ -91,27 +101,15 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CONCERN_NEEDS_OWN_IDENT.own_ident_given"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONCERN_NEEDS_OWN_IDENT.session_judges"
-    },
-    {
       "file": "docs/process/conversion-sites.md",
-      "rule": "CONCERN_NEEDS_OWN_IDENT.session_judges"
+      "rule": "CONCERN_NEEDS_OWN_IDENT.own_ident_given"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident"
-    },
-    {
-      "file": "docs/process/process-idents/part-1.md",
-      "rule": "CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
