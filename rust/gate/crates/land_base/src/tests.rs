@@ -99,6 +99,19 @@ fn a_standing_tree_has_one_holder_and_a_broken_one_is_made_again() {
     );
 }
 
+// Catches a standing tree still held after its holder ended, by the copy of its lock's open file that a child another thread was starting
+// had inherited: the next taker went on to a second tree.
+#[test]
+fn a_standing_tree_let_go_is_free_whatever_child_holds_a_copy_of_its_lock() {
+    let (_dir, root) = repo("base-standing-copied");
+    let held = standing(&root, "HEAD").unwrap();
+    let at = held.at().to_path_buf();
+    let copy = held.lock.try_clone().unwrap();
+    drop(held);
+    assert_eq!(standing(&root, "HEAD").unwrap().at(), at);
+    drop(copy);
+}
+
 // Catches a filing's lay that takes off a task line both `develop` and the held filing hold unnamed, or one named that stays.
 #[test]
 fn a_task_line_both_sides_hold_and_the_lay_drops_is_named() {

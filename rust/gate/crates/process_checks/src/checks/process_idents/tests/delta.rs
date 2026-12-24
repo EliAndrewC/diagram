@@ -142,6 +142,32 @@ fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_a
     );
 }
 
+// An ident whose own files name another path than its stored `refs.json` lists has the list written, and passes; one whose
+// list is missing too. Another problem of the delta still refuses, the list written all the same.
+#[test]
+fn a_stale_list_of_the_delta_is_written_and_refuses_nothing() {
+    let root = repo("pi-delta-writes-refs");
+    at_base(&root, "fn q() {}\n", OLDER);
+    let list = format!("{DIR}/NEW_RULE/refs.json");
+    let wrote = format!("check-process-idents: written: {list}\n");
+    let own = format!("{DIR}/NEW_RULE/why.md");
+    put(&root, &own, &format!("Why: `{CODE}`.\n"));
+    assert!(run(&root, &[]).stderr.contains("refs.json is stale"));
+    let out = run(&root, &["--delta"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(out.stdout.starts_with(&wrote), "{}", out.stdout);
+    assert!(!run(&root, &[]).stderr.contains("refs.json"));
+    // a second run has nothing to write
+    assert!(!run(&root, &["--delta"]).stdout.contains("written"));
+    std::fs::remove_file(root.join(&list)).unwrap();
+    put(&root, "rust/gate/new.rs", "pub const NEW: u32 = 6;\n");
+    let out = run(&root, &["--delta"]);
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(out.stderr.starts_with(&wrote), "{}", out.stderr);
+    assert!(out.stderr.contains("the setting NEW (6)"), "{}", out.stderr);
+    assert!(root.join(&list).exists());
+}
+
 // A citation added to a code file owes its module's tests, though the delta names no test file; one taken out leaves the
 // `untested_by_design` entry that listed them naming no test, which is refused.
 #[test]

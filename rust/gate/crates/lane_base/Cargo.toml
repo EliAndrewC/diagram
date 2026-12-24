@@ -10,6 +10,8 @@ publish = false
 l7r_gate_core = { path = "../core" }
 l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_base = { path = "../../../guard/shared/base" }
+# which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
+l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }

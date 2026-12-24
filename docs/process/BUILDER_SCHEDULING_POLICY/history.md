@@ -152,3 +152,26 @@
 - **Rejected**: a speed filing tagged `[perf]` with no question (the plan review of 2026-12-21): the next fault like T15 would
   rank behind the `first` feature.
 - **Reopens**: the GM's word that measurement ranks below throughput work.
+
+## An escape that served every later start: any two words, or one start and one pick (2026-12-23, 511 T23)
+
+- **Weighed**: `SCHED_OK` passing on any ground of two words, against a text that names the task it starts and the pick it passes and
+  serves one brief. Of 287 briefs from 2026-12-22T04:00Z to 12-23T13:30Z, 135 passed the pick on it, 132 of them under two standing
+  texts, while a prioritized task waited; the GM (RN-239): "we just need to eliminate the bugged way to do things and make the
+  correct way to do things the only possible way?".
+- **Taken**: the second, in `departure_refused` (`rust/guard/shared/queue/src/sched_escape.rs`),
+  for a prioritized pick as for any; the runner's own text is asked no earlier use, since its walk makes it for each pick.
+- **Reopens**: a pick that truly cannot run held a start back, no text of this form serving it.
+
+## A prioritized task that waited everywhere but in the ranking (2026-12-23, 511 T22)
+
+- **Weighed**: the list read by the ranking alone, against by every other wait too. 502 T44, filed 2:19 PM ET on 2026-12-22, waited for a
+  promotion of its filing until 4:43 PM, and private scripts then moved its builds and hand-ins ahead by pausing others. The GM (RN-239):
+  "it will literally not even get worked".
+- **Taken**: `first_at_every_wait`: the start's base and the compile places. The hand-in's line, the third wait, had gone (516 T01).
+- **Rejected**: every name on the list, over a hundred: a class everyone is in puts nobody first; the 8 is a GUESS. A compile class of its
+  own: 30 of 494 waits had another build to pass (`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`).
+- **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from his "hopefully that one
+  can be like a high priority to fix" on a line that neither quoted nor named him.
+- **Taken**: `priority_asked`.
+- **Reopens**: a prioritized task found behind work off the list that could have waited, or its hand-in losing a swap to another's.

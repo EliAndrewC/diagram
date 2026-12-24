@@ -5,11 +5,11 @@
 
 use std::path::Path;
 
-use l7r_base::mem_limit::{self, TOKENS, WIDE};
+use l7r_base::mem_limit::{self, WIDE};
 use l7r_base::memuse::gib;
 use serde_json::{json, Value};
 
-use super::STEP_GAP_S;
+use super::{MEM_UP_S, STEP_GAP_S};
 
 // The `why` of the line a changed limit owes.
 pub const WHY: &str = "memory-limit";
@@ -43,28 +43,34 @@ impl Limit {
 }
 
 // A limit that changed (`was`, `now`) said to the coordinating session with what was stepped: `count` builders to `to` of the
-// recorded `ceiling`. Returns the line as `sampler.log` keeps it; none where the limit did not change or was not known before.
+// recorded `ceiling`, one step up adding at most `climb` (0: all of them). Returns the line as `sampler.log` keeps it; none where the limit did not change or was not known before.
 pub fn tell(
     common: &Path,
     at: u64,
     (was, now): (Option<u64>, Option<u64>),
     (count, to, ceiling): (usize, usize, usize),
+    climb: usize,
 ) -> Option<String> {
     let (was, now) = was.zip(now).filter(|(a, b)| a != b)?;
     let builders = if count != to {
         format!("builders {count} to {to}")
     } else if now >= mem_limit::FULL && to < ceiling {
+        let how = match climb {
+            0 => "in one step".to_owned(),
+            n => format!("{n} at a time, {} min apart,", STEP_GAP_S / 60),
+        };
         format!(
-            "builders at {to} of {ceiling}, stepped back up one at a time, {} min apart",
-            STEP_GAP_S / 60
+            "builders at {to} of {ceiling}, stepped back up {how} once the limit has been whole for {} min",
+            MEM_UP_S / 60
         )
     } else {
         format!("builders stay at {to}")
     };
+    let tokens = l7r_lane::compiler_places::recorded(common);
     let of = |limit: u64| {
         (
             mem_limit::wide(Some(limit), WIDE),
-            mem_limit::tokens(Some(limit), TOKENS),
+            mem_limit::tokens(Some(limit), tokens),
         )
     };
     let ((w0, t0), (w1, t1)) = (of(was), of(now));

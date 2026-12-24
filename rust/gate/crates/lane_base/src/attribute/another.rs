@@ -50,6 +50,17 @@ pub fn another_of(whole: &str, now: &str, unit: &str) -> bool {
     !first.is_empty() && !here.is_empty() && !here.iter().any(|h| first.iter().any(|f| same(f, h)))
 }
 
+// Whether the red one `unit` of the `whole` is there in a run without its changes, red with the output `now`: the two share a failing
+// case of it, or `now` names no case at all, as where a crate does not build. Where the whole names no case of it (its own build
+// is broken) and `now` names one, the crate builds without the changes and the red is theirs; so is a failing test's file that `now`
+// never names, though its crate is red in another file's test.
+#[must_use]
+pub fn shown(whole: &str, now: &str, unit: &str) -> bool {
+    let (first, here) = (cases(whole), cases(now));
+    let mut of = first.iter().filter(|c| c.is_of(unit));
+    here.is_empty() || of.any(|f| here.iter().any(|h| same(f, h)))
+}
+
 // Whether `output` names failing Rust tests and no other case. The landing tier's bisection reads [`another`] only of such a red:
 // a gate stops at its first red step, so any other red of the whole could stand hidden behind the part's failing test.
 #[must_use]

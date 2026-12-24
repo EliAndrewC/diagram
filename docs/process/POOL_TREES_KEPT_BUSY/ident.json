@@ -6,15 +6,16 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog.rs cites it: the watchdog wakes an idle session naming a free tree's pick"},
     {"kind": "tool", "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"},
-    {"kind": "tool", "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: the queue file, each entry's state and the idle rule"},
+    {"kind": "tool", "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: each entry's state and the idle rule"},
+    {"kind": "tool", "what": "rust/guard/shared/lane/src/queue_line.rs cites it: the queue file's one format"},
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"}
   ],
   "self_assessment": [{"kind": "tool", "what": "make watchdog-report judges the watchdog's pick wakes (the share the session acted on), and the held Stops and what followed each, 2026-12-10 to 2026-12-17, are recorded under measurements/results/2026-12-17T02-45-00Z/"}],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs", "why": "the one repair opened where develop's shared tools do not build (the GM, 2026-12-23), docs/process/worktrees/part-4.md's; the run list hands it out as any owed repair, and no rule of this card is asserted"},
     {"tests": "tests/hooks/test-pool-idle-hooks.sh::a second make watchdog is not refused, got rc=$RC: $OUT", "why": "a hand start of make watchdog beside a running one refused (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
     {"tests": "tests/hooks/test-pool-idle-hooks.sh::make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT", "why": "make watchdog-stop passing beside a running watchdog (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs::the_session_is_restarted_only_where_the_record_says_on", "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_settled_count_is_the_knob_s_default_and_the_pool_s_cap", "why": "the settled builder count, its knob's default and the pool's cap held equal (461 T161), which is MEASURED_MAX_BUILDERS's; no rule of this card"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs", "why": "the correctness tier's repair builder started, joined, restarted and reaped, the lane's own dispatch and no run list; the two that assert runner_dispatches say so in their comments"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_environment_names_nothing_but_the_program_and_the_shell", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_prompt_marker_and_brief_are_the_tier_s_own", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},
@@ -40,8 +41,7 @@
     {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs::a_blame_whose_git_did_not_start_ages_no_line", "why": "a seam: the line's age read through git blame"},
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs::a_priority_with_no_run_standing_ranks_first_after_an_owed_repair", "why": "the priority's ranking, BUILDER_SCHEDULING_POLICY's; no rule of this card"},
     {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::an_open_performance_task_s_entry_is_offered_before_an_earlier_one", "why": "the ranking, BUILDER_SCHEDULING_POLICY's"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_builder_count_is_a_knob", "why": "the builder count, MEASURED_MAX_BUILDERS's knob"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it", "why": "the builder count, MEASURED_MAX_BUILDERS's knob"},
+    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_counts_are_the_record_s_whatever_the_environment_says", "why": "the builder count, MEASURED_MAX_BUILDERS's knob"},
     {"tests": "rust/guard/shared/queue/src/builder_queue/tests/kept.rs", "why": "the ranking's cache across stops; plumbing under the ranking, no rule of the card"},
     {"tests": "rust/guard/shared/queue/src/builder_queue/tests/scale.rs", "why": "the board's cost reading the lane log; a speed bound, no rule of the card"},
     {"tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_that_cannot_be_written_or_removed_is_an_error_naming_its_file", "why": "a seam: the priority file's write failing"},

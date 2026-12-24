@@ -12,8 +12,10 @@
 //   it waits for its review or its fix-up. It is put off, and the HEAD is not marked as seen;
 // - once for each HEAD, since the tool's id changes only with a rebuild, and a rebuild follows a move of the HEAD.
 //
-// Where the tools come from `develop` the comparison follows the tip of `develop` instead, and the rule about `origin/main` falls
-// away.
+// Where the tools come from `develop` the comparison follows the tip of `develop` instead, and the rules about `origin/main` and the hold
+// fall away. The build compared is then `develop`'s own, made in the tools' store and never in the lane's tree
+// (`scripts/hooks/lib/tool-source.sh`), so it disturbs no landing by hand; and a hold can stand for days, in which this runner, still
+// promoting and starting builders, would run as the binary it was started from.
 //
 // A build that fails leaves this runner on its own build, and its snapshots go on, since it writes neither main nor the lane's
 // tree. The lane's runner, which serves that tree, refuses its batch then and says why.
@@ -55,7 +57,8 @@ pub(super) fn outrun(
     )?
     .trim()
     .to_owned();
-    if seen.as_deref() == Some(head.as_str()) || crate::hold::standing(common).is_some() {
+    let held = || !develop && crate::hold::standing(common).is_some();
+    if seen.as_deref() == Some(head.as_str()) || held() {
         return None;
     }
     let who = format!(

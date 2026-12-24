@@ -1,12 +1,12 @@
 // The builder count as the sampler steps it, so that other work on the host does not wait for someone to lower the count by hand. The
 // clone's sampler (`rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`, which says when) steps the count of builders at once down
-// and back up by one, and writes the stepped count to `<git common dir>/l7r-builders-auto.json` (`{"count", "ceiling", "utc", "why",
+// by one and back up, and writes the stepped count to `<git common dir>/l7r-builders-auto.json` (`{"count", "ceiling", "utc", "why",
 // "figures"}` among its fields). Every reader of the count to keep filled (`l7r_queue::builder_queue::builders`: `make builder-next`, the
-// Stop guard for an idle pool, the handout's line) takes the recorded count (`make builders-set`) lowered to it, never raised past it; the
-// environment's `L7R_BUILDERS` stands over both.
+// Stop guard for an idle pool, the handout's line) takes the recorded count (`make builders-set`) lowered to it, never raised past it,
+// and no environment variable is over either.
 //
 // It does not lower the pool's cap or the trees the cache sweep keeps warm (`l7r_base::builder_pool::cap`,
-// `l7r_queue::builder_queue::recorded`). A step down is one builder fewer for a while, not one tree fewer: a tree's warm cache is about 10
+// [`recorded`]). A step down is one builder fewer for a while, not one tree fewer: a tree's warm cache is about 10
 // GB and its first cold checks take about three minutes (`docs/process/audits/builder-count.md`), and a step of ten minutes would throw
 // both away.
 //
@@ -17,6 +17,12 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
+// The settled count of builders at once, which the pool is kept at unless a recorded count says otherwise. A GUESS
+// and a knob: four trees at once were seen to fit the machine's memory and CPU, and nothing yet says that they finish work faster
+// than three or five.
+// PROCESS: `MEASURED_MAX_BUILDERS`
+pub const BUILDERS: usize = 4;
 
 // The stepped count's file, in the git common directory.
 pub const FILE: &str = "l7r-builders-auto.json";
@@ -99,9 +105,19 @@ pub fn holding(common: &Path, proc: &Path, recorded: usize, now: u64) -> Option<
     ))
 }
 
+// The count recorded in the clone holding `at` (`make builders-set`, [`crate::tiers::builders_at`]), else `default`: a record, not
+// an environment knob, because a running session cannot change its hooks' environment.
+#[must_use]
+pub fn recorded(at: Option<&Path>, default: usize) -> usize {
+    at.and_then(crate::tiers::builders_at).unwrap_or(default)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{began, holding, read, read_in, record, sampler_alive, within, FILE, SAMPLER_PID};
+    use super::{
+        began, holding, read, read_in, record, recorded, sampler_alive, within, BUILDERS, FILE,
+        SAMPLER_PID,
+    };
     use l7r_base::tempdir::TempDir;
     use std::path::Path;
 
@@ -166,5 +182,22 @@ mod tests {
         std::fs::write(t.path().join(FILE), r#"{"count": 3}"#).unwrap();
         std::fs::write(t.path().join(SAMPLER_PID), me()).unwrap();
         assert_eq!(read(t.path()), Some(3));
+    }
+
+    // The settled count is the builder-count knob's default and the pool's cap; what the clone records is over it.
+    #[test]
+    fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
+        // a directory with no list of its own reads the built-in one
+        let at = Path::new("/nowhere");
+        let knob = crate::tiers::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
+        assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
+        assert_eq!(l7r_base::builder_pool::CAP, BUILDERS);
+        assert_eq!(recorded(None, 9), 9);
+        let t = TempDir::new("builder-auto-recorded");
+        let file = t.path().join(crate::switches::FILE);
+        std::fs::create_dir_all(t.path().join(".git")).unwrap();
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, r#"{"builders": {"state": "6"}}"#).unwrap();
+        assert_eq!(recorded(Some(t.path()), 9), 6);
     }
 }

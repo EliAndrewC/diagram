@@ -405,6 +405,117 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/quote-check.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first -->",
+  "code": "c93623324948808b",
+  "note": "first WebFetch of a held page is refused with the text's path, which is Read",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/quote-check.md::(file)#ARCHIVE_READ_BEFORE_WEB@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live -->",
+  "code": "c93623324948808b",
+  "note": "says a second fetch gets the live page",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/research-pass.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "ef899f72d2e83417",
+  "note": "record and archive searched in one call before the web",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/settlement-review.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -631,6 +742,43 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/source-reader.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "ce193eb6a617f601",
+  "note": "saved pages, then the archive, grepped \"before you fetch anything\"",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::Draft (the first message)#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -3507,6 +3655,7 @@
      "fd90424c6a87523b",
      "90828fffa6a1f81b",
      "afbf09280d3ada8c",
+     "ce7edd04c42a9d71",
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
@@ -3515,13 +3664,14 @@
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
      "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
+     "8e3a8efe2413fa02",
+     "b18a9bbcb6f5c22c"
     ],
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "eb4ff1f4796ecf50",
-  "triaged": "2026-12-22",
+  "research": "e7c50abd1b7685ac",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/guidance/engine/rust-code.md::How the Rust code is written#COVERAGE_FLOOR_FULL": {
@@ -3703,6 +3853,154 @@
   },
   "research": "395a560fd7e5a63b",
   "triage": "touched",
+  "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-doctrine/part-1.md::Every cited source is archived, privately (feature 309, GM 2026-10-02)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "bcfbcbec08ec4067",
+  "note": "dated account of the 2026-10-02 ruling, local look first",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "8a9961ce38749945",
+  "note": "row 34 starts a pass with `make archive-inbox` then `make archive-find` and never has the record searched; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a session following the row goes to the web for what a question page already answers; reopens: `make archive-find` is shown to return the matching question pages of the record as well as archived texts, so row 34's two commands already search both",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#ARCHIVE_READ_BEFORE_WEB@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told -->",
+  "code": "8a9961ce38749945",
+  "note": "row 34 says the hook tells a WebFetch of an archived page to use archive-find",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "338229ddb0cd4d63",
+  "note": "the bullet has the pass look in the ARCHIVE only (`make archive-inbox`, `make archive-find`), dropping the search of the record; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a session running its own pass from these rules re-researches on the web what the record already holds; reopens: passes that searched the record's question pages first are found to have gained no source or finding that the archive search alone had not already given them",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
  },
  "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md::(file)#SPEC_LINTED_BEFORE_REVIEW": {
@@ -3950,6 +4248,7 @@
      "fd90424c6a87523b",
      "90828fffa6a1f81b",
      "afbf09280d3ada8c",
+     "ce7edd04c42a9d71",
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
@@ -3958,13 +4257,14 @@
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
      "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
+     "8e3a8efe2413fa02",
+     "b18a9bbcb6f5c22c"
     ],
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "eb4ff1f4796ecf50",
-  "triaged": "2026-12-22",
+  "research": "e7c50abd1b7685ac",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-1.md::The feature-work doctrine in full#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -5017,6 +5317,7 @@
      "fd90424c6a87523b",
      "90828fffa6a1f81b",
      "afbf09280d3ada8c",
+     "ce7edd04c42a9d71",
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
      "0df760712890e64d",
@@ -5025,13 +5326,14 @@
      "4636a8ccbef6ff6e",
      "2007e7251e2f9be7",
      "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
+     "8e3a8efe2413fa02",
+     "b18a9bbcb6f5c22c"
     ],
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "eb4ff1f4796ecf50",
-  "triaged": "2026-12-22",
+  "research": "e7c50abd1b7685ac",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/process/procedures/process-decision-conversion.md::Close-out#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -6066,49 +6368,6 @@
   },
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
- },
- "rust/gate/crates/author/src/trial.rs::brief#FEATURE_FILED_WITH_GM_APPROVAL": {
-  "checked": "2026-12-21",
-  "claim": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted",
-  "code": "3eecdcc718019acd",
-  "note": "line 47 `.replace('\"', \"'\")` rewrites the GM's words, where the decision asks \"his words, verbatim\" and why.md evens out only spaces and curly quotes before the match; fix: code; effect: a trial brief whose approval words hold a double quote matches no message of his, so its first commit is refused though he approved it",
-  "pages": {
-   "FEATURE_FILED_WITH_GM_APPROVAL": {
-    "blocks": [
-     "6c577aeddd7e47db",
-     "0e65caf55bc5992e",
-     "463b30450d0e3b3a",
-     "f35a8115aef4057c",
-     "4927473d6359978d",
-     "09a8ce926be2234e",
-     "4b24ac7ac4788dcd",
-     "7c4b23998ea0d7ff",
-     "de60edcd88a2ef78",
-     "bf2a3de6db21730d",
-     "c912f7c947a9f0c6",
-     "87ba52dcd50895eb",
-     "a7d67e9652889fda",
-     "f1af259e4bbde416",
-     "1246afbc61884d80",
-     "6b4193028b958332",
-     "764eb0e3db2bc74b",
-     "ccee7a2ff22ac668",
-     "445ae8f17c89f25a",
-     "e2dd0378488618b1",
-     "b24e2c2c0e476c29",
-     "8db0e322a230ccc6",
-     "f9209adcba9acf9c",
-     "66baa5b1f26118ba",
-     "5b6480ae509f28d2",
-     "be404cf848aa42e2",
-     "35a2225f90e50654",
-     "6b7e5c488f3c92d2"
-    ],
-    "ident": "2e7d270b1b37084d"
-   }
-  },
-  "research": "fe8fb053671ca058",
-  "verdict": "DRIFTED"
  },
  "rust/gate/crates/checks/src/checks/conflict.rs::list#CONFLICT_MARKERS_NEVER_STAGED": {
   "checked": "2026-12-19",
@@ -7821,52 +8080,6 @@
   },
   "research": "4eb15d29fc637d6b",
   "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/land_hand_in/src/hand_in/spec_lint.rs::refusal#SPEC_LINTED_BEFORE_REVIEW": {
-  "checked": "2026-12-20",
-  "claim": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole",
-  "code": "94220a09f32d56c9",
-  "note": "the hand-in runs --touched; a lint that cannot run refuses",
-  "pages": {
-   "SPEC_LINTED_BEFORE_REVIEW": {
-    "blocks": [
-     "14b8c2066139370b",
-     "3cdbeb509659e6a9",
-     "de53b044a2d3d724",
-     "39d9be0bd5494766",
-     "bda43cd4e1e68104",
-     "a5809145d0d7db2c",
-     "01fdd32ad3b47629",
-     "f9ab6e3e03930dfc",
-     "cf5510c39e918791",
-     "d90f57ea752c335e",
-     "1f1b855fdd2f104e",
-     "de26a51cba08f797",
-     "1064a90d760f8b95",
-     "4b000ecbf8786b34",
-     "68b99f2f7f91e3f6",
-     "76c51fad4d837cb4",
-     "70a10c1e8293dde7",
-     "acc6437237f39fcc",
-     "8c7c252aac4ea788",
-     "b5f770ed3a48a90f",
-     "720b4a6dc4b787f8",
-     "76148af9a309eee4",
-     "ab64704724af0e29",
-     "90749ec5a1dd9e59",
-     "2595ec8d26bc0014",
-     "d7200917c4e32440",
-     "396995521375cb63",
-     "ff72929b36708d3d",
-     "a9eee66fd200d2ad",
-     "968855bd7c7baeb9"
-    ],
-    "ident": "8cf3cd5110767d63"
-   }
-  },
-  "research": "2005be263f7de767",
-  "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/cheap.rs::Land.first_pass#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -12451,213 +12664,6 @@
   "triaged": "2026-12-16",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/plan/src/plan/procedure/close.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "218d87228ed8bf13",
-  "note": "evidence is checked, the row written, no escape, RULED= waives scope alone",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "83fa2a3e9ea2171d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "e0364462726fef53",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "f190cc9d4d5ccab9",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/plan/src/plan/procedure/close.rs::RULINGS#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "d5ef63e833802b7d",
-  "note": "accept, continue, process-fault, as why.md lists",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "db3725d7fc7ed76d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "6d70d9b7b62805c4",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "4d42d27224ae4704",
-  "triaged": "2026-12-16",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/plan/src/plan/procedure/close.rs::refusals#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "6643698039f69f9e",
-  "note": "format_refusal (line 65) passes any JSON whose \"ruling\" is one of RULINGS without checking it was ruled on the ident's format trigger, where why.md takes \"any round arbiter's ruling on the format trigger\"; fix: code; effect: an arbiter ruling on another trigger, such as a scope accept, is taken as FORMAT evidence and the close-out is recorded without a format verdict",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "83fa2a3e9ea2171d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "e0364462726fef53",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "f190cc9d4d5ccab9",
-  "verdict": "DRIFTED"
- },
- "rust/gate/crates/plan/src/plan/procedure/close.rs::waiver#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
-  "code": "7f1d55369f379a75",
-  "note": "accept alone, names the task, waives the files named by path",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "83fa2a3e9ea2171d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "e0364462726fef53",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "f190cc9d4d5ccab9",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/plan/src/plan/procedure/close/scope.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "//! PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
-  "code": "15f90a45d8fb5855",
-  "note": "comment lines alone outside the ident's directory; make-target records in scope; the task's commits taken from where it left the integration branches, merges aside",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "83fa2a3e9ea2171d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "e0364462726fef53",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "f190cc9d4d5ccab9",
-  "verdict": "IN-STEP"
- },
  "rust/gate/crates/plan/src/plan/record.rs::REVIEWER#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
@@ -13204,6 +13210,122 @@
   "triaged": "2026-12-16",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/plan/src/plan/task.rs::task_refusal#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held",
+  "code": "9d381af7536be013",
+  "note": "refuses on no current CLEAR verdict or an unfiled deferral; a checklist lifts the review alone, a replacing procedure asks its close-out, no section passes, all as why.md says",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/task.rs::task_refusal#BUILDER_STOPS_READY_TO_LAND@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced",
+  "code": "9d381af7536be013",
+  "note": "no section, verdict or deferral asked where a procedure replaces the review",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/task.rs::task_refusal#BUILDER_STOPS_READY_TO_LAND@3": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced",
+  "code": "9d381af7536be013",
+  "note": "an answered filing checklist lifts the review alone and the deferral test still runs, as the card now says",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/plan/src/plan/template.rs::FASTER#PLAN_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf`",
@@ -13431,6 +13553,117 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/research/src/pages.rs::CachedPages.get#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts",
+  "code": "2b1d895d7499e042",
+  "note": "the archive is read only for `got.state == \"NOT-CHECKED\" || got.state == \"UNFETCHABLE\"`, so in cache-only mode (`Inner::NotCached`) a page the archive holds comes back NOT-CACHED (why.md admits it, as filed); decided: \"the live page first, the archive's text when it cannot be read\"; fix: code; effect: a check bundle's pages/ lacks text the archive holds, and the check agent is told to fetch it itself; reopens: a check bundle filled from the archive for an uncached page leads a check to pass a quotation that the live page, fetched by the agent, no longer carries",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/research/src/verbatim/judge.rs::best_of#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only",
+  "code": "538494c41a54731b",
+  "note": "`.unwrap_or(0)` takes the first page's verdict, so a first link read live without the passage and a later link read from the archive without it give NOT-ON-PAGE, where the reverse order gives NOT-CHECKED (why.md admits it, as filed); decided: \"a quotation confirmed there but never sunk\"; fix: code; effect: a good quotation whose words a PDF's extraction split is reported NOT-ON-PAGE and its footnote NOT-READABLE, with no check by hand asked; reopens: hand checks of two-link notes, passage missing from the live first link and the archived second, find it absent from the second work every time, never split by extraction",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/research/src/verbatim/judge.rs::readability#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only",
+  "code": "74d4ccc438f1775f",
+  "note": "archive-only confirmation is READABLE only where the live link answered, else `-",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/agent_sync.rs::(file)#AGENT_SHARED_PROMPT_IN_FILE": {
@@ -18786,6 +19019,1978 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/guard/builders/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
+  "code": "d0bb78c325e301b4",
+  "note": "the refusal's last line gives the brief line `BUILDER_CONFINE_OK: <reason>` \"for the Edit and Write tools\" alone, where CLAUDE.md gives it \"for the Edit and Write tools and the job's shell writes\", as `confine`'s `b.granted` check does; fix: code; effect: a builder refused on a shell write is told the brief's grant does not cover it, though no write is judged wrongly",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
+  "code": "33c0615ff55be502",
+  "note": "git writes, named directories and failed-cd places all judged; only a make or Python run place and a redirect onto a directory left out, as why.md says",
+  "pages": {
+   "WHO_MAY_WRITE_WHERE": {
+    "blocks": [
+     "2dd179813d3fee34",
+     "af8e003514b28731",
+     "29453973dfe612af",
+     "85dbe20029191ca9",
+     "cf317e770f854ffc",
+     "a415e7ba12c2e50c",
+     "d29bff05b3353a77",
+     "708d313397298918",
+     "86952c18a5b1d2ea",
+     "b99b5faa0faf12cd",
+     "efe301e3ed711570",
+     "43c7f39b8286a039",
+     "8a896638a43894e6",
+     "c066321d5827cbec",
+     "940708ec70ca7cac",
+     "68c960d8faf4b5be",
+     "71c54b739ec42f0c"
+    ],
+    "ident": "73c1418333ea5294"
+   }
+  },
+  "research": "7d0b2fa8889a2a3e",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::(file)#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: `BUILDER_STOPS_READY_TO_LAND`",
+  "code": "8d3a12eb7548713a",
+  "note": "the two holds, their order and their exits are the decision's",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
+  "code": "c4e0fa2d9b468786",
+  "note": "the builder-stop hold is named as a neighbor, its own ident cited",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "db3725d7fc7ed76d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "6d70d9b7b62805c4",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "4d42d27224ae4704",
+  "triaged": "2026-12-16",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::ASK_LIMIT#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered",
+  "code": "26c4455f659d5c1b",
+  "note": "the value 40 s holds, but why.md's `gate_unanswered` gives it \"room for the gate to rebuild a changed crate\" where the constant's comment says \"The query builds nothing, so this bounds the gate's own reading\"; the old decision says only \"a GUESS of 40 s\"; fix: claim - replace \"with room for the gate to rebuild a changed crate\" by \"the query builds nothing, so it bounds the gate's own reading\" (the code's comment); effect: none",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::TOKEN#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart",
+  "code": "ef3b9d5fbc43a3aa",
+  "note": "`STOP_OK`, the not-ready hold's own token",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::brief_of#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held",
+  "code": "8a231b8f26df6ddd",
+  "note": "session-dispatched builders alone, a bundle by its first member",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::handed_in#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held",
+  "code": "8c83bb2cf7f39326",
+  "note": "it matches any hand-in at or after the start (`h.feature == feature && h.tasks.iter().any(..) && h.at >= since`) and never asks whether that hand-in left the box open, so a `Leaves open:` or build-half hand-in counts as the tick; its stated reason, the tick's plan gate, does not cover a hand-in that ticked nothing; decided: \"a builder whose brief names a started, open task\" is held on \"no current CLEAR verdict, or a deferral naming no filed open task\"; fix: code; effect: a builder whose task is still open stops with its plan section unreviewed or its deferral unfiled; reopens: a builder whose `Leaves open:` hand-in had its plan section judged at that hand-in is held at its stop for that same section",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes",
+  "code": "126e8642559a0000",
+  "note": "`past_cap` is asked of any agent, so under the background hold a defined agent past 300,000 tokens passes with its shell running, though the cap refuses it no call and it could still wait; decided: \"holds every agent, builder or not: none ends its turn while a background shell of its own runs\", the pass being for \"a builder past `CONTEXT_CAP_TOKENS` (its handoff is its exit)\"; fix: code; effect: a defined agent with a large context ends over its own running or hung shell, unseen; reopens: a defined agent past 300,000 tokens, held over its own running shell, is found unable to make the foreground wait or the kill the refusal names",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@10": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered",
+  "code": "126e8642559a0000",
+  "note": "an unanswered gate passes the stop, recorded",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held",
+  "code": "126e8642559a0000",
+  "note": "asked of every agent, first, at every tier",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@3": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart",
+  "code": "126e8642559a0000",
+  "note": "with a live shell, `Escape::Escaped(why) => return Said::Passed(\"background-stop-ok\", ..)` ends the judgment before the not-ready hold is asked, so `BACKGROUND_STOP_OK` opens both holds, against CLAUDE.md's \"`background_held` alone\" and the unit's own comment \"never the not-ready one\"; decided: the not-ready hold's escape is \"`STOP_OK=\"<reason>\"` in the final message\", `BACKGROUND_STOP_OK` standing in the background hold's row alone; fix: code; effect: a builder with a shell running and `BACKGROUND_STOP_OK` stops with its plan unreviewed or its deferral unfiled, never told of either; reopens: a builder told to stop with its run going gives `BACKGROUND_STOP_OK` and is then held for a plan review it cannot ask while that run stands",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@4": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held",
+  "code": "126e8642559a0000",
+  "note": "a started, open task alone is held",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@5": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only",
+  "code": "126e8642559a0000",
+  "note": "quiet past review-tier `builder",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@6": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced",
+  "code": "126e8642559a0000",
+  "note": "quiet for a procedure that replaces the plan review",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@7": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held",
+  "code": "126e8642559a0000",
+  "note": "the pass on `handed_in` is given though the task is still open in the hand-in itself (a `Leaves open:` line, a build half); the comment \"the hand-in's tick has judged its section\" is untrue of a hand-in with no tick; decided: \"a builder whose brief names a started, open task\" is held on \"no current CLEAR verdict, or a deferral naming no filed open task\"; fix: code (the one repair of `handed_in`'s finding); effect: a builder whose task is still open stops with its section unreviewed; reopens: a build half's builder, its half handed in, is held at its stop for a plan review that only the closing half's builder can ask",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@8": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited",
+  "code": "126e8642559a0000",
+  "note": "a review still out passes, recorded, and is judged again",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::judge_at#BUILDER_STOPS_READY_TO_LAND@9": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held",
+  "code": "126e8642559a0000",
+  "note": "the gate's refusal holds the stop and names what is owed",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::replaces_plan_review#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced",
+  "code": "e0588a7234bc4b8d",
+  "note": "reads `replaces: plan review`; a missing or refused file runs the default",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::review_in_flight#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited",
+  "code": "f50fe88a3cd44c71",
+  "note": "a `spec-fidelity` launch with no notification yet",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks/background.rs::(file)#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: `BUILDER_STOPS_READY_TO_LAND`",
+  "code": "18a05cc258aef4d6",
+  "note": "the header lists as an exit \"a defined agent, which the cap does not hold, passes too\", the behavior `judge_at`'s `past_cap` carries out, and gives no reason for it; decided: \"holds every agent, builder or not: none ends its turn while a background shell of its own runs\", the cap's pass being \"a builder\"'s; fix: code (the one repair of `judge_at`'s cap finding, this header line with it); effect: a defined agent past the cap ends over its own running shell; reopens: a measure-reader or other defined agent past 300,000 tokens is stopped by its own context's limit while it waits on its shell as the refusal told it to",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks/background.rs::TOKEN#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart",
+  "code": "5052536b02376979",
+  "note": "`BACKGROUND_STOP_OK`, its own token",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks/background.rs::WAIT_S#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held",
+  "code": "754be83056089903",
+  "note": "170 s, under the 180 s move",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks/background.rs::live#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held",
+  "code": "313d6a5cd363b848",
+  "note": "the transcript's shells that a live process still writes",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/builder_stop_hooks/background.rs::refusal#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held",
+  "code": "6bf7f988808cea63",
+  "note": "names the foreground wait and the kill of the whole tree",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "31b80268ee56e793",
+  "note": "the module doc matches the Stop rules",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::(file)#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
+  "code": "1a91447edcf72973",
+  "note": "same defect as `decide`'s (any session's Stop is read as the coordinator's); also the module doc, lines 24-25, says that under `make pool-pause` the Stop \"is not held by the hold rule\", where CLAUDE.md's `standing_bound` holds it \"paused or not\", as the code does; fix: code; effect: another session's Stop can use up the one reminder; the doc line's own effect is none",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the pause silences the pool and hold rules only, never the lane rule",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the lane rule is judged on every coordinator Stop",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the owed dispatch is judged whatever runs",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a43f2aec23aa9ffa",
+  "note": "the unwoken hold is judged under the pause too",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
+  "code": "df95270d26c5aab5",
+  "note": "the reminder is judged on `session.clone_dir()` (line 155), which by the file's own comment (lines 127-128) \"answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session\"; only runner-started sessions and subagents are excluded, where CLAUDE.md holds \"the first Stop of the coordinator\" and \"reads the coordinator's session alone\"; fix: code; effect: another session's Stop under a due hold is held, and since the reminder is recorded once a hold for the whole checkout, the coordinator is then never held for it",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "56a5f6e02c308260",
+  "note": "the pause silences the pool and hold rules, the pass is recorded pool-paused, the lane rule still reads it",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::stale_s#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
+  "code": "0d042d0728c7e021",
+  "note": "the knob, else the 1800 s default",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "7e83f5183f7ed62a",
+  "note": "a lane-wait is refused beside a wait or the watchdog; LANE_WAIT_OK in the command passes",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "0c5bfbe523142916",
+  "note": "coordinator only, one by its lock",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "0c5bfbe523142916",
+  "note": "started at session start and at each Stop",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
+  "code": "3e3ae8e56bb830c5",
+  "note": "subagents excluded, both bounds read, reminded once, no escape",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs::remind#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
+  "code": "36766954444f69fd",
+  "note": "due by either bound, said once",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a1c68da28d9b6ba9",
+  "note": "the lane rule's module",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "613dc5719e8cc82a",
+  "note": "only the GM's stop or the soft cap's set-down passes the owed dispatch",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "613dc5719e8cc82a",
+  "note": "the same ground for a stall with no wait or watchdog",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a96ff327a8df65f0",
+  "note": "Held and Stalled pass while a wait or the watchdog runs",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a96ff327a8df65f0",
+  "note": "Owed is read first, whatever runs",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "a96ff327a8df65f0",
+  "note": "unwoken is asked only on a quiet lane",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "4060959e70525f4f",
+  "note": "the Held and Stalled blocks name make watchdog",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "4060959e70525f4f",
+  "note": "the Owed block names the dispatch; the escape is limited to the GM or the soft cap",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "4060959e70525f4f",
+  "note": "the Unwoken block names make watchdog",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "42a0aa9ed76be962",
+  "note": "the owed list's wake-source rule",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "42a0aa9ed76be962",
+  "note": "passes for a wait, the watchdog, or an agent or background task",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "e65178a1972cf57a",
+  "note": "a running lane-wait found in /proc",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "15c09caf538726f6",
+  "note": "a background launch with no notice yet",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
+  "code": "ec9da758d2c5fa75",
+  "note": "pool-paused pass recorded; a soft cap's pause lifted and said once; the GM's pause never lifts itself",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/context_cap_hooks.rs::CONTEXT_CAP_TOKENS#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.cap",
@@ -19733,6 +21938,76 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "bedf1018bbdd5fcd",
+  "note": "a condition WHEN= is waited on at once",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
+  "checked": "2026-12-15",
+  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "code": "e965d9b797c7056c",
+  "note": "at the ceiling it exits naming the wait to arm again",
+  "pages": {
+   "COORDINATOR_KEPT_AWAKE": {
+    "blocks": [
+     "9f338e53d752b4dd",
+     "4e1f9c51323b4dcf",
+     "1bc6c11e8f2159b5",
+     "12c0cc932b4eaef5",
+     "28e801db7dc74fb7",
+     "71afe3cf1d726519",
+     "298125d25b4c82a9",
+     "246bec1c64061360",
+     "ce8054bf0fb577f3",
+     "3605356d00fc78fe",
+     "9fd7b3cab15012bd",
+     "17fb457f61718093",
+     "fb0f24e677844bc1",
+     "17b264da59574d91",
+     "10dcfde1761ed71d",
+     "1cd6ee9753405765",
+     "9053e4f34072d5fe",
+     "646a7891a64c0580",
+     "eb4de3df57ecdc86",
+     "c97a2db115850fc7"
+    ],
+    "ident": "869f04fcfcf21beb"
+   }
+  },
+  "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/run_state/src/guards/agent_stall_hooks.rs::Limits#AGENT_STALL_REPORTED": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: AGENT_STALL_REPORTED.stall_shape",
@@ -20076,6 +22351,43 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::judge#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told",
+  "code": "37677082d4f4ae18",
+  "note": "a notice naming `make archive-find URL=`, refusing nothing; several URLs cut as the card says",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
@@ -23072,112 +25384,6 @@
   "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
- },
- "rust/guard/builders/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
-  "checked": "2026-12-18",
-  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
-  "code": "d0bb78c325e301b4",
-  "note": "the refusal's last line gives the brief line `BUILDER_CONFINE_OK: <reason>` \"for the Edit and Write tools\" alone, where CLAUDE.md gives it \"for the Edit and Write tools and the job's shell writes\", as `confine`'s `b.granted` check does; fix: code; effect: a builder refused on a shell write is told the brief's grant does not cover it, though no write is judged wrongly",
-  "pages": {
-   "WHO_MAY_WRITE_WHERE": {
-    "blocks": [
-     "2dd179813d3fee34",
-     "af8e003514b28731",
-     "29453973dfe612af",
-     "85dbe20029191ca9",
-     "cf317e770f854ffc",
-     "a415e7ba12c2e50c",
-     "d29bff05b3353a77",
-     "708d313397298918",
-     "86952c18a5b1d2ea",
-     "b99b5faa0faf12cd",
-     "efe301e3ed711570",
-     "43c7f39b8286a039",
-     "8a896638a43894e6",
-     "c066321d5827cbec",
-     "940708ec70ca7cac",
-     "68c960d8faf4b5be",
-     "71c54b739ec42f0c"
-    ],
-    "ident": "73c1418333ea5294"
-   }
-  },
-  "research": "7d0b2fa8889a2a3e",
-  "verdict": "DRIFTED"
- },
- "rust/guard/builders/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
-  "checked": "2026-12-18",
-  "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
-  "code": "33c0615ff55be502",
-  "note": "git writes, named directories and failed-cd places all judged; only a make or Python run place and a redirect onto a directory left out, as why.md says",
-  "pages": {
-   "WHO_MAY_WRITE_WHERE": {
-    "blocks": [
-     "2dd179813d3fee34",
-     "af8e003514b28731",
-     "29453973dfe612af",
-     "85dbe20029191ca9",
-     "cf317e770f854ffc",
-     "a415e7ba12c2e50c",
-     "d29bff05b3353a77",
-     "708d313397298918",
-     "86952c18a5b1d2ea",
-     "b99b5faa0faf12cd",
-     "efe301e3ed711570",
-     "43c7f39b8286a039",
-     "8a896638a43894e6",
-     "c066321d5827cbec",
-     "940708ec70ca7cac",
-     "68c960d8faf4b5be",
-     "71c54b739ec42f0c"
-    ],
-    "ident": "73c1418333ea5294"
-   }
-  },
-  "research": "7d0b2fa8889a2a3e",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
-  "code": "c4e0fa2d9b468786",
-  "note": "the builder-stop hold is named as a neighbor, its own ident cited",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "db3725d7fc7ed76d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "6d70d9b7b62805c4",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "4d42d27224ae4704",
-  "triaged": "2026-12-16",
-  "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/coordinator_hooks.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
@@ -26319,1084 +28525,6 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/questions/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "bedf1018bbdd5fcd",
-  "note": "a condition WHEN= is waited on at once",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/questions/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "e965d9b797c7056c",
-  "note": "at the ceiling it exits naming the wait to arm again",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "31b80268ee56e793",
-  "note": "the module doc matches the Stop rules",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::(file)#LANE_HOLD_RELEASED": {
-  "checked": "2026-12-20",
-  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
-  "code": "1a91447edcf72973",
-  "note": "same defect as `decide`'s (any session's Stop is read as the coordinator's); also the module doc, lines 24-25, says that under `make pool-pause` the Stop \"is not held by the hold rule\", where CLAUDE.md's `standing_bound` holds it \"paused or not\", as the code does; fix: code; effect: another session's Stop can use up the one reminder; the doc line's own effect is none",
-  "pages": {
-   "LANE_HOLD_RELEASED": {
-    "blocks": [
-     "72bcc3f296c4e6ba",
-     "a2ce966e2a77f8c7",
-     "203c1dbd2be43d0d",
-     "69771c11f0556d35",
-     "134ee61961046e0e",
-     "1361a7372598730c",
-     "98f23b6048f10829",
-     "53d13b9fa959decf",
-     "cafde28dc9853f59",
-     "aa250b3b0b5f652a",
-     "8af3bdca8aec94f0",
-     "8f6f0899aa01846e",
-     "420d202afbcecc11",
-     "29dbcdece65cfc3f"
-    ],
-    "ident": "2070f1ccf60d52ab"
-   }
-  },
-  "research": "07a7069a4b9fc1c0",
-  "verdict": "DRIFTED"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a43f2aec23aa9ffa",
-  "note": "the pause silences the pool and hold rules only, never the lane rule",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a43f2aec23aa9ffa",
-  "note": "the lane rule is judged on every coordinator Stop",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a43f2aec23aa9ffa",
-  "note": "the owed dispatch is judged whatever runs",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a43f2aec23aa9ffa",
-  "note": "the unwoken hold is judged under the pause too",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#LANE_HOLD_RELEASED": {
-  "checked": "2026-12-20",
-  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
-  "code": "df95270d26c5aab5",
-  "note": "the reminder is judged on `session.clone_dir()` (line 155), which by the file's own comment (lines 127-128) \"answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session\"; only runner-started sessions and subagents are excluded, where CLAUDE.md holds \"the first Stop of the coordinator\" and \"reads the coordinator's session alone\"; fix: code; effect: another session's Stop under a due hold is held, and since the reminder is recorded once a hold for the whole checkout, the coordinator is then never held for it",
-  "pages": {
-   "LANE_HOLD_RELEASED": {
-    "blocks": [
-     "72bcc3f296c4e6ba",
-     "a2ce966e2a77f8c7",
-     "203c1dbd2be43d0d",
-     "69771c11f0556d35",
-     "134ee61961046e0e",
-     "1361a7372598730c",
-     "98f23b6048f10829",
-     "53d13b9fa959decf",
-     "cafde28dc9853f59",
-     "aa250b3b0b5f652a",
-     "8af3bdca8aec94f0",
-     "8f6f0899aa01846e",
-     "420d202afbcecc11",
-     "29dbcdece65cfc3f"
-    ],
-    "ident": "2070f1ccf60d52ab"
-   }
-  },
-  "research": "07a7069a4b9fc1c0",
-  "verdict": "DRIFTED"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
-  "code": "56a5f6e02c308260",
-  "note": "the pause silences the pool and hold rules, the pass is recorded pool-paused, the lane rule still reads it",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks.rs::stale_s#LANE_HOLD_RELEASED": {
-  "checked": "2026-12-20",
-  "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
-  "code": "0d042d0728c7e021",
-  "note": "the knob, else the 1800 s default",
-  "pages": {
-   "LANE_HOLD_RELEASED": {
-    "blocks": [
-     "72bcc3f296c4e6ba",
-     "a2ce966e2a77f8c7",
-     "203c1dbd2be43d0d",
-     "69771c11f0556d35",
-     "134ee61961046e0e",
-     "1361a7372598730c",
-     "98f23b6048f10829",
-     "53d13b9fa959decf",
-     "cafde28dc9853f59",
-     "aa250b3b0b5f652a",
-     "8af3bdca8aec94f0",
-     "8f6f0899aa01846e",
-     "420d202afbcecc11",
-     "29dbcdece65cfc3f"
-    ],
-    "ident": "2070f1ccf60d52ab"
-   }
-  },
-  "research": "07a7069a4b9fc1c0",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "7e83f5183f7ed62a",
-  "note": "a lane-wait is refused beside a wait or the watchdog; LANE_WAIT_OK in the command passes",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "0c5bfbe523142916",
-  "note": "coordinator only, one by its lock",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
-  "checked": "2026-12-15",
-  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "0c5bfbe523142916",
-  "note": "started at session start and at each Stop",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
-  "checked": "2026-12-20",
-  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
-  "code": "3e3ae8e56bb830c5",
-  "note": "subagents excluded, both bounds read, reminded once, no escape",
-  "pages": {
-   "LANE_HOLD_RELEASED": {
-    "blocks": [
-     "72bcc3f296c4e6ba",
-     "a2ce966e2a77f8c7",
-     "203c1dbd2be43d0d",
-     "69771c11f0556d35",
-     "134ee61961046e0e",
-     "1361a7372598730c",
-     "98f23b6048f10829",
-     "53d13b9fa959decf",
-     "cafde28dc9853f59",
-     "aa250b3b0b5f652a",
-     "8af3bdca8aec94f0",
-     "8f6f0899aa01846e",
-     "420d202afbcecc11",
-     "29dbcdece65cfc3f"
-    ],
-    "ident": "2070f1ccf60d52ab"
-   }
-  },
-  "research": "07a7069a4b9fc1c0",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs::remind#LANE_HOLD_RELEASED": {
-  "checked": "2026-12-20",
-  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
-  "code": "36766954444f69fd",
-  "note": "due by either bound, said once",
-  "pages": {
-   "LANE_HOLD_RELEASED": {
-    "blocks": [
-     "72bcc3f296c4e6ba",
-     "a2ce966e2a77f8c7",
-     "203c1dbd2be43d0d",
-     "69771c11f0556d35",
-     "134ee61961046e0e",
-     "1361a7372598730c",
-     "98f23b6048f10829",
-     "53d13b9fa959decf",
-     "cafde28dc9853f59",
-     "aa250b3b0b5f652a",
-     "8af3bdca8aec94f0",
-     "8f6f0899aa01846e",
-     "420d202afbcecc11",
-     "29dbcdece65cfc3f"
-    ],
-    "ident": "2070f1ccf60d52ab"
-   }
-  },
-  "research": "07a7069a4b9fc1c0",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a1c68da28d9b6ba9",
-  "note": "the lane rule's module",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "613dc5719e8cc82a",
-  "note": "only the GM's stop or the soft cap's set-down passes the owed dispatch",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "613dc5719e8cc82a",
-  "note": "the same ground for a stall with no wait or watchdog",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a96ff327a8df65f0",
-  "note": "Held and Stalled pass while a wait or the watchdog runs",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a96ff327a8df65f0",
-  "note": "Owed is read first, whatever runs",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "a96ff327a8df65f0",
-  "note": "unwoken is asked only on a quiet lane",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "4060959e70525f4f",
-  "note": "the Held and Stalled blocks name make watchdog",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "4060959e70525f4f",
-  "note": "the Owed block names the dispatch; the escape is limited to the GM or the soft cap",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "4060959e70525f4f",
-  "note": "the Unwoken block names make watchdog",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "42a0aa9ed76be962",
-  "note": "the owed list's wake-source rule",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "42a0aa9ed76be962",
-  "note": "passes for a wait, the watchdog, or an agent or background task",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "e65178a1972cf57a",
-  "note": "a running lane-wait found in /proc",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
-  "code": "15c09caf538726f6",
-  "note": "a background launch with no notice yet",
-  "pages": {
-   "COORDINATOR_KEPT_AWAKE": {
-    "blocks": [
-     "9f338e53d752b4dd",
-     "4e1f9c51323b4dcf",
-     "1bc6c11e8f2159b5",
-     "12c0cc932b4eaef5",
-     "28e801db7dc74fb7",
-     "71afe3cf1d726519",
-     "298125d25b4c82a9",
-     "246bec1c64061360",
-     "ce8054bf0fb577f3",
-     "3605356d00fc78fe",
-     "9fd7b3cab15012bd",
-     "17fb457f61718093",
-     "fb0f24e677844bc1",
-     "17b264da59574d91",
-     "10dcfde1761ed71d",
-     "1cd6ee9753405765",
-     "9053e4f34072d5fe",
-     "646a7891a64c0580",
-     "eb4de3df57ecdc86",
-     "c97a2db115850fc7"
-    ],
-    "ident": "869f04fcfcf21beb"
-   }
-  },
-  "research": "f565478b0552dfbb",
-  "verdict": "IN-STEP"
- },
- "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`",
-  "code": "ec9da758d2c5fa75",
-  "note": "pool-paused pass recorded; a soft cap's pause lifted and said once; the GM's pause never lifts itself",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
  "rust/guard/session/src/guards/review_round_hooks.rs::PLAN_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
@@ -30085,116 +31213,6 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/lane/src/coordinator.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
-  "code": "917fdbd6b96ad2bd",
-  "note": "the kept list and split parts match why.md",
-  "pages": {
-   "COORDINATOR_ONLY_ORCHESTRATES": {
-    "blocks": [
-     "2528815c613bd8bf",
-     "422a22b084cc90af",
-     "d57a7da1d9618bc4",
-     "7c11951d56d339f7",
-     "e8f30dd81a24e779",
-     "1a78fc81792de15a",
-     "34202b530a106a08",
-     "ff114d4faf7a6e8f",
-     "05f8cb182139ae04",
-     "4f508b52a04221eb",
-     "dd081aa9bef0b697",
-     "73b271c4aae41586",
-     "04096ce8f21a5466",
-     "65902272565c3362",
-     "ecca7308bf3b62a8",
-     "577cd11681c3b6a9",
-     "dd68db1564ae9f1f",
-     "f52693c4ffed9ebb",
-     "68bee8ca06596e69",
-     "461ea22c60fddc09",
-     "89a45cd4d16e7d28",
-     "7c43a9d4b6d167c0",
-     "ffb5c65813cac8d8",
-     "bdeea3a917c18bde",
-     "59688ed67c7ec9da",
-     "4a3fd441b6a22b11",
-     "3cde3b4e04d6d9a4",
-     "c3ce8c96a721e865",
-     "9b1d85416101f414",
-     "7922c664718e4dbb",
-     "e772156103f54edc",
-     "f28b1377bfcbf03d",
-     "e314e55b9653f09b",
-     "a04bdb69b4e9bdcd",
-     "27d0f8f3fc80e21d",
-     "3cb008454e954d7b",
-     "ac38de77e5bde6a9",
-     "f7ffa863051fd756",
-     "d1e1d4273650dd80",
-     "6b2541d27c6a0425"
-    ],
-    "ident": "6087a3d9e1a7d45e"
-   }
-  },
-  "research": "04f6ebd78d0e0a64",
-  "verdict": "IN-STEP"
- },
- "rust/guard/shared/lane/src/coordinator.rs::kept_path#COORDINATOR_ONLY_ORCHESTRATES": {
-  "checked": "2026-12-15",
-  "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
-  "code": "4bc733305409284a",
-  "note": "the same list, by path",
-  "pages": {
-   "COORDINATOR_ONLY_ORCHESTRATES": {
-    "blocks": [
-     "2528815c613bd8bf",
-     "422a22b084cc90af",
-     "d57a7da1d9618bc4",
-     "7c11951d56d339f7",
-     "e8f30dd81a24e779",
-     "1a78fc81792de15a",
-     "34202b530a106a08",
-     "ff114d4faf7a6e8f",
-     "05f8cb182139ae04",
-     "4f508b52a04221eb",
-     "dd081aa9bef0b697",
-     "73b271c4aae41586",
-     "04096ce8f21a5466",
-     "65902272565c3362",
-     "ecca7308bf3b62a8",
-     "577cd11681c3b6a9",
-     "dd68db1564ae9f1f",
-     "f52693c4ffed9ebb",
-     "68bee8ca06596e69",
-     "461ea22c60fddc09",
-     "89a45cd4d16e7d28",
-     "7c43a9d4b6d167c0",
-     "ffb5c65813cac8d8",
-     "bdeea3a917c18bde",
-     "59688ed67c7ec9da",
-     "4a3fd441b6a22b11",
-     "3cde3b4e04d6d9a4",
-     "c3ce8c96a721e865",
-     "9b1d85416101f414",
-     "7922c664718e4dbb",
-     "e772156103f54edc",
-     "f28b1377bfcbf03d",
-     "e314e55b9653f09b",
-     "a04bdb69b4e9bdcd",
-     "27d0f8f3fc80e21d",
-     "3cb008454e954d7b",
-     "ac38de77e5bde6a9",
-     "f7ffa863051fd756",
-     "d1e1d4273650dd80",
-     "6b2541d27c6a0425"
-    ],
-    "ident": "6087a3d9e1a7d45e"
-   }
-  },
-  "research": "04f6ebd78d0e0a64",
-  "verdict": "IN-STEP"
- },
  "rust/guard/shared/lane/src/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
@@ -31297,70 +32315,6 @@
   "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`",
   "code": "14574560329ceb08",
   "note": "two positional words, named fields refused by name and line, states computed",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
- "rust/guard/shared/queue/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.ready_entry`",
-  "code": "14574560329ceb08",
-  "note": "overlap by whole path components, alone kept, waits read on develop, closing half READY before the carry",
   "pages": {
    "POOL_TREES_KEPT_BUSY": {
     "blocks": [
@@ -32929,6 +33883,117 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first",
+  "code": "e5dad2d28dbb9e87",
+  "note": "first WebFetch refused with path and capture date, and logged",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::judge#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first",
+  "code": "fcb7277c2fac41ea",
+  "note": "actor is session plus agent id",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::seen_before#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live",
+  "code": "5a4b3cdbf6eb4770",
+  "note": "the same actor's second and later fetches of the URL pass",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -33013,67 +34078,6 @@
   },
   "research": "4eb15d29fc637d6b",
   "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW@2": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete",
-  "code": "4fc1c66b4bb9f23b",
-  "note": "a commit staging a short measured row is refused, with `LEDGER_LINT_OK",
-  "pages": {
-   "CHECK_PASS_OWES_LEDGER_ROW": {
-    "blocks": [
-     "f85f5ab276705eb7",
-     "e516272413a77338",
-     "5777a2788e276828",
-     "21a38b29ecaced45",
-     "9cdb25184599e994",
-     "d53233610e7d6727",
-     "d5608e26abd82f42",
-     "749eb07fb4f13e76",
-     "edca91c97d3b1228",
-     "59b0ccfad7a5a241",
-     "d4184107d6f712ae",
-     "61c69a11d5e9ab6a",
-     "6b7b55fd941723f7",
-     "6d6455ace2fd0e5b",
-     "83400c27c64dc879",
-     "baeb20f3362266d5",
-     "2a624f727fcdfb2f",
-     "23b5efab8b55343f",
-     "c6d39ac843d758f9",
-     "ffb016abeb2c53d7"
-    ],
-    "ident": "c9f0d9eb86440bdc"
-   }
-  },
-  "research": "4eb15d29fc637d6b",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
-  "code": "afee7e84b9bb238a",
-  "note": "the commit notice is ledger-owed's `--brief` capped listing",
-  "pages": {
-   "GUARD_MESSAGE_TERSE": {
-    "blocks": [
-     "3eaf859bf27383fe",
-     "e1f1affa65cad4dd",
-     "21ce5f2d22755e52",
-     "9eeaab36a03b7949",
-     "d8f2847ea5a5505b",
-     "9213883c914f3844",
-     "12b549643b11fd7d",
-     "4a03a1a5559943cc",
-     "3c284f0d8bb02f00",
-     "6a4e3bb283d694f3"
-    ],
-    "ident": "7dddb447761741f8"
-   }
-  },
-  "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
@@ -36401,6 +37405,45 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder-report-format.md::The builder's report format#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->",
+  "code": "633798a59d363de7",
+  "note": "both escapes placed in the final message",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder/build-half.md::The build half's own rules#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->",
@@ -36477,6 +37520,45 @@
   "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
+ },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->",
+  "code": "e7485c0faf729b01",
+  "note": "checks in the foreground, the 170 s wait repeated",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
@@ -36701,7 +37783,7 @@
      "fe0f1a613d1d51dd",
      "4d8a6524849350c4",
      "3739ffe2dbf241b4",
-     "daee23a7b5f6c5aa",
+     "65bf7870af0a3c97",
      "a3be27dba72fce07",
      "9cc46714bb069bd5",
      "06f6c0604c217fd7"
@@ -36709,8 +37791,8 @@
     "ident": "bb72a56ea45a1cff"
    }
   },
-  "research": "004d1f98ad321955",
-  "triaged": "2026-12-22",
+  "research": "22a51ab6f087339e",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@2": {
@@ -36736,7 +37818,7 @@
      "fe0f1a613d1d51dd",
      "4d8a6524849350c4",
      "3739ffe2dbf241b4",
-     "daee23a7b5f6c5aa",
+     "65bf7870af0a3c97",
      "a3be27dba72fce07",
      "9cc46714bb069bd5",
      "06f6c0604c217fd7"
@@ -36744,8 +37826,8 @@
     "ident": "bb72a56ea45a1cff"
    }
   },
-  "research": "004d1f98ad321955",
-  "triaged": "2026-12-22",
+  "research": "22a51ab6f087339e",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@3": {
@@ -36771,7 +37853,7 @@
      "fe0f1a613d1d51dd",
      "4d8a6524849350c4",
      "3739ffe2dbf241b4",
-     "daee23a7b5f6c5aa",
+     "65bf7870af0a3c97",
      "a3be27dba72fce07",
      "9cc46714bb069bd5",
      "06f6c0604c217fd7"
@@ -36779,9 +37861,46 @@
     "ident": "bb72a56ea45a1cff"
    }
   },
-  "research": "004d1f98ad321955",
-  "triaged": "2026-12-22",
+  "research": "22a51ab6f087339e",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "93af52f5494d078c",
+  "note": "the pass starts with `make archive-inbox` then `make archive-find` \"before searching or fetching\", with no search of the record; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a headless page session, which loads this file in place of the root CLAUDE.md, is never told to search the record and may research on the web what another question already found; reopens: page-session briefs are shown to list, for each item, the record's existing findings on it already searched out, so the session's own search of the record only repeats its brief",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
  },
  "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {
   "checked": "2026-12-20",

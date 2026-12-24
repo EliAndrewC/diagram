@@ -82,7 +82,7 @@ fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
 // listens (an fd reads `socket:[n]`) and whose time does not move while it is used; an entry that cannot be walked counts as one.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn rendezvous(path: &Path) -> bool {
-    !super::walk(path, |m| {
+    !super::walk(path, |_, m| {
         let t = m.file_type();
         !(t.is_socket() || t.is_fifo())
     })

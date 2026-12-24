@@ -73,6 +73,7 @@ mod carry;
 pub mod direct;
 mod first;
 mod kept;
+mod mended;
 pub mod promoted;
 mod red;
 mod rest;
@@ -222,12 +223,15 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     // most once a change: twice the chain's length bounds them
     let mut ran = false;
     for _ in 0..=2 * chain(&tree, &d, &s).len() {
-        let first = first::blocking(t.common, &tree, &own, &d, &s);
+        // a prefix that would hold a red already mended further on, and not the mend, is no first snapshot (`mended.rs`)
+        let first = first::blocking(t.common, &tree, &own, &d, &s)
+            .filter(|(c, _)| mended::past(t.common, &tree, &own, (&d, &s), c).is_none());
         let whole = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
         // a hand-in built on a change ejected since holds the snapshot short of it until that change's repair is on staging;
         // `carry::past` may carry the cut further, and a cut that already ran red is not run again
         let cut = waits::cut(t.common, &tree, &own, &d, whole)?
-            .map(|c| carry::past(t.common, &tree, &own, &d, whole, &c));
+            .map(|c| carry::past(t.common, &tree, &own, &d, whole, &c))
+            .map(|c| mended::past(t.common, &tree, &own, (&d, &s), &c).unwrap_or(c));
         let (at, first) = match cut {
             Some(cut) if (cut == d || ran_red(&own, &cut)) && !ran => return Ok(false),
             Some(cut) if cut == d || ran_red(&own, &cut) => break,

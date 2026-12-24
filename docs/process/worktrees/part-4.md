@@ -68,6 +68,23 @@ coordinator's since the layout cutover (463 step 8, its parked-pending marker re
 accepted trade: a tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a
 revert on develop in minutes.
 
+**A build of `develop`'s tools that fails opens one repair** (the GM, 2026-12-23: "I don't even think we need to do the quick compile
+check in the promotion. I think that as long as the act of a failing tool build after promotion notifies something, which then creates
+a, like, critical blocker task to fix things, then that's probably okay. Unless this happens so often that it becomes an issue of,
+like, throughput efficiency. ... because this is only the, the develop branch and not main, then I think that's okay. And we can do the
+higher level of enforcement in validation to go to main."). A builder and a promotion test the changed crates alone, so a change that
+stops another crate from compiling is first met here. Promotion's runner looks at the tools' files at every poll, beside its loop, and
+where `develop`'s tip failed for its code writes one `owed` line, which wakes the session, and files one `integrate` repair `why`
+`develop`, batch `tools-<tip>`, handed out before every other pick. A later failing tip joins it; one that builds closes it unless a
+builder holds it. A build killed or out of disk or memory opens nothing: it is built again after ten minutes. The rules are the
+head comment of `rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs`.
+
+- **How often it happens**: `grep '"tools-red"' /diagram/.git/l7r-lane/lane.jsonl | grep -vc '"closed"'` counts the failing tips, and
+  `grep -c '"batch":"tools-' /diagram/.git/l7r-lane/repairs.jsonl` the repairs, each line with its `utc`.
+- **Before it**: no build of `develop` failed among the 1,417 begun from 2026-12-17T18:18Z to 2026-12-24T01:00Z (`so it is kept off` in
+  `~/.cache/l7r-tools/build.log`), while builders and promotions still built the tools themselves.
+- **Reopened** by failures often enough to cost throughput: the compile check in the promotion is then weighed again.
+
 **The switch sets both bases at once** - where a builder's tree starts (`start-base`) and where its hand-in lands
 (`hand-in-base`) - and commits `docs/settings/switches.json` once:
 

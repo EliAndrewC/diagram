@@ -55,128 +55,6 @@ fn git(root: &Path, args: &[&str]) {
     assert!(ran.status.success(), "{args:?}");
 }
 
-const QUEUE: &str = "# the queue\n\nT1 fix crates=rust/guard files=- note=the first, with files=none\nT2,T3 build-half jobs=2 crates=rust/gate/crates/task/ files=Makefile,docs/guards.md waits=T1,GM,alone\nT4\tmeasurement measures=4 load=1 files=-\n";
-
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-#[test]
-fn a_line_is_read_field_by_field_and_written_back_as_it_was_read() {
-    let q = parse(QUEUE).unwrap();
-    assert_eq!(q.len(), 3);
-    assert_eq!(
-        (q[0].line, q[0].name(), q[0].kind.as_str()),
-        (3, "T1".to_owned(), "fix")
-    );
-    assert_eq!(q[0].crates, vec!["rust/guard"]);
-    assert!(q[0].files.is_empty() && q[0].waits.is_empty() && !q[0].gm && !q[0].alone);
-    assert_eq!(q[0].note, "the first, with files=none");
-    assert_eq!(q[1].tasks, vec!["T2", "T3"]);
-    assert_eq!(q[1].crates, vec!["rust/gate/crates/task"]);
-    assert_eq!(q[1].files, vec!["Makefile", "docs/guards.md"]);
-    assert_eq!(
-        (q[1].waits.clone(), q[1].gm, q[1].alone),
-        (vec!["T1".to_owned()], true, true)
-    );
-    assert_eq!(
-        (q[2].measures.as_str(), q[2].load, q[2].line),
-        ("4", true, 5)
-    );
-    // each line written back reads as the same entry
-    for e in &q {
-        let again = parse(&e.text()).unwrap();
-        assert_eq!(
-            Entry {
-                line: e.line,
-                ..again[0].clone()
-            },
-            *e
-        );
-    }
-    assert_eq!(
-        q[0].text(),
-        "T1 fix crates=rust/guard files=- note=the first, with files=none"
-    );
-    assert_eq!(
-        q[1].text(),
-        "T2,T3 build-half jobs=2 crates=rust/gate/crates/task files=Makefile,docs/guards.md waits=T1,GM,alone"
-    );
-    assert_eq!(
-        q[2].text(),
-        "T4 measurement measures=4 load=1 crates=- files=-"
-    );
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-#[test]
-fn an_entry_s_procedure_is_read_and_written_back_and_a_bad_name_refused() {
-    // the procedure its task's line names, copied by make queue-add
-    let line =
-        "T7 fix crates=- files=docs/a.md procedure=process-decision-conversion waits=T1 note=x";
-    let q = parse(line).unwrap();
-    assert_eq!(q[0].procedure, "process-decision-conversion");
-    assert_eq!(q[0].text(), line);
-    let refused = parse("T7 fix files=- procedure=Big").unwrap_err();
-    assert!(refused.contains("`procedure=Big` is no field of an entry"));
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-#[test]
-fn an_entry_s_command_is_the_brief_it_asks_for() {
-    let q = parse(QUEUE).unwrap();
-    assert_eq!(
-        q[0].command("451"),
-        "make builder-brief T=T1 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1"
-    );
-    assert_eq!(
-        q[1].command("451"),
-        "make builder-brief T=T2,T3 F=451 KIND=build-half JOBS=2 CRATE=\"rust/gate/crates/task\" ENTRY=1"
-    );
-    assert_eq!(
-        q[2].command("9"),
-        "make builder-brief T=T4 F=9 KIND=measurement MEASURES=4 LOAD=1 ENTRY=1"
-    );
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-#[test]
-fn a_malformed_line_is_an_error_naming_the_line() {
-    let bad = [
-        ("T1 fix", "2 field(s) found, at least 3 expected"),
-        ("T1", "1 field(s) found"),
-        ("task1 fix files=-", "`task1` is no task or bundle"),
-        ("T fix files=-", "`T` is no task or bundle"),
-        (", fix files=-", "`,` is no task or bundle"),
-        (
-            "T1 repair files=-",
-            "`repair` is no kind (fix, measurement, build-half, closing-half)",
-        ),
-        ("T1 fix files", "`files` is no key=value field"),
-        ("T1 fix files=- files=a", "`files=` is given twice"),
-        ("T1 fix files=- jobs=4", "`jobs=4` is no field of an entry"),
-        (
-            "T1 fix files=- measures=many",
-            "`measures=many` is no field",
-        ),
-        ("T1 fix files=- load=yes", "`load=yes` is no field"),
-        (
-            "T1 fix files=- waits=T2,soon",
-            "`waits=T2,soon` is no field",
-        ),
-        ("T1 fix files=- after=T2", "`after=T2` is no field"),
-        ("T1 fix jobs=1", "names neither crates= nor files="),
-        ("T1 measurement files=-", "a measurement names measures="),
-    ];
-    for (line, why) in bad {
-        let said = parse(&format!("# head\n{line}\n")).unwrap_err();
-        assert!(said.starts_with("queue.txt line 2: "), "{said}");
-        assert!(said.contains(why), "{line}: {said}");
-        assert!(said.ends_with(line), "{said}");
-    }
-    // every bad line is named, not the first alone
-    let two = parse("T1 fix\nT2 fix files=-\nT3 mend files=-\n").unwrap_err();
-    assert_eq!(two.lines().count(), 2);
-    assert!(two.contains("line 1: ") && two.contains("line 3: "));
-}
-
 // A TASK THE COORDINATING SESSION RUNS ITSELF, such as one that needs every pool tree free: `waits=session` holds it whatever lands -
 // never READY to `make builder-next`, its wait named as the session's - and is written back as read.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
@@ -447,20 +325,14 @@ fn the_facts_are_read_from_the_clone() {
     assert_eq!(split.ticked, set(&["T1", "T2", "T9"]));
 }
 
-#[test]
-fn the_builder_count_is_a_knob() {
-    assert_eq!(builders(None), BUILDERS);
-    l7r_base::env::set("L7R_BUILDERS", "2");
-    assert_eq!(builders(None), 2);
-    l7r_base::env::set("L7R_BUILDERS", "many");
-    assert_eq!(builders(None), BUILDERS);
-    l7r_base::env::unset("L7R_BUILDERS");
-}
-
 // The count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
-// tree of the clone, and the environment's knob is still over it.
+// tree of the clone, and no environment variable is over it (511 T23: 15 builders ran past a recorded 6 on one shell's export).
 #[test]
-fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it() {
+fn the_counts_are_the_record_s_whatever_the_environment_says() {
+    for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
+        l7r_base::env::set(name, "15");
+    }
+    assert_eq!(builders(None), BUILDERS);
     let t = TempDir::new("queue-builders-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
@@ -471,23 +343,14 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     .unwrap();
     assert_eq!(builders(Some(t.path())), 6);
     assert_eq!(
-        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path()), None),
+        l7r_base::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
         6 + l7r_base::builder_pool::SPARE
     );
     assert_eq!(
-        l7r_base::builder_pool::cap("", None, None),
+        l7r_base::builder_pool::cap(None, None),
         l7r_base::builder_pool::CAP + l7r_base::builder_pool::SPARE
     );
-    assert_eq!(
-        l7r_base::builder_pool::cap("7", l7r_lane::tiers::builders_at(t.path()), Some(1)),
-        7
-    );
-    assert_eq!(l7r_base::env::count("3", Some(6), 9), 3);
-    assert_eq!(l7r_base::env::count("x", None, 9), 9);
     assert_eq!(recorded(None, 9), 9);
-    l7r_base::env::set("L7R_BUILDERS", "2");
-    assert_eq!(builders(Some(t.path())), 2);
-    l7r_base::env::unset("L7R_BUILDERS");
     // a count the clone's living sampler stepped to lowers the queue's count, never the pool's cap, and never raises it
     let common = t.path().join(".git");
     let pid = std::process::id();
@@ -500,14 +363,14 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 3);
     assert_eq!(
-        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path()), None),
+        l7r_base::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
         6 + l7r_base::builder_pool::SPARE
     );
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 6);
-    l7r_base::env::set("L7R_BUILDERS", "5");
-    assert_eq!(builders(Some(t.path())), 5);
-    l7r_base::env::unset("L7R_BUILDERS");
+    for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
+        l7r_base::env::unset(name);
+    }
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
@@ -688,12 +551,3 @@ mod lined;
 mod reads;
 mod scale;
 mod unlanded;
-
-// The settled count is the builder-count knob's default and the pool's cap. Held here, since the knob's crate and the pool's both stand
-// below the queue's.
-#[test]
-fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
-    let knob = l7r_lane::tiers::knob(l7r_lane::tiers::BUILDER_COUNT).unwrap();
-    assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
-    assert_eq!(l7r_base::builder_pool::CAP, BUILDERS);
-}

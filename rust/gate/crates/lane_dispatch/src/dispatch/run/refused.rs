@@ -98,13 +98,13 @@ pub fn overdue(s: Option<&Standing>, now: f64, bound: f64) -> Option<f64> {
         .map(|s| ((now - s.since) / 60.0).floor())
 }
 
-// The run list the lane's runner hands out itself: the `run-dispatch` knob is `runner`, the runner is alive or its supervisor is
-// restarting it, and a list stands. None where the session hands the work out.
+// The run the runner hands out itself, a list or the stand-in for one: the `run-dispatch` knob is `runner` and the runner that starts the
+// builders is alive or being restarted. None where the session hands the work out.
 #[must_use]
 pub fn hands_out(common: &Path) -> Option<Run> {
     let serves =
-        l7r_lane::tiers::run_dispatches(common) && l7r_lane::lane_wake::runner_or_restart(common);
-    serves.then(|| l7r_lane::pool_hold::run::read(common))?
+        l7r_lane::tiers::run_dispatches(common) && l7r_lane::lane_wake::dispatcher_lives(common);
+    serves.then(|| l7r_lane::pool_hold::run::dispatching(common))?
 }
 
 // Whether a brief of the runner's is under way at `now`: a briefing lock (`builder_brief::run_held`, a task's or a repair's turn)

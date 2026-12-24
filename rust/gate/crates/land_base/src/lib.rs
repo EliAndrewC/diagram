@@ -60,8 +60,13 @@ pub fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
     Ok(out.trim().to_owned())
 }
 
-// The git common directory of `tree`'s clone, where the lane's log and its repairs stand.
+// The git common directory of `tree`'s clone, where the lane's log and its repairs stand. Read from the
+// tree's `.git` where that settles it, else asked of git.
 pub fn common_dir(tree: &Path) -> Result<PathBuf, String> {
+    let settled = l7r_base::layout::settled_git_dir(tree);
+    if let Some(dir) = settled.and_then(|_| l7r_base::layout::common_dir(tree)) {
+        return Ok(dir);
+    }
     let (rc, out) = git(
         tree,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],

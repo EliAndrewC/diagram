@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:16:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897883/1/47",
+ "first": "aa/aaee0dfea4d8/20261223T151635Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-kasa-897883-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "aa/aaee0dfea4d8/20261223T151635Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897883/1/47"
+}

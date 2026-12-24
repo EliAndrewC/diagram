@@ -1,16 +1,13 @@
-// A BUILDER WAITS ON ITS PLAN REVIEW BY ITS REPLY, NEVER A FIXED SLEEP (477 T413, after T407's `make wait-reply FORM=plan-review`):
-// a builder's Bash call that only sleeps - `sleep <n>`, `tail -f /dev/null`, `tail --pid=$$` (the shell itself), each bare or under
-// `timeout`, beside `cd`, `echo`, `printf`, `true` or `:` alone - while the spec-fidelity review it launched has sent no
-// notification (`builder_stop_hooks::review_in_flight`) is refused naming `make wait-reply FORM=plan-review` with the launch's own
-// output file. A `tail --pid=<n>` with a number waits on a process (a check the harness moved to the background, 464 T86) and passes.
+// A BUILDER WAITS ON ITS PLAN REVIEW BY ITS REPLY, NEVER BY A FIXED SLEEP: a builder's Bash call that only sleeps is refused while the
+// spec-fidelity review it launched has sent no notification (`builder_stop_hooks::review_in_flight`). A fixed sleep often outlasts the
+// reply, and the builder then stands idle for minutes. `make wait-reply FORM=plan-review`, which the refusal names with the launch's own
+// output file, reads the reply every 2 s and ends the moment its `CLEAR` or `BLOCKED` lands.
 //
-// WHY: common.md's FOREGROUND rule and the brief's Long runs line said so in words alone, and over 151 plan reviews to 2026-12-12, 48
-// fixed sleeps (`timeout 170 tail -f /dev/null`, `sleep 150`, `tail --pid=$$`) outlasted the reply, 4,636 s idle, median 116 s.
-// `make wait-reply` reads the reply every 2 s and ends the moment its `CLEAR` or `BLOCKED` lands.
+// A sleep is `sleep <n>`, `tail -f /dev/null` or `tail --pid=$$` (the shell itself), bare or under `timeout`, with nothing beside it but
+// the commands of [`NEUTRAL`]. A `tail --pid=<n>` with a number waits on a process, such as a check moved to the background, and passes.
 //
 // The screen is the command's words: a call that is not only a sleep reads no transcript. The escape, recorded:
 // `REVIEW_SLEEP_OK="<reason>"` in the command, for a sleep that waits on something else.
-// GUARD_EDIT_OK: 477 T413 - adding an operation, the builder's fixed sleep refused while its plan review is unanswered
 
 use l7r_base::shape::shlex;
 use l7r_tree_walk::tree::commands;
@@ -80,7 +77,7 @@ fn sleeps(words: &[&str]) -> bool {
     }
 }
 
-// The refusal of `who`'s sleep while its review `id` is unanswered, its launch's transcript `output` where known.
+// The refusal of `who`'s sleep while its plan review is unanswered, its launch's transcript `output` where known.
 pub(crate) fn refusal(who: &str, output: Option<&str>) -> String {
     let output = output.unwrap_or("<the launch's output_file>");
     format!(

@@ -431,7 +431,8 @@ fn edits_part(
         "--",
     ];
     log.extend(files.iter().map(String::as_str));
-    let mut wt = vec!["diff", "--"];
+    // against HEAD, not the index: a builder's staged edits are edits too
+    let mut wt = vec!["diff", "HEAD", "--"];
     wt.extend(files.iter().map(String::as_str));
     let diff = g(root, &log) + &g(root, &wt);
     let text = if diff.is_empty() {

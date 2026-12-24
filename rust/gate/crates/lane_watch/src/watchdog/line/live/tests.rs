@@ -1,4 +1,4 @@
-// What the status line is compared with, read from a clone's files (511 T21): the counts, the empty trees' holds, the stages' processes
+// What the status line is compared with, read from a clone's files: the counts, the empty trees' holds, the stages' processes
 // and the priorities with their moves.
 
 use std::path::{Path, PathBuf};
@@ -102,7 +102,7 @@ impl World {
 #[test]
 fn the_counts_are_the_recorded_ones_and_an_empty_tree_carries_its_hold() {
     let w = World::new("line-live-counts");
-    let count = json!({"builders": {"state": "9", "why": "w", "who": "E", "utc": SINCE}});
+    let count = json!({"builders": {"state": "9", "why": "w", "who": "E", "utc": SINCE}, "builders-light": {"state": "7"}});
     put(w.dir.path(), l7r_lane::switches::FILE, &count.to_string());
     w.held(&[
         ("b1", "505-comments", "T80"),
@@ -117,10 +117,7 @@ fn the_counts_are_the_recorded_ones_and_an_empty_tree_carries_its_hold() {
     let orphan = json!({"event": "wake", "t": 1.0, "found": [{"kind": "orphan",
         "evidence": {"trees": [{"tree": path("b2"), "since": SINCE}]}}]});
     let got = w.ask(&shown, &[], &[orphan]);
-    assert_eq!(
-        (got.count, got.lights),
-        (9, l7r_base::builder_pool::lights())
-    );
+    assert_eq!((got.count, got.lights), (9, 7));
     let b1 = Tree {
         path: path("b1"),
         holder: "505-comments T80".to_owned(),

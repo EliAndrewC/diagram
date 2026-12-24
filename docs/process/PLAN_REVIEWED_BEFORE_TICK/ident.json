@@ -51,7 +51,7 @@
     {"tests": "rust/gate/crates/plan/src/plan/history/index/tests.rs", "why": "the plan history's digest index, plumbing under blocks_judged"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},
-    {"tests": "rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs", "why": "the close-out's scope of a procedure task's files; plumbing under reviewer_records' close-out row"},
+    {"tests": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests.rs", "why": "the close-out's scope of a procedure task's files; plumbing under reviewer_records' close-out row"},
     {"tests": "rust/gate/crates/plan/src/plan/record/tests.rs::a_changed_decisions_block_owes_the_approach_answered_again", "why": "the Approach block owed again, which other_holds names no rule of this decision's"},
     {"tests": "rust/gate/crates/plan/src/plan/task/tests.rs::a_feature_resolves_from_a_path_a_number_or_a_name", "why": "a parser's corner: a feature named"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/parse.rs", "why": "a speed bound: the plan's sections parsed once"},

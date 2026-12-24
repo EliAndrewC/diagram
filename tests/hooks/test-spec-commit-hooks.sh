@@ -42,6 +42,11 @@ expect_block 'the other cycle swept in' spec-amend "git -C $C commit -m '467: th
 expect_block 'the limited commit named' spec-amend "git -C $C commit -m '467: the amendment'" '-- specs/467-guard-hook-correctness/'
 expect_block 'spec-cycle too' spec-cycle "git -C $C commit -m '467 T32: aligned'" 'specs/470-other/spec.md'
 expect_block 'the escape bare' spec-amend "SPEC_COMMIT_OK= git -C $C commit -m '467: x'" 'SPEC_COMMIT_OK'
+# 498 T21: no directory to name - a feature not in the tree, a message that opens with none - is said in words, never as a path
+# Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
+expect_block 'a feature with no directory' spec-amend "git -C $C commit -m '999: x'" '-- <the directory of feature 999>/'
+# Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
+expect_block 'no feature named' spec-amend "git -C $C commit -m 'the amendment'" '-- <the directory of the feature>/'
 expect_allow 'the limited commit' spec-amend "git -C $C commit -m '467: the amendment' -- specs/467-guard-hook-correctness/"
 expect_allow 'the escape' spec-amend "SPEC_COMMIT_OK=\"the GM asked\" git -C $C commit -m '467: x'"
 expect_allow 'the main session' '' "git -C $C commit -m '467: x'"

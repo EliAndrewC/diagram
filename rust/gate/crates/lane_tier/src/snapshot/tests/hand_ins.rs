@@ -25,7 +25,7 @@ impl Suites {
         let red: Vec<&str> = self
             .by
             .iter()
-            .filter(|(f, t, _)| *t == target && tree.join(f).exists())
+            .filter(|(f, t, _)| *t == named(target) && tree.join(f).exists())
             .map(|(_, _, s)| *s)
             .collect();
         for s in red.iter().filter(|_| !self.quiet) {

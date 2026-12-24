@@ -54,7 +54,7 @@
 //   to `core` that turns `lane`'s tests red is placed on nobody here and is left to the caller's search.
 // - A file's: every change whose delta holds that path.
 // - A suite's: every change that holds the guard's script of that name, its `tests/hooks/test-<stem>.` files, or its guard's
-//   sources (`<snake>*` in a directory of `l7r_base::guard_files::MODULE_DIRS`, the stem's dashes as underscores).
+//   sources (`<snake>*` in a directory of `l7r_paths::guard_files::MODULE_DIRS`, the stem's dashes as underscores).
 // - A row's: the changes whose tasks the row opens with (`T13, T14: ...`, the first pass's own form for a task's refusal), and
 //   those with a path the row's text names. Where one of the row's refusals ([`refusals`]) names a failing line
 //   (`<path>:<line>`), that refusal is read by those files alone, whether or not a change holds one. A push row is read by what
@@ -74,9 +74,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::place::Place;
+use crate::place::{package_of, Place};
 
-pub use another::{another, another_of, tests_alone};
+pub use another::{another, another_of, shown, tests_alone};
 pub use cases::{cases, suites, Case};
 pub use contested::{contested, Contested};
 
@@ -155,6 +155,15 @@ pub struct Red {
     kind: Kind,
 }
 
+// What a red is run again over ([`Red::rerun`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Rerun {
+    // The crates' directories, from the tree's root.
+    Crates(Vec<String>),
+    // A hook suite's guard file.
+    Suite(String),
+}
+
 impl Red {
     // Whether this is a first-pass row (the `first-pass` unit), or a preflight md-size red, which is read as one.
     #[must_use]
@@ -180,6 +189,22 @@ impl Red {
         match &self.kind {
             Kind::Crates(dirs) if self.unit.ends_with(" test") => dirs,
             _ => &[],
+        }
+    }
+
+    // How this red alone is run again, asked of the crates `tree` holds: the crates of a red `test` or `build` Phase line, the crate
+    // of a failing test's file, or a hook suite by its guard. None for any other unit, whose red no such run can show gone.
+    #[must_use]
+    pub fn rerun(&self, tree: &Path) -> Option<Rerun> {
+        match &self.kind {
+            Kind::Crates(dirs) if self.of_step("test") || self.of_step("build") => {
+                Some(Rerun::Crates(dirs.clone()))
+            }
+            Kind::Test(test) | Kind::Named { test, .. } => {
+                package_of(tree, test).map(|c| Rerun::Crates(vec![c]))
+            }
+            Kind::Suite(guard) => Some(Rerun::Suite(guard.clone())),
+            _ => None,
         }
     }
 
@@ -614,7 +639,7 @@ fn touches(red: &Red, change: &Change) -> bool {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
             let snake = stem.replace('-', "_");
-            let sources = l7r_base::guard_files::MODULE_DIRS.map(|d| format!("{d}{snake}"));
+            let sources = l7r_paths::guard_files::MODULE_DIRS.map(|d| format!("{d}{snake}"));
             change.files.iter().any(|f| {
                 Path::new(f)
                     .file_name()
@@ -927,6 +952,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     Verdict::Placed(placed)
 }
 
+pub mod afresh;
 mod another;
 mod cases;
 mod contested;

@@ -76,7 +76,7 @@ const OPS: [(&str, &str); 6] = [
 
 // A guard file by its path in the tree: the guard's own list, asked of `/<rel>`.
 pub(crate) fn guard_file(rel: &str) -> bool {
-    l7r_base::guard_files::named(&format!("/{rel}"))
+    l7r_paths::guard_files::named(&format!("/{rel}"))
 }
 
 // `s` as one word of a shell command.

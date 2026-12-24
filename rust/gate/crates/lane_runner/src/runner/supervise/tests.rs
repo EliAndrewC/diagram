@@ -702,6 +702,29 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
     assert_eq!(lane_work(&common), Some("1 hand-in(s) waiting".to_owned()));
 }
 
+// Catches a pool that stands empty from its dispatcher's death to the next hand-in.
+#[test]
+fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
+    use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
+    let dir = repo("supervise-dispatcher");
+    let common = dir.path().join(".git");
+    let by = By {
+        why: "511 T23",
+        who: "test",
+        utc: "2026-12-23T12:00:00Z",
+    };
+    set(dir.path(), RUN_DISPATCH, "runner", by).unwrap();
+    assert_eq!(check_work(&common), None);
+    set(dir.path(), HAND_IN_BASE, "staged", by).unwrap();
+    let killed = [line("start", &json!({"pid": 7}))];
+    let said =
+        "it was killed (no stop line), with work waiting (the pool's builders are its to start)";
+    assert_eq!(
+        judge(&killed, false, None, check_work(&common)),
+        Verdict::Restart(said.to_owned())
+    );
+}
+
 // A supervisor whose lock another holds as it starts runs its child all the same. And the tier's supervisor ends when its child is
 // gone with no work on `staging`.
 #[test]

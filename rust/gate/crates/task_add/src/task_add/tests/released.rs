@@ -363,7 +363,9 @@ fn a_filing_by_the_task_program_goes_through_the_launcher() {
     let (dir, root) = pool("released-task-program", &[], "staged", 0);
     let tree = dir.join("gate-tree");
     std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
-    std::fs::copy(dir.join("gate"), tree.join("scripts/gates/l7r-gate.sh")).unwrap();
+    // written by a child: copied here, a fork of another test could hold it open and its run be refused, `Text file busy`
+    let gate = std::fs::read_to_string(dir.join("gate")).unwrap();
+    l7r_gate_core::write_executable(&tree.join("scripts/gates/l7r-gate.sh"), &gate);
     let env = env_of(&[
         ("L7R_GATE_BIN", "/x/l7r-gate-task"),
         ("L7R_GATE_TREE", &tree.to_string_lossy()),

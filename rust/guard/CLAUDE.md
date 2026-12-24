@@ -19,7 +19,7 @@ The five stand in the shared crates: `conflict_marker_hooks`, `feature_approval_
 
 `builders`, `questions` and `command_rules` build on `run_state`; no other family names another. A new guard goes into the family it fits, with its line
 in that family's `src/guards.rs`, in the `pub use` of `src/guards.rs` and in `guards()` (`src/lib.rs`). What the guards share with each other
-and with the gate is the nine crates of `shared/`: `base`, `check_rounds`, `event_log`, `hooks`, `lane`, `queue`, `records`,
+and with the gate is the ten crates of `shared/`: `base`, `check_rounds`, `event_log`, `hooks`, `lane`, `paths`, `queue`, `records`,
 `set_down`, `tree_walk`.
 
 **Which file does what** is in the parts below; open the one for your area.

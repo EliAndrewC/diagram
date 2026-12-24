@@ -1,5 +1,5 @@
 // `l7r-gate pool-hold`: the picks the session holds for the GM's go. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
-// REASON="<why>"` sets a hold, `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
+// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
 //
 // A hold is recorded once, in the git common directory (`l7r_lane::pool_hold`), so that the pool-idle Stop does not ask about the same
 // waiting task at every freed tree. The scheduling policy passes a held task over, for `make builder-next` and the pool-idle Stop
@@ -11,12 +11,12 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold;
 
-use crate::builder_tree::{pool, refused};
+use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
 use crate::run_held;
 
-// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR` and
-// `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FILINGS=`, the last [`filings`]).
+// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR`, `POOL_HOLD_UNTIL` and
+// `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=`, `UNTIL=` and `FILINGS=`, the last [`filings`]).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     cli_with(cwd, &|k: &str| {
@@ -24,7 +24,7 @@ pub fn cli(cwd: &Path) -> Reply {
     })
 }
 
-// [`cli`] reading its words from `var` (`TASKS`, `REASON`, `CLEAR`, `FILINGS`: a test's own, never the process's).
+// [`cli`] reading its words from `var` (`TASKS`, `REASON`, `CLEAR`, `UNTIL`, `FILINGS`: a test's own, never the process's).
 fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let word = var("FILINGS");
     if !word.trim().is_empty() {
@@ -35,13 +35,34 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
             &l7r_gate_core::record::repo::utc_now(),
         );
     }
-    run(
-        cwd,
-        &var("TASKS"),
-        &var("REASON"),
-        !var("CLEAR").is_empty(),
-        &l7r_gate_core::record::repo::utc_now(),
-    )
+    let clear = !var("CLEAR").is_empty();
+    let (tasks, reason) = (var("TASKS"), var("REASON"));
+    let utc = l7r_gate_core::record::repo::utc_now();
+    let word = var("UNTIL");
+    if word.trim().is_empty() {
+        return run(cwd, &tasks, &reason, clear, &utc);
+    }
+    if clear || tasks.trim().is_empty() {
+        return refused("pool-hold: UNTIL= goes with the tasks it holds - make pool-hold TASKS=\"<F> T<n> [T<n> ...]\" UNTIL=<UTC time> REASON=\"<why>\"\n".to_owned());
+    }
+    match ahead(word.trim(), &utc) {
+        Ok(at) => run_until(cwd, &tasks, &reason, false, (&utc, Some(at))),
+        Err(why) => refused(format!("pool-hold: {why}\n")),
+    }
+}
+
+// `UNTIL=`'s `word` as epoch seconds, read as a task line's `(waits: <time>)` is; an error where it is no UTC time, or one
+// `utc` has reached.
+fn ahead(word: &str, utc: &str) -> Result<u64, String> {
+    use l7r_records::features::waits::time;
+    let at = time(word)
+        .ok_or_else(|| format!("UNTIL={word} is no UTC time - give UNTIL=2026-12-25T00:00Z"))?;
+    if time(utc).is_some_and(|now| at <= now) {
+        return Err(format!(
+            "UNTIL={word} is past (now {utc}): it would hold nothing"
+        ));
+    }
+    Ok(at)
 }
 
 // Waits for a task's turn. It takes the common directory, the feature's key with its tasks, and the name of the command that asks with
@@ -52,16 +73,27 @@ type Turn<'a> =
 // The verb over the clone of `cwd`: a hold set, lifted or listed (the module's doc).
 #[must_use]
 pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Reply {
-    let turn: Turn<'_> = &|common, of, by| run_held::turn(common, Path::new("/proc"), of, by);
-    run_turned(cwd, tasks, reason, (clear, utc), turn)
+    run_until(cwd, tasks, reason, clear, (utc, None))
 }
 
-// [`run`], each task's turn waited for by `turn`.
+// [`run`] at `utc`, a hold it sets lifting itself at `until`, where one is given.
+fn run_until(
+    cwd: &Path,
+    tasks: &str,
+    reason: &str,
+    clear: bool,
+    (utc, until): (&str, Option<u64>),
+) -> Reply {
+    let turn: Turn<'_> = &|common, of, by| run_held::turn(common, Path::new("/proc"), of, by);
+    run_turned(cwd, tasks, reason, (clear, utc, until), turn)
+}
+
+// [`run_until`], each task's turn waited for by `turn`.
 fn run_turned(
     cwd: &Path,
     tasks: &str,
     reason: &str,
-    (clear, utc): (bool, &str),
+    (clear, utc, until): (bool, &str, Option<u64>),
     turn: Turn<'_>,
 ) -> Reply {
     let p = match pool(cwd) {
@@ -77,64 +109,104 @@ fn run_turned(
         }
     };
     if clear {
-        let mut lifted = pool_hold::clear(&p.common, &names);
-        // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
-        // a SCHED_OK's pass (l7r_queue::sched_pass, its own record) ends here too
-        lifted.extend(
-            l7r_queue::sched_pass::clear(&p.common, &names)
-                .into_iter()
-                .map(|n| format!("{n} (a SCHED_OK's pass)")),
+        lift(&p.common, &names)
+    } else if names.is_empty() {
+        list(&p.common)
+    } else {
+        hold(&p, &names, reason, (utc, until), turn)
+    }
+}
+
+// The hold over `names` lifted under `common`, every task where none is named.
+fn lift(common: &Path, names: &[String]) -> Reply {
+    let mut lifted = pool_hold::clear(common, names);
+    // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
+    // a SCHED_OK's pass (l7r_queue::sched_pass, its own record) ends here too
+    lifted.extend(
+        l7r_queue::sched_pass::clear(common, names)
+            .into_iter()
+            .map(|n| format!("{n} (a SCHED_OK's pass)")),
+    );
+    let said = if lifted.is_empty() {
+        "pool-hold: nothing lifted - no such task is held\n".to_owned()
+    } else {
+        format!(
+            "pool-hold: lifted {} - the scheduling policy offers it again\n",
+            lifted.join(", ")
+        )
+    };
+    reply(said, String::new(), 0)
+}
+
+// The hold under `common` listed, the pause, the hold on filing and the kept passes with it.
+fn list(common: &Path) -> Reply {
+    let held = pool_hold::read(common);
+    let mut out = String::new();
+    if let Some(z) = pool_hold::paused(common) {
+        let _ = writeln!(
+            out,
+            "pool-hold: the pool is PAUSED since {} - {} (make pool-resume ends it)",
+            z.utc, z.reason
         );
-        let said = if lifted.is_empty() {
-            "pool-hold: nothing lifted - no such task is held\n".to_owned()
-        } else {
-            format!(
-                "pool-hold: lifted {} - the scheduling policy offers it again\n",
-                lifted.join(", ")
-            )
-        };
-        return reply(said, String::new(), 0);
     }
-    if names.is_empty() {
-        let held = pool_hold::read(&p.common);
-        let mut out = String::new();
-        if let Some(z) = pool_hold::paused(&p.common) {
-            let _ = writeln!(
-                out,
-                "pool-hold: the pool is PAUSED since {} - {} (make pool-resume ends it)",
-                z.utc, z.reason
-            );
-        }
-        if let Some(f) = pool_hold::filings(&p.common) {
-            let _ = writeln!(
-                out,
-                "pool-hold: FILINGS=on since {} - {} (make pool-hold FILINGS=off ends it)",
-                f.utc, f.reason
-            );
-        }
-        for h in &held {
-            // a hold is `make pool-hold`'s alone: a pick that a SCHED_OK passed over is none, and is listed below
-            let _ = writeln!(
-                out,
-                "pool-hold: {} held since {} - {}",
-                h.name, h.utc, h.reason
-            );
-        }
-        // the picks a SCHED_OK passed over, kept apart from the hold and said as no hold
-        for s in l7r_queue::sched_pass::read(&p.common) {
-            let _ = writeln!(
-                out,
-                "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes or it lapses at its bound, no hold - {}",
-                s.name, s.utc, s.line
-            );
-        }
-        if held.is_empty() {
-            out.push_str("pool-hold: nothing held\n");
-        }
-        return reply(out, String::new(), 0);
+    if let Some(f) = pool_hold::filings(common) {
+        let _ = writeln!(
+            out,
+            "pool-hold: FILINGS=on since {} - {} (make pool-hold FILINGS=off ends it)",
+            f.utc, f.reason
+        );
     }
+    for h in &held {
+        // a hold is `make pool-hold`'s alone: a pick that a SCHED_OK passed over is none, and is listed below
+        let until = h
+            .until
+            .map_or_else(String::new, |t| format!(" until {}", l7r_base::iso::utc(t)));
+        let _ = writeln!(
+            out,
+            "pool-hold: {} held since {}{until} - {}",
+            h.name, h.utc, h.reason
+        );
+    }
+    // the picks a SCHED_OK passed over, kept apart from the hold and said as no hold
+    for s in l7r_queue::sched_pass::read(common) {
+        let _ = writeln!(
+            out,
+            "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes or it lapses at its bound, no hold - {}",
+            s.name, s.utc, s.line
+        );
+    }
+    if held.is_empty() {
+        out.push_str("pool-hold: nothing held\n");
+    }
+    reply(out, String::new(), 0)
+}
+
+// Why a time is not set on `names`: one of them is held under `common` with none, the GM's go not
+// given, and a time over that hold would lift it by the clock; none where no such hold stands.
+fn undated(common: &Path, names: &[String]) -> Option<String> {
+    let held = pool_hold::read(common);
+    let h = held
+        .iter()
+        .find(|h| h.until.is_none() && names.contains(&h.name))?;
+    Some(format!(
+        "pool-hold: {0} is already held with no time ({1}), and UNTIL= would lift that hold by the clock - nothing changed; where its go is given, make pool-hold CLEAR=1 TASKS=\"{0}\" first\n",
+        h.name, h.reason
+    ))
+}
+
+// `names` held for `reason` at `utc`, until the time `until` where one is given.
+fn hold(
+    p: &Pool,
+    names: &[String],
+    reason: &str,
+    (utc, until): (&str, Option<u64>),
+    turn: Turn<'_>,
+) -> Reply {
     if !l7r_base::escape::enough(reason.trim()) {
         return refused("pool-hold: a hold states why - make pool-hold TASKS=\"<F> T<n> [T<n> ...] [<F> T<n> ...]\" REASON=\"<why it waits, two words or more>\"\n".to_owned());
+    }
+    if let Some(no) = until.and_then(|_| undated(&p.common, names)) {
+        return refused(no);
     }
     // written after any brief of the task under way, whose handout would lift the hold ([`go`]); where a brief outlasts the wait the
     // hold is written all the same, for the builder's end to read
@@ -149,14 +221,20 @@ fn run_turned(
             )
         })
         .collect();
-    if let Err(e) = pool_hold::set(&p.common, &names, reason.trim(), utc) {
+    if let Err(e) = pool_hold::set_until(&p.common, names, (reason.trim(), utc), until) {
         return reply(String::new(), format!("pool-hold: not written - {e}\n"), 1);
     }
+    let end = until.map_or_else(String::new, |t| {
+        format!(
+            "{}, when it lifts itself, or before then ",
+            l7r_base::iso::utc(t)
+        )
+    });
     reply(
         format!(
-            "pool-hold: held {} - the scheduling policy passes it over (make builder-next, the pool-idle Stop) until make pool-hold CLEAR=1 or a builder's tree is taken for it\n{}",
+            "pool-hold: held {} - the scheduling policy passes it over (make builder-next, the pool-idle Stop) until {end}make pool-hold CLEAR=1 or a builder's tree is taken for it\n{}",
             names.join(", "),
-            in_tree::said(&p, &names)
+            in_tree::said(p, names)
         ),
         String::new(),
         0,

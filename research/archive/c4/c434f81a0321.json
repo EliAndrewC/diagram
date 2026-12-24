@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:37:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548110/R0000034/full/2400,/0/default.jpg",
+ "first": "c4/c434f81a0321/20261223T183717Z",
+ "gm_copies": [],
+ "keys": [
+  "edo-temple-hall-1855-ndl-2548110"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "c4/c434f81a0321/20261223T183717Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "3dbfb45b94f4bdcb893eb7b50a9401196622b20687111822c6f3e658a0c102f7",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548110/R0000034/full/2400,/0/default.jpg"
+}

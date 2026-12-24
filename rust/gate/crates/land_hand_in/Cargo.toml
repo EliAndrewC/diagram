@@ -18,6 +18,7 @@ l7r_gate_land_filing = { path = "../land_filing" }
 l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_measure_time = { path = "../measure_time" }
 l7r_gate_plan = { path = "../plan" }
+l7r_gate_plan_procedure = { path = "../plan_procedure" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_base = { path = "../task_base" }

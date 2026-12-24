@@ -35,6 +35,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | crate | open it for |
 |---|---|
 | [`plan`](crates/plan/CLAUDE.md) | a plan's sections, what review it owes, a verdict, the plan lint |
+| [`plan_procedure`](crates/plan_procedure/CLAUDE.md) | `make procedure-close`, `procedure-take`, `procedure-apply`; the `l7r-gate plan` command line, above `plan`'s |
 | [`reviews`](crates/reviews/CLAUDE.md) | which reviews are owed, their verdicts, the review ledger, the GM-review queue |
 | [`wait_reply`](crates/wait_reply/CLAUDE.md) | `make wait-reply`, and the saved close-out's dry run |
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires |
@@ -44,7 +45,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`task_brief`](crates/task_brief/CLAUDE.md) | `make builder-brief`, `builder-next`, `pool-run`: a brief, the queue, the run list; the hand-in's commit |
 | [`task_tick`](crates/task_tick/CLAUDE.md) | `make task-start`, `set-down`, `tick`; the wording-only check |
 | [`task_add`](crates/task_add/CLAUDE.md) | `make task-add`, `task-move`, `task-tag`, `task-withdraw` |
-| [`author`](crates/author/CLAUDE.md) | `make claim` (a feature's number), `make trial`, the anchored-edit patch |
+| [`author`](crates/author/CLAUDE.md) | `make claim` (a feature's number), the anchored-edit patch |
 
 **Landing**
 

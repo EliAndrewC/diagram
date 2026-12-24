@@ -13,6 +13,7 @@ use super::super::tests::staged::{second, two};
 use super::super::tests::{handed, landed, nothing_done};
 use super::{named, shown, WRITER};
 
+// The live script, since it is the code tested, over fixture trees.
 fn script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")

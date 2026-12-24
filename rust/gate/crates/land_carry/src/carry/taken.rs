@@ -362,6 +362,7 @@ pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
 //
 // git that cannot be run, a file that cannot be written, or a copy whose commit git refuses.
 pub fn pick_copy(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
+    let sha = &*super::relaid::onto(root, sha, "HEAD")?;
     // git takes `-m 1` of a commit with one parent as that parent
     if git(root, &["cherry-pick", "-n", "-m", "1", sha])?.0 != 0 {
         return Ok(None);

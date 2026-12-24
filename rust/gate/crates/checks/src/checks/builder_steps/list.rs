@@ -1,0 +1,249 @@
+// The list of a builder's steps: its rows, and what is wrong with them against what the tree runs and what `develop` holds.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::ran::Ran;
+use super::LIST;
+
+// How far a file a builder reads may grow past its row before the growth is weighed as a step is: a rule added in prose names no
+// command, and the length is what shows it.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+// PROCESS: GUESS
+const GROWN: u64 = 1_000;
+
+// What every row says, each in words.
+const SAID: [&str; 6] = ["does", "catches", "seen", "measured", "later", "approved"];
+
+// Whether a builder waits on the step, does other work beside it, or nobody has measured which. Time is a reason against a step only
+// where a builder waits, so the two kinds are never added together.
+const WAITED: [&str; 3] = ["blocking", "parallel", "not measured"];
+
+// The rows, in the file's order.
+//
+// # Errors
+//
+// A file that is missing or is no list of objects each naming its `step`.
+pub(super) fn read(root: &Path) -> Result<Vec<Value>, String> {
+    let text = std::fs::read_to_string(root.join(LIST))
+        .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
+    parsed(&text).ok_or_else(|| {
+        format!("check-builder-steps: {LIST} is not {{\"steps\": [{{\"step\": \"...\"}}, ...]}}\n")
+    })
+}
+
+fn parsed(text: &str) -> Option<Vec<Value>> {
+    let whole: Value = serde_json::from_str(text).ok()?;
+    let rows = whole["steps"].as_array()?.clone();
+    rows.iter().all(|r| r["step"].is_string()).then_some(rows)
+}
+
+pub(super) fn name(row: &Value) -> &str {
+    row["step"].as_str().unwrap_or_default()
+}
+
+// A step the GM has had taken out.
+fn out(row: &Value) -> bool {
+    row["state"] == "out"
+}
+
+pub(super) fn waited(row: &Value) -> &str {
+    row["waited"].as_str().unwrap_or_default()
+}
+
+// A step that runs beside a builder's other work.
+fn beside(row: &Value) -> bool {
+    waited(row) == "parallel"
+}
+
+// The gigabyte-minutes a day its row states: the memory of the builders' trees while the step ran.
+pub(super) fn memory_stated(row: &Value) -> f64 {
+    row["gb_min_day"].as_f64().unwrap_or_default()
+}
+
+pub(super) fn minutes(row: &Value) -> f64 {
+    row["minutes_day"].as_f64().unwrap_or_default()
+}
+
+fn words(row: &Value, field: &str) -> BTreeSet<String> {
+    let each = row[field].as_array().into_iter().flatten();
+    each.filter_map(Value::as_str).map(str::to_owned).collect()
+}
+
+// The commands the files a builder follows name, but for the two whose own steps are listed.
+pub(super) fn commands(rows: &[Value]) -> BTreeSet<String> {
+    let all = rows.iter().flat_map(|r| words(r, "commands"));
+    all.filter(|c| !super::cost::MAKES.contains(&c.as_str()))
+        .collect()
+}
+
+fn row<'a>(rows: &'a [Value], step: &str) -> Option<&'a Value> {
+    rows.iter().find(|r| name(r) == step)
+}
+
+// The listed steps that nothing runs any more, whose rows are to be taken out. A step the GM had taken out keeps its row, and one marked
+// `logged_only` is known by the log's lines alone, so neither is among them.
+pub(super) fn idle(rows: &[Value], ran: &Ran) -> Vec<String> {
+    let logged = |r: &Value| r["logged_only"] == true;
+    let gone = |r: &&Value| {
+        !out(r) && !logged(r) && !ran.steps.contains(name(r)) && !ran.told.contains_key(name(r))
+    };
+    rows.iter()
+        .filter(gone)
+        .map(|r| name(r).to_owned())
+        .collect()
+}
+
+// The answers a verdict was given on: a changed answer is a verdict not given.
+fn key(row: &Value) -> String {
+    let mut asked = row.clone();
+    if let Some(fields) = asked.as_object_mut() {
+        fields.shift_remove("judged");
+    }
+    l7r_gate_core::record::units::digest(&[&asked.to_string()])
+}
+
+// Every problem, each with what mends it.
+pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
+    let mut found: Vec<String> = rows.iter().filter_map(unwhole).collect();
+    let mut seen = BTreeSet::new();
+    found.extend(
+        rows.iter()
+            .filter(|r| !seen.insert(name(r)))
+            .map(|r| format!("{:?} has two rows", name(r))),
+    );
+    for step in ran.steps.iter().chain(ran.told.keys()) {
+        match row(rows, step) {
+            None => found.push(format!("{step:?} is a step every builder pays for and has no row: take it out, or answer the checklist in a row of its own and have it judged (make builder-step-judged)")),
+            Some(r) if out(r) => found.push(format!("{step:?} runs again, and the GM had it taken out ({}): take it out, or give the row his new words", r["approved"].as_str().unwrap_or_default())),
+            Some(_) => {}
+        }
+    }
+    for (step, told) in &ran.told {
+        let Some(r) = row(rows, step) else { continue };
+        let listed = words(r, "commands");
+        let new: Vec<&str> = told
+            .commands
+            .iter()
+            .filter(|c| !listed.contains(*c))
+            .map(String::as_str)
+            .collect();
+        if !new.is_empty() {
+            found.push(format!(
+                "{step:?} tells every builder of make {}, which its row's commands lack",
+                new.join(", make ")
+            ));
+        }
+        let (bytes, stated) = (
+            told.bytes.unwrap_or_default(),
+            r["bytes"].as_u64().unwrap_or_default(),
+        );
+        if bytes > stated + GROWN {
+            found.push(format!("{step:?} is {bytes} bytes, and its row says {stated}: every builder reads what was added"));
+        }
+    }
+    let base =
+        l7r_gate_core::record::repo::git_out(root, &["merge-base", "HEAD", "refs/heads/develop"]);
+    let before =
+        l7r_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
+    // with no list at the base there is nothing a row was added to
+    if let Some(before) = before {
+        found.extend(
+            rows.iter()
+                .filter_map(|r| unjudged(r, row(&before, name(r)))),
+        );
+        found.extend(
+            before
+                .iter()
+                .filter(|b| out(b))
+                .filter_map(|b| back(name(b), row(rows, name(b)))),
+        );
+    }
+    found
+}
+
+// A row that does not say all it must.
+fn unwhole(r: &Value) -> Option<String> {
+    let blank = |f: &str| r[f].as_str().is_none_or(|t| t.trim().is_empty());
+    let mut lacks: Vec<&str> = SAID.into_iter().filter(|f| blank(f)).collect();
+    if !r["minutes_day"].is_number() {
+        lacks.push("minutes_day (a number)");
+    }
+    if !r["gb_min_day"].is_number() {
+        lacks.push("gb_min_day (a number)");
+    }
+    if !WAITED.contains(&waited(r)) {
+        lacks.push("waited (blocking, parallel or not measured)");
+    }
+    if beside(r) && blank("shown") {
+        lacks.push("shown (what in the logs shows that it runs beside the builder's other work)");
+    }
+    (!lacks.is_empty()).then(|| format!("{:?} does not say its {}", name(r), lacks.join(", ")))
+}
+
+// A row added or brought back since `before`, one that now asks more of a builder, or one whose `waited` changed, without a reader's
+// `adopt` on the answers it holds.
+fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
+    let more = before.is_none_or(|b| {
+        let grown = !words(r, "commands").is_subset(&words(b, "commands"));
+        out(b)
+            || grown
+            || r["bytes"].as_u64() > b["bytes"].as_u64()
+            || minutes(r) > minutes(b)
+            || memory_stated(r) > memory_stated(b)
+            || waited(r) != waited(b)
+    });
+    if out(r) || !more {
+        return None;
+    }
+    let judged = &r["judged"];
+    if judged["verdict"] == "refuse" {
+        return Some(format!(
+            "{:?} was refused by its reader ({}): take the step out",
+            name(r),
+            judged["by"].as_str().unwrap_or_default()
+        ));
+    }
+    let stands = judged["verdict"] == "adopt" && judged["key"] == key(r).as_str();
+    (!stands).then(|| format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r)))
+}
+
+// PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out
+// A step taken out on the GM's word, back with none of his.
+fn back(step: &str, now: Option<&Value>) -> Option<String> {
+    let his = l7r_base::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
+        .expect("a pattern of this file");
+    let returned = now.map_or("", |r| r["returned"].as_str().unwrap_or_default());
+    let stands = now.is_some_and(out) || his.is_match(returned).unwrap_or(false);
+    (!stands).then(|| format!("{step:?} was taken out on the GM's word and its row no longer says so: put the row back, or give it \"returned\" with his words, dated (the GM 2026-01-31: \"...\")"))
+}
+
+// A reader's verdict written on its row.
+//
+// # Errors
+//
+// A list that cannot be read or written, or a step it lacks.
+pub(super) fn judge(
+    root: &Path,
+    step: &str,
+    verdict: &str,
+    by: &str,
+    on: &str,
+) -> Result<String, String> {
+    let mut rows = read(root)?;
+    let Some(r) = rows.iter_mut().find(|r| name(r) == step) else {
+        return Err(format!(
+            "check-builder-steps: {step:?} has no row in {LIST}\n"
+        ));
+    };
+    let on_what = key(r);
+    r["judged"] = json!({"verdict": verdict, "by": by, "on": on, "key": on_what});
+    let text = serde_json::to_string_pretty(&json!({ "steps": rows })).unwrap_or_default();
+    std::fs::write(root.join(LIST), text + "\n")
+        .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
+    Ok(format!(
+        "check-builder-steps: {step:?} - {verdict}, by {by}\n"
+    ))
+}

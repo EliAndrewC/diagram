@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::{PERFORMANCE, TEMPLATE};
 
-use super::{cli, cli_with, code_subjects, names, without_stub};
+use super::{cli, cli_with, code_commits, names, naming, without_stub};
 use crate::tests::{env_of, repo, root_of};
 use crate::{now_secs, utc_text};
 
@@ -281,6 +281,84 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     assert!(!super::is_own(Some(&elsewhere), &root));
 }
 
+// A TASK WHOSE OWN COMMIT IS ALREADY ON `staging`, its box left open (501 T49, built by a3d30bba51 and dispatched again two days
+// later): its builder closes it from its own tree, the box and the event log naming the commit. `make task-withdraw` still refuses
+// it, and so does the builder's own closing while `staging` lacks the commit or the commit leaves the task open by its message.
+#[test]
+fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
+    let dir = repo("withdraw-built");
+    let root = root_of(&dir);
+    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let t02 = words(&["T02"]);
+    let own = |why: &str| super::withdraw(&root, "9001", &t02, why, &env, Some(&root)).unwrap();
+    let refused = |why: &str| own(why).unwrap_err().stderr;
+    let build = |file: &str, message: &str| {
+        put(&root, file, "x = 1\n");
+        git(&root, &["add", file]);
+        git(&root, &["commit", "-qm", message]);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    let first = build("scripts/c.py", "9001 T02 and a deadlock: built by hand");
+    let landing = "  T02's code is carried in the clone (the commit \"9001 T02 and a deadlock: built by hand\", since origin/main): a task with code closes by a landing - make land F=9001 T=T02\n";
+    // no staging, then a staging without the commit
+    assert!(refused(WHY).contains(landing));
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD^"]);
+    assert!(refused(WHY).contains(landing));
+    // on staging, and the newest leaves it open: refused with the way on
+    let part = build("scripts/d.py", "9001 T02: half\n\nLeaves open: T02 -> T03");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let open = refused(WHY);
+    let want = format!("  T02 is left open by its own commit {} \"9001 T02: half\" (its `Leaves open:` or `Completes:` line): it closes with what is left of it - build that and hand it in: make builder-done T=T02 F=9001 MSG=\"<subject>\"; where nothing is left, its tick is the session's (make tick): report it\n", &part[..10]);
+    assert!(open.contains(&want), "{open}");
+    // left open, it is read as undecided and no commit is named; so is one of no single feature
+    let read = |feature: &str| super::built(&root, feature, &t02, WHY).unwrap();
+    let plain = super::Built {
+        task: "T02".to_owned(),
+        why: WHY.to_owned(),
+        decided: false,
+    };
+    assert_eq!(read("9001"), [plain.clone()]);
+    assert_eq!(read("99999"), [plain]);
+    // a later commit finishes it: `make task-withdraw` refuses it still, and its own tree closes it, every commit named
+    let last = build("scripts/e.py", "9001 T02: the rest");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let by_hand = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
+    let said = by_hand.stderr;
+    assert!(said.contains("make land F=9001 T=T02"), "{said}");
+    // a commit main holds already is what it was built by all the same
+    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["fetch", "-q", "origin", "main"]);
+    // its section an unfilled stub, a withdrawal closes it; filled in or reviewed, it is decided and a tick does
+    let ruled = "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-12-23\"}}}";
+    for (plan, review, decided) in [
+        (stub("T02", false), "{}", false),
+        (stub("T02", false), ruled, true),
+        ("### T02 (why)\n\nfilled\n".to_owned(), "{}", true),
+    ] {
+        put(&root, "specs/9001-x/plan.md", &plan);
+        put(&root, "specs/9001-x/plan-review.json", review);
+        let one = read("9001").remove(0);
+        assert_eq!((one.task.as_str(), one.decided), ("T02", decided));
+        assert!(one.why.contains(&last[..10]), "{}", one.why);
+    }
+    std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
+    let raised = super::built(&root, "9001", &t02, WHY).unwrap_err();
+    assert!(raised.contains("Traceback"), "{raised}");
+    put(&root, "specs/9001-x/plan-review.json", "{}");
+    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    let why = format!("already built - commit {}", &last[..12]);
+    let out = own(&why).map_err(|r| r.stderr).unwrap();
+    let named = format!("{why} (its code: {}, {})", &part[..10], &first[..10]);
+    assert!(out.contains(&named), "{out}");
+    assert!(out.contains("its unfilled plan stub removed"), "{out}");
+    let text = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let line = text.lines().find(|l| l.contains("T02 the second")).unwrap();
+    let ticked = line.starts_with("- [x] T02 the second Withdrawn ");
+    assert!(ticked, "{line}");
+    assert!(line.ends_with(&named), "{line}");
+}
+
 // The two readings by themselves: a commit subject that names a task as its own, and a plan without a task's stub.
 #[test]
 fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
@@ -291,10 +369,24 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     assert!(!names("the sampler's log, and T359 filed", "451", "T359"));
     assert!(!names("451 T1: it mentions T359 after", "451", "T359"));
     // a commit counts as code only by a path outside specs/, docs/process/audits/ and the ledger; a merge lists none
-    let log = "\u{1}451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}451 T359: audited\n\ndocs/process/audits/a.md\ndocs/records/review-ledger/2026-11.md\n\u{1}Merge main\n\u{1}451 T359: the ledger's neighbor\n\ndocs/records/review-ledger/2026-11.md.bak\n";
+    let log = "\u{1}a1 451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}a2 451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}a3 451 T359: audited\n\ndocs/process/audits/a.md\ndocs/records/review-ledger/2026-11.md\n\u{1}a4 Merge main\n\u{1}a5 451 T359: the ledger's neighbor\n\ndocs/records/review-ledger/2026-11.md.bak\n";
+    let read: Vec<(String, String)> = code_commits(log)
+        .into_iter()
+        .map(|c| (c.sha, c.subject))
+        .collect();
+    let pair = |a: &str, b: &str| (a.to_owned(), b.to_owned());
+    let want = [
+        pair("a1", "451 T359: built"),
+        pair("a5", "451 T359: the ledger's neighbor"),
+    ];
+    assert_eq!(read, want);
+    // the commits of a task's code are named after the reason, but for one it names already; a sha shorter than the cut is whole
+    let shas = words(&["0123456789abcdef", "fedcba9876543210", "abc"]);
+    assert_eq!(naming("built", &[]), "built");
+    assert_eq!(naming("built by 01234567", &shas[..1]), "built by 01234567");
     assert_eq!(
-        code_subjects(log),
-        "451 T359: built\n451 T359: the ledger's neighbor\n"
+        naming("built by 01234567", &shas),
+        "built by 01234567 (its code: fedcba9876, abc)"
     );
     // no heading of the task, one that only mentions it among them
     let other = "### T180 (449's T351 and T359 bundles)\n\ntext\n";
@@ -320,8 +412,7 @@ fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
     let said = super::record(
         &root,
         "9001-x",
-        &["T01".to_owned()],
-        "a duplicate",
+        &[("T01".to_owned(), "a duplicate".to_owned())],
         &env_of(&[]),
     );
     let words =

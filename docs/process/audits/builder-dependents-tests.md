@@ -1,0 +1,37 @@
+---
+kind: adopted
+title: a builder runs no test of a crate it did not change
+for: a test of a crate built on a changed one runs once for a batch, at the develop-to-main gate, not in each builder's every check
+measured: 2026-12-23
+measurement: docs/records/measurements/2026-12-23/516-t03-dependents-tests/results.md
+command: python3 -I docs/records/measurements/2026-12-23/516-t03-dependents-tests/split.py <from> <to>
+falsifier: a develop-to-main gate red in a dependent's test that a builder started at develop's tip had built on, or that took longer to mend there than the builders' runs cost
+threshold: more than 3 such reds in a week (GUESS)
+cost: a dependent's test broken by a change is met at the develop-to-main gate, after the change is on develop
+last-audited: 2026-12-23
+cadence-days: 7
+---
+
+`make builder-checks` no longer asks `l7r-gate rust test --dependents`. In the 24 hours to 2026-12-23 14:45Z building those tests took 715
+minutes net of waits and running them 268, as much building as the builders' own crates.
+
+**Why it may wait.** The GM ruled on 2026-11-29 that crates built on a changed one are retested at develop-to-main, not
+staging-to-develop, unless there is precedent for frequent downstream problems ([check-tier-checks.md](check-tier-checks.md)); the
+builders' checks went on running them earlier still. On 2026-12-23 he asked that nothing be recompiled or retested without a strong reason
+(`specs/516-lane-builder-followups-11/request.md`).
+
+**The precedent against it, weighed.** The step was added (477 T326) after one change to `plan` reddened two `land` tests on develop. In
+the measured day 40 of its 65 red lines were two crates' tests, red in task after task. The other 25 were `lane` for 8 tasks and eight
+crates for 1 to 3 tasks each. The names of nearly all those tests are no longer kept, so how many were a break the change itself caused
+is not known. That is why the falsifier counts the ones the develop-to-main gate meets.
+
+**Where each fault is met now.**
+
+- A changed crate's own tests: still in the builder, those its change reaches; whole at the correctness tier.
+- A test that declares it reads a file the change moved, the Makefile's readers among them: at the correctness tier, which picks its crate.
+- Any other dependent's test: at the develop-to-main gate, which runs every crate. The correctness tier does not run it.
+- A caller that no longer compiles: at the promotion where its delta holds the caller, else at the develop-to-main gate. 516 T19 took the
+  step that compiled the dependents alone out the same day ([builder-steps-taken-out.md](builder-steps-taken-out.md)).
+
+A builder who doubts one dependent runs it by hand: `make rust-test CRATE=<dir> ONLY=<module>`. `test --dependents` itself is gone, as
+nothing asked it any longer (519 T06); what picked its tests stays for `test --reaching`, over a builder's own crates.

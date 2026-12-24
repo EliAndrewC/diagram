@@ -211,18 +211,6 @@ fn some(paths: &[String]) -> String {
     }
 }
 
-// The new tree's guard binary, built before the tree is handed out by the tree's own hook wrapper, with a limit a cold build fits: under
-// load a cold build outlasts the wrapper's own limit, and the tree's first closing checks would fail on it. A print-fresh call waits
-// within that limit for another call's build, then builds, so no `L7R_GUARD_COLD_SECS` is set: it would add a second wait before that one.
-fn build_guard(tree: &Path, secs: &str) -> bool {
-    Command::new(tree.join("scripts/hooks/l7r-guard.sh"))
-        .env("L7R_GUARD_PRINT_FRESH", "1")
-        .env("L7R_GUARD_BUILD_SECS", secs)
-        .stdin(Stdio::null())
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 // Every task holding `tree` is ticked in its feature's `tasks.md` or archived in `tasks-done.md`, by whatever route. Such a tree is
 // named with its release at each handout and left held: its builder may still be working, and its hand-in needs the tree. A hold naming
 // no feature never reads as landed.
@@ -256,14 +244,18 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
     !tree.free() && !tree.feature.is_empty() && tree.tasks.iter().all(ticked)
 }
 
-// The tree's own git directory, as git names it, its start retried (`l7r_base::spawn`): where the tree keeps the commit it was last
-// handed out at and its pre-warm's log. A git that did not start, failed or named no absolute path is an error, never an empty path:
+// The tree's own git directory: where the tree keeps the commit it was last handed out at and its pre-warm's log. It is read from the
+// tree's `.git` where that settles it, since one hand-in asks it a dozen times over; else git names it, its start retried
+// (`l7r_base::spawn`). A git that did not start, failed or named no absolute path is an error, never an empty path:
 // an empty one would put those files, and the wipe of the message store, in the process's working directory.
 //
 // # Errors
 //
 // What git said, or why it did not start, with the tree named.
 pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
+    if let Some(dir) = l7r_base::layout::settled_git_dir(tree) {
+        return Ok(dir);
+    }
     let asked = crate::unstarted(
         crate::git_out(tree, &["rev-parse", "--absolute-git-dir"]),
         &format!(
@@ -398,7 +390,7 @@ fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
 
 // The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
 fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
-    let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (the recorded builder count plus its tree-spare trees - make builders-set N= REASON= in the clone raises it - with L7R_BUILDER_POOL over it) and none is free:");
+    let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (the recorded builder count plus its tree-spare trees - make builders-set N= REASON= in the clone raises it) and none is free:");
     for t in trees.iter().filter(|t| !t.reserved() && !t.light()) {
         let _ = writeln!(
             notes,

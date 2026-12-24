@@ -3,8 +3,8 @@
 //
 // THE PRIORITIES JUDGED: every task `make prioritize NAMED=` marked with the GM's words, wherever it stands; and of the priority list
 // (a run list's prioritized head, else `make prioritize`'s own) the first names still open, as many as the recorded builder count,
-// since those past the places cannot start (the list held about 100 names on 2026-12-23), with each one handed in and not yet on
-// `develop`. One without a mark that `make pool-hold` holds is stopped on record: it is left out and takes no place.
+// since those past the places cannot start and the list can hold a hundred names, with each one handed in and not yet on `develop`.
+// One without a mark that `make pool-hold` holds is stopped on record: it is left out and takes no place.
 //
 // A MOVE of a task is a line of the pool's log that takes, briefs or hands it in, or a line of the lane's log naming its commit. A
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
@@ -52,7 +52,7 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
     }
     Asked {
         count,
-        lights: l7r_base::builder_pool::lights(),
+        lights: l7r_lane::tiers::lights(common),
         empty: empty(&held, shown, log),
         off,
         idle,

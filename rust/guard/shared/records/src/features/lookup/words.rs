@@ -155,10 +155,13 @@ pub fn read_in(path: &str) -> Option<PathRead<'_>> {
 }
 
 // What `text` refers to, none where it is in no form of a reference. The forms: `498` and `F498`, a directory's name, `F498.T06` and
-// `498 T06`, `S123`, a task's file name, and a path, old or new, relative or absolute, read by the number in it.
+// `498 T06`, `S123`, `F498/spec.md`, a task's file name, and a path, old or new, relative or absolute, read by the number in it.
 #[must_use]
 pub fn word(text: &str) -> Option<Word> {
     let text = text.trim();
+    if let Some((feature, file)) = in_numbered(text) {
+        return Some(feature_word(feature, file));
+    }
     if text.contains('/') {
         return path_word(&read_in(text)?);
     }
@@ -177,6 +180,13 @@ pub fn word(text: &str) -> Option<Word> {
         None => number(text).map(|_| text)?,
     };
     Some(feature_word(key, ""))
+}
+
+// The feature's number and the file in it of `F498/spec.md`, the number form of a file inside a feature.
+#[must_use]
+pub fn in_numbered(text: &str) -> Option<(&str, &str)> {
+    let (feature, file) = text.strip_prefix('F')?.split_once('/')?;
+    (digits(feature) && !file.is_empty()).then_some((feature, file))
 }
 
 fn feature_word(key: &str, file: &str) -> Word {

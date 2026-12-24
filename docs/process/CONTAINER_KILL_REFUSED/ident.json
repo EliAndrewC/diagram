@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs refuses the command, naming the safe form"
+      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs refuses the command, naming the safe form, and whole/search.rs finds the keep-alive in /proc"
     }
   ],
   "self_assessment": [

@@ -305,6 +305,8 @@ fn a_briefed_task_never_started_is_read_from_its_brief() {
     // a bundle's member too
     brief("9001 T05,T01", &at);
     assert_eq!(hand_in(), "");
+    // neither writes a start of its own
+    assert!(!root.join(".git/task-starts.jsonl").exists());
     // the tick reads the commits since the brief...
     commit_at(&root, "rust/a.rs", "fn a() {}\n");
     let said = tick();

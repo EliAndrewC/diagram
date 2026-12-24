@@ -6,7 +6,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{common_of, env, pool_of, run, words, world};
+use super::{common_of, env, past, pool_of, run, words, world};
 use crate::builder_tree::Env;
 
 // feature 9001's procedure task T05 and its close-out's fix round T06 (the workflow's `make task-add` title), with the policy giving
@@ -40,7 +40,7 @@ fn a_close_out_s_fix_round_is_briefed_past_the_pick_and_the_count_and_holds_its_
     let mut e: Env = env(&dir);
     // the pool full: the one builder's tree held for 9001 T01 (on a ground), the count at one
     e.sched = "a test's held builder".to_owned();
-    assert_eq!(run(&ask("T01", "fix", ""), &root, &e, "").code, 0);
+    assert_eq!(past(&ask("T01", "fix", ""), &root, &e, "").code, 0);
     e.sched.clear();
     e.builders = 1;
     // with no CLOSE_OUT the round departs from the pick
@@ -211,7 +211,7 @@ fn a_close_out_s_round_starts_at_staging_s_tip_where_its_line_alone_would_start_
     assert_eq!(doors_asked(&dir), "");
     e.sched = "a test's plain brief".to_owned();
     e.cap = 2;
-    let plain = run(&ask("T01", "fix", ""), &root, &e, "");
+    let plain = past(&ask("T01", "fix", ""), &root, &e, "");
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     assert!(
         !format!("{}{}", plain.stdout, plain.stderr).contains("staging's tip"),
@@ -312,4 +312,76 @@ fn a_close_out_s_round_is_refused_where_its_own_commits_cannot_be_filed() {
     assert!(pool_of(&root)
         .iter()
         .all(l7r_base::builder_pool::Tree::free));
+}
+
+// A ROUND FILED WHERE ONLY THE ASKING TREE HOLDS IT: `staging` lacks its line. Committed there, it is filed by the tree's door and
+// read again; not committed, or for a brief that is no close-out's, the refusal names that tree and the command that files it.
+// Would catch the task said not to exist while it stands in the tree that asked, whichever filing left it there.
+#[test]
+fn a_task_that_stands_in_the_asking_tree_alone_is_filed_or_said_to_stand_there() {
+    let (dir, root, mut e) = staged_world("brief-close-out-own-tree", 0);
+    let tree = dir.path().join("close-out-tree");
+    let at = tree.to_string_lossy().into_owned();
+    let staging = "refs/heads/staging";
+    git(&root, &["worktree", "add", "-q", "--detach", &at, staging]);
+    let tasks = tree.join("specs/9001-x/tasks.md");
+    let round = "- [ ] T18 [kind: docs/tooling] SOME_IDENT process-format fix round 2 of T05: /c/f2.md, the findings set aside\n";
+    let held = std::fs::read_to_string(&tasks).unwrap() + round;
+    std::fs::write(&tasks, held).unwrap();
+    let path = tree.display();
+    let stands = format!("builder-brief: refused - T18 is in {path}'s specs/9001-x/tasks.md but not on refs/heads/staging");
+    let door = "scripts/gates/l7r-gate.sh land --file-onto-staging HEAD";
+    let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
+    assert_eq!(r.code, 2);
+    assert!(
+        r.stderr.starts_with(&stands)
+            && r.stderr
+                .contains("It is not committed there: commit it first. "),
+        "{}",
+        r.stderr
+    );
+    assert!(r.stderr.contains(door), "{}", r.stderr);
+    assert_eq!(doors_asked(&dir), "");
+    git(&tree, &["commit", "-qam", "T18 filed"]);
+    // no close-out's brief: said, never filed for it
+    let r = run(&ask("T18", "fix", ""), &tree, &e, "");
+    assert_eq!(r.code, 2);
+    assert!(
+        r.stderr.starts_with(&stands) && r.stderr.contains(door),
+        "{}",
+        r.stderr
+    );
+    assert!(
+        !r.stderr
+            .contains("It is not committed there: commit it first. "),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(doors_asked(&dir), "");
+    // a door that leaves staging as it was: asked once, the refusal still the tree's
+    let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
+    assert_eq!(r.code, 2);
+    assert!(r.stderr.starts_with(&stands), "{}", r.stderr);
+    assert_eq!(doors_asked(&dir).lines().count(), 1);
+    // the door that files: the round is briefed
+    let files = dir.path().join("files");
+    l7r_gate_core::write_executable(
+        &files,
+        "#!/bin/sh\ngit update-ref refs/heads/staging HEAD && echo filed\n",
+    );
+    e.land = vec![files.to_string_lossy().into_owned()];
+    let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.starts_with("BUILDER-BRIEF 9001 T18 "),
+        "{}",
+        r.stdout
+    );
+    // a task no tree holds is said not to be there
+    let r = run(&ask("T99", "fix", "T05"), &tree, &e, "");
+    assert!(
+        r.stderr.contains("has no task T99 (make task-add"),
+        "{}",
+        r.stderr
+    );
 }

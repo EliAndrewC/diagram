@@ -1,8 +1,7 @@
 // The failing tests whose units the record places on more than one change. A test's own file is one unit and each path its message
 // names another ([`super::reds`]), so one failing test may name one change by its file and another by a path, or two by two paths.
-// Each unit then names one change, the verdict is `Placed`, and every change named would be ejected for a red that one of them made:
-// on 2026-12-23 `check-3716` ejected 498 T07 for a test of `land_carry` that a comment of 509 T19 had turned red. The correctness
-// tier asks which it was before it ejects (`rust/gate/crates/lane_tier/src/snapshot/red/contested.rs`).
+// Each unit then names one change, the verdict is `Placed`, and every change named would be ejected for a red that one of them made.
+// So the correctness tier asks which it was before it ejects (`rust/gate/crates/lane_tier/src/snapshot/red/contested.rs`).
 
 use super::{touches, Change, Kind, Red};
 
@@ -77,7 +76,7 @@ mod tests {
         }
     }
 
-    // check-3716's shape: the test's crate red, its file one change's, a path in its message another's.
+    // The test's crate is red, its file one change's and a path in its message another's.
     #[test]
     fn a_test_placed_on_two_changes_is_contested_and_one_placed_on_one_is_not() {
         let test = "rust/a/src/t.rs".to_owned();

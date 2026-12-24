@@ -1,8 +1,9 @@
 // A failing test that the record places on several changes (`lane_base`'s `attribute/contested.rs`), charged to one. The test's crate is
 // run fresh at each of those changes in the chain's order, the last left out: the first it is red at made the red, and where it is red
-// at none, the last did. The snapshot is red and `develop` is not (`red.rs`'s step 4 asked it first), so one of them is the change,
-// but for a red that a change between two of them made, which is charged to the later: the easier route, the red's own output then
-// showing its repair the cause. A run costs one crate's tests, where the bisection of the whole chain runs every check of each prefix.
+// at none, the last did. The snapshot is red and `develop` is not (`red.rs` asks that first), so one of them made it, unless another
+// change of the chain did: the next of these after that one, or the last where none follows, is then charged wrongly, which is
+// accepted because the red's own output shows the cause to whoever repairs it. A run costs one crate's tests, where the bisection of
+// the whole chain runs every check of each prefix.
 
 use std::path::PathBuf;
 

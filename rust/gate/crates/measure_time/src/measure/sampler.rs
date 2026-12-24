@@ -157,7 +157,7 @@ impl Env {
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
             let home = l7r_base::layout::Layout::from_common(&self.common).switch_home();
-            l7r_queue::builder_queue::recorded(Some(&home), l7r_queue::builder_queue::BUILDERS)
+            l7r_lane::builder_auto::recorded(Some(&home), l7r_lane::builder_auto::BUILDERS)
         })
     }
 

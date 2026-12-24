@@ -1,0 +1,11 @@
+from 2026-12-08T14:12:30.662Z to 2026-12-22T12:35:20.715Z
+hook fetch: 704 runs, median 0.276 s, p90 0.945 s, longest 59.235 s
+hook mirror: 1117 runs, median 0.037 s, p90 0.183 s, longest 30.102 s
+hand fetch: 67 runs, median 0.287 s, p90 0.722 s, longest 37.931 s
+hand mirror: 67 runs, median 0.036 s, p90 0.165 s, longest 0.379 s
+hook, the other steps summed a run: 1118 ended runs, median 0.954 s, p90 3.257 s, longest 28.871 s, past 10 s 25
+at or past a bound:
+2026-12-08T19:50:44.807Z hook step=mirror 30.102s
+2026-12-18T21:20:33.589Z hook step=mirror 13.309s
+2026-12-18T23:42:45.317Z hook step=fetch 59.235s
+2026-12-22T05:01:59.978Z hand step=fetch 37.931s

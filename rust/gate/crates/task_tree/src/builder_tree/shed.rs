@@ -11,7 +11,7 @@
 // uncommitted or untracked path, its HEAD a commit that `staging` or `develop` holds, no process standing in it or in its build
 // cache, and no builder that the runner launched there alive.
 //
-// The cap is the count `make builders-set` records plus `tree-spare` more, or `L7R_BUILDER_POOL` in place of both. It is the
+// The cap is the count `make builders-set` records plus `tree-spare` more. It is the
 // recorded count, never the one the sampler steps down for some minutes, since a tree dropped then would be cold for 14 to 30.
 // The spare trees are those that a repair's or a fix-up's builder takes while every other builder is at work: at a cap of the
 // count alone each would be dropped at its first release and made again, cold, the next time one was needed.
@@ -92,9 +92,8 @@ pub(super) fn shed(p: &Pool, env: &Env) -> (String, Vec<PathBuf>) {
 }
 
 // The runner's ask at the disk floor: [`shed`] in the pool of the coordinator's tree `at`, the trees gone. The build cache's root
-// and `L7R_BUILDER_POOL` are read from the runner's environment `var` alone, and where that names no cache nothing is dropped. A
-// cache is named for its tree, so a test fixture's `b9` must never reach the machine's own; nor may the `L7R_BUILDER_POOL` of the
-// builder that runs a test move the fixture's count.
+// is read from the runner's environment `var` alone, and where that names no cache nothing is dropped: a cache is named for its tree,
+// so a test fixture's `b9` must never reach the machine's own. The count is the record's.
 #[must_use]
 pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
     let set = |k: &str| var(k).filter(|v| !v.is_empty());
@@ -107,7 +106,6 @@ pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf
     let env = Env {
         cache,
         cap: builder_pool::cap(
-            &set("L7R_BUILDER_POOL").unwrap_or_default(),
             l7r_lane::tiers::builders_at(at),
             l7r_lane::tiers::tree_spare_at(at),
         ),

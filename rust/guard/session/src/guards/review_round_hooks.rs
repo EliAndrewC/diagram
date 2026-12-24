@@ -374,7 +374,7 @@ fn preamble(
     } else {
         diff.trim()
     };
-    parts.extend([String::new(), head.to_owned(), String::new(), verdict.to_owned(), String::new(), format!("=== What changed in specs/{feature} since that round was dispatched (unified diff) ==="), String::new(), body.to_owned(), String::new(), "=== The session's prompt follows ===".to_owned(), String::new()]);
+    parts.extend([String::new(), head.to_owned(), String::new(), verdict.to_owned(), String::new(), format!("=== What changed in feature {feature} since that round was dispatched (unified diff) ==="), String::new(), body.to_owned(), String::new(), "=== The session's prompt follows ===".to_owned(), String::new()]);
     parts.join("\n")
 }
 
@@ -389,7 +389,7 @@ pub fn stale_refusal(feature: &str, rendered: &str) -> String {
     // The check runs before a round because a later round costs nearly what a first reading does, and what it most often finds is
     // text left saying the old thing. The message leaves that reason out, since its reader has only to act.
     format!(
-        "\n\u{1b}[1mBLOCKED: specs/{feature} still carries the OLD value of something this change moved - look before a review round is spent on it.\u{1b}[0m\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand>\" in the prompt.\n"
+        "\n\u{1b}[1mBLOCKED: feature {feature} still carries the OLD value of something this change moved.\u{1b}[0m\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand, two words or more>\" in the prompt.\n"
     )
 }
 
@@ -462,9 +462,9 @@ fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> 
         root,
         &trigger,
         &format!("spec-fidelity|{feature}"),
-        &format!("round {round_no} of specs/{feature}'s spec review"),
+        &format!("round {round_no} of feature {feature}'s spec review"),
     );
-    format!("BLOCKED: round {round_no} of specs/{feature}'s spec review - past the five-round cap the round arbiter rules, not the GM. Nothing was dispatched and no round was counted.\n{refusal}")
+    format!("BLOCKED: round {round_no} of feature {feature}'s spec review - past the five-round cap the round arbiter rules, not the GM. Nothing was dispatched and no round was counted.\n{refusal}")
 }
 
 // The feature directory and the tasks that a dispatch's prompt names, where one of the trees here holds the feature. The round is
@@ -748,7 +748,7 @@ fn later_round(
     let mut updated = ti.clone();
     updated["prompt"] = json!(new_prompt);
     updated["subagent_type"] = json!(TWIN);
-    let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of specs/{feature} and ROUTED to `{TWIN}` (the same review's later-round contract - feature 251, the GM 2026-09-19) (feature 249, the GM 2026-09-14): the previous round's verdict and the diff of the feature directory since that dispatch were prepended, and the reviewer is told to read those plus grep hits only. Your own prompt follows them unchanged. For a deliberate full re-read, put {TOKEN}=\"<reason>\" in the prompt.");
+    let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of feature {feature} and ROUTED to `{TWIN}`: the previous round's verdict and the feature directory's diff since then were prepended, and the reviewer is told to read those plus grep hits only. For a deliberate full re-read, dispatch again with {TOKEN}=\"<reason, two words or more>\" in the prompt.");
     let rule = if note.is_empty() {
         "mode-3-preamble"
     } else {
@@ -852,7 +852,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     if !snap.is_dir() {
         let first = kept(&feature_dir, &state, 1, None);
         if has_review_round(&feature_dir.join("spec.md")) {
-            let context = format!("review-round: specs/{feature} already records a review round, but the tooling holds no earlier snapshot of it to diff against, so this dispatch is not rewritten. This is a round after the first: dispatch `{TWIN}` (the later-round contract) rather than `{AGENT}`, and make sure the prompt carries the previous round's items and ONLY the passages that changed. From this dispatch on the tooling snapshots the directory and builds the diff itself.");
+            let context = format!("review-round: feature {feature} already records a review round, but there is no earlier snapshot to diff against, so this dispatch is not rewritten. Dispatch `{TWIN}` (the later-round contract), not `{AGENT}`, with the previous round's items and ONLY the changed passages in the prompt.");
             return Some(Outcome {
                 answer: vec![Answer::Notice(context), first],
                 ..outcome("reminded", "history-without-snapshot", feature)

@@ -1,0 +1,55 @@
+11:11:54 priority hand-ins []
+11:21:07 priority hand-ins ['502 T88']
+11:22:27 waits 505 T23 light5
+11:26:05 waits 502 T28 b6
+11:28:15 waits 505 T24 light3
+11:28:16 waits 505 T27 light6
+11:29:37 waits 505 T31 light9
+11:31:24 waits 505 T28 light8
+11:32:59 waits 505 T26 light2
+11:44:30 waits 505 T19 light1
+11:47:24 waits 505 T28 light8
+11:49:23 waits 505 T27 light6
+11:54:30 waits 502 T67 b2
+11:59:53 priority hand-ins []
+12:13:47 priority hand-ins ['511 T14']
+12:13:53 waits 505 T33 light3
+12:18:16 waits 505 T34 light4
+12:18:22 priority hand-ins []
+12:27:17 priority hand-ins ['511 T14']
+12:27:42 waits 505 T37 light7
+12:29:19 waits 505 T32 light2
+12:33:32 priority hand-ins []
+12:33:39 priority hand-ins ['511 T14']
+12:33:42 priority hand-ins []
+14:06:05 priority hand-ins ['511 T37']
+14:06:34 waits 505 T70 light9
+14:07:00 waits 505 T74 light6
+14:07:05 priority hand-ins []
+14:07:18 priority hand-ins ['511 T37']
+14:07:25 priority hand-ins []
+14:08:06 priority hand-ins ['511 T37']
+14:08:42 waits 511 T26 b6
+14:12:28 waits 505 T49 light3
+14:16:01 priority hand-ins []
+14:21:52 priority hand-ins ['502 T38']
+14:22:37 priority hand-ins []
+14:28:53 priority hand-ins ['502 T38']
+14:29:06 priority hand-ins []
+14:31:19 priority hand-ins ['502 T38']
+14:32:18 priority hand-ins []
+15:14:49 priority hand-ins ['511 T04']
+15:15:09 priority hand-ins []
+15:23:51 priority hand-ins ['511 T04']
+15:24:27 waits 509 T03 light1
+15:24:39 waits 505 T97 light5
+15:24:57 waits 502 T36 b4
+15:25:17 waits 509 T02 light6
+15:25:30 waits 511 T29 b2
+15:26:19 waits 498 T07 b7
+15:26:53 waits 505 T98 light7
+15:31:08 waits 509 T06 light8
+15:32:44 waits 509 T04 light2
+15:35:13 priority hand-ins []
+
+[killed]

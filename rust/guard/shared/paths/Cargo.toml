@@ -1,0 +1,48 @@
+# Which paths are whose: the files the coordinating session keeps by hand and those it is behind on (out of `l7r_lane`), and which files
+# are the guards' own (out of `l7r_base`), one small crate by 519 T28.
+# WHY: a commit to one of the three recompiled every crate above the lane or the base, 62 and 77 of them, where 27 stand above this one
+# (docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md). A dependent names the crate it uses, with no crate
+# re-exporting another (494 T40).
+[package]
+name = "l7r_paths"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "l7r_paths"
+
+[features]
+# the base's, the records' and the check rounds' (`test-env`), for what a dependent's test build reads here
+test-env = ["l7r_base/test-env", "l7r_records/test-env", "l7r_check_rounds/test-env"]
+
+[dependencies]
+l7r_base = { path = "../base" }
+# the spec directory's layout and the review ledger's parts, which the kept list matches
+l7r_records = { path = "../records" }
+# `git_stdout`, which `behind` asks git by
+l7r_check_rounds = { path = "../check_rounds" }
+# the guard files' patterns
+fancy-regex = "0.14"
+
+# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
+# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+[dev-dependencies]
+l7r_base = { path = "../base", features = ["test-env"] }
+l7r_records = { path = "../records", features = ["test-env"] }
+l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
+l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
+l7r_paths = { path = ".", features = ["test-env"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

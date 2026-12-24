@@ -38,5 +38,9 @@ check), never a copy of them, of every feature directory the filing's delta touc
 Without it, drafts filed onto `staging` on 2026-12-01 stopped every lane batch on its first pass with a refusal no builder could
 answer, and on 2026-12-07 a closing report filed spec-only refused a whole batch at its push. The whole directory is held, and the
 filing tree keeps the drafts merged under `staging`'s new tip, so its later filings build on what `staging` holds. A reviewer note whose pointer reaches a held directory is held with it, since it would land pointing at
-nothing. The closing check needs the code's claims, so it runs in a detached worktree of that commit, made only for a filing that
+nothing. The rows that read what a push changes (the plan gate, spec-lint, the
+pointers, the conflict markers, the GM's questions) are asked of what the filing brings alone: a feature refused already is refused
+whatever the filing does, and the filing may be its cure. `develop` is asked apart from `staging` because the review a tick leans
+on may stand on `staging` alone. A check that reads the whole tree is asked only where the filing's own diff can trip it, since it
+takes seconds and most filings write task lines alone; its finding names no one directory to hold, so it stops the filing. The closing check needs the code's claims, so it runs in a detached worktree of that commit, made only for a filing that
 reads closed (3.4 s to add one, measured on 2026-12-06's repository of 23,403 files).

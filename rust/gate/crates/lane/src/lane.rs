@@ -35,6 +35,8 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         clone_or(common_dir(cwd), cwd).map_or_else(|refused| refused, |common| verb(&common))
     };
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    // where every build reads the compiler places
+    let slots = || l7r_lane::compiler_places::dir(Path::new(&env("HOME").unwrap_or_default()));
     match words.as_slice() {
         ["status", ..] => status(cwd),
         // the status line's one line, nothing outside a repository
@@ -119,7 +121,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         }),
         // a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| moot_freeing(c, cwd, env)),
-        ["tiers"] => in_clone(&crate::tiers::show),
+        ["tiers"] => in_clone(&|c| crate::tiers::show_here(c, &slots())),
         // the switch, both bases at once: `make tiers-staged`, `make tiers-origin`
         ["tiers", "staged", "--why", why] => in_clone(&|c| {
             crate::tiers::switch::staged(c, cwd, why, &l7r_gate_core::record::repo::utc_now())
@@ -128,7 +130,8 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             crate::tiers::switch::origin(c, cwd, why, &l7r_gate_core::record::repo::utc_now())
         }),
         ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
-            crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
+            let now = l7r_gate_core::record::repo::utc_now();
+            crate::tiers::set_here(c, cwd, pair, why, &now, &slots())
         }),
         // the tier review of a batch, `make tier-review`
         ["review", rest @ ..] => {

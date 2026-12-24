@@ -20,9 +20,9 @@ something only of the tree it ran on.
 - **`derived_in_quick`: a stale derived file is found where it costs a builder seconds.** Each check is 0.4 to 0.7 s warm
   (2026-12-12), and it names the command that regenerates the file; found first at `make done`, it cost a red gate. The
   checks crate's test (`derived_quick.rs`) reads each target of the preflight's `DERIVED` list against its own `CHECKED`
-  table, a row a target with the `_quick:` line that checks it. A target new to `DERIVED` with no row turns it red, naming
-  both fixes: the check line in `_quick:` and the row in `CHECKED`, so the `_quick:` line alone leaves it red. A row whose
-  line `_quick:` lacks turns it red naming that line. No escape: add what it names.
+  table, a row a target with the line of `make quick` that checks it. A target new to `DERIVED` with no row turns it red, naming
+  both fixes: the check line in `_doc-checks:`, which `_quick:` runs, and the row in `CHECKED`, so the line alone leaves it
+  red. A row whose line quick lacks turns it red naming that line. No escape: add what it names.
 - **`quick_engine_last`: the engine build is the one slow line of `make quick`.** `mode-a building-programs --check` builds
   `l7r-mode-a` from the tree's sources where stale, 342 s cold and 0.7 s warm (measured 2026-12-12), against 0.07 to 3.4 s
   for every other line. make stops `_quick` at its first red line, so the order alone brings a cheap red back before the

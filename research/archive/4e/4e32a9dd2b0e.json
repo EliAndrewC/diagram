@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:47:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547710/R0000025/full/2400,/0/default.jpg",
+ "first": "4e/4e32a9dd2b0e/20261223T174714Z",
+ "gm_copies": [],
+ "keys": [
+  "edo-temple-hall-mats-ndl-2547710"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "4e/4e32a9dd2b0e/20261223T174714Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "a4b8bd00b2fe341a13f1ca51ba2ae87a06f48d6c9d4cd75fb8e92bebaab6220c",
+ "url": "https://dl.ndl.go.jp/api/iiif/2547710/R0000025/full/2400,/0/default.jpg"
+}

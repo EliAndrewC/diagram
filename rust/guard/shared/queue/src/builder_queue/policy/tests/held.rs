@@ -99,9 +99,10 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
         ]
     );
     assert!(named("- [ ] T2 no path at all, rust/ alone").is_empty());
+    // a dated measurement is cited, never edited; any other record is a file as the rest are
     assert_eq!(
-        named("- [ ] T3 docs/records/measurements/*/x.md"),
-        ["docs/records/measurements"]
+        named("- [ ] T3 docs/records/measurements/2026-12-21/test-census/tests.tsv, docs/records/guard-messages.tsv and docs/records/measurements/*/x.md"),
+        ["docs/records/guard-messages.tsv"]
     );
     // a possessive and a line number are no part of a path
     assert_eq!(

@@ -73,13 +73,18 @@
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/CLAUDE.md",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/refs.json",
+    "docs/process/audits/citation-trials/502-T61.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/ARCHIVE_READ_BEFORE_WEB.md",
+    "docs/records/review-ledger/2026-12-98.md",
     "research/downloads.md",
     "rust/gate/crates/research/src/pages.rs",
     "rust/gate/crates/research/src/pages/tests.rs",
@@ -121,6 +126,22 @@
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
       "name": "511 T01"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "511 T05"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "519 T46"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "519 T47"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/history.md",
+      "name": "519 T48"
     },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
@@ -207,6 +228,34 @@
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
       "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
     },
     {
       "file": "research/downloads.md",

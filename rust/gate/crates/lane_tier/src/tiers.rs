@@ -9,10 +9,12 @@
 //
 // `switch.rs` sets the two bases together: `make tiers-staged` and `make tiers-origin`.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
+use l7r_lane::compiler_places;
 use l7r_lane::tiers::{self, By};
 use serde_json::json;
 
@@ -105,6 +107,48 @@ fn unreviewed_at_switch(common: &Path, knob: &str, to: &str) -> Option<String> {
             held.join(", ")
         )
     })
+}
+
+// [`show`], with what builds read under `slots` said where it is not the compiler places on record.
+#[must_use]
+pub fn show_here(common: &Path, slots: &Path) -> Reply {
+    let mut shown = show(common);
+    let recorded = compiler_places::recorded(common);
+    shown
+        .stdout
+        .extend(compiler_places::differs(slots, recorded));
+    shown
+}
+
+// [`set`], and at the knob `compiler-places` the count laid under `slots` too, where every build that starts afterwards reads it
+// (`l7r_lane::compiler_places`). The record is written first, so a refusal changes no build's count; a file that could not be written
+// after it is exit 1, with the command that writes it.
+#[must_use]
+pub fn set_here(
+    common: &Path,
+    cwd: &Path,
+    pair: &str,
+    why: &str,
+    now: &str,
+    slots: &Path,
+) -> Reply {
+    let places = pair
+        .split_once('=')
+        .filter(|(knob, _)| *knob == compiler_places::KNOB)
+        .map(|(_, to)| to);
+    if let Some(Err(why)) = places.map(compiler_places::takes) {
+        let refused = format!("tiers: refused - nothing written: {why}\n");
+        return reply(String::new(), refused, 2);
+    }
+    let mut done = set(common, cwd, pair, why, now);
+    let Some(to) = places.filter(|_| done.code != 2) else {
+        return done;
+    };
+    if let Err(e) = compiler_places::write(slots, to) {
+        done.code = 1;
+        let _ = write!(done.stderr, "tiers: the record is written and {e}");
+    }
+    done
 }
 
 // The coordinator's tree of `common` (the layout's switch home) where `cwd` is that tree; else why a knob is not set from there.

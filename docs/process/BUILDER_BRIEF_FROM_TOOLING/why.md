@@ -21,7 +21,9 @@ rules and prints the standing block, and the guard asks only that the block's ma
   Its jobs together are at most three. Where the tree is held for only some of them the command refuses, naming a brief for each,
   because the guard would refuse the block made on it. No escape: brief them apart.
 - `block_short`: another guard refuses a prompt repeating 2,000 characters of an earlier dispatch of its type, and every builder is one
-  type. The rules are in `scripts/container/builder/`, which the block names. A test holds the length, so nothing fires at a dispatch
+  type. The rules are in `scripts/container/builder/`, which the block names. A repair's reading and tasks are as long as the lane's
+  entry has them, so the command fits them. The marker keeps every task, since the guards read them there; the second line, the time
+  of the briefing, keeps that list out of what a second briefing repeats. A test holds the length, so nothing fires at a dispatch
   and there is no escape.
 
 ## The guard

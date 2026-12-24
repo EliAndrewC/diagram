@@ -173,6 +173,33 @@
       ],
       "T75": [
         "plan-done/056-T75-T97.md"
+      ],
+      "T36": [
+        "plan-done/057-T36-T36.md"
+      ],
+      "T47": [
+        "plan-done/058-T47-T47.md"
+      ],
+      "T70": [
+        "plan-done/059-T70-T70.md"
+      ],
+      "T35": [
+        "plan-done/060-T35-T35.md"
+      ],
+      "T74": [
+        "plan-done/061-T74-T74.md"
+      ],
+      "T46": [
+        "plan-done/062-T46-T46.md"
+      ],
+      "T39": [
+        "plan-done/063-T39-T39.md"
+      ],
+      "T44": [
+        "plan-done/064-T44-T44.md"
+      ],
+      "T79": [
+        "plan-done/065-T79-T79.md"
       ]
     },
     "tasks-done.md": {
@@ -367,6 +394,33 @@
       ],
       "T75": [
         "tasks-done/058-T75-T75.md"
+      ],
+      "T36": [
+        "tasks-done/059-T36-T36.md"
+      ],
+      "T47": [
+        "tasks-done/060-T47-T47.md"
+      ],
+      "T70": [
+        "tasks-done/061-T70-T70.md"
+      ],
+      "T35": [
+        "tasks-done/062-T35-T35.md"
+      ],
+      "T74": [
+        "tasks-done/063-T74-T74.md"
+      ],
+      "T46": [
+        "tasks-done/064-T46-T46.md"
+      ],
+      "T39": [
+        "tasks-done/065-T39-T39.md"
+      ],
+      "T44": [
+        "tasks-done/066-T44-T44.md"
+      ],
+      "T79": [
+        "tasks-done/067-T79-T79.md"
       ]
     }
   },
@@ -424,7 +478,16 @@
       "plan-done/053-T62-T62.md",
       "plan-done/054-T99-T99.md",
       "plan-done/055-T87-T87.md",
-      "plan-done/056-T75-T97.md"
+      "plan-done/056-T75-T97.md",
+      "plan-done/057-T36-T36.md",
+      "plan-done/058-T47-T47.md",
+      "plan-done/059-T70-T70.md",
+      "plan-done/060-T35-T35.md",
+      "plan-done/061-T74-T74.md",
+      "plan-done/062-T46-T46.md",
+      "plan-done/063-T39-T39.md",
+      "plan-done/064-T44-T44.md",
+      "plan-done/065-T79-T79.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T12.md",
@@ -481,7 +544,16 @@
       "tasks-done/055-T62-T62.md",
       "tasks-done/056-T99-T99.md",
       "tasks-done/057-T87-T87.md",
-      "tasks-done/058-T75-T75.md"
+      "tasks-done/058-T75-T75.md",
+      "tasks-done/059-T36-T36.md",
+      "tasks-done/060-T47-T47.md",
+      "tasks-done/061-T70-T70.md",
+      "tasks-done/062-T35-T35.md",
+      "tasks-done/063-T74-T74.md",
+      "tasks-done/064-T46-T46.md",
+      "tasks-done/065-T39-T39.md",
+      "tasks-done/066-T44-T44.md",
+      "tasks-done/067-T79-T79.md"
     ]
   },
   "bound": 20000

@@ -1,0 +1,95 @@
+## l7r_base: today 77 crates above it; each module alone, the crates above it (modules of its own that it is knotted with or under)
+  tool: 1052 lines, 9 commits (8 of them code), 76 crates above; its own: untracked
+  builder_pool: 757 lines, 8 commits (8 of them code), 77 crates above; its own: iso layout log session usage
+  guard_files: 123 lines, 5 commits (5 of them code), 24 crates above; its own:
+  spawn: 269 lines, 4 commits (3 of them code), 76 crates above; its own: iso tool untracked
+  tooling_home: 65 lines, 4 commits (4 of them code), 76 crates above; its own:
+  harness: 100 lines, 3 commits (3 of them code), 74 crates above; its own:
+  mem_limit: 302 lines, 3 commits (3 of them code), 19 crates above; its own:
+  names: 126 lines, 3 commits (2 of them code), 77 crates above; its own: builder_pool iso layout log session usage
+  pids: 189 lines, 3 commits (1 of them code), 23 crates above; its own:
+  arena: 287 lines, 2 commits (2 of them code), 76 crates above; its own: iso spawn tool untracked
+  blocked: 294 lines, 2 commits (1 of them code), 76 crates above; its own:
+  change_kind: 287 lines, 2 commits (2 of them code), 76 crates above; its own:
+  env: 194 lines, 2 commits (2 of them code), 77 crates above; its own: builder_pool iso layout log session tool untracked usage
+  make: 458 lines, 2 commits (2 of them code), 74 crates above; its own:
+  poll: 148 lines, 2 commits (1 of them code), 0 crates above; its own:
+  py_text: 453 lines, 2 commits (1 of them code), 77 crates above; its own: blocked escape iso log pyjson session url_host usage
+  regex: 180 lines, 2 commits (1 of them code), 77 crates above; its own: cited_url escape guard_files html_text iso log make plan_text session ...
+  session: 952 lines, 2 commits (0 of them code), 76 crates above; its own: iso log usage
+  soft_cap: 230 lines, 2 commits (1 of them code), 63 crates above; its own:
+  untracked: 296 lines, 2 commits (2 of them code), 68 crates above; its own:
+  wait: 1277 lines, 2 commits (2 of them code), 74 crates above; its own:
+  cited_url: 50 lines, 1 commits (1 of them code), 52 crates above; its own:
+  difflib: 245 lines, 1 commits (1 of them code), 2 crates above; its own:
+  escape: 259 lines, 1 commits (1 of them code), 73 crates above; its own:
+  held: 115 lines, 1 commits (1 of them code), 36 crates above; its own:
+  html_text: 157 lines, 1 commits (1 of them code), 76 crates above; its own: cited_url
+  iso: 538 lines, 1 commits (1 of them code), 76 crates above; its own:
+  kept_file: 474 lines, 1 commits (1 of them code), 76 crates above; its own: iso log session transcript usage
+  layout: 674 lines, 1 commits (1 of them code), 77 crates above; its own: builder_pool iso log session usage
+  listed: 191 lines, 1 commits (1 of them code), 75 crates above; its own:
+  log: 521 lines, 1 commits (1 of them code), 76 crates above; its own: iso session usage
+  memuse: 376 lines, 1 commits (0 of them code), 15 crates above; its own:
+  once: 182 lines, 1 commits (0 of them code), 26 crates above; its own:
+  plan_text: 281 lines, 1 commits (0 of them code), 76 crates above; its own:
+  pyjson: 425 lines, 1 commits (0 of them code), 77 crates above; its own: blocked iso log session usage
+  settings: 69 lines, 1 commits (0 of them code), 73 crates above; its own:
+  sha1: 74 lines, 1 commits (0 of them code), 76 crates above; its own:
+  sha256: 336 lines, 1 commits (0 of them code), 75 crates above; its own: cited_url listed once
+  shape: 695 lines, 1 commits (0 of them code), 76 crates above; its own: escape make wait
+  signal: 139 lines, 1 commits (0 of them code), 76 crates above; its own: tool untracked
+  spelled: 320 lines, 1 commits (0 of them code), 76 crates above; its own:
+  state: 62 lines, 1 commits (0 of them code), 66 crates above; its own: once
+  suite_tools: 808 lines, 1 commits (0 of them code), 0 crates above; its own:
+  tempdir: 762 lines, 1 commits (1 of them code), 76 crates above; its own: iso log session tool untracked usage
+  transcript: 759 lines, 1 commits (1 of them code), 76 crates above; its own: iso log session usage
+  url_host: 302 lines, 1 commits (1 of them code), 76 crates above; its own: blocked
+  usage: 111 lines, 1 commits (1 of them code), 74 crates above; its own:
+## l7r_lane: today 62 crates above it; each module alone, the crates above it (modules of its own that it is knotted with or under)
+  lane_log: 3563 lines, 13 commits (13 of them code), 56 crates above; its own: deliberate lane_hold lane_wake owed_due wait_for
+  lane_wake: 4541 lines, 13 commits (12 of them code), 53 crates above; its own: deliberate lane_hold
+  tiers: 1674 lines, 12 commits (11 of them code), 58 crates above; its own: deliberate fix_task lane_hold lane_log lane_wake map_work owed_due pool_hold validation ...
+  builder_brief: 712 lines, 8 commits (6 of them code), 61 crates above; its own: context deliberate lane_hold lane_log lane_wake owed_due repair_type wait_for
+  pool_hold: 2600 lines, 7 commits (5 of them code), 56 crates above; its own: deliberate fix_task lane_hold lane_wake
+  coordinator: 200 lines, 6 commits (6 of them code), 22 crates above; its own:
+  behind: 122 lines, 4 commits (4 of them code), 14 crates above; its own:
+  repair_type: 553 lines, 4 commits (3 of them code), 56 crates above; its own: deliberate lane_hold lane_log lane_wake owed_due wait_for
+  context: 416 lines, 3 commits (2 of them code), 58 crates above; its own:
+  fix_task: 219 lines, 3 commits (3 of them code), 51 crates above; its own:
+  lane_hold: 367 lines, 3 commits (1 of them code), 53 crates above; its own: deliberate lane_wake
+  task_refs: 503 lines, 3 commits (3 of them code), 61 crates above; its own: deliberate lane_hold lane_wake
+  wait_for: 820 lines, 3 commits (3 of them code), 8 crates above; its own: owed_due
+  builder_auto: 170 lines, 2 commits (2 of them code), 47 crates above; its own:
+  deliberate: 174 lines, 2 commits (1 of them code), 6 crates above; its own:
+  validation: 107 lines, 2 commits (2 of them code), 56 crates above; its own: deliberate lane_hold lane_log lane_wake owed_due wait_for
+  clone_refused: 224 lines, 1 commits (1 of them code), 47 crates above; its own:
+  handover: 167 lines, 1 commits (1 of them code), 14 crates above; its own:
+  map_work: 91 lines, 1 commits (1 of them code), 20 crates above; its own:
+  owed_due: 206 lines, 1 commits (1 of them code), 7 crates above; its own:
+  respawn: 219 lines, 1 commits (1 of them code), 11 crates above; its own:
+  switches: 162 lines, 1 commits (1 of them code), 58 crates above; its own: deliberate fix_task lane_hold lane_log lane_wake map_work owed_due pool_hold tiers ...
+## l7r_queue: today 46 crates above it; each module alone, the crates above it (modules of its own that it is knotted with or under)
+  builder_queue/policy: 11128 lines, 29 commits (27 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/repairs: 4959 lines, 14 commits (14 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/readings: 1234 lines, 11 commits (11 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue: 3851 lines, 10 commits (9 of them code), 46 crates above; its own: elsewhere facts flags gm idle lane light lined policy ...
+  handout/idle: 1646 lines, 10 commits (10 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/idle: 435 lines, 9 commits (9 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm lane light lined policy ...
+  builder_queue/light: 347 lines, 8 commits (8 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane lined policy ...
+  builder_queue/facts: 1202 lines, 7 commits (7 of them code), 46 crates above; its own: builder_queue elsewhere flags gm idle lane light lined policy ...
+  builder_queue/gm: 162 lines, 3 commits (3 of them code), 46 crates above; its own: builder_queue elsewhere facts flags idle lane light lined policy ...
+  builder_queue/lined: 125 lines, 3 commits (3 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light policy ...
+  builder_queue/memo: 131 lines, 3 commits (3 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/perf: 23 lines, 3 commits (3 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/task_index: 290 lines, 3 commits (3 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/unqueued: 185 lines, 3 commits (3 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/branches: 8 lines, 2 commits (2 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/flags: 56 lines, 2 commits (1 of them code), 46 crates above; its own: builder_queue elsewhere facts gm idle lane light lined policy ...
+  builder_queue/remember: 363 lines, 2 commits (2 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/staging_start: 582 lines, 2 commits (2 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  handout: 463 lines, 2 commits (2 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  sched_escape: 115 lines, 2 commits (1 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  sched_pass: 336 lines, 2 commits (2 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle lane light lined ...
+  builder_queue/elsewhere: 119 lines, 1 commits (1 of them code), 46 crates above; its own: builder_queue facts flags gm idle lane light lined policy ...
+  builder_queue/lane: 92 lines, 1 commits (1 of them code), 46 crates above; its own: builder_queue elsewhere facts flags gm idle light lined policy ...

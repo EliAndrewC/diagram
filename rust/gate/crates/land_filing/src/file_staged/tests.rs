@@ -16,7 +16,7 @@ use l7r_gate_land_base::testkit::{repo, TASKS};
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 // A spec the review gate passes: its Review history records FAITHFUL.
 const FAITHFUL_SPEC: &str =
-    "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
+    "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
 
 // A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.

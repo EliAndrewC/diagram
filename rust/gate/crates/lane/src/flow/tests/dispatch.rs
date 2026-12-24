@@ -8,9 +8,10 @@ use serde_json::json;
 
 use super::{World, FEATURE};
 use crate::dispatch::builder::{tier, SHELL};
-use crate::dispatch::run::dispatch_all;
+use crate::dispatch::run::{dispatch_all, handouts, CGROUP};
 use crate::dispatch::PROGRAM;
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
     let w = World::new("flow-dispatch");
@@ -54,7 +55,7 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
         ),
     );
     let claude = w.root.join("claude");
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nsleep 30\n");
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
@@ -80,9 +81,10 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
 // A freed tree whose last builder still lives refuses the runner's brief of the next task. While it is tried again within its bound the
 // refusal tells the session nothing, by the lane's line or the watchdog's finding, since the runner is filling the tree itself; past the
 // bound each says it once.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
-    use l7r_lane::lane_wake::{take_unread, RUNNER_LOCK};
+    use l7r_lane::lane_wake::{take_unread, CHECK_LOCK};
     let w = World::new("flow-refused-brief");
     let by = By {
         why: "497 T16",
@@ -103,7 +105,8 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     builder_pool::write(&w.common, &trees).unwrap();
     let lane = l7r_base::names::lane_dir(&w.common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = l7r_base::tool::flock_within(&lane.join(RUNNER_LOCK), 1.0);
+    // promotion's runner, which starts the builders at `staged`, alive
+    let lock = l7r_base::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
     let lock = lock.unwrap().unwrap();
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let refusing = "echo 'builder-tree: refused - its builder still lives'; exit 2".to_owned();
@@ -128,4 +131,65 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     assert!(found.line.contains(why), "{}", found.line);
     assert_eq!(take_unread(&w.common).len(), 1);
     assert!(l7r_base::tool::flock(&lock, "-u"));
+}
+
+// A red promotion's repair met with no room in memory: no builder starts, no session is woken, and the first sweep with room briefs it
+// ahead of the ranking's own picks.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_owed_with_no_room_is_briefed_first_once_there_is() {
+    let w = World::new("flow-repair-room");
+    let repair = super::repair::ejected(&w);
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    for knob in [LANE_DISPATCH, l7r_lane::tiers::RUN_DISPATCH] {
+        let by = By {
+            why: "519 T20",
+            who: "test",
+            utc: "2026-12-23T12:00:00Z",
+        };
+        set(&clone, knob, "runner", by).unwrap();
+    }
+    // each brief asked is written down, and only a repair's is given its block
+    let (shell, claude, asked) = (
+        w.root.join("shell"),
+        w.root.join("claude"),
+        w.root.join("asked"),
+    );
+    let script = format!(
+        "#!/bin/sh\necho \"$2\" >> '{}'\ncase \"$2\" in *REPAIR=*) printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={}\\n'; exit 0;; esac\nexit 1\n",
+        asked.display(),
+        w.tree.display()
+    );
+    l7r_gate_core::write_executable(&shell, &script);
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 30\n");
+    let cg = w.root.join("cg");
+    std::fs::create_dir_all(&cg).unwrap();
+    std::fs::write(cg.join("memory.max"), format!("{}\n", 10_u64 << 30)).unwrap();
+    let in_use = |mib: u64| {
+        std::fs::write(cg.join("memory.stat"), format!("anon {}\n", mib << 20)).unwrap();
+    };
+    let env = |k: &str| match k {
+        PROGRAM => Some(claude.to_string_lossy().into_owned()),
+        SHELL => Some(shell.to_string_lossy().into_owned()),
+        CGROUP => Some(cg.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let _ = l7r_lane::lane_wake::take_unread(&w.common);
+    let sweep = || handouts(&w.common, &env, &l7r_gate_core::record::repo::utc_now());
+    let fields =
+        json!({"id": "check-1", "why": "check-red", "repair": repair, "line": "lane: check-1 red"});
+    in_use(9000);
+    assert!(tier::owe(&w.common, &env, &fields).unwrap().is_none());
+    let _ = sweep();
+    assert!(!asked.exists(), "briefed with no room");
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
+    in_use(1000);
+    let made = sweep();
+    let pid = made[0]["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
+    let group = l7r_base::signal::Target::Group(pid.filter(|p| *p > 1).unwrap());
+    l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
+    let briefs = std::fs::read_to_string(&asked).unwrap();
+    let of_it = |l: &&str| l.contains(&format!("REPAIR={repair}"));
+    assert!(briefs.lines().next().is_some_and(|l| of_it(&l)), "{briefs}");
+    assert_eq!(briefs.lines().filter(of_it).count(), 1, "{briefs}");
 }

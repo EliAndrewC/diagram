@@ -6,24 +6,37 @@
 // reading modules' file names: every entry of the clone's `specs/` to the depth of a feature's `plan/` parts; every directory of
 // its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`;
 // the pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and
-// the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners hold
-// their locks, and the lane's supervisor its own; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
+// the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners and
+// their supervisors hold their locks; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
 // the earliest time a hold the ranking read lapses by the clock ([`lapses_at`]), past which the print is stale. A file is printed
 // by its size, its change and modify times and its inode; a directory's times move when an entry is made, removed or renamed in
 // it, so a check stats the paths the print holds and walks nothing.
 //
-// WHAT IS NEVER KEPT: a ranking that read a feature's event log for a landing's day ([`unkept`]: the log grows at every tool
-// call, and the wait reads the clock), and a print whose file was written in the last [`RACY_SECS`] (a write in the same tick as
-// the print could leave its times unchanged). Its readers and writers: the pool-idle Stop's walk, the lane runner's run-list dry
-// check, its notice of a listed task whose brief is refused for its size, and the status line's queued count with no run list
-// standing ([`super::queued`]), each ranking preferring no feature.
+// A FEATURE'S EVENT LOG, read for the day after a landing that a task waits for, grows at every tool call. It is printed by its landing
+// lines alone ([`land_lines`]), and the day's end is a time the print lapses at. While such a log kept a ranking from being kept at all,
+// one open task with such a wait had every reader rank afresh for days, the lane's runner at every poll.
+//
+// WHAT IS NEVER KEPT: a print whose file was written in the last [`RACY_SECS`] (a write in the same tick as the print could leave its
+// times unchanged). Its readers and writers: the pool-idle Stop's walk, the lane runner's walk for its next brief, its run-list dry
+// check, its notice of a listed task whose brief is refused for its size, and the status line's queued count with no run list standing
+// ([`super::queued`]), each ranking preferring no feature.
+//
+// THE LANE'S RUNNERS keep theirs in memory and leave [`FILE`] alone ([`ranked_by_as`]): the print holds the binary, so a runner and a
+// guard that shared the file would each write over the other's, and a poll would parse megabytes to be told that nothing changed.
+//
+// WHAT A RUNNER KEEPS LAPSES [`HELD_SECS`] after its ranking was made, whatever the print says. A `git` read that fails reads as an empty
+// answer (`l7r_records::features::tasks::blobs`), which no print tells from a true one: kept till an input moved, it left trees idle.
+// The lapse bounds as well any input the print misses. It costs a ranking a minute at most, and only while a tree or a light place stands
+// free: with none, the runner's walk ends before it ranks, and its notices ask for no ranking.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
 use super::Ranking;
+use crate::builder_queue::Verdict;
 
 // The kept ranking under the git common directory: its print's line, then the ranking's.
 pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
@@ -34,6 +47,12 @@ pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
 // seconds to minutes between the coordinator's Stops.
 // PROCESS: GUESS
 pub const RACY_SECS: u64 = 2;
+
+// How long a runner's kept ranking, and the walk over it, are given again at most, in seconds: the longest a free tree waits on an answer
+// that was wrong when it was made. A GUESS, a knob: a ranking takes 9 to 17 s of processor time, so a shorter one would cost more than
+// a quarter of a core while a tree stands free.
+// PROCESS: GUESS
+pub const HELD_SECS: u64 = 60;
 
 // The common directory's files the ranking reads. A fix's pending row is in none of them: it is read at staging and develop,
 // which the print's refs hold.
@@ -58,9 +77,18 @@ pub const COMMON: [&str; 14] = [
 pub const FLAT: [&str; 2] = ["docs/settings", "docs/process/reviewer-notes"];
 
 thread_local! {
-    // Whether the ranking under way read what no print holds ([`unkept`]).
+    // The event logs the ranking under way read, each with the hash of its landing lines ([`land_lines`]).
     // PROCESS: NONE
-    static UNKEPT: Cell<bool> = const { Cell::new(false) };
+    static LANDS: RefCell<Vec<(PathBuf, u64)>> = const { RefCell::new(Vec::new()) };
+    // The ranking this thread of a lane's runner keeps ([`ranked_by_as`]).
+    // PROCESS: NONE
+    static HELD: RefCell<Option<Held>> = const { RefCell::new(None) };
+    // Whether the walk under way was given the ranking [`HELD`] holds ([`verdict`]).
+    // PROCESS: NONE
+    static GIVEN: Cell<bool> = const { Cell::new(false) };
+    // Whether a walk to keep is under way ([`verdict`]): the ranking under it is held in memory too, or there would be none to keep it by.
+    // PROCESS: NONE
+    static WALKING: Cell<bool> = const { Cell::new(false) };
     // The earliest time a hold the ranking under way read lapses by the clock ([`lapses_at`]).
     // PROCESS: NONE
     static LAPSES: Cell<Option<u64>> = const { Cell::new(None) };
@@ -69,9 +97,20 @@ thread_local! {
     static MADE: Cell<usize> = const { Cell::new(0) };
 }
 
-// Said by a reader of what no print holds (a feature's event log, read for a landing's day): the ranking under way is not kept.
-pub fn unkept() {
-    UNKEPT.set(true);
+// The landing lines of the event log `log`, for a reader under a ranking, whose print then holds them. Their index is kept under the git
+// common directory `common`, so only what the log grew by is read: a log runs to tens of megabytes.
+#[must_use]
+pub fn land_lines(common: &Path, log: &Path) -> String {
+    let text = landed(common, log);
+    LANDS.with_borrow_mut(|l| {
+        l.push((log.to_path_buf(), l7r_base::kept_file::fnv(text.as_bytes())));
+    });
+    text
+}
+
+// [`land_lines`]' read.
+fn landed(common: &Path, log: &Path) -> String {
+    l7r_base::kept_file::text_kept(log, common, &[r#""src":"land""#])
 }
 
 // Said by a reader of a hold that lapses at `t` (epoch seconds) by the clock alone (`super::early`): the ranking under way is
@@ -160,15 +199,18 @@ fn refs(common: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// Whether the lane's runner and the correctness tier's runner hold their locks, and the lane's supervisor its own: a runner it
-// restarts is read as one living (`l7r_lane::lane_wake::runner_or_restart`).
-fn locks(common: &Path) -> [bool; 3] {
-    use l7r_lane::lane_wake::{lock_held, CHECK_LOCK, RUNNER_LOCK, SUPERVISE_LOCK};
-    [
-        lock_held(common, RUNNER_LOCK),
-        lock_held(common, CHECK_LOCK),
-        lock_held(common, SUPERVISE_LOCK),
-    ]
+// GUARD_EDIT_OK: feature 511 T23 - the correctness tier's supervisor added, its runner starting the builders at `staged`
+// Whether the lane's runner, the correctness tier's and the supervisor of each hold their locks: a runner its supervisor restarts is
+// read as one living (`l7r_lane::lane_wake::dispatcher_lives`).
+fn locks(common: &Path) -> [bool; 4] {
+    use l7r_lane::lane_wake as w;
+    let all = [
+        w::RUNNER_LOCK,
+        w::CHECK_LOCK,
+        w::SUPERVISE_LOCK,
+        w::SUPERVISE_CHECK_LOCK,
+    ];
+    all.map(|name| w::lock_held(common, name))
 }
 
 // The passes lapsed at `now`, epoch seconds.
@@ -181,17 +223,51 @@ fn exe() -> Option<Stat> {
     std::env::current_exe().ok().as_deref().and_then(stat)
 }
 
+// What a runner's thread keeps: a ranking with its print and when it was made, and the last walk over it, by its ground ([`verdict`]).
+struct Held {
+    print: Print,
+    ranking: Ranking,
+    made: Instant,
+    walked: Option<(String, Option<Verdict>)>,
+}
+
+impl Held {
+    // Whether what is held may be given again: made within [`HELD_SECS`], its print reading the same. The walk is dated by its ranking,
+    // so an answer over a ranking a minute old is not kept for another.
+    fn still(&self, clone: &Path, common: &Path, now: u64) -> bool {
+        self.made.elapsed().as_secs() < HELD_SECS && self.print.still(clone, common, now)
+    }
+}
+
+// This thread's held ranking dated `secs` further back, for the tests of its lapse.
+#[cfg(test)]
+pub fn date_back(secs: u64) {
+    HELD.with_borrow_mut(|h| {
+        let h = h.as_mut().unwrap();
+        h.made = h
+            .made
+            .checked_sub(std::time::Duration::from_secs(secs))
+            .unwrap();
+    });
+}
+
 // THE PRINT OF A RANKING'S INPUTS (the module's doc).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Print {
     clone: PathBuf,
     exe: Option<Stat>,
     refs: Option<String>,
-    locks: [bool; 3],
+    locks: [bool; 4],
     lapsed: Vec<String>,
+    // The repairs whose brief is under way (`l7r_lane::lane_wake::briefing`): the runner's own until it ends, and no log says so.
+    #[serde(default)]
+    briefings: Vec<String>,
     // When a hold the ranking read lapses by the clock alone ([`lapses_at`]: a task held off as too early), epoch seconds.
     #[serde(default)]
     lapses: Option<u64>,
+    // The event logs the ranking read, each with the hash of its landing lines ([`land_lines`]).
+    #[serde(default)]
+    lands: Vec<(PathBuf, u64)>,
     paths: Vec<(PathBuf, Option<Stat>)>,
 }
 
@@ -216,7 +292,9 @@ impl Print {
             refs: refs(common),
             locks: locks(common),
             lapsed: lapsed(common, now),
+            briefings: l7r_lane::lane_wake::briefing::under_way(common),
             lapses: None,
+            lands: Vec::new(),
             paths: paths
                 .into_iter()
                 .map(|p| {
@@ -236,6 +314,11 @@ impl Print {
             && self.lapsed == lapsed(common, now)
             && self.lapses.is_none_or(|t| now < t)
             && self.locks == locks(common)
+            && self.briefings == l7r_lane::lane_wake::briefing::under_way(common)
+            && self
+                .lands
+                .iter()
+                .all(|(log, h)| l7r_base::kept_file::fnv(landed(common, log).as_bytes()) == *h)
             && self.refs.is_some()
             && self.refs == refs(common)
     }
@@ -289,6 +372,12 @@ pub fn ranked(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
 
 // [`ranked`], its fresh ranking `rank`'s.
 pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
+    ranked_by_as(clone, WALKING.get() || l7r_lane::lane_log::tail::on(), rank)
+}
+
+// [`ranked_by`], the ranking kept in this thread's memory where `held` (a lane's runner, which keeps its logs so too) and else at
+// [`FILE`].
+pub fn ranked_by_as(clone: &Path, held: bool, rank: impl FnOnce() -> Ranking) -> Ranking {
     let common = super::super::common_of(clone);
     let file = common.join(FILE);
     #[expect(
@@ -297,17 +386,83 @@ pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
         reason = "epoch seconds"
     )]
     let now = l7r_base::iso::now() as u64;
-    if let Some(r) = read(&file, clone, &common, now) {
+    if let Some(r) = served(held, &file, (clone, &common), now) {
         return r;
     }
     let mut print = Print::take(clone, &common, now);
-    UNKEPT.set(false);
+    LANDS.take();
     LAPSES.set(None);
     let r = rank();
     print.lapses = LAPSES.take();
+    print.lands = LANDS.take();
     MADE.set(MADE.get() + 1);
-    if !UNKEPT.replace(false) && !print.racy(now) {
-        write(&file, &print, &r);
+    if print.racy(now) {
+        return r;
     }
+    keep(held, &file, print, &r);
     r
+}
+
+// The kept ranking whose print still reads the same: this thread's where `held`, else `file`'s. This and [`keep`] stand out of the generic
+// function, since the coverage run counts each of its copies by itself.
+fn served(held: bool, file: &Path, (clone, common): (&Path, &Path), now: u64) -> Option<Ranking> {
+    if !held {
+        return read(file, clone, common, now);
+    }
+    let still = |h: &&Held| h.still(clone, common, now);
+    let r = HELD.with_borrow(|h| h.as_ref().filter(still).map(|h| h.ranking.clone()));
+    GIVEN.set(r.is_some());
+    r
+}
+
+// `r` kept with its `print`, in this thread's memory where `held`, else at `file`.
+fn keep(held: bool, file: &Path, print: Print, r: &Ranking) {
+    if !held {
+        return write(file, &print, r);
+    }
+    HELD.set(Some(Held {
+        print,
+        ranking: r.clone(),
+        made: Instant::now(),
+        walked: None,
+    }));
+    GIVEN.set(true);
+}
+
+// THE RUNNER'S WALK KEPT: `walk`'s verdict over the ranking this thread holds, given again while the ranking may be ([`Held::still`]) and
+// `ground` reads the same, which says all the walk reads that no print holds (the processes alive, the picks held back). A walk reads each
+// feature's tasks at `staging` and asks the handout of hundreds of picks, and most polls find nothing to brief. A walk that read no held
+// ranking is not kept.
+pub fn verdict(
+    clone: &Path,
+    ground: &str,
+    walk: impl FnOnce() -> Option<Verdict>,
+) -> Option<Verdict> {
+    let common = super::super::common_of(clone);
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "epoch seconds"
+    )]
+    let now = l7r_base::iso::now() as u64;
+    let kept = HELD.with_borrow(|h| {
+        let h = h.as_ref()?;
+        let (_, v) = h.walked.as_ref().filter(|(g, _)| g == ground)?;
+        h.still(clone, &common, now).then(|| v.clone())
+    });
+    if let Some(v) = kept {
+        return v;
+    }
+    GIVEN.set(false);
+    WALKING.set(true);
+    let v = walk();
+    WALKING.set(false);
+    if GIVEN.get() {
+        HELD.with_borrow_mut(|h| {
+            if let Some(h) = h {
+                h.walked = Some((ground.to_owned(), v.clone()));
+            }
+        });
+    }
+    v
 }

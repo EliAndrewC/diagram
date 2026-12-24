@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::waits::landing;
+use l7r_records::features::waits::{landing, until};
 
 use super::{landings, now, Lands, DAY_MICROS};
 
@@ -25,6 +25,18 @@ pub fn day_after_waits(
     }
 }
 
+// A TIME STILL AHEAD: the UTC time `title`'s `(waits: <time>)` clause names, where the clock has not reached it; none for any
+// other line. The ranking under way is kept no later than it (`policy::kept::lapses_at`), so the wait ends by itself.
+#[must_use]
+pub fn until_waits(title: &str) -> Option<String> {
+    let at = until(title)?;
+    let ahead = now() < i64::try_from(at).ok()?.saturating_mul(1_000_000);
+    ahead.then(|| {
+        crate::builder_queue::policy::kept::lapses_at(at);
+        l7r_base::iso::utc(at)
+    })
+}
+
 // Is `now` less than a day past the latest landing in `feature`'s event log of a task `named` names?
 pub(super) fn within_day(
     root: &Path,
@@ -40,6 +52,11 @@ pub(super) fn within_day(
         .filter(|(t, _)| named(t))
         .map(|(_, at)| *at)
         .max();
-    let now = now();
-    Ok(last.is_some_and(|at| now < at + DAY_MICROS))
+    let Some(ends) = last.map(|at| at + DAY_MICROS).filter(|end| now() < *end) else {
+        return Ok(false);
+    };
+    // the ranking under way is kept no later than the day's end
+    let secs = u64::try_from(ends / 1_000_000).unwrap_or_default();
+    crate::builder_queue::policy::kept::lapses_at(secs);
+    Ok(true)
 }

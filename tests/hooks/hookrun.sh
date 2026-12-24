@@ -250,12 +250,12 @@ case ${1:-} in
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
   export L7R_SUITE_BUILD=${L7R_SUITE_BUILD:-kept} L7R_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
-  gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
+  gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
   for j in $jobs; do "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
   [ "$jobs" = "$T" ] || "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
-  [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped; L7R_SUITE_BUILD=own builds the tree'"'"'s (516)\n' "$say"
+  [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and none is owed: a hand-in asks for no suite'"'"'s green, promotion runs it (516)\n' "$say"
   red=""
   for rc in "$W"/*.rc; do
     [ "$(cat "$rc")" = ok ] && continue
@@ -336,9 +336,6 @@ unset CLAUDE_CODE_CHILD_SESSION
 # (CLAUDE_CODE_ENTRYPOINT=sdk-cli), so a suite run from a headless session or the lane's runner read every fixture Stop as
 # headless - test-set-down-hooks.sh 15 of 46 red (check-2620, 2026-12-14). A case that tests the entrypoint sets its own.
 unset CLAUDE_CODE_ENTRYPOINT
-# GUARD_EDIT_OK: 502 T28 - NOR A SHELL'S BUILDER COUNTS: each is read over the count a fixture records (`builder_queue::builders`), as
-# the crates' test runs read them until `rustc/run.rs` dropped them. A case that tests one sets its own.
-unset L7R_BUILDERS L7R_BUILDER_POOL L7R_BUILDERS_LIGHT
 # GUARD_EDIT_OK: feature 383 amendment 4 - beside other suites a split suite runs in at most PARTS_MAX parts (make hooks-test sets it from the cores and the suites running; two when run without it): eight
 # suites of eight parts each hit the containers' shared 10 GB memory cap (2026-10-17). A suite run alone keeps its own count.
 export PARTS_MAX=${PARTS_MAX:-2}

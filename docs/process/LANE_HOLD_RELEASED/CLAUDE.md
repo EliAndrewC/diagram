@@ -1,7 +1,8 @@
 A lane hold stops the lane's runner and is not left standing over waiting hand-ins: told once, reminded once
 
 - `runner_held`: while a hold stands no lane runner starts - a hand-in is committed and queued and starts none, `make lane-start`
-  starts only the correctness tier's runner, and a running runner ends between batches, its batch in flight finished.
+  starts only the correctness tier's runner, and a running runner ends between batches, its batch in flight finished. The correctness
+  tier's goes on, starts the pool's builders and follows `develop`'s tools.
 - `wind_down_parks`: a wind-down hold - `make lane-hold WIND_DOWN=1`, or any hold standing under `make pool-pause` - has the runner
   park its batch in flight at its next safe point and start no builder, the batch left open for the release.
 - `release_starts_runner`: `make lane-release` starts the lane's runner where a hand-in waits or a batch is open.

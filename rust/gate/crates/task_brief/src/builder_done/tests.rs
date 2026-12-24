@@ -149,7 +149,7 @@ fn guard_file_is_the_guard_s_own_list() {
     ] {
         let (got, want) = (
             guard_file(rel),
-            l7r_base::guard_files::named(&format!("/{rel}")),
+            l7r_paths::guard_files::named(&format!("/{rel}")),
         );
         assert_eq!(got, want, "{rel}");
     }

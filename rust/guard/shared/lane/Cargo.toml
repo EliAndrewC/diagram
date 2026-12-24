@@ -9,6 +9,14 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# The list of the knobs, read from the tree at run time; the two tests that hold it (`rustc`'s `kept/readers.rs`).
+[package.metadata.l7r]
+reads = ["docs/settings/knobs.json"]
+readers = [
+  "tiers::tests::the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own",
+  "tiers::tests::staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review",
+]
+
 [lib]
 name = "l7r_lane"
 

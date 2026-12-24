@@ -197,3 +197,79 @@ fn each_step_of_the_closing_run_stops_by_name() {
         assert!(prompt_of(&calls, "runner record").is_empty());
     }
 }
+
+const OTHERS: &str = "TOUCHES rust/a.rs::f#OTHER - its rule changed";
+
+// The steps of a run whose claims are owed a triage again after the closing run: its bundle, and the ident's drift bundle `drift`.
+fn owed_again(drift: &Value) -> Value {
+    json!({
+        "triage3 bundle": [{"line": "BUNDLE", "path": "/c/triage"}],
+        "drift3 bundle": [drift],
+    })
+}
+
+// The closing run edits the decision after its claims were triaged. Recorded on the older triage, the close-out would leave those claims
+// owed, and the session would triage them by hand.
+#[test]
+fn a_closing_run_s_edits_send_the_claims_to_a_triage_again() {
+    let none = json!({});
+    let over = json!({"triage": [{"verdict": "TOUCHES", "count": 1, "text": OTHERS}]});
+    let (result, calls) = closing(&none, 2, &over, &owed_again(&json!({"line": "NONE"})));
+    ends(&result, "; fallback none");
+    let order = [
+        "verdict-apply apply-close",
+        "runner triage3 bundle",
+        "claims-triage triage3",
+        "runner triage3 record",
+        "runner drift3 bundle",
+        "runner record",
+    ];
+    let order = order.map(|l| at(&calls, l));
+    assert!(order.is_sorted(), "{order:?}");
+    // the reply is saved with its bundle's triage.json, which `make procedure-close` reads beside it
+    let saved = prompt_of(&calls, "runner triage3 record");
+    let dir = "/t/l7r-close-out/485-T136-triage3";
+    let copied = format!("cp /c/triage/triage.json {dir}/triage.json && make claims-triaged KIND=process BUNDLE=/c/triage REPLY={dir}/reply.md");
+    let ok = saved.contains(OTHERS) && saved.contains(&copied);
+    assert!(ok, "{saved}");
+    let record = prompt_of(&calls, "runner record");
+    let given = format!(" TRIAGE={dir}/reply.md");
+    assert!(record.contains(&given), "{record}");
+
+    // a closing run that wrote nothing - it passed, or its apply was refused - moved no claim
+    for (count, over) in [(0, none.clone()), (2, json!({"apply": [-1]}))] {
+        let (result, calls) = closing(&none, count, &over, &none);
+        ends(&result, "; fallback none");
+        assert!(prompt_of(&calls, "runner triage3 bundle").is_empty());
+    }
+}
+
+// The pass after the closing run is the last: what it finds in the text is the arbiter's, with no fix round, and a stop in it is the
+// close-out's.
+#[test]
+fn the_claims_pass_after_the_closing_run_has_no_fix_round() {
+    let none = json!({});
+    let steps = owed_again(&json!({"line": "BUNDLE", "path": CLAIMS}));
+    let mut steps = steps.as_object().unwrap().clone();
+    let ask = json!([{"line": "ask:X-drift", "path": "/b/MANIFEST.md"}]);
+    steps.insert("X-drift ask".to_owned(), ask);
+    let fault = "DRIFTED - x; fix: code; effect: a safe write is refused";
+    let over = json!({"drift": [
+        drifted(&[(FAULT, fault)]),
+        drifted(&[(FAULT, "DRIFTED - the text says more; fix: text")]),
+    ]});
+    let (result, calls) = closing(&none, 2, &over, &json!(steps));
+    ends(&result, "; fallback none");
+    // the closing run's own apply alone
+    assert_eq!(of_type(&calls, "verdict-apply"), 1);
+    let ask = prompt_of(&calls, "runner X-drift ask");
+    assert!(ask.contains("drift run 3's claims"), "{ask}");
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.contains("RULED=ask:X-drift\n"), "{record}");
+
+    let no = json!([{"ok": false, "line": "disk full"}]);
+    let (result, calls) = closing(&none, 2, &none, &json!({"triage3 bundle": no}));
+    let ok = result.contains("STOPPED at step 3 - disk full");
+    assert!(ok, "{result}");
+    assert!(prompt_of(&calls, "runner record").is_empty());
+}

@@ -1,4 +1,4 @@
-// A feature's task files read as lines and plan sections (498 T07), in the tree and at a revision, beside a feature's list lines.
+// A feature's task files read as lines and plan sections, in the tree and at a revision, beside a feature's list lines.
 
 use super::super::archive::plan_parts;
 use super::super::tasks::{all_text, all_text_at, done_text, done_text_at, open_text};

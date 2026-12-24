@@ -1,7 +1,5 @@
-// The connector as drawn (feature 444 T30): the swept track bent round the field and threaded through the steadings; where
-// either cannot make it clean, the flood fill's dry exit from the same gateway - never the track still across the field or a
-// farmstead (`ways/track.py` `connector_through`, `ways/clearance.py` `route_around`, `ways/thread.py` `_thread_the_fabric`
-// and its fallbacks, `ways/geom.py` `push_clear_of_fabric`).
+// The connector as drawn: the swept track bent round the field and threaded through the steadings; where either cannot make it
+// clean, the dry exit from the same gateway - never the track still across the field or a farmstead.
 //
 // Research:
 //     square at the water, as laid - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html, research/questions/0084-plank-bridges-over-farm-ditches-itabashi.drawing.html: a way crosses the brook or a ditch square, squared where it is laid (`square_run`, feature 417 T49)
@@ -59,7 +57,7 @@ pub const FOOTPATH_GAP_FT: f64 = 7.0;
 pub const SWINGS: [f64; 4] = [40.0, 80.0, 140.0, 220.0];
 
 // A drawn way bent out of the ring by walking its outline round the obstruction: where a leg enters at one edge and leaves at
-// another, the outline's vertices between them (the shorter way round) spliced in, each stepped `margin` clear; until no leg
+// another, the outline's vertices between them (the way round with the fewer) spliced in, each stepped `margin` clear; until no leg
 // crosses, the rounds bounded by the ring's vertex count; None where a leg still crosses after them.
 //
 // Research:
@@ -259,8 +257,9 @@ fn unrouted_clear(
     !crosses_any(&i, held, 0.0, tests) && water_crossings(&i, lines) == 0
 }
 
-// The track routed round the steadings standing, and clipped where it may not run: routed, else swung out from the cluster,
-// else - across a grove band - routed round the bands, else the part clear of them; nothing where none is clean.
+// The track routed round the steadings standing, and clipped where it may not run: routed, else the run as it is where that is clear,
+// else swung out from the cluster, else - across a grove band - routed round the bands, else the part clear of them; nothing where
+// none is clean.
 #[must_use]
 pub fn thread_the_fabric(f: &Fabric, run: &[Pt], tests: &mut Counts) -> Vec<Pt> {
     let gap = FABRIC_GAP_FT;
@@ -349,8 +348,8 @@ struct Clean<'a> {
     plain_far: bool,
 }
 
-// Across a grove band: the ends walked out of the bands, routed round the grown bands and the crop, then the bands alone, the
-// first that is clean taken; else the part of the kept run clear of them; else nothing.
+// Across a grove band: the ends walked out of the bands, routed round the grown bands, the wet ground and the crop, then without the
+// crop, the first that is clean taken; else the part of the kept run clear of the bands; else nothing.
 fn band_fallback(
     f: &Fabric,
     run: &[Pt],
@@ -463,7 +462,8 @@ pub struct Law<'a> {
 }
 
 // The connector as drawn: the swept track bent round the field and threaded through the steadings, squared and judged; where
-// it is not lawful, the dry exit walled by what the matrix forbids and the wood seats, and only then over a seat, which it takes.
+// it is not lawful, the dry exit walled by what the matrix forbids and the wood seats, and only then over a seat, which it takes;
+// where both cut a grove band, both again with the bands grown.
 // The run rounded to the record's 0.1 ft and whether it gave up a seat; None where no dry exit leaves the frame.
 #[must_use]
 pub fn connector_through(
@@ -498,11 +498,11 @@ fn keeps_off(bands: &[(Vec<Pt>, Box4)], run: &[Pt], tests: &mut Counts) -> bool 
     )
 }
 
-// A connector's ways from one gateway: the first held to the grove bands once squared, and the first that cuts one - so the caller
-// asks the next gateway before it settles for the second, and asks no gateway twice.
+// A connector's ways from one gateway: the first that keeps off the grove bands once squared, and the first of the dry exit's that cuts
+// one - so the caller asks the next gateway before it settles for the second, and asks no gateway twice.
 pub type Ways = (Option<(Vec<Pt>, bool)>, Option<(Vec<Pt>, bool)>);
 
-// `connector_through` as its two ways (`Ways`): (the way held to the grove bands, else None; the first way that cuts one, else None).
+// `connector_through` as its two ways (`Ways`), each None where there is no such way.
 #[must_use]
 pub fn connector_ways(
     track: &[Pt],
@@ -516,9 +516,9 @@ pub fn connector_ways(
             .map(|q| ((q.0 * 10.0).round() / 10.0, (q.1 * 10.0).round() / 10.0))
             .collect()
     };
-    // ...AND A SQUARED RUN STILL OFF EVERY GROVE BAND (the Rust stage gate's seed 802024): squaring a crossing drops the bends
-    // within its leg's reach of the water and lays a straight leg of up to 42 ft, which can cut a band the run was routed round -
-    // so each run is asked again once squared, its tread's half-width off every band
+    // Squaring a crossing drops the bends within its leg's reach of the water and lays a straight leg, at least 44 ft long where a
+    // shorter one would leave a zigzag, and that leg can cut a grove band the run was routed round. So each run is asked again once
+    // squared: is it still its tread's half-width off every band?
     let bands = band_boxes(fabric);
     let off_the_bands = |p: &[Pt], tests: &mut Counts| keeps_off(&bands, p, tests);
     let around = route_around(fabric.envelope, track, SPUR_SETBACK_FT, tests);
@@ -569,7 +569,7 @@ pub fn connector_ways(
         }
         squared = squared.or(Some((q, !law.seats.is_empty())));
     }
-    // ...else the fill again with each band walled past a squared leg's whole reach (the long leg's half and its pad), so no bend
+    // else the fill again with each band walled past a squared leg's whole reach (the long leg's half and its pad), so no bend
     // the squaring drops stands near enough a band for its leg to cut one
     if squared.is_some() {
         let reach = BENDS.2 / 2.0 + 1.0 + LEG_PAD_FT;

@@ -437,7 +437,7 @@ fn indented(line: &str) -> bool {
 
 // Where the block starting at line `at` ends: its indented lines, and a blank run only where an indented line follows it (old features
 // wrote a task's notes in paragraphs); the blank lines after it are not its own.
-fn block_end(lines: &[&str], at: usize) -> usize {
+pub(super) fn block_end(lines: &[&str], at: usize) -> usize {
     let mut end = at + 1;
     let mut i = at + 1;
     while i < lines.len() {

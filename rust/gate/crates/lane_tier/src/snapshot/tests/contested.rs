@@ -1,5 +1,5 @@
-// One failing test placed on two changes (`red/contested.rs`), as `check-3716` of 2026-12-23 was: its own file is one change's, and a
-// path its message names another's. The one it turns red at is ejected, and the other is not.
+// One failing test placed on two changes (`red/contested.rs`): its own file is one change's, and a path its message names another's.
+// The one it turns red at is ejected, and the other is not.
 
 use super::*;
 

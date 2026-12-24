@@ -1,0 +1,1099 @@
+{
+  "steps": [
+    {
+      "step": "builder-checks: rust base",
+      "does": "finds the commit the change is read from",
+      "catches": "a change judged against the wrong base",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "later": "nothing after it can be asked without it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-checks: rust comments",
+      "does": "tells a change of comments alone from one of code",
+      "catches": "a compile for a change that needs none",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "later": "it exists to spare the builder the compile",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-checks: rust format",
+      "does": "formats the changed Rust files",
+      "catches": "a red on format alone",
+      "seen": "3 of the six smallest tasks measured on 2026-11-28 ran again for format alone",
+      "minutes_day": 19.1,
+      "gb_min_day": 16.1,
+      "waited": "not measured",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "no reason recorded but its small cost: promotion could format once for all",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-checks:format"
+      ]
+    },
+    {
+      "step": "builder-checks: check spec-lint",
+      "does": "reads the spec files the change touches",
+      "catches": "an unlabeled figure in a spec",
+      "seen": "2 tasks, 14 figures, on 2026-12-01",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "later": "it stopped whole batches at validation",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-checks:check:spec-lint"
+      ]
+    },
+    {
+      "step": "builder-checks: check md-size",
+      "does": "reads the size of each document the change touches",
+      "catches": "a document past its size, which its readers load whole",
+      "seen": "not counted: it was asked at the hand-in before",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: about 600 runs of builder-checks a day at half a second; no line of it was in the log when this list was made",
+      "later": "not shown: it was the hand-in's question and moved here when the hand-in stopped asking",
+      "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08)",
+      "logged": [
+        "builder-checks:check:md-size"
+      ]
+    },
+    {
+      "step": "builder-checks: scripts/gates/builder-green.sh",
+      "does": "writes down which files the green was given on, for the hand-in to confirm",
+      "catches": "a hand-in that must run the checks again to know they passed",
+      "seen": "not counted: added with 516 T01, 2026-12-23",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: about 600 runs of builder-checks a day at half a second; no line of it was in the log when this list was made",
+      "later": "it replaces the hand-in's own checks, whose line took 3,442 minutes of a day, measured 2026-12-23 (make builder-steps-cost)",
+      "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-checks: check process-idents",
+      "does": "reads the process decisions the change touches",
+      "catches": "a citation or a decision's file that is not whole",
+      "seen": "4 tasks on 2026-12-09 (477 T292)",
+      "minutes_day": 40,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "GUESS: about 4 s, measured 2026-12-09, times about 600 runs a day; the program it builds first is counted in tool-build",
+      "later": "it ejected tasks at validation",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-checks:check:process-idents"
+      ]
+    },
+    {
+      "step": "builder-checks: check comment-form",
+      "does": "reads the changed lines' comment form",
+      "catches": "a /// or //! comment",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "later": "no reason recorded: promotion could rewrite them once for all",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-checks:check:comment-form"
+      ]
+    },
+    {
+      "step": "builder-checks: rust test --reaching",
+      "does": "builds and runs the changed crates' tests that reach the change",
+      "catches": "a change that fails its own tests",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 3950.7,
+      "gb_min_day": 1044.9,
+      "waited": "not measured",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), the dependents' tests and every test build among them",
+      "later": "a fault here breaks develop for every builder who starts from it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-checks:test",
+        "builder-checks:build"
+      ]
+    },
+    {
+      "step": "builder-checks: rust check --dependents",
+      "does": "compiles the crates built on a changed one",
+      "catches": "a crate that no longer compiles",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "promotion compiles the crates its change holds; the develop-to-main gate builds every crate",
+      "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "builder-checks: rust test --dependents",
+      "does": "runs the dependents' tests that reach the change",
+      "catches": "a dependent crate's test the change breaks",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "the develop-to-main gate runs every crate's tests; the promotion runs a crate whose declared reads moved",
+      "approved": "taken out by 516 T03 on the GM's words of 2026-11-29 (specs/461-landing-lane/request.md: the crates built on a changed crate are retested at develop-to-main, absent precedent) and of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md: never retest without a strong reason); docs/process/audits/builder-dependents-tests.md",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "builder-checks: waits and builds",
+      "does": "waits for a build slot or a compiler token, builds the checks' own program, mends a broken link, waits for a build another tree is making",
+      "catches": "too many compiles at once for the machine's memory",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1511.5,
+      "gb_min_day": 228.3,
+      "waited": "not measured",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "the machine runs out of memory without the slots",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-checks:slot-wait",
+        "builder-checks:slot-tell",
+        "builder-checks:slot-small",
+        "builder-checks:tool-build",
+        "builder-checks:link-heal",
+        "builder-checks:tool-wait"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "builder-checks: rust lint",
+      "does": "lints the changed crates",
+      "catches": "a lint fault",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "validation lints once for all and one fix-up mends it",
+      "approved": "taken out, the GM 2026-11-28 (specs/462-efficiency-backlog/request.md: \"any amount of time that we spend fixing lint errors in the builders affects our task throughput\"); put back 2026-11-30 by 464 T123 and taken out again by 464 T153",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "builder-checks: rust cover",
+      "does": "measures the changed crates' coverage",
+      "catches": "a line no test reaches",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "validation measures it once for all",
+      "approved": "taken out, the GM 2026-12-18: \"builders are instructed to write unit tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled\" (489 T69)",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "builder-checks: rust test --cover-next",
+      "does": "builds the tests for the coverage run",
+      "catches": "a line no test reaches",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "validation measures it once for all",
+      "approved": "taken out, the GM 2026-12-18: \"builders are instructed to write unit tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled\" (489 T69)",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "builder-checks: check audit-register",
+      "does": "looks for a new mechanism with no audit entry",
+      "catches": "a mechanism with no entry",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "the push asks it once for all",
+      "approved": "taken out by 462 T592 on the GM's words of 2026-11-29 (specs/462-efficiency-backlog/request.md, \"the hand-in's checks belong at the develop-to-main promotion, not in the builder\")",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "builder-done: end",
+      "does": "the hand-in whole, every row below within it",
+      "catches": "nothing of its own",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 3542.7,
+      "gb_min_day": 654.4,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:end"
+      ]
+    },
+    {
+      "step": "builder-done: found",
+      "does": "finds the task's tree",
+      "catches": "a hand-in of a tree the task does not hold",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 10.1,
+      "gb_min_day": 2.0,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:found"
+      ]
+    },
+    {
+      "step": "builder-done: ready",
+      "does": "reads the tree's start and asks what refuses it",
+      "catches": "a tree not fit to hand in",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 26.8,
+      "gb_min_day": 4.0,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:ready"
+      ]
+    },
+    {
+      "step": "builder-done: fetch",
+      "does": "fetches origin, where hand-ins start from it",
+      "catches": "work put on an old origin",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "0 on 2026-12-22: not run",
+      "later": "not run while hand-ins go onto staging",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:fetch"
+      ]
+    },
+    {
+      "step": "builder-done: base",
+      "does": "reads staging's tip",
+      "catches": "work put on an old tip",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1.2,
+      "gb_min_day": 0.8,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), before the line it waits in was live",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:base"
+      ]
+    },
+    {
+      "step": "builder-done: resume",
+      "does": "takes up a hand-in that stopped",
+      "catches": "the work done over",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 7.5,
+      "gb_min_day": 0.9,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:resume"
+      ]
+    },
+    {
+      "step": "builder-done: apply",
+      "does": "puts the work onto staging's tip",
+      "catches": "work that does not apply",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 94.2,
+      "gb_min_day": 11.8,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:apply"
+      ]
+    },
+    {
+      "step": "builder-done: part sweep",
+      "does": "removes stray profile files",
+      "catches": "a profile file committed",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 14.8,
+      "gb_min_day": 2.5,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:apply:sweep"
+      ]
+    },
+    {
+      "step": "builder-done: part scratch",
+      "does": "commits the work to a scratch commit",
+      "catches": "work lost by a stopped hand-in",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 56.6,
+      "gb_min_day": 7.3,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:apply:scratch"
+      ]
+    },
+    {
+      "step": "builder-done: part detach",
+      "does": "moves the tree to the tip",
+      "catches": "nothing of its own",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 16.1,
+      "gb_min_day": 4.6,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:apply:detach",
+        "builder-done:carry:detach"
+      ]
+    },
+    {
+      "step": "builder-done: part pick",
+      "does": "applies the work there",
+      "catches": "a conflict",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 32.0,
+      "gb_min_day": 7.1,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:apply:pick",
+        "builder-done:carry:pick"
+      ]
+    },
+    {
+      "step": "builder-done: settle",
+      "does": "resolves what the rules can and looks for conflict markers",
+      "catches": "a conflict marker committed",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 42.6,
+      "gb_min_day": 11.0,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:settle",
+        "builder-done:generate",
+        "builder-done:page",
+        "builder-done:render"
+      ]
+    },
+    {
+      "step": "builder-done: first-pass",
+      "does": "asks the refusals below, each an ask",
+      "catches": "what each of them names",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 401.7,
+      "gb_min_day": 64.9,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), its asks within it",
+      "later": "each ask is weighed in its own row",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:first-pass",
+        "builder-done:pass:review-gate.sh",
+        "builder-done:pass:claims-gate.sh",
+        "builder-done:pass:entry-gate.sh",
+        "builder-done:pass:plan-gate.sh"
+      ]
+    },
+    {
+      "step": "builder-done: ask wording",
+      "does": "asks whether a task of words alone changed code",
+      "catches": "code landed with no review",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "counted in first-pass; GUESS: it reads text and starts no program",
+      "later": "only the builder can answer it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-done: ask process_exits",
+      "does": "asks which rule of a decision a changed refusal is",
+      "catches": "a rule changed with its decision left as it was",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "counted in first-pass; GUESS: it reads text and starts no program",
+      "later": "only the builder can answer it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-done: ask completes",
+      "does": "asks whether a measurement's task leaves work unbuilt",
+      "catches": "a task ticked with its work not done",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "counted in first-pass; GUESS: it reads text and starts no program",
+      "later": "only the builder can answer it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-done: ask review_again",
+      "does": "asks for a repair's review again",
+      "catches": "ejected work handed in under its old review",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "counted in first-pass; GUESS: it reads text and starts no program",
+      "later": "only the builder can answer it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-done: ask decisions",
+      "does": "asks for the message's Decisions list",
+      "catches": "a choice nobody reviews",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "counted in first-pass; GUESS: it reads text and starts no program",
+      "later": "only the builder can answer it",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": []
+    },
+    {
+      "step": "builder-done: tick",
+      "does": "ticks the task and archives its lines",
+      "catches": "a landed task left open",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 72.7,
+      "gb_min_day": 24.7,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:tick",
+        "builder-done:tick:tick",
+        "builder-done:tick:root",
+        "builder-done:tick:report"
+      ]
+    },
+    {
+      "step": "builder-done: part stage",
+      "does": "stages the work",
+      "catches": "a file left out",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 51.5,
+      "gb_min_day": 14.9,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:tick:stage"
+      ]
+    },
+    {
+      "step": "builder-done: part index",
+      "does": "writes the archive's index",
+      "catches": "an archive with no index",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 2.1,
+      "gb_min_day": 2.0,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:tick:index"
+      ]
+    },
+    {
+      "step": "builder-done: commit",
+      "does": "commits the work",
+      "catches": "nothing: it is the hand-in",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 52.6,
+      "gb_min_day": 11.4,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:commit"
+      ]
+    },
+    {
+      "step": "builder-done: swap",
+      "does": "moves staging to the commit",
+      "catches": "nothing: it is the hand-in",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1.0,
+      "gb_min_day": 1.8,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:swap"
+      ]
+    },
+    {
+      "step": "builder-done: carry",
+      "does": "puts the commit onto a tip that moved meanwhile",
+      "catches": "a hand-in begun over",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 56.6,
+      "gb_min_day": 13.7,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:carry",
+        "builder-done:carry:log"
+      ]
+    },
+    {
+      "step": "builder-done: keep",
+      "does": "keeps the commit, frees the tree, names the next task",
+      "catches": "a tree left held",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 177.7,
+      "gb_min_day": 19.8,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), its parts counted again beside it",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:keep",
+        "builder-done:keep:next",
+        "builder-done:keep:release",
+        "builder-done:keep:refs",
+        "builder-done:keep:log",
+        "builder-done:keep:marks",
+        "builder-done:keep:arbiter"
+      ]
+    },
+    {
+      "step": "builder-done: lane-start",
+      "does": "starts the lane's runner",
+      "catches": "work handed in with no runner",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 4.4,
+      "gb_min_day": 0.0,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:lane-start"
+      ]
+    },
+    {
+      "step": "builder-done: direct",
+      "does": "says in the log that a hand-in went by the direct road",
+      "catches": "nothing of its own",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "0 on 2026-12-22: no line in the log",
+      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:direct"
+      ]
+    },
+    {
+      "step": "builder-done: waits and builds",
+      "does": "waits for a build slot and builds the hand-in's own checks program, waits for a build another tree is making",
+      "catches": "the hand-in judged by checks older than the work",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1471.4,
+      "gb_min_day": 322.5,
+      "waited": "blocking",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown; 516 T01 takes the build out",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "builder-done:slot-wait",
+        "builder-done:slot-tell",
+        "builder-done:slot-small",
+        "builder-done:tool-build",
+        "builder-done:build",
+        "builder-done:test",
+        "builder-done:format",
+        "builder-done:tool-wait"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "brief",
+      "does": "the block a builder starts from, with the commands it names",
+      "catches": "a builder working by no rule",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder reads it before anything else",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-done",
+        "census",
+        "claims-triage",
+        "crate-checks",
+        "decide",
+        "guard-messages",
+        "lint-fix",
+        "measure-compare",
+        "plan-delta",
+        "plan-section",
+        "sampler-report",
+        "task-add",
+        "task-time",
+        "tier-counts",
+        "wait-reply",
+        "where-time"
+      ]
+    },
+    {
+      "step": "read: scripts/container/builder/common.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-brief",
+        "builder-checks",
+        "builder-done",
+        "closing-checks",
+        "comment-form-fix",
+        "crate-checks",
+        "decide",
+        "guard-messages",
+        "hooks-test",
+        "land",
+        "plan-section",
+        "rust-test",
+        "static",
+        "switches",
+        "task-add",
+        "tiers",
+        "wait-reply"
+      ],
+      "bytes": 14810
+    },
+    {
+      "step": "read: scripts/container/builder/common-end.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "arbiter-fix-done",
+        "builder-checks",
+        "builder-done",
+        "repair-moot",
+        "task-add"
+      ],
+      "bytes": 7397
+    },
+    {
+      "step": "read: scripts/container/builder/fix.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28); for the rest nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-checks",
+        "builder-done",
+        "crate-checks",
+        "decide",
+        "plan-delta",
+        "task-add",
+        "wait-reply"
+      ],
+      "bytes": 5376
+    },
+    {
+      "step": "read: scripts/container/builder/measurement.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "decide",
+        "task-add"
+      ],
+      "bytes": 3738
+    },
+    {
+      "step": "read: scripts/container/builder/build-half.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [],
+      "bytes": 1611
+    },
+    {
+      "step": "read: scripts/container/builder/closing-half.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-done",
+        "builder-tree",
+        "crate-checks"
+      ],
+      "bytes": 1144
+    },
+    {
+      "step": "read: scripts/container/builder/fixup.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-done",
+        "builder-next",
+        "crate-checks",
+        "lint-fix",
+        "task-add",
+        "tier-review"
+      ],
+      "bytes": 6401
+    },
+    {
+      "step": "read: scripts/container/builder-report-format.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-checks",
+        "builder-done",
+        "claims-owed",
+        "task-add"
+      ],
+      "bytes": 7178
+    },
+    {
+      "step": "read: .claude/agents/builder.md",
+      "does": "read by each builder it is for, with the commands it names",
+      "catches": "a builder that does not know the rule it holds",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 5,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "later": "a builder's rules are read by the builder",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [],
+      "commands": [
+        "builder-brief"
+      ],
+      "bytes": 1904
+    },
+    {
+      "step": "make rust-test",
+      "does": "tests of the modules being changed, run while the work goes on",
+      "catches": "a fault in the change before the whole check",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 1045.7,
+      "gb_min_day": 220.4,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 454 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make rust-test"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make task-add",
+      "does": "files a task for what a builder found and left",
+      "catches": "a fault found and lost",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 728.7,
+      "gb_min_day": 67.1,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 210 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make task-add"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make hooks-test",
+      "does": "every guard's suite; common.md tells a builder not to run it",
+      "catches": "a guard broken by the change, which the landing tier asks once for all",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 374.5,
+      "gb_min_day": 52.1,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 10 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make hooks-test"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make decide",
+      "does": "bundles a plan section for its review",
+      "catches": "a plan section reviewed with parts of its form missing",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 290.8,
+      "gb_min_day": 51.1,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 316 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make decide"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make plan-section",
+      "does": "prints a task's own plan section",
+      "catches": "a builder reading the whole plan",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 98.1,
+      "gb_min_day": 11.5,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 355 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make plan-section"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make crate-checks",
+      "does": "every check of a crate, coverage too; common.md keeps it for a coverage repair",
+      "catches": "a line no test drives",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 85.1,
+      "gb_min_day": 0.0,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 6 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make crate-checks"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make guard-messages",
+      "does": "runs a changed guard's suite and judges its wordings",
+      "catches": "a refusal's wording nobody read",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 81.8,
+      "gb_min_day": 19.3,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 38 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make guard-messages"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make wait-reply",
+      "does": "waits for a review's reply",
+      "catches": "a wait longer than the reply took",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 58.6,
+      "gb_min_day": 7.5,
+      "waited": "blocking",
+      "measured": "2026-12-22, the 44 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make wait-reply"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make plan-delta",
+      "does": "bundles the changed plan sections for a review",
+      "catches": "a plan changed after its review",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 35.4,
+      "gb_min_day": 5.4,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 60 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make plan-delta"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make claims-triage",
+      "does": "bundles the research claims whose pages or code moved",
+      "catches": "a claim the code no longer meets",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "the hand-in writes the session an owed line, and the lane holds the change while a claim is owed",
+      "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "make tiers",
+      "does": "prints which tier asks which review",
+      "catches": "a review asked at the wrong tier",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "nothing to catch: the brief says the review tier",
+      "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
+      "logged": [],
+      "state": "out"
+    },
+    {
+      "step": "make switches",
+      "does": "prints the project's switches",
+      "catches": "a decision made under the wrong switch",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 21.5,
+      "gb_min_day": 7.2,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 15 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make switches"
+      ],
+      "logged_only": true
+    },
+    {
+      "step": "make builder-next",
+      "does": "names a fix-up's next task",
+      "catches": "a fix-up that skips a task",
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 6.2,
+      "gb_min_day": 0.2,
+      "waited": "not measured",
+      "measured": "2026-12-22, the 13 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "later": "not shown",
+      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "logged": [
+        "make builder-next"
+      ],
+      "logged_only": true
+    }
+  ]
+}

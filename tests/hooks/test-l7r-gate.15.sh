@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-l7r-gate.15.sh - the fifteenth shard of l7r-gate.sh's suite: A PROMOTION WAITS BEHIND NO OLDER TIP'S BUILD (502 T67,
-# scripts/hooks/lib/tool-source.sh's `tools_leave` and `tools_staging_wait`). Shard 6's scratch checkout, a builder's tree beside the
-# coordinator's with the tools on, and its two fake cargos: the tree's own build answers `own`, the tools' `develop <VERSION>`.
+# scripts/hooks/lib/tool-source.sh's `tools_leave` and `tools_staging_wait`). Shard 6's scratch checkout, the lane's tree (a
+# builder's waits for no build and makes none) beside the coordinator's with the tools on, and its two fake cargos: the tree's own build answers `own`, the tools' `develop <VERSION>`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -28,9 +28,9 @@ printf '[package]\nname = "k"\n\n[dependencies.l7r_shared]\npath = "../../../gua
 printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
-C="$M/.worktrees/coordinator"; L="$M/.worktrees/b1"
+C="$M/.worktrees/coordinator"; L="$M/.worktrees/land"
 git -C "$M" worktree add -q --detach "$C"
-# the registry as the pool writes it (serde_json, pretty): the builder's tree, then the coordinator's
+# the registry as the pool writes it (serde_json, pretty): the lane's tree, then the coordinator's
 printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "476",\n      "tasks": [\n        "T69"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$L" "$C" > "$M/.git/builder-pool.json"
 # develop <version> [<file> <text>]: develop moved one commit, its VERSION <version>, and <file> (a tool source) rewritten where named
 develop() {
@@ -58,7 +58,7 @@ TOOLS="$TMP/tools"
 export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" OWN_CALLS="$TMP/own-calls" \
   L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
 refresh() { L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$C/scripts/gates/l7r-gate.sh" > /dev/null 2>&1; }  # the runners' query: waits
-# tree [<rev>]: the builder's tree afresh at <rev> (develop), its own target empty, as a handout leaves it
+# tree [<rev>]: the lane's tree afresh at <rev> (develop), its own target empty, as a handout leaves it
 tree() {
   git -C "$C" worktree remove --force "$L" 2>/dev/null; rm -rf "$L" "$TMP/b1-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$L" "${1:-develop}" 2>/dev/null
@@ -115,7 +115,7 @@ look9() { slots9 L7R_TOOLS_DIR="$TOOLS" HOME="$TMP" "$@" bash "$C/scripts/hooks/
 said() { local _; for _ in $(seq 300); do grep -q "$1" "$2" 2>/dev/null && { echo yes; return 0; }; sleep 0.1; done; echo no; }  # <words> <file>: in it within 30 s
 in_line() { said "waiting on a compiler token.*staging's ${1:0:10}" "$TOOLS/build.log"; }
 tip9() { BASE=staging staging "$1" rust/gate/lib.rs "$1"; ST=$(git -C "$C" rev-parse staging); }
-# at9 <file> [VAR=value ...]: a gate call of the builder's tree, detached: AT9 its pid, its answer in <file>, what it says in <file>.err
+# at9 <file> [VAR=value ...]: a gate call of the lane's tree, detached: AT9 its pid, its answer in <file>, what it says in <file>.err
 at9() { local f=$1; shift; slots9 L7R_GATE_TARGET="$TMP/b1-target" "$@" "$L/scripts/gates/l7r-gate.sh" x > "$f" 2> "$f.err" & AT9=$!; }
 ended9() { local _; for _ in $(seq 300); do kill -0 "$1" 2>/dev/null || { echo ended; return 0; }; sleep 0.1; done; kill "$1"; echo waiting; }
 

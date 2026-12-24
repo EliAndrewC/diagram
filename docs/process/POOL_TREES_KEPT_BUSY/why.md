@@ -38,7 +38,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   unsaid is found only by someone who misses it.
 - **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the
   coordinator's pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are
-  held (`L7R_BUILDERS`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own
+  held (the setting `builders`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own
   tree are outside the count, and so is a tree held idle: its builder ended, the runner's or the session's own, no brief
   since and no live builder in it) and a pick is there - a READY entry, a lane repair or an open task no queue line names. A free
   tree belongs to no feature, so every queue of the coordinator's tree is read. A `queue.txt` in another form (the page
@@ -85,7 +85,13 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   list the GM named. A list whose every task is done hands out nothing else until a new list, `CLEAR=1` or `make pool-resume`;
   the runner says it twice, on `develop` as a wake asking for the next list and on main as information that wakes no one, and a
   list set again before it lands keeps that landing's saying owed.
-- **`runner_dispatches`: a builder's finish need not wake the coordinator to fill its tree.** With the knob `run-dispatch` at
+- **`runner_dispatches`: a builder's finish need not wake the coordinator to fill its tree.** At the `staged` base the runner is
+  promotion's, since validation can be held or off for days (the GM, 2026-12-23); elsewhere it is validation's. With no run list
+  it works the ranking, no list having to be kept filled: it leaves a documentation task or tree, whose builder is started
+  apart with its scripts' memory capped, and hands no refused task to the session, but waits longer after each refusal past the third,
+  ten minutes at most (GUESSes). None is started within 2,560 MiB of the container's limit or past a 10% stall (GUESSes, the settings
+  `start-room-mib` and `start-stall-pct`). An end that owes something is left unread till there is room, since it is read once, and a red
+  promotion's repair waits as the runner's own and is briefed first; one restarted for a joined ejection asks none. With the knob `run-dispatch` at
   `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree frees, and the
   run's lane repairs too, a refused repair held back by its own name, never its task's; the session's own walk passes those
   picks over while the runner lives, but a pick the runner gave back after a refusal under this list, which is the session's to

@@ -75,7 +75,9 @@ pub const EVENTS: [&str; 61] = [
     // `commit`
     "spec-taken",
     // a snapshot batch's red check run again alone over its crates on `staging`'s tip before a repair or eject is owed for it: `batch`,
-    // `n`, `snapshot`, `frozen`, `staging`, `units`, `step`, `crates`, `code`, `attempt`; at `code` 0 the repair is dropped
+    // `n`, `snapshot`, `frozen`, `staging`, `units`, `step`, `crates`, `code`, `attempt`; at `code` 0 the repair is dropped. Or, with `tier`,
+    // a repair's red tests run on that tip by the correctness tier before its builder is started (`lane_tier/src/snapshot/red/tip.rs`):
+    // `id`, `snapshot`, `repair`, `staging`, `checks`, `code`, `minutes`, `attempt`; at `code` 0 the repair is answered moot
     "recheck",
     // a snapshot batch's first pass refused on rows naming no change but naming files: `batch`, `n`, `frozen`, `rows`, `files`, `owners`,
     // `checks` (those refusing), `attempt`. The batch ends, and no batch forms again on `frozen`, nor on a later tip of `develop` that

@@ -54,7 +54,7 @@ use l7r_lane::builder_brief::{
 };
 use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
-use l7r_queue::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
+use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
 use l7r_records::features::{lookup, marks};
 use serde_json::json;
 
@@ -270,97 +270,8 @@ fn plan_read(task: &str) -> String {
     format!("Read plan sections by `make plan-section T={task}` only, never grep, sed or Read plan.md or plan-done.md.\n")
 }
 
-// The words that take the brief's tree. An integrate repair's handout leaves its conflict in the tree, since resolving it is that
-// builder's job, and so does any brief that is no repair, over its task's own done commit.
-fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) -> Vec<String> {
-    let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
-    // the staged setting's integrate repairs stand at `staging`: main merged in, or the change reverted, its conflict kept
-    if let Some(keep) = repair.and_then(staged_keep) {
-        words.push(format!("{}{STAGING}", builder_tree::AT));
-        words.extend(keep);
-        return words;
-    }
-    // its other repairs stand there too, their ejected changes applied uncommitted: at develop's tip, which can hold the change
-    // committed while staging holds it reverted, the hand-in would carry only the fix
-    if let Some(pick) = repair.filter(|_| staged).and_then(staged_pick) {
-        words.push(format!("{}{STAGING}", builder_tree::AT));
-        words.push(pick);
-        return words;
-    }
-    // a brief that is no repair keeps its task's own done commit's conflict too: a build half kept off `staging` meets the work
-    // that landed since at its closing half's handout, whose builder is the one to resolve it. Refused instead, the tree is put
-    // back and no builder can be given it.
-    if repair.is_none() || repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
-        words.push(builder_tree::CONFLICT_KEPT.to_owned());
-    }
-    // a batch's fix-up starts at the batch as carried, building on no done commit
-    if let Some(r) = repair.filter(|r| r.kind == repairs::FIXUP) {
-        words.push(format!("{}{}", builder_tree::AT, r.at));
-    }
-    words
-}
-
 // The branch a staged integrate repair's handout stands at.
 pub(super) const STAGING: &str = "refs/heads/staging";
-
-// The words a staged integrate repair's handout at `staging` adds after its start: what is merged, reverted or picked there with
-// its conflict kept, or no words where the red is mended on top. None for an entry that does not start at `staging`, which builds
-// on its done commits as any repair's handout does (a `with` entry's among them: its base is the handout's start, `develop`'s tip
-// in the staged setting).
-fn staged_keep(r: &Repair) -> Option<Vec<String>> {
-    if r.kind != repairs::INTEGRATE {
-        return None;
-    }
-    match r.why.as_str() {
-        "main" if r.main.is_empty() => Some(Vec::new()),
-        "main" => Some(vec![format!("{}merge:{}", builder_tree::KEEP, r.main)]),
-        "revert" => Some(
-            r.changes
-                .first()
-                .map(|c| format!("{}revert:{c}", builder_tree::KEEP))
-                .into_iter()
-                .collect(),
-        ),
-        // Nothing to keep, the red mended on top of `staging`:
-        // - a red batch of develop's own commits alone, no hand-in among them: they are already on `staging`;
-        // - develop's own red, or a spent fix-up's findings: at develop's tip with main merged as its base, the handout would be
-        //   refused while main does not merge onto develop, and develop cannot move until this repair is made;
-        // - the hand-ins' red behind a red merge of main: the code it mends is on `staging` alone;
-        // - an eject whose stacked revert reached past its files: nothing is reverted.
-        _ if r.alone()
-            || [
-                staged::WHY_DEVELOP,
-                staged::WHY_SPENT,
-                staged::WHY_HAND_INS,
-                staged::WHY_ON_TOP,
-            ]
-            .contains(&r.why.as_str()) =>
-        {
-            Some(Vec::new())
-        }
-        // an ended batch's stopped carry: the kept delta picked onto `staging`, its conflict kept for the builder
-        staged::WHY_ENDED => Some(vec![format!(
-            "{}{}:{}",
-            builder_tree::KEEP,
-            builder_tree::keep::PICK,
-            r.changes.join(",")
-        )]),
-        _ => None,
-    }
-}
-
-// The keep of a repair's ejected changes at `staged`: `keep=pick:<sha>,...`, none for an integrate entry (its own keep or its
-// conflict-kept build), a fix-up (at its batch) or an entry ejecting nothing.
-fn staged_pick(r: &Repair) -> Option<String> {
-    (r.kind != repairs::INTEGRATE && r.kind != repairs::FIXUP && !r.changes.is_empty()).then(|| {
-        format!(
-            "{}{}:{}",
-            builder_tree::KEEP,
-            builder_tree::keep::PICK,
-            r.changes.join(",")
-        )
-    })
-}
 
 // What a light tree's block says of it.
 const LIGHT_LINE: &str =
@@ -392,6 +303,8 @@ fn block(
     // could not tell whose an entry was. A repair's task names its feature already (`464:T169` -> `464-t169-`).
     let first = a.task.split(',').next().unwrap_or(a.task);
     let scratch = scratch(key, first);
+    // the marker holds every task; a repair's other lines name a long list by its entry
+    let named = repair_fit::tasks(a.task, fixing);
     let marker = Marker {
         feature: key.to_owned(),
         task: a.task.to_owned(),
@@ -410,7 +323,7 @@ fn block(
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
         format!(
-            "{} and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.",
+            "{}. No claims step: the promotion asks it. Review tier: builder.",
             a.plan.map_or_else(
                 || format!(
                     "the plan section, `make decide`, the plan review (`make plan-delta F={key}`)"
@@ -421,7 +334,8 @@ fn block(
     } else {
         listed.clone()
     };
-    let (first_tier, wait) = checks_line::first_tier(a.kind, tier.at_builder(), fixing, crates);
+    let kind = (a.kind, builder_pool::is_light(tree));
+    let (first_tier, wait) = checks_line::first_tier(kind, tier.at_builder(), fixing, crates);
     let (stop, checks) = match a.kind {
         // the tick at the landing asks every task's section, a measurement's too, so the measurement writes it and has it reviewed:
         // one rule for every kind's landing
@@ -454,6 +368,8 @@ fn block(
         _ => (
             match a.procedure.filter(|p| p.replaces) {
                 Some(p) => p.stop(),
+                // a repair's block has no SHAPE line: its REPAIR line says the work, and `common.md` when a test runs first
+                None if fixing.is_some() => format!("STOP POINT (fix): the REPAIR line's work, its tests with it - then {closes}"),
                 None => format!("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then {closes}"),
             },
             first_tier,
@@ -468,7 +384,7 @@ fn block(
         "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
-        a.task,
+        named.held,
         tree.display(),
         // a `why` `main` repair has no feature directory to export
         if key == MAIN_KEY {
@@ -480,11 +396,12 @@ fn block(
         // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
         a.kind,
         scratch,
-        // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure
+        // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure;
+        // and `common.md` tells a repair's builder how a section is read
         match a.procedure {
             Some(p) if p.replaces => p.line(),
             Some(p) => format!("{}{}", plan_read(a.task), p.line()),
-            None if a.kind == repairs::FIXUP || key == MAIN_KEY => String::new(),
+            None if fixing.is_some() || key == MAIN_KEY => String::new(),
             None => plan_read(a.task),
         }
     );
@@ -545,7 +462,7 @@ fn block(
     };
     if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
-        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim. No hand `git commit` or second commit.", a.task, r.at);
+        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {} onto it. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim.", named.hand_in, r.at);
     } else {
         // a measurement's landing ticks every task of T=, so its MSG accounts for each (`land/hand_in/completes.rs`)
         let account = if a.kind == "measurement" {
@@ -562,12 +479,19 @@ fn block(
                 asks.join(" ")
             )
         };
-        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"{fix}` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
+        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"{fix}` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", named.hand_in);
+    }
+    // a fix-up files nothing (its STOP POINT)
+    if a.kind != repairs::FIXUP {
+        let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<title, paths, figures>\"`.");
     }
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating
     // session, which is for orchestration, is not filled with reports
-    let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<title, paths, figures>\"`.\nREPORT to <git common dir>/l7r-reports/{}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
-    out
+    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
+    match fixing {
+        Some(r) => repair_fit::fitted(out, r),
+        None => out,
+    }
 }
 
 // The report file's name of a brief, read too by what briefs a stopped task again.
@@ -707,10 +631,22 @@ pub(crate) fn hinted(
     let earlier = handoffs::earlier(held_key, held_tasks, &common);
     // A `why` `main` repair is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
-    let (name, all) = match spec_of(&clone, &key, main, env.staged) {
+    let (name, mut all) = match spec_of(&clone, &key, main, env.staged) {
         Ok(read) => read,
         Err(why) => return refused(why),
     };
+    // a close-out's round filed and committed in its own tree alone is put onto staging, then read there
+    let unfiled = |t: &&String| {
+        let own = || waits::own_line(cwd, &clone, &key, t);
+        task_line(&all, t).is_none() && own().is_some_and(|(_, _, committed)| committed)
+    };
+    if !a.close_out.is_empty() && bundle.iter().any(|t| unfiled(&t)) {
+        match close_out::filed(cwd, &clone, env) {
+            Ok(note) => notes.push_str(&note),
+            Err(why) => return refused(why),
+        }
+        all = spec_of(&clone, &key, main, env.staged).map_or(all, |(_, now)| now);
+    }
     let mut lines = Vec::new();
     // a batch's fix-up reads no task's line: its tasks are the batch's, another feature's among them (the module's doc)
     let read = if a.kind == repairs::FIXUP || main {
@@ -722,10 +658,11 @@ pub(crate) fn hinted(
         // another feature's task of a repair spanning features: `<feature>:<task>`, its line read in its own feature
         let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
         let line = if f == key {
-            task_line(&all, id).ok_or_else(|| unlined(&clone, &name, &key, id, env.staged))
+            task_line(&all, id).ok_or_else(|| unlined((cwd, &clone), &name, &key, id, env.staged))
         } else {
             spec_of(&clone, f, false, env.staged).and_then(|(other, text)| {
-                task_line(&text, id).ok_or_else(|| unlined(&clone, &other, f, id, env.staged))
+                task_line(&text, id)
+                    .ok_or_else(|| unlined((cwd, &clone), &other, f, id, env.staged))
             })
         };
         match line {
@@ -736,7 +673,8 @@ pub(crate) fn hinted(
     // a ticked task is no work to brief, so it is refused before any tree is taken; a lane repair is briefed for its entry, which
     // `repair_of` found open
     if repair.is_none() {
-        if let Some(why) = ticked(&key, &lines).or_else(|| unlanded(&all, &lines)) {
+        let waits = || unlanded(&all, &lines).or_else(|| untimely(&lines));
+        if let Some(why) = ticked(&key, &lines).or_else(waits) {
             return refused(why);
         }
         // so is one whose line names standing evidence of being built, the withdrawal named, `BUILT_OK` its escape
@@ -856,7 +794,9 @@ pub(crate) fn hinted(
     let departed = if main || repair.is_some() || closing {
         None
     } else {
-        match departure(&clone, &common, &key, &bundle, &env.sched, env) {
+        // the runner's own brief: under its marker, or a process of its that holds the task's turn (`run_held::enter`)
+        let own = env.lane_agent || runs == Some(true);
+        match departure(&clone, &common, (&key, &bundle), own, env) {
             Ok(d) => d,
             Err(why) => return refused(why),
         }
@@ -900,9 +840,16 @@ pub(crate) fn hinted(
     }
     let sources = sources_of(&common, &key, &bundle);
     // the block's first line stays its marker
-    let resumed = |block: String| match &earlier {
-        Some(t) => block.replacen('\n', &format!("\n{}", handoffs::go_on(&common, t)), 1),
-        None => block,
+    let resumed = |block: String| {
+        let block = if repair.is_some() {
+            repair_fit::stamped(block, &env.now)
+        } else {
+            block
+        };
+        match &earlier {
+            Some(t) => block.replacen('\n', &format!("\n{}", handoffs::go_on(&common, t)), 1),
+            None => block,
+        }
     };
     reply(
         resumed(block(
@@ -950,8 +897,10 @@ mod close_out;
 mod departure;
 // a task's procedure, its tag, file and opening check; its ident rule is read by task-add too
 pub mod procedure;
+mod repair_fit;
 mod repair_lines;
 pub(crate) mod repair_of;
+mod taking;
 #[cfg(test)]
 mod tests;
 mod tools;
@@ -964,4 +913,5 @@ use handoffs::{handoff_of, sources_of};
 use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
 use repair_of::{one_builder, repair_of, unbriefed, RUNNER};
-use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait};
+use taking::take;
+use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait, untimely};

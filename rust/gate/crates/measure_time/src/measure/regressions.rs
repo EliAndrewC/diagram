@@ -18,7 +18,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::regresses::{self, Target};
-use l7r_queue::builder_queue::policy::bugfix;
+use l7r_lane::class_tags::bugfix;
 
 use super::events::{git, Raised};
 

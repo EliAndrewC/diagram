@@ -1,4 +1,4 @@
-// A prefix red on another case of the snapshot's hook suite (check-3479, 2026-12-21): T01 handed in with three changes after it, the
+// A prefix red on another case of the snapshot's hook suite: T01 handed in with three changes after it, the
 // snapshot red on the suite's case 1 and the bisection's first prefix on its case 12. The search ends there and the snapshot is run
 // again: held where case 1 is red twice - one owed line, nothing ejected, nothing run until `staging` moves, and the next snapshot
 // green moves `develop` - and promoted where it is not.

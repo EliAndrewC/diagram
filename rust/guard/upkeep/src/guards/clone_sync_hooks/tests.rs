@@ -311,6 +311,7 @@ fn the_world_is_the_develop_branch_layout() {
     );
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn an_edit_outside_the_tree_or_into_a_dirty_one_is_let_through() {
     let w = World::new("through");
@@ -544,6 +545,7 @@ fn a_clean_tree_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
     assert!(refused(&got, section), "{got:?}");
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
     let w = World::new("running");
@@ -565,6 +567,7 @@ fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
     ));
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn a_tree_behind_that_cannot_fast_forward_is_refused() {
     let w = World::new("ff");
@@ -577,6 +580,7 @@ fn a_tree_behind_that_cannot_fast_forward_is_refused() {
 }
 
 // Asserts SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded.
+// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn a_tree_behind_is_fast_forwarded() {
     let w = World::new("ff-ok");
@@ -589,6 +593,26 @@ fn a_tree_behind_is_fast_forwarded() {
     // `--hook`: a hook's run, so its steps are logged as the hook's and its gate queries build nothing
     let args = std::fs::read_to_string(w.gitdir.join("sync-args")).unwrap();
     assert_eq!(args, "sync-in --hook\n");
+}
+
+// The script's two waits under `--hook`, GitHub's and the lock's, and 10 s for its other steps end inside the time the hook gives the
+// whole sync, so a busy lock or a silent GitHub skips its step and never ends the sync. The 10 s is a GUESS: 25 of the 1,118 hook runs
+// of 2026-12-08 to 12-22 ran past it.
+// Asserts SYNC_IN_LOCK_BOUNDED.lock_wait_bounded.
+#[test]
+fn the_sync_s_own_waits_end_inside_the_hook_s_bound() {
+    let script = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../scripts/sync-with-main.sh"
+    );
+    let script = std::fs::read_to_string(script).unwrap();
+    let wait = |name: &str| -> u64 {
+        let set = format!("{name}=${{{name}:-");
+        let value = script.lines().find_map(|l| l.strip_prefix(&set)).unwrap();
+        value.trim_end_matches('}').parse().unwrap()
+    };
+    let waits = wait("SYNC_FETCH_SECS") + wait("SYNC_HOOK_LOCK_WAIT");
+    assert!(waits + 10 <= super::SYNC_BOUND_S, "{waits}");
 }
 
 #[test]
@@ -729,6 +753,7 @@ fn own_make_is_asked_by_bash_and_once_an_edit() {
 // The stale-base check's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the binary there
 // is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale gate rebuilt behind a held build slot would run the hook past
 // its timeout.
+// Asserts SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate.
 #[test]
 fn an_edits_gate_queries_build_no_gate() {
     let w = World::new("gate-no-build");

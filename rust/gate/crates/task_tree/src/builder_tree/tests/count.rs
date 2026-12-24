@@ -25,7 +25,7 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
     assert!(
         refused.stderr.starts_with("builder-tree: refused - no tree handed out: 2 builders' trees are held, at or past the builder count of 2")
             && refused.stderr.contains("held by 9001 T01 since")
-            && refused.stderr.ends_with("make sampler shows the readings that step the count back up\n"),
+            && refused.stderr.ends_with("make sampler shows the readings that step the count back up; no variable raises the count\nTo put 9001 T04 first of all for the next free place: make prioritize T=T04 F=9001\n"),
         "{}",
         refused.stderr
     );

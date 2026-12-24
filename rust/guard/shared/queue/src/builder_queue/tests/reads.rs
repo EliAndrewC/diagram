@@ -471,6 +471,23 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let held: Vec<_> = r.passed.iter().filter(|p| p.name == "451 T3").collect();
     assert_eq!(held.len(), 1);
     assert!(held[0].why.contains("a round-two pick"), "{}", held[0].why);
+    assert_eq!(policy::passed::gm_held(&r.passed), 1);
+    // Held until a time ahead, it is passed over with that time and waits on no go; once the time has come it is offered again
+    let until = |t: Option<u64>| {
+        let names = ["451 T3".to_owned()];
+        l7r_lane::pool_hold::set_until(&common, &names, ("the samples' days", "t"), t).unwrap();
+        policy::ranked(&clone, "")
+    };
+    let r = until(Some(32_472_144_000));
+    let why = r.passed.iter().find(|p| p.name == "451 T3");
+    assert_eq!(
+        why.map(|p| p.why.as_str()),
+        Some("held until 2999-01-01T00:00:00Z, make pool-hold (the samples' days; it lifts itself then, make pool-hold CLEAR=1 before)")
+    );
+    assert_eq!(policy::passed::gm_held(&r.passed), 0);
+    let r = until(Some(1));
+    assert!(r.passed.iter().all(|p| p.name != "451 T3"));
+    assert_eq!(tasks(&idle(&clone, 3)).0, "451 T3");
     let _ = dir;
 }
 
@@ -680,7 +697,6 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "2");
     let (_dir, clone) = world("walk-light", "T3 fix files=a\nT6 fix files=b\n", POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
@@ -706,7 +722,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         let runner = walk(
             runner_walk_in(
                 &clone,
-                (builders, l7r_base::builder_pool::lights()),
+                (builders, l7r_lane::tiers::lights(&common)),
                 &read,
                 |_| None::<String>,
             )
@@ -744,7 +760,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     let full = [busy(&l1), busy(&l2), busy(&b2)];
     assert_eq!(named(&full, 1), (quiet.clone(), quiet.clone()));
     // a light count of 0: the docs task is a Rust builder's, and a full Rust set is quiet
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    crate::builder_queue::light::record(&common, 0);
     assert_eq!(named(&[busy(&b2)], 3), (quiet.clone(), quiet.clone()));
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);
@@ -759,13 +775,13 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "1");
     let (_dir, clone) = world("walk-light-repair", "T3 fix files=a\n", POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
     );
     let common = clone.join(".git");
+    crate::builder_queue::light::record(&common, 1);
     let at = |name: &str| {
         let p = clone.join(".worktrees").join(name);
         std::fs::create_dir_all(&p).unwrap();

@@ -13,12 +13,14 @@ use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10}), without this tree's edits of [^;]*; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own \(489 (T6[56])\)";
+// The line of a build that lacks the tree's edits of the tool's own code too (`tools_kept_any`, the GM's ruling of 2026-12-23), whatever tool.
+const ANY: &str = r"l7r-(?:gate|guard): (?:l7r-(?:gate|rust) is )?a kept build, ([0-9a-f]{10}), (without what) this tree or its base changes";
 const BRIEF: &str = r"BUILDER-BRIEF (\d+) (T\d+(?:[,+ ]T\d+)*)";
 const MAKE: &str = r"make (?:-C \S+ )?([a-z][\w-]*)";
 // A transcript holds no run where its text lacks this.
-const MARK: &str = "develop's kept build";
+const MARKS: [&str; 2] = ["develop's kept build", "a kept build, "];
 
-// One run: its stamp, the task (none where no brief), the rule as the line names it (`T65` a paperwork command's, `T66` `l7r-rust`'s), the
+// One run: its stamp, the task (none where no brief), the rule as the line names it (`T65` a paperwork command's, `T66` `l7r-rust`'s, `any` the rest), the
 // kept build, the make and its transcript's name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Run {
@@ -59,7 +61,7 @@ fn body(c: &Value) -> String {
 // The runs of one transcript (`file` its name, `text` its lines) stamped within `[lo, hi]`.
 #[must_use]
 pub fn runs(file: &str, text: &str, (lo, hi): (f64, f64)) -> Vec<Run> {
-    let (line, brief, make) = (re(LINE), re(BRIEF), re(MAKE));
+    let (lines, brief, make) = ([re(LINE), re(ANY)], re(BRIEF), re(MAKE));
     let (mut task, mut calls, mut out, mut seen) =
         (None, HashMap::new(), Vec::new(), BTreeSet::new());
     for l in text.lines() {
@@ -84,8 +86,11 @@ pub fn runs(file: &str, text: &str, (lo, hi): (f64, f64)) -> Vec<Run> {
                 Some("tool_result") => {
                     let at = epoch_iso(stamp);
                     let text = body(&c);
-                    for m in line.captures_iter(&text).map_while(Result::ok) {
-                        let rule = m[2].to_owned();
+                    let found = lines
+                        .iter()
+                        .flat_map(|l| l.captures_iter(&text).map_while(Result::ok));
+                    for m in found {
+                        let rule = if m[2].starts_with('T') { &m[2] } else { "any" }.to_owned();
                         if !(lo <= at && at <= hi && seen.insert((stamp.to_owned(), rule.clone())))
                         {
                             continue;
@@ -145,7 +150,7 @@ pub fn read(dir: &Path, window: (f64, f64)) -> Vec<Run> {
     let mut out = Vec::new();
     for p in transcripts(dir, window.0) {
         let text = std::fs::read_to_string(&p).unwrap_or_default();
-        if text.contains(MARK) {
+        if MARKS.iter().any(|m| text.contains(m)) {
             let name = p
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
@@ -181,10 +186,11 @@ pub fn table(runs: &[Run]) -> String {
     let of = |rule: &str| episodes.iter().filter(|e| e.1 == rule).count();
     let _ = writeln!(
         out,
-        "episodes (task, rule, kept build): {} (T65 {}, T66 {})",
+        "episodes (task, rule, kept build): {} (T65 {}, T66 {}, any {})",
         episodes.len(),
         of("T65"),
-        of("T66")
+        of("T66"),
+        of("any")
     );
     let _ = writeln!(out, "tasks: {}", tasks.len());
     for (t, n) in tasks {

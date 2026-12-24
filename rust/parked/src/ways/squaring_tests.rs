@@ -1,4 +1,4 @@
-// The squaring's unit tests (feature 444 T30).
+// The squaring's unit tests.
 //
 // Research:
 //     the squaring's tests - NONE: fixtures and assertions, deciding nothing about the place

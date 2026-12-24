@@ -365,8 +365,13 @@ pub(crate) fn gone_targets(c: &Config, removed: &[PathBuf]) -> Vec<Item> {
     items(found, &live)
 }
 
-// Remove one entry, a directory's tree without following any symlink in it; whether it went.
+// Remove one entry, a directory's tree without following any symlink in it; whether it went. One holding the credential file stays: it is
+// asked here too, since a plan may be older than the file and a dead unit's paths (`dead.rs`) come from no plan [`items`] filters.
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn remove(item: &Item) -> bool {
+    if leftovers::credentials_kept(&item.path) {
+        return false;
+    }
     match std::fs::symlink_metadata(&item.path) {
         Ok(m) if m.is_dir() => std::fs::remove_dir_all(&item.path).is_ok(),
         Ok(_) => std::fs::remove_file(&item.path).is_ok(),
@@ -398,12 +403,12 @@ fn children(dir: &Path) -> Vec<(PathBuf, String, Metadata)> {
         .collect()
 }
 
-// `path` and everything under it, each `lstat`ed and handed to `visit`, never through a symlink: false as soon as `visit` says
+// `path` and everything under it, each handed to `visit` with its `lstat`, never through a symlink: false as soon as `visit` says
 // stop or a directory cannot be read.
-fn walk(path: &Path, mut visit: impl FnMut(&Metadata) -> bool) -> bool {
+fn walk(path: &Path, mut visit: impl FnMut(&Path, &Metadata) -> bool) -> bool {
     let mut stack: Vec<(PathBuf, Metadata)> = lstat(path).into_iter().collect();
     while let Some((p, m)) = stack.pop() {
-        if !visit(&m) {
+        if !visit(&p, &m) {
             return false;
         }
         if m.is_dir() {
@@ -425,7 +430,7 @@ fn lstat(p: &Path) -> Option<(PathBuf, Metadata)> {
 // The newest mtime at or under `path`; None where a directory in it cannot be read.
 pub(crate) fn newest(path: &Path) -> Option<SystemTime> {
     let mut latest = UNIX_EPOCH;
-    let read = walk(path, |m| {
+    let read = walk(path, |_, m| {
         latest = latest.max(m.modified().unwrap_or(UNIX_EPOCH));
         true
     });
@@ -434,13 +439,13 @@ pub(crate) fn newest(path: &Path) -> Option<SystemTime> {
 
 // Nothing at or under `path` modified at or after `cutoff`; a directory that cannot be read is not idle.
 fn idle(path: &Path, cutoff: SystemTime) -> bool {
-    walk(path, |m| m.modified().is_ok_and(|t| t < cutoff))
+    walk(path, |_, m| m.modified().is_ok_and(|t| t < cutoff))
 }
 
 // The blocks `path` and everything under it hold on disk, and the newest mtime there, in one walk (`make disk-audit`).
 pub(crate) fn measure(path: &Path) -> (u64, SystemTime) {
     let (mut total, mut latest) = (0, UNIX_EPOCH);
-    walk(path, |m| {
+    walk(path, |_, m| {
         total += m.blocks() * 512;
         latest = latest.max(m.modified().unwrap_or(UNIX_EPOCH));
         true
@@ -456,7 +461,7 @@ pub(crate) fn entries(dir: &Path) -> Vec<(PathBuf, String, Metadata)> {
 // The blocks `path` and everything under it hold on disk, symlinks counted as themselves.
 fn bytes(path: &Path) -> u64 {
     let mut total = 0;
-    walk(path, |m| {
+    walk(path, |_, m| {
         total += m.blocks() * 512;
         true
     });

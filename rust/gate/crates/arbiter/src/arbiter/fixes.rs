@@ -406,6 +406,18 @@ fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> boo
     })
 }
 
+// The rulings a nit is looked up in: those of the feature `trigger` names, as a spec review's round does; else, for a record check's
+// round, the active feature's and its unit's home's, where the ruling is filed.
+fn nit_rulings(root: &Rooted, trigger: &str) -> Map<String, Value> {
+    let own = core::rulings_in(root, trigger, root.reader());
+    if own.contains_key(trigger) {
+        return own;
+    }
+    let state =
+        checks::state_path(&root.to_string_lossy()).map_or(Value::Null, |p| checks::load(&p));
+    checks::rounds::unit_rulings(&state, root, &core::unit_of(trigger), root.reader())
+}
+
 // The wording that an `accept` ruling asked to fix in passing, once made, answers the accepted unit again.
 pub(super) fn nit_answers(
     root: &Rooted,
@@ -413,8 +425,7 @@ pub(super) fn nit_answers(
     old: &str,
     new: &str,
 ) -> Result<Vec<String>, Stop> {
-    // the rulings of the feature the trigger names, as a spec review's round does, else the active one's
-    let ruled = core::rulings_in(root, trigger, root.reader());
+    let ruled = nit_rulings(root, trigger);
     let r = ruled
         .get(trigger)
         .filter(|r| text(r, "ruling") == "accept" && text(r, "kind") == "round");

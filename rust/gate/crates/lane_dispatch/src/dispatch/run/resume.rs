@@ -110,7 +110,7 @@ pub fn again(
     }
     let (Some(_), Some(run), Some(program)) = (
         d["cmd"].as_str(),
-        l7r_lane::pool_hold::run::read(common),
+        l7r_lane::pool_hold::run::dispatching(common),
         crate::dispatch::program(env, crate::gate::exe().is_none()),
     ) else {
         return Again::No;

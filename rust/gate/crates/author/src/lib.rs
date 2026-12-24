@@ -1,9 +1,8 @@
-// The authoring tools: `l7r-gate claim` (`make claim`, [`claim`]), `l7r-gate trial-start` and `trial-review` (`make trial` and
-// `make trial-review`, [`trial`]), and `l7r-gate patch` (the anchored-edit sweep, [`patch`]).
+// The authoring tools: `l7r-gate claim` (`make claim`, [`claim`]) and `l7r-gate patch` (the anchored-edit
+// sweep, [`patch`]).
 
 pub mod claim;
 pub mod patch;
-pub mod trial;
 
 use l7r_gate_core::Reply;
 

@@ -1,0 +1,121 @@
+// THE SWEEPS BESIDE A RUNNER'S LOOP: the threads that read the builders' ends and start the next ones while the runner's own step runs, so
+// a gate's minutes hold no free tree idle. What each sweep does is `run.rs`'s and its neighbors'.
+
+use std::path::Path;
+
+use serde_json::json;
+
+use super::{ends, handouts_until, WHY};
+use crate::supervised::Which;
+use crate::{log, moves};
+
+// `work` (the loop of the runner `which`) run with the threads of [`with_beside_as`] beside it, all stopped and joined before `work`'s
+// end is returned and acted on: the runner's `exec` onto a moved tool would drop a brief half made. A brief under way is waited for and no
+// other begun: one sweep filled four trees over 9 minutes while promotion waited (2026-12-24T02:37Z).
+pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnce() -> T) -> T {
+    with_beside_as(
+        common,
+        which,
+        &|k: &str| l7r_base::env::opt(k),
+        poll_s,
+        work,
+    )
+}
+
+// The runner's environment as its sweeps' threads read it.
+pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
+
+// [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). The ends have a thread of their own
+// because a brief takes most of a minute or more, and an end read on the same thread would wait for it and every brief after it.
+//
+// The ends and the handouts are made by the one runner that starts the pool's builders, read at each sweep, since the hand-in base
+// can be set while a runner lives. The lane's runner makes beside them, at every base, what follows its batch's fix-up builder
+// (`moves::fixups`) and the coordinating session's restart onto an update.
+pub fn with_beside_as<T>(
+    common: &Path,
+    which: Which,
+    env: Env<'_>,
+    poll_s: f64,
+    work: impl FnOnce() -> T,
+) -> T {
+    // the runner's memory arenas are capped before its sweeps' threads are started (`l7r_base`'s `arena.rs`)
+    l7r_base::arena::cap();
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    let starts = || l7r_lane::lane_wake::in_promotion(common) == (which == Which::Check);
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            beside((common, "ends"), poll_s, &stop, &|now| {
+                let proc = Path::new("/proc");
+                if starts() {
+                    let _ = ends(common, env, now, proc);
+                }
+                if which == Which::Lane {
+                    let _ = moves::fixups(common, env, now, proc);
+                }
+            });
+        });
+        s.spawn(|| {
+            beside((common, "handouts"), poll_s, &stop, &|now| {
+                if starts() {
+                    let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
+                    let _ = handouts_until(common, env, now, &stopping);
+                }
+            });
+        });
+        // the coordinating session's restart onto an update is looked for beside the step as the ends are
+        if which == Which::Lane {
+            s.spawn(|| {
+                beside(
+                    (common, "respawn"),
+                    crate::dispatch::respawn::CHECK_S,
+                    &stop,
+                    &|_| {
+                        let _ = crate::dispatch::respawn::sweep(common, env);
+                    },
+                );
+            });
+        }
+        let done = work();
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        done
+    })
+}
+
+// A sweep beside the runner's step: `sweep`, called `name`, given the time every `poll_s` until `stop` is set, which is read in tenths
+// of a second between sweeps. It runs on a thread of the runner's own, so a gate's minutes in the step hold no free tree idle and
+// leave no end unread.
+//
+// A sweep that panics is said on the lane's log of `common`, a wake, and the next one runs: the thread would else end alone, the
+// runner going on with no builder started and nothing said. The same words are said once, not at every poll.
+pub(super) fn beside(
+    (common, name): (&Path, &str),
+    poll_s: f64,
+    stop: &std::sync::atomic::AtomicBool,
+    sweep: &dyn Fn(&str),
+) {
+    use std::sync::atomic::Ordering;
+    let poll = std::time::Duration::from_secs_f64(poll_s.max(0.1));
+    let mut told = String::new();
+    while !stop.load(Ordering::Relaxed) {
+        let now = l7r_gate_core::record::repo::utc_now();
+        let swept = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| sweep(&now)));
+        if let Err(p) = swept {
+            let words = p.downcast_ref::<String>().cloned();
+            let words = words.or_else(|| p.downcast_ref::<&str>().map(|w| (*w).to_owned()));
+            let line = format!(
+                "lane: the runner's {name} sweep panicked - {}; it is tried again every {poll_s:.0} s, and until it passes the work it does is not done",
+                words.unwrap_or_default()
+            );
+            if line != told {
+                let _ = log::append(common, &now, "owed", &json!({"why": WHY, "line": line}));
+                told = line;
+            }
+        }
+        // the sweep's parsed logs are freed; this gives their pages back (`l7r_base`'s `arena.rs`)
+        l7r_base::arena::trim();
+        let until = std::time::Instant::now() + poll;
+        while std::time::Instant::now() < until && !stop.load(Ordering::Relaxed) {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+}

@@ -88,4 +88,20 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `best_of` in `judge.rs` (511 T01): decided: "a quotation confirmed there but never sunk".
 - **Taken**: the text stands, decided before the conversion ("a quotation confirmed there but never sunk"), and the code is to follow, filed as 511 T01.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a sound quotation whose words the archive's extraction split is reported NOT-ON-PAGE and then NOT-READABLE, which quote-check takes as given.
-- **Reopens**: quotations missing from a live first link and from an archived second link are checked by hand and prove, nearly every time, to be on neither page (511 T01).
+- **Reopens**: in the span of the last 50 landed tasks, the quotations missing from a live first link and from an archived second link that a
+  check by hand finds on one of the pages, each taken as a task of its own, come to less than a twentieth of those tasks (a GUESS; the
+  share is an upper bound) (511 T01).
+
+## Where the code and the text disagreed at the close-out (502 T61, drift run 2)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `CachedPages.get` in `pages.rs` (511 T05): in cache-only mode a page the archive holds comes back NOT-CACHED with no archived text.
+- **Taken**: the text stands, decided before the conversion ("the live page first, the archive's text when it cannot be read"; 376 plan D4 gives it to a check bundle's `pages/`), and the code is to follow, filed as 511 T05.
+- **Rejected**: the text brought to the code: it would accept what the fault does: a checking agent is told to fetch a page the archive already holds, and its first `WebFetch` is then refused.
+- **Reopens**: checkers given a bundle's archived text for an uncached page pass quotations that the live page, fetched by hand, no longer carries (511 T05).
+
+## Where the guidance and the text disagreed at the close-out (502 T61, the search of the record)
+
+- **Weighed**: the guidance brought to the text, against the text to the guidance, for what process-drift found in three files: row 34 of `research-doctrine/part-3.md` (519 T46), the research rules in `research-doctrine/part-4.md` (519 T47) and the Research section of `page-session-rules.md` (519 T48). Each starts a pass with `make archive-inbox` then `make archive-find`, with no search of the record.
+- **Taken**: the text stands, decided before the conversion ("The project's existing research and its source archive are searched before new research goes to the web"), and the guidance is to follow, filed as 519 T46, 519 T47 and 519 T48.
+- **Rejected**: the text brought to the guidance: it would accept what the faults do: a session, a headless page session among them, goes to the web for what a question page of the record already answers.
+- **Reopens**: `make archive-find` is shown to return the matching question pages of the record as well as archived texts (519 T46); passes that searched the record's question pages first are found to have gained no source or finding the archive search alone had not given them (519 T47); page-session briefs are shown to list, for each item, the record's existing findings on it (519 T48).

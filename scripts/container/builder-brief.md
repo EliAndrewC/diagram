@@ -128,7 +128,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   needs another builder gets another line. No Stop is held over a free pool tree and a READY entry (477 T633 retired that
   demand): the lane's runner briefs the run list as trees free, and the watchdog wakes an idle session naming a free tree's pick
   (`make watchdog`); where the pick should wait, RECORD why - its queue line's `waits=` (`make queue-add ... WAITS=`) or `make
-  pool-hold`. A run-list task already at work is stopped by `make run-stop T= F= REASON=`, never by a kill (494 T49).
+  pool-hold`; one that can start only after a date by its line's `(waits: 2026-12-25T00:00Z)` or `make pool-hold TASKS= UNTIL=
+  REASON=` (a `[perf]` task's the hold alone), which end by themselves (501 T51). A run-list task already at work is stopped by `make run-stop T= F= REASON=`, never by a kill (494 T49).
 - A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
   `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that

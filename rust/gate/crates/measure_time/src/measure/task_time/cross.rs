@@ -11,7 +11,7 @@
 //   - A tree is free from its holder's release to its next handout, or, with none logged, to the window's end. Were a span to
 //     count only once its next handout is logged, the figure of a closed window would grow as later handouts reached the log.
 //   - The number of places is the one that the pool's latest handout line at or before that second names (its `builders`).
-//     Before any line names one it is `L7R_BUILDERS`, else the count recorded in the clone, else the pool's own ([`cap_of`]).
+//     Before any line names one it is the count recorded in the clone, else the pool's own ([`cap_of`]).
 //     So a stretch keeps the count it ran at after the setting is changed, and the row names the counts.
 // - A HANDOUT REFUSED WHILE ITS TASK'S DONE COMMIT WAS NOT CARRIED. `make builder-tree` refuses it and writes nothing to the
 //   pool's log. So it is read from a main session's `make builder-tree` or `make builder-brief` that failed (its
@@ -52,9 +52,9 @@ use super::tiers::{Carry, Take};
 
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
 
-// The builder places when `L7R_BUILDERS` names none and the clone records none: the pool's own constant. A copy of the number
+// The builder places when the clone records none: the pool's own constant. A copy of the number
 // here would go wrong when the pool's changes.
-pub const CAP: usize = l7r_queue::builder_queue::BUILDERS;
+pub const CAP: usize = l7r_lane::builder_auto::BUILDERS;
 
 // The figure and its sources, in seconds.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -355,12 +355,11 @@ pub fn measure_at(
     out
 }
 
-// The builder places: `L7R_BUILDERS` where it names a number, else the count recorded in the clone holding `at` (`make
+// The builder places: the count recorded in the clone holding `at` (`make
 // builders-set`), else [`CAP`].
 #[must_use]
-pub fn cap_of(env: Option<&str>, at: Option<&std::path::Path>) -> usize {
-    env.and_then(|v| v.trim().parse().ok())
-        .unwrap_or_else(|| l7r_queue::builder_queue::recorded(at, CAP))
+pub fn cap_of(at: Option<&std::path::Path>) -> usize {
+    l7r_lane::builder_auto::recorded(at, CAP)
 }
 
 // The report's paragraph under the tasks' side.
@@ -371,7 +370,7 @@ pub fn said(c: &Cross) -> String {
         "A task waited on a landing (cross-blocking): {} min, in the tasks' side's blocking. Counted once a second, the larger of its \
          two sources there: a free pool tree not handed out while a landing ran: {} min (a tree free from a release to its next \
          handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than the builder places were held - \
-         {} - each second the count the pool's latest handout line names, before any names one `L7R_BUILDERS` or the pool's settled \
+         {} - each second the count the pool's latest handout line names, before any names one the clone's recorded \
          count, {}, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \
          carried: {} min ({} refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` \
          row in the pool's log and no carry since, to its next handout or carry). Cut out of both, inside a soft-cap window (a main \

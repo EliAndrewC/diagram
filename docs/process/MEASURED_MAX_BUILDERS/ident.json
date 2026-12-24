@@ -6,7 +6,7 @@
       "value": 4,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/shared/queue/src/builder_queue.rs:BUILDERS"
+      "at": "rust/guard/shared/lane/src/builder_auto.rs:BUILDERS"
     },
     {
       "name": "CAP",
@@ -29,7 +29,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/queue/src/builder_queue.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/lane/src/builder_auto.rs cites it at its knob constant(s)"
     },
     {
       "kind": "tool",

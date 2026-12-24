@@ -105,7 +105,7 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         clone,
         trees: l7r_base::builder_pool::read(common),
         listed: list.tasks.iter().cloned().collect(),
-        holds: pool_hold::read(common)
+        holds: super::passed::holds(common)
             .into_iter()
             .chain(pool_hold::reviewer::read(clone))
             .map(|h| h.name)
@@ -195,6 +195,9 @@ impl Walk<'_> {
         let holds = self.holds.clone();
         let f = self.feature(key)?;
         let title = f.facts.open.get(id)?;
+        if readings::until_waits(title).is_some() {
+            return None;
+        }
         let mut step = l7r_lane::builder_brief::tick_only(&format!("- [ ] {id} {title}"));
         let entry = if f.named(id) {
             let e = f.current(id)?;

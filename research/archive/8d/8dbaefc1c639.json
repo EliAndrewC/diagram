@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T16:40:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1261656/R0000024/full/2400,/0/default.jpg",
+ "first": "8d/8dbaefc1c639/20261223T164024Z",
+ "gm_copies": [],
+ "keys": [
+  "kano-hyoryutan-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "8d/8dbaefc1c639/20261223T164024Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "dbf63c306416a0e6d70c96fa7444647a422f15abb9702d84fe95ec69683c00a9",
+ "url": "https://dl.ndl.go.jp/api/iiif/1261656/R0000024/full/2400,/0/default.jpg"
+}

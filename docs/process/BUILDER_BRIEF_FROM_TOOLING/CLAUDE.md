@@ -5,7 +5,8 @@ The command, which asks `sized_first` and `mechanism_split` before it takes a po
 - `sized_first`: refuses JOBS outside 1 to `JOBS_MAX` (3), and a measurement with no `MEASURES=` or more than `MEASURES_MAX` (6).
 - `mechanism_split`: refuses `KIND=fix` where the task's line names a new command or guard: a `build-half`, then a `closing-half`.
 - `bundle_whole`: `T=a,b` is one brief in one tree, held for every task it names.
-- `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them.
+- `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them. A repair's
+  long reading is cut, with the command that prints it whole; one its task list alone takes past that has a second line of its own.
 
 The guard, on an Agent call, a workflow's `agent()` call whose prompt is a string literal, or a `SendMessage`:
 

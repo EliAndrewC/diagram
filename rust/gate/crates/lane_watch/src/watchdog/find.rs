@@ -218,7 +218,7 @@ impl Live<'_> {
         let lines = crate::log::read(self.common);
         let trees = l7r_base::builder_pool::read(self.common);
         let tree = crate::git::pool_tree(self.common);
-        let count = l7r_base::builder_pool::lights();
+        let count = l7r_lane::tiers::lights(self.common);
         let lights = l7r_queue::builder_queue::light::Lights::at(&tree, self.common, count);
         let stood = |p: &str| {
             let (key, ids) = p.split_once(' ').unwrap_or((p, ""));

@@ -15,8 +15,12 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   answers for the one task (`l7r-gate plan decided <root> <feature> <task>`). The deferral's form is `PLAN_LINTED_BEFORE_REVIEW`'s
   (`docs/process/PLAN_LINTED_BEFORE_REVIEW/`), asked again here so that a section decided under an escape is held until its
   deferral is filed. A builder is an agent of no defined type but `builder`, launched by the session itself, its brief naming a
-  feature and task; a bundle's is judged on its first member, whose section is every member's. A defined checker, a builder's own
-  helper and a brief naming no task pass. So does a task never started or already ticked; no source says why the line falls there.
+  feature and task; a bundle's is judged on its first member, whose section is every member's. A defined checker passes because it
+  is no builder: the spec defines a builder as an agent dispatched with a task's brief, not a defined review agent, and the plan's
+  test, taken for this hold, tells the two apart by the agent's type. A builder's own helper and a brief naming no task pass too,
+  as does a task never started or already ticked; no source says why the line falls at any of these. The plan's test does not
+  explain the brief: for the context cap it counts an agent whose brief names no task as a builder.
+  A task with no plan section passes as well; no source says why.
   A hand-in ticks its task in its own commit, but the box is read in the session's tree, which may stand behind that commit and
   still hold the task open with its unfilled stub. So a hand-in on record at or after the task's latest start is read as the tick,
   and the stop passes, recorded; a later start, a repair's, is work that hand-in never judged, and is held again. The code falls
@@ -29,7 +33,8 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   setting that cannot be read counts as `builder`, the stricter reading.
 - **`review_replaced`: another judgment takes the review's place.** A procedure whose opening check says
   `replaces: plan review` is judged by its close-out, the session's dispatch after the hand-in, which the builder cannot run. A
-  task landing no code answers a filing checklist when it is filed. A tag naming no procedure file, or one that cannot be read,
+  task landing no code answers a filing checklist when it is filed; that lifts the review alone, and a found-and-left deferral in
+  its section is still held until filed. A tag naming no procedure file, or one that cannot be read,
   is held as any other task.
 - **`review_awaited`: the wait costs nothing.** The builder has done its part, and the notification brings it back to a stop
   judged afresh. Only a `spec-fidelity` launch counts, the type of the plan review.
@@ -44,5 +49,7 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   wait.
 - **`escapes_apart`: a reason to leave a review undone is none to leave a run going.** `STOP_OK` is for a builder that truly
   cannot finish, its next step being someone else's; `BACKGROUND_STOP_OK` for an agent that must stop with its run going, as
-  when it is told to stop. The two words and eight characters are `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape;
-  a one-word reason holds the stop as an empty one does. Each use is recorded.
+  when it is told to stop. The two words and eight characters are `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape.
+  The GM asked that an escape state its reason (2026-08-30) and named no length; the floor is its spec's choice,
+  reasoned from examples and not measured: it refuses a bare token and `GATE_OK: ok`, and admits "CI is down".
+  A one-word reason holds the stop as an empty one does. Each use is recorded.

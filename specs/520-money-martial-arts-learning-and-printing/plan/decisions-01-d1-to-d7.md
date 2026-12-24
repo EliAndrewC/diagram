@@ -19,7 +19,7 @@ into `passes/`: `a-arms-` (#59), `b-arts-` (#60), `c-writing-` (#61), as feature
 Four new questions in two write sessions, S1 (Q1, Q2) and S2 (Q3, Q4).
 
 - **Held already, by file**: 0374 holds most of what is known of a polish and a mounting (1662, 1665, 1763, 1814, 1840): Q3 names it and writes
-  what it lacks. 0375 and 0376 hold new and used armor. 0165 and 0166 hold the halls, and say that no page read gives a monthly fee.
+  what it lacks. 0375 and 0376 hold new and used armor. 0165 and 0166 hold the halls; 0165 says that no page read gives a monthly fee.
 - **The nearest leads**: the register of 1665 behind 0374 lists polishers' fees in several steps, of which 0374 took one; two standing uncited
   pages on Edo's sword halls as a business; the village halls of the Tama valley, whose patrons kept papers.
 - **Tested first**: whether those steps are grades or lengths; whether a grade's fee is a period paper's or a modern school's word.

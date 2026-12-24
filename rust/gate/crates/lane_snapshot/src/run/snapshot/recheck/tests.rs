@@ -139,6 +139,7 @@ fn red(units: &[&str], attempt: &str) -> Redden {
         n: 1,
         attempt: attempt.to_owned(),
         units: units.iter().map(|u| (*u).to_owned()).collect(),
+        reds: Vec::new(),
         one_pass: Vec::new(),
         verdict: crate::attribute::Verdict::Unplaced,
         review: Vec::new(),
@@ -343,5 +344,24 @@ mod e2e {
         assert_eq!(lines[0]["step"], "cover");
         assert_eq!(lines[0]["crates"], json!(["rust/c"]));
         assert_ne!(lines[0]["code"], 0);
+    }
+}
+
+// A test or a coverage run asks the machine as it is now; a lint and a format read the tree alone and stand on their kept greens.
+#[test]
+fn a_re_check_of_tests_stands_on_no_kept_green() {
+    for (step, fresh) in [
+        ("test", true),
+        ("cover", true),
+        ("lint", false),
+        ("format", false),
+    ] {
+        let words = words(step, &owned(&["rust/a", "rust/b"]));
+        assert_eq!(
+            words[2..4],
+            [format!("STEP={step}"), "CRATE=rust/a rust/b".to_owned()]
+        );
+        let asked = words.iter().any(|w| w == "L7R_RUST_FRESH=1");
+        assert_eq!(asked, fresh, "{step}");
     }
 }

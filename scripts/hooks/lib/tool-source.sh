@@ -11,9 +11,10 @@
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
-# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it (but a builder's
-# l7r-rust, and its paperwork commands, beside an edit of a crate they only build on, 489 T66, T65, `tools_beside`). A builder's command whose own crates and all they
-# build on match one runs that build too, whatever else the tree edited (489 T64, `tools_command_same`). A tree whose
+# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. BUT A BUILDER'S TREE
+# RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
+# `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
+# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
 # which names it as the run's fresh build (461 T215). Under `origin` nothing here acts: the record off, every call as before.
 #
@@ -330,7 +331,8 @@ tools_staging_wait() {
 # wait for several at once (516 T54: one file for all named the last one's tip alone, and an earlier tree's build read as nobody's)
 tools_sought() { [ -e "$TOOLS/staging/wait.$1" ] && ! flock -n "$TOOLS/staging/wait.$1" true 2>/dev/null; }
 
-# tools_stood <clone> <sha>: true where a builder's tree (`tools_builder_tree`) stands at <sha>: its next gate call runs that build
+# tools_stood <clone> <sha>: true where a tree on its task branch stands at <sha>: its next gate call runs that build. The branch alone is
+# asked, not `tools_builder_tree`: a free pool tree is detached and runs nothing, so it holds no build back
 tools_stood() {
   git -C "$1" worktree list --porcelain 2>/dev/null \
     | awk -v sha="$2" '$1 == "HEAD" { at = $2 == sha } at && $1 == "branch" && $2 ~ /^refs\/heads\/task\// { found = 1 } END { exit !found }'
@@ -471,9 +473,70 @@ tools_may() {
   return 0
 }
 
-# tools_builder_tree <tree>: true where <tree> stands on a `task/` branch, as a handout leaves a builder's; the check, lane, review and
-# coordinator trees stand detached
-tools_builder_tree() { case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac; return 1; }
+# tools_builder_tree <tree>: true where <tree> is one that work is done in: a tree under the checkout's `.worktrees/` that has none of
+# `l7r_base::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
+# them), or, wherever it stands, one on a `task/` branch. WHY NOT THE BRANCH ALONE: a hand-in detaches its tree and a builder resumed
+# after a conflict works on there, and a handout whose carried work conflicts is never put on its branch (git makes none over an
+# unmerged index), so on 2026-12-23 four trees with builders in them (b1, b2, b6, b9) read as no builder's and built the tools again.
+# PROCESS: NONE
+tools_builder_tree() {
+  local at
+  tools_common_of "$1"; at=${TOOLS_COMMON%/.git}/.worktrees
+  if [ -n "$TOOLS_COMMON" ] && [ "${1%/*}" = "$at" ]; then
+    case ${1##*/} in coordinator|land|check|review|tooling|pages|pages[0-9]*) ;; *) return 0 ;; esac
+  fi
+  case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac
+  return 1
+}
+
+# tools_own <name> [<word>...]: TOOLS_OWN_IN, the pathspecs of the tool's OWN code for the command <word>...: the crate that runs it
+# (`tools_crate_of`), those named for it (`task_brief` for task) and the dispatch; for l7r-guard a named guard's own files, else its crates.
+# Tests left out. Every other crate it is built from - core, rust/guard/shared - is one it only builds on.
+tools_own() {
+  case $1:${2:-} in
+    l7r-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
+    l7r-guard:messages|l7r-guard:deps|l7r-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
+    hamlet:*) TOOLS_OWN_IN=(rust/phases) ;;  # the engines, asked by a suite alone (`suite_kept`)
+    l7r-mode-a:*) TOOLS_OWN_IN=(rust/mode_a) ;;
+    l7r-embed:*|l7r-browser:*) TOOLS_OWN_IN=("rust/${1#l7r-}") ;;
+    l7r-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
+    *) tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
+      [ "$1" = l7r-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
+      [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks) ;;
+  esac
+  TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')
+}
+
+# tools_kept_any <tree> <name> <clone> <word>...: TOOLS_BIN, a kept <name> - l7r-gate (its areas' programs too), l7r-rust or l7r-guard -
+# for the command <word>... in a builder's tree, whatever it edited: the kept build nearest HEAD that HEAD holds, else develop's good one.
+# WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
+# Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
+# rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
+# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests, and promotion runs a build of it (the check tree
+# is no builder's).
+# THE ONE CASE THAT BUILDS: the command, its subcommand or a flag is named in the tool's OWN code (`tools_own`) and not in the kept
+# build's - a task that adds one and calls it - since the older program only answers a usage refusal.
+# What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
+# PROCESS: NONE
+tools_kept_any() {
+  local tree=$1 name=$2 sha w n=0
+  tools_builder_tree "$tree" || return 1
+  tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
+  [ -n "$TOOLS_BIN" ] || return 1
+  tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
+  shift 3
+  tools_own "$name" "$@"
+  for w in "$@"; do
+    n=$((n + 1))
+    case $w in --*) ;; *[!a-z-]*|'') continue ;; *) [ "$n" -le 2 ] || continue ;; esac
+    w="\"${w%%=*}\""
+    git -C "$tree" grep -qF -e "$w" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
+    git -C "$tree" grep -qF --untracked -e "$w" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null || continue
+    TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $w"
+    return 1
+  done
+  return 0
+}
 
 # tools_check_tree <tree>: true where <tree> is the correctness tier's, whose HEAD is a promotion's snapshot (the layout's `check` role
 # tree; TOOLS_COMMON as `tools_clone_of` read it)
@@ -498,7 +561,7 @@ tools_beside_kept() {
 # the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
-# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE, read from its `task/` branch,
+# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE (`tools_builder_tree`),
 # and THE CHECK TREE FOR l7r-rust ALONE (516 T54, `docs/process/audits/build-slot/part-7.md`): 23 of 40 promotions that waited for tools or
 # built them, 90 min in two days, had changed none of its own crates. Its snapshot may stand off both branches (a change taken out), so
 # that is not asked of it: a kept build's own paths are held to HEAD's either way. Every other command there, and the lane's tree, run
@@ -514,7 +577,7 @@ tools_beside_kept() {
 # STAGING'S COMMITS COUNT TOO (516 T26): builders' trees are handed out at staging's tip, which develop does not hold, so none of them
 # passed the ask for a commit of develop, and `make decide` in a tree that had edited nothing stood in line to build the gate. HEAD holds
 # the kept build's commit either way, and the command's own crates are still judged by their own code.
-# WHY IT FOUND NONE (499 T84): TOOLS_BESIDE_WHY names the ask that failed - `no task branch`, `HEAD off develop and staging`, `stamp unwritable`,
+# WHY IT FOUND NONE (499 T84): TOOLS_BESIDE_WHY names the ask that failed - `no task branch` (no builder's tree), `HEAD off develop and staging`, `stamp unwritable`,
 # `own paths edited` (HEAD's <own path>s edited, uncommitted or untracked) or `no kept build held HEAD's paths` (none of the kept
 # builds standing, pinned or not, holds them: one pruned or never kept) - and the launcher puts it on the build's Phase line as
 # `kept_why`, which `make tool-builds` classes by. WHY: 25 of 2026-12-19/20's 33 such builds (D 9, 1,529 s; E 16, 2,063 s) built
@@ -598,7 +661,7 @@ tools_crate_of() {
     tick|task-*|set-down|phase-read|builder-*|queue|queue-add|closing-split|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
     land|backup-push) c=land ;;
     page-session|brief-load|coord|research-claims) c=pages ;;
-    claim|trial-start|trial-review|patch) c=author ;;
+    claim|patch) c=author ;;
     stamp|delta|lock|own-make|state|coverage-exempt) c=tree ;;
     log|escape|json-field|content-ids) c=core ;;
     *) TOOLS_CRATE=rust/gate/src; return 0 ;;

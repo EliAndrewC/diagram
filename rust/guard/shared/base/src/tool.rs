@@ -421,6 +421,12 @@ pub fn flock_within(path: &Path, timeout: f64) -> std::io::Result<Option<File>> 
     within_by("flock", path, timeout)
 }
 
+// The lock [`flock_within`] gave, let go at once for every copy of its open file. Closing the file alone leaves it held while a child
+// another thread is starting still has the copy it inherited. A `flock` that could not be started leaves it to the closing.
+pub fn flock_released(lock: &File) {
+    let _ = taken("flock", lock, "--unlock");
+}
+
 // [`flock_within`] by `program`, so a test can name one that cannot be started.
 fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
     use std::os::unix::fs::OpenOptionsExt as _;

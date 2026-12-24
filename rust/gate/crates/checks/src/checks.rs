@@ -11,6 +11,7 @@ use l7r_gate_process_checks::checks::{
 };
 
 mod audit_register;
+mod builder_steps;
 mod comment_form;
 mod conflict;
 #[cfg(test)]
@@ -19,6 +20,7 @@ mod file_scale;
 mod gm_attributions;
 mod guard_deps;
 mod house_style_delta;
+mod ledger_readers;
 mod md_size;
 mod measurement_doc;
 mod partial_citations;
@@ -30,8 +32,12 @@ mod run_plausible;
 mod rust_tooling;
 mod spec_figures;
 mod spec_lint;
+mod spec_rows;
 mod stale_dirs;
 mod tool_signals;
+
+pub use spec_lint::introduced;
+pub use spec_rows::{brought as spec_rows_brought, RECORD_READ as SPEC_ROWS_RECORD};
 
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
@@ -42,9 +48,36 @@ fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
         .into_owned()
 }
 
+// A builder's check timed: its `Phase` line, `check:<name>`, so that what every builder pays for it can be read by the day
+// (`builder_steps.rs`). A check asked by anything else writes none.
+fn timed(root: &Path, name: &str, began: std::time::SystemTime, code: i32) {
+    let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
+    if let Some(make) = goal.filter(|g| builder_steps::cost::MAKES.contains(&g.as_str())) {
+        line(
+            &l7r_base::env::Rooted::process(root),
+            (&make, name),
+            began,
+            code,
+        );
+    }
+}
+
+fn line(
+    root: &l7r_base::env::Rooted,
+    (make, name): (&str, &str),
+    began: std::time::SystemTime,
+    code: i32,
+) {
+    use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+    let span = (began, std::time::SystemTime::now());
+    let row = phase_row("check", &format!("check:{name}"), span, code, make, root);
+    let _ = append_row_with(root, None, row, root.reader());
+}
+
 // `l7r-gate check <name> [args]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
+    let began = std::time::SystemTime::now();
     let (tool, outcome) = match args.first().map(String::as_str) {
         Some("file-scale") => (file_scale::USAGE_LOG_TOOL, file_scale::cli(rest)),
         Some("stale-dirs") => (stale_dirs::USAGE_LOG_TOOL, stale_dirs::cli(rest)),
@@ -56,6 +89,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("research-pointers") => (research_pointers::USAGE_LOG_TOOL, research_pointers::cli(rest)),
         Some("house-style-delta") => (house_style_delta::USAGE_LOG_TOOL, house_style_delta::cli(rest)),
         Some("comment-form") => (comment_form::USAGE_LOG_TOOL, comment_form::cli(rest)),
+        Some("ledger-readers") => (ledger_readers::USAGE_LOG_TOOL, ledger_readers::cli(rest, root)),
         Some("measurement-doc") => (measurement_doc::USAGE_LOG_TOOL, measurement_doc::cli(rest, &measurement_doc::NAMED)),
         Some("conflict") => (conflict::USAGE_LOG_TOOL, conflict::cli(rest)),
         Some("spec-lint") => (spec_lint::USAGE_LOG_TOOL, spec_lint::cli(rest)),
@@ -67,6 +101,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("process-coverage") => (process_coverage::USAGE_LOG_TOOL, process_coverage::cli(rest)),
         Some("process-idents") => (process_idents::USAGE_LOG_TOOL, process_idents::cli(rest)),
         Some("process-self-assessment") => (process_self_assessment::USAGE_LOG_TOOL, process_self_assessment::cli(rest)),
+        Some("builder-steps") => (builder_steps::USAGE_LOG_TOOL, builder_steps::cli(rest)),
         Some("procedures") => (procedures::USAGE_LOG_TOOL, procedures::cli(rest)),
         Some("decision-quiz") => (decision_quiz::USAGE_LOG_TOOL, decision_quiz::cli(rest)),
         // whether each map feature's `Entry:` names research questions that exist, checked in the `registry` crate
@@ -85,8 +120,14 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
     };
+    timed(
+        root,
+        args.first().map_or("", String::as_str),
+        began,
+        outcome.code,
+    );
     crate::stamp::record_for(
         root,
         tool,

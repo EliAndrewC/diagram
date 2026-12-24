@@ -17,11 +17,11 @@ pub struct Env {
     pub cache: PathBuf,
     // The pool's cap: the most builders' trees it makes, but for those that stand outside it (`over_cap`).
     pub cap: usize,
-    // The builders at once the pool runs at (`builder_queue::builders`: `L7R_BUILDERS`, else the clone's recorded count, else the settled
+    // The builders at once the pool runs at (`builder_queue::builders`: the clone's recorded count, else the settled
     // one, lowered to the count the sampler stepped to), written on each line of the pool's log so a report reads the count its window
     // ran at, not the knob at report time.
     pub builders: usize,
-    // The light builders at once (`builder_pool::lights`): 0 hands out no light tree.
+    // The light builders at once (`l7r_lane::tiers::lights_at`): 0 hands out no light tree.
     pub lights: usize,
     // The time, as the registry writes it.
     pub now: String,
@@ -32,8 +32,6 @@ pub struct Env {
     pub discard: String,
     // `REASON`: why a tree is dropped.
     pub reason: String,
-    // The seconds a new tree's guard build may take.
-    pub guard_secs: String,
     // A warm handout starts the tree's pre-warm (`L7R_PREWARM` not `0`).
     pub prewarm: bool,
     // A release starts the freed tree's pre-warm too, while it is idle (`L7R_PREWARM_IDLE` not `0`, and `prewarm`).
@@ -126,20 +124,18 @@ impl Env {
                 "L7R_BUILDER_CACHE",
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
-            // the clone's recorded count (make builders-set) plus its spare trees, the environment over both
+            // the clone's recorded count (make builders-set) plus its spare trees
             cap: builder_pool::cap(
-                &var("L7R_BUILDER_POOL"),
                 l7r_lane::tiers::builders_at(cwd),
                 l7r_lane::tiers::tree_spare_at(cwd),
             ),
             builders: l7r_queue::builder_queue::builders(Some(cwd)),
-            lights: builder_pool::lights(),
+            lights: l7r_lane::tiers::lights_at(cwd),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,
             discard: var("DISCARD"),
             reason: var("REASON"),
             // GUESS: a cold guard build took 19 s with every core busy; thirty minutes is past any load seen
-            guard_secs: or("L7R_BUILDER_GUARD_SECS", "1800"),
             prewarm: var("L7R_PREWARM") != "0",
             prewarm_idle: var("L7R_PREWARM_IDLE") != "0",
             sampler: sampler_words(std::env::current_exe().ok(), &var("L7R_SAMPLER")),

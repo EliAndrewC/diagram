@@ -1,9 +1,16 @@
 // A kill that can reach process 1 or every process, read and never run: each case is a string the guard judges.
 
-use super::{dollared, reaches_all, WHOLE};
+use std::path::Path;
+
+use super::{dollared, refusal, WHOLE};
+
+// Whether `cmd` is refused with no `/proc` to read, so for a target of 1 or -1 alone.
+fn reaches_all(cmd: &str) -> bool {
+    refusal(cmd, Path::new("/nonexistent")).as_deref() == Some(WHOLE)
+}
 
 // Asserts CONTAINER_KILL_REFUSED.fallback_target.
-// The command of 2026-12-23 and every other way a fallback becomes the target.
+// A `pgrep` that finds nothing and falls back to 1, and every other way a fallback becomes the target.
 #[test]
 fn a_target_that_can_fall_back_to_1_is_refused() {
     for cmd in [
@@ -53,6 +60,8 @@ fn a_target_of_1_or_every_process_is_refused() {
         "pkill --session 1 x",
         // a line no shell parse reads is read by its words
         "kill 1 'unclosed",
+        "echo 1 | xargs kill",
+        "sh -c 'kill -9 -1'",
     ] {
         assert!(reaches_all(cmd), "{cmd}");
     }
