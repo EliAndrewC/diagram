@@ -193,6 +193,78 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/coverage-check.md::When to dispatch this agent#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->",
+  "code": "d0f9fbdad93f9cc0",
+  "note": "no wave job, so at most three a message",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/coverage-check.md::When to dispatch this agent#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason -->",
+  "code": "d0f9fbdad93f9cc0",
+  "note": "the escape and its reason as decided",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/entry-drift.md::End each DRIFTED finding with its EDIT (feature 250 D17)#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
@@ -709,6 +781,42 @@
   },
   "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/process-format.md::When to dispatch this agent#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->",
+  "code": "5649e8268e0da347",
+  "note": "check-wave at four or more",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  ".claude/agents/process-format.md::When to dispatch this agent#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -7150,6 +7258,42 @@
   "research": "5d64309514c038b9",
   "verdict": "IN-STEP"
  },
+ "docs/process/reviews/part-1.md::Invoking a review agent: launch it EARLY, in the background, and never wait on it#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->",
+  "code": "f2dfc5bee4aa5331",
+  "note": "four or more as one workflow, two or three by hand",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->",
@@ -8377,6 +8521,114 @@
   },
   "research": "e40b3f5403cd70d0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/documents/agent_waves.rs::DRAFT_JOBS#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized",
+  "code": "6509986999a08f49",
+  "note": "the GM's approved jobs",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/documents/agent_waves.rs::check_wave#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave",
+  "code": "9f258f756ec95c7f",
+  "note": "holds the workflow's shape",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/documents/agent_waves.rs::wave_problems#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized",
+  "code": "83af9449ef615590",
+  "note": "holds the two lists equal",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs::(file)#COVERAGE_FLOOR_FULL": {
@@ -15439,6 +15691,42 @@
   },
   "research": "264492b194ac12a3",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/process_checks/src/checks/process_idents/review.rs::WAVE#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave",
+  "code": "f9f7c458df6b6cb0",
+  "note": "four, as decided",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/record/src/record/stale_terms.rs::render#GUARD_MESSAGE_TERSE": {
@@ -27103,6 +27391,42 @@
   "research": "030402216f607896",
   "verdict": "DRIFTED"
  },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::(file)#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`",
+  "code": "21ad87bf96bc2cd8",
+  "note": "right decision for the file; its two faults are at WAVE_ESCAPE and waved",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/agent_prefix_hooks.rs::CAP#AGENT_SHARED_PROMPT_IN_FILE": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared",
@@ -27214,6 +27538,78 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::WAVE_ESCAPE#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason",
+  "code": "961d3c54011a0d44",
+  "note": "decided: \"`WAVE_OK: <reason>` keeps a batch hand-launched\"; the pattern's `\\s*` and `\\s+` cross line ends, so a bare `WAVE_OK:` followed by the prompt's next line passes with no reason (why.md itself calls this a fault); fix: code; effect: a fourth hand launch that states no reason goes through; reopens: hand waves let through on a bare WAVE_OK prove as well justified on review as those whose prompt states a reason",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::WAVE_N#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused",
+  "code": "7fb59bee259caa25",
+  "note": "3 by hand, the fourth refused",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/agent_prefix_hooks.rs::finding#AGENT_SHARED_PROMPT_IN_FILE": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused",
@@ -27268,6 +27664,42 @@
   "research": "030402216f607896",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::judge#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes",
+  "code": "9682c97f65886347",
+  "note": "the headless wave passes and is recorded",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/agent_prefix_hooks.rs::remember#AGENT_SHARED_PROMPT_IN_FILE": {
   "checked": "2026-12-22",
@@ -27406,6 +27838,186 @@
   },
   "research": "030402216f607896",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::verdict#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused",
+  "code": "7f504ce0168d4a6e",
+  "note": "refuses the fourth; the counting fault is at waved",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::verdict#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason",
+  "code": "7f504ce0168d4a6e",
+  "note": "opens the wave rule alone; the pattern's fault is at WAVE_ESCAPE",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::wave_text#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave",
+  "code": "707bac4ea5058457",
+  "note": "gives the decided call",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::wave_text#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused",
+  "code": "707bac4ea5058457",
+  "note": "both decided routes given",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_prefix_hooks.rs::waved#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused",
+  "code": "8551a71b1d54d01e",
+  "note": "decided: \"a `check-wave` unit, `L7R_WAVE_UNIT=1`, is not counted\"; `verdict` skips the test for a unit but still calls `remember` on it, under the session's id with its time, and `waved` counts every row of the type, so units count against later hand launches; fix: code; effect: within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th; reopens: hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "rust/guard/session/src/guards/builder_brief_hooks.rs::(file)#BUILDER_BRIEF_FROM_TOOLING": {
   "checked": "2026-12-22",
@@ -31171,6 +31783,77 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/workflow_hooks.rs::CLOSE_OUT#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused",
+  "code": "4b328cfa8e1336c4",
+  "note": "the saved close-out with its own list",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::GP_ESCAPE#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused",
+  "code": "82b3d3fd739ee37e",
+  "note": "why.md's `untyped_call_refused` now states the pattern's shortfall across line ends, as the last verdict asked; the old decision sets no reason or word count for GP_OK",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/workflow_hooks.rs::MODEL_RULE#AGENT_MODEL_BY_WORK_KIND": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike",
@@ -31238,6 +31921,42 @@
   },
   "research": "004d1f98ad321955",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::WAVE_JOBS#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized",
+  "code": "2db75d910ee6d2a5",
+  "note": "the same 17 jobs as the system prompt",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/workflow_hooks.rs::briefs#BUILDER_BRIEF_FROM_TOOLING": {
@@ -31334,6 +32053,42 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/workflow_hooks.rs::drop_run#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded",
+  "code": "f805d2716419aa4d",
+  "note": "a refused run's dispatches dropped",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/workflow_hooks.rs::script_verdict#AGENT_MODEL_BY_WORK_KIND": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike",
@@ -31400,6 +32155,149 @@
    }
   },
   "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::script_verdict#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused",
+  "code": "ce1533b470ce15f5",
+  "note": "an untyped call is refused without GP_OK and must name a reading tier with it; defined types are refused except the close-out's own list and builder",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::script_verdict#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused",
+  "code": "ce1533b470ce15f5",
+  "note": "defined types refused but for close-out's list and builder",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::wave_verdict#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized",
+  "code": "b71052726aae07c9",
+  "note": "an unlisted job refused, no escape",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::wave_verdict#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded",
+  "code": "b71052726aae07c9",
+  "note": "every launch through every Agent hook; one refusal refuses the run",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/base/src/builder_pool.rs::pools_all#BUILDER_TREES_FROM_POOL": {
@@ -32421,6 +33319,42 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/check_rounds/src/checks/rounds.rs::WAVE_PENDING_S#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits",
+  "code": "663165482a531a12",
+  "note": "30 minutes, a guess",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/check_rounds/src/checks/rounds.rs::WAVE_PENDING_S#CHECKS_DECIDE_THEN_FREEZE": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen",
@@ -32479,6 +33413,42 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/check_rounds/src/checks/rounds.rs::WAVE_WAIT_S#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits",
+  "code": "87482c0f60071b7a",
+  "note": "6 hours, a guess",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/check_rounds/src/checks/rounds.rs::dispatch#CHECKS_DECIDE_THEN_FREEZE": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_not_resent",
@@ -32534,6 +33504,42 @@
    }
   },
   "research": "cd83af696b0b853a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/check_rounds/src/checks/rounds.rs::drop_run#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded",
+  "code": "4eb6540cf2ccfb47",
+  "note": "drops the refused run's rows",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -41534,6 +42540,78 @@
    }
   },
   "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/append-system-prompt.md::Workflow, for waves of typed checks only#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->",
+  "code": "8c0eaad12b3e3a7e",
+  "note": "four or more through check-wave",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/append-system-prompt.md::Workflow, for waves of typed checks only#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->",
+  "code": "8c0eaad12b3e3a7e",
+  "note": "the authorized list, narrow as decided",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "9e9e5eb26998a1a3",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "680acee44d7d38b6",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "fa55c85542c486eb",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
