@@ -86,6 +86,10 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
         "FOR=translation-check"
     ));
     assert!(refused(
+        &call(&event("Agent", at, "translation-check", q), &d, &d),
+        "CHECK_BUNDLE_OK=\"<why, 2+ words>\" in the prompt.\n(check-bundle-hooks)\n"
+    ));
+    assert!(refused(
         &call(&event("Agent", at, "source-applicability", s), &d, &d),
         "make check-bundle KEY=edo-enwiki\n"
     ));
@@ -106,7 +110,7 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
             &d,
             &d
         ),
-        "Q=<question number>"
+        "Q=<question number>   (or KEY=<registry key> WHOLE=1)"
     ));
     assert!(call(
         &event("Agent", at, "record-format", "no paths here"),
@@ -163,11 +167,15 @@ fn a_bundle_is_held_to_what_it_owes() {
     assert!(call(&event("Agent", at, "record-format", &read(&owes)), &d, &d).is_empty());
     assert!(refused(
         &call(&event("Agent", at, "quote-check", &read(&owes)), &d, &d),
-        "owes: record-format"
+        "owes: record-format\nA check is owed only where the words it reads changed"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "quote-check", &read(&owes)), &d, &d),
+        "CHECK_NOT_OWED_OK=\"<why, 2+ words>\"\nin the prompt.\n(check-bundle-hooks)\n"
     ));
     assert!(refused(
         &call(&event("Agent", at, "record-format", &read(&old)), &d, &d),
-        "build it again"
+        "build it again: make check-bundle Q=<question number>"
     ));
     assert!(call(&event("Agent", at, "record-style", &read(&old)), &d, &d).is_empty());
     assert!(call(

@@ -89,7 +89,7 @@ fn the_route_rewrites_or_refuses() {
         r#"{"verdict": "refuse", "message": "no fragment", "rule": "text-in-no-fragment"}"#,
     );
     assert!(
-        matches!(&call(&e, &root, &root)[..], [Answer::Refuse(t)] if t == "BLOCKED: no fragment\n(scripts/hooks/record-edit-hooks.sh; feature 258, spec FR-028)\n")
+        matches!(&call(&e, &root, &root)[..], [Answer::Refuse(t)] if t == "BLOCKED: no fragment\n(record-edit-hooks)\n")
     );
     gate(&root, r#"{"verdict": "refuse", "message": "m"}"#);
     assert!(matches!(&call(&e, &root, &root)[..], [Answer::Refuse(_)]));

@@ -185,8 +185,8 @@ fn not_owed_on(atype: &str, prompt: &str) -> Option<(String, String)> {
             .is_none_or(|o| !o.split_whitespace().any(|c| c == atype))
         {
             let listed = owed.map_or_else(
-                || "(none - a bundle from before feature 311: build it again)".to_owned(),
-                |o| o.trim().to_owned(),
+                || format!("(none - an old bundle; build it again: {})", bundle_command(atype)),
+                |o| format!("{}\nA check is owed only where the words it reads changed (`make record-owed` lists every unit).", o.trim()),
             );
             return Some((path, listed));
         }
@@ -210,17 +210,32 @@ fn not_owed_refusal(
         session,
     );
     vec![Answer::Refuse(format!(
-        "\n\x1b[1mBLOCKED: `{atype}` is not owed on this bundle.\x1b[0m\n\nIts MANIFEST ({mp}) owes: {owes}\nA check is owed only where the words it reads changed (`make record-owed` lists every unit, feature 311) -\nre-running it on words it already passed is the waste the GM named. Dispatch only what is owed;\na check the GM asked for, or a backfill: CHECK_NOT_OWED_OK=\"<why>\" in the prompt.\n(scripts/hooks/check-bundle-hooks.sh; feature 311)\n"
+        "\n\x1b[1mBLOCKED: `{atype}` is not owed on this bundle.\x1b[0m\n\nIts MANIFEST ({mp}) owes: {owes}\nFor a check the GM asked for, or a backfill: CHECK_NOT_OWED_OK=\"<why, 2+ words>\"\nin the prompt.\n(check-bundle-hooks)\n"
     ))]
+}
+
+// What a registry entry's bundle also takes for `atype`: the source reader reads the entry whole.
+fn whole_for(atype: &str) -> &'static str {
+    if atype == "source-reader" {
+        " WHOLE=1"
+    } else {
+        ""
+    }
+}
+
+// The command that builds a bundle for `atype`, its unit left for the reader to fill.
+fn bundle_command(atype: &str) -> String {
+    if MODALS.contains(&atype) {
+        format!("make modal-bundle KIND=<the modal class> FOR={atype}")
+    } else {
+        let whole = whole_for(atype);
+        format!("make check-bundle Q=<question number>   (or KEY=<registry key>{whole})")
+    }
 }
 
 fn command_for(path: &str, atype: &str) -> Option<String> {
     if let Some(key) = capture(&WORK_CITED, path) {
-        let whole = if atype == "source-reader" {
-            " WHOLE=1"
-        } else {
-            ""
-        };
+        let whole = whole_for(atype);
         return Some(format!("make check-bundle KEY={key}{whole}"));
     }
     capture(&QUESTION, path).map(|q| {
@@ -240,16 +255,14 @@ fn repository_refusal(
     paths: &[String],
 ) -> Vec<Answer> {
     let mut cmds: Vec<String> = if MODALS.contains(&atype) {
-        vec![format!(
-            "make modal-bundle KIND=<the modal class> FOR={atype}"
-        )]
+        vec![bundle_command(atype)]
     } else {
         paths.iter().filter_map(|p| command_for(p, atype)).collect()
     };
     let mut seen = std::collections::HashSet::new();
     cmds.retain(|c| seen.insert(c.clone()));
     if cmds.is_empty() {
-        cmds.push("make check-bundle Q=<question number>   (or KEY=<registry key>)".to_owned());
+        cmds.push(bundle_command(atype));
     }
     fire(
         event,
@@ -261,7 +274,7 @@ fn repository_refusal(
     );
     let listed: String = cmds.iter().map(|c| ["    ", c, "\n"].concat()).collect();
     vec![Answer::Refuse(format!(
-        "\n\x1b[1mBLOCKED: this `{atype}` dispatch points the agent at files IN the repository.\x1b[0m\n\nReading one attaches every CLAUDE.md above it - about 28,000 tokens, 55-65% of a check's context\non the measured runs (feature 250, research R1). Copy what it reads out first:\n\n{listed}\nthen re-send the dispatch naming the MANIFEST.md it prints (and nothing under /diagram).\nA file the bundle lacks: EXTRA=\"<path> ...\" on the same command. A check that truly cannot be\nbundled: CHECK_BUNDLE_OK=\"<why>\" in the prompt.\n(scripts/hooks/check-bundle-hooks.sh; feature 250)\n"
+        "\n\x1b[1mBLOCKED: this `{atype}` dispatch points the agent at files IN the repository.\x1b[0m\n\nReading one attaches every CLAUDE.md above it. Copy what it reads out first:\n\n{listed}\nthen re-send the dispatch naming the MANIFEST.md it prints (and nothing under /diagram).\nA file the bundle lacks: EXTRA=\"<path> ...\" on the same command. A check that truly cannot be\nbundled: CHECK_BUNDLE_OK=\"<why, 2+ words>\" in the prompt.\n(check-bundle-hooks)\n"
     ))]
 }
 

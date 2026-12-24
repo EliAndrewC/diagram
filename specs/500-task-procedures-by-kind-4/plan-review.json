@@ -504,6 +504,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T39 (a printed line names a guard's deleted shell file; the code part of T38)": {
+   "sha256": "589abd70f18805bf1059ce4ab92f0bfc08c87458deea1b47a3ea2dfb66a250ab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "0ab79cee2399b9b8b34fd87a1d045cda4f3b056db07e0570455c7536ee753b38",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3084,6 +3096,86 @@
      "why": "Order and proof of the same work; nothing asked is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T39 (a printed line names a guard's deleted shell file; the code part of T38)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "claim-line",
+     "summary": "make claim's line names feature-approval-hooks, read from GUARD.name, and the existing claim test reads it",
+     "class": "within",
+     "why": "It is the task line as filed; reading the name from the registration only keeps it true after a rename."
+    },
+    {
+     "id": "same-fault-texts",
+     "summary": "The same fault is fixed in the refusals of record-edit-hooks and check-bundle-hooks and in make budget-change's help line, with the generated target page remade",
+     "class": "within",
+     "why": "It widens the one-line task to the other printed texts with the same cause, in line with the GM's 2026-12-21 words on fixing causes rather than symptoms; nothing asked for is dropped."
+    },
+    {
+     "id": "name-only",
+     "summary": "Only the printed name changes; no refusal's condition changes",
+     "class": "within",
+     "why": "The task asks for a name in a message and asks for no change to what a guard refuses."
+    },
+    {
+     "id": "left-hits",
+     "summary": "Left as they are: agent-stall-hooks.sh, finished-run-hooks.sh and tests/hooks/test-*.sh, which exist, and the path in measure/spec/runs.rs asked of git in an old commit range",
+     "class": "within",
+     "why": "As the plan states them, none is a printed name of a deleted file, so no defect is left and the task's scope is not reduced."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T39 (a printed line names a guard's deleted shell file; the code part of T38)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make claim's line names the hook feature-approval-hooks, read from the guard's own GUARD.name, and the claim test reads it",
+     "class": "within",
+     "why": "This is the task line itself, with the test it asks for; reading the name from the registration only keeps it true after a rename."
+    },
+    {
+     "id": "D2",
+     "summary": "The same fault is fixed in the other printed texts: record-edit-hooks' refusal, check-bundle-hooks' two refusals, make budget-change's help line and the page generated from it",
+     "class": "within",
+     "why": "It widens the fix to the cause (the GM, 2026-12-21: fix causes, not symptoms); nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "In those texts the parenthesis becomes the guard's name alone, the feature number cut; no refusal's condition changes",
+     "class": "within",
+     "why": "The task asks that the guard be named and it is; no request or cited requirement asks for the feature number in the printed text, and what is refused stays the same."
+    },
+    {
+     "id": "D4",
+     "summary": "The touched refusals are trimmed: token figures, feature numbers and restated reasons cut, the figure kept in the guard's header comment, the words printed from leaves.rs trimmed there",
+     "class": "within",
+     "why": "Wording only, beyond the task line but taking nothing from it; no rule or condition is cut, and nothing in the request asks for the cut text."
+    },
+    {
+     "id": "D5",
+     "summary": "Added to the refusals: an escape's reason takes two words or more, and the command that rebuilds an old bundle",
+     "class": "within",
+     "why": "The plan states the two-word rule is what the guard already asks, so no new condition is made; the command is a help to the reader."
+    },
+    {
+     "id": "D6",
+     "summary": "Left as they are: agent-stall-hooks.sh, finished-run-hooks.sh and tests/hooks/test-*.sh, which exist, and the path in runs.rs used against an old range of commits",
+     "class": "within",
+     "why": "None sends a reader to a deleted file, which is the fault the task names; runs.rs needs the old path to read the old commits."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3730,6 +3822,50 @@
      "summary": "Done is the tests plus a real PLAN_REVIEWED_BEFORE_TICK bundle holding 243 R1 and R3, 375 amendment 11, its D60, 451 T84's plan section and the old history, its size reported before and after",
      "class": "within",
      "why": "Covers every source T36's line names except the brief, ruled on in 3."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T39": {
+   "section_sha256": "a740e2924e3f2113afdab96790ae408c00f3480670e646b43eace55e6124910a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make claim's line names the hook feature-approval-hooks, read from the guard's own GUARD.name, and the claim test reads it",
+     "class": "within",
+     "why": "This is the task line itself, with the test it asks for; reading the name from the registration only keeps it true after a rename."
+    },
+    {
+     "id": "D2",
+     "summary": "The same fault is fixed in the other printed texts: record-edit-hooks' refusal, check-bundle-hooks' two refusals, make budget-change's help line and the page generated from it",
+     "class": "within",
+     "why": "It widens the fix to the cause (the GM, 2026-12-21: fix causes, not symptoms); nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "In those texts the parenthesis becomes the guard's name alone, the feature number cut; no refusal's condition changes",
+     "class": "within",
+     "why": "The task asks that the guard be named and it is; no request or cited requirement asks for the feature number in the printed text, and what is refused stays the same."
+    },
+    {
+     "id": "D4",
+     "summary": "The touched refusals are trimmed: token figures, feature numbers and restated reasons cut, the figure kept in the guard's header comment, the words printed from leaves.rs trimmed there",
+     "class": "within",
+     "why": "Wording only, beyond the task line but taking nothing from it; no rule or condition is cut, and nothing in the request asks for the cut text."
+    },
+    {
+     "id": "D5",
+     "summary": "Added to the refusals: an escape's reason takes two words or more, and the command that rebuilds an old bundle",
+     "class": "within",
+     "why": "The plan states the two-word rule is what the guard already asks, so no new condition is made; the command is a help to the reader."
+    },
+    {
+     "id": "D6",
+     "summary": "Left as they are: agent-stall-hooks.sh, finished-run-hooks.sh and tests/hooks/test-*.sh, which exist, and the path in runs.rs used against an old range of commits",
+     "class": "within",
+     "why": "None sends a reader to a deleted file, which is the fault the task names; runs.rs needs the old path to read the old commits."
     }
    ],
    "verdict": "CLEAR"
