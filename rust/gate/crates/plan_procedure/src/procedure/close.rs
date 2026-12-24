@@ -19,8 +19,7 @@ use serde_json::{json, Map, Value};
 
 use l7r_records::procedure::close_out;
 
-use super::super::status::RECORD;
-use super::AS;
+use l7r_gate_plan::plan::{self, PROCEDURE_ROW as AS, RECORD};
 
 // A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`). On the format
 // trigger each of them binds as the process-format verdict (`old_text_to_arbiter` in `docs/process/process-format.md`).
@@ -351,7 +350,8 @@ fn new_ground(seen: &[Seen], (file, words): &(Option<&str>, Option<&str>)) -> bo
 // What joins two passages quoted on one `WORDS:` line: the first's closing quote, a comma or semicolon or `and`, the second's
 // opening one.
 static JOINED: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    super::super::sections::re(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
+    l7r_base::regex::build(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
+        .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The fenced text a bundle holds under its `### <file>` heading (`checks::process_idents::review`'s `bundle_text`), empty where
@@ -609,7 +609,7 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
     // the conversion may stand in another feature, of which this one is then the successor
     let of = closes
         .as_ref()
-        .and_then(|(f, t)| Some((super::super::task::resolve(f, root)?, t.clone())));
+        .and_then(|(f, t)| Some((plan::resolve_feature(f, root)?, t.clone())));
     let (dir, task) = of.unwrap_or_else(|| (dir.to_owned(), task.to_owned()));
     scope::at_hand_in(root, &dir, revs, (&task, &ident), &waived)
 }
@@ -625,7 +625,7 @@ fn record_at(path: &Path) -> Value {
 // `review` written to `path` in the record's own form: any other layout would reformat every line beside the one row added, and
 // conflict with other trees' work on the same record.
 fn kept(path: &Path, review: &Value) -> Result<(), String> {
-    std::fs::write(path, super::super::pretty(review))
+    std::fs::write(path, plan::pretty(review))
         .map_err(|e| format!("procedure-close: {} not written: {e}\n", path.display()))
 }
 
@@ -634,7 +634,7 @@ fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<()
     let Some((home, own)) = own else {
         return Ok(());
     };
-    let dir = super::super::task::resolve(home, root).unwrap_or_default();
+    let dir = plan::resolve_feature(home, root).unwrap_or_default();
     let path = dir.join(RECORD);
     let mut review = record_at(&path);
     review["tasks"][own.as_str()] = row;
@@ -642,17 +642,16 @@ fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<()
 }
 
 // `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
-pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
+pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     let (feature, task, format, triage, ruled) = match words {
         [f, t, fo, tr] => (f, t, fo, tr, None),
         [f, t, fo, tr, r] => (f, t, fo, tr, Some(r.as_str())),
         _ => return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]\n".to_owned()),
     };
-    let Some(dir) = super::super::task::resolve(feature, root) else {
+    let Some(dir) = plan::resolve_feature(feature, root) else {
         return (2, format!("procedure-close: no single feature {feature}\n"));
     };
-    let found = super::replacing_in(&dir);
-    let Some(name) = found.tasks.get(task) else {
+    let Some(name) = plan::procedure_of(&dir, task) else {
         return (2, format!("procedure-close: refused - {task}'s line tags no procedure that replaces the plan review; its plan review is make decide's\n"));
     };
     let Some(ident) = ident_of(&line_of(&dir, task)) else {

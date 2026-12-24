@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::super::super::tests::{feature_at, git, repo, run};
+use super::super::tests::{feature_at, git, repo, run};
 
 // The real `scripts/take-tip.sh` copied into the scratch tree, as the coordinator's tree holds it.
 fn with_take_tip(root: &Path) {
@@ -27,7 +27,7 @@ fn commit_on(root: &Path, on: &str, file: &str, subject: &str) -> String {
 #[test]
 fn procedure_take_brings_staging_in_where_the_tree_lacks_the_task_and_keeps_its_edits() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     with_take_tip(&root);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "base"]);
@@ -80,7 +80,7 @@ fn procedure_take_brings_staging_in_where_the_tree_lacks_the_task_and_keeps_its_
 #[test]
 fn procedure_take_says_a_refused_take_and_moves_nothing() {
     let root = repo();
-    feature_at(&root, None, None, "375-x");
+    feature_at(&root, None, "375-x");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "base"]);
     git(&root, &["branch", "staging"]);
@@ -132,7 +132,7 @@ fn procedure_take_says_a_tree_it_cannot_read() {
 #[test]
 fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let own = l7r_records::procedure::close_out::title("375", "T06", "SOME_RULE");
     std::fs::write(
         dir.join("tasks.md"),

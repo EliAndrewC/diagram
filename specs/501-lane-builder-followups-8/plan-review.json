@@ -552,6 +552,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T96 (the procedures' verbs out of the `plan` crate, 501 T90's third split)": {
+   "sha256": "68187614830cf657b90d6041d0d531dd122e0251f463132def56c27b98a32eee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T96 repair r701 (check-3772 red: the closure table still named the queue crate)": {
+   "sha256": "84a69fc5794fbec0a54728dff2744d8bb872ed38f45a6021c3991066c400e0d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4352,6 +4364,83 @@
      "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
      "class": "within",
      "why": "The line's own waits: T90 lands, and the sweep knows a build whose crate gained a dependency."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T96 (the procedures' verbs out of the `plan` crate, 501 T90's third split)",
+    "### T96 repair r701 (check-3772 red: the closure table still named the queue crate)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1 the cut",
+     "summary": "procedure-close, procedure-take and procedure-apply with their tests become the crate plan_procedure above plan",
+     "class": "within",
+     "why": "It is the cut T90 named, which the GM approved filing ('the other splits as per your recommendation') and the task line asks for; the directory name is new and the tests move with their code."
+    },
+    {
+     "id": "T96-2 weighed first",
+     "summary": "T90's replay.py run again over the week's commits before building",
+     "class": "within",
+     "why": "The task line requires the cut weighed by the week's commits before it is built."
+    },
+    {
+     "id": "T96-3 off the size",
+     "summary": "plan stays at 24.2k lines and the new crate is 4.2k, both outside the line's 'about 10-20k'; parting the bundle, record and approach gate as well is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line splits only 'where T90's ranking says the split pays', and the GM's own words say a split is judged 'not only based on dize butalso usage, frequency of being modified'. The size is the session's figure, not his; the further cut adds 1.11M lines a week to 6.26M, so the purpose, less recompiled, is served by the cut taken."
+    },
+    {
+     "id": "T96-4 command line",
+     "summary": "Only the three verbs' arms go up; procedure::cli hands every other verb to plan::cli",
+     "class": "within",
+     "why": "How the split is wired; no verb, message or exit changes, and nothing asked for the whole command line to move."
+    },
+    {
+     "id": "T96-5 what plan opens",
+     "summary": "RECORD, PROCEDURE_ROW and procedure_of made public; procedure.rs, which judges a task by the row, stays in plan",
+     "class": "within",
+     "why": "The interface the cut needs, following the module graph as the line asks."
+    },
+    {
+     "id": "T96-6 tests",
+     "summary": "The verbs' tests move whole, the scratch repository is written again in the new crate rather than shared by a testkit feature, one new test for the hand-over",
+     "class": "within",
+     "why": "The line asks for each crate's own tests moved with the code they cover; the duplicated fixture is an implementation choice."
+    },
+    {
+     "id": "T96-7 reads and dependency",
+     "summary": "The take-tip.sh declared read and the l7r_queue dependency leave plan; lists and notes name the new paths",
+     "class": "within",
+     "why": "Housekeeping that follows from the move."
+    },
+    {
+     "id": "r701-1 the mend",
+     "summary": "The CLAIMS closure row for the queue crate goes in the same commit as the split; plan_procedure joins no table",
+     "class": "within",
+     "why": "Makes the table agree with the manifests after the split and keeps the line's 'one hand-in'; it removes nothing asked for."
+    },
+    {
+     "id": "r701-2 no new test",
+     "summary": "The existing test the_closure_tables_name_what_the_manifests_reach is the reproduction; it holds the second table too",
+     "class": "within",
+     "why": "The test that failed already covers both tables; nothing asked for another."
+    },
+    {
+     "id": "r701-3 archive copies left out",
+     "summary": "The ejected commit's archive copies of the task's box and section are not carried; the hand-in ticks and archives again",
+     "class": "within",
+     "why": "Record handling after an ejection; no effect on the split asked for."
+    },
+    {
+     "id": "r701-4 builder-checks gap filed",
+     "summary": "make builder-checks not running core's closure test for a dependency dropped elsewhere is filed as 519 T30, not fixed here",
+     "class": "within",
+     "why": "The task line asks for the split of one crate, and FR-001 holds each task to its own line. The gap is in another tool, is older than the split, and is filed rather than dropped."
     }
    ]
   }

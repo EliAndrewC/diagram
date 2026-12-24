@@ -20,6 +20,7 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_base::builder_pool;
+use l7r_gate_plan::plan;
 use l7r_records::procedure::close_out;
 
 use super::close::scope;
@@ -104,14 +105,14 @@ fn held_here(root: &Path, name: &str, own: Option<&(String, String)>) -> Result<
 }
 
 // `l7r-gate plan procedure-take <feature> <task>`: (code, what to print).
-pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
+pub(super) fn run(root: &Path, words: &[String]) -> (i32, String) {
     let [feature, task] = words else {
         return (
             2,
             "usage: l7r-gate plan procedure-take <feature> <task>\n".to_owned(),
         );
     };
-    let dir = super::super::task::resolve(feature, root);
+    let dir = plan::resolve_feature(feature, root);
     let number = dir
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .and_then(|n| n.split('-').next().map(str::to_owned))
