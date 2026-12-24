@@ -50,3 +50,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T50 [kind: docs/tooling] the first procedure of CONCERN_FITS_EXISTING_IDENT and CONCERN_NEEDS_OWN_IDENT is owed: each decision's first_case_writes_procedure says the first case writes it, and cases came with none written (481 T02, 490 T25, 490 T49; 492 T26 stood open on the same question at 519 T87's report); write in docs/process/CONCERN_FITS_EXISTING_IDENT/ how a concern is judged to fall under an existing ident, from those cases, and say whether CONCERN_NEEDS_OWN_IDENT takes the same one (519 T87's and T88's reports, 2026-12-24)
       research: rendering
+- [ ] T58 [kind: local/tooling] [procedure: process-decision-conversion] conversion 51 of the rollout: `GUARD_ESCAPE_STATES_REASON` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
