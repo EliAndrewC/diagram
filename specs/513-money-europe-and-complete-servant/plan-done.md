@@ -88,3 +88,25 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D4, D7; FR-001, FR-002, FR-006, FR-007, FR-009, FR-011.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After queue C lands, whatever the others do; it names queue A's question on London if that stands, or says that it waits.
+6. **The exits.** Green: the reply posted on #49. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001 for #49: every figure the issue lists with a fragment file and a verdict, or named as already held, misread by the lead, or not reached.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task answers the issue.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

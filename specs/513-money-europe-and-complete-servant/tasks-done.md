@@ -15,3 +15,6 @@
 - [x] T04 [kind: docs/map] The reply on diagram#48, after queues A and B land: each part and figure of Q1-Q4, its fragment file, verdict, the cities, dates and kinds found and empty, and what is still open; basket, laborer's day, coin content and rent handed over, nothing converted; the canon beside (D2, D3, D7; FR-001, FR-002, FR-006 to FR-010)
       research: rendering
       verify: DONE. the reply posted on diagram#48 on 2026-12-23 (issuecomment-8006472551), with the searches' follow-up on 2026-12-24, taken in by gm-assistant
+- [x] T05 [kind: docs/map] The reply on diagram#49, after queue C lands: each figure and term the issue lists, its fragment file and verdict, or named as already held, misread by the lead or not reached; queue A's question on London named beside the pay and fares if it stands, else that it waits; the canon beside (D4, D7; FR-001, FR-002, FR-006, FR-007, FR-009, FR-011)
+      research: rendering
+      verify: DONE. the reply posted on diagram#49 on 2026-12-23 (issuecomment-7990452235), taken in by gm-assistant
