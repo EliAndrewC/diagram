@@ -3669,7 +3669,7 @@ legacy of ieyasu	hundred articles
 legal tender	legal tender
 legation	legation
 legations	legation
-lengyan scripture hall	Lengyan scripture hall
+lengyan scripture press	Lengyan scripture press
 leping	Leping
 lesser cold	Lesser Cold
 letian	Letian
@@ -5929,6 +5929,7 @@ sodegarami	sodegarami
 soffit	soffit
 soffits	soffit
 soft soap	soft soap
+soft style	soft style
 soft sugar	soft sugar
 sogamae	sogamae
 soja	soja
@@ -6739,6 +6740,7 @@ troy pounds	troy pound
 true duty	water duty
 true leaf	true leaf
 true leaves	true leaf
+true silver	true silver
 trunk streets	trunk street
 tsinan	Tsinan
 tsinan's	Tsinan

@@ -13351,7 +13351,8 @@
   "def": "A hut or small house; at an intendant's office, one of the small official houses inside the compound where its tetsuki and tedai lived.",
   "variants": [
    "koya"
-  ]
+  ],
+  "cased": true
  },
  "haibutsu kishaku": {
   "def": "The purge of Buddhism that followed the 1868 order separating the kami from the Buddhas, in which temples of every kind were torn down - an estimated 30,000 Buddhist structures between 1868 and 1874.",
@@ -27216,10 +27217,10 @@
    "Yinzhiwen"
   ]
  },
- "Lengyan scripture hall": {
+ "Lengyan scripture press": {
   "def": "A Buddhist press at Jiaxing in Zhejiang that printed scriptures and the sayings of monks, and kept the carved blocks.",
   "variants": [
-   "Lengyan scripture hall"
+   "Lengyan scripture press"
   ]
  },
  "standing blocks": {
@@ -27274,6 +27275,18 @@
   "variants": [
    "relief station",
    "relief stations"
+  ]
+ },
+ "true silver": {
+  "def": "Silver itself, as against paper money that was only reckoned in silver. Paper could be worth less than the silver it named, so an estimate might say which was meant.",
+  "variants": [
+   "true silver"
+  ]
+ },
+ "soft style": {
+  "def": "In Chinese printing, characters carved to look like handwriting, with upright and level strokes of more even width. It took longer and needed more skill than the common Song style.",
+  "variants": [
+   "soft style"
   ]
  }
 }
