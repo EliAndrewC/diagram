@@ -191,3 +191,5 @@ Nothing is decided here. T65's before is now 113 builds and 11,625 s, read by T6
 
 499 T68 read T57's trial (`docs/records/measurements/2026-12-21/499-t68-gate-first-trial/results.md`, 2026-12-21) 15 minutes after
 it landed, with no builder gate build under it yet. Nothing is decided. The trial stays on, and its day is measured by 499 T72.
+
+**The guard crates' tests at opt-level 0, declined 2026-12-23** (rust/Cargo.toml keeps the eight at 2; the change stands at 3420751df6, `refs/l7r/keep/guard-profile`). In processor seconds, one run at 2 (load 30-50) against two at 0 (load 48-102): the test build from nothing 899 against 171 and 203; after a line in `shared/base` 50 against 40; after a line in `run_state` 18 against 27; the eight suites 190 against 278 and 346. A tree keeps its build, so the usual round is an edit and the suites, where 0 costs about 80 to 145 s more; a build from nothing saves about 700 s. What would reopen it: guard crates built from nothing more often than about once in five to nine full suite runs.
