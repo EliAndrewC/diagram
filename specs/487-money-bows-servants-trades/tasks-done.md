@@ -25,3 +25,7 @@
 - [x] T08 [kind: local/tooling] specs/413-money-tooltip-on-the-record/backfill.md (108,952 bytes, appended to by the record's money tooltip backfill, rust/gate/crates/record/src/record/money.rs) is not declared in docs/settings/md-rolling.jsonl, so every money write session's filing is refused by md-size (487's S1/C1 queue run-ead0cd69, 2026-12-14): declare it rolling and make its appender roll it into parts as tasks-done.md does
       research: rendering
       verify: DONE. reached develop 69ca4f25a0 by the correctness tier's promotion (check-2624), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T09 [kind: docs/map] #27 Q1's live-in groom from queue 3, after C3 and before T07: where S3's handoff names one under 'For #27 Q1', a write session adds it to #27 Q1's question (briefs s3c-write.md and c3c-check.md, written then in the shape of s1-write.md and c1-check.md) and its check session checks it; none named, the task is ticked so (D4; the spec's edge case; FR-001)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. nothing to add: briefs/handoff.md says under For #27 Q1 none, no samurai house's live-in groom's wage was found
