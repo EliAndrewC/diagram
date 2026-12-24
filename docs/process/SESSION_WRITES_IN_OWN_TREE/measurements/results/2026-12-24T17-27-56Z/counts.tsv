@@ -1,0 +1,15 @@
+what	count
+first firing in the log read	2026-12-17T04:09:58
+firings	144
+blocked/clone-missing	1
+blocked/named-main	54
+blocked/shape	3
+escaped/main-tree-ok	17
+rewrote/moved-to-clone	69
+named-main, first target: .tooling/	2
+named-main, first target: /diagram	1
+named-main, first target: a tree own directory, .git/worktrees/	6
+named-main, first target: another file of .git/	1
+named-main, first target: another file of the mirror	3
+named-main, first target: the page runner records, .git/page-sessions/	41
+tasks named by the subjects of the commits on develop in the window	1039

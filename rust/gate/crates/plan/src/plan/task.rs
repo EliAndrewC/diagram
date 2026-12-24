@@ -33,7 +33,7 @@ pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
         .unwrap_or("")
         .trim_end_matches('/');
     let dir = root.join(named);
-    if named.is_empty() || !dir.join("tasks.md").is_file() {
+    if named.is_empty() || !l7r_records::features::spec_dir::has_tasks(&dir) {
         return (None, String::new());
     }
     let mark: Value = l7r_records::features::marks::of_tree(root).unwrap_or(Value::Null);
@@ -51,7 +51,7 @@ pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
             return (Some(dir), task);
         }
     }
-    let first = re(r"(?m)^- \[ \] (T\d+[a-z]?)\b")
+    let first = re(r"(?m)^- \[ \] ([ST]\d+[a-z]?)\b")
         .captures(&tasks)
         .ok()
         .flatten()
@@ -136,7 +136,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
 // The feature's ticked tasks. A task archived in tasks-done.md is ticked too, so its section may still move after it.
 fn ticked(dir: &Path) -> BTreeSet<String> {
     let tasks = l7r_records::features::tasks::all_text(dir).unwrap_or_default();
-    re(r"(?m)^- \[[xX]\] (T\d+[a-z]?)\b")
+    re(r"(?m)^- \[[xX]\] ([ST]\d+[a-z]?)\b")
         .captures_iter(&tasks)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
@@ -318,7 +318,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
 // of sections is written.
 fn run_before(out: &mut String) -> Option<String> {
     let mark =
-        re(r"^<!-- plan-archive: (T\d+[a-z]?) to T\d+[a-z]? moved to plan-done\.md, .* -->$");
+        re(r"^<!-- plan-archive: ([ST]\d+[a-z]?) to [ST]\d+[a-z]? moved to plan-done\.md, .* -->$");
     let mut cut = None;
     let mut first = None;
     let mut end = out.len();
@@ -487,10 +487,7 @@ fn held_row(
 // for a message that names where it goes.
 #[must_use]
 pub fn feature_home(root: &Path, name: &str) -> String {
-    lookup::dir_named(root, name).map_or_else(
-        || lookup::old_path(name, "").trim_end_matches('/').to_owned(),
-        |d| lookup::place_of(&d).1,
-    )
+    l7r_records::features::spec_dir::rel(root, name)
 }
 
 // The path from its tree's root of feature directory `d`, in either layout; nothing is read.

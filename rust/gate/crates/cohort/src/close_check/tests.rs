@@ -11,13 +11,9 @@ use crate::checks::scratch;
 use crate::Reply;
 
 fn git(root: &Path, args: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
+    let mut ask = Command::new("git");
+    let done = l7r_base::spawn::output(ask.arg("-C").arg(root).args(who).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
 }
 
@@ -42,7 +38,8 @@ fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
 fn repo(tag: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     let tmp = scratch(tag);
     let root = std::fs::canonicalize(&tmp).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     put(&root, "specs/100-old/tasks.md", "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);

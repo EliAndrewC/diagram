@@ -8,6 +8,8 @@ publish = false
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+# the container's memory limit and its memory in use (519 T34)
+l7r_gate_memory = { path = "../memory" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_batch = { path = "../lane_batch" }
 # the batch step and its resume, out of `l7r_gate_lane_batch` (499 T99)
@@ -16,6 +18,7 @@ l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_lane_tier = { path = "../lane_tier" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 serde_json = { workspace = true }
 l7r_gate_task_tree = { path = "../task_tree" }
 

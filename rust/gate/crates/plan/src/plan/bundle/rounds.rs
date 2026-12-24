@@ -15,7 +15,7 @@ use super::super::status::text_of;
 // A block key's task list: a heading's (`### T05, T06 Approach`), or a removed block's under its marker (`(removed) ### T24 (...)`),
 // as the review-round guard reads a round's tasks (`review_round_hooks::count`).
 static LISTED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:T\d+[a-z]?,\s*)*T\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:[ST]\d+[a-z]?,\s*)*[ST]\d+[a-z]?)\b"));
 // What `earlier.md` says when no block's earlier text is kept (`build`).
 const NONE_KEPT: &str = "(none - every block here is new)\n";
 // The stub's title `make task-add` writes (`l7r_base::plan_text::STUB_TITLE`): a round of it is no round of a section.

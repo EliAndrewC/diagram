@@ -136,6 +136,13 @@ fn no_reading_or_no_single_match_is_unknown_with_why() {
 }
 
 #[test]
+fn a_wait_looks_soon_at_first_and_no_further_apart_than_its_most() {
+    let mut next = super::looks(20);
+    let got: Vec<u128> = (0..7).map(|_| next().as_millis()).collect();
+    assert_eq!(got, [1, 2, 4, 8, 16, 20, 20]);
+}
+
+#[test]
 fn a_call_is_its_output_or_why_and_a_hang_is_killed_at_its_timeout() {
     let long = Duration::from_secs(5);
     assert_eq!(
@@ -158,9 +165,9 @@ fn a_call_is_its_output_or_why_and_a_hang_is_killed_at_its_timeout() {
     let t0 = Instant::now();
     let hung = call(
         &words(&["sh", "-c", "sleep 30 & sleep 30"]),
-        Duration::from_millis(300),
+        Duration::from_millis(50),
     );
-    assert_eq!(hung, Err("timed out after 300 ms".to_owned()));
+    assert_eq!(hung, Err("timed out after 50 ms".to_owned()));
     assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
 }
 

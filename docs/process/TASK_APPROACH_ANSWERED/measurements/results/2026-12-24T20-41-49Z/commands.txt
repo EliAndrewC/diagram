@@ -1,0 +1,3 @@
+# run in the repository; the two logs are in the common git directory and not versioned
+bash docs/process/TASK_APPROACH_ANSWERED/measurements/results/2026-12-24T20-41-49Z/count.sh > docs/process/TASK_APPROACH_ANSWERED/measurements/results/2026-12-24T20-41-49Z/counts.tsv
+make guard-log GUARD=plan-gate   # its approach-withdraw rows: one real, 462 T22 on 2026-11-28; a row naming 999-x is a test

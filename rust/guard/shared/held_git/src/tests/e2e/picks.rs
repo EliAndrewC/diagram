@@ -143,6 +143,9 @@ const SCRIPT: &[Step] = &[
     Git("for-each-ref refs/heads/none"),
     Git("for-each-ref --format=%(refname:lstrip=2)%09%(worktreepath) --points-at HEAD refs/heads refs/tags"),
     Git("for-each-ref --format=%(refname) --points-at side refs/tags/"),
+    Git("for-each-ref --contains base --format=%(refname)"),
+    Git("for-each-ref --contains base --count=2 --format=%(refname)"),
+    Git("for-each-ref --contains nowhere"),
     // a tree changed and not committed, carried or refused
     Git("checkout -q main"),
     Write("deep/keep.md", "mine\n"),

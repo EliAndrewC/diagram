@@ -74,7 +74,7 @@ pub fn parse(args: &[String]) -> Option<Call> {
 }
 
 fn git_z(root: &Path, args: &[String]) -> Vec<String> {
-    let out = Command::new("git").arg("-C").arg(root).args(args).output();
+    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     out.ok()
         .filter(|o| o.status.success())
         .map(|o| {

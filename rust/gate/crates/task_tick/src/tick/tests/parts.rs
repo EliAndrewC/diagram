@@ -7,13 +7,13 @@ use l7r_gate_core::ci::fixtures::put;
 use super::super::tick;
 use super::words;
 use crate::ask::ask;
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 // A plan rolled over into `plan/` parts, the host's section and the absorbed task's stub in a part, is read whole by the tick, and the stub
 // is taken from the part holding it.
 #[test]
 fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
-    let dir = repo("built-inside-parts");
+    let dir = held_repo("built-inside-parts");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\nBuilt here: T05 - the half it absorbed\n\n";
@@ -54,7 +54,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
 // left as they stood.
 #[test]
 fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
-    let dir = repo("tasks-parts");
+    let dir = held_repo("tasks-parts");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
@@ -91,7 +91,7 @@ fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
 // and the whole read back as it stood.
 #[test]
 fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
-    let dir = repo("tasks-roll");
+    let dir = held_repo("tasks-roll");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
@@ -121,7 +121,7 @@ fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
 // ticked with the file left alone.
 #[test]
 fn a_task_s_own_file_is_ticked_by_its_move() {
-    let dir = repo("tasks-file");
+    let dir = held_repo("tasks-file");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
@@ -169,4 +169,26 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
         lists()
     );
     assert!(d.join("tasks/F9001.T08.md").is_file());
+}
+
+// A standalone task's tick moves its file to the finished ones' folder. It is the last one open, and no closing check is asked, since its
+// home never closes.
+#[test]
+fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
+    let dir = held_repo("tick-standalone");
+    let root = root_of(&dir);
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
+    let text = "---\nid: S7\ntitle: seven\n---\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S7.md", text);
+    let d = root.join("specs/open/standalone-tasks");
+    let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!d.join("S7.md").exists() && !d.join("tasks.md").exists());
+    let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
+    assert_eq!(
+        closed,
+        "---\nid: S7\ntitle: seven\nverify: DONE. seen to work\n---\n\nWhy.\n"
+    );
+    let again = tick(&ask(&root, &d, "S7", "n"), false, false);
+    assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
 }

@@ -56,8 +56,9 @@
 use std::path::{Path, PathBuf};
 
 use l7r_lane::lane_wake::silent::repair_of;
-use l7r_lane::lane_wake::{agent, INFO};
+use l7r_lane::lane_wake::INFO;
 use l7r_lane::pool_hold::run::Run;
+use l7r_lane_facts::agent;
 use l7r_queue::builder_queue::{policy, Idle, Verdict};
 use l7r_queue::handout::idle::stopped::Stopped;
 use serde_json::{json, Value};
@@ -356,7 +357,7 @@ fn next_as(
             mv["released"] = json!(t.to_string_lossy());
         }
         // a launch's end (its tree released or kept) is said every time, a brief's refusal once, past the bound
-        let stands = u.step == launch::BRIEF && l7r_lane::builder_brief::stands(&why);
+        let stands = u.step == launch::BRIEF && l7r_lane_facts::builder_brief::stands(&why);
         if stands {
             mv[refused::STANDS] = json!(true);
         }
@@ -879,7 +880,7 @@ pub fn handouts_until(
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
 pub const CGROUP: &str = "LANE_RUN_CGROUP";
 
-// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`), by the figures the clone of
+// Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
 pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
@@ -887,7 +888,7 @@ pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool 
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
         let asks = l7r_lane::tiers::start_room(common);
-        l7r_base::mem_limit::start_room(Path::new(&c), asks)
+        l7r_gate_memory::mem_limit::start_room(Path::new(&c), asks)
     })
 }
 

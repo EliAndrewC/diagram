@@ -7,7 +7,7 @@ edition = "2021"
 publish = false
 
 [features]
-testkit = []
+testkit = ["dep:l7r_held_git"]
 
 [dependencies]
 fancy-regex = { workspace = true }
@@ -16,7 +16,10 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 serde_json = { workspace = true }
+# the git in memory the testkit's `held_repo` stands on (491 T62), for the tests alone
+l7r_held_git = { path = "../../../guard/shared/held_git", optional = true }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }

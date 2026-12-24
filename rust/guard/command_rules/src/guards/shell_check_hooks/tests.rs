@@ -21,6 +21,7 @@ fn co(cmd: &str) -> Option<String> {
     coauthor_problem(cmd, Path::new("/"))
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.parse.
 #[test]
 fn the_parse_uses_the_tools_own_options() {
     assert_eq!(parse_error("echo hi"), None);
@@ -34,6 +35,7 @@ fn the_parse_uses_the_tools_own_options() {
     assert_eq!(parse_refusal(2, "bad").as_deref(), Some("bad"));
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.executing_backtick.
 #[test]
 fn a_backtick_that_would_run_is_named() {
     assert!(backtick_problem("echo \"use `make quick` first\"").is_some());
@@ -47,6 +49,7 @@ fn a_backtick_that_would_run_is_named() {
 
 // A `$'...'` ANSI-C string is quoted as a single-quoted one is - bash runs no backtick inside it - and its `\'` does not close it;
 // outside it, and inside double quotes where `$'` is two plain characters, a span still runs.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.executing_backtick.
 #[test]
 fn an_ansi_c_string_runs_no_backtick() {
     assert_eq!(backtick_problem("printf $'see `make quick`\\n'"), None);
@@ -55,6 +58,7 @@ fn an_ansi_c_string_runs_no_backtick() {
     assert!(backtick_problem("echo \"$'`make quick`'\"").is_some());
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
 #[test]
 fn a_dash_m_that_needs_a_heredoc_is_named() {
     assert_eq!(
@@ -93,6 +97,7 @@ fn a_dash_m_that_needs_a_heredoc_is_named() {
     assert_eq!(commit_dash_m_problem("git -q"), None);
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
 #[test]
 fn a_co_author_arrives_by_every_route() {
     assert_eq!(co(OK), None);
@@ -118,6 +123,7 @@ fn a_co_author_arrives_by_every_route() {
     assert_eq!(co(&format!("git commit -F {path}")), None);
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
 #[test]
 fn an_unambiguous_message_is_rewritten() {
     let rw = commit_dash_m_rewrite("git add x && git commit -q -m \"one\ntwo\" -m 'Co-Authored-By: C <noreply@anthropic.com>' && git log -1");
@@ -181,6 +187,8 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.escape.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
 #[test]
 fn the_answers() {
     assert!(refused(&run("if true; then"), "rule \"parse\""));
@@ -237,6 +245,7 @@ fn the_answers() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.parse.
 #[test]
 fn plain_words_need_no_parse_and_a_reserved_word_or_a_quote_still_gets_one() {
     assert!(super::plain_words("ls -la /tmp/a.txt"));
@@ -261,6 +270,7 @@ fn plain_words_need_no_parse_and_a_reserved_word_or_a_quote_still_gets_one() {
 
 // A commit is read however git is spelled and behind any wrapper, and past git's own options with their values (`-C <dir>`, the
 // project's form for every git call); a program whose name only ends in git is not git.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
 #[test]
 fn a_commit_is_read_however_git_is_spelled() {
     for s in [

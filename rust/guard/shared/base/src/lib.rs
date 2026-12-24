@@ -17,13 +17,12 @@ pub mod html_text;
 pub mod iso;
 pub mod kept_file;
 pub mod kept_text;
+pub mod kept_tree;
 pub mod layout;
 pub mod light_builds;
 pub mod listed;
 pub mod log;
 pub mod make;
-pub mod mem_limit;
-pub mod memuse;
 pub mod names;
 pub mod once;
 pub mod os_lock;
@@ -53,6 +52,7 @@ pub mod untracked;
 pub mod url_host;
 pub mod usage;
 pub mod wait;
+pub mod work_base;
 
 // The suites' tooling the gate's `registry` tests read: what a Python file imports and quotes.
 pub mod suite_tools {

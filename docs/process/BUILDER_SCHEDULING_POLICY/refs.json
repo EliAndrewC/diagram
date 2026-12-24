@@ -186,6 +186,9 @@
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-brief-command.md",
@@ -204,7 +207,7 @@
     "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
-    "rust/gate/crates/core/src/comment_form/only/tests.rs",
+    "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/first.rs",
@@ -812,6 +815,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",

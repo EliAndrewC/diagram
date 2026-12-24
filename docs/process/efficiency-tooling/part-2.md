@@ -64,7 +64,7 @@ Different in kind: each asks for a DECISION, which no substitution can supply.
 | **`make maps` picks its own scope** (the Python one retired with its engine, feature 444 T39; rebuilt over the Rust sweeps by 449 T252, `rust/gate/crates/pool/src/maps.rs`) | after a failed run (or none), each tier's reference map alone - Inashiro, county-magistracy-example - stopping at the first problem, widening once clean; after a clean one, every tier whole (the tests and pool sweep of `rust/mode_a`, the crate of the building and compound maps, the pool hamlets and the cohort), every failure reported. `SCOPE=reference|all`, `TIER=` |
 | **`FULL=1` prompts and defaults to CANCEL** | a written justification, logged with the date, target and commit |
 | **the switches** (`claims-*` / `port-*`) | a `REASON=`, committed |
-| **the CodeBuild dispatcher** | five conditions before any paid run: an engine delta, a complete feature, a green local check, no existing verified record, and the spend breaker up |
+| **a gated push** (`make gated-check`, engine code in the delta; `docs/process/PAID_CI_RUN_CONDITIONS/`) | a merge with `main` that does not conflict, a complete feature, a green check since the last edit, and a green local `make done` of exactly the engine content the merge lands. Escape `EXPEDITE_OK`, a reason, for the two green ones alone |
 
 `research.md` R6 of feature 164 enumerates all ten and finds exactly one convertible - the number
 claim, fixed in feature 165.

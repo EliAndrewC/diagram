@@ -112,7 +112,7 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
     let said = built(
         &args,
         &tree,
-        "fixed by 9b15",
+        ("fixed by 9b15", ""),
         &Ok(l7r_base::builder_pool::Base::Staged),
         &close,
     );
@@ -144,7 +144,7 @@ fn a_base_off_staging_says_the_tick_owed() {
     let said = built(
         &args,
         &tree,
-        "fixed by 9b15",
+        ("fixed by 9b15", ""),
         &Ok(l7r_base::builder_pool::Base::Origin),
         &close,
     );

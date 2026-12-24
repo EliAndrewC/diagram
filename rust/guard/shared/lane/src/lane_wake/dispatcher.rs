@@ -3,7 +3,8 @@
 
 use std::path::Path;
 
-use super::{lock_held, runner_or_restart, CHECK_LOCK, SUPERVISE_CHECK_LOCK};
+use super::{runner_or_restart, CHECK_LOCK, SUPERVISE_CHECK_LOCK};
+use l7r_lane_facts::runner::lock_held;
 
 // Whether promotion's runner starts them: the hand-in base is `staged` and the `run-dispatch` knob `runner`.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
@@ -15,7 +16,7 @@ pub fn promotion_dispatches(common: &Path) -> bool {
 // Whether the pool's builders are promotion's runner's to look after, whatever the `run-dispatch` knob says.
 #[must_use]
 pub fn in_promotion(common: &Path) -> bool {
-    crate::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged)
+    l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged)
 }
 
 // Whether the runner that starts the builders lives or its supervisor is restarting it, as [`runner_or_restart`] asks of the lane's.

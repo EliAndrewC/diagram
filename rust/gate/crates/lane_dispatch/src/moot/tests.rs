@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_log::{lines_of, mooted};
 use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
@@ -18,7 +18,7 @@ const _: () = assert!(SURVIVES > 0.0 && SURVIVES < 1.0);
 const CODE: &str = "fn a() {\n    one();\n    two();\n    three();\n}\n";
 
 struct World {
-    dir: TempDir,
+    dir: Told,
     common: PathBuf,
     change: String,
 }

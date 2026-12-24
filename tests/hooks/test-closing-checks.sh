@@ -388,6 +388,7 @@ rm -f "$T/c6/static.blocked"; c6 env -u CLOSING_TASK
 rm -rf "$T/c6"
 
 echo "7. the launch of make static is written to the event log under the caller's task and feature (451 T286)"
+# Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 # the static-runs guard counts a closing run by this line: a start that died before make static (a cold guard build past the disk floor's
 # limit, 2026-11-26) writes none and is no run
 mkdir -p "$T/c6"; : > "$T/records"; c6 env CLOSING_TASK=T86,T87

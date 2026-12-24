@@ -5,18 +5,7 @@ use super::*;
 use crate::builder_queue::{facts, gm, readings, unlisted};
 use l7r_records::features::spec_dir;
 
-fn git(clone: &Path, args: &[&str]) -> String {
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
-}
+use crate::testkit::git;
 
 fn committed(clone: &Path, subject: &str) {
     git(clone, &["add", "-A"]);

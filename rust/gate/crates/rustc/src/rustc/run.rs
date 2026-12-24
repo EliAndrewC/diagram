@@ -44,9 +44,11 @@ pub(super) fn run_seen(
 ) -> (Ran, Option<PathBuf>) {
     // a test's fake program answers here, nothing started; no other build asks
     #[cfg(test)]
-    if let Some(ran) = super::tests::fakes::answer(dir, program, args, env) {
+    if let Some(ran) = super::tests::fakes::answer(dir, program, args, env, "") {
         return (ran, None);
     }
+    #[cfg(test)]
+    super::tests::fakes::started(env);
     // a run whose TMPDIR is a tmpfs mount point starts through the namespaces' wrap (`tmpfs.rs`)
     let at = env
         .get(tmpfs::WRAP)

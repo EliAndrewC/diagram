@@ -8,7 +8,7 @@ this `guide/` folder.
 
 | file | look here when |
 |---|---|
-|  | `builder_brief_hooks` (451 T334) - a builder's dispatch (an ad-hoc agent whose prompt names a pool tree, or holds a `STOP POINT` line, 451 T353) carries the `BUILDER-BRIEF` line `make builder-brief` prints, its tree the pool's for its task (`l7r_lane::builder_brief`, the marker's one format, which the gate's `builder-brief` writes), `BUILDER_BRIEF_OK` on a prompt line escapes; a `SendMessage` carrying the line refused while `builder-reuse` is `fresh`, held to it as a dispatch at `warm` (470 T15); |
+|  | `builder_brief_hooks` (451 T334) - a builder's dispatch (an ad-hoc agent whose prompt names a pool tree, or holds a `STOP POINT` line, 451 T353) carries the `BUILDER-BRIEF` line `make builder-brief` prints, its tree the pool's for its task (`l7r_lane_facts::builder_brief`, the marker's one format, which the gate's `builder-brief` writes), `BUILDER_BRIEF_OK` on a prompt line escapes; a `SendMessage` carrying the line refused while `builder-reuse` is `fresh`, held to it as a dispatch at `warm` (470 T15); |
 |  | `builder_brief_hooks/coverage.rs` (477 T71) - a note after the block's `REPORT to` line that asks its builder for a coverage run refused, a batch gate's coverage repair excepted, a negation excusing only the words it governs (`coverage/negation.rs`), `COVERAGE_ASK_OK` on a notes line escapes; |
 |  | `builder_brief_hooks/coverage.rs` (477 T75) - the notes are every line outside the block, above its marker too, not only after its `REPORT to` line; |
 |  | `builder_brief_hooks/coverage.rs` (477 T94) - `coverage` inside a hyphenated name (`check-process-coverage`) asks nothing, `cover-run` does; a sentence judged only up to a told refusal (`refuses`, `asks the builder to`); |
@@ -39,3 +39,4 @@ this `guide/` folder.
 |  | `checks_hooks` (T048, T86) - a check's launch and return recorded; |
 |  | `builder_stop_hooks` (451 T84) - a builder's `SubagentStop` held until its task is ready to land; `background.rs` (row in `06-guards-more.md`) holds the stop of any agent over its own background work |
 |  | `shell_check_hooks` (T035, last) - a command that cannot work is refused before it runs |
+|  | `escalation_hooks/lapse.rs` (526 T43) - a message that answers the GM, admits a lapse of the session's own and names nothing that mends it, read by a small model (`lapse/first.txt`, `lapse/second.txt`, measured: measure a change again) from the Stop's background idle check, once a message; |

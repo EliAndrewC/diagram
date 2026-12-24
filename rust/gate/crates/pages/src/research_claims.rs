@@ -468,6 +468,8 @@ pub struct Env {
     pub sheet: PathBuf,
     // The local date as `YYYY-MM-DD`, asked only by a write.
     pub today: fn() -> String,
+    // The longest a move waits for the sheet's lock, in seconds: [`moving::HOLD_WAIT_S`].
+    pub hold_wait: f64,
 }
 
 // `l7r-gate research-claims claim|query|sweep|move ...`: a query exits 0 whether or not a claim is live; a claim 0, 1 refused, or 2 for a
@@ -523,7 +525,13 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
             top,
             today,
         });
-        return match moving::relocate(&env.sheet, &py_path(to), then, reown.as_ref()) {
+        return match moving::relocate(
+            &env.sheet,
+            &py_path(to),
+            then,
+            reown.as_ref(),
+            env.hold_wait,
+        ) {
             Ok((0, said)) => reply(format!("{said}\n"), String::new(), 0),
             Ok((code, said)) => reply(String::new(), format!("{said}\n"), code),
             Err(why) => raised("research-claims", String::new(), &why),
@@ -570,7 +578,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-mod moving;
+pub mod moving;
 
 #[cfg(test)]
 mod tests;

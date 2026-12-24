@@ -21,6 +21,7 @@ fn at(path: &str, class: &'static str, how: &'static str) -> Place {
 }
 
 // Bash drops a `\` and the newline after it, so the line goes on: one command, its words read as the one-line form's.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_continued_line_is_one_command() {
     let (_d, m, _c) = mirror("continued");
@@ -57,6 +58,7 @@ fn a_continued_line_is_one_command() {
 }
 
 // `${VAR}` is a variable as `$VAR` is, its braces part of the word; a brace group's `{` and `}` still part its commands.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_braced_variable_is_a_variable() {
     let (_d, m, _c) = mirror("braced");
@@ -85,6 +87,7 @@ fn a_braced_variable_is_a_variable() {
 }
 
 // A `$(...)` inside a word is walked first, as a subshell of its own, and stays in its word, which the walk cannot resolve.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_substitution_stays_in_its_word() {
     let (_d, m, _c) = mirror("substitution");
@@ -131,6 +134,7 @@ fn a_substitution_stays_in_its_word() {
 // `mktemp` makes its file or directory in the temp directory (`$TMPDIR`, else `/tmp`) unless a `-p` or a template with a `/`
 // names another. A relative template lands where the shell stands as mktemp runs, which the assignment's reading does not know.
 // This is what coreutils' `mktemp -u` prints for each form, with `TMPDIR` set and unset.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_mktemp_place_is_where_mktemp_puts_it() {
     let (_d, m, _c) = mirror("mktemp");
@@ -219,6 +223,7 @@ fn a_mktemp_place_is_where_mktemp_puts_it() {
 // The one rule for a place the walk cannot resolve, every tool alike: what the walk knows of it decides. If the directory it
 // knows is in the mirror or a clone, the place is there. If that directory is elsewhere, so is the place, unless the mirror could
 // lie under it. Where nothing of it is known, it lands where the shell was last known.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
 #[test]
 fn an_unresolved_place_is_settled_one_way_for_every_tool() {
     let (_d, m, c) = mirror("unresolved");

@@ -1,8 +1,10 @@
 // A hand-in waits for its dependency's repair. A hand-in's `done` line names the commits its tree's base held that `origin/main`
-// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released). Those
-// commits are read, and not the tasks its task line names, because a hand-in can rest on a change its line never named. The hand-in
+// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released), in the line
+// or in a file beside the pool's log (`lane_log::built`). Those commits are read, and not the tasks its task line names, because a
+// hand-in can rest on a change its line never named. The hand-in
 // waits where one of those commits, X, has been ejected from `staging` by a revert this snapshot holds, the base did not hold that
-// revert too, and no later hand-in of X's tasks (its repair, or work that supersedes it) is on `staging` up to the snapshot's tip.
+// revert too, and no later hand-in of X's tasks (its repair, or work that supersedes it) is on `staging` up to the snapshot's tip, nor
+// the repair of a repair ejected in its turn (`later.rs`).
 // Run without X, the dependent would be red for X's absence and be ejected for it.
 //
 // The tier's snapshot is then cut short of the dependent - and short of X and of X's revert where the chain holds them, since a
@@ -24,18 +26,19 @@
 // - A red change whose revert cannot be made waits for its own repair (`unreverted.rs`): no revert takes it out, so the snapshot is
 //   cut short of it until the repair is on `staging`. Its `waits` line names the change as both `change` and `on`, and no revert.
 //
-// Each commit's ejection is asked once a reading, through one index of the lane's log ([`Logs`]). A scan of the whole log for every
+// Each commit's ejection is asked once a reading, through one index of the lane's log (`later.rs`'s `Logs`). A scan of the whole log for every
 // `built_on` commit of every hand-in takes seconds, and the tier polls every few seconds.
 
-use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_land_base::branches::STAGING;
+use l7r_gate_land_base::branches::{DEVELOP, STAGING};
+use l7r_lane::lane_log::built;
 use l7r_lane::lane_log::promotion::WAITS;
 use l7r_lane::lane_log::tail::Rows;
-use l7r_lane::lane_log::{mooted, names, HandIn, Mentions};
+use l7r_lane::lane_log::{mooted, names};
 use serde_json::{json, Value};
 
+use super::later::Logs;
 use super::{chain, unreverted};
 use crate::log;
 use crate::tier::line;
@@ -57,6 +60,9 @@ pub(super) struct Repair {
     pub from: usize,
     pub to: usize,
     pub commit: String,
+    // The ejected changes never reverted that the repair is fixed on top of, by index and commit, oldest first (`later.rs`): a prefix
+    // that lacks one runs with it applied before the repair.
+    pub under: Vec<(usize, String)>,
     // The change is the one the repair mends, red without it and never reverted, not a dependent of an ejected one.
     pub own: bool,
 }
@@ -89,65 +95,29 @@ pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
         .to_owned()
 }
 
-// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks, or one answering its repair ([`later`]), that `at`
-// holds and its revert does not; its repair answered moot; or `x` itself answered moot by change (`make repair-moot C=`): a change
-// held for the round arbiter has an ejection that names no repair, so there is none to moot, and without this only a later hand-in
-// of its tasks would answer it. A later hand-in ejected itself answers nothing, so the dependent goes on waiting until one stands.
-fn answered(tree: &Path, t: &Logs, x: &str, revert: &str, repair: &str, at: &str) -> bool {
-    if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
-        return true;
-    }
-    later(t, x, repair).any(|c| holds(tree, c, at) && !holds(tree, c, revert))
+// Whether the hand-in `c` came after the revert of the ejected change `from` it answers, where one was made: one that revert holds is
+// an earlier half of its tasks, no repair.
+fn since(tree: &Path, lane: &[Value], c: &str, from: &str) -> bool {
+    revert_of(lane, from).is_none_or(|r| !holds(tree, c, &r))
 }
 
-// The later hand-ins that may repair `x`, none ejected: each sharing a task of `x`'s own hand-in, and each `done` line answering
-// `repair`, the eject's. The second is needed because a tier repair is handed in under its repair's id (`main r<n>`) and no task of
-// its own: it shares none with the change it repairs, and a change that was itself such a repair is no hand-in at all.
-fn later<'a>(t: &'a Logs, x: &'a str, repair: &'a str) -> impl Iterator<Item = &'a str> {
-    let hx = t.all.iter().find(|h| names(&h.commit, x));
-    let shared = t
-        .all
-        .iter()
-        .filter(move |o| hx.is_some_and(|hx| o.shares(hx)))
-        .map(|o| o.commit.as_str());
-    let answering = t
-        .pool
-        .iter()
-        .filter(move |l| !repair.is_empty() && l["event"] == "done" && l["repair_of"] == repair)
-        .filter_map(|l| l["commit"].as_str());
-    shared
-        .chain(answering)
-        .filter(move |c| !names(c, x) && !t.index.ejected(c, t.lane))
-}
-
-// What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
-struct Logs<'a> {
-    all: Vec<HandIn>,
-    pool: &'a Rows,
-    lane: &'a [Value],
-    index: Mentions,
-}
-
-impl<'a> Logs<'a> {
-    fn new(pool: &'a Rows, lane: &'a [Value]) -> Self {
-        Self {
-            all: log::hand_ins(pool),
-            pool,
-            lane,
-            index: Mentions::new(lane),
-        }
-    }
-
-    // What each change of `chain` was built on, and those of them all ejected since, each asked once.
-    fn built(&self, chain: &[String]) -> (Vec<Vec<&'a str>>, BTreeSet<&'a str>) {
-        let built: Vec<Vec<&str>> = chain.iter().map(|c| built_on(self.pool, c)).collect();
-        let all: BTreeSet<&str> = built.iter().flatten().copied().collect();
-        let ejected = all
-            .into_iter()
-            .filter(|x| self.index.ejected(x, self.lane))
-            .collect();
-        (built, ejected)
-    }
+// Whether `x`'s ejection is answered up to `at`: its repair answered moot, or `x` itself answered moot by change (`make repair-moot
+// C=`; a change held for the round arbiter has an ejection that names no repair, so there is none to moot), or a later hand-in that
+// `at` holds and may repair it ([`Logs::after`]). One never ejected answers. One ejected itself answers where its own ejection was
+// answered moot, or where it was never reverted and `develop` holds it: an eject never reverts what `develop` holds
+// (`eject_revert/develop.rs`), so its work is there for a dependent, its own red mended on top. One that `develop` lacks does not
+// count, since a prefix short of it lacks the work; else the dependent waits until the ejected one's own repair stands.
+fn answered(tree: &Path, t: &Logs, x: &str, at: &str) -> bool {
+    let moot = |x: &str, repair: &str| {
+        mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x)
+    };
+    let stands = |c: &str| revert_of(t.lane, c).is_none() && holds(tree, c, DEVELOP);
+    let keeps = |c: &str, from: &str| holds(tree, c, at) && since(tree, t.lane, c, from);
+    moot(x, &repair_of(t.lane, x))
+        || t.after(x, keeps).any(|l| {
+            l.ejected
+                .is_none_or(|r| moot(l.commit, &r) || stands(l.commit))
+        })
 }
 
 // Whether `path` is a document by where it lies: the specs, the docs but the settings the tools read, the research record, and a
@@ -170,10 +140,10 @@ fn documents(tree: &Path, change: &str) -> bool {
 }
 
 // The repair of each dependent of the chain whose dependency was ejected: the dependent's chain index, the repair's and its commit
-// - the first later hand-in of the dependency's tasks or answering its repair ([`later`]) the chain holds after the dependent, that
-// its revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or
+// - the first later hand-in that may repair it ([`Logs::after`]), the repair of an ejected repair with them, which the chain holds
+// after the dependent, that its revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or
 // none) names nothing: the prefix holds its repair, or the wait holds the chain. An unreverted red change's own repair is named the
-// same way, the change as its dependent.
+// same way, the change as its dependent. Each repair is named with the red changes it is fixed on top of ([`Logs::under`]).
 pub(super) fn repaired(
     common: &Path,
     tree: &Path,
@@ -182,7 +152,8 @@ pub(super) fn repaired(
     lane: &[Value],
 ) -> Vec<Repair> {
     let logs = Logs::new(pool, lane);
-    let (built, ejected) = logs.built(chain);
+    let apart = built::rows(common);
+    let (built, ejected) = logs.built(&apart, chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut out: Vec<Repair> = unreverted::standing(common, chain, pool, lane)
         .into_iter()
@@ -193,19 +164,20 @@ pub(super) fn repaired(
                 from,
                 to,
                 commit,
+                under: logs.under(chain, to),
                 own,
             })
         })
         .collect();
     for (i, built_on) in built.iter().enumerate() {
         for x in built_on.iter().filter(|x| ejected.contains(*x)) {
-            let Some(revert) = revert_of(lane, x) else {
+            if revert_of(lane, x).is_none() {
                 continue;
-            };
-            let repair = repair_of(lane, x);
-            let found = later(&logs, x, &repair)
-                .filter(|c| !holds(tree, c, &revert))
-                .filter_map(|c| at_of(c).filter(|j| *j > i))
+            }
+            let found = logs
+                .after(x, |c, from| since(tree, lane, c, from))
+                .filter(|l| l.ejected.is_none())
+                .filter_map(|l| at_of(l.commit).filter(|j| *j > i))
                 .min();
             if let Some(j) = found {
                 if !out.iter().any(|r| (r.from, r.to) == (i, j)) {
@@ -213,6 +185,7 @@ pub(super) fn repaired(
                         from: i,
                         to: j,
                         commit: chain[j].clone(),
+                        under: logs.under(chain, j),
                         own: false,
                     });
                 }
@@ -220,18 +193,6 @@ pub(super) fn repaired(
         }
     }
     out
-}
-
-// The commits the `done` line of the hand-in `change` names its base held (`built_on`).
-#[must_use]
-pub fn built_on<'a>(pool: &'a Rows, change: &str) -> Vec<&'a str> {
-    let hand_in = |l: &Value| {
-        l["event"] == "done"
-            && l["handed_in"] == true
-            && l["commit"].as_str().is_some_and(|c| names(change, c))
-    };
-    let row = pool.iter().position(hand_in);
-    row.map(|i| pool.built_on(i)).unwrap_or_default()
 }
 
 // The waits of the chain `develop`..`at`: each unreverted red change whose repair it lacks (`unreverted.rs`), waiting on itself,
@@ -245,7 +206,8 @@ pub(super) fn all(
     lane: &[Value],
 ) -> Vec<Wait> {
     let logs = Logs::new(pool, lane);
-    let (built, ejected) = logs.built(chain);
+    let apart = built::rows(common);
+    let (built, ejected) = logs.built(&apart, chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut found: Vec<Wait> = unreverted::standing(common, chain, pool, lane)
         .into_iter()
@@ -266,8 +228,7 @@ pub(super) fn all(
             if built_on.iter().any(|b| names(b, &revert)) || !holds(tree, &revert, at) {
                 continue;
             }
-            let repair = repair_of(lane, x);
-            if answered(tree, &logs, x, &revert, &repair, at) {
+            if answered(tree, &logs, x, at) {
                 continue;
             }
             // documents alone, which no check can find red for what is missing
@@ -283,7 +244,7 @@ pub(super) fn all(
                 change: change.clone(),
                 on: (*x).to_owned(),
                 revert,
-                repair,
+                repair: repair_of(lane, x),
                 cut,
             });
         }

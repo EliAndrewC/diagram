@@ -4,10 +4,11 @@
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
-use l7r_lane::builder_brief::parse;
+use l7r_lane_facts::builder_brief::parse;
 use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
+use crate::builder_done::Words;
 use crate::builder_tree::Env;
 
 // A red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every task of the
@@ -42,7 +43,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     // a fix-up's builder is fresh whatever builder-reuse says
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let ask = |repair: &str| {
@@ -91,9 +92,13 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(!r.stderr.contains("builder-reuse is warm"), "{}", r.stderr);
     // its end, as the hand-in keeps it
     put(&tree, "notes/a.md", "a test\n");
-    let f = crate::builder_done::found(&words(&[tasks, "9001"]), &root, "the fix-up", "")
-        .ok()
-        .unwrap();
+    let f = crate::builder_done::found(
+        &words(&[tasks, "9001"]),
+        &root,
+        Words::plain("the fix-up", ""),
+    )
+    .ok()
+    .unwrap();
     assert_eq!(f.repair().as_deref(), Some("r1"));
     assert_eq!(f.common(), common_of(&root));
     assert_eq!(f.unfit(), None);
@@ -249,9 +254,13 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
     // its end, as the land crate's hand-in keeps it: the entry answered, `base` staged, no done ref, no `handed_in`
-    let f = crate::builder_done::found(&words(&["r1", "main"]), &root, "main r1: the merge", "")
-        .ok()
-        .unwrap();
+    let f = crate::builder_done::found(
+        &words(&["r1", "main"]),
+        &root,
+        Words::plain("main r1: the merge", ""),
+    )
+    .ok()
+    .unwrap();
     let kept = f.integrated(&"c".repeat(40), "refs/heads/staging");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     let said = format!("builder-done: {} committed as cccccccccc (\"main r1: the merge\"), the integrate repair's commit: refs/heads/staging moved onto it - no done ref, no hand-in for the lane to batch\n", tree.display());

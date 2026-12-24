@@ -7,6 +7,8 @@ publish = false
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+# the container's memory limit and its memory in use (519 T34)
+l7r_gate_memory = { path = "../memory" }
 l7r_gate_measure_usage = { path = "../measure_usage" }
 l7r_gate_measure_where = { path = "../measure_where" }
 l7r_base = { path = "../../../guard/shared/base" }
@@ -15,6 +17,7 @@ l7r_lane = { path = "../../../guard/shared/lane" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

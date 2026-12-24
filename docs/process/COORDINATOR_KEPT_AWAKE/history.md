@@ -194,3 +194,13 @@
 - **Taken**: under a soft cap's pause the lane rule is not asked, and a due item is named once, marked with the pause's time;
   both return when it lifts. The GM's own pause holds as before.
 - **Reopens**: work owed under a soft cap's pause that no layer woke the session for once it lifted.
+
+## Promotion with nothing in test: said late, or by the watchdog (2026-12-24, the GM's ask of about 1:35 PM ET, in no task; the commit that adds this entry)
+
+- **Weighed**: the lane-wait's line for a frozen tier with a shorter bound, against a finding of the watchdog on a clock of its own.
+- **Rejected**: the shorter bound: its clock began at the last snapshot's start, so any bound under a batch's 10 to 20 minutes
+  speaks over a batch in test. Both: one freeze would wake the session twice.
+- **Taken**: `promotion_idle`; the lane-wait's line is gone.
+- **Weighed**: a lane hold silencing it, as `deliberate_stop` silences the stalls, against naming the hold only where it stopped the tier.
+- **Rejected**: silencing it: the hold of 2026-12-22 stopped validation alone and silenced promotion's alarm for two days.
+- **Reopens**: a freeze the GM finds before the line, or the line over a batch in test.

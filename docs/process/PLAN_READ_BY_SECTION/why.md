@@ -2,11 +2,11 @@ A large feature's finished records grow to megabytes, and a later session that o
 it. The parts keep every word and bound what one read costs.
 
 - `records_cut`: the bound is on bytes, not on a count of tasks, because tasks differ too much in length. 20,000 bytes is the bar
-  every Markdown file here is held to (`l7r-gate check md-size`; no decision owns that bar yet). The body is packed under 512
+  every Markdown file here is held to (`docs/process/MARKDOWN_SIZE_CAPPED/`). The body is packed under 512
   bytes less, a GUESS, to leave room for the part's header line. The order is the record's because a task's section can stand in
   several places, and a reader needs them as they were written. A single line longer than a part is not cut; no source explains
   why, but the longest line in a record was 11,222 bytes on 2026-12-08 (e1ba45ad51). The rule covers finished records; the
-  roll-over of a feature's open files (`plan.md`, `tasks.md`, `request.md`) sits in the same code and has no owning decision yet.
+  roll-over of a feature's open files (`plan.md`, `tasks.md`, `request.md`) sits in the same code and is that decision's.
   A part written before the bound was lowered to 20,000 bytes is not cut again, so parts of up to 65,966 bytes stand: files in
   `specs/` already over the bar when its check began keep their size in `docs/settings/md-size-baseline.jsonl`, left for a later
   feature to split (`history.md`, the 2026-12-08 entry). One fault of the code: a merge that puts a section another branch

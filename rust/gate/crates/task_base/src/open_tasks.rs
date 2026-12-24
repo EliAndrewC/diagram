@@ -10,6 +10,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_records::features::archive::tasks_parts::{self, END, MARK};
+use l7r_records::features::lookup::is_home_dir;
 use l7r_records::features::task_view;
 use l7r_records::features::tasks::{id_key, line_id, OPEN};
 
@@ -18,6 +19,10 @@ use l7r_records::features::tasks::{id_key, line_id, OPEN};
 // # Errors
 // A tasks.md that cannot be read.
 pub fn read(d: &Path) -> Result<String, String> {
+    // the standalone tasks' home has no list: every one of its tasks is a file
+    if is_home_dir(d) {
+        return Ok(String::new());
+    }
     let text = crate::read_strict(&d.join(OPEN))?;
     if tasks_parts::listed(&text).is_empty() {
         return Ok(text);
@@ -97,6 +102,9 @@ fn anchor(old: &str, new: &str) -> Option<usize> {
 // # Errors
 // A file that cannot be read or written.
 pub fn write(d: &Path, new: &str) -> Result<(), String> {
+    if is_home_dir(d) {
+        return Ok(());
+    }
     let path = d.join(OPEN);
     let text = crate::read_strict(&path)?;
     let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {

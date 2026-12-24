@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::builder_brief::{parse, Marker};
+use l7r_lane_facts::{builder_brief::parse, builder_brief::Marker};
 use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{run, task_line};
@@ -126,7 +126,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         // there yet can clear by itself
         let first = r.stderr.lines().next().unwrap();
         let clears = ["is none of", "no feature 9999", "has no task T07"].iter().any(|w| first.contains(w));
-        assert_eq!(l7r_lane::builder_brief::stands(first), !clears, "{first}");
+        assert_eq!(l7r_lane_facts::builder_brief::stands(first), !clears, "{first}");
     }
     // a mechanism briefed as one fix: two builders, named; the build half, and the fix on its escape, are sized
     let one = ask(&["T02", "9001", "fix"]);
@@ -844,7 +844,7 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let e = env(&dir);
@@ -978,4 +978,26 @@ fn the_brief_names_the_feature_directory_where_it_stands() {
     assert_eq!(super::home_in(&dir, "9001-x"), "specs/9001-x");
     std::fs::create_dir_all(dir.join("specs/open/features/9001-x")).unwrap();
     assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
+}
+
+// A standalone task is briefed by its id: its tree held for it, its home the feature the builder's commands name, its own file its line.
+#[test]
+fn a_standalone_task_is_briefed_from_its_file() {
+    let (dir, root) = world("brief-standalone");
+    let own = "---\nid: S2\ntitle: a bath\nkind: local/tooling\n---\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S2.md", own);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S2: filed"]);
+    let r = run(&words(&["S2", "standalone", "fix"]), &root, &env(&dir), "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for said in [
+        "BUILDER-BRIEF standalone S2 KIND=fix",
+        "Tree (held for S2)",
+        "SPECIFY_FEATURE_DIRECTORY=specs/open/standalone-tasks`",
+        "make plan-section T=S2",
+        "make builder-done T=S2 F=standalone",
+    ] {
+        assert!(r.stdout.contains(said), "{said}: {}", r.stdout);
+    }
+    assert_eq!(pool_of(&root)[0].holder(), "standalone S2");
 }

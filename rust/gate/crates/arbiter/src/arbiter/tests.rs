@@ -15,13 +15,8 @@ use super::{
 fn clone_at(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
@@ -307,6 +302,8 @@ fn a_batch_fix_lands_on_one_row() {
 }
 
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
+// Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
+// Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
 #[test]
 fn verdicts_read_the_spec_and_its_rulings() {
     let root = clone_at("verdict");
@@ -440,6 +437,7 @@ fn rule_file(root: &Path, name: &str, body: &Value) -> String {
 
 #[test]
 fn the_rulings_tools_are_asked_by_path() {
+    // Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
     let root = clone_at("tools");
     python_tools(&root);
     owe(

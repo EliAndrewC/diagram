@@ -7,12 +7,17 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{guard_file, quoted, trailer};
+use super::{guard_file, quoted};
 use bare::{world, FREED, NEXT, SHA};
 
 const T01: &str = "refs/l7r/done/9001-T01";
 const T02: &str = "refs/l7r/done/9001-T02";
 const OLD: &str = "01d01d01d01d01d01d01d01d01d01d01d01d01d0";
+
+// The trailer of a hand-in given no model.
+fn trailer() -> String {
+    "Co-Authored-By: Claude <noreply@anthropic.com>".to_owned()
+}
 
 #[test]
 fn each_refusal_leaves_the_tree_held_and_nothing_committed() {
@@ -180,6 +185,37 @@ fn a_hand_in_commits_keeps_and_releases_in_order_and_names_the_two_commands_next
         &SHA[..10]
     );
     assert_eq!(said.stdout, printed);
+}
+
+// A builder the lane's runner started is named no pick where the runner hands out every freed tree. Where the session does, it is, and so
+// is a builder the session started.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_builder_the_runner_started_waits_for_no_pick_of_the_next_task() {
+    use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+    let picked = |lane_agent: bool, runner: bool| {
+        let w = world("done-runner", "T01");
+        w.says.borrow_mut().lane_agent = lane_agent;
+        let by = By {
+            why: "a test's",
+            who: "test",
+            utc: "2026-12-24T04:00:00Z",
+        };
+        // unset, it is the session's
+        if runner {
+            set(&w.coord, RUN_DISPATCH, "runner", by).unwrap();
+        }
+        let f = w.found("T01", "the subject").ok().unwrap();
+        let said = f.kept(SHA, Some("staged"));
+        assert_eq!(said.code, 0);
+        let runners = said
+            .stdout
+            .contains(&format!("  1. {}", super::RUNNERS_NEXT));
+        assert_ne!(runners, said.stdout.contains(&format!("  1. {NEXT}")));
+        !runners
+    };
+    assert!(!picked(true, true));
+    assert!(picked(true, false) && picked(false, true));
 }
 
 #[test]

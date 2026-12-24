@@ -7,19 +7,26 @@ use serde_json::Value;
 use super::super::phase::{compiled, counted};
 use super::super::run::Ran;
 use super::phases::phases;
-use super::{answer, kept_crates, world_with, World};
+use super::{answer, fakes, kept_crates, world_with, World};
 
 // A fake cargo printing, on a call that asks for JSON, one artifact built afresh and one found fresh, each of another crate - and
 // on a clippy call one more built afresh, so two passes sum to four.
-pub(super) const JSON_CARGO: &str = r#"case "$*" in
-  *message-format=json*)
-    echo '{"reason":"compiler-artifact","package_id":"dep 1.0","fresh":true}'
-    echo '{"reason":"compiler-artifact","package_id":"a 0.1","fresh":false}'
-    echo '{"reason":"compiler-artifact","package_id":"a 0.1","fresh":false}'
-    [ "$1" = clippy ] && echo '{"reason":"compiler-artifact","package_id":"b 0.1","fresh":false}'
-    echo '{"reason":"build-finished","success":true}';;
-esac
-exit 0"#;
+fn json_cargo(c: &fakes::Call) -> Ran {
+    if !c.is("", &["message-format=json"]) {
+        return fakes::says(0, "");
+    }
+    let built = |id: &str, fresh: bool| {
+        format!(
+            "{{\"reason\":\"compiler-artifact\",\"package_id\":\"{id} 0.1\",\"fresh\":{fresh}}}\n"
+        )
+    };
+    let mut said = built("dep", true) + &built("a", false) + &built("a", false);
+    if c.opens("clippy") {
+        said += &built("b", false);
+    }
+    said += "{\"reason\":\"build-finished\",\"success\":true}\n";
+    fakes::says(0, &said)
+}
 
 // Asserts GATE_TIME_ATTRIBUTED.noop_told.
 #[test]
@@ -68,7 +75,7 @@ fn counts(root: &std::path::Path, step: &str) -> Vec<Value> {
 #[test]
 fn a_test_build_and_a_lint_write_the_crates_cargo_compiled() {
     let (root, ..) = kept_crates();
-    let world = world_with(&root, JSON_CARGO);
+    let world = fakes::world_of(&root, json_cargo);
     assert_eq!(
         answer(&world, "test", &["rust/a".to_owned()], false).code,
         0
@@ -98,7 +105,9 @@ fn a_test_build_and_a_lint_write_the_crates_cargo_compiled() {
     );
     // its source moved, so the kept green result does not stand
     std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved\n").unwrap();
-    let red = world_with(&root, "[ \"$1\" = clippy ] && exit 101\nexit 0");
+    let red = fakes::world_of(&root, |c| {
+        fakes::says(if c.opens("clippy ") { 101 } else { 0 }, "")
+    });
     assert_eq!(answer(&red, "lint", &["rust/a".to_owned()], false).code, 1);
     assert_eq!(counts(&root, "lint")[1..], [Value::Null, Value::Null]);
 }

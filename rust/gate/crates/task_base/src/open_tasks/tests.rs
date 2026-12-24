@@ -45,6 +45,7 @@ fn an_edit_of_the_whole_goes_back_to_the_file_each_line_stood_in() {
 
 #[test]
 fn a_part_whose_tasks_all_went_is_dropped() {
+    let _outside = l7r_base::testkit::git::elsewhere();
     let t = l7r_base::tempdir::TempDir::new("open-tasks-gone");
     let d = t.join("9001-x");
     rolled(&d);

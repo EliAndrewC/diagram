@@ -9,6 +9,11 @@ use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
 pub use crate::testkit::*;
 
+// The landing's fixture, its repositories and its stub tools held in memory; one on git itself is [`crate::testkit::fx`].
+pub fn fx(tag: &str) -> Fx {
+    held(tag)
+}
+
 use super::inproc::Inproc;
 use super::{Group, Land};
 
@@ -175,14 +180,12 @@ fn the_gate_is_told_the_landing_it_runs_for() {
         "1",
     );
     let seen = fx.root.join(".git/t84-told");
-    fx.answer(
-        "make --no-print-directory done NO_CUTOFF=1",
-        "sh",
-        &format!(
-            "printf '%s|%s' \"$L7R_GATE_FEATURE\" \"$L7R_GATE_TASKS\" > '{}'\n",
-            seen.display()
-        ),
-    );
+    let told = seen.clone();
+    fx.does("make --no-print-directory done NO_CUTOFF=1", move |cmd| {
+        let landing = given(cmd, "L7R_GATE_FEATURE") + "|" + &given(cmd, "L7R_GATE_TASKS");
+        std::fs::write(&told, landing).unwrap();
+        String::new()
+    });
     fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
     assert_eq!(
         fx.land
@@ -203,11 +206,11 @@ fn the_landing_gate_lints_only_its_own_crates() {
         "1",
     );
     let seen = fx.root.join(".git/t609-lint-own");
-    fx.answer(
-        "make --no-print-directory done NO_CUTOFF=1",
-        "sh",
-        &format!("printf '%s' \"$LINT_OWN\" > '{}'\n", seen.display()),
-    );
+    let told = seen.clone();
+    fx.does("make --no-print-directory done NO_CUTOFF=1", move |cmd| {
+        std::fs::write(&told, given(cmd, "LINT_OWN")).unwrap();
+        String::new()
+    });
     fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
     assert_eq!(
         fx.land
@@ -223,10 +226,11 @@ fn the_landing_gate_lints_only_its_own_crates() {
 #[test]
 fn a_change_after_the_first_pass_meets_no_tick() {
     let fx = fx("land-tick");
-    after_first_pass(
-        &fx,
-        "git rm -q specs/449-x/report.md; git commit -qm 'the report gone'\n",
-    );
+    let root = fx.root.clone();
+    after_first_pass(&fx, move || {
+        git(&root, &["rm", "-q", "specs/449-x/report.md"]);
+        git(&root, &["commit", "-qm", "the report gone"]);
+    });
     let d = fx.root.join("specs/449-x");
     let rc = fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE);
     let said = fx.said();

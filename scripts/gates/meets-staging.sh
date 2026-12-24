@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: make builder-checks, make crate-checks and make rust-test ask it before they compile; an escape goes to the guard log
-# meets-staging.sh refuse|tell - WOULD THIS TREE'S WORK CONFLICT WITH staging's TIP? Asked before a builder compiles, as its hand-in will
-# ask it after (the GM, 2026-12-23: "that is the point at which we should check for a merge conflict"). `refuse` (make builder-checks)
-# exits 3 on a conflict, the one exit that stops the checks; `tell` (make rust-test, make crate-checks) prints one line and exits 0, since a
-# builder in the middle of its work would resolve one busy file several times.
+# meets-staging.sh refuse|compile - WOULD THIS TREE'S WORK CONFLICT WITH staging's TIP? Asked before a builder compiles, as its hand-in will
+# ask it after (the GM, 2026-12-23: "that is the point at which we should check for a merge conflict"; 2026-12-24: "prior to running any
+# compilation within a builder"). A conflict exits 3, the one exit that stops the make. `refuse` is make builder-checks'; `compile`, make
+# rust-test's and make crate-checks', lets a tree by that is resolving a conflict already, so that its resolution can be tested.
 # The answer is rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs'. No build is made or waited for, and whatever is not that answer - no
-# build there is, one older than the question, git failing, the time below past - is one line, exit 0.
+# build there is, one older than the question, git failing, the time below past - is one line, exit 0. Past its time, the line says what
+# the time went to: 101 asks of 2026-12-24 were given up with nothing said of why.
 set -uo pipefail
-LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for: a median of 1.3 at a load of 57 on 22 cores
+LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 gate="$here/l7r-gate.sh"
 
-if [ "${1:-}" = refuse ] && [ -n "${STAGING_CONFLICT_OK:-}" ]; then
+if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
   if ! printf '%s' "$STAGING_CONFLICT_OK" | L7R_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
     echo "meets-staging: STAGING_CONFLICT_OK needs a reason of two words or more" >&2
     exit 3
@@ -20,10 +21,19 @@ if [ "${1:-}" = refuse ] && [ -n "${STAGING_CONFLICT_OK:-}" ]; then
   guard_log meets-staging escaped "$STAGING_CONFLICT_OK" staging-conflict-ok
   exit 0
 fi
-said=$(L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$gate" meets-staging "${1:-}" 2>&1)
+steps=$(mktemp "${TMPDIR:-/tmp}/l7r-meets.XXXXXX") || steps=/dev/null
+trap '[ "$steps" = /dev/null ] || rm -f "$steps"' EXIT
+began=${EPOCHREALTIME/,/.}
+said=$(L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$gate" meets-staging "${1:-}" 2>&1)
 rc=$?
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
+  124)
+    # each step's seconds, from its line to the next one's
+    went=$({ echo "$began starting the program"; cat "$steps"; echo "${EPOCHREALTIME/,/.} end"; } |
+      LC_ALL=C awk '{ at = $1; $1 = ""; if (NR > 1) printf "%s%s %.1f s", (NR > 2 ? "," : ""), step, at - was; was = at; step = $0 }')
+    echo "meets-staging: not asked whether this work conflicts with staging: no answer in $LIMIT s, the checks go on. The time went to:$went" >&2
+    ;;
   *) echo "meets-staging: not asked whether this work conflicts with staging (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
 esac
 exit 0

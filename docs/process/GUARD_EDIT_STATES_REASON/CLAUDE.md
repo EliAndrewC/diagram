@@ -4,7 +4,7 @@ A guard file is edited only with its reason stated
   comes first by `make guard-edit FILE=<the file> WHY="<reason>"`, or stands in the edit's own text as `GUARD_EDIT_OK: <reason>`.
 - `files_held`: the guard files, by name: any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`,
   `docs/settings/switches.json`, `docs/settings/work-budget.json`, the sources and manifests of the crates under `rust/guard/`,
-  `scripts/hooks/l7r-guard.sh` and `scripts/hooks/l7r-hook`. The guards' tests and suites are free.
+  `scripts/hooks/l7r-guard.sh`, `l7r-kept.sh` and `l7r-hook`. The guards' tests and suites are free.
 - `scratch_free`: such a name under `/tmp` or `$TMPDIR` is free, unless its real path is in a project tree or in a git worktree of one,
   or the shell command writing it names `CDPATH` or `worktree add`.
 - `permit_an_hour`: a permit covers the one file it names for 60 minutes. It is refused for a file that is no guard file, for a

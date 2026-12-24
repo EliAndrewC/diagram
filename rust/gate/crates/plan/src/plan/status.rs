@@ -407,7 +407,7 @@ pub(super) fn tick_held(
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     let procedures =
-        super::procedure::replacing(super::procedure::root_of(spec_dir), &tasks, number);
+        super::procedure::replacing(&super::procedure::root_of(spec_dir), &tasks, number);
     let mut scope = cited_scope(&tasks, asked, text, sections, number);
     scope.procedures.clone_from(&procedures);
     let held = finish(base, Some(&history), Some(&scope));
@@ -585,7 +585,7 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     every.procedures = super::procedure::replacing_in(spec_dir);
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    every.deciding = scope::held_here(super::procedure::root_of(spec_dir), number);
+    every.deciding = scope::held_here(&super::procedure::root_of(spec_dir), number);
     let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
     for key in blocked {
         if !keys.contains(&key) {
@@ -604,7 +604,9 @@ fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
     let parsed = review
         .as_deref()
         .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok());
-    if delta && !parsed {
+    // the standalone tasks have no plan stage, so a record not begun owes each task its own review and never a whole plan's
+    let unbegun = review.is_none() && l7r_records::features::lookup::is_home_dir(spec_dir);
+    if (delta || unbegun) && !parsed {
         review = Some("{}".to_owned());
     }
     if let (true, Some(text), Some(bytes)) = (delta, review.as_deref(), plan.as_deref()) {

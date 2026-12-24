@@ -34,6 +34,7 @@ fn hook(c: &Path, tr: &Path, name: &str, input: serde_json::Value) -> String {
 // The idle check's block is said once while its text is unchanged: a repeat would only wake a session that heard it and chose to
 // wait. Another session, or none, is told it in full. So is a changed text, and the block's return after a check that passed
 // without it.
+// Asserts SESSION_SET_DOWN_CHECKED.said_once.
 #[test]
 fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_without_it() {
     let (_dir, c, tr) = world("once", "no");
@@ -67,6 +68,7 @@ fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_witho
 // After a compaction the context may no longer hold the block said in full, so a `SessionStart` whose source is `compact`,
 // `clear` or `resume` has the next idle check say it in full again. A `startup`, or a `SessionStart` that names no source,
 // forgets nothing. A `SessionStart` itself refuses nothing.
+// Asserts SESSION_SET_DOWN_CHECKED.said_once.
 #[test]
 fn a_compaction_clear_or_resume_has_the_next_refusal_said_in_full() {
     let (_dir, c, tr) = world("forget", "no");

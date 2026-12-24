@@ -12,12 +12,12 @@
 //
 // A test that names a card's rule on no `Asserts` line is refused, whatever entry or row covers it. A builder who converts a decision
 // may change a test file only where the file cites the decision, tests code that cites it or states a rule of it on an `Asserts` line
-// (`l7r_gate_core::ident_scope`, whose `asserted` is read here too). If a bare name passed here, the hand-in could refuse the file as
+// (`l7r_gate_comments::ident_scope`, whose `asserted` is read here too). If a bare name passed here, the hand-in could refuse the file as
 // out of scope. A comment that only mentions a rule and does not test it must name the decision alone, without `.<rule>`.
 //
 // The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its rules'
 // files), never from the stored `refs.json`. In a builder's tree that file stays as the base had it until the hand-in writes it again,
-// so a test the work had just brought in would pass unread. `l7r_gate_core::test_files` finds them, as it does for a conversion's
+// so a test the work had just brought in would pass unread. `l7r_gate_comments::test_files` finds them, as it does for a conversion's
 // scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
 // guard's file, one under the `src/guards/` of a crate of `rust/guard/`, its suite `tests/hooks/test-<guard>.sh`.
 
@@ -25,7 +25,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::{comment_form, ident_scope, test_files};
+use l7r_gate_comments::{comment_form, ident_scope, test_files};
 use serde_json::Value;
 
 use super::format::rule;

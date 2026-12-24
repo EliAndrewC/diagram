@@ -2,6 +2,8 @@
 // crate that writes them, since the approach gate and the lint read the same wording ([`crate::plan`]'s sections and lint) and the plan
 // crate cannot read that crate.
 
+use std::sync::LazyLock;
+
 // Checklist item 6's red exit. Generic, never one feature's: a wording that names one feature's requirements and decisions is wrong in
 // every other feature's section, and a plan review blocks on it there.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
@@ -87,6 +89,13 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 // form its task's box takes.
 #[must_use]
 pub fn stubs(task: &str) -> [String; 8] {
+    // the eight wordings are made once a process: a gate reading a plan asks for them at every section in it
+    static WORDINGS: LazyLock<[String; 8]> = LazyLock::new(wordings);
+    WORDINGS.each_ref().map(|t| t.replace("{T}", task))
+}
+
+// [`stubs`] of no task yet, `{T}` standing for its id.
+fn wordings() -> [String; 8] {
     let cited = TEMPLATE.replace(RULE, RULE_WAS);
     let before = cited.replace(DECIDED, "");
     let checklist_before = PERFORMANCE.replace(QUESTION_7, "");
@@ -101,7 +110,6 @@ pub fn stubs(task: &str) -> [String; 8] {
         format!("{was}{checklist_before}"),
         was,
     ]
-    .map(|t| t.replace("{T}", task))
 }
 
 // Is `block` - a heading line and the text to the next heading - a block of `task`'s unfilled stub ([`stubs`]), byte for byte? The newlines
@@ -144,7 +152,7 @@ pub fn stub_block(task: &str, block: &str) -> bool {
 )]
 pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
     let heading = l7r_base::regex::build(&format!(
-        r"(?m)^#{{2,6}} (?:T[0-9]+[a-z]?, )*{}\b",
+        r"(?m)^#{{2,6}} (?:[ST][0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))
     .unwrap_or_else(|e| unreachable!("{e}"));

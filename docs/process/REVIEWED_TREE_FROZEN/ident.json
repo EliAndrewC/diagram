@@ -4,6 +4,7 @@
   "values": [],
   "triggers": [
     {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 refusal of an edit that no running review or roll could see, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
+    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 comment-only engine edit refused under a review reading its tree, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
     {"kind": "event", "case": "a map review recorded NOT-REVIEWABLE because the engine moved in the tree it read"}
   ],
   "enforcement": [

@@ -37,7 +37,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
    - A new feature's first spec carries its `**Approved**:` and `**Affects**:` lines as the dispatch gives them; without them, stop and report that they are missing.
    - House style: hyphens only, American spellings, "domain", gender-neutral office-holders.
 <!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round -->
-<!-- PROCESS: STALE_TERMS_SEARCHED -->
+<!-- PROCESS: STALE_TERMS_SEARCHED.searched_by_hand -->
 3. Run, in the tree (`cd <tree> && ...` in the one command), `make stale-terms F=<feature>` where a value changed, and the spec lint, `scripts/gates/l7r-gate.sh check spec-lint --delta .`; fix what they name in your own text.
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
 4. Commit in the tree, your files only: `git -C <tree> add specs/<feature>/spec.md` (or `plan.md`), then `git -C <tree> commit -m "<feature>: <the amendment in a line>" -- specs/<feature dir>/`: the pathspec commits your own paths alone, since another spec cycle in the tree may have staged its files at the same moment (467 T32; `spec_commit_hooks.rs` refuses a commit carrying a path outside them, and one whose added lines hold a British spelling outside a quotation, 477 T512 - text you copy in, a research pass among it, is your prose unless quoted). Never push, land, rebase or amend.
@@ -47,6 +47,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
 
 <!-- PROCESS: GUESS -->
 
+<!-- PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review -->
 The message carries `spec-fidelity`'s verdict verbatim, with its round and the commit it judged. Resumed (a later message to you, 477 T390), you already hold the GM's words and the files as you committed them: read again only what an item names that you have not read, never request.md, spec.md or plan.md whole. A fresh dispatch (the resume's fallback) carries the diff as well: read the spec as that commit left it, the parts the items name, before applying. For CHANGES REQUIRED: apply every item, each as the reviewer worded it; an item you believe is wrong is not applied silently or argued in the text - it goes in the report's FOR REVIEW line with your ground, for the next round's reviewer to rule (477 T508), and an item ruled against you is applied. Run the two checks again, add one line to the spec's `## Review history` (`- <date>, round <n>: CHANGES REQUIRED, <k> items (<five words each>), applied.`), commit, report. For FAITHFUL: add its Review history line (`- <date>, round <n>: FAITHFUL.`), commit, report - that line is yours, not the session's.
 
 ## The report - under 300 words, every time

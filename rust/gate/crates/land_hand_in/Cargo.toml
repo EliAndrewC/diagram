@@ -11,6 +11,7 @@ l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_land_carry = { path = "../land_carry" }
@@ -30,6 +31,7 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 

@@ -45,7 +45,7 @@ goes only when space is short.
   proof. An incremental directory tied to no unit is left to `incremental_by_age`. A prompt starts it after a `Cargo.lock` or a `Cargo.toml` moves, at most
   every 10 minutes (`RETRY`, a GUESS), because a profile in use is left for the next start.
 - **`incremental_by_age`: only what is written at every compile can be judged by age.** The cache's disk records no reads, so a library
-  every build reads looks as old as one nobody uses; a unit is therefore never taken by age. An incremental directory is written at
+  every build reads looks as old as one nobody uses; a unit is therefore never taken by age alone. An incremental directory is written at
   each compile of its crate, and one wrongly taken costs one compile. The 48 h (`STALE_HOURS`, a GUESS) is counted back from the
   profile's last build, so a tree left alone keeps its set whole. A crate's newest directory stays while the tree still names the crate.
 - **`idle_profiles`: idle trees' profiles first, the least recently built first within each group.** A tree is idle when its `HEAD`
@@ -65,3 +65,26 @@ goes only when space is short.
   not run `landed_scratch`, which only a landing can, nor remove `scratch_by_age`'s clean worktrees, which the prompt's sweep and a
   landing do, for a reason not recorded here. The rule starts removals and refuses
   nothing: the floor of free space below which a gate refuses to start is separate, and no process ident owns it yet.
+- **`swept_hourly`: a busy machine never came to its sweep.** The shares that wait for no build to run wait for days when one always
+  does, so this one asks each tree by itself. A runner starts it because one stands and is restarted, where a prompt needs a session at
+  work. The hour, the 40 GB, the 10 minutes between two starts on a short disk (`AGAIN_S`), the 15 minutes (`SECS`), the pause between
+  trees (`PAUSE_MS`, half a second) and the watchdog's 3 hours (`STALE_S`) are GUESSES: the disk was once seen to lose 14 GB in 40
+  minutes, and 40 GB leaves over an hour of that before a gate is refused. A sweep on time can still free nothing, which its absence
+  would never show, so the watchdog judges what the last one freed too, and names the largest folders it passed over and why. The 1 GB
+  (`SWEEP_LITTLE_GB`), `/tmp`'s 20 (`TMP_LOW_GB`), the 10 (`FALL_GB`) over 3 sweeps (`PASSES`), the 5 folders named (`LISTED`) and the
+  2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes cost a walk of every folder.
+- **`busy_incremental`: the shorter age, by the clock.** `incremental_by_age` counts back from the profile's last build and keeps each
+  crate's newest, so a tree at rest keeps gigabytes for good. The 6 h (`INCREMENTAL_HOURS`, a GUESS) outlasts a builder's pause; one
+  wrongly taken costs one compile of its crate.
+- **`old_versions`: replaced, not merely old.** An age alone would take the libraries every build reads. A later build of the same
+  package, features, target, profile and flags shows this one replaced, but does not prove it: two commands that give a dependency
+  different features keep two builds in use. Hence the day (`OLD_HOURS`, a GUESS), and the test that nothing kept was built on it. One
+  wrongly taken is built again.
+- **`builder_tools`: a builder's tree runs the shared tools.** What it builds of its own goes to another folder, so its `tool/` holds
+  builds from before that. One written within the 6 h is left, since something built it. The programs stay, as the launcher may run them.
+- **`scratch_moved`: moved first, so that a mistake can be undone.** `/tmp` is on another disk, the smaller one. The 6 h (`SCRATCH_HOURS`)
+  is the age the moves by hand used, and the 3 days (`KEPT_DAYS`) are counted from the move; both are GUESSES. A small loose file at the
+  top of `/tmp` (under 1 MB, `LOOSE`, a GUESS) stays for `scratch_by_age`, since it may be a lock or a stamp. Nothing is moved onto a
+  disk it would bring below the gate's floor.
+- **`only_under_root`: it deletes with nobody watching.** An empty name in a path built from parts, or a link, could turn one entry's
+  removal into its root's or another folder's.

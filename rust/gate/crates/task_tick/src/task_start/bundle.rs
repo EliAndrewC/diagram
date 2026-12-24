@@ -1,3 +1,4 @@
+// PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted
 // A bundle of small tasks started as one, for tasks so small that they are worked together. `make task-start T=a,b,c` (commas or spaces, as
 // `make land` takes them) marks the bundle: every member's refusal is asked before anything is written, then the mark names the bundle's
 // first task as `task` and every member as `tasks`. The first task is the one that every reader of the mark reads, so the event log files

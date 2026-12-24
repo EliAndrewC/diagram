@@ -690,7 +690,7 @@ fn at_the_staged_base_the_supervisor_s_launcher_is_the_coordinator_s_never_the_l
         who: "t",
         utc: "2026-12-24T00:00:00Z",
     };
-    l7r_lane::tiers::set(home, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    l7r_lane::tiers::set(home, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let mine = Path::new("/pool/tree/l7r-gate");
     assert_eq!(super::runner_exe(&common, mine), mine);
     put(home);
@@ -732,6 +732,12 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     for k in ["MSG", "GUARD", "T", "F", "L7R_GATE_TREE", "MAKEFLAGS"] {
         assert!(removed.iter().any(|r| r == k), "{k}");
     }
+    // Its own replacement takes the same off, but for the lock and the tools' build, which it hands down.
+    let again = super::exec_command(&["l7r-gate.sh".to_owned()], 9);
+    for k in crate::ask::STRIPPED {
+        let set = again.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v);
+        assert_eq!(set.map(|v| v.is_none()), Some(k != super::LOCK_FD), "{k}");
+    }
     // Nor does it keep the caller's builder settings, at the start or where the runner replaces itself.
     let replaced = super::exec_command(&["l7r-gate.sh".to_owned(), "lane".to_owned()], 9);
     let settings = ["L7R_BUILD_TOKENS"];
@@ -742,6 +748,27 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     // The spawn asks the launcher for the tools' build.
     let tools = c.get_envs().find(|(k, _)| *k == super::TOOLS);
     assert_eq!(tools.and_then(|(_, v)| v), Some(std::ffi::OsStr::new("1")));
+}
+
+// A word of the caller's `make` that no list names is off the runner's start and its own replacement. This test runs itself again
+// under one, `PROCEDURE`, as a filing that starts a runner does; the child, which holds it, asserts.
+#[test]
+fn a_word_of_the_caller_s_make_reaches_no_runner() {
+    if std::env::var_os("PROCEDURE").is_none() {
+        let name = "runner::tests::a_word_of_the_caller_s_make_reaches_no_runner";
+        let (passed, said) = l7r_base::testkit::passes_in_time(name, "PROCEDURE", 60);
+        assert!(passed && said.contains("1 passed"), "{said}");
+        return;
+    }
+    let words = ["l7r-gate.sh".to_owned(), "/".to_owned()];
+    for c in [
+        super::spawn_command("setsid", &words),
+        super::spawn_unbuilt("setsid", &words, true),
+        super::exec_command(&words, 9),
+    ] {
+        let off = c.get_envs().any(|(k, v)| k == "PROCEDURE" && v.is_none());
+        assert!(off, "{c:?}");
+    }
 }
 
 // A child that another thread forks holds a copy of every descriptor until its own `exec`, and this test binary spawns `git`,

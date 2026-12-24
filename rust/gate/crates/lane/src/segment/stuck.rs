@@ -33,6 +33,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::builder_pool;
+use l7r_lane::lane_log::kept::lines_kept;
 use l7r_lane::lane_log::promotion;
 use serde_json::Value;
 
@@ -92,6 +93,11 @@ impl Held {
     }
 }
 
+// The lines a repair's state is read from, by a text each holds: of the pool's log its briefs and the hand-ins that answer it, of the
+// lane's the moves that said its builder ended.
+const REPAIR_READ: [&str; 2] = ["\"repair\"", "\"repair_of\""];
+const WOKE_READ: [&str; 1] = ["\"woke\""];
+
 // What a stuck cause's repair state is read from, each file read once and only where a cause needs it.
 pub(super) struct Repairs<'a> {
     common: &'a Path,
@@ -145,9 +151,10 @@ impl<'a> Repairs<'a> {
     // Repair `repair`'s state alone.
     fn status(&mut self, repair: &str) -> &'static str {
         let common = self.common;
-        let pool = self
-            .pool
-            .get_or_insert_with(|| crate::log::pool_lean(common));
+        let pool = self.pool.get_or_insert_with(|| {
+            let log = common.join(l7r_base::names::POOL_LOG);
+            lines_kept(&log, common, &REPAIR_READ)
+        });
         // the newest of its own lines: (utc, what, tree)
         let mut newest: Option<(String, &str, String)> = None;
         let mut see = |utc: &Value, what: &'static str, tree: &Value| {
@@ -165,7 +172,7 @@ impl<'a> Repairs<'a> {
         }
         let lane = self
             .lane
-            .get_or_insert_with(|| l7r_lane::lane_log::lines_of(&crate::log::path(common)));
+            .get_or_insert_with(|| lines_kept(&crate::log::path(common), common, &WOKE_READ));
         for l in lane.iter() {
             if l["event"] == crate::moves::MOVE
                 && l["move"] == crate::dispatch::WOKE

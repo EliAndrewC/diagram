@@ -25,6 +25,7 @@ fn run_printed(line: &str, after: &str) {
 
 #[test]
 fn the_printed_commands_finish_a_stopped_cherry_pick() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.finishing_command.
     let (_dir, root) = repo("unfinished-finish");
     t270_state(&root);
     let stops = refusals(&root).unwrap();
@@ -44,6 +45,7 @@ fn the_printed_commands_finish_a_stopped_cherry_pick() {
 
 #[test]
 fn a_linked_worktrees_own_git_directory_is_read() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused.
     // its `.git` is a file: the pick's marker stands in <common>/worktrees/<name>, never in <tree>/.git/
     let (dir, root) = repo("unfinished-worktree");
     let tree = dir.join("linked");
@@ -77,6 +79,7 @@ fn a_linked_worktrees_own_git_directory_is_read() {
 
 #[test]
 fn unmerged_paths_and_staged_changes_are_refused_with_nothing_in_progress() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused.
     let (_dir, root) = repo("unfinished-staged");
     t270_state(&root);
     // the pick's marker gone, as after `git cherry-pick --quit`: the paths still stand
@@ -118,6 +121,7 @@ fn a_directory_that_is_no_git_tree_is_said_so() {
 
 #[test]
 fn a_merge_left_uncommitted_is_named_with_the_command_that_finishes_it() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.finishing_command.
     // a merge that stands with nothing unmerged, its tree clean but for what it staged
     let (_dir, root) = repo("unfinished-merge");
     git(&root, &["checkout", "-q", "-b", "side"]);

@@ -206,7 +206,7 @@ impl Land {
         let mut found = touch::touched(&events, &name, &prefixes, &delta, &wanted);
         // a task moved here from another feature keeps its claims: its edits logged under its old feature's slug and id read as the
         // moved task's, for each feature the map moved a task of this one's from, by its old ids
-        let number: String = name.chars().take_while(char::is_ascii_digit).collect();
+        let number = l7r_base::names::key_of(&name);
         let moves = l7r_records::features::moved::moves(&self.root);
         for (from, logged) in old_logs(&events, &moves, &number) {
             let id_now = |t: &str| {
@@ -270,7 +270,9 @@ fn open_tasks(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|rest| rest.split_whitespace().next())
-        .filter(|id| id.starts_with('T') && id[1..].starts_with(|c: char| c.is_ascii_digit()))
+        .filter(|id| {
+            id.starts_with(['T', 'S']) && id[1..].starts_with(|c: char| c.is_ascii_digit())
+        })
         .map(str::to_owned)
         .collect()
 }

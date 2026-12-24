@@ -29,7 +29,8 @@ reaches (`hand_in/generated.rs`'s `Owed`), and the bound stays 3. A higher bound
 cost its builder the same minutes. To be read again two days after the landing by the same script.
 
 THE LINE CAME AND WENT (501 T91, 2026-12-22, to 516 T01, 2026-12-23). For a day hand-ins took turns from the reading of `staging`'s tip to
-the swap, because 238 swaps were lost for 273 won in two days while each carry built and checked. The turns summed to 3,467 minutes of
+the swap, because 238 swaps were lost for 273 won in two days while each carry built and checked
+(`docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.md`). The turns summed to 3,467 minutes of
 waiting over 162 hand-ins (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`). The GM, 2026-12-23: "I'm not sure why a
 handin has to wait in line behind another handin. That sounds crazy." The cause was the work done between the tip and the swap, so that work
 went and the line with it: a hand-in checks, tests and builds nothing. Its work is still a commit from its first step (`kept_work.rs`), and

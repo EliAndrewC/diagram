@@ -1,36 +1,22 @@
-// The knobs of the three branches (`staging`, `develop`, `main`), one record read in one place. Each knob is an axis of
-// `docs/settings/switches.json`, `{"state", "why", "who", "utc"}` as the research switch's is, set by
-// `make tiers SET=<knob>=<value> REASON="<why>"` and read here from the coordinator's tree's file ([`clone_of`]). It is never
-// read from a tree's own checkout, since a builder's tree stands at an older commit, and never from the environment, since a
-// variable on one `make` line reaches one process: the hand-in would move to another base while the Stop rule, `make lane-wait`
-// and the handout kept the old one. It is in the guard's library because the Stop rule reads it and the guard reaches no gate
-// crate; it spawns no git, since the Stop hook would pay for that every turn.
+// The tiers' knobs past the few a guard below this crate reads: each one's name and reading, the set, and the list `make tiers`
+// shows. The reading itself, of any knob, is [`l7r_lane_facts::knobs`]: the coordinator's tree's record, never a tree's own checkout
+// and never the environment.
 //
-// A missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
-// tree tracks it: a layout may have moved it past the build reading it (`l7r_base::settings`), so it is refused. A file or an
-// entry that does not parse, and a value the knob does not take, are refused with the knob's values, and each caller says what it
-// does with a refusal: the hand-in stops, while the handout and the Stop rule keep their stricter reading.
-//
-// The list of the knobs is a settings file beside the record ([`knobs`]). A new knob is a row of that file, and its name stands where
-// it is read, as the text handed to [`value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
+// A new knob is a row of `docs/settings/knobs.json`, and its name stands where it is read, as the text handed to
+// [`l7r_lane_facts::knobs::value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
 //
 // Two values are refused together: `start-base` `develop` with `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
 // `docs/process/audits/`.
 
-use std::cell::RefCell;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
-use crate::switches::FILE;
-use l7r_base::builder_pool::Base;
+use l7r_lane_facts::knobs::list;
+use l7r_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knobs, HAND_IN_BASE};
+use l7r_lane_facts::switches::FILE;
 
-pub mod knobs;
-pub use knobs::{Knob, Knobs, Takes};
-
-// Where a hand-in applies the work: `l7r_base::builder_pool::Base`.
-pub const HAND_IN_BASE: &str = "hand-in-base";
 // Where a builder's tree starts: [`Start`].
 pub const START_BASE: &str = "start-base";
 // The correctness tier's checks.
@@ -41,10 +27,6 @@ pub const CHECK_TIER_WAIT_S: &str = "check-tier-wait-s";
 pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
 // The seconds the lane waits before a batch forms.
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
-// Where a task's review is asked: [`ReviewTier`].
-//
-// PROCESS: BUILDER_PRE_REVIEW.set_to_builder
-pub const REVIEW_TIER: &str = "review-tier";
 
 // The builders at once: the count the queue, the pool-idle guard and the cache sweep read, and with [`TREE_SPARE`] beside it the
 // pool's cap.
@@ -55,9 +37,6 @@ pub const TREE_SPARE: &str = "tree-spare";
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the light builders' count on the record
 // The light builders at once, the documents' and measurements' (497 T07, 511 T23): counted beside [`BUILDER_COUNT`], never in it.
 pub const BUILDERS_LIGHT: &str = "builders-light";
-
-// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task: [`Reuse`].
-pub const BUILDER_REUSE: &str = "builder-reuse";
 
 // Who dispatches a batch's owed tier review or fix-up check, and its fix-up and repair builders: [`runner_dispatches`].
 pub const LANE_DISPATCH: &str = "lane-dispatch";
@@ -124,9 +103,6 @@ pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 // The account the lane's runner starts a builder on: [`builder_account`].
 pub const BUILDER_ACCOUNT: &str = "builder-account";
 
-// How many archive searches hold the embedder's model at once, machine-wide ([`embed_places_at`]). One, since each holds over a
-// gigabyte of memory.
-pub const EMBED_PLACES: &str = "embed-places";
 // How many of the record's heavy commands run at once, machine-wide ([`record_places_at`]). Three is unmeasured, a GUESS.
 //
 // PROCESS: GUESS
@@ -141,27 +117,15 @@ pub const INHERIT: &str = "inherit";
 pub const START_ROOM_MIB: &str = "start-room-mib";
 // The percent of the last minute stalled on memory past which no builder is started ([`start_room`]).
 pub const START_STALL_PCT: &str = "start-stall-pct";
-
-// The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:
-// [`foreground_s`].
-pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
-// The cap where the record names none, or does not read: the GM's "like, five seconds probably" (2026-12-21), a GUESS to tune by
-// guess and check.
-//
 // PROCESS: GUESS
-pub const FOREGROUND_S: u64 = 5;
-
-// The seconds a foreground Bash call of the coordinating session may hold its turn ([`COORDINATOR_FOREGROUND_S`]) in the clone whose
-// git common directory is `common`, None for no cap (0); a record that does not read is the default.
-#[must_use]
-pub fn foreground_s(common: &Path) -> Option<u64> {
-    let set = value(&clone_of(common), COORDINATOR_FOREGROUND_S);
-    let s = set
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(FOREGROUND_S);
-    Some(s).filter(|s| *s > 0)
-}
+// The room a builder's start asks under the container's own limit, MiB. A start was seen to grow by up to 0.9 GiB, and past 7.25
+// GiB of 10 in use the disk stood stalled a fifth of the time, the programs' own code being read back in. The default of
+// the setting [`START_ROOM_MIB`].
+pub const START_ROOM_MIB_UNREAD: u64 = 2560;
+// PROCESS: GUESS
+// The share of the last minute, in percent, for which every task of the container stood waiting on memory, past which no builder
+// is started. At 26% with 8.5 GB in use the machine did almost no work. The default of the setting [`START_STALL_PCT`].
+pub const START_STALL_PCT_UNREAD: u32 = 10;
 
 // The bytes of files one call of a pool builder may read ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
 // `common`, None for no bar (0); a record that does not read is the default.
@@ -178,13 +142,6 @@ pub fn builder_account(common: &Path) -> String {
     value(&clone_of(common), BUILDER_ACCOUNT).unwrap_or_else(|_| INHERIT.to_owned())
 }
 
-// The archive searches at once ([`EMBED_PLACES`]) in the repository holding `at`; its default where `at` is in no git tree or the
-// record does not read.
-#[must_use]
-pub fn embed_places_at(at: &Path) -> usize {
-    common_of(at).map_or(1, |common| count(&common, EMBED_PLACES, 1))
-}
-
 // The record's heavy commands at once ([`RECORD_PLACES`]) in the repository holding `at`; its default as [`embed_places_at`]'s.
 #[must_use]
 pub fn record_places_at(at: &Path) -> usize {
@@ -198,26 +155,20 @@ pub fn research_trees(common: &Path) -> usize {
     count(common, RESEARCH_TREES, 3)
 }
 
-// The memory a builder's start asks in the clone of `common` (`l7r_base::mem_limit::start_room`): the MiB free under the container's
-// limit, and the percent of the last minute stalled past which none starts. That module's constants where the record does not read.
+// The memory a builder's start asks in the clone of `common` (`l7r_gate_memory::mem_limit::start_room`): the MiB free under the
+// container's limit, and the percent of the last minute stalled past which none starts. Where the record does not read, they are
+// [`START_ROOM_MIB_UNREAD`] and [`START_STALL_PCT_UNREAD`].
 #[must_use]
 pub fn start_room(common: &Path) -> (u64, u32) {
-    use l7r_base::mem_limit;
     let read = |name: &str| value(&clone_of(common), name).ok();
     (
         read(START_ROOM_MIB)
             .and_then(|v| v.parse().ok())
-            .unwrap_or(mem_limit::START_ROOM_MIB),
+            .unwrap_or(START_ROOM_MIB_UNREAD),
         read(START_STALL_PCT)
             .and_then(|v| v.parse().ok())
-            .unwrap_or(mem_limit::START_STALL_PCT),
+            .unwrap_or(START_STALL_PCT_UNREAD),
     )
-}
-
-// The count the knob `name` records, `unread` where the record does not read.
-fn count(common: &Path, name: &str, unread: usize) -> usize {
-    let state = value(&clone_of(common), name).ok();
-    state.and_then(|v| v.parse().ok()).unwrap_or(unread)
 }
 
 // Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`) in the clone whose git common
@@ -255,87 +206,6 @@ pub fn fixup_partial(common: &Path) -> bool {
     value(&clone_of(common), LAND_TIER_CHECKS).is_ok_and(|v| v == "fixup-partial")
 }
 
-// The knob `name` of the tree `clone`'s list, else the refusal listing every knob.
-//
-// # Errors
-// [`Knobs::of`]'s and [`Knobs::knob`]'s.
-pub fn knob(clone: &Path, name: &str) -> Result<Knob, String> {
-    Knobs::of(clone)?.knob(name)
-}
-
-// The tree whose `docs/settings/switches.json` is the record that every tree of the repository whose git common directory is
-// `common` reads: the layout resolver's switch home. It is the coordinator's tree as the registry names it, and the common
-// directory's parent only where it names none.
-#[must_use]
-pub fn clone_of(common: &Path) -> PathBuf {
-    l7r_base::layout::Layout::from_common(common).switch_home()
-}
-
-thread_local! {
-    // The record's last text and its entries ([`l7r_base::kept_text`]).
-    static RECORD: knobs::Last = const { RefCell::new(None) };
-}
-
-// The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
-// tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
-fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
-    if let Some(why) = l7r_base::settings::missing(clone, FILE) {
-        return Err(why);
-    }
-    let path = clone.join(FILE);
-    let Ok(body) = std::fs::read_to_string(&path) else {
-        return Ok(Arc::default());
-    };
-    let entries = RECORD.with(|last| l7r_base::kept_text::kept(last, body, knobs::rows));
-    entries.ok_or_else(|| {
-        format!(
-            "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
-            path.display()
-        )
-    })
-}
-
-// How a knob is set, the fix every refusal of a value ends on.
-fn setting(name: &str) -> String {
-    format!("make tiers SET={name}=<value> REASON=\"<why>\"")
-}
-
-// The knob `name`'s value in the clone `clone`'s record: its entry's `state`, the default where the file or the entry is
-// missing.
-//
-// # Errors
-// A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
-pub fn value(clone: &Path, name: &str) -> Result<String, String> {
-    let knob = knob(clone, name)?;
-    let all = record(clone)?;
-    let Some(entry) = all.get(name) else {
-        return Ok(knob.default);
-    };
-    let file = clone.join(FILE);
-    let Some(state) = entry["state"].as_str() else {
-        return Err(format!(
-            "the {name} entry of {} is MALFORMED (no state): {name} takes {} - {}",
-            file.display(),
-            knob.values(),
-            setting(name)
-        ));
-    };
-    match knob.takes(state) {
-        Ok(()) => Ok(state.to_owned()),
-        Err(why) => Err(format!("{why} ({}) - {}", file.display(), setting(name))),
-    }
-}
-
-// The hand-in's base, for every tree of the clone whose git common directory is `common`: the one reading that the hand-in, its
-// runner start, the handout, `make lane-wait` and the Stop rule share.
-//
-// # Errors
-// [`value`]'s.
-pub fn hand_in_base(common: &Path) -> Result<Base, String> {
-    let state = value(&clone_of(common), HAND_IN_BASE)?;
-    l7r_base::builder_pool::hand_in_base(Some(&state))
-}
-
 // Where a builder's tree starts ([`START_BASE`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Start {
@@ -356,106 +226,6 @@ pub fn start_base(common: &Path) -> Result<Start, String> {
     } else {
         Start::Origin
     })
-}
-
-// Where a task's review is asked ([`REVIEW_TIER`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ReviewTier {
-    // `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in.
-    Builder,
-    // `staged-to-develop`: nothing of the review is a builder's; the correctness tier asks it of each snapshot before it moves
-    // `develop` (`rust/gate/crates/lane_tier/src/snapshot/review.rs`).
-    StagedToDevelop,
-    // `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
-    DevelopToMain,
-}
-
-impl ReviewTier {
-    // Is the review the builder's own: a plan section, `make decide` and the plan review owed of each task.
-    #[must_use]
-    pub fn at_builder(self) -> bool {
-        self == Self::Builder
-    }
-
-    // The knob's word for the tier.
-    #[must_use]
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Builder => "builder",
-            Self::StagedToDevelop => "staged-to-develop",
-            Self::DevelopToMain => "develop-to-main",
-        }
-    }
-}
-
-// The review tier, read as [`hand_in_base`] is.
-//
-// # Errors
-// [`value`]'s.
-pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
-    Ok(match value(&clone_of(common), REVIEW_TIER)?.as_str() {
-        "builder" => ReviewTier::Builder,
-        "staged-to-develop" => ReviewTier::StagedToDevelop,
-        _ => ReviewTier::DevelopToMain,
-    })
-}
-
-// The git common directory of the tree holding `path`, found from the files alone by the layout resolver's
-// [`common_dir`](l7r_base::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
-#[must_use]
-pub fn common_of(path: &Path) -> Option<PathBuf> {
-    l7r_base::layout::common_dir(path)
-}
-
-// The review tier of the tree holding `path`, as every command and guard that asks it reads it. No git directory reads the
-// default, as a missing entry does; a record that does not read is [`ReviewTier::Builder`], the stricter reading, in which each
-// builder is asked its review.
-#[must_use]
-pub fn review_tier_at(path: &Path) -> ReviewTier {
-    match common_of(path) {
-        Some(common) => review_tier(&common).unwrap_or(ReviewTier::Builder),
-        None => ReviewTier::DevelopToMain,
-    }
-}
-
-// A builder kept warm or fresh ([`BUILDER_REUSE`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Reuse {
-    // `fresh`, the default: a builder ends at its report, the next task a new agent.
-    Fresh,
-    // `warm`: the session may send the next task's brief to a builder that has reported, by `SendMessage`.
-    Warm,
-}
-
-impl Reuse {
-    // The knob's word for it, as the brief's line of the pool's log records it.
-    #[must_use]
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Fresh => "fresh",
-            Self::Warm => "warm",
-        }
-    }
-}
-
-// The builder reuse, read as [`hand_in_base`] is.
-//
-// # Errors
-// [`value`]'s.
-pub fn builder_reuse(common: &Path) -> Result<Reuse, String> {
-    Ok(match value(&clone_of(common), BUILDER_REUSE)?.as_str() {
-        "warm" => Reuse::Warm,
-        _ => Reuse::Fresh,
-    })
-}
-
-// The builder reuse of the clone holding `path`, any tree of it: no git directory, or a record that does not read, is
-// [`Reuse::Fresh`], so that no failed reading keeps a builder warm.
-#[must_use]
-pub fn builder_reuse_at(path: &Path) -> Reuse {
-    common_of(path)
-        .and_then(|common| builder_reuse(&common).ok())
-        .unwrap_or(Reuse::Fresh)
 }
 
 // Whether the build-slot waits are only reported ([`SLOT_WAIT_REPORT_ONLY`] `on`) in the clone whose git common directory is
@@ -645,7 +415,7 @@ fn described(clone: &Path, all: &Map<String, Value>, knobs: &Knobs, name: &str) 
     let what = match knobs.knob(name) {
         Ok(k) if k.sets.is_empty() => format!("takes {}", k.values()),
         Ok(k) => format!("takes {}; sets {}", k.values(), k.sets),
-        Err(_) => format!("mend its row of {}", knobs::LIST),
+        Err(_) => format!("mend its row of {}", list::LIST),
     };
     format!("  {name:<18} {state:<22} {since}\n  {:<18} {what}", "")
 }

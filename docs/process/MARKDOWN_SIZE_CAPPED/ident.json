@@ -1,0 +1,36 @@
+{
+  "label": "RULED",
+  "summary": "No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to rolls its oldest entries into parts",
+  "values": [
+    {"name": "MD_SIZE_CAP", "value": 20000, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/tree/src/checks.rs:MD_SIZE_CAP"},
+    {"name": "MD_BOUND", "value": 20000, "date": "2026-12-07", "measurement": null, "at": "rust/guard/shared/records/src/features/archive.rs:MD_BOUND"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM's word on the figure; a part of a rolling series past 40,000 bytes; or two sides' rolled parts of one number met in a merge"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/md_size.rs refuses a file past the bar or its baseline row, and lets a merge's overflow by once"},
+    {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/series.rs and request.rs move a feature's open files into parts, whole units at a time"},
+    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs and rust/gate/crates/land_filing/src/file_staged/settled.rs roll the open plan and tasks over as they write onto staging"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the files over the bar, the baseline's rows, the files over it with no row and the rolled parts over it, counted by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/md_size/tests.rs", "why": "the report, the command's arguments and how a feature's path is read, not what is refused"},
+    {"tests": "rust/gate/crates/core/src/split_doc/tests.rs", "why": "how a document is split by hand into a head and its parts, which the check judges afterward"},
+    {"tests": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs", "why": "how the download list's parts are named, read and written"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/md_size.rs", "why": "a tree with no staging branch to compare with"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/settled.rs", "why": "how a changed path names its feature; the filing's own test asserts the roll-over"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs", "why": "a file within the bar left as it is, and which of a task's stub and its filled section is kept"},
+    {"tests": "rust/gate/crates/tree/src/checks/tests.rs", "why": "the helpers every check shares: its delta, its outcome and its frontmatter"},
+    {"tests": "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs", "why": "the file name of a part whose line has no question number"},
+    {"tests": "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs", "why": "a plan with nothing to roll, the tidying of an emptied part, and how a part's path and a heading are read"},
+    {"tests": "rust/guard/shared/records/src/features/archive/request/tests.rs", "why": "a request with nothing to roll, and how the helpers read text that is no part"},
+    {"tests": "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs", "why": "a tasks.md with nothing to roll, a fenced task line, and the tidying of an emptied part"},
+    {"tests": "rust/guard/shared/records/src/features/archive/tests.rs", "why": "the cut of a feature's finished records, PLAN_READ_BY_SECTION's"}
+  ]
+}

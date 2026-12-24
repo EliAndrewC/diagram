@@ -1,14 +1,14 @@
 // A free tree a launched builder still works in is not handed out. The registry calls a tree free as soon as its hold ends, while the
 // runner's builder may live on there until it is reaped (its task handed in, or withdrawn as already built). Handed out then, the tree's
 // next launch is refused for the builder still in it, the tree is released, and the next sweep takes it again. So a free tree the
-// runner's launch record (`l7r_lane::lane_wake::launched`, which the launch asks too) names with a builder alive is passed over and
+// runner's launch record (`l7r_lane_facts::launched`, which the launch asks too) names with a builder alive is passed over and
 // said, and a take that then finds no other free tree is refused: the builder ends within its reap and the next sweep asks again.
 //
 // Refusing over making a cold tree is a decision, unmeasured: it is the pool's rule that no new cold tree is made while a warm one waits.
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::launched;
+use l7r_lane_facts::launched;
 
 // The words naming the builder the runner launched into `tree` that still lives under `proc`, the pool's git common directory `common`;
 // none where none does.

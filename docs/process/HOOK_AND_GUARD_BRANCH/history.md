@@ -5,7 +5,7 @@
 - **Taken**: `guard_from_develop`, for now, until the process review rules. The GM's words are in
   `specs/503-top-level-tidy/rulings-2026-12-07.md`, RN-101. The guard binary had come from `develop` since 464 T62.
 - **Taken**: `crash_falls_back` and `failed_build_falls_back`, at about 0.6 ms a call for reading the input first.
-- **Rejected**: the wrapper from `develop` too, for the reason `wrapper_from_main` gives in why.md.
+- **Rejected**: the wrapper from `develop` too: a syntax error in it exits 2, which the harness reads as a block on every call.
 - **Rejected**: the last good build of `develop` answering while a build stands failed, as it had until then: the task asked for `main`'s.
 - **Reopens**: the process review taking the guards back to `main`; a wrong block of a `develop` guard that locks sessions out; or
   `main`'s guard answering for long stretches, when the last good build may be the better fallback.
@@ -18,3 +18,26 @@
 - **Reopens**: that review.
 - **Measurements**: how often `main`'s guard answered for a crash
   - `2026-12-22T22-18-38Z`: 8 crashes on 2026-12-22, each an exit 101, a panic; 2 before a Bash call and 6 after an Edit
+
+## The scripts around the guard (2026-12-24)
+
+- **Weighed**: `main`'s scripts, as since 477 T45, against a copy kept with `develop`'s build. `main` stood still while validation was
+  off, so sessions ran its old scripts. The GM's words are in `docs/process/process-decisions/part-10.md`; no feature or task records
+  them.
+- **Taken**: `shell_from_develop`, in place of `wrapper_from_main`. A copy that fails its check leaves the last good build's scripts
+  standing.
+- **Rejected**: the launcher running the guard with no script between: a change to the dispatcher on `develop` would then
+  reach no session.
+- **Rejected**: `bash` for the kept dispatcher: a hook call then took 10.8 ms of CPU against 10.3 before the change.
+- **Reopens**: a kept script that passes its check and still locks sessions out, or the review that the first entry names.
+
+## One copy for every call (2026-12-24)
+
+- **Weighed**: each tree that is no builder's compiling the tools where its code differs from `develop`'s, as it had, against `develop`'s
+  copy for all of them. The coordinator's tree alone had built 46 times, 246 minutes, in 36 hours.
+- **Taken**: `guard_from_develop` for every call and for the gate's tools, on the GM's words of 2026-11-29 and 2026-12-20 to 24. A copy
+  older than the code of the tree it runs in says so in one line.
+- **Taken**: `failed_build_falls_back` gives the last good build of `develop`, in place of `main`'s guard, which had to be compiled.
+- **Rejected**: the tree's own build where a reader is older than the data it reads (477 T72): it is a second place that compiles, and
+  the line names the setting that asks for it.
+- **Reopens**: a record misread by an older copy and acted on, or `develop`'s refresh failing for long stretches.

@@ -4,7 +4,7 @@ use super::{
     about_keys, agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find,
     fingerprints, modals_at, modals_now, owed, parse_tags, Modal, RevReader,
 };
-use crate::record::testkit::{commit, git, put, record, DRAWING, PAGE, WELL};
+use crate::record::testkit::{commit, git, held, put, DRAWING, PAGE, WELL};
 
 fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -87,7 +87,7 @@ fn a_modal_says_its_uid_files_and_json() {
 
 #[test]
 fn modals_now_and_at_a_revision_and_what_they_owe() {
-    let root = record("modals-owed");
+    let root = held("modals-owed");
     let now = modals_now(&root, true).unwrap();
     let uids: Vec<String> = now.iter().map(Modal::uid).collect();
     assert_eq!(
@@ -122,7 +122,7 @@ fn modals_now_and_at_a_revision_and_what_they_owe() {
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.
 #[test]
 fn a_moved_page_or_a_changed_text_owes_the_modal_checks() {
-    let root = record("modals-owed-moved");
+    let root = held("modals-owed-moved");
     let now = modals_now(&root, true).unwrap();
     let base = git(&root, &["rev-parse", "HEAD"]);
     put(
@@ -169,7 +169,7 @@ fn a_moved_page_or_a_changed_text_owes_the_modal_checks() {
 // A modal file that is not UTF-8 cannot be read now; a revision's reader reads it as `cat-file` gives it.
 #[test]
 fn a_modal_file_that_is_not_utf8_is_refused_now_and_read_at_a_revision() {
-    let root = record("modals-owed-unreadable");
+    let root = held("modals-owed-unreadable");
     let base = git(&root, &["rev-parse", "HEAD"]);
     std::fs::write(root.join(WELL), b"About: \xff\n").unwrap();
     assert!(modals_now(&root, true).is_err());
@@ -181,7 +181,7 @@ fn a_modal_file_that_is_not_utf8_is_refused_now_and_read_at_a_revision() {
 
 #[test]
 fn a_revision_reader_lists_and_reads() {
-    let root = record("modals-rev");
+    let root = held("modals-rev");
     let mut r = RevReader::new(
         &root,
         "HEAD",
@@ -205,7 +205,7 @@ fn a_revision_reader_lists_and_reads() {
 
 #[test]
 fn every_modal_s_ids_are_listed_by_uid() {
-    let root = record("modals-ids");
+    let root = held("modals-ids");
     let r = root.to_string_lossy().into_owned();
     let said = cli(&["--root".to_owned(), r.clone(), "--ids".to_owned()]);
     assert_eq!(said.code, 0);
@@ -243,7 +243,7 @@ fn every_modal_s_ids_are_listed_by_uid() {
 
 #[test]
 fn the_command_line() {
-    let root = record("modals-cli");
+    let root = held("modals-cli");
     put(&root, WELL, "Name: Well\nAbout: Changed.\n");
     let said = cli(&["--root".to_owned(), root.to_string_lossy().into_owned()]);
     assert!(

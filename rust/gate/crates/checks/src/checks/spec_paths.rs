@@ -19,9 +19,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::comment_form::text as rust_comment;
+use l7r_gate_comments::comment_form::text as rust_comment;
 use l7r_records::features::lookup::{features, read_in, same_number, task, At, Unit, Which};
 use l7r_records::features::numbered::{kind, numbered, Kind, Reader};
+use l7r_records::features::spec_dir::as_today;
 
 use super::{git_text, Outcome};
 
@@ -277,14 +278,12 @@ fn by_number(root: &Path, path: &str, word: &str) -> String {
 // Every new reference by path, as `path:line: <the reference> - write <its number form>`.
 fn findings(root: &Path) -> Vec<String> {
     let delta = delta(root, &base(root));
-    // each reference taken out, the files it left: one put back is paid for by its own file's first, then by any other's
+    // each reference taken out, the files it left: one put back is paid for by its own file's first, then by any other's. A path that
+    // differs by its folder alone is the same reference: a feature that closes takes its rows of the md-size baseline along (498 T10)
     let mut out_of: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (path, line) in &delta.removed {
         for (_, word) in references(path, line) {
-            out_of
-                .entry(word.to_owned())
-                .or_default()
-                .push(path.clone());
+            out_of.entry(as_today(word)).or_default().push(path.clone());
         }
     }
     let mut new: Vec<(&String, usize, String)> = Vec::new();
@@ -315,7 +314,7 @@ fn findings(root: &Path) -> Vec<String> {
     }
     for own in [true, false] {
         new.retain(|(path, _, word)| {
-            let left = out_of.get_mut(word);
+            let left = out_of.get_mut(&as_today(word));
             let paid = left.and_then(|l| {
                 let i = l.iter().position(|p| !own || p == *path)?;
                 Some(l.swap_remove(i))

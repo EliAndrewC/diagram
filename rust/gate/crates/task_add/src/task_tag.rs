@@ -89,7 +89,9 @@ fn tag(
     env: Env,
 ) -> Raise<Result<String, Reply>> {
     let root = repo_root(cwd);
-    let Some(d) = spec_dir(&root, feature).filter(|d| d.join("tasks.md").is_file()) else {
+    let Some(d) =
+        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+    else {
         return Ok(Err(reply(
             String::new(),
             format!(
@@ -130,7 +132,7 @@ fn tag(
             } else {
                 "the scheduling policy's bugfix class ranks it before ordinary work"
             };
-            let staged = l7r_lane::tiers::value(&root, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+            let staged = l7r_lane_facts::knobs::value(&root, l7r_lane_facts::knobs::HAND_IN_BASE).is_ok_and(|v| v == "staged");
             let then = if staged {
                 "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
             } else {

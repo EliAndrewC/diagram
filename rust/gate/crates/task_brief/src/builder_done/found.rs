@@ -10,14 +10,37 @@ use l7r_gate_core::Reply;
 use super::{Done, Doors, Found, USAGE};
 use crate::builder_tree::{self, feature_key, refused, task_list, Pool};
 
+// What `make builder-done` was given beside its tasks and feature.
+#[derive(Clone, Copy)]
+pub struct Words<'a> {
+    // `MSG`: the commit's subject, and its body after a blank line.
+    pub msg: &'a str,
+    // `GUARD`: the guard-edit reason, empty where none was given.
+    pub guard: &'a str,
+    // The model the co-author trailer names ([`super::session_model`]), read by the caller; empty for the plain `Claude`.
+    pub model: &'a str,
+}
+
+impl<'a> Words<'a> {
+    // `msg` and `guard` with no model.
+    #[must_use]
+    pub fn plain(msg: &'a str, guard: &'a str) -> Self {
+        Self {
+            msg,
+            guard,
+            model: "",
+        }
+    }
+}
+
 // `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
 //
 // # Errors
 // The command's refusal, nothing done: no tasks, feature or subject, a body with no blank line before it, a guard reason too short, no
 // repository, no tree held by exactly these tasks (or, for a repair, by these and others), a task handed in from that tree already,
 // that tree gone from disk, a tree its batch's next fix-up moved on from, or done refs that could not be read.
-pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
-    found_by(args, cwd, (msg, guard), Doors::live())
+pub fn found(args: &[String], cwd: &Path, words: Words) -> Result<Found, Reply> {
+    found_by(args, cwd, words, Doors::live())
 }
 
 // What `make builder-done` was asked, its words read ([`asked`]).
@@ -33,10 +56,10 @@ struct Asked {
 pub(super) fn found_by(
     args: &[String],
     cwd: &Path,
-    msg_guard: (&str, &str),
+    words: Words,
     doors: Doors,
 ) -> Result<Found, Reply> {
-    let a = asked(args, msg_guard)?;
+    let a = asked(args, words)?;
     let p = (doors.pool)(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
     let held = hold(&p, &a, &doors)?;
     let rest = left(&p, &a, &held, &doors)?;
@@ -58,7 +81,7 @@ pub(super) fn found_by(
         body: a.body,
         guard: a.guard,
         dones,
-        trailer: super::trailer(),
+        trailer: super::trailer::of(words.model),
         p,
         spans: RefCell::default(),
         doors,
@@ -66,7 +89,7 @@ pub(super) fn found_by(
 }
 
 // The command's words read: the tasks, the feature, MSG's subject and body, the guard reason; the refusal where one is wrong.
-fn asked(args: &[String], (msg, guard): (&str, &str)) -> Result<Asked, Reply> {
+fn asked(args: &[String], Words { msg, guard, .. }: Words) -> Result<Asked, Reply> {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let tasks = task_list(arg(0));
     let feature = feature_key(arg(1));

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::slot::{quick, quiet, spare};
+use super::slot::{quick, quiet, spare, telling};
 use super::{two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
@@ -161,10 +161,11 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     // `overflow`, so that the room slot's builds can be counted
     let dir = scratch("room-overflow");
     let (root, a, _) = two_crates();
+    let (lane, waits) = telling(&dir, 1);
     let lane = Slots {
         stem: "small",
         knob: SMALL,
-        ..quick(&dir, 1)
+        ..lane
     };
     let world = world_with(&root, "exit 0").map(|w| World {
         slots: roomy(&dir, 1),
@@ -186,7 +187,8 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     assert!(racer.is_some());
     let plain = std::thread::scope(|s| {
         s.spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(50));
+            // the take found neither free
+            let _ = waits.recv_timeout(std::time::Duration::from_secs(5));
             drop(racer);
         });
         around_small(&world, &a, &args, &mut BTreeMap::new())

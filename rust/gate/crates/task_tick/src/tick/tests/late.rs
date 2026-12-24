@@ -5,14 +5,14 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::cli_with;
 use super::words;
-use crate::tests::{env_of, repo, root_of, REASON};
+use crate::tests::{env_of, held_repo, root_of, REASON};
 
 // A tick of a task with a note folded in late (its builder in flight) keeps that note open as a box of its own, never archived with the
 // task unbuilt; a plain note is archived with it.
 #[test]
 fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
     use l7r_gate_plan::plan::folded::{FOLDED, LATE};
-    let dir = repo("late");
+    let dir = held_repo("late");
     let root = root_of(&dir);
     let tasks = crate::tests::TASKS.replace(
         "- [ ] T02 the second\n",
@@ -44,7 +44,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
 #[test]
 fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     use l7r_gate_plan::plan::folded::FOLDED;
-    let dir = repo("late-after-hand-in");
+    let dir = held_repo("late-after-hand-in");
     let root = root_of(&dir);
     let held = crate::tests::TASKS.replace(
         "- [ ] T02 the second\n",

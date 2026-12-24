@@ -7,9 +7,10 @@ use serde_json::json;
 use super::{
     attended, down, lane_runs, lines, log_path, record, see, seen, stop_standing, unattended, Down,
 };
-use crate::lane_wake::{CHECK_LOCK, RUNNER_LOCK, WATCHDOG_LOCK};
+use crate::{lane_wake::CHECK_LOCK, lane_wake::WATCHDOG_LOCK};
 use l7r_base::names::lane_dir;
 use l7r_base::tempdir::TempDir;
+use l7r_lane_facts::runner::RUNNER_LOCK;
 
 fn lane(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(&format!("lane-watchdog-{tag}"));

@@ -152,6 +152,7 @@ fn raised_findings(verdict: &Value) -> Vec<Value> {
     own.into_iter().filter(Value::is_object).collect()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered
 // The ids of the findings the map's last verdict raised that no record verifies and nobody accepted.
 fn unverified_findings(clone: &Path, name: &str, records: &[Value]) -> Vec<String> {
     let Some(verdict) = latest_verdict(clone, name) else {
@@ -214,6 +215,7 @@ fn same_bytes(a: &Path, b: &Path) -> bool {
     std::fs::read(a).ok() == std::fs::read(b).ok()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.map_current
 // Each map the generation cache would not serve as it stands, whose artifacts are not all where the reviewer will read them, or whose
 // snapshot is of an older drawing, with the reason.
 fn stale_maps(
@@ -293,6 +295,7 @@ pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
 
 // Each measured figure in the dispatch that no record backs: one that carries no one-shot label and does not match the value of a record
 // its paragraph cites (`m:<key>`).
+// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded
 fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<String> {
     let by_key: BTreeMap<String, &Value> = records
         .iter()

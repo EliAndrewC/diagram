@@ -161,3 +161,21 @@
 - **Taken**: the outermost ancestor writing a harness task's output stands for the harness's shell, in `tracked_passes`, its run
   asked of its starter (`starter_waits`).
 - **Reopens**: a task shell under init whose end the session is not told of.
+
+## Every live make held, or only one that ends in a verdict (2026-12-24, 526 T20)
+
+- **Weighed**: the refusal over any unwatched make, against one over a named list of gate, test and check targets; and the list
+  read the other way, the routine jobs named and everything else held.
+- **Rejected**: any make: of the guard log's 104 refusals of 2026-11-29 to 2026-12-24, 36 named a `make builder-brief`, the most of
+  any target, and 31 a `builder-checks`, `rust-test`, `done` or `crate-checks`. On 2026-12-24 six named a routine job, five
+  `builder-brief` and one `task-add`, four of them within 12 minutes. The GM asked that day, at about 1:20 PM Eastern, whether a
+  filing should have held the Stop; his words stand in the message of the commit that made this change, their one record.
+- **Rejected**: the routine jobs named: each new one would hold a turn until somebody added it.
+- **Rejected**: the gate's closing lines as every run's wait: `rust-test` and the other checks never print them, so the loop the
+  refusal gave for them would not have ended.
+- **Rejected**: `while kill -0 <pid>` as the wait by pid, the refusal's words since 451 T177: `no-poll` blocks that loop, tried on
+  2026-12-24, and lets `tail --pid` through.
+- **Taken**: `VERDICT_RUNS` in `unwatched_refused`, the pass over any other make in `pass_silent`, and the wait by pid in
+  `wait_named`.
+- **Reopens**: a gate, test or check run that ended red unread because its target was not on the list; a routine job whose failure
+  sat unread.

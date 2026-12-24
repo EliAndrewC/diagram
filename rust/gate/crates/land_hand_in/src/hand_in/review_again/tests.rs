@@ -6,6 +6,7 @@ use std::path::Path;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 
+use super::super::tests::begun;
 use super::{refusal, unchanged};
 use crate::hand_in::Asked;
 
@@ -43,7 +44,7 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     let dir = TempDir::new("review-again");
     let root = dir.join("r");
     std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q"]);
+    begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(&root, "specs/9001-x/plan.md", PLAN);
@@ -88,7 +89,7 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     let dir = TempDir::new("review-again-spanning");
     let root = dir.join("r");
     std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q"]);
+    begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(&root, "specs/9001-x/plan.md", "# Plan\n");
@@ -127,7 +128,7 @@ fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     let dir = TempDir::new("review-again-procedure");
     let root = dir.join("r");
     std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q"]);
+    begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");

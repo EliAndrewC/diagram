@@ -1,21 +1,16 @@
 // The dropped-dispatch rule over a fixture transcript and clone; `tests/hooks/test-pair-hooks.sh` drives it through the Stop event.
 
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::{json, Value};
+
+use l7r_base::testkit::git;
 
 use super::{calls, cli, key_of, refusal_for, rows_of};
 
 fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_base::tempdir::TempDir::new(&format!("guard-dropped-{tag}"));
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&dir)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    git::run(&dir.to_string_lossy(), &["init", "-q"]);
     dir
 }
 

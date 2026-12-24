@@ -34,7 +34,7 @@ use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_queue::builder_queue::policy::completes;
 use l7r_records::features::archive::{plan_parts, tasks_parts};
-use l7r_records::features::{marks, task_view, tasks as archive};
+use l7r_records::features::{lookup::is_home_dir, marks, task_view, tasks as archive};
 use serde_json::{json, Value};
 
 use crate::tick::text::task_line;
@@ -119,7 +119,7 @@ fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
         read.own.is_some() && git(root, &ask).0 == Some(0)
     };
     if let Some(Commit { subject, .. }) = code.iter().find(|c| !staged(c)) {
-        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since origin/main): a task with code closes by a landing - make land F={number} T={task}"));
+        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", l7r_base::work_base::word(l7r_base::work_base::of(root))));
     }
     if let Some(Commit { sha, subject }) = code.first() {
         let message = git(root, &["log", "-1", "--format=%B", sha]).1;
@@ -272,14 +272,15 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     } else {
         String::new()
     };
-    // A withdrawal asks the commits not on main yet. A builder closing its own task asks every one of the feature's in the history,
-    // since a commit is what the task was built by whether or not main has it already.
+    // A withdrawal asks the commits not on `develop` yet (`l7r_base::work_base`). A builder closing its own task asks every one of the feature's in the history,
+    // since a commit is what the task was built by whether or not `develop` has it already.
     let subjects = format!("--grep=^{number}[^0-9]");
+    let unlanded = format!("{}..HEAD", l7r_base::work_base::of(root));
     let mut log = vec!["log", "--format=%x01%H %s", "--name-only"];
     if own.is_some() {
         log.push(&subjects);
     } else {
-        log.push("origin/main..HEAD");
+        log.push(&unlanded);
     }
     Ok(Read {
         // the whole open tasks, those in a rolled-over part too, where such a box is ticked
@@ -310,7 +311,9 @@ fn withdraw(
     own: Option<&Path>,
 ) -> Raise<Result<String, Reply>> {
     let root = repo_root(cwd);
-    let Some(d) = spec_dir(&root, feature).filter(|d| d.join("tasks.md").is_file()) else {
+    let Some(d) =
+        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+    else {
         return Ok(Err(reply(
             String::new(),
             format!(
@@ -327,7 +330,7 @@ fn withdraw(
     let read = read_of(&root, &d, own)?;
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
-    if why_not.is_empty() && open_boxes(&read.tasks) <= tasks.len() {
+    if why_not.is_empty() && !is_home_dir(&d) && open_boxes(&read.tasks) <= tasks.len() {
         why_not.push(format!("{} would leave {name} no open box: the feature's last tick runs the closing check, which a withdrawal does not - close it with make tick F={number}", tasks.join(" ")));
     }
     if !why_not.is_empty() {
@@ -411,10 +414,12 @@ fn open_boxes(text: &str) -> usize {
 
 // WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository. A withdrawal refuses these, since the
 // feature's last tick runs the closing check and a withdrawal does not, and `make builder-done ALREADY_BUILT=` ticks them in its
-// place. False where no single spec directory holds a tasks.md: the withdrawal's own refusal says so.
+// place. False for the standalone tasks' home, which never
+// closes, and where no single spec directory holds a tasks.md: the withdrawal's own refusal says so.
 #[must_use]
 pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
     spec_dir(&repo_root(cwd), feature)
+        .filter(|d| !is_home_dir(d))
         .and_then(|d| crate::open_tasks::whole(&d).ok())
         .is_some_and(|text| every_open_named(&text, tasks))
 }
@@ -477,7 +482,9 @@ pub fn built(own: &Path, feature: &str, tasks: &[String], why: &str) -> Result<V
         decided: false,
     };
     let root = repo_root(own);
-    let Some(d) = spec_dir(&root, feature).filter(|d| d.join("tasks.md").is_file()) else {
+    let Some(d) =
+        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+    else {
         return Ok(tasks.iter().map(plain).collect());
     };
     let raise = |r: String| raised("task-withdraw", String::new(), "", &r).stderr;

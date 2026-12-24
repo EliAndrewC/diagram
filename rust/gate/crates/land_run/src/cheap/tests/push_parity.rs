@@ -17,6 +17,9 @@ fn first_pass(fx: &Fx, t: &[&str]) -> Vec<String> {
 
 // The push's `refuse_unrelated_history`: a tree on a history main no longer shares is refused in the first pass, before the pass
 // writes anything of its own - the cure is a fresh worktree from origin/main.
+// Asserts UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone.
+// Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
+// Asserts UNRELATED_HISTORY_REFUSED.remade_never_merged.
 #[test]
 fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_is_written() {
     let fx = fx("parity-unrelated");
@@ -222,11 +225,7 @@ fn reviewed_plan(fx: &Fx) {
     let d = fx.root.join("specs/449-x");
     let plan = "# Plan\n\nThe fixture's plan.\n\n## T1 one\n\n- one decided\n\n## T2 two\n\n- two decided\n";
     put(&d, "plan.md", plan);
-    let sum = std::process::Command::new("sha256sum")
-        .arg(d.join("plan.md"))
-        .output()
-        .unwrap();
-    let sha = String::from_utf8_lossy(&sum.stdout)[..64].to_owned();
+    let sha = l7r_base::sha256::hex(plan.as_bytes());
     let review = format!("{{\"plan_sha256\": \"{sha}\", \"decisions\": []}}");
     put(&fx.root, "review-in.json", &review);
     let src = fx

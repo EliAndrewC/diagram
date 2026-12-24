@@ -1,16 +1,25 @@
 The build cache and the scratch go once proven dead, once idle past their age, or when the disk runs short.
 
 No rule refuses anything, so none has an escape. To keep an entry judged by age, write in it; to keep any, have a process hold
-it. To free space now, run `make cache-clean` (`HOURS=<idle hours>`, `DRY=1` to list) or `make scratch-sweep`.
+it. To free space now, run `make cache-clean` (`HOURS=<idle hours>`, `DRY=1` to list), `make scratch-sweep`
+or `make disk-sweep DRY=0` (without it, a list), which builds elsewhere do not hold up.
 
 - `live_kept`: nothing a live process holds, or a running session's directory (but by `landed_scratch`, and its idle task outputs), is taken, nor a credential file.
 - `swept_at_prompt`: a prompt starts one detached sweep a day, and a session's first prompt one of its own.
 - `scratch_by_age`: scratch goes idle 24 h (`/tmp/t<N>`, `/tmp/tmp.*`, task outputs, clean worktrees) or 3 days (the rest); loose cache files, 12 h.
 - `snapshots_by_age`: a review snapshot goes idle 7 days, unless it carries the verdict of a unit some tree but the main checkout still owes.
 - `landed_scratch`: `make land` takes the scratch of the tasks it lands, never a note or a log.
-- `dead_directory`: a build directory goes whole once no tree it was built from is left.
+- `dead_directory`: a build directory goes whole once no tree it was built from is left; in the hourly sweep one naming none too, idle 24 h.
 - `dead_builds`: a build its tree's `Cargo.lock` or `Cargo.toml` files prove unusable goes at once, whatever its age.
-- `incremental_by_age`: an incremental directory goes 48 h unwritten before its profile's last build; a build unit never goes by age.
+- `incremental_by_age`: an incremental directory goes 48 h unwritten before its profile's last build; a build unit never goes by age alone.
 - `idle_profiles`: past the 100 GB cache budget, or below 20% free, profiles idle 12 h go, idle trees' first.
 - `variants_last`: where that falls short, units past a kind's newest 16 (4 for coverage) go, oldest written first.
 - `low_disk`: below 20% of the disk free, a prompt starts these removals, at most hourly.
+- `swept_hourly`: a lane runner starts a sweep each hour, or at once below 40 GB free, for at most 15 minutes, by the rules below and
+  `dead_directory`; it passes over only a tree whose own build runs. With none ended for 3 hours, the watchdog says so,
+  and where one freed under 1 GB of a disk that is short (the image 40 GB, `/tmp` 20) or fell 10 GB over the last 3.
+- `busy_incremental`: there, an incremental directory goes 6 h unwritten.
+- `old_versions`: there, a unit goes 24 h after its build, once a later build of the same stands and nothing kept was built on it.
+- `builder_tools`: there, a builder tree's `tool/` build state goes 6 h unwritten; its programs stay.
+- `scratch_moved`: there, `/tmp` scratch idle 6 h is moved to `.git/l7r-tmp-kept`, and deleted after 3 days in it.
+- `only_under_root`: there, nothing goes but by a path strictly under its fixed root, through no symbolic link.

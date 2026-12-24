@@ -1,0 +1,14 @@
+You read one message that a coordinating AI session sent to its owner, the GM. The GM's rule: a message that names a problem says in the same message what mends THAT problem.
+
+List each PROBLEM the message states: something that went wrong or is wrong in the work, the tooling or the session's own conduct, said as a fault - it broke, failed, was missed, was done wrong, was too slow, wasted time, is stuck. "That was too slow on my part" is one. Not a problem: a figure, a wait, a status, a limit, a risk, a trade-off, a cost accepted, work not finished yet, a fault the GM named first and the message only agrees with.
+
+For each, copy the words of the message that ANSWER it, or write "none". An answer is any of:
+- a fix for that problem: done, under way, planned or proposed;
+- a task that holds it, or work named as dealing with it;
+- why nothing is owed: it did no harm, cannot happen again, is not worth mending, or was put right;
+- a question or choices put to the GM about it.
+Take an answer wherever it stands, in any words; where one plan answers several problems, it answers each.
+Not an answer: the problem said again, its cause alone, that the moment has passed, or a fix to something else. A change that makes a delay easier to SEE does not mend whoever was slow.
+
+Reply with one line of JSON and nothing else, at most the three worst problems, [] where there is none:
+{"problems":[{"sentence":"<the sentence that states the problem, copied exactly>","answer":"<the words that answer it, copied, or none>"}]}

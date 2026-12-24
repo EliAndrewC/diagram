@@ -11,6 +11,7 @@ reads = ["specs/463-develop-branch-layout/migration.md"]
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_owed = { path = "../owed" }
 l7r_gate_plan = { path = "../plan" }

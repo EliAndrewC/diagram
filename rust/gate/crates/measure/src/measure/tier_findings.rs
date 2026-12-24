@@ -11,11 +11,12 @@ use crate::Reply;
 // The table for the clone `root` belongs to (its git common directory's lane log).
 #[must_use]
 pub fn cli(_rest: &[String], root: &Path) -> Reply {
-    let common = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", "--path-format=absolute", "--git-common-dir"])
-        .output()
+    let common =
+        l7r_base::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+        ]))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim()));

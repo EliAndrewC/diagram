@@ -1,15 +1,110 @@
-# TASK_APPROACH_ANSWERED: history
+## 2026-10-17: the approach is answered in the plan (385 T02, 385 FR-003, 385 FR-004)
 
-Append-only: one dated entry a change.
+- **Weighed**: a checklist kept in the guidance, or one `make tick` asks for. The rule stood in the root `CLAUDE.md` already and was
+  asked too late (`specs/385-approach-checklist/request.md`).
+- **Taken**: `answered_before_tick`, `trigger_answered` and `trigger_owes`, in 385 D8 and 385 D9, for a plan that opted in.
+- **Rejected**: a part B for a first review, a figure's label or a seed that already failed: it would fire on correct work (385 D9).
+- **Reopens**: a task ticked on answers its landing shows were never asked in earnest.
 
-## 2026-12-07
+## 2026-10-18: a stamp is read to the minute, and never ahead of the clock (385 T27, 385 T50, 385 T54)
 
-Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**a task's approach is answered before its tick, and again a" (line 2). Cited by `rust/gate/crates/plan/src/plan/approach.rs`.
+- **Weighed**: comparing the stamp whole, or to the minute; and whether the clock bounds it.
+- **Taken**: the minute, in `trigger_answered`: the tick refused two tasks whose heading was the very one it had asked for (385 T27).
+  `stamp_not_ahead`: two part Bs were stamped 9 and 4 minutes ahead, and only an eye caught them (385 T50).
+- **Taken**: in `every_task_in_flight`, the mark of a ticked task names no active task, so what is owed falls on one with work left
+  (385 T54).
+- **Reopens**: a heading written as asked and refused.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-10-19: one checklist for every feature (385 T11)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 13 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-13: sorted: set_down_hooks.rs cites no ident; the row's part-B hold, its "nothing is running" reading (LIVE_RUN_NOT_ABANDONED's decision names set_down_hooks) and its set-down on the arbiter's ruling.
+- **Weighed**: each plan opting in, a plan naming its own list, or one list for all.
+- **Taken**: `one_checklist` (385 D157), for `why.md`'s reasons.
+- **Rejected**: the opt-in line: a step to remember.
+- **Rejected**: a line naming another file: a thin one would pass.
+- **Reopens**: a kind of task none of the questions fits.
 
-| guard | what it does | escape |
-|---|---|---|
-| `set_down_hooks.rs` (Stop) + `make set-down` | a turn ends with a started feature's tasks open only once the feature is set down (feature 385 T70); a refusal repeated unchanged is said in one line until its text changes, a Stop passes without it, or a SessionStart after a compaction, a clear or a resume forgets it (`shared/src/once.rs`, 451 T171); "nothing is running" is read from the transcript in order (451 T65): an agent runs when its last launch or SendMessage resume (`resumedAgentId`) comes after its last final notice, and an interim notice ("is waiting on its own background work") ends nothing while the agent's own transcript (`<session>/subagents/agent-<id>.jsonl`) holds its own work running or a wake since its last turn's end - read literally, an interim notice never ending anything left 8 of a session's 58 interim agents running for good (measured 2026-11-21) - and a request blob's replayed history is not read; THE BLOCK IS THE IDLE CHECK'S, NEVER A STOP'S (451 T183, the GM 2026-11-23: "does nothing and adds nothing to the context if we are still active"): `l7r-guard --idle-check`, a second Stop entry run with `asyncRewake`, is silent for a sub-agent's stop or anything the harness's `background_tasks` names, waits `L7R_IDLE_CHECK_SECS` (a GUESS of 300), is silent if the transcript gained a turn meanwhile, and only then says the block, its exit 2 waking the session; a feature the newest `ask:set-down-<N>` ruling holds (`holds.rs`) is never named, nor a task its do-not-start clause names, and with only those open the check is silent; a free builder slot is named by nothing while a builder runs (T183's MODE 4, D10: 451 T88's rolling-dispatch block and its report-back notice retired; the open-task block names the next once the session is idle); A TASK THAT WAITS IS NEVER NAMED (451 T102: the free slot, retired since, named T22, which waits on a measured day, in each of its 4 refusals of 2026-11-21 18:48-19:39Z, measured 2026-11-21 from the session transcript, and T98, waiting on a night, was the next it would name) - its line's `(waits: <when>)` right after its tags, unmet: a landing (`T88 lands`, no task it names open) or `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, by the event log's land `end` lines; a task ticked before the log carried them landed long ago), a clause that does not parse no wait, failing toward a start the session sees named, one only quoted in a line's prose none, and a bare date deliberately not a form (T102's plan review: the clock against a typed date, with no landing behind it, would be an FR-013 escape with no reason recorded); or `after T<n>` an open task; or an open task's line saying it `lands before` it - one reading, `waits`, which the nothing-running refusal names its next by and `make task-start`'s performance-first picker (`next_performance`) shares, so FR-013's "a performance task waiting on another task's landing" is read, not escaped; in every below-three minute of 2026-11-21 07:50-17:30Z such a task was open (389 of 389, `/tmp/t88/occupancy.py`); `make set-down` is refused while an open task owes a part B (`approach-owed.json`) and the round arbiter has ruled on nothing since, naming `make arbiter-ask` - work that resisted is set down on the arbiter's ruling, which asks first whether more room within the research settles it (feature 405, the GM 2026-10-21: T26 set down "for the GM to see T107 first" when wider farms were the checklist's own route). A trigger's part B is charged to every open task started since the feature's last tick, not only the last one started (`approach_gate.in_flight`). It is refused too while the 7-day figure is under the account's weekly soft cap (`usage_cap.py cap`, 90% by default; a goal's cap where one is still armed - the GM retired goal caps 2026-10-24), unless the arbiter has ruled on an `ask:set-down-*` since the feature's last task-start (the GM 2026-10-23: 405 was set down at 69% of an 80% cap "past the usage left", its turn ending on a question at 1:53am with the GM asleep) | `SET_DOWN_OK` (the usage cap's wind-down) |
+## 2026-10-21: every task in flight, and a set-down that waits (405 amendment 8)
+
+- **Weighed**: how a session came to set a task down for the GM to see when the checklist's own answer, more room within the
+  research, was open to it.
+- **Taken**: `set_down_waits_ruling` and `every_task_in_flight`, both approved by the GM in 405 amendment 8.
+- **Rejected**: always adding space when something fails: farms would end a mile apart (405 amendment 8).
+- **Reopens**: a set-down the arbiter's ruling did not improve on.
+
+## 2026-11-19: an item asked where written (449 T196)
+
+- **Weighed**: item 12 required of every section, or of those that write it.
+- **Taken**: `asked_where_written`, marked in the checklist and read there by the gate.
+- **Rejected**: requiring it: 58 open tasks had sections older than the item (449 T196's plan section).
+- **Reopens**: a section written after an item was added that leaves its line out.
+
+## 2026-11-22 and 11-26: where the answers are another section's (451 T141, 451 T307)
+
+- **Weighed**: an Approach of its own for each small task, against one for the section that holds them.
+- **Taken**: in `answered_before_tick`, one block for a bundle (451 T141); in `where_section_owed`, none for a task a
+  `Built here:` line names (451 T307).
+- **Reopens**: a task landed inside another's section whose own constraint nobody asked about.
+
+## 2026-11-26: a part B stands with its task (451 T419)
+
+- **Weighed**: the merge taught to join sections that stand apart, against the cause mended.
+- **Taken**: both; here `beside_its_task`, and the owing's words saying where the block goes. Two merges had stopped on part Bs
+  written at the plan's end.
+- **Reopens**: a merge stopped by a task's sections in two places.
+
+## 2026-11-27: owed wherever the task lands, once a red gate (451 T442, 451 T472)
+
+- **Weighed**: the record of what is owed kept a tree or for the repository; and a red gate's part B a task, for the tasks whose
+  files the red names, or one for the batch.
+- **Taken**: the repository's, in `trigger_answered`: a tree's own was dropped when its work was carried (451 T442).
+- **Taken**: `one_section_a_gate`, read from the archive too (451 T472).
+- **Rejected**: only the tasks whose files the red names: the run log holds none (451 T472's plan section).
+- **Reopens**: a gate's record that names the files of a failure.
+
+## 2026-11-27 and 11-28: a build half's hand-in puts the answers off (461 T44, 461 T75)
+
+- **Weighed**: whether a hand-in owes the section of a build half and of a measurement, neither written then.
+- **Taken**: in `where_section_owed`, put off for a build half, whose closing half writes it (461 T44).
+- **Rejected**: the same for a measurement: its landing asks the section all the same, so it writes one first (461 T75).
+- **Reopens**: a build half landed with no closing half.
+
+## 2026-11-28: a ruling charges its own landing (461 T84, 461 T87)
+
+- **Weighed**: whose tasks a red gate's ruling charges, when the tree points at another feature; and how a wrong charge is dropped.
+- **Taken**: the landing's, in `one_section_a_gate`: a waiting task of 462 had been charged for 461's gate (461 T84).
+- **Taken**: `misfiled_withdrawn` (461 T87), a recorded command.
+- **Rejected**: dropping the row by hand, which leaves no reason; and withdrawing one whose ruling stands (461 T87).
+- **Reopens**: a second misfiled charge.
+
+## 2026-11-28: not asked where no section is written (461 T171, 461 T173)
+
+- **Weighed**: a plan section and its review from each builder, or the builder's list of decisions read by one batched review.
+- **Taken**: in `where_section_owed`, a task briefed past review-tier `builder` owes no section, so no Approach.
+- **Reopens**: work past that tier that resists for hours with nobody asked where its constraints came from.
+
+## 2026-12-12: nor where a procedure stands in the plan review's place (485 T04)
+
+- **Weighed**: the default opening for every kind of task, or a procedure's own (`specs/485-task-procedures-by-kind/spec.md`).
+- **Taken**: in `where_section_owed`, such a task is held on its close-out row.
+- **Reopens**: a procedure task whose close-out misses what an Approach would have asked.
+
+## 2026-12-24: converted to the present format (526 T52)
+
+- **Weighed**: whether the hold on a set-down is this decision's. The old text gave it to the set-down guard's row, and neither
+  `FEATURE_RUN_UNATTENDED` nor `SESSION_SET_DOWN_CHECKED` takes it.
+- **Taken**: it is, as `set_down_waits_ruling`: what it holds on is a part B this decision owes.
+- **Reopens**: a trigger owes a part to a task past review-tier `builder`. The last owing is of 2026-11-29.
+- **Measurements**: what was owed and what was written.
+  - `2026-12-24T20-41-49Z`: 318 owings ever, 165 of them by red gates, the last on 2026-11-29; 198 part B headings and 5,544 Approach headings in
+    `specs/`; one owing withdrawn.
+
+## 2026-12-24: the questions of map work are this decision's (526 T78)
+
+- **Weighed**: whose rule it is that map work answers `docs/process/map-work-checklist.md`, a list 503 T44 wrote and no rule named:
+  this decision, `PLAN_LINTED_BEFORE_REVIEW`, `MAP_RULE_KEPT_BY_ITS_PLACER`, or an ident of its own.
+- **Taken**: `map_work_questioned`, here. The placement checklist's first question is a yes: the same rule, an approach answered in the
+  plan, for the same reason, that no check can judge it.
+- **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`: it holds what a script can find, and no script asks these. It keeps question 16 alone.
+- **Rejected**: `MAP_RULE_KEPT_BY_ITS_PLACER`: its rule is one of those asked (question 3), not the asking.
+- **Rejected**: an ident of its own: one that stands fits.
+- **Reopens**: a map task lands with a question of its occasion unanswered, and the fault it asks about is found after.

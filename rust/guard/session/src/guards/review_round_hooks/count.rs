@@ -13,7 +13,7 @@ use l7r_base::state::field;
 // A block key's task list: that of a heading (`### T05, T06 Approach`), or of a removed block's heading behind its marker
 // (`(removed) ### T24 (...)`).
 static LISTED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:T\d+[a-z]?,\s*)*T\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:[ST]\d+[a-z]?,\s*)*[ST]\d+[a-z]?)\b"));
 // What the row of an arbiter's accept is declared as (`plan::record::arbiter_accept` writes it).
 const ARBITER: &str = "round-arbiter";
 
@@ -146,7 +146,7 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -
     };
     // The task's own heading, or a bundle's heading that lists it: one review of the bundle is one round of each of its tasks.
     let head = re(&format!(
-        r"^#{{2,4}}\s+(?:T\d+[a-z]?,\s*)*{}\b",
+        r"^#{{2,4}}\s+(?:[ST]\d+[a-z]?,\s*)*{}\b",
         fancy_regex::escape(task)
     ));
     let reviews = doc

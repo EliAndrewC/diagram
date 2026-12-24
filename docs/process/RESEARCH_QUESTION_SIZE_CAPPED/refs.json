@@ -29,6 +29,8 @@
   "named_by": [
     ".claude/agents/size-exception.md",
     "docs/guidance/research/research-record-rules/part-4.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "rust/gate/crates/checks/src/checks/question_size.rs",
     "rust/gate/crates/checks/src/checks/question_size/tests.rs"
   ],

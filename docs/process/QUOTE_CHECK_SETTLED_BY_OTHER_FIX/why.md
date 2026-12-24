@@ -3,8 +3,8 @@ Quote-check judges three things only: whether the linked page can be read, wheth
 supports the claim. A fix that touches none of the three gives it nothing new to judge, and the pass it would owe finds nothing.
 
 - `quotation_and_claim`: the line is drawn at what quote-check judges. A source's locator ("the back cover of document 102"), the
-  "(translated; ...)" note and a gloss outside the quotation marks all lie outside it. There is no limit on the length of a fix; the
-  GM ruled that out. A corrected translation lies inside, because the English is part of the quotation. The page's own
+  "(translated; ...)" note and a gloss outside the quotation marks all lie outside it. A corrected
+  translation lies inside, because the English is part of the quotation. The page's own
   quote-check unit for assertions with no footnote is never settled this way; no source says why. One fault of the code: it
   compares the source keys a footnote names, not the address it links to, so a link moved to another page under the same key
   passes as unchanged.
@@ -19,3 +19,5 @@ supports the claim. A fix that touches none of the three gives it nothing new to
   width or script. A mark added, removed or turned into a different one is a change, and so is a full-width letter: the narrowest
   reading was taken. If one EDIT of the reply is more than a variant, `quotation_and_claim` decides for every footnote, since
   the change to a quotation may then be one of fact. A hand fix gets no such allowance; no source says why.
+  The rule covers the same replies as `other_fix_settles`: one that names no check does not show whose fix it is. No source says
+  why a reply that names quote-check is left out.

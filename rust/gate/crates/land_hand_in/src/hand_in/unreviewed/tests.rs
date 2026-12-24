@@ -1,7 +1,7 @@
 // The hand-in's notice of a feature with no plan review that its work changes: one line a feature, saying whether the plan gate will
 // hold the batch for it, and nothing where the work brings none.
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, held_repo, put};
 
 use super::notice;
 
@@ -10,9 +10,9 @@ const TASKS: &str = "specs/476-x/tasks.md";
 // A repository at review-tier `builder` holding feature 476, its T04 ticked and T05 open, with no plan review: its root, and the
 // base commit.
 fn world() -> (l7r_base::tempdir::TempDir, String) {
-    let root = repo("hand-in-unreviewed");
+    let root = held_repo("hand-in-unreviewed");
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    put(&root, l7r_lane::switches::FILE, &record.to_string());
+    put(&root, l7r_lane_facts::switches::FILE, &record.to_string());
     put(
         &root,
         "specs/476-x/plan.md",

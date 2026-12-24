@@ -42,6 +42,7 @@ use serde_json::{json, Value};
 use super::{cite, DIR};
 use crate::checks::git_text;
 use l7r_gate_claims::claims::process::each::each;
+use l7r_gate_core::word_origin::Search;
 
 // The list of settings that stood uncited when the rule was first checked.
 pub const BASELINE: &str = super::checklist::BASELINE;
@@ -608,7 +609,7 @@ fn paired<'a>(found: &[Setting], left: &[usize], spare: &[&'a Key]) -> Vec<(usiz
 
 // When `s` came to its file, in seconds: the oldest commit that changed how often the file holds it. One no commit holds is the newest.
 // `--follow` is not asked, since it reads a new file like an older one as its copy, and would date a new setting by the older's; so one
-// in a renamed file is dated by the rename.
+// in a renamed file is dated by the rename. The search is bounded ([`Search`]); one that gives no answer leaves `s` the newest.
 fn since(root: &Path, s: &Setting) -> u64 {
     let name = s.name.rsplit('.').next().unwrap_or_default();
     let item = if s.kind == "rust" {
@@ -617,15 +618,10 @@ fn since(root: &Path, s: &Setting) -> u64 {
         format!("(^|[^A-Z0-9_]){name}([^A-Z0-9_]|$)")
     };
     let pick = format!("-S{item}");
-    let args = [
-        "log",
-        "--format=%ct",
-        "--pickaxe-regex",
-        &pick,
-        "--",
-        &s.file,
-    ];
-    let oldest = git_text(root, &args);
+    let args = ["--format=%ct", "--pickaxe-regex", &pick, "--", &s.file];
+    let oldest = Search::of(root)
+        .and_then(|search| search.log(&args))
+        .unwrap_or_default();
     oldest
         .lines()
         .last()

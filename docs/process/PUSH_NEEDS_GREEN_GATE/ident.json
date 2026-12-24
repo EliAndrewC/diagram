@@ -17,7 +17,7 @@
     },
     {
       "kind": "event",
-      "case": "GATE_STAMP_OK used on more than 1% of the last 1,000 landed tasks (each use counted as a task, an upper bound), or once with no green gate and no expedite behind it"
+      "case": "GATE_STAMP_OK used on more than 1% of the last 1,000 landed tasks (both a GUESS; each use counted as a task, an upper bound), or once with no green gate and no expedite behind it"
     },
     {
       "kind": "event",

@@ -58,13 +58,15 @@ pub fn kept<T: Clone + 'static>(what: &'static str, at: &Path, read: impl FnOnce
 // Whether the knob `name` of `clone`'s switch record reads `word`; false where it cannot be read. Kept a ranking, since one ranking
 // asks for a knob many times, each a read of the record.
 pub fn knob_is(clone: &Path, name: &'static str, word: &str) -> bool {
-    let read = || l7r_lane::tiers::value(clone, name).unwrap_or_default();
+    let read = || l7r_lane_facts::knobs::value(clone, name).unwrap_or_default();
     kept(name, clone, read) == word
 }
 
-// [`knob_is`] of the record the repository whose git common directory is `common` reads ([`l7r_lane::tiers::clone_of`]).
+// [`knob_is`] of the record the repository whose git common directory is `common` reads ([`l7r_lane_facts::knobs::clone_of`]).
 pub fn shared_knob_is(common: &Path, name: &'static str, word: &str) -> bool {
-    let clone = kept("switch home", common, || l7r_lane::tiers::clone_of(common));
+    let clone = kept("switch home", common, || {
+        l7r_lane_facts::knobs::clone_of(common)
+    });
     knob_is(&clone, name, word)
 }
 
@@ -107,7 +109,7 @@ mod tests {
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
             let text = format!("{{\"start-base\": {{\"state\": \"{word}\"}}}}");
-            std::fs::write(clone.join(l7r_lane::switches::FILE), text).unwrap();
+            std::fs::write(clone.join(l7r_lane_facts::switches::FILE), text).unwrap();
         };
         let name = l7r_lane::tiers::START_BASE;
         let both = |word: &str| {

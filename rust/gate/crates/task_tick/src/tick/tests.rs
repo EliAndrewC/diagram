@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{checks, cli, cli_with, repo_root, spec_dir, tick, Checked, Section};
 use crate::ask::ask;
-use crate::tests::{env_of, repo, root_of, REASON};
+use crate::tests::{env_of, held_repo, root_of, REASON};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -15,7 +15,7 @@ fn words(a: &[&str]) -> Vec<String> {
 
 #[test]
 fn the_command_line_s_arguments_and_resolution() {
-    let dir = repo("cli");
+    let dir = held_repo("cli");
     let root = root_of(&dir);
     let none = env_of(&[]);
     let usage = cli_with(&words(&["9001"]), &root, &none);
@@ -71,7 +71,7 @@ fn the_command_line_s_arguments_and_resolution() {
 
 #[test]
 fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
-    let dir = repo("resolve");
+    let dir = held_repo("resolve");
     let root = root_of(&dir);
     assert_eq!(repo_root(&root.join("specs")), root);
     // outside a repository: the nearest ancestor holding `specs/`, else the place itself
@@ -109,7 +109,7 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
 
 #[test]
 fn every_refusal_of_the_tick_and_what_it_prints() {
-    let dir = repo("refusals");
+    let dir = held_repo("refusals");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let a = |task: &'static str, note: &'static str| ask(&root, &d, task, note);
@@ -147,7 +147,7 @@ fn every_refusal_of_the_tick_and_what_it_prints() {
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded() {
-    let dir = repo("close");
+    let dir = held_repo("close");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
@@ -209,7 +209,7 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
 
 #[test]
 fn a_finished_section_is_archived_at_the_tick() {
-    let dir = repo("archive");
+    let dir = held_repo("archive");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     // the plan reviewed CLEAR by the plan gate's own record, then T01's tick finishes its section
@@ -274,11 +274,11 @@ fn untracked(root: &Path) -> String {
 // slow for a unit test.
 #[test]
 fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
-    let dir = repo("archive-fails");
+    let dir = held_repo("archive-fails");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     // a tick of a feature directory outside the root raises after its write
-    let elsewhere = repo("archive-elsewhere");
+    let elsewhere = held_repo("archive-elsewhere");
     let other = root_of(&elsewhere).join("specs/9001-x");
     let outside = tick(&ask(&root, &other, "T02", "n"), false, false);
     assert_eq!(outside.code, 1);
@@ -297,7 +297,7 @@ fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
 // Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
 fn a_split_feature_s_tick_folds_its_archive_into_parts() {
-    let dir = repo("split");
+    let dir = held_repo("split");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
@@ -350,7 +350,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
 
 #[test]
 fn a_feature_with_no_plan_ticks_with_no_archive() {
-    let dir = repo("no-plan");
+    let dir = held_repo("no-plan");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
@@ -391,7 +391,7 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
 
 #[test]
 fn the_land_s_first_pass_asks_every_task_in_one_reading() {
-    let dir = repo("checks");
+    let dir = held_repo("checks");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let env = env_of(&[
@@ -454,7 +454,7 @@ fn the_land_s_first_pass_asks_every_task_in_one_reading() {
 #[test]
 fn the_archive_form_moves_the_ticked_tasks_alone() {
     // the tick's last step by hand
-    let dir = repo("archive-form");
+    let dir = held_repo("archive-form");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     assert_eq!(cli(&words(&["--archive"]), &root).code, 2);
@@ -480,7 +480,7 @@ fn the_archive_form_moves_the_ticked_tasks_alone() {
 // too, a task could not land because of the very fix it carries.
 #[test]
 fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
-    let dir = repo("checks-fix");
+    let dir = held_repo("checks-fix");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     put(
@@ -515,13 +515,10 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     );
 }
 
-// A task whose work was built inside another task's reviewed section closes with it: `Built here:` in the host's section, the host CLEAR
-// and in the landing or ticked, its own section the unfilled stub. It is refused otherwise, in the first pass (`checks`) as at the tick.
-#[test]
-fn a_task_built_inside_another_s_section_closes_with_it() {
-    let dir = repo("built-inside");
+// A repository whose T05 is built inside T01's section, reviewed CLEAR, its own stub unfilled: it, its root and the plan.
+fn absorbed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+    let dir = held_repo(tag);
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
     let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\nBuilt here: T05 - the half it absorbed\n\n";
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let plan = format!("{host}{stub}\n## T06 the task\n\n### T06 Approach (checklist part A)\n\n1. **one** answered\n\n");
@@ -536,12 +533,27 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
     put(&root, "specs/9001-x/plan-review.json", &review);
+    (dir, root, plan)
+}
+
+// The landing's first pass of `ids` in a repository of [`absorbed`].
+fn first_of(root: &Path, ids: &[&str]) -> Vec<Checked> {
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
     ]);
-    let first =
-        |ids: &[&str]| checks(&root, &d, "n", &words(ids), false, &env, Section::Owed).unwrap();
+    let d = root.join("specs/9001-x");
+    checks(root, &d, "n", &words(ids), false, &env, Section::Owed).unwrap()
+}
+
+// A task whose work was built inside another task's reviewed section closes with it: `Built here:` in the host's section, the host CLEAR
+// and in the landing or ticked, its own section the unfilled stub. It is refused otherwise, in the first pass (`checks`) as at the tick.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
+#[test]
+fn a_task_built_inside_another_s_section_closes_with_it() {
+    let (_dir, root, _) = absorbed("built-inside");
+    let d = root.join("specs/9001-x");
+    let first = |ids: &[&str]| first_of(&root, ids);
     // alone, its host neither landing nor ticked; beside it, in either order, nothing
     let alone = first(&["T05"]).remove(0).refusal;
     assert!(alone.contains("T05 is named built inside T01's section (`Built here: T05 - the half it absorbed`), but T01 is neither in this landing nor ticked - make land F=9001 T=\"T01 T05\""), "{alone}");
@@ -560,7 +572,14 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
     let done = std::fs::read_to_string(d.join("tasks-done.md")).unwrap_or_default()
         + &std::fs::read_to_string(d.join("tasks.md")).unwrap();
     assert!(done.contains("- [x] T05 absorbed built inside T01\n"));
-    // ...its host already ticked: alone, nothing; its host not CLEAR, or its own section filled: refused, each said
+}
+
+// The same task with its host already ticked: alone, nothing; its host not CLEAR, or its own section filled: refused, each said.
+#[test]
+fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refused() {
+    let (_dir, root, plan) = absorbed("built-inside-refused");
+    let d = root.join("specs/9001-x");
+    let first = |ids: &[&str]| first_of(&root, ids);
     put(&root, "specs/9001-x/plan.md", &plan);
     put(
         &root,
@@ -603,7 +622,7 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
 // a plan.md that cannot be read as text raises the tick.
 #[test]
 fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
-    let dir = repo("built-inside-archived");
+    let dir = held_repo("built-inside-archived");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\nBuilt here: T05 - the half it absorbed\n\n";
@@ -672,9 +691,10 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
 
 // A stub section's two asks, the plan gate's of the task and its Approach block's, are put off at `Section::Closing`, a build half's
 // hand-in, every other ask standing; `Section::Owed`, and the tick itself, still ask both.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 #[test]
 fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
-    let dir = repo("section-later");
+    let dir = held_repo("section-later");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
@@ -716,10 +736,11 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     assert!(asked(Section::Closing).tick.contains("already ticked"));
 }
 
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
 #[test]
 fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_gate_and_at_builder_is_refused(
 ) {
-    let dir = repo("review-tier");
+    let dir = held_repo("review-tier");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     // T05 has no plan section at all, and no review
@@ -746,7 +767,7 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
 // A task whose newest hand-in the lane's log reads ejected is not ticked; a later hand-in of the task (its repair's) answers it.
 #[test]
 fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
-    let dir = repo("ejected");
+    let dir = held_repo("ejected");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
@@ -799,7 +820,7 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
 // repair's landing makes is not refused.
 #[test]
 fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
-    let dir = repo("ejected-spanning");
+    let dir = held_repo("ejected-spanning");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
@@ -821,7 +842,7 @@ fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
 // An ejected task whose repair `make repair-moot` answered (its change already on main) is ticked with no repair hand-in.
 #[test]
 fn an_ejected_task_whose_repair_is_moot_is_ticked() {
-    let dir = repo("ejected-moot");
+    let dir = held_repo("ejected-moot");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
@@ -841,7 +862,7 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
 // the task exists to answer the ejection.
 #[test]
 fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
-    let dir = repo("ejected-integrate");
+    let dir = held_repo("ejected-integrate");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
@@ -878,11 +899,11 @@ fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks() {
-    let dir = repo("tick-on-main");
+    let dir = held_repo("tick-on-main");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
-    put(&root, l7r_lane::switches::FILE, &switches.to_string());
+    put(&root, l7r_lane_facts::switches::FILE, &switches.to_string());
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -913,7 +934,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     // off staged a hand tick on main: ticked as before
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     let plain = tick(&ask(&root, &d, "T01", "n"), true, false);

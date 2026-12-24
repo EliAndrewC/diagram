@@ -126,6 +126,7 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
     let watched = Root {
         pid: 1,
         target: "t".to_owned(),
+        verdict: true,
         status: Status::Watched(2, "/f".to_owned()),
     };
     assert_eq!(watched.line(), "1 t watched 2 /f");
@@ -133,6 +134,7 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
         Root {
             pid: 1,
             target: "t".to_owned(),
+            verdict: true,
             status: Status::Tracked("o".to_owned())
         }
         .line(),
@@ -142,6 +144,7 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
         Root {
             pid: 1,
             target: "t".to_owned(),
+            verdict: true,
             status: Status::Builder("a1".to_owned(), "o".to_owned())
         }
         .line(),
@@ -150,6 +153,7 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
     let session = Root {
         pid: 1,
         target: "t".to_owned(),
+        verdict: true,
         status: Status::Session("s1".to_owned(), "o".to_owned()),
     };
     assert_eq!(session.line(), "1 t session o");

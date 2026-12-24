@@ -14,16 +14,19 @@ use serde_json::json;
 
 use super::{whole, Paths};
 use l7r_base::layout::{common_dir, Layout};
-use l7r_lane::lane_wake::{lock_held, watchdog, WATCHDOG_LOCK};
+use l7r_lane::{lane_wake::watchdog, lane_wake::WATCHDOG_LOCK};
+use l7r_lane_facts::runner::lock_held;
 
 // The variables of the session whose prompt started this loop, taken off the stand-in: it is no session's.
 const SESSIONS: [&str; 3] = [
     "CLAUDE_CODE_SESSION_ID",
     "CLAUDE_CODE_CHILD_SESSION",
-    l7r_lane::lane_wake::agent::ENV,
+    l7r_lane_facts::agent::ENV,
 ];
 
 // The stand-in started in the coordinator's tree, detached; whether it could be.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 fn start(p: &Paths, common: &Path) -> bool {
     let tree = Layout::from_common(common).coordinator();
     let own = tree.join("scripts/gates/l7r-gate.sh");
@@ -73,6 +76,8 @@ fn act(p: &Paths, common: &Path, now: f64, d: &watchdog::Down) -> String {
 }
 
 // The pass's line on the lane's watchdog, where it is down and that is due to be said.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 pub(super) fn line(p: &Paths, now: f64) -> Option<String> {
     let common = common_dir(&p.mirror)?;
     if !l7r_base::names::lane_dir(&common).is_dir() {

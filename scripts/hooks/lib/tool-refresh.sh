@@ -45,11 +45,13 @@ tools_wait() {
   return 0
 }
 
-# tools_alike <sha> <other>: true where the two commits hold the same tool sources, the last answer kept (a wait asks it each look)
+# tools_alike <sha> <other>: true where the two commits build the same programs (`tools_quiet`), the last answer kept (a wait asks it each
+# look). <sha> is still being built, so the list is the good build's: a file new to the programs since then is missed, and costs the end
+# of a build that could have been cut; what is kept is decided by `tools_adopt`, on the finished build's own list
 tools_alike() {
   [ "$1" != "$2" ] || return 0
   if [ "${TOOLS_ALIKE_OF:-}" != "$1 $2" ]; then
-    git -C "$clone" "${TOOLS_QUIET[@]}" "$1" "$2" -- "${TOOLS_SOURCES[@]}" 2>/dev/null; TOOLS_ALIKE=$? TOOLS_ALIKE_OF="$1 $2"
+    tools_quiet "$clone" "$TOOLS/good/compiled" "$1" "$2" "${TOOLS_SOURCES[@]}"; TOOLS_ALIKE=$? TOOLS_ALIKE_OF="$1 $2"
   fi
   [ "$TOOLS_ALIKE" -eq 0 ]
 }
@@ -128,6 +130,69 @@ tools_passes() {
   fi
 }
 
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+# tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run
+# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/`'s hooks, gate launcher and container
+# setup, and the two files a guard reads. `main-checkout`, the path of the checkout they serve, is written last and only
+# where they pass (`tools_shell_passes`). Where they do not, the last good build's scripts are kept in their place, and with none of
+# those either every hook runs the main checkout's copy. TOOLS_SHELL_WHY says what failed; the build itself is kept either way. A commit that holds no dispatcher (a suite's fixture) keeps none, and says nothing.
+tools_shell() {
+  local clone=$1 sha=$2 to=$3 main= p paths=()
+  TOOLS_SHELL_WHY=
+  tools_shell_none "$to"
+  git -C "$clone" cat-file -e "$sha:scripts/hooks/l7r-kept.sh" 2>/dev/null || return 0
+  main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
+  while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- \
+    scripts/hooks scripts/container scripts/gates/l7r-gate.sh Makefile research/blocked-domains.json 2>/dev/null)
+  if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
+  elif tools_shell_passes "$to"; then printf '%s\n' "$main" > "$to/main-checkout"; return 0
+  fi
+  # the last good build's scripts go on, where they pass beside this one's guard: a wait or a watchdog names them by `good/scripts/`
+  tools_shell_none "$to"
+  p=$TOOLS_SHELL_WHY
+  if [ -r "$TOOLS/good/main-checkout" ] && [ ! "$TOOLS/good" -ef "$to" ]; then
+    TOOLS_SHELL_WHY=
+    ( cd "$TOOLS/good" && for f in scripts Makefile research; do [ ! -e "$f" ] || cp -a "$f" "$to/" || exit 1; done ) \
+      && tools_shell_passes "$to" && printf '%s\n' "$main" > "$to/main-checkout" || tools_shell_none "$to"
+  fi
+  TOOLS_SHELL_WHY=$p
+  return 1
+}
+
+# tools_shell_none <directory>: the scripts kept there removed, the file that offers them first
+tools_shell_none() { rm -f "${1:?}/main-checkout"; rm -rf "${1:?}/scripts" "${1:?}/Makefile" "${1:?}/research"; }
+
+# tools_shell_passes <directory>: each script there parses, and its dispatcher passes one harmless call of every event the settings
+# hook, by the launcher's own exits (80 a pass). A call's world is a scratch one - its home, logs, events and working directory, a main
+# checkout with nothing in it, no session named - and starts no watchdog (`L7R_SELF_CHECK`), so nothing live is read or written.
+# EVERY GUARD'S STATE THAT DEFAULTS TO /tmp IS NAMED THERE: calls with no session share one file of it, and the batching guard's made the
+# sixth check in a row a block (2026-12-24)
+tools_shell_passes() {
+  # PROCESS: GUESS - 30 seconds for a call that takes under 1, unmeasured at load
+  local at=$1 f ev try rc secs=${L7R_TOOLS_SHELL_SECS:-30}
+  try=$(mktemp -d) || { TOOLS_SHELL_WHY="could not be tried"; return 1; }
+  for f in l7r-hook l7r-kept.sh; do sh -n "$at/scripts/hooks/$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in scripts/hooks/$f"; done
+  for f in "$at"/scripts/hooks/*.sh "$at"/scripts/hooks/lib/*.sh "$at"/scripts/container/*.sh "$at"/scripts/gates/*.sh; do
+    [ -z "$TOOLS_SHELL_WHY" ] && [ -e "$f" ] || continue
+    bash -n "$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in ${f#"$at"/}"
+  done
+  mkdir -p "$try/home" "$try/main"
+  # the marker the dispatcher reads is the scratch main's until the calls have passed
+  printf '%s\n' "$try/main" > "$at/main-checkout"
+  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
+    [ -z "$TOOLS_SHELL_WHY" ] || break
+    ( cd "$try/main" && printf '{"hook_event_name": "%s", "tool_name": "Bash", "tool_input": {"command": "true"}}' "$ev" \
+      | timeout "$secs" env -i PATH="$PATH" HOME="$try/home" TMPDIR="$try" L7R_TOOLS_DIR="$try/tools" CLONE_MAIN="$try/main" \
+        GUARD_LOG_DIR="$try/log" L7R_EVENTS_DIR="$try/events" MEASURE_STATE_DIR="$try/state" L7R_SELF_CHECK=1 \
+        BATCH_STATE_DIR="$try/state" L7R_ARCHIVE_FIRST_STATE="$try/state" L7R_GUARD_HOOK=1 sh "$at/scripts/hooks/l7r-kept.sh" "$ev" ) > "$try/said" 2>&1 9>&-
+    rc=$?
+    [ "$rc" -eq 80 ] || { TOOLS_SHELL_WHY="failed a $ev call (exit $rc)"; cat "$try/said"; }
+  done
+  rm -f "$at/main-checkout"
+  rm -rf "${try:?}"
+  [ -z "$TOOLS_SHELL_WHY" ]
+}
+
 # tools_slot: the slot for the build of STORE_MINE, `tool_store_turn`'s <take>, in tools_build's names
 # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `build-slot.sh`): the refresh was the largest build no slot bounded once T62
 # landed (T207's census); it takes a wide slot, and is booked as `tool-build` named `l7r-tools` - a test's
@@ -190,17 +255,35 @@ tools_compile() {
   [ -z "$TOOLS_WHY" ] || { tool_store_fail "$TOOLS_WHY"; return 1; }
 }
 
+# tools_lay <program> <to>: <program> laid at <to> as a hard link of the good build's where it is the same byte for byte, else copied.
+# Most moves of develop change no tool, and 62 kept builds stood at 18 GB, a copy each (2026-12-24); one inode also tells a runner at
+# once that its program did not change (`same_program`, rust/gate/crates/lane_batch/src/built.rs). NOTHING MAY WRITE A KEPT PROGRAM IN
+# PLACE, or every build sharing it changes: put a new file there and rename it
+tools_lay() {
+  local last="$TOOLS/good/${2##*/}"
+  { [ -x "$last" ] && cmp -s "$1" "$last" && ln "$last" "$2" 2>/dev/null; } || cp "$1" "$2"
+}
+
+# tools_listed <binary's .d> <tree it was built in>: the files of <tree> cargo compiled the binary from, from the tree's root, one a line;
+# false where the list is unread, names none or escapes a character
+tools_listed() {
+  local line listed
+  { read -r line < "$1"; } 2>/dev/null && [[ $line != *\\* ]] \
+    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n "s|^$2/||p") && [ -n "$listed" ] && printf '%s\n' "$listed"
+}
+
 # tools_build <clone> <sha>: develop's <sha> checked out into `src/`, built in `target/`, checked and kept as `good.<sha>`; TOOLS_WHY says
 # why not, empty where it is kept. Run under the lock.
 tools_build() {
-  local clone=$1 sha=$2 dir=$TOOLS src="$TOOLS/src" tgt="$TOOLS/target" cargo b at new="$TOOLS/new.develop"
+  local clone=$1 sha=$2 dir=$TOOLS src="$TOOLS/src" tgt="$TOOLS/target" cargo b at from new="$TOOLS/new.develop"
   TOOLS_WHY= TOOLS_GAVE=
   tools_cargo; cargo=$TOOLS_CARGO
   echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
   mkdir -p "$src"
   if ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     TOOLS_WHY="could not be checked out"
-  elif ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; then
+  elif ! declare -F build_slot_take tool_store_turn > /dev/null \
+    && { ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; }; then
     TOOLS_WHY="could not be built: a library beside ${BASH_SOURCE[0]} is missing"  # never the loop below with its turn undefined
   else
     build_slot_cargo "$cargo"
@@ -215,13 +298,19 @@ tools_build() {
   [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir -p "$new"; } || TOOLS_WHY="could not be kept"
   for b in l7r-guard l7r-gate l7r-rust; do
     [ -z "$TOOLS_WHY" ] || break
-    at=$tgt/tool/$b
-    [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; at=$STORE_AT/$b; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
-    cp "$at" "$new/$b" || TOOLS_WHY="could not be kept"
+    at=$tgt/tool/$b from=$src
+    [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; at=$STORE_AT/$b; tools_first "$STORE_AT/tree"; from=$TOOLS_LINE; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
+    tools_lay "$at" "$new/$b" || TOOLS_WHY="could not be kept"
+    # `compiled`, the three programs' sources as `tools_quiet` reads them: none kept where one program's list cannot be read
+    [ -n "$TOOLS_WHY" ] || tools_listed "$at.d" "$from" > "$new/$b.listed" || rm -f "$new/$b.listed"
   done
   [ -n "$TOOLS_WHY" ] || tools_passes "$new"
+  [ -n "$TOOLS_WHY" ] || ! cat "$new"/{l7r-guard,l7r-gate,l7r-rust}.listed > "$new/compiled.all" 2>/dev/null \
+    || LC_ALL=C sort -u "$new/compiled.all" > "$new/compiled" || rm -f "$new/compiled"
+  rm -f "$new"/*.listed "$new/compiled.all"
   [ -z "$TOOLS_WHY" ] || rm -rf "$new"
   [ -z "$TOOLS_WHY" ] || return 1
+  tools_shell "$clone" "$sha" "$new"
   # made beside and renamed whole, so no call meets a part of one
   { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json" \
     && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json" \
@@ -230,15 +319,19 @@ tools_build() {
   mv -T "$new" "$TOOLS/good.$sha" 2>/dev/null || { rm -rf "$new"; tools_kept "$sha"; } || { TOOLS_WHY="could not be kept"; return 1; }
 }
 
-# tools_adopt <clone> <from> <sha>: true where <sha>'s tool sources differ from <from>'s in comments alone (`TOOLS_QUIET`), <from>'s kept
-# build then copied and kept as <sha>'s, so a tree at <sha> finds one that holds its sources exactly (`tools_may`). Sources that did not
-# move at all are left to the build, whose three programs the store then serves
+# tools_adopt <clone> <from> <sha>: true where <sha>'s tool sources differ from <from>'s, but in no program (`tools_quiet`: comments, and
+# files <from>'s programs were not compiled from). <from>'s kept build is then kept as <sha>'s too, its programs linked (`tools_lay`), so a
+# tree at <sha> finds one that holds its sources exactly (`tools_may`); its `compiled` list with it, since no line that brings a file in
+# moved. Sources that did not move at all are left to the build, whose three programs the store then serves
 tools_adopt() {
   local clone=$1 from=$2 sha=$3 new="$TOOLS/new.adopt.$BASHPID" b
   tools_kept "$from" && ! git -C "$clone" diff --quiet "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null \
-    && git -C "$clone" "${TOOLS_QUIET[@]}" "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null || return 1
-  rm -rf "$new" && cp -a "$TOOLS/good.$from" "$new" || return 1
+    && tools_quiet "$clone" "$TOOLS/good.$from/compiled" "$from" "$sha" "${TOOLS_SOURCES[@]}" || return 1
+  rm -rf "$new" && mkdir -p "$new" || return 1
+  for b in l7r-guard l7r-gate l7r-rust; do tools_lay "$TOOLS/good.$from/$b" "$new/$b" || return 1; done
   for b in l7r-gate l7r-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
+  [ ! -e "$TOOLS/good.$from/compiled" ] || cp "$TOOLS/good.$from/compiled" "$new/compiled" || return 1
+  tools_shell "$clone" "$sha" "$new"
   printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
 }
 
@@ -246,21 +339,23 @@ tools_adopt() {
 # the good build - or stamped failed, the good build left as it was, with one line saying so. Run under the lock by
 # tools_check. 75 where it gave way (502 T38, the header): no build of <sha>, no stamp of a failed one.
 tools_refresh() {
-  local clone=$1 sha=$2 good=
+  local clone=$1 sha=$2 good= TOOLS_SHELL_WHY=
   tools_first "$TOOLS/good/commit"; good=$TOOLS_LINE
   [ "$good" = "$sha" ] && { printf '%s\n' "$clone" > "$TOOLS/good/clone"; return 0; }
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
   if tools_kept "$sha"; then
     touch "$TOOLS/good.$sha"; printf '%s\n' "$clone" > "$TOOLS/good.$sha/clone"
+    # one kept before the hooks' scripts were (or by a refresh of then) is given them
+    [ -e "$TOOLS/good.$sha/main-checkout" ] || tools_shell "$clone" "$sha" "$TOOLS/good.$sha"
   elif [ -n "$good" ] && tools_adopt "$clone" "$good" "$sha"; then
-    echo "l7r-tools: develop's ${sha:0:10} changes no tool past its comments: ${good:0:10}'s build is its own (516 T51)"
+    echo "l7r-tools: develop's ${sha:0:10} changes no line a tool is built from, comments apart: ${good:0:10}'s build is its own (526 T12)"
   elif ! tools_build "$clone" "$sha"; then
     if [ -n "$TOOLS_GAVE" ]; then
       echo "l7r-tools: develop's ${sha:0:10} gave way at $(date -u +%FT%TZ) to $(if [ "$TOOLS_GAVE" = lane ]; then echo "a lane step that waits for the tools"; else echo "${TOOLS_GAVE:0:10}, develop's tip since"; fi); its finished crates stay (502 T38)"
       return 75
     fi
     printf '%s\n' "$sha" > "$TOOLS/failed"
-    local stay="each tree's own build"; [ -n "$good" ] && stay="develop's ${good:0:10}"
+    local stay="no copy at all: a call in any tree but a builder's is refused"; [ -n "$good" ] && stay="develop's ${good:0:10}"
     printf "l7r-tools: develop's %s %s, so it is kept off: the tools stay on %s (feature 464 T62)\n" "${sha:0:10}" "$TOOLS_WHY" "$stay" | tee "$TOOLS/notice"
     return 1
   fi
@@ -268,6 +363,8 @@ tools_refresh() {
   ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
   tools_prune "$clone" "$sha" "$good"
   rm -f "$TOOLS/failed" "$TOOLS/notice"
+  [ -z "$TOOLS_SHELL_WHY" ] || printf "l7r-tools: develop's %s: its hooks' shell %s, so every hook runs %s until develop's next build (%s)\n" \
+    "${sha:0:10}" "$TOOLS_SHELL_WHY" "$([ -e "$TOOLS/good/main-checkout" ] && echo "develop's last good one" || echo "the main checkout's")" "$TOOLS/build.log" | tee "$TOOLS/notice"
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
 }
 
@@ -283,7 +380,9 @@ tools_prune() {
   # 00:53Z; its next call a full own build; docs/records/measurements/2026-11-30/461-t214-tools-share/). Chosen over a bigger knob, which
   # only moves the horizon: a build any worktree of the clone stands at (HEAD) or whose `.tools-same.*` stamp (under
   # `L7R_TOOLS_TARGETS`, a test seam, else <home>/.cache/l7r-cargo-target, /<the tree's name>/tool/) names is not counted or
-  # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all.
+  # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all. So is a
+  # build some process runs: a runner stays on the program it started as while develop's moves leave it the same, for more moves than
+  # are kept, and starts others by its own path.
   local keep=${L7R_TOOLS_KEEP:-8} n=0 pins=" $* " w h f d targets=${L7R_TOOLS_TARGETS:-$HOME/.cache/l7r-cargo-target}
   [ "$keep" -ge 2 ] 2>/dev/null || keep=2
   while read -r w h; do
@@ -293,6 +392,10 @@ tools_prune() {
         for f in "$targets/${f##*/}"/tool/.tools-same.*; do [ -r "$f" ] && { tools_first "$f"; pins="$pins $TOOLS_LINE"; }; done ;;
     esac
   done < <(git -C "$clone" worktree list --porcelain 2>/dev/null)
+  while IFS= read -r d; do
+    d=${d#*/good.}; pins="$pins ${d%%/*}"
+  # by `find`: the image's `readlink` ends at the first link it may not read, and names none after it
+  done < <(find /proc -maxdepth 2 -path '/proc/[0-9]*/exe' -printf '%l\n' 2>/dev/null | grep -F "/good." | sort -u)
   while IFS= read -r d; do
     d=${d%/}
     case " $pins " in *" ${d##*/good.} "*) continue ;; esac

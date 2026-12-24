@@ -80,14 +80,7 @@ fn commit(clone: &Path) {
             "x",
         ][..],
     ] {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(clone)
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{ran:?}");
+        crate::testkit::git(clone, args);
     }
 }
 
@@ -152,17 +145,13 @@ fn only_a_box_filed_after_the_close_is_named() {
     // at hand-in-base `staged` the queue reads staging's tip, not the tree: the close dated there, and of the boxes only T6, which
     // staging holds (9135 and T7 are uncommitted)
     put(
-        &clone.join(l7r_lane::switches::FILE),
+        &clone.join(l7r_lane_facts::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["update-ref", crate::builder_queue::facts::STAGING, "HEAD"]),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{ran:?}");
+    crate::testkit::git(
+        &clone,
+        &["update-ref", crate::builder_queue::facts::STAGING, "HEAD"],
+    );
     let r = ranked(&clone, "");
     let staged: Vec<String> = policy_closed::passed(&clone, &r)
         .into_iter()
@@ -179,18 +168,14 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let (_dir, clone) = world("closed-kept", "");
     answered(&clone);
     put(
-        &clone.join(l7r_lane::switches::FILE),
+        &clone.join(l7r_lane_facts::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     let staging = || {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["update-ref", crate::builder_queue::facts::STAGING, "HEAD"]),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{ran:?}");
+        crate::testkit::git(
+            &clone,
+            &["update-ref", crate::builder_queue::facts::STAGING, "HEAD"],
+        );
     };
     feature(
         &clone,
@@ -205,12 +190,12 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     staging();
     let r = ranked(&clone, "");
     let read = || {
-        let before = l7r_base::spawn::SPAWNED.get();
+        let before = l7r_base::testkit::git::asked();
         let names: Vec<String> = policy_closed::passed(&clone, &r)
             .into_iter()
             .map(|p| p.name)
             .collect();
-        (names, l7r_base::spawn::SPAWNED.get() - before)
+        (names, l7r_base::testkit::git::asked() - before)
     };
     let (first, walked) = read();
     assert_eq!(first, ["9137 T6"]);
@@ -230,14 +215,10 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let (closed, _) = read();
     assert!(closed.is_empty(), "{closed:?}");
     // no `staging` at all: no spec is read there, so no feature reads closed and nothing is named
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["update-ref", "-d", crate::builder_queue::facts::STAGING]),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{ran:?}");
+    crate::testkit::git(
+        &clone,
+        &["update-ref", "-d", crate::builder_queue::facts::STAGING],
+    );
     let (no_staging, _) = read();
     assert!(no_staging.is_empty(), "{no_staging:?}");
 }

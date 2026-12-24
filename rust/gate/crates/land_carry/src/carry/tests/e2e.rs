@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::repo;
 
 use super::super::apply::{apply, resolve_kept, Applied};
-use super::super::foresee::stops;
+use super::super::foresee::{beside, stopped_index, stops};
 use super::claims_rows::{block, met_in, read, row, unmerged, BLOCKS, INDEX};
 use super::{carried, cli, commit, has, trees_in, with_line, TASKS_MD};
 
@@ -19,6 +19,7 @@ macro_rules! side {
 
 #[test]
 fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, sha) = met_in(
         trees_in(repo("claims-rows")),
         [
@@ -27,7 +28,8 @@ fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
             (side!("index", "theirs"), side!("blocks", "theirs")),
         ],
     );
-    // a builder asks it before the hand-in, and is told of no stop
+    // a builder asks it before the hand-in, and is told of no stop: one file's rule reads the other
+    assert_eq!(beside(INDEX), beside(BLOCKS));
     assert_eq!(
         stops(&root, &sha, &git(&root, &["rev-parse", "HEAD"])),
         Ok(Vec::new())
@@ -49,6 +51,7 @@ fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
 
 #[test]
 fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, sha) = met_in(
         trees_in(repo("claims-rows-stop")),
         [
@@ -79,6 +82,47 @@ fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
     assert_eq!(resolve_kept(&root, &sha), Ok((vec![done], Vec::new())));
     assert_eq!(read(&root, BLOCKS), block("c"));
     assert_eq!(unmerged(&root), "");
+}
+
+// 27 asks of 2026-12-24 ended in "git update-index refused the stages": both sides had changed a feature's plan, whose driver says on
+// stderr that it leaves the file to git's merge, and that line was read as a stage of the conflict beside it.
+#[test]
+fn a_merge_drivers_words_are_no_stage_and_a_refused_stage_is_in_gits_words() {
+    let (_dir, root, builder) = trees_in(repo("foresee-loud"));
+    // it writes down where it ran too: git's files for a driver stand there, and an ask ended at its limit left them in the root
+    let at = root.with_file_name("ran-in");
+    let loud = format!(
+        "ls -a > '{}'; pwd >> '{0}'; echo left to git >&2; true %O %A %B",
+        at.display()
+    );
+    git(&root, &["config", "merge.loud.driver", &loud]);
+    let base = [
+        (".gitattributes", "loud.txt merge=loud\n"),
+        ("loud.txt", "base\n"),
+    ];
+    commit(&root, "base", &base);
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    git(&builder, &["checkout", "-q", "--detach", &first]);
+    let side = |t: &str| (format!("{t}\n"), format!("fn {t}() {{}}\n"));
+    for (tree, t) in [(&root, "theirs"), (&builder, "mine")] {
+        let (text, code) = side(t);
+        commit(tree, t, &[("loud.txt", &text), ("rust/lib.rs", &code)]);
+    }
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let onto = git(&root, &["rev-parse", "HEAD"]);
+    let met = stops(&root, &sha, &onto).unwrap();
+    assert_eq!(met.len(), 1, "{met:?}");
+    has(&met[0], "rust/lib.rs (");
+    let ran = std::fs::read_to_string(&at).unwrap();
+    has(&ran, ".merge_file_");
+    has(&ran, "/l7r-l7r-foresee-p");
+    let refused = stopped_index(&root, &onto, "no stage\n", &[]).unwrap_err();
+    has(
+        &refused,
+        "git update-index refused the stages: fatal: malformed index info no stage",
+    );
+    let no_tree = stopped_index(&root, "0000000", "", &[]).unwrap_err();
+    has(&no_tree, "git ls-tree said: fatal: ");
 }
 
 #[test]

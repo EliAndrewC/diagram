@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
-use l7r_lane::lane_wake::{lock_held, WATCHDOG_LOCK};
+use l7r_lane::lane_wake::WATCHDOG_LOCK;
+use l7r_lane_facts::runner::lock_held;
 use serde_json::json;
 
 use super::{reply, stamp, state};
@@ -91,7 +92,7 @@ pub fn again(
 // restart or none came.
 #[must_use]
 pub fn cli(common: &Path) -> Reply {
-    cli_by(common, &crate::hold::now, &crate::wake::clock_sleep)
+    cli_by(common, &crate::real::now, &crate::real::sleep)
 }
 
 // [`cli`] by the clock `now` and `sleep`.

@@ -382,7 +382,10 @@ pub fn cli(args: &[String], root: &Path, stdin: &mut dyn Read) -> crate::Reply {
     let second = args.get(1).map(String::as_str);
     let answer =
         match args.first().map(String::as_str) {
-            Some("compute") => compute(root, second.unwrap_or("origin/main")),
+            Some("compute") => compute(
+                root,
+                second.unwrap_or_else(|| l7r_gate_core::delta_base::against(root)),
+            ),
             Some("key") if second == Some("worktree") => {
                 engine_key_worktree(root).map(|k| format!("{k}\n"))
             }

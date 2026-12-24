@@ -1,5 +1,5 @@
 // The line's words and order are a template, `docs/settings/status-line.jinja` ([`FILE`]), so that they can be changed with no
-// change of the code. Every tree reads the one file in the switch home (`l7r_lane::tiers::clone_of`). The code only fills the
+// change of the code. Every tree reads the one file in the switch home (`l7r_lane_facts::knobs::clone_of`). The code only fills the
 // named fields, each with a plain value: a number, a flag, a time, a list, or a state's own name, which the template turns into
 // the word a reader sees.
 //

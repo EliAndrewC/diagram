@@ -144,14 +144,21 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/README_WRITTEN_BY_GM/why.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/why.md",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/why.md",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
     "docs/process/audits/citation-trials/522-T58.md",
@@ -320,6 +327,10 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

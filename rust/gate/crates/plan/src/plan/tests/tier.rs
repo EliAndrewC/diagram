@@ -54,12 +54,12 @@ fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_sec
 #[test]
 fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
     use l7r_gate_reviews::reviews::tier_review::{self, Change};
-    use l7r_lane::tiers::ReviewTier;
+    use l7r_lane_facts::knobs::ReviewTier;
     let root = repo_at("develop-to-main");
     let common = root.join(".git");
     let record = |base: &str| {
         let r = serde_json::json!({"review-tier": {"state": "develop-to-main"}, "hand-in-base": {"state": base}});
-        std::fs::write(root.join(l7r_lane::switches::FILE), r.to_string()).unwrap();
+        std::fs::write(root.join(l7r_lane_facts::switches::FILE), r.to_string()).unwrap();
     };
     record("staged");
     let line = |fields: serde_json::Value| {
@@ -121,11 +121,11 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
 #[test]
 fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing() {
     use l7r_gate_reviews::reviews::tier_review::{self, Change};
-    use l7r_lane::tiers::ReviewTier;
+    use l7r_lane_facts::knobs::ReviewTier;
     let root = repo_at("develop-to-main");
     let common = root.join(".git");
     let r = serde_json::json!({"review-tier": {"state": "develop-to-main"}, "hand-in-base": {"state": "staged"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), r.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane_facts::switches::FILE), r.to_string()).unwrap();
     let line = |event: &str, fields: serde_json::Value| {
         l7r_lane::lane_log::write::append(&common, "u", event, &fields).unwrap();
     };
@@ -181,11 +181,11 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing
 #[test]
 fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_develop() {
     use l7r_gate_reviews::reviews::tier_review::{self, Change};
-    use l7r_lane::tiers::ReviewTier;
+    use l7r_lane_facts::knobs::ReviewTier;
     let root = repo_at("staged-to-develop");
     let common = root.join(".git");
     let r = serde_json::json!({"review-tier": {"state": "staged-to-develop"}, "hand-in-base": {"state": "staged"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), r.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane_facts::switches::FILE), r.to_string()).unwrap();
     let line = |event: &str, fields: serde_json::Value| {
         l7r_lane::lane_log::write::append(&common, "u", event, &fields).unwrap();
     };
@@ -237,11 +237,11 @@ fn at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_deve
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {
-    use l7r_lane::tiers::ReviewTier;
+    use l7r_lane_facts::knobs::ReviewTier;
     let root = repo_at("develop-to-main");
     let common = root.join(".git");
     let r = serde_json::json!({"review-tier": {"state": "develop-to-main"}, "hand-in-base": {"state": "staged"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), r.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane_facts::switches::FILE), r.to_string()).unwrap();
     std::fs::write(root.join("README"), "x").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
@@ -278,7 +278,7 @@ fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {
     );
     // the builder's tier: push_held's row, as the push holds it
     let r = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), r.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane_facts::switches::FILE), r.to_string()).unwrap();
     assert_eq!(
         held(Some("lane-1")),
         vec![

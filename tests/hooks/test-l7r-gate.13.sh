@@ -122,7 +122,7 @@ got="$(guard "$B") $(built)"; is "a tree's guard is then the refresh's" "l7r-gua
 
 again; mv "$B/scripts/hooks/lib/tool-store.sh" "$TMP/aside"
 timeout 30 bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > "$TMP/refresh" 2>&1
-is "its library missing: the refresh fails and says so, never loops" "1 1 " "$? $(grep -c "is missing, so it is kept off" "$TMP/refresh") $(built)"
+is "its library missing: the refresh ends and says so, never loops, develop not stamped failed for it" "1 1  no" "$? $(grep -c "a library beside it is missing" "$TMP/refresh") $(built) $([ -e "$TMP/tools/failed" ] && echo yes || echo no)"
 mv "$TMP/aside" "$B/scripts/hooks/lib/tool-store.sh"
 
 # 5. a build under way is waited for, not built beside; where it fails, the waiting call builds and says its own error
@@ -175,6 +175,20 @@ is "so the other tree builds" "l7r-gate of b" "$(run "$B" x)"
 again; M="$A/rust/gate/src/main.rs"; MID="cp '$M' '$TMP/m'; echo y >> '$M'; cat '$TMP/m' > '$M'" run "$A" x > /dev/null
 is "edited and put back mid-build: not kept" "l7r-gate unkept" "$(last)"
 is "and the log says which file moved" "unkept moved rust/gate/src/main.rs" "$(why)"
+# THE LOOK SPLITS BEFORE FROM AFTER, on the file clock's own tick (501 T25): a file written just before it is no move - the refresh looks
+# milliseconds after its checkout, and its build was left unkept - and one written the moment it is taken is
+looks() ( # <when: before or after>: the guard's source written just before the look or just after it, ten times; how many read as moved
+  TOOLS=$TMP/tools when=$1 n=0 f=$A/rust/guard/src/main.rs; . "$A/scripts/hooks/lib/tool-store.sh"
+  mkdir() { command mkdir "$@"; [ "$when" = after ] || echo guard > "$f"; }  # the last step before the look: the write lands beside it
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    tool_store_open "$A" "$TMP/t-look/tool" l7r-guard
+    [ "$when" = before ] || echo guard > "$f"
+    [ -n "$STORE_ON" ] && [ -z "$(tool_store_newer l7r-guard)" ] || n=$((n + 1))
+  done
+  echo "$n"
+)
+again; is "written just before the look: not moved" 0 "$(looks before)"
+is "written just after it: moved" 10 "$(looks after)"
 # EACH REASON NAMED (499 T86): the toolchain moved mid-build, a source list cargo wrote that the store does not read, a store that
 # takes no copy; and a kept build whose copy out fails, said `unserved` where the store used to go off without a word
 again; MID="echo 1.89 > '$H/.rustup/settings.toml'" run "$A" x > /dev/null; echo 1.87 > "$H/.rustup/settings.toml"

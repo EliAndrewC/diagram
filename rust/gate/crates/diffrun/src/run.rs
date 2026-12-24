@@ -153,6 +153,20 @@ pub fn command(
     env: &[(String, String)],
     timeout: Duration,
 ) -> Result<StepOut, String> {
+    #[cfg(test)]
+    if let Some(out) = crate::tests::stand_in::given(argv, cwd, env) {
+        return Ok(out);
+    }
+    started(argv, cwd, env, timeout)
+}
+
+// [`command`] as a child process: a test build answers its fixtures' own programs before this.
+pub(crate) fn started(
+    argv: &[String],
+    cwd: &Path,
+    env: &[(String, String)],
+    timeout: Duration,
+) -> Result<StepOut, String> {
     let mut child = Command::new(on_path(&argv[0], env))
         .args(&argv[1..])
         .current_dir(cwd)

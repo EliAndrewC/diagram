@@ -93,6 +93,7 @@ fn append(tr: &Path, line: &str) {
     std::fs::write(tr, format!("{old}{line}\n")).unwrap();
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 #[test]
 fn an_open_task_with_nothing_running_is_refused_naming_the_next_step() {
     let (_dir, c, tr) = world("refuse", "no");
@@ -102,6 +103,7 @@ fn an_open_task_with_nothing_running_is_refused_naming_the_next_step() {
     assert!(text.contains("make set-down F=385 WHY="));
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn work_still_running_lets_the_turn_end_until_it_reports_back() {
     let (_dir, c, tr) = world("running", "no");
@@ -166,6 +168,7 @@ fn own(tr: &Path, id: &str, line: &str) {
     append(&file, line);
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn a_resumed_agent_runs_until_its_next_final_notice_and_a_replay_ends_nothing() {
     let (_dir, c, tr) = world("resume", "no");
@@ -184,6 +187,7 @@ fn a_resumed_agent_runs_until_its_next_final_notice_and_a_replay_ends_nothing() 
     assert!(said(&c, &tr).is_some());
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn an_interim_notice_ends_nothing_while_the_agent_s_own_work_runs_or_has_woken_it() {
     let (_dir, c, tr) = world("interim", "no");
@@ -227,6 +231,7 @@ fn an_interim_notice_ends_nothing_while_the_agent_s_own_work_runs_or_has_woken_i
     assert!(said(&c, &tr).is_some());
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn an_interim_agent_with_no_transcript_of_its_own_is_not_running() {
     let (_dir, c, tr) = world("nofile", "no");
@@ -237,6 +242,7 @@ fn an_interim_agent_with_no_transcript_of_its_own_is_not_running() {
 
 // One agent asked by the same reading, as `finished_run_hooks` asks it: launched, interim with its own work running, ended.
 // Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn one_agent_is_asked_by_the_same_reading() {
     use super::still_running;
@@ -259,6 +265,7 @@ fn one_agent_is_asked_by_the_same_reading() {
     assert!(still_running(&tr.with_extension("gone"), "a5").is_err());
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn a_line_s_notices_are_read_in_their_order_each_by_its_own_summary() {
     let (_dir, c, tr) = world("order", "no");
@@ -279,6 +286,7 @@ fn a_line_s_notices_are_read_in_their_order_each_by_its_own_summary() {
     assert!(said(&c, &tr).is_some());
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn an_interim_sub_agent_is_read_through_its_own_transcript_and_a_cycle_ends() {
     let (_dir, c, tr) = world("nested", "no");
@@ -295,6 +303,7 @@ fn an_interim_sub_agent_is_read_through_its_own_transcript_and_a_cycle_ends() {
     assert_eq!(said(&c, &tr), None, "the sub-agent's own work runs");
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 #[test]
 fn a_set_down_since_the_start_or_a_closing_status_lets_it_end() {
     let (_dir, c, tr) = world("down", "no");
@@ -321,6 +330,7 @@ fn a_set_down_since_the_start_or_a_closing_status_lets_it_end() {
     assert_eq!(said(&c2, &tr2), None);
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 #[test]
 fn no_feature_begun_or_only_the_gms_box_passes() {
     let (_dir, c, tr) = world("none", "no");
@@ -340,6 +350,7 @@ fn no_feature_begun_or_only_the_gms_box_passes() {
 
 // A start undone by `make task-unstart` is no start. With one left the feature is still begun; with none it is not, and the turn
 // ends unasked.
+// Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 #[test]
 fn a_feature_whose_every_start_was_undone_is_not_begun() {
     let (_dir, c, tr) = world("unstarted", "no");
@@ -355,6 +366,7 @@ fn a_feature_whose_every_start_was_undone_is_not_begun() {
     assert_eq!(said(&c, &tr), None);
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.read_error_passes.
 #[test]
 fn a_read_error_lets_the_turn_end_recorded() {
     let (_dir, c, tr) = world("error", "no");
@@ -586,6 +598,7 @@ fn landed(tasks: &str, t1: &str, ok: bool) -> String {
 // a full day after the latest landing of the tasks it names. Here T11 and T12 each landed once, T12's line naming it by `task`
 // alone, the time of T13's landing cannot be read, and a refused landing counts for nothing. An open task's line saying that it
 // `lands before` another holds that one too. A clause that a line only quotes in its prose is no wait.
+// Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 #[test]
 fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     let (_dir, c, tr) = world("roll-waits", "no");
@@ -628,6 +641,7 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
 }
 
 // With nothing running, the refusal names the first task that can start, and says that none can where every one waits.
+// Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 #[test]
 fn nothing_running_names_the_first_task_that_can_start() {
     let (_dir, c, tr) = world("waits-none", "no");
@@ -695,6 +709,7 @@ fn foreground(id: &str) -> String {
 
 // A foreground agent's result is its end: read as a launch, it would run for good, since no notice follows it. A background
 // launch runs until its notice.
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn a_foreground_agent_s_result_is_its_end_and_a_background_launch_still_runs() {
     let (_dir, c, tr) = world("foreground", "no");

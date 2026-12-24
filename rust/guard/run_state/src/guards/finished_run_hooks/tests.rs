@@ -217,7 +217,7 @@ fn an_unwatched_run_refuses_the_turn_once_per_root() {
         "make",
         1,
         &w.clone,
-        &["make", "-j2", "X=1", "sleeper"],
+        &["make", "-j2", "X=1", "done"],
         Some(&log),
     );
     w.add(101, "make", 100, &w.clone, &["make", "child"], Some(&log));
@@ -226,7 +226,7 @@ fn an_unwatched_run_refuses_the_turn_once_per_root() {
         // the wait names the output, so the run line says it once
         first.contains("IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:")
             && first.contains(&format!(
-                "pid 100 `make sleeper`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {}; do sleep 20; done",
+                "pid 100 `make done`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {}; do sleep 20; done",
                 log.display()
             ))
             && first.contains("GATE FAILED")
@@ -242,9 +242,9 @@ fn a_verify_gate_is_told_to_wait_with_make() {
     let w = world("verify");
     let log = w.root.join("verify-gate-1.log");
     std::fs::write(&log, "").unwrap();
-    w.add(100, "gmake", 1, &w.clone, &["make"], Some(&log));
+    w.add(100, "gmake", 1, &w.clone, &["make", "done"], Some(&log));
     let text = refused(&w.run("Stop"));
-    assert!(text.contains("pid 100 `make make`") && text.contains("make verify-wait"));
+    assert!(text.contains("pid 100 `make done`") && text.contains("make verify-wait"));
 }
 
 // Asserts LIVE_RUN_NOT_ABANDONED.tracked_passes.
@@ -438,7 +438,7 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
     ]);
     let text = refused(&w.stop_in(&tr));
     let named = format!(
-        "pid 100 `make rust-test`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {}; do sleep 20; done",
+        "pid 100 `make rust-test`: wait on it in the background: tail --pid=100 -f /dev/null; tail -20 {}",
         out.display()
     );
     assert!(text.contains(&named));
@@ -499,7 +499,7 @@ fn a_run_that_ends_while_it_is_read_is_no_run() {
     assert!(w.run("Stop").is_empty());
     std::fs::write(w.proc.join("100/stat"), "100 (make) S 1 0 0").unwrap();
     assert!(refused(&w.run("Stop")).contains(
-        "pid 100 `make quick`, no output file: wait on it in the background: while kill -0 100 2>/dev/null; do sleep 20; done"
+        "pid 100 `make quick`, no output file: wait on it in the background: tail --pid=100 -f /dev/null"
     ));
 }
 
@@ -744,7 +744,7 @@ fn a_running_command_is_found_by_its_command_line() {
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&w.root.join("git"));
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&w.root.join("git"));
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
@@ -785,7 +785,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     assert!(report(&tree, true, 1_000_000_060).is_none());
     let out = w.root.join("run.log");
     std::fs::write(&out, "").unwrap();
-    w.add(100, "make", 1, &tree, &["make", "sleeper"], Some(&out));
+    w.add(100, "make", 1, &tree, &["make", "done"], Some(&out));
     assert!(!refused(&w.run("Stop")).is_empty());
     assert!(w.run("Stop").is_empty());
     assert_eq!(
@@ -801,7 +801,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&w.root.join("git"));
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&w.root.join("git"));
     let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
     std::fs::create_dir_all(&log).unwrap();
     std::fs::write(
@@ -842,16 +842,9 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
     w.clone = main.clone();
     assert!(w.run("Stop").is_empty());
     // the coordinator's own run refuses its Stop once, the mark in its own git dir
-    w.add(
-        101,
-        "make",
-        1,
-        &coordinator,
-        &["make", "sleeper"],
-        Some(&out),
-    );
+    w.add(101, "make", 1, &coordinator, &["make", "done"], Some(&out));
     w.clone = coordinator.clone();
-    assert!(refused(&w.run("Stop")).contains("`make sleeper`"));
+    assert!(refused(&w.run("Stop")).contains("`make done`"));
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&coordinator);
     assert_eq!(own, main.join(".git/worktrees/coordinator"));
     assert_eq!(
@@ -932,6 +925,7 @@ fn a_log_last_written_before_the_run_began_is_not_read() {
 }
 
 mod detached;
+mod quiet;
 mod runner;
 
 // The idle check's table is the machine's own: a process this test starts is found in it by its command line.

@@ -1,5 +1,7 @@
 // The test on real git: the repository in memory runs no hook.
 
+use l7r_gate_core::write_executable;
+
 use super::super::on_git;
 use super::*;
 

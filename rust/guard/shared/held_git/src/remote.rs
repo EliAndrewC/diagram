@@ -58,14 +58,18 @@ pub(super) fn knows(sub: &str, asked: &[&str]) -> bool {
     free.len() > usize::from(sub == "push") && free.iter().all(|w| !w.starts_with(['-', '+']))
 }
 
-// `clone -q [--bare] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `remote get-url --push <name>`,
-// `push -q <to> <rev>:<ref>...` or `fetch -q [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
+// `clone -q [--bare | --shared --no-checkout] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `remote get-url --push <name>`,
+// `remote remove <name>`, `push -q <to> <rev>:<ref>...` or
+// `fetch -q [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
 pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
     if let ["clone", _, "--bare", from, to] = words {
         return cloned_bare(repos, &at.join(from), &at.join(to));
     }
     if let ["clone", _, from, to] = words {
-        return cloned(repos, &at.join(from), &at.join(to));
+        return cloned(repos, &at.join(from), &at.join(to), true);
+    }
+    if let ["clone", _, _, _, from, to] = words {
+        return cloned(repos, &at.join(from), &at.join(to), false);
     }
     let Some(here) = innermost(repos, at) else {
         return outside();
@@ -81,6 +85,19 @@ pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
             return refused(2, format!("error: No such remote '{name}'"));
         }
         here.config.insert(key, (*path).to_owned());
+        shared(repos, at);
+        return fails(0);
+    }
+    if let ["remote", _, name] = words {
+        if here.config.remove(&format!("remote.{name}.url")).is_none() {
+            return refused(2, format!("error: No such remote: '{name}'"));
+        }
+        let of = format!("refs/remotes/{name}/");
+        let was = here.refs.clone();
+        here.refs.retain(|r, _| !r.starts_with(&of));
+        if here.mirrored {
+            here.mirror(&was, &here.head.clone());
+        }
         shared(repos, at);
         return fails(0);
     }
@@ -119,8 +136,9 @@ fn moves_to(repo: &Repo, name: &str, id: &str) -> bool {
     on && repo.barred(name).is_none()
 }
 
-// The repository at `from` cloned to `to`: every branch of its kept under `origin`, its own branch made here, its files written.
-fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
+// The repository at `from` cloned to `to`: every branch of its kept under `origin`, its own branch made here, its files written
+// where `files`.
+fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path, files: bool) -> Said {
     let path = from.canonicalize().ok();
     let Some(there) = repos.iter().find(|r| Some(&r.top) == path.as_ref()) else {
         let why = format!("fatal: repository '{}' does not exist", from.display());
@@ -152,8 +170,11 @@ fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
         new.refs.insert(new.head.clone(), on);
     }
     new.moves(&BTreeMap::new());
-    new.fill();
-    new.index_stands();
+    new.stands(&(String::new(), None));
+    if files {
+        new.fill();
+        new.index_stands();
+    }
     new.mirrored = there.mirrored;
     if new.mirrored {
         new.mirror(&BTreeMap::new(), "");
@@ -162,7 +183,8 @@ fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
     fails(0)
 }
 
-// Each ref of `there` that `spec` asks, with the ref it is to be kept at: a branch by its name, `HEAD`, a whole ref, or each ref of a `*`.
+// Each ref of `there` that `spec` asks, with the ref it is to be kept at: a branch by its name, `HEAD`, a whole ref, a commit by its id,
+// or each ref of a `*`.
 fn sought(there: &Repo, spec: &str) -> Vec<(String, String, Option<String>)> {
     let (from, to) = spec
         .split_once(':')
@@ -180,8 +202,9 @@ fn sought(there: &Repo, spec: &str) -> Vec<(String, String, Option<String>)> {
         return each.collect();
     }
     let full = whole(from);
-    let found = there.commit_of(&full).map(|c| c.id.clone());
-    let found = found.map(|id| (full, id, to.map(whole)));
+    let by_id = || there.commit_of(from).filter(|c| c.id == from);
+    let found = there.commit_of(&full).or_else(by_id);
+    let found = found.map(|c| (full, c.id.clone(), to.map(whole)));
     found.into_iter().collect()
 }
 
@@ -237,6 +260,25 @@ fn fetched(
     refusal.map_or_else(|| fails(0), |why| refused(1, why))
 }
 
+// The whole name of the ref a push of `rev` to `name` writes: `name` where it is whole, a branch the other has, or a new one of the kind
+// `rev` is here, a branch or a tag. None where `rev` is neither, as git then asks for a whole name.
+fn pushed_to(here: &Repo, there: &Repo, rev: &str, name: &str) -> Option<String> {
+    let branch = format!("{HEADS}{name}");
+    if name.starts_with("refs/") {
+        return Some(name.to_owned());
+    }
+    if there.refs.contains_key(&branch) {
+        return Some(branch);
+    }
+    let from = if rev == "HEAD" { &here.head } else { rev };
+    let is = |kind: &&str| {
+        let short = from.strip_prefix(*kind).unwrap_or(from);
+        here.refs.contains_key(&format!("{kind}{short}"))
+    };
+    let kind = [HEADS, "refs/tags/"].into_iter().find(is)?;
+    Some(format!("{kind}{name}"))
+}
+
 // `push` of each `<rev>:<ref>` of `asked` from `here` to `there`, which has the name `name` here.
 fn pushed(
     repos: &mut [Repo],
@@ -248,12 +290,12 @@ fn pushed(
     let (mut ours, mut theirs, mut refusal) = (Vec::new(), Vec::new(), None);
     for spec in asked {
         let (rev, full) = spec.split_once(':').unwrap_or((spec, spec));
-        let full = match full.starts_with("refs/") {
-            true => full.to_owned(),
-            false => format!("{HEADS}{full}"),
-        };
         let Some(tip) = here.commit_of(rev) else {
             return refused(1, format!("error: src refspec {rev} does not match any"));
+        };
+        let Some(full) = pushed_to(&here, &there, rev, full) else {
+            let why = "error: The destination you provided is not a full refname";
+            return refused(1, why);
         };
         let id = tip.id.clone();
         give(&here, &id, &mut there);

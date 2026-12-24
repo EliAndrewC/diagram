@@ -716,12 +716,11 @@ fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
 
 // `--touched ROOT`, asked by a builder's checks and its hand-in: every finding in each spec file the delta touches, not only those the
 // delta introduced. A builder's tree starts at `develop` or `staging`, which may already hold another builder's fault in the same
-// file; a delta against that base says nothing of it, and the push's checks, which judge against `origin/main`, then refuse the batch.
+// file; a delta against that base says nothing of it, and the landing's checks then refuse the batch.
 // So a file the hand-in touches is the hand-in's to leave clean, and one it does not touch is not.
 //
-// What main already holds in a touched file is subtracted, so that a builder is refused exactly what the push's checks would refuse.
-// It is read at `git merge-base HEAD origin/main`, the base of those checks, and never at the base the hand-in names, whose faults are
-// the ones this is here to find.
+// What `develop` already holds in a touched file is subtracted: it was judged there. It is read at HEAD's merge base with that branch
+// (`l7r_base::work_base`), and never at the base the hand-in names, on `staging`, whose faults are the ones this is here to find.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole
 fn touched(root: &Path) -> Vec<String> {
     let (top, files) = touched_spec_files(root);
@@ -729,15 +728,14 @@ fn touched(root: &Path) -> Vec<String> {
         let at = finding.split(':').next().unwrap_or_default();
         files.iter().any(|n| Path::new(at).ends_with(n))
     };
-    let main = git_text(&top, &["merge-base", "HEAD", "origin/main"]);
-    let main = main.trim();
+    let develop = l7r_base::work_base::merge_base(&top);
     let mut bad = Vec::new();
     for dir in dirs_of(&top, &files) {
         let found: Vec<String> = lint(&dir, &top).into_iter().filter(names_touched).collect();
-        let held = if main.is_empty() || found.is_empty() {
+        let held = if develop.is_empty() || found.is_empty() {
             None
         } else {
-            at_base(&top, main, &dir)
+            at_base(&top, &develop, &dir)
         };
         bad.extend(match held {
             Some(old) => {
@@ -813,8 +811,7 @@ const SELFTEST: [Row; 13] = [
 ];
 
 fn checks_one_to_four(dir: &Path) -> Vec<String> {
-    let tree = dir.parent().and_then(Path::parent).unwrap_or(dir);
-    lint(dir, tree)
+    lint(dir, &l7r_records::features::lookup::place_of(dir).0)
         .into_iter()
         .filter(|x| !is_check5(x) && !x.contains(CHECK6_MARK))
         .collect()
@@ -896,8 +893,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         return Outcome::out(String::new());
     };
     let tree = std::fs::canonicalize(first)
-        .ok()
-        .and_then(|p| p.parent()?.parent().map(Path::to_owned))
+        .map(|p| l7r_records::features::lookup::place_of(&p).0)
         .unwrap_or_default();
     // what the delta introduced, against the base it was read from
     let merged = if delta {

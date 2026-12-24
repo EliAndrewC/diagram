@@ -5,7 +5,6 @@
 use std::path::{Path, PathBuf};
 
 use super::{performance, policy_pick, waits_on, Lands, OpenTask};
-use l7r_base::tool::ask;
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
 // T03's start stands before T02's, so 385-x's last start, which orders it among the started features, is the one at 23:00
@@ -28,7 +27,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     };
     let m = d.join("m");
     let c = m.join(".worktrees/coordinator");
-    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    let git = |args: &[&str]| crate::testkit::git(Path::new("/"), args);
     let at = m.to_string_lossy().into_owned();
     git(&["init", "-q", &at]);
     git(&[
@@ -326,6 +325,7 @@ fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
 }
 
 // The newest of a feature's set-down rulings is the one that holds it: a later `restart` lifts an earlier `continue`.
+// Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
     let dir = l7r_base::tempdir::TempDir::new("newest-ruling");
@@ -346,6 +346,7 @@ fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
 }
 
 // A task's file may wait on another feature's task, on a feature or on a standalone task; one found nowhere still holds it.
+// Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 #[test]
 fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
     let (_dir, c) = world("outside-waits");

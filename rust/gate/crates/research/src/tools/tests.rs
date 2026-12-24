@@ -29,12 +29,8 @@ fn an_uncaught_exception_prints_as_python_named_it() {
 fn the_tree_and_the_program() {
     let d = l7r_gate_core::checks::scratch("tools-tree");
     assert_eq!(tree_of(&d), d.to_path_buf());
-    assert!(std::process::Command::new("git")
-        .args(["init", "-q"])
-        .current_dir(&*d)
-        .status()
-        .unwrap()
-        .success());
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     let sub = d.join("x");
     std::fs::create_dir_all(&sub).unwrap();
     assert_eq!(tree_of(&sub), std::fs::canonicalize(&*d).unwrap());

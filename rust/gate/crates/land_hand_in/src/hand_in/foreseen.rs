@@ -1,29 +1,36 @@
-// The conflict a hand-in would stop on, told before a builder compiles: `l7r-gate meets-staging refuse|tell`, which
-// `scripts/gates/meets-staging.sh` asks for `make builder-checks` (`refuse`, exit [`CONFLICT`]) and for `make rust-test` and
-// `make crate-checks` (`tell`, one line). A builder who met it at the hand-in had tested its work already, and tested it again after.
+// The conflict a hand-in would stop on, refused before a builder compiles (exit [`CONFLICT`]): `l7r-gate meets-staging refuse|compile`,
+// which `scripts/gates/meets-staging.sh` asks for `make builder-checks` (`refuse`) and for `make rust-test` and `make crate-checks`
+// (`compile`). A builder who met it at the hand-in had tested its work already, and tested it again after. `compile` lets one case by,
+// in one line: a conflict the tree is resolving already, whose resolution is to be tested though `staging` has moved again meanwhile.
 //
 // The question is the hand-in's own: the tree's work, uncommitted edits and new files with it, taken from the base `since_base.rs`
 // folds to, applied onto `staging`'s tip by the carry's rules (`carry/foresee.rs`). A path a rule resolves is no conflict. Nothing in
 // the tree moves: the work is a commit no ref names, written through an index of its own.
 //
+// Only a path that both the work and `staging` changed can conflict, so those are found first, from git's record of each file's time and
+// size, and they alone are read, with what their rules read beside them. With none there is no question.
+//
 // Asked only of a tree a builder holds and hands in onto `staging`. The lane's, the correctness tier's and the coordinator's trees hold no
 // task, and a build half, a batch's fix-up and an integrate repair do not go onto the tip this way (`onto_staging::refused`).
 
-use std::path::Path;
-use std::process::Command;
+use std::collections::HashSet;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 use l7r_base::builder_pool::{self, Base};
-use l7r_base::spawn;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found};
+use l7r_gate_task_brief::builder_done::{self, Found, Words};
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;
-use super::super::unfinished::lines;
-use super::{base, based, common_of, git, kept_work, must, onto_staging, said, since_base};
+use super::super::unfinished::{git_apart, lines};
+use super::{
+    base, based, common_of, git, kept_work, must, onto_staging, said, scratch_ref, since_base,
+};
 
-// The exit of `refuse` where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
+// The exit where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
 // PROCESS: NONE
 pub const CONFLICT: i32 = 3;
 
@@ -32,7 +39,24 @@ pub const CONFLICT: i32 = 3;
 const SHOWN: usize = 5;
 
 const USAGE: &str =
-    "usage: l7r-gate meets-staging refuse|tell   (scripts/gates/meets-staging.sh asks it)\n";
+    "usage: l7r-gate meets-staging refuse|compile   (scripts/gates/meets-staging.sh asks it)\n";
+
+// The file each step of the ask is written to as it begins, `<seconds since 1970> <step>`: the script that asks ends an ask past its time
+// and says from it what the time went to. None where it is not named.
+#[derive(Default)]
+pub(super) struct Steps(pub(super) Option<PathBuf>);
+
+impl Steps {
+    // The variable `scripts/gates/meets-staging.sh` names the file in.
+    const VAR: &str = "L7R_MEETS_STEPS";
+
+    fn begin(&self, step: &str) {
+        let Some(at) = &self.0 else { return };
+        let now = UNIX_EPOCH.elapsed().unwrap_or_default().as_secs_f64();
+        let file = std::fs::File::options().append(true).open(at);
+        let _ = file.and_then(|mut f| writeln!(f, "{now:.3} {step}"));
+    }
+}
 
 // The conflict of one tree's work with `staging`.
 struct Met {
@@ -40,32 +64,41 @@ struct Met {
     tip: String,
     // Each as `<path> (<why>)`.
     files: Vec<String>,
+    // Whether the tree holds a conflict of its own already, left by a hand-in and not brought to its end.
+    resolving: bool,
 }
 
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
-    cli_at(args, cwd, &base)
+    let steps = Steps(std::env::var_os(Steps::VAR).map(PathBuf::from));
+    cli_at(args, cwd, &base, &steps)
 }
 
-// [`cli`], the knob `hand-in-base` read by `knob`.
+// [`cli`], the knob `hand-in-base` read by `knob`, its steps written by `steps`.
 pub(super) fn cli_at(
     args: &[String],
     cwd: &Path,
     knob: &dyn Fn(&Path) -> Result<Base, String>,
+    steps: &Steps,
 ) -> Reply {
     let refuse = match args {
         [form] if form == "refuse" => true,
-        [form] if form == "tell" => false,
+        [form] if form == "compile" => false,
         _ => return said(USAGE.to_owned(), 2),
     };
-    match met(cwd, knob) {
+    match met(cwd, knob, steps) {
         Ok(None) => said(String::new(), 0),
-        Ok(Some(met)) if refuse => said(refusal(&met), CONFLICT),
-        Ok(Some(met)) => said(notice(&met), 0),
+        Ok(Some(met)) if met.resolving && !refuse => said(notice(&met), 0),
+        Ok(Some(met)) => said(refusal(&met), CONFLICT),
         Err(why) => said(format!("meets-staging: not asked whether this work conflicts with staging, the checks go on: {}\n", lines(&why).join(" | ")), 0),
     }
 }
 
-fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Option<Met>, String> {
+fn met(
+    cwd: &Path,
+    knob: &dyn Fn(&Path) -> Result<Base, String>,
+    steps: &Steps,
+) -> Result<Option<Met>, String> {
+    steps.begin("the tree's hold and base");
     let top = l7r_gate_task_base::place::repo_root(cwd);
     let held = |t: &builder_pool::Tree| !t.free() && t.tree == top;
     let common = common_of(cwd)?;
@@ -77,61 +110,85 @@ fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Optio
     }
     let tip = branches::tip(&top, STAGING)?.ok_or(format!("{STAGING} does not exist"))?;
     let head = must(&top, &["rev-parse", "HEAD"])?;
-    // asked last where it can be: it reads the pool's whole log
-    let args = [hold.tasks.join(","), hold.feature];
-    let found =
-        || builder_done::found(&args, &top, "asked before the checks", "").map_err(|no| no.stderr);
+    // asked last, and once, where it can be: it reads the pool's log and every task's ref
+    let args = [hold.tasks.join(","), hold.feature.clone()];
+    let found = || {
+        steps.begin("the pool's log and the tasks' refs");
+        builder_done::found(&args, &top, Words::plain("asked before the checks", ""))
+            .map_err(|no| no.stderr)
+    };
     let onto = ["merge-base", "--is-ancestor", &head, &tip];
+    let mut asked = None;
     let from = if git(&top, &onto)?.0 == 0 {
         // nothing is folded: `staging` holds every commit of the tree
-        if apart(&top, &head, &tip)? {
-            return Ok(None);
-        }
         head
     } else {
-        since_base::folds_to(&found()?, &top, Base::Staged)?.map_or(head, |(_, to)| to)
+        let to = since_base::folds_to(asked.insert(found()?), &top, Base::Staged)?;
+        to.map_or(head, |(_, to)| to)
     };
-    let index = TempDir::new("l7r-meets-staging");
-    let work = kept_work::snapshot_by(&top, &index.path().join("index"))?;
+    steps.begin("what the work and staging each changed");
+    let both = both_changed(&top, &from, &tip)?;
+    if both.is_empty() {
+        return Ok(None);
+    }
+    steps.begin("the work written as a commit");
+    let dir = TempDir::new("l7r-meets-staging");
+    let index = dir.path().join("index");
+    // a file the work deleted may stand elsewhere under another name, which git finds among the new files
+    let work = if both.iter().any(|p| !stands(&top, p)) {
+        kept_work::snapshot_by(&top, &index)?
+    } else {
+        let mut paths: Vec<String> = both.iter().flat_map(|p| foresee::beside(p)).collect();
+        paths.retain(|p| stands(&top, p));
+        paths.extend(both);
+        paths.sort();
+        paths.dedup();
+        kept_work::snapshot_of(&top, &index, &paths)?
+    };
     let commit = ["commit-tree", &work, "-p", &from, "-m", "asked of staging"];
     let sha = must(&top, &commit)?;
+    steps.begin("the merge and the rules of its conflicts");
     let files = foresee::stops(&top, &sha, &tip)?;
     if files.is_empty() {
         return Ok(None);
     }
-    let found = found()?;
-    Ok(onto_staging::refused(&found)
-        .is_none()
-        .then_some(Met { found, tip, files }))
+    let standing = |t: &String| {
+        let at = scratch_ref(&hold.feature, t);
+        Ok::<_, String>(git(&top, &["rev-parse", "-q", "--verify", &at])?.0 == 0)
+    };
+    let resolving = hold.tasks.first().map_or(Ok(false), standing)?;
+    let found = asked.map_or_else(found, Ok)?;
+    Ok(onto_staging::refused(&found).is_none().then_some(Met {
+        found,
+        tip,
+        files,
+        resolving,
+    }))
 }
 
-// Whether the uncommitted work leaves each file `staging` changed since `head` as `head` holds it: then nothing can conflict. Those files
-// alone are read, since git's own reading of the whole tree takes seconds on a loaded machine.
-fn apart(top: &Path, head: &str, tip: &str) -> Result<bool, String> {
-    let theirs = ["diff", "--raw", "--no-abbrev", "--no-renames", head, tip];
-    let theirs = must(top, &theirs)?;
-    // `:<mode> <mode> <head's blob> <tip's blob> <status>\t<path>`, the blob all zeros where `head` has no such file
-    let held = |l: &str| {
-        Some((
-            l.split(' ').nth(2)?.to_owned(),
-            l.split_once('\t')?.1.to_owned(),
-        ))
+// The paths that both the work since `from`, uncommitted edits and new files with it, and `staging`'s `tip` changed.
+fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Vec<String>, String> {
+    let changed = |format: &str, revs: &[&str]| {
+        let args = ["diff", "--no-renames", "-z", format];
+        let (rc, out, err) = git_apart(top, &[&args[..], revs].concat())?;
+        if rc == 0 {
+            Ok(out)
+        } else {
+            Err(format!("git diff said: {}", lines(&err).join(" | ")))
+        }
     };
-    let (new, old): (Vec<_>, Vec<_>) = theirs
-        .lines()
-        .filter_map(held)
-        .partition(|(blob, _)| blob.bytes().all(|b| b == b'0'));
-    if new.iter().any(|(_, path)| top.join(path).exists()) {
-        return Ok(false);
-    }
-    let (blobs, paths): (Vec<_>, Vec<_>) = old.into_iter().unzip();
-    let mut hash = Command::new("git");
-    hash.arg("-C")
-        .arg(top)
-        .args(["hash-object", "--stdin-paths"]);
-    // a file gone from the tree fails it, and is a change
-    let now = spawn::fed(&mut hash, paths.join("\n")).map_err(|e| format!("git: {e}"))?;
-    Ok(now.status.success() && String::from_utf8_lossy(&now.stdout).lines().eq(blobs))
+    let mine = changed("--name-only", &[from])?;
+    let mine: HashSet<&str> = mine.split_terminator('\0').collect();
+    let theirs = changed("--name-status", &[from, tip])?;
+    let theirs: Vec<&str> = theirs.split_terminator('\0').collect();
+    // git's diff of a tree names no new file, so one that `staging` added is looked for on disk
+    let met = |row: &&[&str]| mine.contains(row[1]) || (row[0] == "A" && stands(top, row[1]));
+    let both = theirs.chunks_exact(2).filter(met);
+    Ok(both.map(|row| row[1].to_owned()).collect())
+}
+
+fn stands(top: &Path, path: &str) -> bool {
+    top.join(path).symlink_metadata().is_ok()
 }
 
 fn refusal(met: &Met) -> String {
@@ -141,7 +198,7 @@ fn refusal(met: &Met) -> String {
         list += &format!("  and {} more\n", met.files.len() - SHOWN);
     }
     format!(
-        "meets-staging: refused before compiling - this work conflicts with staging's tip {} and its hand-in would stop on it:\n{list}Run: {}\nIt brings the work onto that tip uncommitted and leaves the conflicts in the tree. Resolve them, `git add` those paths, run it again until it says the work stands on that tip, then run make builder-checks again.\nTo compile first all the same: STAGING_CONFLICT_OK=\"<reason, two words or more>\" on make builder-checks.\n",
+        "meets-staging: refused before compiling - this work conflicts with staging's tip {} and its hand-in would stop on it:\n{list}Run: {}\nIt brings the work onto that tip uncommitted and leaves the conflicts in the tree. Resolve them, `git add` those paths, run it again until it says the work stands on that tip, then run the same make again.\nTo compile first all the same: STAGING_CONFLICT_OK=\"<reason, two words or more>\" on that make.\n",
         short(&met.tip),
         onto_staging::command(&met.found)
     )
@@ -153,7 +210,7 @@ fn notice(met: &Met) -> String {
         .iter()
         .filter_map(|f| f.split(" (").next())
         .collect();
-    format!("meets-staging: note - this work conflicts with staging's tip {} in {}; make builder-checks will refuse until it is resolved ({})\n", short(&met.tip), paths.join(", "), onto_staging::command(&met.found))
+    format!("meets-staging: note - staging moved to {} while this tree resolves a conflict, and the work meets it in {}; this run goes on, and make builder-checks will refuse until that is resolved too ({})\n", short(&met.tip), paths.join(", "), onto_staging::command(&met.found))
 }
 
 #[cfg(test)]

@@ -13,7 +13,10 @@ reads = ["tests/fixtures/rust/fixture/", ".cargo/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
+# the container's memory limit and its memory in use (519 T34)
+l7r_gate_memory = { path = "../memory" }
 # the manifests and sources as the checks read them and the critical slot's mark, which the lane reads too (501 T98)
 l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_tree = { path = "../tree" }

@@ -6,6 +6,9 @@ use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::{glob, part_regex};
 
+// A part of so many `?` that the test build's size limit refuses it (`glob.rs`'s `compiled`), and few enough to be read fast.
+const TOO_MANY: usize = 4_000;
+
 fn names(root: &Path, pattern: &str) -> Vec<String> {
     let mut out: Vec<String> = glob(root, pattern)
         .unwrap()
@@ -43,7 +46,7 @@ fn each_part_matches_as_fnmatch_does() {
             && m("[\\-z]", "y")
     );
     // a part the engine cannot compile raises, where Python would have compiled it (no `old-code:` line reaches it)
-    assert!(part_regex(&"?".repeat(40_000))
+    assert!(part_regex(&"?".repeat(TOO_MANY))
         .unwrap_err()
         .starts_with("re.error"));
 }
@@ -89,5 +92,5 @@ fn a_pattern_walks_the_tree_as_path_glob_walks_it() {
         .unwrap_err()
         .starts_with("NotImplementedError"));
     assert_eq!(names(&root, "[z-a].py"), Vec::<String>::new());
-    assert!(glob(&root, &format!("{}/x", "?".repeat(40_000))).is_err());
+    assert!(glob(&root, &format!("{}/x", "?".repeat(TOO_MANY))).is_err());
 }

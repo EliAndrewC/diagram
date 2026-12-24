@@ -16,10 +16,13 @@ use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_apart, ask_git_private};
+use l7r_base::tool::{ask, ask_git_private};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_records::ledger::cost::last_cells;
 use l7r_records::ledger::problems;
+
+mod apart;
+use apart::ask_gate_apart;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -218,7 +221,8 @@ fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), PathBuf::from);
+    let tree =
+        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
     let projects = Path::new(&std::env::var("HOME").unwrap_or_default()).join(".claude/projects");
     judge(
         event,

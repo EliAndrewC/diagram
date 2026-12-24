@@ -16,7 +16,7 @@ use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
 use super::super::doors::Doors;
-use super::super::{run_by, Done, Found};
+use super::super::{run_by, Done, Found, Words};
 use crate::builder_tree::{self, NoPool, Pool};
 use crate::world::{coordinator_entry, env, words};
 
@@ -51,6 +51,8 @@ pub struct Says {
     pub owed: bool,
     pub moved_on: Option<String>,
     pub back: Option<String>,
+    // The builder is one the lane's runner started.
+    pub lane_agent: bool,
 }
 
 pub struct World {
@@ -158,7 +160,7 @@ impl World {
 
     pub fn found(&self, tasks: &str, msg: &str) -> Result<Found, Reply> {
         let args = words(&[tasks, "9001"]);
-        super::super::found::found_by(&args, &self.b1, (msg, ""), self.doors())
+        super::super::found::found_by(&args, &self.b1, Words::plain(msg, ""), self.doors())
     }
 
     // `make builder-done T=<tasks> F=9001 MSG=<msg>`.
@@ -167,7 +169,12 @@ impl World {
     }
 
     pub fn run(&self, args: &[&str], msg: &str, guard: &str) -> Reply {
-        run_by(&words(args), &self.b1, (msg, guard), self.doors())
+        run_by(
+            &words(args),
+            &self.b1,
+            Words::plain(msg, guard),
+            self.doors(),
+        )
     }
 
     // `said` a refusal holding `why`, nothing done: no act, no `done` line, the tree still held.
@@ -199,7 +206,7 @@ impl World {
             }
         };
         let (release, merge) = (freed(acts(), "release"), freed(acts(), "release-merge"));
-        let (w, wa) = (says(), acts());
+        let (w, wa, e) = (says(), acts(), says());
         let (g, ga, gd, d, u, un, b, o, m, t, da) = (
             says(),
             acts(),
@@ -214,7 +221,11 @@ impl World {
             acts(),
         );
         Doors {
-            env: Box::new(move || at.clone()),
+            env: Box::new(move || {
+                let mut at = at.clone();
+                at.lane_agent = e.borrow().lane_agent;
+                at
+            }),
             git: Box::new(move |_, args| answer(&g.borrow(), &ga, args)),
             pool: Box::new(move |_| {
                 Ok(Pool {
@@ -262,7 +273,7 @@ fn reply(out: &str, code: i32) -> Reply {
 
 // A ref's done commit under each name the ref stands for, as `dones` reads it.
 fn done_of((refname, sha, subject): &(String, String, String)) -> Vec<Done> {
-    l7r_lane::task_refs::names(refname)
+    l7r_lane_facts::ref_names::names(refname)
         .into_iter()
         .map(|name| Done {
             name,
@@ -307,5 +318,10 @@ pub fn outside(w: &World) -> Reply {
         pool: Box::new(|_| Err(NoPool::NotARepo)),
         ..w.doors()
     };
-    run_by(&words(&["T01", "9001"]), &w.common, ("m", ""), doors)
+    run_by(
+        &words(&["T01", "9001"]),
+        &w.common,
+        Words::plain("m", ""),
+        doors,
+    )
 }

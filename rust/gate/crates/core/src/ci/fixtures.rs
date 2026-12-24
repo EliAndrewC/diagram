@@ -89,11 +89,30 @@ pub fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     dir
 }
 
+// `dir` made a repository held in memory by `git init -q <more>`, its files on disk: from here on each `git` this thread starts through
+// [`crate::spawn`] is answered from values, with no process, a repository made after it too.
+//
+// # Panics
+//
+// Where the repository cannot be made.
+pub fn held(dir: &Path, more: &[&str]) {
+    let words = [&["init", "-q"], more].concat();
+    l7r_base::testkit::git::run(&dir.to_string_lossy(), &words);
+}
+
+// A scratch directory in no repository, for a test whose code asks git about one: each question is answered from values, as [`held`]'s are,
+// that there is none here.
+pub fn no_repo(tag: &str) -> l7r_base::tempdir::TempDir {
+    let dir = scratch(tag);
+    held(&dir.join(".held"), &[]);
+    dir
+}
+
 // [`repo`], held in memory ([`l7r_base::testkit::git`]): no process is started for it, nor for what is asked of it through
 // [`crate::spawn`].
 pub fn held_repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = scratch(tag);
-    l7r_base::testkit::git::run(&dir.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    held(&dir, &["-b", "main"]);
     based(&dir);
     dir
 }

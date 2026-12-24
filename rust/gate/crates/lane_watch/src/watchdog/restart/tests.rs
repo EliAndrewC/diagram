@@ -23,7 +23,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
     let held = hold(common);
     let ran = RefCell::new(String::new());
     let exec = |c: &mut Command| {
-        assert!(!l7r_lane::lane_wake::lock_held(common, WATCHDOG_LOCK));
+        assert!(!l7r_lane_facts::runner::lock_held(common, WATCHDOG_LOCK));
         *ran.borrow_mut() = format!("{c:?}");
         std::io::Error::other("a test")
     };
@@ -41,7 +41,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 #[test]
 fn a_running_watch_that_is_asked_gives_its_place() {
-    let t = TempDir::new("lane-watchdog-restart-run");
+    let t = l7r_gate_task_tree::told::dir("lane-watchdog-restart-run");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let gate = t.path().join("no-gate").display().to_string();
@@ -51,15 +51,14 @@ fn a_running_watch_that_is_asked_gives_its_place() {
         GATE_VAR => Some(gate.clone()),
         _ => None,
     };
-    let done = std::thread::scope(|s| {
-        let run =
-            s.spawn(|| super::super::cli(&common, &env, &|_| super::super::line::Shown::default()));
-        while state::lines(&common).is_empty() {
-            std::thread::sleep(std::time::Duration::from_millis(20));
+    let at = common.clone();
+    let _host = crate::real::described::host(move |n| {
+        if n == 1 {
+            state::record(&at, &json!({"t": 1e12, "event": EVENT})).unwrap();
         }
-        state::record(&common, &json!({"t": 1e12, "event": EVENT})).unwrap();
-        run.join().unwrap()
     });
+    let shown = |_: &std::path::Path| super::super::line::Shown::default();
+    let done = super::super::cli(&common, &env, &shown);
     assert_eq!(done.code, 1, "{done:?}");
     assert!(done.stderr.contains("no-gate could not be run"));
     assert!(!state::lines(&common).iter().any(|l| l["event"] == "wake"));

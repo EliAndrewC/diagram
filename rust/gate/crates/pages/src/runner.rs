@@ -465,6 +465,7 @@ pub fn cli(
         proc: PathBuf::from("/proc"),
         times: watch::Times::standing(),
         gate: work::end_gate(exe, root),
+        session: &work::to_its_end,
     };
     match work::work(&run, queue, run_log) {
         Ok(()) => reply(String::new(), String::new(), 0),

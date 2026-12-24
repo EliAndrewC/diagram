@@ -162,7 +162,7 @@ fn asked(
     })
 }
 
-// Whether the ruling's `what` asks task `task` of feature `feature` ejected: some clause of it names `<feature> <task>` whole after
+// Whether the ruling's `what` asks task `task` of feature `feature` ejected: some clause of it names `<feature> <task>`, or a standalone task's id, whole after
 // an eject word (`eject`, `ejects`, ...), with no negating word ([`NEGATING`]) in the clause before the task, case aside. A clause
 // ends at a word that ends in `.`, `,`, `;` or `:`, and at `and`, `but` or `then`.
 //
@@ -170,7 +170,12 @@ fn asked(
 // with 477 T141 and 454 T15 only", "Do not eject 454 T15". Nor is it enough to look at the word just before the eject word: "Re-run
 // without ejecting 454 T15" would be caught, but not "no need to eject 454 T15" or "Eject neither 454 T15 nor 477 T141".
 fn ejects(what: &str, feature: &str, task: &str) -> bool {
-    let id = format!("{feature} {task}").to_lowercase();
+    // a standalone task's id names it alone
+    let id = if l7r_base::py_text::is_standalone(task) {
+        task.to_lowercase()
+    } else {
+        format!("{feature} {task}").to_lowercase()
+    };
     let what = what.to_lowercase();
     let mut clause = Vec::new();
     let mut clauses = Vec::new();

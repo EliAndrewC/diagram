@@ -4,6 +4,9 @@ Part 1 of [efficiency-tooling.md](../efficiency-tooling.md), which lists every p
 
 ## 0. The cost ladder everything else protects
 
+HISTORY: the table is the Python gate of 2026-08-30. Its Python lint, type check and tests are deleted (449 T78, T158); what the
+targets run now is in [part-4.md](part-4.md) and `make help`.
+
 | target | what it runs | measured 2026-08-30 |
 |---|---|---|
 | `make quick` | lint, types, and every test that does not roll a map | **4.1 s** warm / 25.3 s cold |

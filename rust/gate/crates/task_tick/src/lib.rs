@@ -19,6 +19,6 @@ use l7r_gate_task_base::{
 #[cfg(test)]
 mod ask;
 #[cfg(test)]
-mod bad_git;
+mod e2e;
 #[cfg(test)]
 use l7r_gate_task_base::testkit as tests;

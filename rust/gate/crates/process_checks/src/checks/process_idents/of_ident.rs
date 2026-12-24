@@ -35,7 +35,7 @@ pub(super) fn run(root: &Path, name: &str, whole: bool) -> Outcome {
     };
     let today = l7r_gate_core::record::bundle::today();
     let verdict = judge_for(root, &today, None, (!whole).then_some(&only));
-    let tests = l7r_gate_core::test_files::of(root, &files);
+    let tests = l7r_gate_comments::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
     // the ident is its own even where the delta holds none of its files: an earlier round's edits may be filed already
     files.push(format!("{DIR}/{name}/ident.json"));

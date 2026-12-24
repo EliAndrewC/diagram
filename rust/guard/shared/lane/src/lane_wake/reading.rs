@@ -16,7 +16,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::POOL_LOG;
-use crate::lane_log::kept::rows_kept;
+use crate::lane_log::kept::{lines_slim, rows_kept};
 use crate::lane_log::{DoneLines, DONE_LINES_READ};
 use crate::repair_type::Repair;
 use l7r_base::kept_file::folded;
@@ -32,6 +32,8 @@ use crate::lane_log::{lines_of, Batch, HandIn};
 #[derive(Debug)]
 pub struct Reading {
     common: PathBuf,
+    // Whether the lane's lines are read without the fields only a session's words need ([`Reading::slim`]).
+    slim: bool,
     lane: OnceCell<Arc<Rows>>,
     pool: OnceCell<Arc<Rows>>,
     waiting: OnceCell<Vec<HandIn>>,
@@ -52,6 +54,7 @@ impl Reading {
     pub fn new(common: PathBuf) -> Self {
         Self {
             common,
+            slim: false,
             lane: OnceCell::new(),
             pool: OnceCell::new(),
             waiting: OnceCell::new(),
@@ -67,6 +70,16 @@ impl Reading {
         }
     }
 
+    // [`Reading::new`] for the status line, whose process should stay small: the lane's lines in less memory
+    // ([`crate::lane_log::kept::lines_slim`]). Its [`Reading::lane`] holds no owed line's words, so the Stop reads by no such reading.
+    #[must_use]
+    pub fn slim(common: PathBuf) -> Self {
+        Self {
+            slim: true,
+            ..Self::new(common)
+        }
+    }
+
     // The git common directory read.
     #[must_use]
     pub fn common(&self) -> &Path {
@@ -79,6 +92,9 @@ impl Reading {
     pub fn lane(&self) -> &[Value] {
         self.lane.get_or_init(|| {
             let log = lane_dir(&self.common).join(LANE_LOG);
+            if self.slim {
+                return Arc::new(lines_slim(&log, &self.common, &LANE_READ).into());
+            }
             rows_kept(&log, &self.common, &LANE_READ)
         })
     }

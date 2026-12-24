@@ -116,7 +116,7 @@ pub fn owned(text: &str, feature: &str) -> Vec<Task> {
                 out.push((f.to_owned(), t.to_owned()));
             }
         }
-        number = (chunk.len() >= 3 && chunk.bytes().all(|b| b.is_ascii_digit())).then_some(chunk);
+        number = (chunk.len() >= 3 && l7r_base::names::is_key(chunk)).then_some(chunk);
     }
     out
 }

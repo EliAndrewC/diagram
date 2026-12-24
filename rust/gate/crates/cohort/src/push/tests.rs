@@ -12,13 +12,9 @@ use crate::checks::scratch;
 use l7r_base::sha256;
 
 fn git(repo: &Path, args: &[&str]) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
+    let mut ask = Command::new("git");
+    let done = l7r_base::spawn::output(ask.arg("-C").arg(repo).args(who).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
@@ -178,7 +174,8 @@ fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
 #[test]
 fn with_no_merge_base_nothing_is_skipped() {
     let tmp = scratch("nobase");
-    git(&tmp, &["init", "-q", "-b", "main"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&tmp.to_string_lossy(), &["init", "-q", "-b", "main"]);
     std::fs::write(tmp.join("a.txt"), "a\n").unwrap();
     git(&tmp, &["add", "-A"]);
     git(&tmp, &["commit", "-qm", "only"]);

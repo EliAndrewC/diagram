@@ -1,0 +1,1 @@
+{"date":"2026-11-09","command":"the durations of the 1,052 gate runs recorded in dev/run-log/ for October and November 2026 (449 T067, commit b4f5afd072)","value":1300,"result":"1,051 of 1,052 ended within 1,300 s, the one over it 27,900 s; STALL_LONG_RUN set at 1,800 s, past them"}

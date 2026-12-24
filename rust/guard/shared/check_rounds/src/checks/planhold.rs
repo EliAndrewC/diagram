@@ -27,7 +27,7 @@ fn re(pattern: &str) -> Regex {
 // A task's bundle is `plan-<feature>-<task>-<8 hex>`, the hex its tree's, or the bare `plan-<feature>-<task>`.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(\S*/plan-(\d{3}-[a-z0-9-]+?)-(?:(T\d+[a-z]?)(?:-[0-9a-f]{8})?|blocks-[\w-]+))/MANIFEST\.md",
+        r"(\S*/plan-((?:\d{3}|standalone)-[a-z0-9-]+?)-(?:([ST]\d+[a-z]?)(?:-[0-9a-f]{8})?|blocks-[\w-]+))/MANIFEST\.md",
     )
 });
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {

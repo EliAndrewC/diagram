@@ -1,36 +1,21 @@
-// The promotion's heartbeat. The lane's own heartbeat (`l7r_lane::lane_wake::heartbeat`) says that work waits too long to reach
-// `develop` and what waits, but not why the correctness tier takes no snapshot, and nothing else tells of a repair that no
-// builder takes up. So `make lane-wait` also looks for two stalls, and writes each as an `owed` line, which ends the wait and
-// which the prompt hook (`clone-sync-hooks`) shows like any other:
+// The repairs that no builder takes up. The lane's own heartbeat (`l7r_lane::lane_wake::heartbeat`) says that work waits too long to
+// reach `develop`, and nothing else tells of a repair left alone. So `make lane-wait` also looks for one ([`unheld`]) and writes an
+// `owed` line, which ends the wait and which the prompt hook (`clone-sync-hooks`) shows like any other.
 //
-// - The tier frozen ([`frozen`]): `staging` is ahead of `develop` and the correctness tier has taken no snapshot for
-//   [`FROZEN_S`]. The clock starts at the later of its last snapshot and the oldest waiting change's commit time. A change
-//   carried onto `staging` keeps the time it was made, so the clock can start early, which costs an early wake and never a missed
-//   one. The line names the oldest wait and why the tier stands, read from the tier's own lines since that snapshot. It is said
-//   once for each period of [`FROZEN_S`] that the freeze lasts, keyed by the clock's start and the period's number and not by
-//   `develop`'s tip, which a filing moves.
-// - A repair no builder works ([`unheld`]): an open repair entry that has stood [`UNHELD_S`] or more. Either no pool tree holds it
-//   and the lane's runner does not own it, said with why `make builder-next` passes it over (or `ready` where it does not), or its
-//   tree is held with no builder in it, said with the tree. The clock is the stall's ([`Open::since`]), not the filing's, and it is
-//   said once a stall, because one set aside on purpose would otherwise wake the session again and again.
+// It names each open repair entry that has stood [`UNHELD_S`] or more. Either no pool tree holds it and the lane's runner does not own
+// it, said with why `make builder-next` passes it over (or `ready` where it does not), or its tree is held with no builder in it, said
+// with the tree. The clock is the stall's ([`Open::since`]), not the filing's, and it is said once a stall, because one set aside on
+// purpose would otherwise wake the session again and again.
 //
-// Both are asked only where nothing is stranded, so that a line naming a dead runner comes first.
+// It is asked only where nothing is stranded, so that a line naming a dead runner comes first. Promotion with nothing in test is the
+// watchdog's to say (`crate::watchdog::idle`), and no second alarm for it belongs here.
 
 use std::path::Path;
 
 use serde_json::{json, Value};
 
 use crate::log;
-use crate::tier::TIER;
-use crate::waiting::{ahead, Change};
 
-// GUESS knob (`LANE_TIER_FROZEN_S`): how long the correctness tier may take no snapshot while `staging` stands ahead of `develop`
-// before the wait says so, and the period at which it says so again. A healthy tier starts a snapshot within a poll of `staging`
-// moving (`check-tier-wait-s` at 0). Over 1,725 runs measured, a snapshot took a median 1.2 minutes, 10.4 at the 95th percentile
-// and 78.5 at the longest, so half an hour is about three times the 95th percentile.
-// PROCESS: GUESS
-pub const FROZEN_S: f64 = 30.0 * 60.0;
-pub const FROZEN_KNOB: &str = "LANE_TIER_FROZEN_S";
 // GUESS knob (`LANE_REPAIR_UNHELD_S`): how long an open repair may stand with no builder at work on it before the wait says so. Over
 // 193 repairs measured, the first brief or the end came a median 1.3 minutes after the filing, and 21 waited this long or more. The
 // runner briefs a held tree with no builder again 5 minutes after its last brief (`handout::idle::stopped::GRACE_S`), so this leaves
@@ -43,9 +28,6 @@ pub const UNHELD_KNOB: &str = "LANE_REPAIR_UNHELD_S";
 // (`crate::wake::step`).
 // PROCESS: GUESS
 pub const ASK_S: f64 = 60.0;
-// The `why` of the frozen tier's `owed` line. With the line's `since` and `period` it tells the wait that this period has been
-// said.
-pub const FROZEN: &str = "frozen";
 // What an unheld repair `make builder-next` would offer is said to wait on.
 pub const READY: &str = "ready: no builder briefed for it";
 // The `why` of the unheld repairs' `owed` line, whose `repairs` tell the wait which repairs have been said.
@@ -54,12 +36,8 @@ pub const UNHELD: &str = "unheld";
 // What the wait asks for these wakes, handed in so a test drives them.
 #[derive(Clone, Copy)]
 pub struct Watch<'a> {
-    // [`FROZEN_S`], or its knob.
-    pub frozen_s: f64,
     // [`UNHELD_S`], or its knob.
     pub unheld_s: f64,
-    // Whether the correctness tier's runner holds its lock.
-    pub tier_alive: &'a dyn Fn() -> bool,
     // The open repair entries no builder works and the lane's runner does not own ([`unheld_of`]).
     pub unheld: &'a dyn Fn() -> Vec<Open>,
 }
@@ -67,135 +45,6 @@ pub struct Watch<'a> {
 // A line's `utc` as epoch seconds.
 fn at(l: &Value) -> Option<f64> {
     l7r_base::iso::parse(l["utc"].as_str()?)
-}
-
-// The first ten characters of a sha.
-fn short(s: &str) -> &str {
-    s.get(..10).unwrap_or(s)
-}
-
-// The index of the tier's last `snapshot` line of `full` (the lane's log whole, the tier's lines kept).
-fn last_snapshot(full: &[Value]) -> Option<usize> {
-    full.iter()
-        .rposition(|l| l["event"] == "snapshot" && l["tier"] == TIER)
-}
-
-// Why the tier stands, read from its lines of `full` since its last snapshot (all of them where it took none) and its runner.
-fn why(full: &[Value], tier_alive: bool, now: f64) -> Vec<String> {
-    let last = last_snapshot(full);
-    let after: Vec<&Value> = full[last.map_or(0, |i| i + 1)..]
-        .iter()
-        .filter(|l| l["tier"] == TIER)
-        .collect();
-    let mut why = Vec::new();
-    if !tier_alive {
-        why.push(
-            "the correctness tier's runner is not running (make lane-start starts it)".to_owned(),
-        );
-    }
-    if let Some(s) = last.map(|i| &full[i]) {
-        let id = s["id"].as_str().unwrap_or_default();
-        let run = after
-            .iter()
-            .rev()
-            .find(|l| l["event"] == "run" && l["id"] == id);
-        match run {
-            None => why.push(format!(
-                "its snapshot {id} has not finished ({:.0} minutes since it started; its attempt file l7r-lane/attempts/{id}.log)",
-                at(s).map_or(0.0, |t| (now - t) / 60.0)
-            )),
-            Some(r) if r["red"].as_array().is_some_and(|a| !a.is_empty()) => why.push(format!(
-                "its snapshot {id} ended red ({}) and was not run again",
-                r["red"].as_array().into_iter().flatten().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")
-            )),
-            Some(_) => {}
-        }
-    }
-    if let Some(w) = after.iter().rev().find(|l| l["event"] == "waits") {
-        why.push(format!(
-            "its snapshot is cut short at {}, which waits on repair {}",
-            short(w["change"].as_str().unwrap_or_default()),
-            w["repair"].as_str().unwrap_or("?")
-        ));
-    }
-    let mut owes: Vec<String> = Vec::new();
-    for o in after.iter().filter(|l| l["event"] == "owed") {
-        let said = match o["repair"].as_str() {
-            Some(r) => format!("repair {r} ({})", o["why"].as_str().unwrap_or("?")),
-            None => o["why"].as_str().unwrap_or("?").to_owned(),
-        };
-        if !owes.contains(&said) {
-            owes.push(said);
-        }
-    }
-    if !owes.is_empty() {
-        why.push(format!("it owes {}", owes.join(", ")));
-    }
-    let starts = after.iter().filter(|l| l["event"] == "start").count();
-    if starts > 0 {
-        why.push(format!(
-            "its runner started {starts} time(s) since with no snapshot taken"
-        ));
-    }
-    if why.is_empty() {
-        why.push("no line of the tier says why".to_owned());
-    }
-    why
-}
-
-// The fields of the frozen tier's `owed` line at `now`, where one is owed: `changes` (`develop..staging`, oldest first, `develop`
-// at `develop`) is not empty, the tier has taken no snapshot in `full` for `bound` seconds - counted from the later of its last
-// snapshot and the oldest change's commit time - and this period of this freeze has not been said.
-#[must_use]
-pub fn frozen(
-    full: &[Value],
-    develop: &str,
-    changes: &[Change],
-    tier_alive: bool,
-    now: f64,
-    bound: f64,
-) -> Option<Value> {
-    let oldest = changes.first()?;
-    let snap = last_snapshot(full).map(|i| &full[i]);
-    let since = snap.and_then(at).map_or(oldest.at, |t| t.max(oldest.at));
-    let quiet = now - since;
-    if quiet < bound {
-        return None;
-    }
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "quiet >= bound > 0 here, so the floored ratio is a small positive count"
-    )]
-    let period = (quiet / bound).floor() as u64;
-    let said = full.iter().any(|l| {
-        l["event"] == "owed"
-            && l["why"] == FROZEN
-            && l["period"] == period
-            && l["since"].as_f64() == Some(since)
-    });
-    if said {
-        return None;
-    }
-    let last = snap.map_or("none in the log".to_owned(), |s| {
-        format!(
-            "its last {} at {}",
-            s["id"].as_str().unwrap_or("?"),
-            s["utc"].as_str().unwrap_or("?")
-        )
-    });
-    let subject: String = oldest.subject.chars().take(60).collect();
-    let line = format!(
-        "lane: the correctness tier has taken no snapshot for {:.0} minutes ({last}) while staging stands {} commit(s) ahead of develop ({}) - the oldest waiting: {} {subject} ({:.0} minutes); why: {} - make lane shows its state; this line comes again each {:.0} minutes the freeze lasts (477 T104)",
-        quiet / 60.0,
-        changes.len(),
-        short(develop),
-        short(&oldest.sha),
-        (now - oldest.at) / 60.0,
-        why(full, tier_alive, now).join("; "),
-        bound / 60.0
-    );
-    Some(json!({"why": FROZEN, "develop": develop, "since": since, "period": period, "line": line}))
 }
 
 // An open repair no builder works.
@@ -258,9 +107,9 @@ pub fn unheld(
     Some(json!({"why": UNHELD, "repairs": ids, "line": said_line}))
 }
 
-// Whether the correctness tier's runner holds its lock under `common` ([`Watch::tier_alive`]).
+// Whether the correctness tier's runner holds its lock under `common`.
 pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
-    move || l7r_lane::lane_wake::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
+    move || l7r_lane_facts::runner::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
 }
 
 // The open repair entries under `common` that no builder works and the lane's runner does not own, each with the last sign of a
@@ -303,7 +152,7 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
 fn empty(common: &Path, held: &[(String, String)]) -> Vec<(String, String)> {
     use l7r_queue::handout::idle::stopped::{standing, Stopped};
     let id = |s: &Stopped| s.brief["repair"].as_str().unwrap_or_default().to_owned();
-    standing(common, Path::new("/proc"), std::time::SystemTime::now())
+    standing(common, &crate::real::proc(), std::time::SystemTime::now())
         .into_iter()
         .filter(|s| held.iter().any(|(h, _)| *h == id(s)))
         .map(|s| {
@@ -356,8 +205,8 @@ fn entries(common: &Path) -> Vec<Value> {
     log::lines_of(&common.join(log::DIR).join(crate::repairs::FILE))
 }
 
-// One poll's step of the wait: writes the frozen tier's `owed` line, or else the unheld repairs', which are asked only once
-// [`ASK_S`] has passed since `asked`, and moves `asked` when it asks them. Whether it wrote one.
+// One poll's step of the wait: writes the unheld repairs' `owed` line, asked only once [`ASK_S`] has passed since `asked`, and moves
+// `asked` when it asks. Whether it wrote one.
 //
 // # Errors
 //
@@ -369,17 +218,14 @@ pub fn step(
     now: f64,
     asked: &mut f64,
 ) -> Result<bool, String> {
-    let mut fields = ahead(common).and_then(|(develop, changes)| {
-        frozen(full, &develop, &changes, (p.tier_alive)(), now, p.frozen_s)
-    });
-    if fields.is_none() && now - *asked >= ASK_S {
-        *asked = now;
-        fields = unheld(&entries(common), &(p.unheld)(), full, now, p.unheld_s);
+    if now - *asked < ASK_S {
+        return Ok(false);
     }
-    let Some(mut fields) = fields else {
+    *asked = now;
+    let Some(mut fields) = unheld(&entries(common), &(p.unheld)(), full, now, p.unheld_s) else {
         return Ok(false);
     };
-    // under a recorded lane hold the lane rests by choice: the line, whichever of the two it is, is kept but wakes no one
+    // under a recorded lane hold the lane rests by choice: the line is kept but wakes no one
     if super::stopped(common) {
         fields[l7r_lane::lane_wake::INFO] = serde_json::json!(true);
     }

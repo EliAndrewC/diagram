@@ -7,7 +7,7 @@
 //   headless one briefed by hand or for a repair, the end recorded at its stop ([`hand`]);
 // - no brief of the tree was made since: the `brief` line of the pool's log, which every `make builder-brief` writes, the runner's resume
 //   and a hand brief alike. So the task's next brief makes its tree count again;
-// - no builder is alive in it, by the runner's launch record (`lane_wake::launched::working`) or by a live `claude` in the tree.
+// - no builder is alive in it, by the runner's launch record (`l7r_lane_facts::launched::working`) or by a live `claude` in the tree.
 //
 // A RESTART UNDER REVIEW KEEPS ITS PLACE: an end whose restart the runner is having reviewed is no idle hold ([`restarting`]), until the
 // review's verdict is STOP or SPLIT. Given away meanwhile, the place would be filled, and the resume on CONTINUE would make a builder
@@ -33,6 +33,12 @@ pub const DISPATCHED: &str = "run-dispatch";
 pub const ENDED: &str = "run-ended";
 // The field of a run-list dispatch naming the tree its builder works in (the lane's `dispatch::builder::FIELD`).
 pub const TREE: &str = "builder";
+// Where the live builders of the held trees are looked for. A test build looks where no process is, since the host's table is long and
+// not the test's: a test of what a live builder changes hands a table of its own to [`held_idle`] or [`held_idle_in`].
+#[cfg(not(test))]
+pub const PROC: &str = "/proc";
+#[cfg(test)]
+pub const PROC: &str = "/proc/no-processes";
 // The restart's moves, each naming the ended builder's output as its `of` (the lane's `dispatch::run::restart`, which writes them by
 // these names): its review asked, the verdict, the session's override and the brief again it came to.
 pub const REVIEW: &str = "restart-review";
@@ -119,7 +125,7 @@ pub fn held_idle<'a>(
     (lane, pool): (&[Value], &[Value]),
     trees: &'a [Tree],
 ) -> Vec<(&'a Tree, String)> {
-    let record = l7r_lane::lane_wake::launched::path(common);
+    let record = l7r_lane_facts::launched::path(common);
     let dirs = at_work::dirs(proc);
     let inside = |t: &Tree| dirs.iter().any(|d| d.starts_with(&t.tree));
     trees
@@ -129,12 +135,12 @@ pub fn held_idle<'a>(
             let own = || hand::ended(pool, t).filter(|_| !by_run_list(lane, pool, t));
             Some((t, ended(lane, pool, t).or_else(own)?))
         })
-        .filter(|(t, _)| l7r_lane::lane_wake::launched::working(&record, proc, &t.tree).is_none())
+        .filter(|(t, _)| l7r_lane_facts::launched::working(&record, proc, &t.tree).is_none())
         .filter(|(t, _)| !inside(t))
         .collect()
 }
 
-// [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::lines_with`): the lane's
+// [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::kept`): the lane's
 // (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and builders' ends. The
 // `lane_wake::Reading` a caller may hold keeps neither.
 #[must_use]
@@ -142,8 +148,9 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
     if trees.iter().all(Tree::free) {
         return Vec::new();
     }
-    let lane = l7r_lane::lane_log::lines_with(
+    let lane = l7r_lane::lane_log::kept::lines_kept(
         &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
+        common,
         &[
             "\"run-dispatch\"",
             "\"run-ended\"",
@@ -153,8 +160,9 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
             "\"restart-brief\"",
         ],
     );
-    let pool = l7r_lane::lane_log::lines_with(
+    let pool = l7r_lane::lane_log::kept::lines_kept(
         &common.join(l7r_base::names::POOL_LOG),
+        common,
         &["\"brief\"", "\"builder-ended\""],
     );
     held_idle(common, proc, (&lane, &pool), trees)

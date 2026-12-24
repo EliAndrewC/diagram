@@ -277,7 +277,7 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout
-            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to specs/477-open/arbiter.jsonl)"),
+            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to feature 477's arbiter.jsonl)"),
         "{}",
         r.stdout
     );
@@ -406,13 +406,20 @@ fn the_named_feature_reads_each_form() {
 // `.tooling/feature.json` points at, which may be another.
 #[test]
 fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
+    for home in ["specs/461-x", "specs/open/features/461-x"] {
+        filed_under_the_landing(home);
+    }
+}
+
+// The case above, the landing's feature standing at `home`.
+fn filed_under_the_landing(home: &str) {
     let root = clone_at("home-red-gate");
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(root.join("docs/process/approach-checklist.md"), "1. one\n").unwrap();
     let active = root.join("specs/999-x");
     tasks(&active, "- [ ] T22 waiting\n");
     std::fs::write(active.join("plan.md"), "# p\n\n### T22 w\n").unwrap();
-    let landing = root.join("specs/461-x");
+    let landing = root.join(home);
     std::fs::create_dir_all(&landing).unwrap();
     tasks(
         &landing,
@@ -433,7 +440,8 @@ fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
         &["ruled", "red-gate@1", &file, "--as", "round-arbiter"],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(r.stdout.contains("recorded in 461-x's arbiter.jsonl"));
+    let here = "recorded in 461-x's arbiter.jsonl;";
+    assert!(r.stdout.contains(here), "{}", r.stdout);
     assert!(rows(&root).is_empty());
     let filed = std::fs::read_to_string(landing.join("arbiter.jsonl")).unwrap();
     assert!(
@@ -464,14 +472,7 @@ fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
 
 // `git` in `at`, which must succeed.
 pub(super) fn git_in(at: &Path, args: &[&str]) {
-    let ok = std::process::Command::new("git")
-        .arg("-C")
-        .arg(at)
-        .args(args)
-        .status()
-        .unwrap()
-        .success();
-    assert!(ok, "git {args:?}");
+    l7r_gate_core::ci::fixtures::git(at, args);
 }
 
 // The develop branch layout: the main checkout `<tmp>/m` holds the common directory, and the coordinator's tree
@@ -481,7 +482,8 @@ pub(super) fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf,
     let top = std::fs::canonicalize(&base).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
-    git_in(&m, &["init", "-q"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
     git_in(
         &m,
         &[

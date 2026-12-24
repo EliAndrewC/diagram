@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher as _};
 use std::path::Path;
 
+use super::list::formatted;
 use super::runs::{runs, Run};
 use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
@@ -14,7 +15,13 @@ use crate::Said;
 
 // A text's id as git's object store names it.
 pub(super) fn blob_id(text: &str) -> String {
-    crate::sha1::hex(format!("blob {}\0{text}", text.len()).as_bytes())
+    bytes_id(text.as_bytes())
+}
+
+// [`blob_id`] of a file that need not be text.
+fn bytes_id(bytes: &[u8]) -> String {
+    let head = format!("blob {}\0", bytes.len());
+    crate::sha1::hex(&[head.as_bytes(), bytes].concat())
 }
 
 // An id for what git would name by a hash not worked out here, a commit or a directory: alike for two alike, in the shape of git's. By the
@@ -84,7 +91,12 @@ fn hunks(a: &str, b: &str, around: usize) -> String {
         let (from, to) = (first.0.start - above, last.0.end + below);
         let (start, end) = (first.1.start - above, last.1.end + below);
         let (was, now) = (side(from, to - from), side(start, end - start));
-        let _ = writeln!(out, "@@ -{was} +{now} @@");
+        // the last line above that begins as a function's does, which git names after the place
+        let opens =
+            |l: &&&str| l.starts_with(|c: char| c.is_ascii_alphabetic() || "_$".contains(c));
+        let named = a[..from].iter().rev().find(opens);
+        let named = named.map(|l| format!(" {}", l.trim_end()));
+        let _ = writeln!(out, "@@ -{was} +{now} @@{}", named.unwrap_or_default());
         let mut at = from;
         for (left, came) in hunk {
             let stands = a[at..left.start].iter().map(|l| (' ', l));
@@ -109,6 +121,30 @@ pub(super) fn changes_id(a: &Tree, b: &Tree) -> String {
     let patches: String = each.map(|c| patch(&c, a, b, 3)).collect();
     let kept = patches.lines().filter(|l| !l.starts_with("@@"));
     kept.flat_map(|l| [l, "\n"]).collect()
+}
+
+// `patch-id --stable` of the patches in `text`, each after its `commit <id>` line: a row a patch, its id and its commit. A patch's id is
+// made of its lines without their spaces, and not of where its hunks stand or its files' own ids, so two commits share one where git's would; it is not the id
+// git prints. A commit with no patch has no row.
+pub fn patch_ids(text: &str) -> String {
+    let mut out = String::new();
+    let mut each: Vec<(&str, Vec<String>)> = Vec::new();
+    for line in text.lines() {
+        if let Some(id) = line.strip_prefix("commit ") {
+            each.push((id, Vec::new()));
+        } else if let Some((_, lines)) = each.last_mut() {
+            let placed = line.starts_with("@@ ") || line.starts_with("index ");
+            if !placed && (!lines.is_empty() || line.starts_with("diff ")) {
+                lines.push(line.split_whitespace().collect());
+            }
+        }
+    }
+    for (id, lines) in each.iter().filter(|(_, lines)| !lines.is_empty()) {
+        // the blank line `log` puts between two commits is in no patch
+        let lines: Vec<&String> = lines.iter().filter(|l| !l.is_empty()).collect();
+        out += &format!("{} {id}\n", id_of(&lines));
+    }
+    out
 }
 
 // How many lines `w` asks a diff to show around a change.
@@ -153,20 +189,27 @@ fn stat(found: &[Change], a: &Tree, b: &Tree) -> String {
             row.trim_end().to_owned()
         })
         .collect();
-    if !rows.is_empty() {
-        let came: usize = rows.iter().map(|(_, (came, _))| came).sum();
-        let left: usize = rows.iter().map(|(_, (_, left))| left).sum();
-        let many = |n: usize| if n == 1 { "" } else { "s" };
-        let mut sum = format!(" {} file{} changed", rows.len(), many(rows.len()));
-        if came > 0 || left == 0 {
-            sum += &format!(", {came} insertion{}(+)", many(came));
-        }
-        if left > 0 || came == 0 {
-            sum += &format!(", {left} deletion{}(-)", many(left));
-        }
-        out.push(sum);
-    }
+    out.extend(Some(summed(found, a, b)).filter(|s| !s.is_empty()));
     out.join("\n")
+}
+
+// The sum of the changes `found`, `--shortstat`'s whole answer; empty where there are none.
+fn summed(found: &[Change], a: &Tree, b: &Tree) -> String {
+    let rows: Vec<_> = found.iter().map(|c| turned(c, a, b)).collect();
+    if rows.is_empty() {
+        return String::new();
+    }
+    let came: usize = rows.iter().map(|(came, _)| came).sum();
+    let left: usize = rows.iter().map(|(_, left)| left).sum();
+    let many = |n: usize| if n == 1 { "" } else { "s" };
+    let mut sum = format!(" {} file{} changed", rows.len(), many(rows.len()));
+    if came > 0 || left == 0 {
+        sum += &format!(", {came} insertion{}(+)", many(came));
+    }
+    if left > 0 || came == 0 {
+        sum += &format!(", {left} deletion{}(-)", many(left));
+    }
+    sum
 }
 
 // One file's part of a patch, `around` lines shown on each side of a change.
@@ -338,8 +381,14 @@ impl Repo {
                 hunks(&was, &now, 0).lines().any(turned)
             });
         }
+        // a raw row of the files on disk, and a renamed file's, are not known here
+        let known = !w.has("--raw") || (w.free.len() == 2 && w.has("--no-renames"));
+        assert!(known, "the test's git in memory shows no such row");
         if w.has("--quiet") {
             return fails(i32::from(!found.is_empty()));
+        }
+        if w.has("--shortstat") {
+            return said(summed(&found, &a, &b));
         }
         if w.has("--stat") {
             return said(stat(&found, &a, &b));
@@ -352,26 +401,43 @@ impl Repo {
                 _ if w.has("--numstat") => counted(c, &a, &b),
                 'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
                 how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
+                _ if w.has("--raw") => super::list::row(c, w, &a, &b),
                 _ => patch(c, &a, &b, about(w)),
             })
             .collect();
         listed(w, &each)
     }
 
-    // `show --format= --first-parent -p <rev>`, or with `-U0` and no merge named: the commit's change of its first parent, as `diff`
-    // prints it, under the paths named.
+    // `show --format=<form> <rev>..`, with `--first-parent` where a merge is named: each commit in that form, then its change of its first
+    // parent, as `diff` prints it, under the paths named.
     pub fn show_change(&self, from: &str, w: &Words) -> Said {
-        let Some(c) = self.commit_of(w.free[0]) else {
-            return refused(128, format!("fatal: bad object {}", w.free[0]));
-        };
-        let known = w.has("--format=") && (w.has("--first-parent") || c.parents.len() < 2);
-        assert!(known, "the test's git in memory shows no such patch");
+        let mut out = String::new();
+        for rev in &w.free {
+            let Some(c) = self.commit_of(rev) else {
+                return refused(128, format!("fatal: bad object {rev}"));
+            };
+            out += &self.shown_change(from, w, c);
+        }
+        said(out)
+    }
+
+    // One commit's part of [`Repo::show_change`].
+    fn shown_change(&self, from: &str, w: &Words, c: &Commit) -> String {
+        let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let known = w.has("--first-parent") || c.parents.len() < 2;
+        let format = format.filter(|_| known);
+        let format = format.expect("the test's git in memory shows no such patch");
         let was = self.before(c);
         let specs = self.specs(from, &w.paths).unwrap();
         let mut found = changes(&was, &c.tree, !w.has("--no-renames"));
         found.retain(|f| specs.is_empty() || under(&specs, &f.path));
         let each = found.iter().map(|f| patch(f, &was, &c.tree, about(w)));
-        said(each.collect::<String>())
+        let head = match format {
+            "" => String::new(),
+            f if found.is_empty() => formatted(f, c, "t") + "\n",
+            f => formatted(f, c, "t") + "\n\n",
+        };
+        head + &each.collect::<String>()
     }
 
     // The files of `c`'s first parent; none where it has no parent.
@@ -382,7 +448,8 @@ impl Repo {
 
     // `ls-files`, each tracked file - with `-s`, its blob too; with `--modified`, those edited or gone from the disk - or
     // `ls-files --others`, each untracked one, but with `--exclude-standard` none git ignores, or with `-co` those and then the tracked;
-    // the ones under the paths named, or the directory asked from, each as it is named there.
+    // the ones under the paths named, or the directory asked from, each as it is named there, or with
+    // `--full-name` from the top.
     pub fn ls_files(&self, from: &str, w: &Words) -> Said {
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
         let Some(mut specs) = self.specs(from, &words) else {
@@ -401,8 +468,8 @@ impl Repo {
             }
             return listed(w, &each);
         }
-        if w.has("-s") {
-            self.settled("ls-files -s");
+        for flag in ["-s", "-v"].into_iter().filter(|f| w.has(f)) {
+            self.settled(flag);
         }
         let (both, others) = (
             w.has("-co") || w.has("-coz"),
@@ -431,16 +498,27 @@ impl Repo {
             each.retain(|p| work.get(p) != self.index.get(p));
         }
         each.retain(|p| under(&specs, p));
+        // named from the top, else from the directory asked in
+        let from = if w.has("--full-name") { "" } else { from };
+        // each path asked must name a file of the list, which is said all the same
+        let unmatched = |s: &String| !each.iter().any(|p| under(std::slice::from_ref(s), p));
+        let code = i32::from(w.has("--error-unmatch") && specs.iter().any(unmatched));
         let named = |p: &String| {
             let below = p.strip_prefix(from).unwrap();
             let name = below.trim_start_matches('/');
             if w.has("-s") {
                 format!("100644 {} 0\t{name}", blob_id(&self.index[p]))
+            } else if w.has("-v") {
+                format!("{} {name}", self.marked.get(p).unwrap_or(&'H'))
             } else {
                 name.to_owned()
             }
         };
-        listed(w, &each.iter().map(named).collect::<Vec<_>>())
+        let each: Vec<_> = each.iter().map(named).collect();
+        Said {
+            code,
+            ..listed(w, &each)
+        }
     }
 
     // The untracked files, a directory that holds no tracked file named once for all of its own, unless each is asked for or the
@@ -516,7 +594,13 @@ impl Repo {
         }
         if !w.has("--untracked-files=no") {
             let whole = w.has("--untracked-files=all") || w.has("-uall");
-            let new = self.untracked(&work, &specs, whole);
+            let mut new = self.untracked(&work, &specs, whole);
+            // a repository below with no commit is named as a directory, where no directory over it is
+            let mut bare = self.bare_below();
+            bare.retain(|p| taken(p));
+            let mut bare: Vec<String> = bare.iter().map(|p| format!("{p}/")).collect();
+            bare.retain(|p| !new.iter().any(|n| n.ends_with('/') && p.starts_with(n)));
+            new.extend(bare);
             each.extend(new.iter().map(|path| format!("?? {path}")));
         }
         listed(w, &each)
@@ -547,7 +631,7 @@ impl Repo {
     pub fn batch(&self, asks: &str) -> String {
         let mut out = String::new();
         for ask in asks.lines() {
-            let _ = match self.blob(ask) {
+            let _ = match self.text_of(ask) {
                 Some(text) => writeln!(out, "{} blob {}\n{text}", blob_id(&text), text.len()),
                 None if self.is_dir(ask) => writeln!(out, "{} tree 0\n", blob_id("")),
                 None => writeln!(out, "{ask} missing"),
@@ -556,11 +640,24 @@ impl Repo {
         out
     }
 
-    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one.
-    pub fn batch_check(&self, asks: &str) -> String {
+    // `cat-file --batch-check`'s answer to `asks`, each a file at a commit.
+    pub fn batch_sizes(&self, asks: &str) -> String {
+        let told = |ask: &str| match self.blob(ask) {
+            Some(text) => format!("{} blob {}\n", blob_id(&text), text.len()),
+            None => format!("{ask} missing\n"),
+        };
+        asks.lines().map(told).collect()
+    }
+
+    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one; the name alone where the
+    // kind is not asked for (`kinds`).
+    pub fn batch_check(&self, asks: &str, kinds: bool) -> String {
+        let kind = |k: &'static str| if kinds { k } else { "" };
         let told = |ask: &str| {
-            let file = self.blob(ask).map(|t| format!("{} blob\n", blob_id(&t)));
-            let commit = || Some(format!("{} commit\n", self.commit_of(ask)?.id));
+            let file = self
+                .blob(ask)
+                .map(|t| format!("{}{}\n", blob_id(&t), kind(" blob")));
+            let commit = || Some(format!("{}{}\n", self.commit_of(ask)?.id, kind(" commit")));
             let found = file.or_else(commit);
             found.unwrap_or_else(|| format!("{ask} missing\n"))
         };
@@ -582,6 +679,19 @@ impl Repo {
             .iter()
             .map(|c| format!("{}\0{}\n\x1e\n", c.id, c.message));
         said(each.collect::<String>())
+    }
+
+    // `log --no-walk=unsorted --ignore-missing --stdin`: each commit named, once, in the order named; one not there passed over.
+    pub fn each_named(&self, w: &Words) -> Said {
+        let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let mut each: Vec<&Commit> = Vec::new();
+        for c in w.free.iter().filter_map(|r| self.commit_of(r)) {
+            if !each.iter().any(|e| e.id == c.id) {
+                each.push(c);
+            }
+        }
+        let rows = each.iter().map(|c| formatted(format.unwrap(), c, "t"));
+        said(rows.collect::<Vec<_>>().join("\n"))
     }
 
     pub fn cat_file(&self, w: &Words) -> Said {
@@ -651,7 +761,12 @@ impl Repo {
             }
         } else {
             let meant = |p: &str| specs.is_empty() || under(&specs, p);
+            // each directory gone down into is an entry too with -t
+            assert!(!w.has("-t") || (w.has("-r") && w.has("--name-only")));
             for (path, text) in tree.iter().filter(|(p, _)| meant(p)) {
+                for (at, _) in path.match_indices('/').filter(|_| w.has("-t")) {
+                    found.entry(&path[..at]).or_default().0 = true;
+                }
                 // without -r, `specs/` lists what stands in the directory, not what stands below it
                 let cut = Some(shown(&dirs, path)).filter(|_| !w.has("-r"));
                 let name = cut.unwrap_or(path);
@@ -691,9 +806,9 @@ impl Repo {
     }
 
     pub fn hash_object(&self, from: &str, path: &str) -> Said {
-        let text = self
+        let held = self
             .spec(from, path)
-            .and_then(|p| std::fs::read_to_string(self.top.join(p)).ok());
-        text.map_or_else(|| fails(128), |t| said(blob_id(&t)))
+            .and_then(|p| std::fs::read(self.top.join(p)).ok());
+        held.map_or_else(|| fails(128), |b| said(bytes_id(&b)))
     }
 }

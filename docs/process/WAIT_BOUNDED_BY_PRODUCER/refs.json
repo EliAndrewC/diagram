@@ -100,6 +100,8 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/NO_POLLING/CLAUDE.md",
     "docs/process/NO_POLLING/history.md",
     "docs/process/NO_POLLING/ident.json",
@@ -108,6 +110,7 @@
     "docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/answers-reader.md",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/why.md",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -286,6 +289,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",

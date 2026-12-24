@@ -23,7 +23,7 @@ fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     let said = introduced(&root, &base, &dup).unwrap();
     assert_eq!(said.len(), 1, "{said:?}");
     let first = &said[0];
-    let named = first.starts_with("specs/451-x: task id T9 is on two task lines at ");
+    let named = first.starts_with("feature 451: task id T9 is on two task lines at ");
     assert!(named, "{first}");
     // the archive is read with tasks.md: an id ticked there and filed again is taken too
     put(&root, "specs/451-x/tasks-done.md", "- [x] T10 ten\n");

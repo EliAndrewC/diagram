@@ -146,7 +146,7 @@ fn dirty(clone: &Path) -> bool {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let tree = std::env::var("L7R_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
-        PathBuf::from,
+        l7r_base::kept_tree::files,
     );
     judge(&Ctx {
         event,
@@ -169,7 +169,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     }
     // a session that the lane's runner or another session started is not the coordinator's: its prompt must take none of the lane's
     // lines, which the coordinator is to read (`l7r_lane::lane_wake::agent`)
-    if cx.event.name == "UserPromptSubmit" && l7r_lane::lane_wake::agent::headless_here() {
+    if cx.event.name == "UserPromptSubmit" && l7r_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     if cx.event.name == "UserPromptSubmit" {
@@ -465,7 +465,8 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
 fn staged(cx: &Ctx) -> bool {
     Layout::of(&cx.main).is_some_and(|l| {
         l.shape() == Shape::Layout
-            && l7r_lane::tiers::hand_in_base(l.common()) == Ok(l7r_base::builder_pool::Base::Staged)
+            && l7r_lane_facts::knobs::hand_in_base(l.common())
+                == Ok(l7r_base::builder_pool::Base::Staged)
     })
 }
 

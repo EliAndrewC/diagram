@@ -128,8 +128,7 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
         .is_socket());
     let pipe = t.join("fifo-dir/p");
     std::fs::create_dir_all(pipe.parent().unwrap()).unwrap();
-    // every directory set back; the socket and the pipe keep their own time (opening a pipe to set it waits for a writer), so each is
-    // older than the rule only by what it is
+    // every directory set back here, the socket and the pipe below, so each is older than the rule and stays only by what it is
     for d in std::fs::read_dir(&t).unwrap().flatten() {
         File::open(d.path()).unwrap().set_modified(ago(96)).unwrap();
     }
@@ -140,12 +139,11 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
     assert!(made.is_ok_and(|s| s.success()));
     let made = std::process::Command::new("mkfifo").arg(&pipe).status();
     assert!(made.is_ok_and(|s| s.success()));
-    let made = std::process::Command::new("touch")
-        .args(["-d", "4 days ago"])
-        .arg(&pipe)
-        .arg(pipe.parent().unwrap())
-        .status();
-    assert!(made.is_ok_and(|s| s.success()));
+    crate::guards::scratch_sweep_hooks::sweep::fixture::pipe_at(&pipe, ago(96));
+    File::open(pipe.parent().unwrap())
+        .unwrap()
+        .set_modified(ago(96))
+        .unwrap();
     File::open(t.join("c12"))
         .unwrap()
         .set_modified(ago(48))
@@ -274,4 +272,29 @@ fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_star
         assert_eq!(names(&gone, &c.tmp), ["497-t81-exp", "497-t81-red.log"]);
         assert_eq!(shared, [81]);
     }
+}
+
+// Catches a standalone task's scratch left at its landing, and a feature's task of the same number taken for it, or the other way round.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
+#[test]
+fn a_landed_standalone_task_s_scratch_goes_by_its_own_name_alone() {
+    let (base, c) = world();
+    for n in [
+        "standalone-s2-x.log",
+        "standalone-s20-x",
+        "498-t2-x",
+        "t2/x",
+    ] {
+        put(&c.tmp.join(n), 0);
+    }
+    let starts = base.join("task-starts.jsonl");
+    // another feature's T2 started today holds nothing of S2's, so no number is said to be left
+    let other = r#"{"feature": "451-time", "task": "T2", "utc": "2999-01-01T00:00:00Z"}"#;
+    std::fs::write(&starts, other).unwrap();
+    let (gone, shared) = landed(&c, "standalone", &[2], &starts, SystemTime::now());
+    assert_eq!(names(&gone, &c.tmp), ["standalone-s2-x.log"]);
+    assert!(shared.is_empty());
+    let none = base.join("none");
+    let (gone, _) = landed(&c, "498", &[2], &none, SystemTime::now());
+    assert_eq!(names(&gone, &c.tmp), ["498-t2-x", "t2"]);
 }

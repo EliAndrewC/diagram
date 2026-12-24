@@ -3,30 +3,19 @@
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told::{self, Told};
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::json;
 
 use super::super::super::offer::{Offer, GRACE_S};
 use super::super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
-use super::super::{line, tick, HOLD_S};
-
-fn git(repo: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
-}
+use super::super::{git, line, tick, HOLD_S};
 
 // A repository whose `origin/main`, `staging` and `develop` stand at one commit: its git common directory.
-fn landed_repo(t: &TempDir) -> PathBuf {
+fn landed_repo(t: &Told) -> PathBuf {
     git(t.path(), &["init", "-q"]);
+    t.mirrored(t.path());
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
     for r in [
@@ -96,7 +85,7 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
 // returns at once, the landed line summed up before its own line.
 #[test]
 fn a_lane_that_drains_while_the_wait_runs_wakes_it_once() {
-    let t = TempDir::new("lane-wake-drained");
+    let t = told::dir("lane-wake-drained");
     let c = landed_repo(&t);
     staging_ahead(t.path());
     let (lines, sleeps) = run(&c, &|n| {

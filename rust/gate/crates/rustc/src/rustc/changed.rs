@@ -122,7 +122,7 @@ fn comments_alone(root: &Path, rev: &str, files: &BTreeSet<String>) -> BTreeSet<
             .map(String::as_str)
             .filter(|p| p.ends_with(".rs"))
     };
-    let code = l7r_gate_core::comment_form::only::more_than(root, &base, rust());
+    let code = l7r_gate_comments::comment_form::only::more_than(root, &base, rust());
     rust()
         .filter(|p| !code.iter().any(|c| c == p))
         .map(str::to_owned)

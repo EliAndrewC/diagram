@@ -3,7 +3,7 @@
 # (`rust/gate/crates/task_base/src/paperwork_tree.rs`). A scratch checkout in the new shape - the coordinator's tree under its `.worktrees/`,
 # the registry naming it - with a paperwork tree beside it (its own git directory holding the mark `l7r-paperwork`) and a hand tree
 # with no mark: the marked tree's `l7r-gate` is the kept shared build though the coordinator's stands beside it, run unbuilt with the
-# tree as its own; with none kept, the coordinator's, which the run says; the unmarked tree, and the marked one with neither, their own.
+# tree as its own; with none kept it is refused, the coordinator's own never run and nothing compiled; the unmarked tree's runs its own where the tools are off.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -31,19 +31,20 @@ built() { # <target> <whose>
   for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "%s $L7R_GATE_TREE $*"\n' "$2" > "$1/tool/$b"; chmod +x "$1/tool/$b"; done
   touch -d '+1 hour' "$1/tool/"*
 }
-export L7R_GATE_TARGETS="$TMP/targets"
+export L7R_GATE_TARGETS="$TMP/targets" L7R_TOOLS_DIR="$TMP/tools"  # never the account's own tools
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/cargo-calls"\nexit 101\n' "$TMP" > "$TMP/cargo"; chmod +x "$TMP/cargo"; export L7R_GATE_CARGO="$TMP/cargo"
 built "$TMP/targets/coordinator" coordinator
 
-# no shared build kept: the coordinator's, and one line says whose build it is and its age
-is "a paperwork tree with no kept build runs the coordinator's, the tree its own" "coordinator $P --version" \
-  "$("$P/scripts/gates/l7r-gate.sh" --version 2>/dev/null)"
-is "and its l7r-rust too" "coordinator $P test" "$("$P/scripts/gates/l7r-gate.sh" rust test 2>/dev/null)"
-built_at=$(date -u -r "$TMP/targets/coordinator/tool/l7r-gate" +%FT%TZ)
-is "and it says so" "l7r-gate: no shared l7r-gate is kept: paperwork-spec-cycle-481 runs the coordinator's, built $built_at, which may lack what landed since" \
-  "$("$P/scripts/gates/l7r-gate.sh" --version 2>&1 >/dev/null)"
-is "a hook's query says nothing" "" "$(L7R_GATE_HOOK=1 "$P/scripts/gates/l7r-gate.sh" --version 2>&1 >/dev/null)"
+# no shared build kept, and none to come (the tools off here): refused, never the coordinator's own, nothing compiled
+err=$("$P/scripts/gates/l7r-gate.sh" --version 2>&1); rc=$?
+is "a paperwork tree with no kept build: refused, which copy to run said" "1 l7r-gate.sh: refused - paperwork-spec-cycle-481 compiles no l7r-gate: it runs develop's kept copy, $TMP/tools/good/l7r-gate, and none is there (why: $TMP/tools/build.log; mend it on develop, whose next refresh builds it); a builder's tree tries a change of the tool" \
+  "$rc $(tail -n 1 <<< "$err")"
+is "and its l7r-rust too" 1 "$("$P/scripts/gates/l7r-gate.sh" rust test > /dev/null 2>&1; echo $?)"
+is "L7R_GATE_OWN_BUILD=1 is no way round it there" 1 "$(L7R_GATE_OWN_BUILD=1 "$P/scripts/gates/l7r-gate.sh" --version > /dev/null 2>&1; echo $?)"
+is "a hook's query is skipped" 75 "$(L7R_GATE_HOOK=1 "$P/scripts/gates/l7r-gate.sh" --version > /dev/null 2>&1; echo $?)"
+is "no cargo in any of them" no "$([ -e "$TMP/cargo-calls" ] && echo yes || echo no)"
 # a shared build kept, the coordinator's still there
-T="$TMP/tools"; sha=$(git -C "$M" rev-parse HEAD); mkdir -p "$T/good.$sha"
+T="$TMP/tools"; rm -rf "$T"; sha=$(git -C "$M" rev-parse HEAD); mkdir -p "$T/good.$sha"
 for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "kept $L7R_GATE_TREE $*"\n' > "$T/good.$sha/$b"; chmod +x "$T/good.$sha/$b"; done
 echo "$sha" > "$T/good.$sha/commit"; echo "$C" > "$T/good.$sha/clone"; ln -s "good.$sha" "$T/good"; echo "$C" > "$T/on"
 mkdir -p "$C/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$C/docs/settings/switches.json"
@@ -56,13 +57,10 @@ is "named where the fresh one is asked" "$T/good.$sha/l7r-gate" "$(L7R_GATE_PRIN
 echo b >> "$P/rust/gate/lib.rs"
 is "its sources match no kept build: develop's good one" "kept $P --version" "$(kept --version)"
 git -C "$P" checkout -q -- rust
-# the unmarked tree, its own target a built binary: its own
-built "$TMP/own-u" own
-is "a hand tree with no mark runs its own build" "own $U --version" \
+# the unmarked tree, the tools off, its own target a built binary: its own; the marked one is refused though it has one
+printf '{\n  "hand-in-base": {\n    "state": "origin"\n  }\n}\n' > "$C/docs/settings/switches.json"; built "$TMP/own-u" own
+is "a hand tree with no mark, the tools off, runs its own build" "own $U --version" \
   "$(L7R_GATE_TARGET="$TMP/own-u" "$U/scripts/gates/l7r-gate.sh" --version 2>&1)"
-# the coordinator's build gone: the marked tree's own
-rm -rf "$TMP/targets/coordinator"
-built "$TMP/own-p" own
-is "a paperwork tree with neither runs its own" "own $P --version" \
-  "$(L7R_GATE_TARGET="$TMP/own-p" "$P/scripts/gates/l7r-gate.sh" --version 2>&1)"
+is "a paperwork tree, the tools off: refused" 1 "$(L7R_GATE_TARGET="$TMP/own-u" "$P/scripts/gates/l7r-gate.sh" --version > /dev/null 2>&1; echo $?)"
+is "no cargo in any of them" no "$([ -e "$TMP/cargo-calls" ] && echo yes || echo no)"
 exit "$FAILED"

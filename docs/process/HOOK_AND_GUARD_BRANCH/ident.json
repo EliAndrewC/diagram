@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "The guards that hooks run come from `develop`, with `main`'s own guard as the fallback",
+  "summary": "The guards and gate tools every call runs, and the scripts that start them, are the one copy built from `develop`",
   "triggers": [
     {
       "kind": "event",
@@ -10,7 +10,19 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/hooks/l7r-guard.sh runs develop's good guard for a hook's call and main's where it crashes or its build failed"
+      "what": "scripts/hooks/l7r-guard.sh runs develop's last good guard, and another kept one where it crashes"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/gates/l7r-gate.sh runs develop's kept tools and refuses to compile one in a tree that is to run them"
+    },
+    {
+      "kind": "tool",
+      "what": "tests/hooks/test-one-build.sh is red on a new place that compiles a tool"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/hooks/l7r-hook runs the scripts kept with develop's good build, and main's where they are missing or break"
     }
   ],
   "self_assessment": [

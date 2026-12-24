@@ -24,9 +24,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_gate_pool::cache::engine::{Binaries, Engine, Launcher};
 use l7r_gate_pool::cache::{self, entry, table::Table};
@@ -107,29 +106,15 @@ impl Side {
     }
 }
 
-// The object each `HEAD:<path>` names in `root`, asked of git in one `cat-file --batch-check`: its id, or `missing`. The paths are fed
-// from another thread, so a full pipe cannot deadlock the two.
+// The object each `HEAD:<path>` names in `root`, asked of git in one `cat-file --batch-check`: its id, or `missing`.
 fn objects(root: &Path, paths: &[String]) -> Vec<String> {
     let input = paths.iter().fold(String::new(), |mut s, p| {
         let _ = writeln!(s, "HEAD:{p}");
         s
     });
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["cat-file", "--batch-check"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .and_then(|mut child| {
-            let mut stdin = child.stdin.take();
-            let feeder =
-                std::thread::spawn(move || stdin.as_mut().map(|s| s.write_all(input.as_bytes())));
-            let out = child.wait_with_output();
-            let _ = feeder.join();
-            out
-        })
+    let mut ask = Command::new("git");
+    ask.arg("-C").arg(root).args(["cat-file", "--batch-check"]);
+    let out = l7r_base::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     String::from_utf8_lossy(&out)

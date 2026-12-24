@@ -467,7 +467,8 @@ fn fetch(dir: &Path, revs: &[&str], rel: &str) -> Vec<Option<Version>> {
 }
 
 // Each object `names` (`<rev>:<path>`) names, read by one `cat-file --batch`; None for one that could not be read whole.
-fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
+#[must_use]
+pub fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
     if names.is_empty() {
         return Vec::new();
     }
@@ -519,7 +520,10 @@ fn count(fetched: usize, parsed: usize) {
 fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
     let mut git = Command::new("git");
     git.arg("-C").arg(dir).args(["cat-file", "--batch"]);
-    answered(git, input, LIMIT)
+    match l7r_base::spawn::given(&git, input) {
+        Some(given) => Some(given.stdout),
+        None => answered(git, input, LIMIT),
+    }
 }
 
 // `command`'s standard output, `input` its standard input; none where it could not start. One still running at `limit` is killed and

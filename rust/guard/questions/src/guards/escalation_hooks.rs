@@ -10,6 +10,9 @@
 // the session works, held until the filter has ruled it - `promise.rs` the detection and the two rules, `owed.rs` the list and
 // its commands.
 //
+// A lapse of the session's own admitted to the GM with nothing that mends it is read for by a small model from the Stop's background
+// check, never here: `lapse.rs`.
+//
 // Only the session's own reviews count, once each, after they return. A sub-agent's dispatch (its payload's `agent_id`) neither
 // arms nor disarms: a builder's own building-review is the builder's to dispose, and the session never relays its findings. A
 // review the session dispatched is `out` until its `SubagentStop` (an agent the session dispatched, `spawnDepth` 1, of the armed
@@ -823,7 +826,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
     // a headless session, one the lane's runner started or another session's child, shares the clone's state but is not the
     // session that talks to the GM: it neither arms nor disarms, and its Stop neither is refused for the coordinator's returned
     // review nor spends that one refusal
-    if l7r_lane::lane_wake::agent::headless_here() {
+    if l7r_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     let Some(clone) = top_of(here) else {
@@ -934,6 +937,7 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
 }
 
 mod gm_ready;
+pub mod lapse;
 pub(crate) mod owed;
 pub(crate) mod promise;
 mod words;

@@ -1,19 +1,68 @@
 {
   "label": "RULED",
-  "values": [],
+  "summary": "A session writes in its own tree, never in the mirror",
+  "values": [
+    {
+      "name": "MAX_VALUES",
+      "value": 128,
+      "date": "2026-11-22",
+      "measurement": 1,
+      "at": "rust/guard/shared/tree_walk/src/tree/bind.rs:MAX_VALUES"
+    },
+    {
+      "name": "MAX_BINDINGS",
+      "value": 64,
+      "date": "2026-11-21",
+      "measurement": null,
+      "at": "rust/guard/shared/tree_walk/src/tree/bind.rs:MAX_BINDINGS"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a session's write landed in the mirror, or a rewrite put it in the wrong tree"
+    },
+    {
+      "kind": "event",
+      "case": "the guard refused or moved a write that lands outside the mirror, or its escape was used for one, as make guard-log GUARD=main-tree shows"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs cites it: a write landing in the mirror is moved to the session's tree, one naming the mirror refused"
+      "what": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs moves a Bash write that would land in the mirror to the session's tree and refuses one that names the mirror"
+    },
+    {
+      "kind": "tool",
+      "what": "tests/hooks/test-main-tree-hooks.sh replays the 173 recorded refusals and fails on one refused"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's firings by event and rule over a window, its refusals of a named mirror sorted by what they named, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/tree_walk/src/tree/tests/",
+      "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
+    },
+    {
+      "tests": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
+    },
+    {
+      "tests": "rust/guard/shared/tree_walk/src/tree/bind/tests.rs",
+      "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
+    },
+    {
+      "tests": "rust/guard/shared/tree_walk/src/tree/quoted/tests.rs",
+      "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
+    },
+    {
+      "tests": "rust/guard/shared/tree_walk/src/tree/py_c/tests.rs",
+      "why": "the parts by which a program is seen to read or write; the tests of the verdict name program_judged"
+    }
+  ]
 }

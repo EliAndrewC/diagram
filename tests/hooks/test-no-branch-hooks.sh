@@ -44,6 +44,7 @@ expect_allow 'git log --oneline -5'
 
 # --- allowed: the remote-only backup branch sync-with-main.sh pushes and deletes (feature 321) - no local branch
 # Asserts NO_LOCAL_BRANCHES.creation_alone.
+# Asserts UNLANDED_WORK_BACKED_UP.guards_pass_it.
 # GUARD_EDIT_OK: feature 321 FR-005 - test cases only, the guard is unchanged
 expect_allow 'git -C /diagram/.worktrees/x push origin HEAD:refs/heads/backup/x'
 expect_allow 'git -C /diagram/.worktrees/x push origin --delete backup/x'

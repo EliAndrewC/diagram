@@ -29,7 +29,7 @@ pub(super) fn args(list: &[&str]) -> Vec<String> {
 }
 
 pub(super) fn world() -> (l7r_base::tempdir::TempDir, String) {
-    let d = crate::checks::scratch("task-time");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-time");
     let (stream, mut aside, _) = day();
     let end = |t: &str, tasks: &[&str], landed: bool| {
         ev(
@@ -514,7 +514,7 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
 // main checkout's git directory's - read once, from the resolver's common directory, however many trees reach it.
 #[test]
 fn a_layout_tree_reads_the_checkout_s_logs_once() {
-    let d = crate::checks::scratch("task-time-layout");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-time-layout");
     let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
     let common = main.join(".git");
     let tree = |at: &Path, id: &str| {

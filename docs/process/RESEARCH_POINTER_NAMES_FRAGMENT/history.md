@@ -21,12 +21,13 @@
 ## The flat layout, and what it retired (2026-10-01, 303)
 
 - **Weighed**: what becomes of the page directories, page names and page numbers when every question takes one number of its own (303 D8a).
-- **Taken**: every old form is refused with its new name, read from the mapping the migration wrote (`retired_refused`), so that work in
-  flight on old paths is told where to go (303's spec).
+- **Taken**: every old form is refused with its new name, read from the mapping the migration wrote (`retired_refused`)
+  (303's spec).
 - **Taken**: what is left out is the GM's words, a README, the mapping, a recorded verdict and the commands kept as they ran
   (`records_not_asked`), and a test's own record is set apart (`test_record_apart`) (303 D8a).
-- **Rejected**: a redirect from the old path (303's spec).
-- **Rejected**: refusing every page name before a number, whether or not the mapping holds the pair (303 D8a).
+- **Taken**: a `PAGE=`/`SECTION=` pair whose number names no question passes in a landed spec and is refused elsewhere (`retired_refused`)
+  (303 D8a).
+- **Rejected**: a redirect from the old path (303's spec): the old form stays wrong.
 - **Reopens**: a second change of the record's layout, which needs a mapping of its own.
 
 ## A quantity after a page's name (2026-10-25, commit dfc180399a)
@@ -79,9 +80,27 @@
 ## The conversion, and what the code does less (2026-12-24, 524 T46)
 
 - **Weighed**: the old text beside the check as it stands. It refuses every built page; the check passes the built site's.
-- **Taken**: the card keeps the rule as decided (`source_named`) and the code's fault is filed as 524 T72.
+  The old text puts the self-test first at the gate as at the push; the gate's preflight runs none.
+  The old text has every pointer resolve, and 303 D8a sets apart only a test's own record; the check passes the tools' own code in the
+  same directories.
+- **Taken**: the card keeps the rule as decided (`source_named`, `asked_before_main`, `test_record_apart`) and the code's faults are
+  filed as 524 T72, 526 T10 and 526 T19.
 - **Rejected**: writing the check's reading of the site as the rule: no ruling made it.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-24T16-28-38Z/` - 21 batches red by the check in three weeks, none on a pointer stranded by a rename;
     and one finding standing on develop, a test's made-up question, filed as 524 T71.
 - **Reopens**: the trigger in `ident.json`.
+
+## Where the code and the text disagreed at the close-out (524 T46, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `research_pointers.rs` (524 T72): a path into the built site passes: `old_page` and `old_directory` skip any path whose head is in `CURRENT_DIRS`, which holds "site", and the first SELFTEST row expects `research/site/q/x.html` to give no finding. `The record is a built site, and a pointer names a fragment (feature 301, GM 2026-10-01)` in `part-4.md` (526 T08): lines 29-31 say a landed spec's pointer whose heading was retired "names its page's directory", which is neither a question's file nor a section and is a form the check now refuses. `resolved` in `research_pointers.rs` (526 T09): it judges only what `forms.question` matched, and that pattern's `(?![\w.-])` matches nothing when a full stop follows, so an unquoted `research/questions/0499-gone.html.` ending a sentence is never looked up. `retired` in `research_pointers.rs` (526 T09): a retired fragment path followed by a full stop is missed: `old_fragment` ends in `(?![\w.-])`, and `old_directory`, `old_page` and `old_numbers` do not match `research/water/120-reservoir-ponds-tameike.html.` either.
+- **Taken**: the text stands, decided before the conversion (`source_named`, `retired_refused`, `pointer_resolves`), and the code is to follow, filed as 524 T72, 526 T08, 526 T09.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a doc or comment linking `research/site/<page>.html` lands and names nothing in a fresh clone; a session that writes a page directory in a spec as told here is refused at the gate or the push; a wrong write passes, a dead question pointer at the end of a sentence reaches main unreported; a wrong write passes, an old page-directory path that ends an unquoted sentence lands with no replacement named.
+- **Reopens**: pages under `research/site/` are committed, or a tracked document must link a built page because no question file or section holds what it points to (524 T72); a landed spec cites a heading since retired, and neither a question's file nor a section of contents.json can stand for it, only its old page's directory (526 T08); names such as `NNNN-<id>.html.<more>` prove common in tracked files and true, so that reading a question's name before a full stop refuses correct lines (526 T09); old three-digit fragment names followed by a full stop turn up in tracked files as true names of something other than a retired page's fragment (526 T09).
+
+## Where the code and the text disagreed at the close-out (524 T46, drift run 2)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `resolved` in `research_pointers.rs` (526 T21): `if fixture { return Vec::new(); }` is asked by directory, so the tools' own non-test code there is not asked either, while the list's comments give a reason for tests and self-tests alone. `cheap_steps` in `preflight.rs` (526 T22): the preflight runs `check research-pointers <root>` alone, with no `--selftest` before it and no reason stated.
+- **Taken**: the text stands, decided before the conversion (`pointer_resolves`, `test_record_apart`, `asked_before_main`), and the code is to follow, filed as 526 T21 and 526 T22, the same faults the conversion's entry files as 526 T19 and 526 T10.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a dead question pointer in a comment of those tools' own code lands unreported; a wrong write passes, a check that has stopped refusing anything is taken for a clean tree at the preflight and a dead pointer goes on to the push.
+- **Reopens**: the record tools' non-test sources must themselves name question files of a scratch record, so that test text and tool text in those directories cannot be told apart (526 T21); every fault that makes the pointer check stop refusing is shown to turn another step of the same gate run red, so its self-test in the preflight could catch nothing more (526 T22).

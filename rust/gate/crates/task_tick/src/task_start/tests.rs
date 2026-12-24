@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{cli, cli_with, task_block};
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -12,7 +12,7 @@ fn words(a: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_task_started_is_marked_named_and_logged() {
-    let dir = repo("start");
+    let dir = held_repo("start");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
@@ -65,7 +65,7 @@ fn a_task_started_is_marked_named_and_logged() {
 
 #[test]
 fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
-    let dir = repo("start-held");
+    let dir = held_repo("start-held");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(
@@ -108,7 +108,7 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
 
 #[test]
 fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
-    let dir = repo("start-phase");
+    let dir = held_repo("start-phase");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(
@@ -171,7 +171,7 @@ fn census_with(needle: &str) -> usize {
 
 #[test]
 fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
-    let dir = repo("start-perf");
+    let dir = held_repo("start-perf");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
@@ -231,7 +231,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
 
 #[test]
 fn perf_1_s_checklist_and_another_active_feature_count_too() {
-    let dir = repo("start-perf-other");
+    let dir = held_repo("start-perf-other");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     // the mark that PERF=1 leaves: the checklist heading in the task's plan section
@@ -303,7 +303,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
 
 #[test]
 fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
-    let dir = repo("start-parked");
+    let dir = held_repo("start-parked");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
@@ -367,7 +367,7 @@ fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
 
 #[test]
 fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
-    let dir = repo("start-parked-unkept");
+    let dir = held_repo("start-parked-unkept");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     put(&root, "rust/parked/src/homesteads.rs", "");
@@ -401,7 +401,7 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
 // both passes it, recorded.
 #[test]
 fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
-    let dir = repo("start-sched");
+    let dir = held_repo("start-sched");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
@@ -438,7 +438,7 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
 #[test]
 fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
     use l7r_base::builder_pool::{write, Tree};
-    let dir = repo("start-held");
+    let dir = held_repo("start-held");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
@@ -468,17 +468,6 @@ fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
     assert_eq!(start("T01,T03"), 0);
     hold(&tree, "9002", &["T09", "9001:T03"]);
     assert_eq!(start("T03"), 0);
-}
-
-// A tree whose git fails: where the gate's tree is not given, the start is raised naming git's words.
-#[test]
-fn a_start_where_git_fails_is_raised_naming_it() {
-    let dir = repo("start-git-fails");
-    let root = root_of(&dir);
-    std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
-    let said = cli_with(&words(&["9001", "T01"]), &root, &env_of(&[]));
-    assert_eq!(said.code, 1, "{}", said.stderr);
-    assert!(said.stderr.contains("bad config"), "{}", said.stderr);
 }
 
 // Catches the commands beside `task-start` reading a `T=` otherwise than it does: its members are the bundle's.

@@ -2,6 +2,22 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/guard/shared/base/src/kept_tree.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/container/setup-dev-env.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
       "file": "scripts/hooks/l7r-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
@@ -15,7 +31,23 @@
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.wrapper_from_main"
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
+      "citation": "#   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-kept.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ],
   "named_by": [
@@ -25,12 +57,25 @@
     "docs/process/process-decisions.md",
     "docs/process/process-decisions/part-10.md",
     "docs/process/reviewer-notes/part-15.md",
-    "scripts/hooks/l7r-guard.sh"
+    "rust/guard/shared/base/src/kept_tree.rs",
+    "scripts/container/setup-dev-env.sh",
+    "scripts/gates/l7r-gate.sh",
+    "scripts/hooks/l7r-guard.sh",
+    "scripts/hooks/l7r-hook",
+    "scripts/hooks/l7r-kept.sh",
+    "scripts/hooks/lib/tool-refresh.sh",
+    "scripts/hooks/lib/tool-source.sh",
+    "tests/hooks/test-l7r-hook.sh",
+    "tests/hooks/test-one-build.sh"
   ],
   "names": [
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
+      "name": "tests/hooks/test-one-build.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -54,14 +99,46 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "477 T72"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "503 T42"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "tests/hooks/test-one-build.sh"
     }
   ],
   "rules": [
+    {
+      "file": "rust/guard/shared/base/src/kept_tree.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/container/setup-dev-env.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
     {
       "file": "scripts/hooks/l7r-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
@@ -76,7 +153,31 @@
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
-      "rule": "HOOK_AND_GUARD_BRANCH.wrapper_from_main"
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
+      "rule": "HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-kept.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-one-build.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ]
 }

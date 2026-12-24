@@ -53,6 +53,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   or `make decide F= T=` on a plan section naming the task (`make task-start` names the task). A tripwire is not the session's
   to judge: its refusal names `make arbiter-bundle`, and an advisor asked about a loop is handed that MANIFEST too.
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
+<!-- PROCESS: TASK_APPROACH_ANSWERED.where_section_owed -->
 - **A task built inside another task's section** (feature 451 T307 part 2; T393 in T391, T398 in T394, T366 in T359, T395 and half
   of T297 in T313, T410 in T308 had no way out: their stubs refused the tick, their carried code the withdrawal). The host's
   section says so on a line of its own, `Built here: T<n> - <what>`, which `make decide` holds to an OPEN box whose plan section
@@ -63,6 +64,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   section filled in, the host's section not CLEAR, the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
   a task whose code is carried; `make builder-done ALREADY_BUILT=` closes one whose commit is on `staging`, its box naming the commit (ticked with its section kept where that is filled in),
   unless the newest such commit leaves the task open (`Leaves open:`) (519 T37).
+<!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->
 - **The two ways back out of a task** (feature 451 T359; 2026-11-26: `make land` refused T322, T323, T356 and T358 for their
   unfilled plan stubs, and a task started by mistake held every landing that carried its edits until its mark was moved by hand).
   `make task-withdraw F= T="<task(s)>" WHY="<two words or more>"` closes a FILED task found to be a duplicate or no defect, with no

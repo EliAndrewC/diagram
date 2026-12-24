@@ -19,7 +19,6 @@ use serde_json::{json, Value};
 use l7r_base::escape::enough;
 use l7r_base::listed;
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::Reply;
 
 fn re(pattern: &str) -> Regex {
@@ -223,10 +222,7 @@ fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     if !enough(why) {
         return Reply { stdout: String::new(), stderr: "dispatch-dropped: WHY=\"<reason>\" needs two words and eight characters, so the audit says why\n".to_owned(), code: 2 };
     }
-    let t = ask(root, "date", &["-u", "+%FT%TZ"], "")
-        .out
-        .trim()
-        .to_owned();
+    let t = l7r_base::iso::utc(u64::try_from(super::state::wall()).unwrap_or(0));
     let row = json!({"type": kind, "bundle": bundle, "why": why, "t": t});
     let path = gitdir(root).join(DROPPED);
     let kept = std::fs::read_to_string(&path).unwrap_or_default();

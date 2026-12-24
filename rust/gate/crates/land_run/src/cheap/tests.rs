@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::tests::{fx, has, tool, NOTE, TASKS};
+use super::super::tests::{fx, given, has, tool, NOTE, TASKS};
 use super::super::Group;
 use super::{boxes_in, phase_of, task_block};
 
@@ -451,11 +451,10 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
         fx.root.display()
     );
     fx.answer(&call, "rc", "1");
-    fx.answer(
-        &call,
-        "sh",
-        "echo \"sync-with-main: told $L7R_LAND_TICKS $SPECIFY_FEATURE\"\n",
-    );
+    fx.does(&call, |cmd| {
+        let (ticks, feature) = (given(cmd, "L7R_LAND_TICKS"), given(cmd, "SPECIFY_FEATURE"));
+        format!("sync-with-main: told {ticks} {feature}\n")
+    });
     fx.answer(
         &call,
         "err",
@@ -710,6 +709,7 @@ fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
 
 // Catches a fix-up's first pass that drops one of its delta-wide refusals: a stale exempt entry and the push's table are each
 // said, and a tree on a history main no longer shares is said alone.
+// Asserts UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone.
 #[test]
 fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     let fx = fx("cheap-fixup-wide");

@@ -3,7 +3,7 @@
 
 use std::cell::Cell;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
@@ -15,7 +15,7 @@ use crate::log;
 // started again is quiet for the rest of that period and says it again at the next.
 #[test]
 fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
-    let t = TempDir::new("lane-wake-heartbeat");
+    let t = told::dir("lane-wake-heartbeat");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
@@ -87,7 +87,7 @@ fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
 // wait.
 #[test]
 fn a_dead_runner_s_line_comes_before_the_heartbeat() {
-    let t = TempDir::new("lane-wake-heartbeat-dead");
+    let t = told::dir("lane-wake-heartbeat-dead");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
@@ -168,7 +168,7 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
 // nothing, though `develop` stands ahead of main: the wait goes on to the next line.
 #[test]
 fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
-    let t = TempDir::new("lane-wake-heartbeat-idle");
+    let t = told::dir("lane-wake-heartbeat-idle");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
@@ -221,29 +221,32 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
     assert_eq!(said, 0);
 }
 
-// The heartbeat stands back while a freeze of the tier has been said and still stands, which is a frozen `owed` line with no
-// snapshot of the tier after it. It speaks again once a snapshot follows, or where no frozen line was ever said.
+// The heartbeat stands back once the watchdog has said promotion idle, until the tier takes a snapshot after it.
 #[test]
-fn a_frozen_tier_said_and_standing_quiets_the_heartbeat_until_a_snapshot() {
+fn promotion_idle_said_quiets_the_heartbeat_until_a_snapshot() {
+    use crate::watchdog::{idle, record};
     use serde_json::json;
-    let frozen = json!({"event": "owed", "why": super::super::promotion::FROZEN});
-    let snapshot = json!({"event": "snapshot", "tier": crate::tier::TIER});
-    let other = json!({"event": "owed", "why": "heartbeat"});
-    assert!(!super::super::frozen_said(&[]));
-    assert!(!super::super::frozen_said(&[other.clone()]));
-    assert!(super::super::frozen_said(&[
-        snapshot.clone(),
-        frozen.clone(),
-        other
-    ]));
-    assert!(!super::super::frozen_said(&[frozen, snapshot]));
+    let t = told::dir("lane-wake-idle-said");
+    std::fs::create_dir_all(l7r_base::names::lane_dir(t.path())).unwrap();
+    let snapshot = |utc: &str| [json!({"utc": utc, "event": "snapshot", "tier": "check"})];
+    let before = snapshot("1970-01-01T00:01:00Z");
+    assert!(!idle::said_since(t.path(), &before));
+    let wake = |at: u32, kind: &str| json!({"t": at, "event": "wake", "found": [{"kind": kind}]});
+    record(t.path(), &wake(90, idle::IDLE)).unwrap();
+    record(t.path(), &wake(95, "slow-run")).unwrap();
+    assert!(idle::said_since(t.path(), &before));
+    assert!(idle::said_since(t.path(), &[]));
+    assert!(!idle::said_since(
+        t.path(),
+        &snapshot("1970-01-01T00:02:00Z")
+    ));
 }
 
 // Under a recorded lane hold, `staging` untaken past the ceiling is still written as the heartbeat's line, once a period, but as
 // `info`: the lane rests by choice, so it wakes no one.
 #[test]
 fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
-    let t = TempDir::new("lane-wake-heartbeat-stopped");
+    let t = told::dir("lane-wake-heartbeat-stopped");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);

@@ -29,7 +29,7 @@ use fancy_regex::Regex;
 
 use super::{made, re};
 use l7r_base::escape::enough;
-use l7r_lane::builder_brief::{Marker, MARKER};
+use l7r_lane_facts::{builder_brief::Marker, builder_brief::MARKER};
 
 mod negation;
 

@@ -1,30 +1,14 @@
 // A test run past its bound has its program's live state recorded once beside its `test` Phase line (`alive.rs`):
-// a stand-in test binary starts a child and stays until the record appears, so the record catches both alive whatever the load.
+// the record's text, its
+// lines and its directory here, over a `/proc` of the test's own; a run caught, over real processes, in `alive/e2e.rs`.
 
 use std::time::Duration;
 
-use serde_json::Value;
-
-use super::super::alive::GATE_KNOB;
 use super::phases::phases;
 use super::side::built;
 use super::*;
 
-// A fake cargo whose `--no-run` build names one binary for the crate, its library's (`side.rs`'s `TWO_BINARIES` less one).
-const ONE_BINARY: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
-case "$1 $2" in
-  "test --no-run") echo '{"reason":"build-finished"}'
-    echo '{"executable":"'"$d/$c"'-lib","target":{"kind":["lib"],"name":"x"}}';;
-esac
-exit 0"#;
-
-// The knob a test shortens the bound with (`alive.rs`).
-const KNOB: &str = "L7R_RUST_ALIVE_MS";
-
-// The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`). Without the gate
-// no bound rules out the race, since on a loaded machine the record can hold the stand-in's shell alone, its `sleep 46.3` not yet
-// forked.
-const SHORT: &str = "1";
+mod e2e;
 
 // Where a tree's records go: beside its event logs.
 fn alive_dir(root: &Path) -> PathBuf {
@@ -32,131 +16,17 @@ fn alive_dir(root: &Path) -> PathBuf {
 }
 
 // The file a test's watch waits for before it reads its record (`alive.rs`'s `GATE_KNOB`).
-fn gate(root: &Path) -> PathBuf {
+pub(super) fn gate(root: &Path) -> PathBuf {
     root.join("alive-gate")
 }
 
-// A stand-in test that starts `sleep 46.3`, makes the `gate` beside `dir`'s tree once that child runs as `sleep`, waits until crate
-// `rust/a`'s record is in `dir` (records seeded there are not its), then ends its child and passes on its own. Each wait is an event's;
-// the 60 s caps only end a broken run before the ceiling would.
-fn lingering(dir: &Path) -> String {
-    let root = dir
-        .parent()
-        .and_then(Path::parent)
-        .and_then(Path::parent)
-        .unwrap();
+// Shell lines that start `sleep <secs>`, its pid in `$s`, and make `gate` once that child runs as `sleep`. The wait is by the shell's own
+// words, a turn of it a few microseconds.
+pub(super) fn sleeping(secs: &str, gate: &Path) -> String {
     format!(
-        "sleep 46.3 &\ns=$!\ni=0\n\
-         while [ $i -lt 1200 ] && ! tr '\\0' ' ' < /proc/$s/cmdline 2>/dev/null | grep -qF 'sleep 46.3'; do sleep 0.05; i=$((i+1)); done\n\
-         : > \"{}\"\ni=0\n\
-         while [ $i -lt 1200 ] && ! ls \"{}\" 2>/dev/null | grep -q -- -rust-a-; do sleep 0.05; i=$((i+1)); done\n\
-         kill $s\nwait $s 2>/dev/null\necho 'test result: ok. 1 passed'",
-        gate(root).display(),
-        dir.display()
+        "sleep {secs} &\ns=$!\nwhile read -r c < /proc/$s/comm && [ \"$c\" != sleep ]; do :; done\n: > \"{}\"\n",
+        gate.display()
     )
-}
-
-// The world with its bound shortened to `ms`.
-fn bounded(world: Held<World>, root: &Path, ms: &str) -> Held<World> {
-    world.map(|w| World {
-        root: l7r_base::env::Rooted::with(
-            root,
-            &[(KNOB, ms), (GATE_KNOB, &gate(root).display().to_string())],
-        ),
-        ..w
-    })
-}
-
-// The `test` Phase line of `krate`.
-fn test_line<'a>(lines: &'a [Value], krate: &str) -> &'a Value {
-    lines
-        .iter()
-        .find(|l| l["step"] == "test" && l["crates"][0] == krate)
-        .unwrap()
-}
-
-// The one record a run wrote, named on its line, checked for what it must hold.
-fn caught(root: &Path, line: &Value, crate_dir: &Path) {
-    let named = PathBuf::from(line["alive"].as_str().unwrap());
-    assert_eq!(named.parent(), Some(alive_dir(root).as_path()));
-    assert_eq!(std::fs::read_dir(alive_dir(root)).unwrap().count(), 1);
-    let text = std::fs::read_to_string(&named).unwrap();
-    assert!(text.contains("sleep 46.3"), "{text}");
-    let cwd = format!("cwd={}", crate_dir.display());
-    assert!(text.contains(&cwd), "{text}");
-    assert!(text.contains("SigIgn="), "{text}");
-    assert!(text.contains("thread "), "{text}");
-    assert!(text.starts_with("=== "), "{text}");
-}
-
-// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
-#[test]
-fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
-    // one binary for the crate, so no quick binary beside it can pass the short bound on a loaded machine and be caught too
-    let (root, _, _) = kept_crates();
-    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
-    let exe = world.target.join("a-lib");
-    crate::write_executable(
-        &exe,
-        &format!("#!/bin/sh\n{}\n", lingering(&alive_dir(&root))),
-    );
-    let done = answer(&world, "test", &["rust/a".to_owned()], false);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    let lines = phases(&root);
-    caught(&root, test_line(&lines, "rust/a"), &root.join("rust/a"));
-    // the green crate's output names the run past its bound, what it stood in and its record; a stand-in printing no per-test times
-    // has no slowest tests to name
-    let out = &done.stdout;
-    let named = test_line(&lines, "rust/a")["alive"]
-        .as_str()
-        .unwrap()
-        .to_owned();
-    let said = "rust-checks: SLOW: a test program still ran past its bound of 0.001 s (L7R_RUST_ALIVE_MS): tests still running ";
-    assert!(
-        out.contains(said) && out.contains(&format!("its record: {named}\n")),
-        "{out}"
-    );
-    assert!(
-        out.contains("; processes ") && !out.contains("its slowest tests"),
-        "{out}"
-    );
-}
-
-// A built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
-// run past its bound has them on the end of its record, slowest first, a test with no time (ignored) last; the test lines are out of
-// the crate's output, its summary kept.
-// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
-#[test]
-fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
-    let (root, _, _) = kept_crates();
-    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
-    let exe = world.target.join("a-lib");
-    let pretty = "case \"$RUSTC_BOOTSTRAP $*\" in \"1 -Z unstable-options --report-time\") \
-                  printf '\\nrunning 3 tests\\ntest t::fast ... ok <0.001s>\\ntest t::off ... ignored\\ntest t::slow ... ok <31.250s>\\n\\n';; esac";
-    crate::write_executable(
-        &exe,
-        &format!("#!/bin/sh\n{pretty}\n{}\n", lingering(&alive_dir(&root))),
-    );
-    let done = answer(&world, "test", &["rust/a".to_owned()], false);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    let (out, summary) = (
-        &done.stdout,
-        "rust-checks: test on rust/a: test result: ok. 1 passed",
-    );
-    assert!(
-        out.contains(summary) && !out.contains("test t::fast"),
-        "{out}"
-    );
-    let lines = phases(&root);
-    let named = PathBuf::from(test_line(&lines, "rust/a")["alive"].as_str().unwrap());
-    let text = std::fs::read_to_string(&named).unwrap();
-    let times = "=== per-test times, slowest first (libtest --report-time)\ntest t::slow ... ok <31.250s>\ntest t::fast ... ok <0.001s>\ntest t::off ... ignored\n";
-    assert!(text.ends_with(times), "{text}");
-    // the slowest tests named in full on the check's output, after the bound's line, an ignored test never
-    let slowest = "rust-checks: SLOW: its slowest tests: t::slow 31.250 s, t::fast 0.001 s\n";
-    assert!(out.contains(slowest), "{out}");
-    assert!(super::super::alive::slowest(&["test t::off ... ignored".to_owned()]).is_empty());
-    assert!(text.contains("sleep 46.3"), "{text}");
 }
 
 // A record written prunes the directory to the newest 50 (`alive.rs`'s `KEEP`), oldest first by mtime, never the one
@@ -179,16 +49,7 @@ fn a_record_written_keeps_only_the_newest_records() {
             .set_modified(at)
             .unwrap();
     }
-    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
-    let exe = world.target.join("a-lib");
-    crate::write_executable(&exe, &format!("#!/bin/sh\n{}\n", lingering(&dir)));
-    let done = answer(&world, "test", &["rust/a".to_owned()], false);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    let named = PathBuf::from(
-        test_line(&phases(&root), "rust/a")["alive"]
-            .as_str()
-            .unwrap(),
-    );
+    let named = super::super::alive::keep(&dir, "rust-a", 7, "new".to_owned()).unwrap();
     let mut left: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .flatten()
@@ -199,45 +60,6 @@ fn a_record_written_keeps_only_the_newest_records() {
     assert_eq!(left.len(), 50);
     assert_eq!(left[0], "1000000000-old-11-1.txt");
     assert!(named.exists());
-}
-
-// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
-#[test]
-fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
-    let (root, _, _) = kept_crates();
-    // the stand-in is the crate's test run alone: cargo is asked `--version` too, unwatched, where a stand-in would make the gate
-    // before the watched run starts and wait out its cap for a record never written
-    let body = format!(
-        "case \"$*\" in *--no-run*) exit 0;; \"test \"*) ;; *) exit 0;; esac\n{}",
-        lingering(&alive_dir(&root))
-    );
-    let world = bounded(world_with(&root, &body), &root, SHORT);
-    let fresh = world.map(|w| World {
-        no_reuse: true,
-        ..w
-    });
-    let done = answer(&fresh, "test", &["rust/a".to_owned()], false);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    let lines = phases(&root);
-    // cargo runs from the tree's root, and the record holds cargo's whole tree: the stand-in's child among it
-    caught(&root, test_line(&lines, "rust/a"), &root);
-}
-
-// A run that ends before its gate is made records nothing, though past its bound.
-// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
-#[test]
-fn a_run_ended_before_its_gate_records_nothing() {
-    let (root, _, _) = kept_crates();
-    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
-    let exe = world.target.join("a-lib");
-    crate::write_executable(
-        &exe,
-        "#!/bin/sh\nsleep 0.2\necho 'test result: ok. 1 passed'\n",
-    );
-    let done = answer(&world, "test", &["rust/a".to_owned()], false);
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    assert!(test_line(&phases(&root), "rust/a").get("alive").is_none());
-    assert!(!alive_dir(&root).exists());
 }
 
 // Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.

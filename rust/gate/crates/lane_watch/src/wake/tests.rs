@@ -5,7 +5,8 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use crate::real::described;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::{json, Value};
 
@@ -17,15 +18,36 @@ use crate::waiting::waiting_on;
 // tenth sleep on (1050 s); one placed in 2026 is ahead of the clock, so it reads as zero seconds old and is never stale.
 pub(super) const HOLD_S: f64 = 1050.0;
 
-// The most sleeps a wait of these tests may take on its fake clock. The longest wait here takes 50; at 5 s a poll this is 83
-// minutes of the wait's own time, past the stall bound's 45.
-const SLEEPS: usize = 1000;
+// The most sleeps a wait of these tests may take on its fake clock: just past the 720 polls of 5 s that a heartbeat's second hour takes,
+// the longest wait here.
+const SLEEPS: usize = 750;
 
-// Each fake sleep's first step, its count given, which fails a wait still asleep past [`SLEEPS`]. A fake sleep returns at once,
+std::thread_local! {
+    // the ceiling in force, less than [`SLEEPS`] where a test's wait is to reach it ([`Ceiling`])
+    static CEILING: Cell<usize> = const { Cell::new(SLEEPS) };
+}
+
+// A lower ceiling of sleeps on this thread until it is dropped, by the test's own panic too.
+struct Ceiling;
+
+impl Ceiling {
+    fn at(n: usize) -> Self {
+        CEILING.set(n);
+        Self
+    }
+}
+
+impl Drop for Ceiling {
+    fn drop(&mut self) {
+        CEILING.set(SLEEPS);
+    }
+}
+
+// Each fake sleep's first step, its count given, which fails a wait still asleep past the ceiling. A fake sleep returns at once,
 // so a wait whose line never comes would otherwise spin with no end. It counts the wait's own polls and not the time, so that the
 // same fault fails at the same sleep on any machine under any load.
 pub(super) fn tick(n: usize) {
-    assert!(n <= SLEEPS, "{n} sleeps and no line came");
+    assert!(n <= CEILING.get(), "{n} sleeps and no line came");
 }
 
 fn line(common: &Path, event: &str, fields: &Value) {
@@ -90,23 +112,25 @@ fn nothing(_: usize) {}
 
 // A wait whose line never comes, because the code under it is wrong, ends red at the fake clock's ceiling instead of spinning.
 #[test]
-#[should_panic(expected = "1001 sleeps and no line came")]
+#[should_panic(expected = "21 sleeps and no line came")]
 fn a_wait_whose_line_never_comes_ends_red_at_the_fake_clock_s_ceiling() {
-    let t = TempDir::new("lane-wake-never");
+    let t = told::dir("lane-wake-never");
+    let _ceiling = Ceiling::at(20);
     let _ = run(t.path(), false, &nothing);
 }
 
 // The live runner's wait, which reads the log each tick, ends the same way.
 #[test]
-#[should_panic(expected = "1001 sleeps and no line came")]
+#[should_panic(expected = "21 sleeps and no line came")]
 fn a_live_wait_whose_line_never_comes_ends_red_too() {
-    let t = TempDir::new("lane-wake-never-live");
+    let t = told::dir("lane-wake-never-live");
+    let _ceiling = Ceiling::at(20);
     let _ = run_live_at(t.path(), 0.0, &nothing);
 }
 
 #[test]
 fn owed_lines_past_the_mark_are_printed_once_and_the_wait_blocks_for_the_next() {
-    let t = TempDir::new("lane-wake-once");
+    let t = told::dir("lane-wake-once");
     let c = t.path();
     line(
         c,
@@ -140,7 +164,7 @@ fn owed_lines_past_the_mark_are_printed_once_and_the_wait_blocks_for_the_next() 
 
 #[test]
 fn a_dead_runner_over_an_open_batch_is_said_once_a_death_after_the_grace() {
-    let t = TempDir::new("lane-wake-dead");
+    let t = told::dir("lane-wake-dead");
     let c = t.path();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
@@ -186,7 +210,7 @@ fn a_dead_runner_over_an_open_batch_is_said_once_a_death_after_the_grace() {
 
 #[test]
 fn a_red_run_s_own_line_tells_the_death_so_one_red_wakes_once() {
-    let t = TempDir::new("lane-wake-red");
+    let t = told::dir("lane-wake-red");
     let c = t.path();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
@@ -224,7 +248,7 @@ fn a_red_run_s_own_line_tells_the_death_so_one_red_wakes_once() {
 // moved the mark past it. An idle stop stays quiet.
 #[test]
 fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took_its_line() {
-    let t = TempDir::new("lane-wake-stopped");
+    let t = told::dir("lane-wake-stopped");
     let c = t.path();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
@@ -269,7 +293,7 @@ fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took
 // after it leaves the batch open, and that death is said once.
 #[test]
 fn an_ejection_s_line_tells_no_death_so_a_runner_killed_after_it_is_said() {
-    let t = TempDir::new("lane-wake-ejected");
+    let t = told::dir("lane-wake-ejected");
     let c = t.path();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
@@ -296,7 +320,7 @@ fn an_ejection_s_line_tells_no_death_so_a_runner_killed_after_it_is_said() {
 
 #[test]
 fn a_live_runner_or_no_open_batch_is_quiet() {
-    let t = TempDir::new("lane-wake-quiet");
+    let t = told::dir("lane-wake-quiet");
     let c = t.path();
     line(
         c,
@@ -330,7 +354,7 @@ fn a_live_runner_or_no_open_batch_is_quiet() {
 
 #[test]
 fn a_runner_seen_inside_the_grace_starts_it_again() {
-    let t = TempDir::new("lane-wake-grace");
+    let t = told::dir("lane-wake-grace");
     let c = t.path();
     line(
         c,
@@ -372,7 +396,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
 
 #[test]
 fn the_command_prints_the_lines_and_refuses_a_knob_that_is_no_number() {
-    let t = TempDir::new("lane-wake-cli");
+    let t = told::dir("lane-wake-cli");
     let c = t.path();
     owed(c, "lane: one");
     owed(c, "lane: two");
@@ -381,16 +405,14 @@ fn the_command_prints_the_lines_and_refuses_a_knob_that_is_no_number() {
         (got.stdout.as_str(), got.code),
         ("lane: one\nlane: two\n", 0)
     );
-    // nothing past the mark: the command sleeps on the real clock until a line comes
-    let writer = {
-        let c = c.to_path_buf();
-        std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(50));
-            owed(&c, "lane: three");
-        })
-    };
-    let slept = wait_cli(c, &|k| (k == "LANE_WAIT_POLL_S").then(|| "0.01".to_owned()));
-    writer.join().unwrap();
+    // nothing past the mark: the command sleeps until a line comes
+    let at = c.to_path_buf();
+    let _host = described::host(move |n| {
+        if n == 3 {
+            owed(&at, "lane: three");
+        }
+    });
+    let slept = wait_cli(c, &|_| None);
     assert_eq!(slept.stdout, "lane: three\n");
     let bad = wait_cli(c, &|k| {
         (k == "LANE_DEAD_GRACE_S").then(|| "soon".to_owned())
@@ -402,7 +424,7 @@ fn the_command_prints_the_lines_and_refuses_a_knob_that_is_no_number() {
 #[test]
 fn a_dead_line_that_cannot_be_written_is_an_error() {
     use std::os::unix::fs::PermissionsExt as _;
-    let t = TempDir::new("lane-wake-ro");
+    let t = told::dir("lane-wake-ro");
     let c = t.path();
     line(
         c,
@@ -432,7 +454,7 @@ fn hand_in(tasks: &str, commit: &str, at: &str) -> HandIn {
 // and a later one whose start fails too is said itself. Where the coordinator lands hand-ins by hand, waiting ones are quiet.
 #[test]
 fn a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base() {
-    let t = TempDir::new("lane-wake-unserved");
+    let t = told::dir("lane-wake-unserved");
     let c = t.path();
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let ins = RefCell::new(vec![one.clone()]);
@@ -529,7 +551,7 @@ pub(super) fn git(repo: &Path, args: &[&str]) -> String {
 // `make lane` reads it: nothing once the lane has landed it or `origin/main` holds it, and nothing with no pool log.
 #[test]
 fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
-    let t = TempDir::new("lane-wake-unserved-cli");
+    let t = told::dir("lane-wake-unserved-cli");
     git(t.path(), &["init", "-q"]);
     git(
         t.path(),
@@ -554,44 +576,23 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
         .stderr
         .starts_with("lane: HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
     knob("clone");
-    // the base at `clone`: no death line, the wait ended by the next line a thread writes
-    let writer = {
-        let c = common.clone();
-        std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(50));
-            log::append(
-                &c,
-                "2026-11-28T04:30:00Z",
-                "owed",
-                &json!({"line": "lane: phase 1"}),
-            )
-            .unwrap();
-        })
-    };
+    // the base at `clone`: no death line, the wait ended by the next line written
+    let c = common.clone();
+    let host = described::host(move |n| {
+        if n == 3 {
+            owed(&c, "lane: phase 1");
+        }
+    });
     let quiet = wait_cli(&common, &|k| {
         (k != "HAND_IN_BASE").then(|| "0.01".to_owned())
     });
-    writer.join().unwrap();
+    drop(host);
     assert_eq!(quiet.stdout, "lane: phase 1\n");
     assert!(!log::read(&common).to_vec().iter().any(|l| l["why"] == DEAD));
-    // the death is owed at once (grace 0). Should the wait say none, the line written two seconds on ends it, so the test fails
-    // and does not hang
-    let late = {
-        let c = common.clone();
-        std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_secs(2));
-            log::append(
-                &c,
-                "2026-11-28T04:40:00Z",
-                "owed",
-                &json!({"line": "lane: late"}),
-            )
-            .unwrap();
-        })
-    };
+    // the death is owed at once (grace 0)
+    let _host = described::host(nothing);
     knob("staged");
     let got = wait_cli(&common, &env);
-    late.join().unwrap();
     assert_eq!(got.code, 0);
     assert!(got.stdout.contains(&format!("461 T12 ({})", &sha[..10])));
     // origin/main holds it: landed, nothing waits
@@ -609,7 +610,7 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
 // waits for nothing.
 #[test]
 fn a_later_hand_in_off_the_lane_still_supersedes_an_earlier_one_on_it() {
-    let t = TempDir::new("lane-wake-superseded-off-lane");
+    let t = told::dir("lane-wake-superseded-off-lane");
     git(t.path(), &["init", "-q"]);
     for s in ["461 T12: one", "461 T12: two"] {
         git(t.path(), &["commit", "-q", "--allow-empty", "-m", s]);
@@ -660,7 +661,7 @@ mod pool;
 // branch is deleted.
 #[test]
 fn a_hand_in_kept_on_a_task_branch_waits() {
-    let t = TempDir::new("lane-wake-task-branch");
+    let t = told::dir("lane-wake-task-branch");
     git(t.path(), &["init", "-q"]);
     git(
         t.path(),
@@ -681,7 +682,7 @@ fn a_hand_in_kept_on_a_task_branch_waits() {
 // A supervisor's `gave-up` line wakes the wait once, with its words, and then no more.
 #[test]
 fn a_supervisor_s_gave_up_line_wakes_the_wait_once() {
-    let t = TempDir::new("lane-wake-gave-up");
+    let t = told::dir("lane-wake-gave-up");
     let c = t.path();
     let said = "lane: the lane's runner (pid 7) died again - it was killed - after 3 restart(s) within 3600 s";
     line(
@@ -707,7 +708,7 @@ fn a_supervisor_s_gave_up_line_wakes_the_wait_once() {
 // may already find its line.
 #[test]
 fn the_live_wait_s_seams_each_answer() {
-    let t = TempDir::new("lane-wake-live-seams");
+    let t = told::dir("lane-wake-live-seams");
     git(t.path(), &["init", "-q", "-b", "main"]);
     let common = t.path().join(".git");
     let record = json!({"hand-in-base": {"state": "staged"}}).to_string();
@@ -752,7 +753,7 @@ fn a_sleep_gives_back_what_the_poll_freed() {
     let pin = std::hint::black_box(vec![1_u8; 1000]);
     let before = resident_mb();
     drop(held);
-    super::clock_sleep(0.0);
+    crate::real::sleep(0.0);
     let after = resident_mb();
     drop(pin);
     assert!(after + 50 < before, "{after} of {before}");
@@ -761,7 +762,7 @@ fn a_sleep_gives_back_what_the_poll_freed() {
 // The unread `owed` lines are those past the mark: a line before it is not read again, and an unended one not yet.
 #[test]
 fn the_owed_lines_are_read_from_the_mark_on() {
-    let t = TempDir::new("lane-wake-from-mark");
+    let t = told::dir("lane-wake-from-mark");
     let d = l7r_base::names::lane_dir(t.path());
     assert!(super::unread_owed(t.path()).is_empty());
     std::fs::create_dir_all(&d).unwrap();

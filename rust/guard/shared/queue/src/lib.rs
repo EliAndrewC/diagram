@@ -6,3 +6,6 @@ pub mod handout;
 // GUARD_EDIT_OK: feature 511 T23 - a new operation, the one form of the scheduling policy's escape
 pub mod sched_escape;
 pub mod sched_pass;
+
+#[cfg(test)]
+mod testkit;

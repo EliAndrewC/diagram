@@ -22,7 +22,7 @@ serde_json = { workspace = true }
 
 [features]
 # the tests' world and browser, for the crates whose tests drive the archive (feature 449 T147: the `uncited` crate)
-testkit = ["l7r_gate_research/testkit"]
+testkit = ["l7r_gate_research/testkit", "l7r_base/testkit"]
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }

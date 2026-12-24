@@ -67,7 +67,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300),
             tree: std::env::var("L7R_GUARD_TREE")
-                .map_or_else(|_| PathBuf::from("/diagram"), PathBuf::from),
+                .map_or_else(|_| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
         },
     )
 }

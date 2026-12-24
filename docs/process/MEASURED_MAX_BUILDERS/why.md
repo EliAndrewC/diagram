@@ -11,11 +11,21 @@ measured and recorded, and the figure itself is a setting.
   peaked at 59% of 10 GiB at four trees against 31% at three. Nothing yet shows that four finishes work faster than three or five.
 - **`filled_to_count`: the count is a target and a limit in one.** Below it a free tree is a builder's place lost, so
   `POOL_TREES_KEPT_BUSY` offers a task for it; at it, nothing more is offered, since the count is what the machine was judged to
-  carry. The sampler may step the count down for some minutes while the machine is loaded, and readers then fill only to the
-  stepped figure, so builders give way to another container's load with no one stepping the count by hand. A step only
-  ever lowers: the recorded count is the ceiling someone chose. It is read only while the sampler that wrote it lives, since one
-  killed outright would leave its low count behind for good. Which trees are outside the count, and which picks pass it, is
+  carry. A stepped count only ever lowers it: the recorded count is the ceiling someone chose. It is read only while the sampler that
+  wrote it lives, since one killed outright would leave its low count behind for good. Which trees are outside the count, and which picks pass it, is
   `POOL_TREES_KEPT_BUSY`'s `idle_pick` and `no_handout_passes`.
+- **`stepped_by_sampler`: the load changes by the minute, the recorded count when someone looks.** Another container's compile, a
+  lowered memory limit or a filled process table asks for fewer builders now and for all of them again soon after, so the
+  builders give way and come back with no one stepping the count by hand. It goes down one at a time, since a reading shows what
+  one builder fewer did only some minutes later. It comes back all the way at once, since one builder a gap left places empty for
+  most of an hour after the cause had gone. Each step is owed to the reading that took it and given back on that reading's own
+  calm, because all readings are calm at once too seldom. At the full memory limit no step is taken on memory: a builder held adds
+  about 0.1 GiB on the mean, and the compiles that fill the memory are bounded by the build slots. The floor of 2 is a GUESS.
+- **`refused_at_count`: a builder at work is a tree held.** Every reading that lowers the count is of a load that builders at work add
+  to, and one that has its tree compiles when it will, so the handout is the one place to say no without stopping work. The pool's
+  cap cannot do it: it reads the recorded count and refuses only a tree not yet made, so a free warm one would go out whatever the
+  step. What passes is what other work waits on, and the runner's builders, whose start is light and whose compiles wait for a
+  build slot. It has no escape because each way past it is an act: a hand-in, a step back up, or a new recorded count.
 - **`cap_follows_count`: the cap must not move with a step.** A step down is one builder fewer for a while, not one tree fewer. A
   tree dropped at a step would come back with a cold build cache, 14 to 30 minutes of compiling (observed on a repair's
   tree dropped four times on 2026-12-21), for a step that may last ten (the sampler's `PIDS_UP_S`; three process-slot steps on

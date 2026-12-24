@@ -10,10 +10,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_base::held::REFS;
-use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_lane::lane_log::tail::Rows;
+use l7r_lane_facts::ref_names::TASK_BRANCHES;
 use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
 
 use crate::asks::{Asks, Programs};
@@ -26,7 +28,7 @@ use crate::runner;
 use crate::supervised::Which;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report]|hold|release|end|eject|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report]|hold|release|end|eject|develop-fix|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
@@ -104,7 +106,8 @@ pub(crate) fn cli_in(
             )
         }),
         ["release"] => in_clone(&|c| {
-            let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c));
+            let origin =
+                l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(c));
             hold::release(c, origin, &|| {
                 runner::start(c, &runner::runner_exe(c, exe), "setsid", start_s)
             })
@@ -133,6 +136,8 @@ pub(crate) fn cli_in(
             let (change, reason) = (env("C"), env("REASON"));
             crate::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
         }),
+        // a fix of what turns promotion's batches red put onto develop at once, `make develop-fix C= BATCH= CRATE= REASON=`
+        ["develop-fix"] => in_clone(&|c| develop_fix::cli(c, cwd, exe, env, (start_s, stop_s))),
         // a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| moot_freeing(c, cwd, env)),
         ["tiers"] => in_clone(&|c| crate::tiers::show_here(c, &slots())),
@@ -256,7 +261,7 @@ fn held_by(
     let start = || in_lane(common.as_deref(), cwd, exe);
     let hand = hold::Hand {
         serve: common.as_deref().is_some_and(|c| {
-            l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c))
+            l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(c))
         }),
         common: common.clone(),
         cwd: cwd.to_path_buf(),
@@ -339,7 +344,7 @@ fn status(cwd: &Path, asks: &dyn Asks) -> Reply {
 // [`status`] of the clone `common`, its refs and tasks as `asks` gives them.
 fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
     let mut r = Reading::read(common, asks);
-    let repairs = l7r_queue::builder_queue::repairs::open_with(common, &mut r.texts);
+    let repairs = l7r_queue::builder_queue::repairs::open(common);
     // a standing hold first, with its age and reason
     let held = hold::status_line(common, hold::now());
     // the validation switch off, said beside the hold: main not moving is then deliberate, no stall
@@ -395,7 +400,7 @@ struct Reading {
     // The tools' branch as `make lane` names it, and its full ref.
     name: &'static str,
     tools: String,
-    lane: Vec<serde_json::Value>,
+    lane: Arc<Rows>,
     all: Vec<log::HandIn>,
     hand_ins: Vec<log::HandIn>,
     on_main: BTreeSet<String>,
@@ -408,7 +413,19 @@ struct Reading {
 impl Reading {
     fn read(common: &Path, asks: &dyn Asks) -> Self {
         let pool = crate::log::pool(common);
+        let all = log::hand_ins(&pool);
         let lane = log::read(common);
+        let batches = log::batches(&lane);
+        Self::over(common, asks, (lane, pool), (all, batches))
+    }
+
+    // [`Reading::read`] over the lane's log and the pool's as the caller read them, the pool's hand-ins `all` and the lane's `batches`.
+    fn over(
+        common: &Path,
+        asks: &dyn Asks,
+        (lane, pool): (Arc<Rows>, Arc<Rows>),
+        (all, batches): (Vec<log::HandIn>, Vec<log::Batch>),
+    ) -> Self {
         // Git was most of this command's time, so every ref `make lane` reads comes from one `for-each-ref`: the hand-in refs (the done
         // refs and the task branches), the tools' branch and the correctness tier's two.
         let (name, rev) = crate::built::tools_ref(common);
@@ -425,7 +442,6 @@ impl Reading {
             "refs/heads/staging",
         ]));
         let refs: BTreeSet<String> = tips.hand_ins();
-        let all = log::hand_ins(&pool);
         let hand_ins = log::on_lane(all.clone(), &refs, &lane);
         // For the same reason one `git log --no-walk` and one walk of origin/main give what origin/main holds, of the hand-ins and of the
         // repairs answering the ejected among them, and every hand-in's subject.
@@ -442,12 +458,11 @@ impl Reading {
             .collect();
         let mut texts = asks.tasks();
         let on_main = log::landed_given(&held, &mut texts, &hand_ins, &lane);
-        let batches = log::batches(&lane);
         Self {
             tips,
             name,
             tools,
-            lane: lane.to_vec(),
+            lane,
             all,
             hand_ins,
             on_main,
@@ -478,7 +493,7 @@ impl Reading {
             .map(|(h, _)| h.commit.clone())
             .collect();
         let staged = matches!(
-            l7r_lane::tiers::hand_in_base(common),
+            l7r_lane_facts::knobs::hand_in_base(common),
             Ok(l7r_base::builder_pool::Base::Staged)
         );
         let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
@@ -521,10 +536,16 @@ pub(crate) struct Stages {
     pub(crate) promotion: Vec<String>,
 }
 
-// The status segment's [`Stages`] under `common`, its refs as `asks` gives them.
+// The status segment's [`Stages`] over `logs`, its one reading of the logs, which holds the lines a hand-in's state is read from; the refs
+// as `asks` gives them.
 #[must_use]
-pub(crate) fn stage_queues(common: &Path, asks: &dyn Asks) -> Stages {
-    let q = Reading::read(common, asks).queued(common, asks);
+pub(crate) fn stage_queues(asks: &dyn Asks, logs: &l7r_lane::lane_wake::Reading) -> Stages {
+    let common = logs.common();
+    let (lane, pool) = logs.logs();
+    let batches = l7r_lane::lane_log::batch_states(&lane);
+    let all = logs.hand_ins().to_vec();
+    let r = Reading::over(common, asks, (lane, pool), (all, batches));
+    let q = r.queued(common, asks);
     Stages {
         validation: q.promoted.unwrap_or(q.waiting),
         promotion: q.on_staging,
@@ -560,11 +581,11 @@ fn waiting(states: &[HandInState]) -> usize {
 struct Tips(Vec<(String, String)>);
 
 impl Tips {
-    // The commits the hand-in refs keep: a done ref or a task branch, told by `task_refs::names`, the reader of both.
+    // The commits the hand-in refs keep: a done ref or a task branch, told by `l7r_lane_facts::ref_names::names`, the reader of both.
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0
             .iter()
-            .filter(|(r, _)| !l7r_lane::task_refs::names(r).is_empty())
+            .filter(|(r, _)| !l7r_lane_facts::ref_names::names(r).is_empty())
             .map(|(_, o)| o.clone())
             .collect()
     }
@@ -695,6 +716,7 @@ pub fn report(
     out
 }
 
+mod develop_fix;
 mod stop;
 mod ticked_ejected;
 

@@ -1,7 +1,7 @@
 // `finished-run-hooks`: a run that has finished cannot be reported as still going. Three rules:
 // - A finished run that the session was not told about is said at the next prompt or turn end.
-// - A turn may not close over a make run that is still going and that nothing will wake the session for. It is refused once for
-//   each root make, and a second attempt closes the turn. That second attempt is the way out, since a Stop payload carries no
+// - A turn may not close over a gate, test or check run (`runs::VERDICT_RUNS`) that is still going and that nothing will wake the
+//   session for. It is refused once for each root make, and a second attempt closes the turn. That second attempt is the way out, since a Stop payload carries no
 //   command that could hold an escape.
 // - A waiter whose producer is dead is reported at a turn's end, where no make run of the tree is still going.
 //
@@ -49,7 +49,7 @@ impl Ctx {
             // `l7r_base::env`, where a test sets its own: a test of the real process table must run its own tree's
             // `writer-alive.sh`, since the main checkout's, its guard stale, would start a build that outlives the test run
             tree: l7r_base::env::opt("L7R_GUARD_TREE")
-                .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
+                .map_or_else(|| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0)),
@@ -338,7 +338,7 @@ fn starter(
     }
 }
 
-// The turn may not close over a run that is still going, unless something will wake the session for it or it is another session's.
+// The turn may not close over a run that is still going and ends in a verdict ([`runs::VERDICT_RUNS`]), unless something will wake the session for it or it is another session's.
 // Where no run is going, a waiter on a dead producer is reported. The refusal's words, when there is one.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
@@ -375,7 +375,7 @@ fn hold(
         .judge_runs_by(clone, &|out| starter(logs, transcript, (me, out), &known));
     let unwatched: Vec<&Root> = roots
         .iter()
-        .filter(|r| matches!(r.status, Status::Unwatched(_)))
+        .filter(|r| r.verdict && matches!(r.status, Status::Unwatched(_)))
         .collect();
     if unwatched.is_empty() {
         waits.extend(roots.iter().map(|r| woken(r, fire)));
@@ -388,16 +388,17 @@ fn hold(
         return None; // already told for every one of these runs: a turn may close deliberately
     }
     let _ = std::fs::write(&told, pids.join(","));
-    let listed = live
+    // the runs refused and no other live one, since the guard log's refusals are counted by the target named first
+    let listed = unwatched
         .iter()
-        .map(|(p, t)| format!("{p} {t}"))
+        .map(|r| format!("{} {}", r.pid, r.target))
         .collect::<Vec<_>>()
         .join("\n");
     fire("blocked", &listed, "run-still-going");
     Some(refusal(&unwatched, &common_of(clone)))
 }
 
-// One line for a run that will wake the session, its pass written to the guard's log. No hook says the line; the tests read it.
+// One line for a run that will wake the session, or whose end it owes nobody, its pass written to the guard's log. No hook says the line; the tests read it.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
 fn woken(r: &Root, fire: &dyn Fn(&str, &str, &str)) -> String {
     let (pid, target) = (r.pid, &r.target);
@@ -407,6 +408,8 @@ fn woken(r: &Root, fire: &dyn Fn(&str, &str, &str)) -> String {
         (format!("finished-run: `make {target}` (pid {pid}) is still going; its builder {agent} is still running, which the run will wake, and the builder's own notice will wake this session (its output: {out}). Nothing more to arm."), "builder-running")
     } else if let Status::Session(sid, out) = &r.status {
         (format!("finished-run: `make {target}` (pid {pid}) is still going; session {sid} started it, and that session's own Stop names it, not this one's (its output: {out}). Nothing more to arm."), "another-session")
+    } else if let Status::Unwatched(out) = &r.status {
+        (format!("finished-run: `make {target}` (pid {pid}) is still going; it ends in no verdict this session must report (its output: {out}). Nothing to arm."), "no-verdict")
     } else {
         (format!("finished-run: `make {target}` (pid {pid}) is still going; the harness will wake this session when it finishes (its output: {}). Nothing more to arm.", r.detail()), "tracked-run")
     };
@@ -422,8 +425,13 @@ fn refusal(unwatched: &[&Root], git_dir: &Path) -> String {
     refusal_of(&runs, git_dir)
 }
 
-// One run left unwatched: its pid, target and output, and the wait on it. Where the wait greps the output it names it, so the line
-// does not name it twice. A run with no output file is waited on by its pid, since a grep of `(no file)` would never end.
+// The runs whose output closes with the gate's words, whichever way they end.
+const GATE_WORDS: &[&str] = &["done", "idle-tests"];
+
+// One run left unwatched: its pid, target and output, and the wait on it. Where the wait names the output, the line does not name it
+// twice. Only a gate prints the words its loop greps for: any other run is waited on by its pid, then its output read, since a grep
+// for words it never prints, or of `(no file)`, would never end. The wait by pid is a `tail --pid` and no loop, since `no-poll`
+// refuses a loop that sleeps on a pid.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
 #[must_use]
 pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
@@ -431,7 +439,10 @@ pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
         return format!("  pid {pid} `make {target}`, output in {detail}\n  wait on it: `make verify-wait`, run_in_background - it ends when the gate does");
     }
     if detail == "(no file)" {
-        return format!("  pid {pid} `make {target}`, no output file: wait on it in the background: while kill -0 {pid} 2>/dev/null; do sleep 20; done");
+        return format!("  pid {pid} `make {target}`, no output file: wait on it in the background: tail --pid={pid} -f /dev/null");
+    }
+    if !GATE_WORDS.contains(&target) {
+        return format!("  pid {pid} `make {target}`: wait on it in the background: tail --pid={pid} -f /dev/null; tail -20 {detail}");
     }
     format!("  pid {pid} `make {target}`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {detail}; do sleep 20; done")
 }

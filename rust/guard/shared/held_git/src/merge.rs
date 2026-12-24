@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::lines::{Style, BASES};
 use super::pick::favoring;
-use super::read::{blob_id, tree_id};
+use super::read::blob_id;
 use super::state::{under, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{fails, refused};
@@ -59,6 +59,10 @@ impl Repo {
             self.index.keys().chain(was.keys()).collect();
         let mut staged: Vec<String> = every.into_iter().cloned().collect();
         staged.retain(|p| self.index.get(p) != was.get(p));
+        // a clone made with no files checked out has no index yet, so nothing in it is staged: git fills it from `next`
+        if self.index.is_empty() && !self.own.join("index").exists() {
+            staged.clear();
+        }
         let apart = |p: &String| next.get(p) != was.get(p) && next.get(p) != self.index.get(p);
         if !self.stages.is_empty() || staged.iter().any(apart) {
             return fails(1);
@@ -74,6 +78,7 @@ impl Repo {
             return refused(1, why);
         }
         self.stand_at(next);
+        self.index_stands();
         self.last = std::mem::replace(&mut self.head, head);
         self.logged.push(words);
         fails(0)
@@ -191,8 +196,8 @@ impl Repo {
         }
     }
 
-    // `merge-tree --write-tree [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
-    // where there is one, then past a blank line each stop in git's words.
+    // `merge-tree --write-tree [--no-messages] [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
+    // where there is one, then past a blank line each stop in git's words, unless none are asked.
     pub fn merge_tree(&mut self, w: &Words) -> Said {
         let base = w.flags.iter().find_map(|f| f.strip_prefix("--merge-base="));
         let named = base.iter().chain(&w.free);
@@ -220,7 +225,10 @@ impl Repo {
             tree.insert(path, on_disk);
         }
         let id = self.kept(tree).out;
-        let end = if rows.is_empty() { "" } else { "\n" };
+        if w.has("--no-messages") {
+            stops.clear();
+        }
+        let end = if stops.is_empty() { "" } else { "\n" };
         Said {
             out: format!("{id}\n{}{end}{stops}", rows.concat()),
             ..fails(i32::from(!rows.is_empty()))
@@ -290,7 +298,8 @@ impl Repo {
         let files = self.index.keys();
         let files: Vec<String> = files.filter(|p| under(&named[..1], p)).cloned().collect();
         if self.top.join(now).exists() || files.is_empty() {
-            return fails(128);
+            // `-k` passes over what cannot be moved
+            return fails(if w.has("-k") { 0 } else { 128 });
         }
         if std::fs::rename(self.top.join(was), self.top.join(now)).is_err() {
             return fails(128);

@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tick;
 use crate::ask::ask;
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 // The GM's review box, the one box the last task's tick leaves open, is ticked with it where no gm-review.jsonl row waits on the GM and the
 // close check passes, as `make gm-reviewed` ticks it (`reviews::gm_review`), so that tasks.md agrees with the state rule. A row still
@@ -15,7 +15,7 @@ use crate::tests::{repo, root_of};
 // Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
 #[test]
 fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes() {
-    let dir = repo("gm-box");
+    let dir = held_repo("gm-box");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let gm = "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n";

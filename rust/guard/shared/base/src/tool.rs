@@ -9,9 +9,6 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-mod apart;
-pub use apart::ask_gate_apart;
-
 // What a tool answered.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Said {
@@ -42,7 +39,7 @@ pub const UNBUILT: i32 = 75;
 // A hook's gate query never compiles. Every gate asker here is a guard's, run inside a hook, where a build of the gate would hold the
 // call for minutes. So each runs the binary there is, stale or not (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), and with none it answers
 // [`UNBUILT`] (`L7R_GATE_HOOK`), which says when the launcher starts a detached build.
-fn hook_query(bash: &mut Command) {
+pub fn hook_query(bash: &mut Command) {
     bash.env("L7R_GATE_STALE_OK", "1")
         .env("L7R_GATE_NO_BUILD", "1")
         .env("L7R_GATE_HOOK", "1");
@@ -59,7 +56,8 @@ fn hook_query(bash: &mut Command) {
 // whatever the variable says, where a file's stat data is stale and its content unchanged; and `git add --dry-run`, which takes the lock
 // on every call and dies where it is held. The guards' direct `Command::new("git")` calls refresh no index (`rev-parse`, `for-each-ref`,
 // a tree-to-tree diff).
-pub(crate) fn command(program: &str) -> Command {
+#[must_use]
+pub fn command(program: &str) -> Command {
     let mut asked = Command::new(program);
     asked.env("GIT_OPTIONAL_LOCKS", "0");
     asked
@@ -246,12 +244,15 @@ fn account_home() -> Option<std::path::PathBuf> {
 // What a test's thread answers in place of a program: `git` from the repositories it holds in memory ([`crate::testkit::git`]), a
 // launcher it stands in for ([`crate::testkit::launcher`]). None for any other, which is started.
 #[cfg(any(test, feature = "testkit"))]
-fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
-    match program.get_program().to_str()? {
+#[must_use]
+pub fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
+    let name = program.get_program().to_str()?;
+    let known = match name {
         "git" => crate::testkit::git::answer(dir, args),
         "bash" => crate::testkit::launched(args),
         _ => None,
-    }
+    };
+    known.or_else(|| crate::testkit::programmed(name, dir, args))
 }
 
 // [`ask_started`] for a command already made, its environment set; its start is made again where it failed for a passing reason
@@ -294,6 +295,10 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
 // would send it; `timeout` itself is not used, since starting it costs about 100 ms a call.
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
+    #[cfg(any(test, feature = "testkit"))]
+    if let Some(said) = in_memory(&command(program), dir, args) {
+        return said.ok();
+    }
     let Ok(mut child) = crate::spawn::spawn(
         command(program)
             .args(args)
@@ -484,7 +489,8 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
             break;
         }
         let left = deadline.map_or(1.0, |d| (d - Instant::now()).as_secs_f64().min(1.0));
-        if left <= 0.0 {
+        // past the deadline a look answers, never a child that could not be started: its error would hide that the lock is held
+        if left <= 0.0 && (got.is_ok() || mode == "-n") {
             return got.map(|_| None);
         }
         if got.is_ok() {

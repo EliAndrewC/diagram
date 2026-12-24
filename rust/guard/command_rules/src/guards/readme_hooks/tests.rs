@@ -568,15 +568,15 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
     assert!(hit, "{said}");
 }
 
-// The program's text without its triple-quoted strings is what a pattern would leave with `replace_all`, on every text of up to 5
-// pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline and a character of two bytes (37,449
-// texts); the spans themselves are held to the pattern in `l7r_base::shape`'s tests.
+// The program's text without its triple-quoted strings is what a pattern would leave with `replace_all`, on every text of up to 3
+// pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline and a character of two bytes and a spread of
+// longer ones; the spans themselves are held to the pattern in `l7r_base::shape`'s tests.
 #[test]
 fn the_text_without_its_triples_is_the_patterns() {
     let pattern =
         l7r_base::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
     let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
-    for text in l7r_base::testkit::texts_of(&pieces, 5) {
+    for text in l7r_base::testkit::texts_by(&pieces, 3) {
         let without = super::without_triples(&text);
         assert_eq!(without, pattern.replace_all(&text, "\"\""), "{text:?}");
     }

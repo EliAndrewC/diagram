@@ -39,6 +39,7 @@ fn well(root: &Path) -> String {
     std::fs::read_to_string(root.join(WELL)).unwrap()
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_re_run_s_wording_edit_on_text_answered_before_is_held_and_listed() {
     let (root, _) = rerun_of("apply-edits-rerun", "modal-form");
@@ -79,6 +80,7 @@ fn a_re_run_s_wording_edit_on_text_answered_before_is_held_and_listed() {
     assert!(well(&root).contains("It is a deep one."));
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_re_run_s_factual_edit_and_a_first_round_s_apply() {
     // modal-research's findings are factual: a re-run's EDIT applies as a first round's does
@@ -118,6 +120,7 @@ fn a_re_run_s_factual_edit_and_a_first_round_s_apply() {
     assert!(well(&root).contains("It is a deep one."));
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_hold_that_cannot_keep_its_note_or_log_its_escape_refuses() {
     let (root, _) = rerun_of("apply-edits-rerun-fail", "modal-form");
@@ -141,6 +144,7 @@ fn text(root: &Path, file: &str) -> String {
 
 // A research page's record check re-run on its text: a record-format re-run's wording EDIT on its question - the page or its
 // drawing, one unit - is held and listed, while a first round's EDIT on another question of the same reply applies.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed() {
     use l7r_gate_core::record::testkit::{DRAWING, PAGE};
@@ -190,6 +194,7 @@ fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed
 
 // A record check whose findings are factual (quote-check, translation-check) applies a re-run's EDIT on a research page, and a
 // source write-up belongs to no question's unit, so an EDIT on one is never held.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_re_run_s_factual_edit_on_a_research_page_applies() {
     use l7r_gate_core::record::testkit::PAGE;

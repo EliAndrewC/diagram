@@ -129,24 +129,24 @@ pub(super) fn re(pattern: &str) -> Regex {
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[A-Za-z0-9]+"));
 // A part B's heading, one task's or a bundle's (`### T5, T6 part B (`, the one section a red gate's ruling owes the batch).
 pub(super) static PART_B: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^### T\d+[a-z]?(?:,\s*T\d+[a-z]?)*\s+part B \("));
+    LazyLock::new(|| re(r"^### [ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*\s+part B \("));
 static DEFINED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*(D\d+[a-z]?) - "));
-static APPROACH: LazyLock<Regex> = LazyLock::new(|| re(r"^### T\d+[a-z]?\s+Approach\b"));
+static APPROACH: LazyLock<Regex> = LazyLock::new(|| re(r"^### [ST]\d+[a-z]?\s+Approach\b"));
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s+\*\*[^*]*\*\*[ \t]*"));
 // The ids an approach answer may name and nothing else: decisions, requirements, criteria, research, tasks, a feature, a date.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"\bD\d+[a-z]?\b|\bFR-\d+[a-z]?\b|\bSC-\d+\b|\bR\d+\b|\bT\d+[a-z]?\b|\bfeature \d{3}\b|\b\d{4}-\d\d-\d\d\b",
+        r"\bD\d+[a-z]?\b|\bFR-\d+[a-z]?\b|\bSC-\d+\b|\bR\d+\b|\b[ST]\d+[a-z]?\b|\bfeature \d{3}\b|\b\d{4}-\d\d-\d\d\b",
     )
 });
 static DECISION_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bD\d+[a-z]?\b"));
 static FILLER: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\s|[,;.:]|\band\b)+"));
 static LANDS_OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Lands open\*\*:.*$"));
-static BARE_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?\b"));
+static BARE_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b[ST]\d+[a-z]?\b"));
 pub(super) static REPEAT: LazyLock<Regex> = LazyLock::new(|| re(r"#\d+$"));
 static PARENTHETICAL: LazyLock<Regex> = LazyLock::new(|| re(r"\s*\([^()]*\)\s*$"));
 static DECISIONS_BLOCK: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^#{3,4}\s+T\d+[a-z]?\s+Decisions\s*$"));
+    LazyLock::new(|| re(r"(?m)^#{3,4}\s+[ST]\d+[a-z]?\s+Decisions\s*$"));
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 static DECISION_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*D\d+[a-z]?\s+-\s"));
 

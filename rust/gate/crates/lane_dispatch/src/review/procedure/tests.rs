@@ -4,7 +4,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_task_tree::told::repo;
 use serde_json::json;
 
 use super::super::{bundle_path, cli};

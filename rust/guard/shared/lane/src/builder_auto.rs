@@ -28,7 +28,8 @@ pub const BUILDERS: usize = 4;
 pub const FILE: &str = "l7r-builders-auto.json";
 // The sampler's pid file, in the git common directory: `<pid> <start time>` (the measure crate's `sampler::PID`).
 pub const SAMPLER_PID: &str = "l7r-sampler.pid";
-// The fewest builders a step leaves.
+// The fewest builders a step leaves: a GUESS.
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 pub const FLOOR: usize = 2;
 
 // The stepped count's path under `common`.
@@ -154,6 +155,7 @@ mod tests {
         );
     }
 
+    // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
     #[test]
     fn a_stepped_count_holding_the_pool_under_the_recorded_one_is_said_with_its_reading_and_age() {
         let t = TempDir::new("builder-auto-holding");
@@ -194,12 +196,12 @@ mod tests {
     fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
         // a directory with no list of its own reads the built-in one
         let at = Path::new("/nowhere");
-        let knob = crate::tiers::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
+        let knob = l7r_lane_facts::knobs::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
         assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
         assert_eq!(l7r_base::builder_pool::CAP, BUILDERS);
         assert_eq!(recorded(None, 9), 9);
         let t = TempDir::new("builder-auto-recorded");
-        let file = t.path().join(crate::switches::FILE);
+        let file = t.path().join(l7r_lane_facts::switches::FILE);
         std::fs::create_dir_all(t.path().join(".git")).unwrap();
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(file, r#"{"builders": {"state": "6"}}"#).unwrap();

@@ -43,8 +43,8 @@ static HOLD: LazyLock<Regex> = LazyLock::new(|| {
 // A do-not-start clause and the task ids it names, ranges and lists: `Do not start T150-T158`, `do not start T83`.
 static NAMED_HOLD: LazyLock<Regex> = LazyLock::new(|| {
     re(concat!(
-        r"(?i)\b(?:do not|don't|never) start (T\d+[a-z]?(?:-T\d+[a-z]?)?",
-        r"(?:(?:\s*,\s*|\s+(?:and|or|nor)\s+)T\d+[a-z]?(?:-T\d+[a-z]?)?)*)",
+        r"(?i)\b(?:do not|don't|never) start ([ST]\d+[a-z]?(?:-[ST]\d+[a-z]?)?",
+        r"(?:(?:\s*,\s*|\s+(?:and|or|nor)\s+)[ST]\d+[a-z]?(?:-[ST]\d+[a-z]?)?)*)",
     ))
 });
 
@@ -79,6 +79,7 @@ pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
 
 // The trigger of the ruling that holds `feature`'s new work, or None. Kept for a ranking, each walk of which asks it of every
 // feature.
+// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed
 #[must_use]
 pub fn held(root: &Path, feature: &str) -> Option<String> {
     let at = root.join(feature);
@@ -94,6 +95,7 @@ fn read_held(root: &Path, feature: &str) -> Option<String> {
 }
 
 // The tasks `feature`'s newest set-down ruling holds by name ([`NAMED_HOLD`]), each range's every member; none where it holds none.
+// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed
 #[must_use]
 pub fn named(root: &Path, feature: &str) -> Vec<String> {
     let Some(newest) = newest(root, feature) else {

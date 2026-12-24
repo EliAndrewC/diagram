@@ -148,12 +148,14 @@
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
     "docs/process/audits/citation-trials/523-T10.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
     "docs/records/review-ledger/2026-12-115.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
@@ -420,6 +422,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
     },
     {
       "file": "research/editing-the-record.md",

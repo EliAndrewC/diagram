@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::py_text::py_lines;
 use l7r_base::pyjson::falsy;
 use l7r_check_rounds::checks::reply::read_lossy;
-use l7r_records::ledger::cost::{cells, cost, py_mtime, segments, subagent_files};
+use l7r_records::ledger::cost::{cells, cost, py_mtime, segments};
 use l7r_records::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
 use serde_json::{json, Map, Value};
 
@@ -65,14 +65,16 @@ fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
 }
 
 // The newest transcript of each agent, from one listing of every subagent transcript, made on the first lookup, because the listing
-// is most of this check's time. Of two transcripts equally new, the first listed stays.
+// is most of this check's time. It lists names alone: only the asked agent's own files are asked their times, since a time is a read
+// of the disk for each of thousands of files. Of two transcripts equally new, the first listed stays.
 //
 // An agent the costing placed is not looked up again. [`costed`] notes each pass's transcript from its kept cost, or its kept miss,
 // and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index. So a commit's
 // notice lists nothing where every pass is costed.
 pub(super) struct Transcripts<'a> {
     root: &'a Path,
-    index: Option<BTreeMap<String, (f64, PathBuf)>>,
+    // each agent's transcripts, in the order listed
+    index: Option<HashMap<String, Vec<PathBuf>>>,
     // each check-wave agent's transcript, listed on the first ask for one ([`Transcripts::wave`])
     waves: Option<BTreeMap<String, PathBuf>>,
     // where the costing found each agent's transcript; none where it found none
@@ -145,26 +147,25 @@ impl<'a> Transcripts<'a> {
         }
         let root = self.root;
         let index = self.index.get_or_insert_with(|| {
-            let mut found: BTreeMap<String, (f64, PathBuf)> = BTreeMap::new();
-            #[expect(
-                clippy::case_sensitive_file_extension_comparisons,
-                reason = "fnmatch on Linux is case-sensitive, as the Python's glob of `agent-*.jsonl` was"
-            )]
-            let named = |n: &str| n.len() >= 12 && n.starts_with("agent-") && n.ends_with(".jsonl");
-            for (path, at) in subagent_files(root, &named) {
-                let name = path
-                    .file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .into_owned();
-                let aid = name["agent-".len()..name.len() - ".jsonl".len()].to_owned();
-                if found.get(&aid).is_none_or(|(was, _)| at > *was) {
-                    found.insert(aid, (at, path));
+            let mut found: HashMap<String, Vec<PathBuf>> = HashMap::new();
+            for path in paths(root)
+                .flat_map(|project| paths(&project))
+                .flat_map(|session| paths(&session.join("subagents")))
+            {
+                if let Some(id) = agent_of(&path) {
+                    found.entry(id).or_default().push(path);
                 }
             }
             found
         });
-        index.get(agent).map(|(_, p)| p.clone())
+        let asked = index.get(agent).into_iter().flatten();
+        let mut newest: Option<(f64, &PathBuf)> = None;
+        for (at, path) in asked.filter_map(|p| Some((py_mtime(&p.metadata().ok()?), p))) {
+            if newest.is_none_or(|(was, _)| at > was) {
+                newest = Some((at, path));
+            }
+        }
+        newest.map(|(_, p)| p.clone())
     }
 
     // A check-wave unit's transcript. A Workflow agent's stands under `<session>/subagents/workflows/<run>/`, one level below where
@@ -198,6 +199,13 @@ fn paths(dir: &Path) -> impl Iterator<Item = PathBuf> {
         .map(|e| e.path())
 }
 
+// The agent whose transcript `path` is, `agent-<id>.jsonl`; none for any other file.
+fn agent_of(path: &Path) -> Option<String> {
+    let name = path.file_name()?.to_string_lossy();
+    let id = name.strip_prefix("agent-")?.strip_suffix(".jsonl")?;
+    Some(id.to_owned())
+}
+
 // Every `*/*/subagents/workflows/*/agent-<id>.jsonl` under `root` by its agent, the last by path where two runs hold one id.
 fn waves(root: &Path) -> BTreeMap<String, PathBuf> {
     let mut found: Vec<PathBuf> = paths(root)
@@ -206,14 +214,9 @@ fn waves(root: &Path) -> BTreeMap<String, PathBuf> {
         .flat_map(|run| paths(&run))
         .collect();
     found.sort();
-    let agent = |p: &Path| {
-        let name = p.file_name()?.to_string_lossy();
-        let id = name.strip_prefix("agent-")?.strip_suffix(".jsonl")?;
-        Some(id.to_owned())
-    };
     found
         .into_iter()
-        .filter_map(|p| Some((agent(&p)?, p)))
+        .filter_map(|p| Some((agent_of(&p)?, p)))
         .collect()
 }
 

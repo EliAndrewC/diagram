@@ -25,10 +25,10 @@ fn world(name: &str, knob: Option<&str>) -> (l7r_base::tempdir::TempDir, std::pa
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     if let Some(state) = knob {
-        let home = l7r_lane::tiers::clone_of(&common);
+        let home = l7r_lane_facts::knobs::clone_of(&common);
         std::fs::create_dir_all(home.join("docs/settings")).unwrap();
         std::fs::write(
-            home.join(l7r_lane::switches::FILE),
+            home.join(l7r_lane_facts::switches::FILE),
             json!({"slot-wait-report-only": {"state": state, "why": "the trial", "who": "E", "utc": "2026-12-04T13:00:00Z"}}).to_string(),
         )
         .unwrap();
@@ -57,6 +57,7 @@ fn run(common: &std::path::Path) -> Option<String> {
     said
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn with_the_knob_on_build_slot_waits_step_nothing_down() {
     // with the knob unread, the slot waits held over their line for 10 min would step 5 to 4
@@ -98,6 +99,7 @@ const SLOT_ONLY_REPORTED: Deciding = Deciding {
     ..Deciding::ALL
 };
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down() {
     let h = hist(10_000, HOST_UP_S, slow);

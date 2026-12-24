@@ -17,6 +17,8 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | crate | open it for |
 |---|---|
 | [`core`](crates/core/CLAUDE.md) | the helpers every crate reads, and the tests' helpers (the `testkit` feature) |
+| [`comments`](crates/comments/CLAUDE.md) | a file's comments read, a change that is comments alone, the files citing a process decision, a file's tests |
+| [`memory`](crates/memory/CLAUDE.md) | the container's memory limit, the slots and tokens it leaves, and the memory in use |
 | [`tree`](crates/tree/CLAUDE.md) | what a check reads of the tree: the green stamps, the delta, the verification state, the host-wide lock |
 | [`pool`](crates/pool/CLAUDE.md) | the walk over the pool of maps and its index; its own program, `l7r-pool` |
 
@@ -58,7 +60,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`land_filing`](crates/land_filing/CLAUDE.md) | `make file-staged`, `tick`, `file-pages` and the other filings onto `staging` and `develop` |
 | [`land_run`](crates/land_run/CLAUDE.md) | `make land`: its first pass, its long runs, its push |
 | [`cohort`](crates/cohort/CLAUDE.md) | the push's checks and gates, the landing cohort, `open-features` |
-| [`ci`](crates/ci/CLAUDE.md) | the push's route and conditions, the three switches (the tiers' knobs are `rust/guard/shared/lane/src/tiers.rs`), the push's credential |
+| [`ci`](crates/ci/CLAUDE.md) | the push's route and conditions, the three switches (the tiers' knobs are `rust/guard/shared/lane/src/tiers.rs`, their reading `rust/guard/shared/lane_facts/src/knobs.rs`), the push's credential |
 
 **The landing lane**
 

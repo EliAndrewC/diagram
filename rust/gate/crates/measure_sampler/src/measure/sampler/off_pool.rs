@@ -23,8 +23,9 @@ const NONE: &str = "none";
 // under `slots` has tokens at the memory `limit`; empty where they are not, or where each is in the pool.
 #[must_use]
 pub fn of(proc: &Path, slots: &Path, limit: Option<u64>, rustc: &[u32]) -> Vec<Value> {
-    use l7r_base::mem_limit;
-    let set = l7r_lane::compiler_places::read(slots).unwrap_or(mem_limit::TOKENS);
+    use l7r_gate_memory::mem_limit;
+    use l7r_lane::compiler_places;
+    let set = compiler_places::read(slots).unwrap_or(compiler_places::TOKENS);
     if rustc.len() <= mem_limit::tokens(limit, set) {
         return Vec::new();
     }

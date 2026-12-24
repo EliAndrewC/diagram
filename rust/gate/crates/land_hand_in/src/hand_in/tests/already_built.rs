@@ -54,7 +54,7 @@ fn ran(tree: &Path, evidence: &str, knob: Base) -> Reply {
 
 fn ran_with(tree: &Path, evidence: &str, knob: Base, close: &Close) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    built(&args, tree, evidence, &Ok(knob), close)
+    built(&args, tree, (evidence, "claude-opus-5-5"), &Ok(knob), close)
 }
 
 fn tip(root: &Path) -> String {
@@ -100,6 +100,9 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
     has(&text, "- [ ] T02 two");
     let subject = git(&root, &["log", "-1", "--format=%s", &now]);
     has(&subject, "withdrawn as already built: 9001 T01");
+    // it names the model the hand-in was given
+    let trailer = git(&root, &["log", "-1", "--format=%B", &now]);
+    has(&trailer, "Co-Authored-By: Claude Opus 5.5 <");
     // the tree freed, no done ref (the lane has nothing of it to land), the pool's log says it
     assert!(!held(&root));
     assert!(!holds(&root, DONE));
@@ -145,7 +148,13 @@ fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
     };
     super::register(&root, held_both);
     let args = ["T01,T02".to_owned(), "9001".to_owned()];
-    let said = built(&args, &tree, "built by hand", &Ok(Base::Staged), &CLOSE);
+    let said = built(
+        &args,
+        &tree,
+        ("built by hand", ""),
+        &Ok(Base::Staged),
+        &CLOSE,
+    );
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "T01 ticked, its plan section kept");
     let now = tip(&root);
@@ -314,6 +323,56 @@ fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     assert!(!holds(&root, DONE));
 }
 
+// In the open folder, that last box takes the feature to the closed ones in the same commit; one that cannot move refuses it all.
+#[test]
+fn the_last_box_of_a_feature_in_the_open_folder_moves_it_to_the_closed_ones() {
+    let report = |t: &Path, _: &str| {
+        put(t, "specs/open/features/9001-x/report.md", "# report\n");
+        Ok(())
+    };
+    let close = Close {
+        moot: &no_moot,
+        report: &report,
+    };
+    let shelved = |tag: &str, files: &[(&str, &str)]| {
+        let (dir, root, tree) = world(tag);
+        last_box(&root);
+        std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
+        git(&root, &["mv", "specs/9001-x", "specs/open/features/9001-x"]);
+        commit(&root, "the new layout", files);
+        git(&root, &["update-ref", STAGING, "HEAD"]);
+        (dir, root, tree)
+    };
+    let (_dir, root, tree) = shelved("built-last-shelved", &[]);
+    let said = ran_with(&tree, "commit 0123abcd holds it", Base::Staged, &close);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let files = git(
+        &root,
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            STAGING,
+            "specs/open",
+            "specs/closed",
+        ],
+    );
+    has(&files, "specs/closed/features/9001-x/report.md");
+    assert!(!files.contains("specs/open/"), "{files}");
+    // a file stands where the folder of the closed ones would be made
+    let (_dir, root, tree) = shelved("built-last-unmoved", &[("specs/closed", "x\n")]);
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    let said = ran_with(&tree, "c 0123", Base::Staged, &close);
+    refused(
+        &root,
+        &tree,
+        &said,
+        "refused - nothing done: specs/closed/features: ",
+        (&was, &head),
+    );
+    assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
+}
+
 // A report that cannot be written, or a tick the closing check refuses: nothing done, and what was written cleaned from the tree.
 #[test]
 fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
@@ -366,7 +425,7 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
         &root,
         &tree,
         &said,
-        "no single specs/9001* directory under",
+        "no single feature 9001 under",
         (&was, &head),
     );
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
@@ -396,7 +455,7 @@ fn repair_ran(tree: &Path, moot: &dyn Fn(&str, &str) -> Reply) -> Reply {
     built(
         &args,
         tree,
-        "fixed by 9b15 (r197)",
+        ("fixed by 9b15 (r197)", ""),
         &Ok(Base::Staged),
         &close,
     )
@@ -598,7 +657,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     let no_base = built(
         &["T01".to_owned(), "9001".to_owned()],
         &tree,
-        "c",
+        ("c", ""),
         &Err("no switch record".to_owned()),
         &CLOSE,
     );
@@ -612,7 +671,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     let no_task = built(
         &[String::new(), "9001".to_owned()],
         &tree,
-        "c",
+        ("c", ""),
         &Ok(Base::Staged),
         &CLOSE,
     );

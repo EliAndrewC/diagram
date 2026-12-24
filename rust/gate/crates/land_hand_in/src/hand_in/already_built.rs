@@ -33,7 +33,7 @@ use std::path::Path;
 use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_withdraw::{self, in_own_tree, last_boxes, Built};
-use l7r_gate_task_brief::builder_done::{self, Found};
+use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
 use l7r_gate_task_tree::builder_tree;
 
@@ -52,11 +52,12 @@ pub(in super::super) struct Close<'a> {
     pub report: &'a dyn Fn(&Path, &str) -> Result<(), String>,
 }
 
-// `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading.
+// `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading, `model` the
+// session's, which the commit names.
 pub fn built(
     args: &[String],
     cwd: &Path,
-    evidence: &str,
+    (evidence, model): (&str, &str),
     base: &Result<Base, String>,
     close: &Close,
 ) -> Reply {
@@ -77,7 +78,12 @@ pub fn built(
         "withdrawn as already built: {feature} {} ({evidence})",
         tasks.join(" ")
     );
-    let f = match builder_done::found(args, cwd, &subject, "") {
+    let words = Words {
+        msg: &subject,
+        guard: "",
+        model,
+    };
+    let f = match builder_done::found(args, cwd, words) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
@@ -218,6 +224,13 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
             }
         };
         super::io(std::fs::write(&file, message))?;
+        // the last box ticked closes the feature, which goes to the closed ones in the same commit
+        if let Err(why) = l7r_records::features::shelf::settle_uncommitted(tree) {
+            back(tree, &head)?;
+            return Ok(Onto::Refused(format!(
+                "builder-done: refused - nothing done: {why}\n"
+            )));
+        }
         staging::all(tree)?;
         let committed = must(tree, &["commit", "-q", "-F", &file.to_string_lossy()]);
         if let Err(why) = committed {
@@ -277,7 +290,7 @@ fn ticked(
     let root = tick::repo_root(tree);
     let dir = tick::spec_dir(&root, feature).ok_or_else(|| {
         format!(
-            "builder-done: refused - nothing done: no single specs/{feature}* directory under {}\n",
+            "builder-done: refused - nothing done: no single feature {feature} under {}\n",
             root.display()
         )
     })?;

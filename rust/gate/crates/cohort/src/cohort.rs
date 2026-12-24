@@ -8,9 +8,8 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -66,18 +65,9 @@ pub struct Repo<'a> {
 // Each of `specs` (`<commit>:<path>`) as git holds it, all read from one git process; a spec git cannot name is empty.
 fn blobs(root: &Path, specs: &[String]) -> Vec<Vec<u8>> {
     let input = specs.join("\n") + "\n";
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["cat-file", "--batch"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .and_then(|mut child| {
-            let stdin = child.stdin.take();
-            stdin.map_or(Ok(()), |mut s| s.write_all(input.as_bytes()))?;
-            child.wait_with_output()
-        })
+    let mut ask = Command::new("git");
+    ask.arg("-C").arg(root).args(["cat-file", "--batch"]);
+    let out = l7r_base::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     let mut rest = out.as_slice();
@@ -155,18 +145,11 @@ impl<'a> Repo<'a> {
             .collect::<Vec<_>>()
             .join("\n")
             + "\n";
-        let out = Command::new("git")
-            .arg("-C")
-            .arg(self.root)
-            .args(["cat-file", "--batch-check"])
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .and_then(|mut child| {
-                let stdin = child.stdin.take();
-                stdin.map_or(Ok(()), |mut s| s.write_all(input.as_bytes()))?;
-                child.wait_with_output()
-            })
+        let mut ask = Command::new("git");
+        ask.arg("-C").arg(self.root);
+        // the format git gives by default, less the size, which is not read
+        ask.args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
+        let out = l7r_base::spawn::fed(&mut ask, input)
             .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default();
         let mut lines = out.lines();
@@ -239,15 +222,16 @@ impl<'a> Repo<'a> {
         self.same_by_key(a, b) || self.counter_only(a, b)
     }
 
-    // Was `commit` rolled on main's engine?
+    // Was `commit` rolled on the engine of the branch work is compared with (`l7r_gate_core::delta_base`), main's at a landing?
     pub fn same_engine(&self, commit: &str) -> bool {
         self.same_key(commit, self.main_ref())
     }
 
     fn main_ref(&self) -> &'static str {
         self.main.get_or_init(|| {
-            if git(self.root, &["rev-parse", "-q", "--verify", "origin/main"]).0 {
-                "origin/main"
+            let against = l7r_gate_core::delta_base::against(self.root);
+            if git(self.root, &["rev-parse", "-q", "--verify", against]).0 {
+                against
             } else {
                 "main"
             }
@@ -485,9 +469,10 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
 }
 
 fn rust_landing(root: &Path) -> bool {
-    let (_, base) = git(root, &["merge-base", "HEAD", "origin/main"]);
+    let against = l7r_gate_core::delta_base::against(root);
+    let (_, base) = git(root, &["merge-base", "HEAD", against]);
     let base = if base.trim().is_empty() {
-        "origin/main"
+        against
     } else {
         base.trim()
     };
@@ -571,7 +556,14 @@ fn needs_baseline(repo: &Repo<'_>) -> bool {
 }
 
 fn counter_only_delta(repo: &Repo<'_>) -> bool {
-    let (_, base) = git(repo.root, &["merge-base", "HEAD", "origin/main"]);
+    let (_, base) = git(
+        repo.root,
+        &[
+            "merge-base",
+            "HEAD",
+            l7r_gate_core::delta_base::against(repo.root),
+        ],
+    );
     !base.trim().is_empty() && repo.counter_only(base.trim(), "HEAD")
 }
 

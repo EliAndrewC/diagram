@@ -6,7 +6,7 @@ use l7r_records::features::marks;
 
 use super::cli;
 use crate::task_start::cli_with as start;
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -16,7 +16,7 @@ fn words(a: &[&str]) -> Vec<String> {
 // check or a landing beside it reads as started. A bundle goes whole under its first task.
 #[test]
 fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
-    let dir = repo("unstart");
+    let dir = held_repo("unstart");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
@@ -91,7 +91,7 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
 // its start; a log that cannot be written raises.
 #[test]
 fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
-    let dir = repo("unstart-other");
+    let dir = held_repo("unstart-other");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
@@ -190,7 +190,7 @@ fn other_tree(dir: &std::path::Path, root: &std::path::Path) -> (std::path::Path
 // mark, its row of the log and the hold on its own landings), and the first tree unstarts it there.
 #[test]
 fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
-    let dir = repo("unstart-two-trees");
+    let dir = held_repo("unstart-two-trees");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
@@ -224,7 +224,7 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
 // clone leaves the builder's start, mark and row alike, and the landing's sweep removes every tree's.
 #[test]
 fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
-    let dir = repo("unstart-pool");
+    let dir = held_repo("unstart-pool");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
@@ -255,7 +255,7 @@ fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
 // its unstart row naming the tree the mark named, so its start rows go too.
 #[test]
 fn a_mark_of_a_tree_gone_is_unstarted_from_any_tree() {
-    let dir = repo("unstart-gone");
+    let dir = held_repo("unstart-gone");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");

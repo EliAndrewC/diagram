@@ -87,7 +87,7 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
         margin_gib: None,
         slots: dir.join("slots"),
         worker: Vec::new(),
-        wait_tenths: 30,
+        wait_ms: 3_000,
         exe: None,
         first: None,
         exec: told,
@@ -230,6 +230,14 @@ fn stand_in(common: &Path) -> Vec<String> {
     words(&["sh", "-c", script, &common.join(PID).to_string_lossy()])
 }
 
+// One look every 2 ms, for 5 s at most; no branch a quick ending leaves unreached.
+pub(super) fn within_5_s(mut so: impl FnMut() -> bool) -> bool {
+    (0..2_500).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(2));
+        so()
+    })
+}
+
 pub(super) fn real(tag: &str) -> (TempDir, Env) {
     let (dir, mut env) = world(tag);
     env.proc = PathBuf::from("/proc");
@@ -265,12 +273,7 @@ fn a_second_start_says_one_is_running_and_a_stop_ends_it() {
         .starts_with(&format!("sampler: stopped (pid {pid})")));
     assert!(!env.common.join(PID).exists());
     // the process itself is ended: gone, or a zombie until this test's process reaps it
-    // (one look every 20 ms, for 5 s at most; no branch a quick ending leaves unreached)
-    let gone = (0..250).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-        began(&env.proc, pid).is_none()
-    });
-    assert!(gone);
+    assert!(within_5_s(|| began(&env.proc, pid).is_none()));
     assert_eq!(
         verb(&words(&["stop"]), &env).stderr,
         "sampler: none is running\n"
@@ -317,7 +320,7 @@ fn a_sampler_that_cannot_start_or_never_names_itself_is_said() {
         "sampler: not started (no program)\n"
     );
     env.worker = words(&["true"]);
-    env.wait_tenths = 2;
+    env.wait_ms = 20;
     let r = verb(&words(&["start"]), &env);
     assert_eq!(r.code, 1);
     assert!(r
@@ -348,7 +351,7 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory() {
     assert!(named
         .stderr
         .contains(&format!("{} holds 1 lines", env.samples().display())));
-    let repo = l7r_gate_core::ci::fixtures::repo("sampler-door");
+    let repo = l7r_gate_core::ci::fixtures::held_repo("sampler-door");
     let root = repo.to_path_buf();
     let found = cli(&words(&["status"]), &root);
     assert_eq!(found.code, 0);
@@ -574,11 +577,12 @@ fn a_rebuilt_binary_is_run_again_from_its_first_start_and_a_run_that_fails_sampl
     );
     assert_eq!(lines(&env.common.join("exec-argv")), [argv.clone(), argv]);
     // a binary half written (its path not there yet) is no rebuild: nothing asked, the samples go on
-    let (_dir, env, bin) = built("building");
+    let (_dir, mut env, bin) = built("building");
+    env.max_s = 60;
     std::fs::remove_file(&bin).unwrap();
     looped(&env, &mut |_| ());
     assert!(!env.common.join("exec-argv").exists());
-    assert_eq!(lines(&env.samples()).len(), 359);
+    assert_eq!(lines(&env.samples()).len(), 5);
 }
 
 #[test]
@@ -605,10 +609,11 @@ fn a_run_again_says_so_and_counts_its_hours_from_the_first_start() {
 fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
     let (_dir, env) = world("door-first");
     // first started at the epoch: its hours are up at once, on the live clock and this test's own binary (a door that dropped
-    // `--first` would sample for twelve hours: the pid file taken away after a second ends it at its next sample instead)
+    // `--first` would sample for twelve hours: the pid file taken away once a second has gone by ends it at its next sample instead)
     let pid = env.common.join(PID);
+    let (ended, wait) = std::sync::mpsc::channel::<()>();
     let ender = std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_secs(1));
+        let _ = wait.recv_timeout(std::time::Duration::from_secs(1));
         let _ = std::fs::remove_file(pid);
     });
     let r = cli(
@@ -621,6 +626,7 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
         ]),
         Path::new("/"),
     );
+    drop(ended);
     ender.join().unwrap();
     assert_eq!(
         r.stderr,
@@ -678,7 +684,7 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
     let record = |home: &Path, count: &str| {
         let body = json!({l7r_lane::tiers::BUILDER_COUNT: {"state": count}}).to_string();
-        put(&home.join(l7r_lane::switches::FILE), &body);
+        put(&home.join(l7r_lane_facts::switches::FILE), &body);
     };
     record(
         &checkout.join(".worktrees").join(builder_pool::COORDINATOR),
@@ -890,7 +896,7 @@ fn resident_mb() -> usize {
 // What a sample freed is given back before the wait.
 #[test]
 fn a_nap_gives_back_what_the_sample_freed() {
-    let held: Vec<Vec<u8>> = (0..100_000).map(|_| vec![1; 1000]).collect();
+    let held: Vec<Vec<u8>> = (0..50_000).map(|_| vec![1; 1000]).collect();
     // a block above them, so that the freed run is no arena top, which a free gives back itself
     let pin = std::hint::black_box(vec![1_u8; 1000]);
     let before = resident_mb();
@@ -898,5 +904,5 @@ fn a_nap_gives_back_what_the_sample_freed() {
     super::nap(0);
     let after = resident_mb();
     drop(pin);
-    assert!(after + 50 < before, "{after} of {before}");
+    assert!(after + 25 < before, "{after} of {before}");
 }

@@ -10,7 +10,7 @@ use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
 use l7r_base::soft_cap::object;
-use l7r_lane::builder_brief::{self, Marker};
+use l7r_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
 use super::super::events::ts;
@@ -198,6 +198,14 @@ pub fn written(path: &Path) -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
+// The folder of the workflow whose agent's transcript `path` is; none for any other's.
+fn flow(path: &Path) -> Option<&Path> {
+    path.parent().filter(|d| {
+        let up = d.parent().and_then(Path::file_name);
+        up.is_some_and(|n| n == "workflows")
+    })
+}
+
 impl Index {
     // The project's transcripts under `projects` last written at or after `since`.
     pub fn new(projects: &Path, since: f64) -> Self {
@@ -213,6 +221,27 @@ impl Index {
         Self {
             all: all.map(|(h, p)| (p, h)).collect(),
         }
+    }
+
+    // The transcripts one task's line is read from, each last written at or after `since`, a time no transcript of the task is older
+    // than. A builder's workflow is read whole whatever its times: whose fix round the builder is, an agent done before it may say.
+    pub fn of_task(projects: &Path, since: f64) -> Self {
+        let mut index = Self::new(projects, since);
+        let builders = index
+            .all
+            .iter()
+            .filter(|(_, h)| matches!(h, Head::Builder(_)));
+        let flows: BTreeSet<&Path> = builders.filter_map(|(p, _)| flow(p)).collect();
+        let mut beside = Vec::new();
+        for dir in flows {
+            walk(dir, 0.0, &mut beside);
+        }
+        beside.retain(|p| index.all.iter().all(|(q, _)| q != p));
+        index
+            .all
+            .extend(beside.into_iter().map(|p| (p.clone(), head(&p))));
+        index.all.sort_by(|a, b| a.0.cmp(&b.0));
+        index
     }
 
     // When the oldest of them was last written; one whose time cannot be read, deleted since it was listed, is not asked.
@@ -291,10 +320,7 @@ impl Index {
 
     // The task whose close-out started the builder at `path`: the one its workflow's other agents name.
     pub fn fix_round_of(&self, path: &Path) -> Option<(String, String)> {
-        let dir = path.parent().filter(|d| {
-            let up = d.parent().and_then(Path::file_name);
-            up.is_some_and(|n| n == "workflows")
-        })?;
+        let dir = flow(path)?;
         self.all.iter().find_map(|(p, h)| match h {
             Head::CloseOut(f, t, _) if p.parent() == Some(dir) => Some((f.clone(), t.clone())),
             _ => None,

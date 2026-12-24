@@ -8,7 +8,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::comment_form;
+use l7r_base::names::STANDALONE;
+use l7r_gate_comments::comment_form;
 
 // What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
 const ITEMS: [&str; 10] = [
@@ -81,7 +82,8 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
     found
 }
 
-// Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` prefix.
+// Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` or
+// `standalone-s<n>-` prefix.
 fn scratch(name: &str) -> bool {
     if Path::new(name)
         .extension()
@@ -89,16 +91,15 @@ fn scratch(name: &str) -> bool {
     {
         return true;
     }
-    name.match_indices("-t").any(|(at, _)| {
-        let digits: String = name[at + 2..]
-            .chars()
-            .take_while(char::is_ascii_digit)
-            .collect();
-        at > 0
-            && name[..at].ends_with(|c: char| c.is_ascii_digit())
-            && !digits.is_empty()
-            && name[at + 2 + digits.len()..].starts_with('-')
-    })
+    let numbered = |mark: &str, whose: &dyn Fn(&str) -> bool| {
+        name.match_indices(mark).any(|(at, _)| {
+            let rest = &name[at + mark.len()..];
+            let after = rest.trim_start_matches(|c: char| c.is_ascii_digit());
+            whose(&name[..at]) && after.len() < rest.len() && after.starts_with('-')
+        })
+    };
+    numbered("-t", &|f| f.ends_with(|c: char| c.is_ascii_digit()))
+        || numbered("-s", &|f| f.ends_with(STANDALONE))
 }
 
 // The directories at the repository's root that hold only scratch: a new file under one is a builder's output redirected by a relative

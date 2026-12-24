@@ -3,7 +3,27 @@
 use serde_json::{json, Value};
 
 use super::cli;
-use crate::record::testkit::{commit, put, record, WELL};
+use crate::record::testkit::{put, WELL};
+use l7r_base::tempdir::TempDir;
+
+fn git(root: &std::path::Path, args: &[&str]) {
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+}
+
+fn commit(root: &std::path::Path, msg: &str) {
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", msg]);
+}
+
+// A repository in memory whose one commit holds a pop-up.
+fn record(tag: &str) -> TempDir {
+    let root = crate::checks::scratch(tag);
+    git(&root, &["init", "-q"]);
+    put(&root, WELL, "Name: Well\nAbout: A well in the yard.\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
+    commit(&root, "the record");
+    root
+}
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()

@@ -74,6 +74,9 @@ _guard_log_write() {
   local here=${BASH_SOURCE[0]%/*}
   case "${BASH_SOURCE[0]}" in */*) ;; *) here=. ;; esac  # sourced by a bare name, from its own directory
   case "$here" in /*) ;; *) here="$(cd "$here" && pwd)" ;; esac
-  printf '%s' "${INPUT:-}" | GUARD_LOG_DIR="${GUARD_LOG_DIR:-$HOME/.claude/guard-log}" L7R_GUARD_TREE="${here%/scripts/hooks/lib}" \
+  # the copy kept with develop's tools build is no checkout: its `main-checkout` names the one it serves
+  local tree=${here%/scripts/hooks/lib}
+  if [ -r "$tree/main-checkout" ]; then read -r tree < "$tree/main-checkout"; fi
+  printf '%s' "${INPUT:-}" | GUARD_LOG_DIR="${GUARD_LOG_DIR:-$HOME/.claude/guard-log}" L7R_GUARD_TREE="$tree" \
     L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$here/../../gates/l7r-gate.sh" log guard "$1" "$2" "$3" "${SID:-unknown}" "${4:-}" "${5:-}"
 }

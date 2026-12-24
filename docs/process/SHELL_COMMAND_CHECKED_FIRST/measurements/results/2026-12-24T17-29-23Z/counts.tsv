@@ -1,0 +1,10 @@
+event	rule	count
+blocked	commit-dash-m	186
+blocked	cut-conflict	78
+blocked	executing-backtick	25
+blocked	heredoc-prompt	43
+blocked	parse	36
+blocked	sed-address	8
+blocked	whole-disk	14
+days	2026-11-24 to 2026-12-24	-
+rewrote	commit-dash-m-heredoc	743

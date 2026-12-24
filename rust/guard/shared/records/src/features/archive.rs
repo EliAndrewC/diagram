@@ -48,7 +48,7 @@ pub const BOUND: usize = 65_536;
 
 // A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
 // `docs/settings/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub const MD_BOUND: usize = 20_000;
 
 // The bytes a Markdown part keeps for its header line, so its body is packed under [`MD_BOUND`] less this. The line is about
@@ -63,7 +63,7 @@ pub const TRIGGER: usize = MD_BOUND;
 // A heading a plan part may be cut at: a task's section opens at a level-2 or level-3 heading.
 static CUT: LazyLock<Regex> = LazyLock::new(|| build(r"^#{2,3} (.*)"));
 // A task's block in tasks-done.md opens at a column-0 box.
-static BOX: LazyLock<Regex> = LazyLock::new(|| build(r"^- \[[ xX]\] (T\d+[a-z]?)?"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| build(r"^- \[[ xX]\] ([ST]\d+[a-z]?)?"));
 
 fn build(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -341,6 +341,10 @@ fn lines_within(body: &str, budget: usize) -> Vec<String> {
 // A file that cannot be written or removed.
 // PROCESS: PLAN_READ_BY_SECTION.cut_when
 pub fn fold(d: &Path, force: bool) -> Result<Vec<String>, String> {
+    // the standalone tasks' home keeps no flat record: a finished task is its own file
+    if super::lookup::is_home_dir(d) {
+        return Ok(Vec::new());
+    }
     if !(force || d.join(DIR).is_dir() || over(d)) {
         return Ok(Vec::new());
     }
@@ -487,7 +491,7 @@ pub fn add_review(d: &Path, cut: Vec<Part>) -> Result<Vec<String>, String> {
 }
 
 // An I/O result with its path named in the error.
-fn io<T>(p: &Path, r: std::io::Result<T>) -> Result<T, String> {
+pub(super) fn io<T>(p: &Path, r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("{}: {e}", p.display()))
 }
 
@@ -540,7 +544,7 @@ pub fn stage_paths(d: &Path, paths: &[&str]) -> Result<(), String> {
     ))
 }
 
-fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
+pub(super) fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     // `spawn::output` tries again a git that fails to start, as one may on a loaded machine
     l7r_base::spawn::output(
         std::process::Command::new("git")

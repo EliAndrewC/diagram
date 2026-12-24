@@ -162,6 +162,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T34 (what few crates read of the base makes every crate above it stale)": {
+   "sha256": "88b9e6444eba935cc7d67256e13e811751e0b6f52fed69abd2e1005ff13dd059",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "f9602d8dc3eb70e4ff790f2819c7027564f626d15b3b09be15faaed8c4b9574e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (RN-251: an edit of core's comment readers recompiles every crate above core)": {
+   "sha256": "aaffa0876700bf2d86ec979996fd3b1103c3aa0cb8ff6c5f67d961e4b595ce32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "ad251660b0b0e21069b176d7381da984516090e2d2b3e90c4e667c8b640919b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (RN-251's reading: an edit of the lane crate recompiles crates that name little or nothing of what it changed)": {
+   "sha256": "8119ef420f3ca541d1269863e11927165809859507f3e1062867f17916a3c362",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "d5776fb8a58580083f3c10d24126e74ba38b881f0f18448001a2bca7a3677149",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1041,6 +1077,182 @@
      "why": "The line asks for that shape as its test, and the plan holds it and more."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (what few crates read of the base makes every crate above it stale)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "tool/apart.rs moves into tree_rules as a private module of ledger_hooks; three helpers of tool.rs are made public for it",
+     "class": "within",
+     "why": "The task line orders this move and the three helpers made public; RN-251 splits by who uses a part, and ledger_hooks is its one caller."
+    },
+    {
+     "id": "D2",
+     "summary": "mem_limit and memuse move whole, tests included, into a new gate crate l7r_gate_memory that names no project crate outside its tests",
+     "class": "within",
+     "why": "The task line asks for a crate of their own; where it sits and its name are left to the plan."
+    },
+    {
+     "id": "D3",
+     "summary": "Three constants (TOKENS, START_ROOM_MIB, START_STALL_PCT) go to shared/lane instead of moving with the memory code, taken as inside the task's bound 'stop where the move needs more than names made public'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the bound is passed: re-homing and renaming constants is more than making names public, and FR-001 has the task worked as its line says. But the bound is the session's wording, not the GM's, and stopping, or moving by names alone (67 crates above the new crate against 14), would defeat the purpose of RN-251, which is to split by who uses which part. Judged one by one: START_ROOM_MIB and START_STALL_PCT are read by the lane, so they go to their reader; TOKENS is the default of the lane's own setting, and its other readers, rustc and measure_sampler, build on the lane already. No value and no function's behavior changes, by the plan's own terms, and nothing asked for is left undone. The ruling covers these three constants only."
+    },
+    {
+     "id": "D4",
+     "summary": "No crate re-exports another; no guard rule or message and no constant's value changes",
+     "class": "within",
+     "why": "Keeps the task a move by use; nothing asked for is lost."
+    },
+    {
+     "id": "D5",
+     "summary": "apart.rs moves although the replay shows no saving from it alone (47 s more)",
+     "class": "within",
+     "why": "The task orders the move and RN-251 supports it; the plan states the measured result openly instead of dropping the piece or claiming the task line's figure."
+    },
+    {
+     "id": "D6",
+     "summary": "l7r-gate.sh's source list for l7r-rust and its test case gain the memory crate",
+     "class": "within",
+     "why": "Needed for the move to work: otherwise an edit of the new crate would run a stale kept build."
+    },
+    {
+     "id": "D7",
+     "summary": "Exits: on failure it is recorded and the task set down, a claim that it cannot be done going to the arbiter; done is 14 and 1 crates above, with the replay's modeled saving",
+     "class": "within",
+     "why": "Measured before and after with the replay as the task says; 14 is better than the 19 the task line expected."
+    },
+    {
+     "id": "D8",
+     "summary": "Answered as not performance work: a crate split whose saving is modeled by the replay, nothing compiled",
+     "class": "within",
+     "why": "The task line names the replay as its measure, and the plan says plainly that the saving is modeled."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T35 (RN-251: an edit of core's comment readers recompiles every crate above core)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "comment_form, ident_scope and test_files leave l7r_gate_core whole, with their tests, for one crate l7r_gate_comments",
+     "class": "within",
+     "why": "The cut by users RN-251 describes and the task line names; crates above the moved modules fall from 63 to 34 by the plan's replay."
+    },
+    {
+     "id": "D2",
+     "summary": "core does not re-export the moved modules; every reader names the new crate",
+     "class": "within",
+     "why": "A re-export would leave every dependent stale with the module and defeat the split's purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "the idle handout's cut out of l7r_queue is dropped, recorded as a declined lever",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line named two cuts and one is not made. The GM did not order this split: RN-251 asks to think 'in order to see whether we actually do want to do any more crate splitting', and the line lets a half go on the replay's measure. His test is disjoint dependencies, and here they are not cleanly so: kept.rs, which stays, names Verdict from what would move. The replay gives 882 modeled s of 400,932 (0.22%), under half the line's figure, and adds 197 crate builds. The saving is small, not absent, so 'does not show' overstates it; item 4 discloses the true figure."
+    },
+    {
+     "id": "D4",
+     "summary": "the saving is judged by the modeled replay, before and on the moved tree, with nothing compiled",
+     "class": "within",
+     "why": "The task line names 519 T23's replay.py as the measure, before and after."
+    },
+    {
+     "id": "D5",
+     "summary": "the hand-kept lists (closure table, launcher's hashed sources and its suite's case, crates' index) gain the new crate",
+     "class": "within",
+     "why": "What the move needs for everything to keep working; the line names the closure tables."
+    },
+    {
+     "id": "D6",
+     "summary": "no check's behavior or message changes",
+     "class": "within",
+     "why": "States the scope of a file move; the exit is the changed crates' tests, not a comparison of output, so it is no exactness standard."
+    },
+    {
+     "id": "D7",
+     "summary": "on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "Leaves the task open rather than relaxing it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (RN-251's reading: an edit of the lane crate recompiles crates that name little or nothing of what it changed)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The cut is by item, chosen by which crates name it: a file holding both is split, the used items move, the rest stays",
+     "class": "within",
+     "why": "RN-251 asks for a split by who uses the parts, not by lines; the task line says the same."
+    },
+    {
+     "id": "D2",
+     "summary": "A new crate l7r_lane_facts below the lane, not T28's l7r_paths",
+     "class": "within",
+     "why": "The task says to reuse T28's crate where it fits; the plan gives the measured reason it does not (27 crates above it against 67), which is RN-251's own disjoint-users reasoning."
+    },
+    {
+     "id": "D3",
+     "summary": "The list of what moves; stranded and its three field names, and the rest of the split files, stay in the lane",
+     "class": "within",
+     "why": "The task moves what the six crates need, and the list is drawn from what the six name; what stays is what they do not name."
+    },
+    {
+     "id": "D4",
+     "summary": "Every reader names the moved item in the new crate; the lane re-exports none",
+     "class": "within",
+     "why": "A re-export would keep dependents on the lane and defeat the split; nothing asked for is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "command_rules still stands above the lane through l7r_queue and l7r_guard_run_state, and is not one of the nine",
+     "class": "within",
+     "why": "The task asks that what command_rules needs of the lane move, which it does, its own lane line dropped, and that nine crates leave; the plan still delivers nine (66 to 57). Its other two dependencies are used for other things and no words ask for them to be cut."
+    },
+    {
+     "id": "D6",
+     "summary": "No hook's rule, message or setting changes; constants change crates, not values",
+     "class": "within",
+     "why": "The request is about where code sits, not what it does."
+    },
+    {
+     "id": "D7",
+     "summary": "Before and after are read from replay.py with the after modeled, and the built result is confirmed by counting the manifests again",
+     "class": "within",
+     "why": "The task asks for replay.py before and after; both are run and recorded, and the count on the built tree checks the graph the modeled after assumed. If that count is not 57, the modeled saving no longer describes what was built and the replay is owed again."
+    },
+    {
+     "id": "D8",
+     "summary": "Not treated as performance work: no [perf] tag",
+     "class": "within",
+     "why": "The task line carries no such tag, and the plan still measures the saving the task names."
+    },
+    {
+     "id": "D9",
+     "summary": "The order: after T28; items, then readers and manifests, then the lists naming shared crates, then notes; one landing; a red exit ruled through arbiter-ask",
+     "class": "within",
+     "why": "T28 first is the task's own wait; the rest orders the work and leaves out nothing asked for."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1396,6 +1608,176 @@
     "ruled": "ask:EVERYTHING_RUNS_THROUGH_MAKE-format-close",
     "waived": []
    }
+  },
+  "T34": {
+   "section_sha256": "a17a9f291b79de9bf4ee11581827805b5fba4b88902d4dcea960d4758700c825",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "tool/apart.rs moves into tree_rules as a private module of ledger_hooks; three helpers of tool.rs are made public for it",
+     "class": "within",
+     "why": "The task line orders this move and the three helpers made public; RN-251 splits by who uses a part, and ledger_hooks is its one caller."
+    },
+    {
+     "id": "D2",
+     "summary": "mem_limit and memuse move whole, tests included, into a new gate crate l7r_gate_memory that names no project crate outside its tests",
+     "class": "within",
+     "why": "The task line asks for a crate of their own; where it sits and its name are left to the plan."
+    },
+    {
+     "id": "D3",
+     "summary": "Three constants (TOKENS, START_ROOM_MIB, START_STALL_PCT) go to shared/lane instead of moving with the memory code, taken as inside the task's bound 'stop where the move needs more than names made public'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the bound is passed: re-homing and renaming constants is more than making names public, and FR-001 has the task worked as its line says. But the bound is the session's wording, not the GM's, and stopping, or moving by names alone (67 crates above the new crate against 14), would defeat the purpose of RN-251, which is to split by who uses which part. Judged one by one: START_ROOM_MIB and START_STALL_PCT are read by the lane, so they go to their reader; TOKENS is the default of the lane's own setting, and its other readers, rustc and measure_sampler, build on the lane already. No value and no function's behavior changes, by the plan's own terms, and nothing asked for is left undone. The ruling covers these three constants only."
+    },
+    {
+     "id": "D4",
+     "summary": "No crate re-exports another; no guard rule or message and no constant's value changes",
+     "class": "within",
+     "why": "Keeps the task a move by use; nothing asked for is lost."
+    },
+    {
+     "id": "D5",
+     "summary": "apart.rs moves although the replay shows no saving from it alone (47 s more)",
+     "class": "within",
+     "why": "The task orders the move and RN-251 supports it; the plan states the measured result openly instead of dropping the piece or claiming the task line's figure."
+    },
+    {
+     "id": "D6",
+     "summary": "l7r-gate.sh's source list for l7r-rust and its test case gain the memory crate",
+     "class": "within",
+     "why": "Needed for the move to work: otherwise an edit of the new crate would run a stale kept build."
+    },
+    {
+     "id": "D7",
+     "summary": "Exits: on failure it is recorded and the task set down, a claim that it cannot be done going to the arbiter; done is 14 and 1 crates above, with the replay's modeled saving",
+     "class": "within",
+     "why": "Measured before and after with the replay as the task says; 14 is better than the 19 the task line expected."
+    },
+    {
+     "id": "D8",
+     "summary": "Answered as not performance work: a crate split whose saving is modeled by the replay, nothing compiled",
+     "class": "within",
+     "why": "The task line names the replay as its measure, and the plan says plainly that the saving is modeled."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "f9181ee75d6b9d7d327eb08352e45321eb8f392f90bb091358810b7e1930ca1a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "comment_form, ident_scope and test_files leave l7r_gate_core whole, with their tests, for one crate l7r_gate_comments",
+     "class": "within",
+     "why": "The cut by users RN-251 describes and the task line names; crates above the moved modules fall from 63 to 34 by the plan's replay."
+    },
+    {
+     "id": "D2",
+     "summary": "core does not re-export the moved modules; every reader names the new crate",
+     "class": "within",
+     "why": "A re-export would leave every dependent stale with the module and defeat the split's purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "the idle handout's cut out of l7r_queue is dropped, recorded as a declined lever",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line named two cuts and one is not made. The GM did not order this split: RN-251 asks to think 'in order to see whether we actually do want to do any more crate splitting', and the line lets a half go on the replay's measure. His test is disjoint dependencies, and here they are not cleanly so: kept.rs, which stays, names Verdict from what would move. The replay gives 882 modeled s of 400,932 (0.22%), under half the line's figure, and adds 197 crate builds. The saving is small, not absent, so 'does not show' overstates it; item 4 discloses the true figure."
+    },
+    {
+     "id": "D4",
+     "summary": "the saving is judged by the modeled replay, before and on the moved tree, with nothing compiled",
+     "class": "within",
+     "why": "The task line names 519 T23's replay.py as the measure, before and after."
+    },
+    {
+     "id": "D5",
+     "summary": "the hand-kept lists (closure table, launcher's hashed sources and its suite's case, crates' index) gain the new crate",
+     "class": "within",
+     "why": "What the move needs for everything to keep working; the line names the closure tables."
+    },
+    {
+     "id": "D6",
+     "summary": "no check's behavior or message changes",
+     "class": "within",
+     "why": "States the scope of a file move; the exit is the changed crates' tests, not a comparison of output, so it is no exactness standard."
+    },
+    {
+     "id": "D7",
+     "summary": "on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "Leaves the task open rather than relaxing it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "902167edc7f82135a2a3b21582e801d03dab1b796fd305dfce2da110393e8589",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The cut is by item, chosen by which crates name it: a file holding both is split, the used items move, the rest stays",
+     "class": "within",
+     "why": "RN-251 asks for a split by who uses the parts, not by lines; the task line says the same."
+    },
+    {
+     "id": "D2",
+     "summary": "A new crate l7r_lane_facts below the lane, not T28's l7r_paths",
+     "class": "within",
+     "why": "The task says to reuse T28's crate where it fits; the plan gives the measured reason it does not (27 crates above it against 67), which is RN-251's own disjoint-users reasoning."
+    },
+    {
+     "id": "D3",
+     "summary": "The list of what moves; stranded and its three field names, and the rest of the split files, stay in the lane",
+     "class": "within",
+     "why": "The task moves what the six crates need, and the list is drawn from what the six name; what stays is what they do not name."
+    },
+    {
+     "id": "D4",
+     "summary": "Every reader names the moved item in the new crate; the lane re-exports none",
+     "class": "within",
+     "why": "A re-export would keep dependents on the lane and defeat the split; nothing asked for is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "command_rules still stands above the lane through l7r_queue and l7r_guard_run_state, and is not one of the nine",
+     "class": "within",
+     "why": "The task asks that what command_rules needs of the lane move, which it does, its own lane line dropped, and that nine crates leave; the plan still delivers nine (66 to 57). Its other two dependencies are used for other things and no words ask for them to be cut."
+    },
+    {
+     "id": "D6",
+     "summary": "No hook's rule, message or setting changes; constants change crates, not values",
+     "class": "within",
+     "why": "The request is about where code sits, not what it does."
+    },
+    {
+     "id": "D7",
+     "summary": "Before and after are read from replay.py with the after modeled, and the built result is confirmed by counting the manifests again",
+     "class": "within",
+     "why": "The task asks for replay.py before and after; both are run and recorded, and the count on the built tree checks the graph the modeled after assumed. If that count is not 57, the modeled saving no longer describes what was built and the replay is owed again."
+    },
+    {
+     "id": "D8",
+     "summary": "Not treated as performance work: no [perf] tag",
+     "class": "within",
+     "why": "The task line carries no such tag, and the plan still measures the saving the task names."
+    },
+    {
+     "id": "D9",
+     "summary": "The order: after T28; items, then readers and manifests, then the lists naming shared crates, then notes; one landing; a red exit ruled through arbiter-ask",
+     "class": "within",
+     "why": "T28 first is the task's own wait; the rest orders the work and leaves out nothing asked for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

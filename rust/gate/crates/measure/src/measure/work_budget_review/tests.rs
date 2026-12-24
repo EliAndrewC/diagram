@@ -60,19 +60,7 @@ fn world(
         quote(polder)
     );
     crate::write_executable(&root.join("scripts/gates/l7r-gate.sh"), &script);
-    for args in [
-        &["init", "-q"][..],
-        &["config", "user.email", "t@t"],
-        &["config", "user.name", "t"],
-    ] {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(&*root)
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    }
+    l7r_gate_core::ci::fixtures::held(&root, &[]);
     std::fs::write(root.join(".gitignore"), "*.calls\n").unwrap();
     root
 }

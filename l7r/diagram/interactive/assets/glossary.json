@@ -27492,6 +27492,117 @@
    "soft style"
   ]
  },
+ "lime": {
+  "def": "Stone or oyster shell burned in a kiln, sold in lumps or as powder. Sifted and mixed with water it binds bricks and stone; mixed with paper or other fiber it makes plaster and whitens walls.",
+  "variants": [
+   "lime",
+   "lump lime",
+   "powdered lime",
+   "burnt lime",
+   "shell lime",
+   "stone lime"
+  ]
+ },
+ "constable": {
+  "def": "A low-ranking officer who patrolled and made arrests for a magistrate or other authority; in Edo the town magistrates' constables were foot samurai called doshin, serving under officers called yoriki.",
+  "variants": [
+   "constable",
+   "constables"
+  ]
+ },
+ "outcaste guard": {
+  "def": "A watchman of outcaste status, hired by a village or town in Edo-period Japan to keep watch; some seized thieves and arsonists and were rewarded for it. The town watchman of this kind was called a banta.",
+  "variants": [
+   "outcaste guard",
+   "outcaste guards"
+  ]
+ },
+ "tesaki": {
+  "def": "\"Hands\": the unofficial helpers whom Edo's constables used to find and seize criminals. The magistracy did not openly give them a wage.",
+  "variants": [
+   "tesaki",
+   "tesaki's"
+  ]
+ },
+ "okappiki": {
+  "def": "A name for the unofficial helpers of Edo's constables. The magistracy had forbidden the use of such men, but its constables went on employing them.",
+  "variants": [
+   "okappiki"
+  ]
+ },
+ "meakashi": {
+  "def": "A thief-taker. In Edo it was a name for the constables' unofficial helpers, who were officially forbidden; in some other towns, such as Hakata, he was an openly appointed man with a yearly wage.",
+  "variants": [
+   "meakashi"
+  ]
+ },
+ "thief-taker": {
+  "def": "A man whose work was to track down and seize criminals for a magistrate. In China he was one of the county's own runners; in Edo he was an unofficial helper of the constables.",
+  "variants": [
+   "thief-taker",
+   "thief-takers",
+   "thief-taker's",
+   "thief-takers'"
+  ]
+ },
+ "three patrols": {
+  "def": "The three groups of patrol constables in each of Edo's two town magistracies: the regular patrol, the extra patrol and the secret patrol.",
+  "variants": [
+   "three patrols"
+  ]
+ },
+ "Wuhu": {
+  "def": "A Chinese river port and county seat on the Yangzi in Anhui, upstream of Nanjing.",
+  "variants": [
+   "Wuhu"
+  ]
+ },
+ "Xiushui": {
+  "def": "A county of Zhejiang under the Qing dynasty, one of the two whose offices stood in the city of Jiaxing, between Hangzhou and Shanghai.",
+  "variants": [
+   "Xiushui"
+  ]
+ },
+ "Ganquan": {
+  "def": "A county of Jiangsu under the Qing dynasty, one of the two whose offices stood in the city of Yangzhou.",
+  "variants": [
+   "Ganquan"
+  ]
+ },
+ "duty unit": {
+  "def": "The share by which a ward of Edo or Osaka divided its costs and services among its house lots. A lot could count for more or less than one: an Edo ward of 30 lots served as 20 units in 1785.",
+  "variants": [
+   "duty unit",
+   "duty units"
+  ]
+ },
+ "labor levy": {
+  "def": "In Ming China, the services a county required of its inhabitants, and the account that listed them. By the 1590s Wanping county's levy set each post, such as a watchman's, at a yearly sum of silver for wages and food.",
+  "variants": [
+   "labor levy",
+   "labor levies"
+  ]
+ },
+ "Ladrones": {
+  "def": "The name English writers of the early 1800s gave the pirates of the coast near Canton.",
+  "variants": [
+   "Ladrones",
+   "Ladrone"
+  ]
+ },
+ "British factory": {
+  "def": "The British merchants' trading house at Canton; a factory in this older sense is a trading post, not a works.",
+  "variants": [
+   "British factory"
+  ]
+ },
+ "trivet": {
+  "def": "An iron stand, often on three legs, set over the coals of a brazier to hold a kettle or pot.",
+  "variants": [
+   "trivet",
+   "trivets"
+  ]
+ },
  "banner-bearer": {
   "def": "A man who carried the banner of a lord or a company, in battle or in a procession.",
   "variants": [
@@ -27528,6 +27639,18 @@
    "pavilion of admonition",
    "Shenming pavilion",
    "Shenming pavilions"
+  ]
+ },
+ "Sunpu": {
+  "def": "The castle town that is now the city of Shizuoka, southwest of Edo, where Tokugawa Ieyasu kept his residence after he had handed on the office of shogun.",
+  "variants": [
+   "Sunpu"
+  ]
+ },
+ "Kujukuri": {
+  "def": "A long, open sand beach on the Pacific side of the Boso peninsula, east of Edo, in what is now Chiba prefecture.",
+  "variants": [
+   "Kujukuri"
   ]
  }
 }

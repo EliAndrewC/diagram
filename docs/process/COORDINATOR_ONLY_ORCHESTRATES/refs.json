@@ -262,11 +262,11 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
     },
     {
-      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
-      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
@@ -312,6 +312,7 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -336,7 +337,7 @@
     "docs/records/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
     "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
     "docs/records/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
-    "docs/records/review-ledger/2026-12-104.md",
+    "docs/records/review-ledger/2026-12-122.md",
     "docs/records/review-ledger/2026-12-34.md",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
@@ -367,7 +368,7 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
-    "rust/guard/shared/lane/src/lane_wake/agent.rs",
+    "rust/guard/shared/lane_facts/src/agent.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
     "tests/hooks/test-coordinator-hooks.sh"
@@ -655,6 +656,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/shelf.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs"
     },
     {
@@ -683,7 +688,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/guard/shared/lane/src/lane_wake/agent/tests.rs"
+      "name": "rust/guard/shared/lane_facts/src/agent/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -2036,7 +2041,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
-      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {

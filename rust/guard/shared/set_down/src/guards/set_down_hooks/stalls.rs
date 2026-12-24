@@ -222,6 +222,7 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
 // work by `live` (the ids of the Stop's `background_tasks`) and whose own transcript has been silent past `bound`, in the order
 // of their ids; and how soon the next such builder still within the bound crosses it. An id with no transcript of its own, as a
 // shell, is never one. A read error names none, which errs toward silence as the idle check's other readers do.
+// PROCESS: SESSION_SET_DOWN_CHECKED
 pub(super) fn stalled(
     transcript: &Path,
     root: &Path,
@@ -288,8 +289,8 @@ pub(super) fn stalled(
             since: since
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
-            capped: l7r_lane::context::context(&file)
-                .is_some_and(|c| c >= l7r_lane::context::CAP_TOKENS),
+            capped: l7r_lane_facts::context::context(&file)
+                .is_some_and(|c| c >= l7r_lane_facts::context::CAP_TOKENS),
         });
     }
     found

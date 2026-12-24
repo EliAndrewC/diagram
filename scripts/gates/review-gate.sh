@@ -26,7 +26,8 @@ set -uo pipefail
 # GUARD_EDIT_OK: THREE DOTS, the merge base (2026-09-26). The gate runs BEFORE sync-with-main's locked pull, and a
 # two-dot `git diff origin/main..HEAD` compares TREES - so every map another session pushed since this clone last
 # synced read as this clone's change, and a tooling push was refused over five maps it never touched.
-RANGE="${1:-origin/main...HEAD}"
+RANGE="${1:-$("$(dirname "${BASH_SOURCE[0]}")/work-range.sh")}"
+[ -n "$RANGE" ] || { echo "review-gate: no range to read - scripts/gates/work-range.sh printed none" >&2; exit 1; }
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT" || exit 0
 
@@ -121,6 +122,7 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # GUARD_EDIT_OK: the GM 2026-10-10 withdrew filed feature 345 and this check refused the status edit. A spec WITHDRAWN
   # or SUPERSEDED with no tasks.md was never implemented, so it owes no verdict either; one that was planned keeps owing it.
   # The trial form's exemption (438) went with the form (502 T20): a brief that still says `**Form**: trial` owes as any spec does.
+  # PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review
   # A VERDICT, not a MENTION (feature 156, 2026-08-29). The check used to be a bare `grep FAITHFUL`,
   # which two shapes satisfied without a review having passed: a spec whose only occurrence is "NOT
   # FAITHFUL" - i.e. one a reviewer REJECTED - and a spec whose prose merely discusses the word. So
@@ -129,11 +131,13 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # proves the RECORD exists, never that the review was good. Measured against all 56 specs in the
   # repository when it was written - 71 of 71 unchanged, and it is the guard's own "match INVOCATIONS
   # not mentions" rule finally applied to itself.
+  # PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
   # GUARD_EDIT_OK: feature 379 amendment 2 (the GM 2026-10-10: "things should go to the arbiter at the point where they were
   # previously coming to me") - past five rounds the round arbiter rules on a spec review, and its accept or process-fault
   # stands in for the FAITHFUL verdict (the ruling reaches the GM only as a kept for_gm question, feature 432); without this the ruling could not bind
   # only a ruling on the spec AS IT READS NOW (the ruling carries the spec's hash; plan review round 2): an amended spec is
   # never passed on an old ruling, whichever clone pushes it
+  # PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
   # ONE READING OF THE VERDICT (feature 442): the FAITHFUL line and the arbiter's standing ruling, asked of `l7r-gate arbiter spec-verdict`,
   # the function the merge's feature-complete check (`rust/gate/crates/ci/src/ci/features.rs`) asks too - two readings drifted twice (features 387, 440)
   # GUARD_EDIT_OK: 468 T13 - ONE READING OF WHAT A SPEC OWES: the exemptions above (filed, withdrawn or superseded) and the

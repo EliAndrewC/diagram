@@ -154,3 +154,5 @@ Ten, the cap. Each image is https://dl.ndl.go.jp/pid/PID/1/IMAGE; the hash is it
 FOR THE MERGE (S2's lines stand, Bakin's among them): `horimono-saiku-hikae-1862-ndl`, held by other trees: add https://dl.ndl.go.jp/pid/2560700/1/8 and https://dl.ndl.go.jp/pid/2560710/1/18 to its citation line; to Used for, "what fine sword guards cost in Edo in the 1860s". This settles S2's guard item.
 
 WAITS ON: none new. FOR A CORRECTION TASK: S2's stand.
+
+Task T04 closes these lines in `qa-handoff-3.md`.

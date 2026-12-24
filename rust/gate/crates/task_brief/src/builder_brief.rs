@@ -2,7 +2,7 @@
 // rules that stand only in a file the coordinating session must load and remember (`scripts/container/builder-brief.md`) are broken
 // with nothing refusing. It sizes the brief FIRST, then takes the task's tree from the pool (`builder_tree`, whose refusals are
 // this command's) and prints the block for the brief's kind, ready to paste at the head of a brief. The block's first line is the
-// marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane::builder_brief`).
+// marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane_facts::builder_brief`).
 //
 // A BUNDLE - `T=a,b`, several tasks one builder builds in one tree - is briefed where `make builder-tree T=a,b` hands a tree out
 // for it. The marker names the tasks joined by commas and each task's line is read. A tree that some of them already hold without
@@ -11,7 +11,7 @@
 // REFUSED, each printing the command to run instead, BEFORE any tree is taken:
 // - `JOBS` past three (`JOBS_MAX`);
 // - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob);
-// - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane::builder_brief::mechanism`, shared with the queue): that is
+// - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane_facts::builder_brief::mechanism`, shared with the queue): that is
 //   two builders, `build-half` then `closing-half`. `SIZING_OK="<reason>"` passes this one refusal alone, for a line that names a
 //   guard or a command it only repairs.
 // - A DEPARTURE FROM THE SCHEDULING POLICY: the work asked for ranks below the policy's pick by its class or its feature's form
@@ -48,14 +48,15 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_lane::builder_brief::{
-    measurement, mechanism, oversize, scratch, Marker, Oversize, AGENT, JOBS_MAX, KINDS,
-    MEASURES_MAX,
+use l7r_lane_facts::knobs::Reuse;
+use l7r_lane_facts::{
+    builder_brief::measurement, builder_brief::mechanism, builder_brief::oversize,
+    builder_brief::scratch, builder_brief::Marker, builder_brief::Oversize, builder_brief::AGENT,
+    builder_brief::JOBS_MAX, builder_brief::KINDS, builder_brief::MEASURES_MAX,
 };
-use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
-use l7r_records::features::{lookup, marks};
+use l7r_records::features::marks;
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -94,10 +95,7 @@ struct Ask<'a> {
 // The path from `tree`'s root of the feature directory named `name`, wherever it stands there; the old layout's path where it
 // stands nowhere.
 fn home_in(tree: &Path, name: &str) -> String {
-    lookup::dir_named(tree, name).map_or_else(
-        || lookup::old_path(name, "").trim_end_matches('/').to_owned(),
-        |d| lookup::place_of(&d).1,
-    )
+    l7r_records::features::spec_dir::rel(tree, name)
 }
 
 fn refused(why: String) -> Reply {
@@ -182,7 +180,7 @@ fn logged(
     line["reuse"] = json!(reuse.word());
     // the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so that a later
     // switch is never applied to this task; a line with none reads as develop-to-main
-    line["tier"] = json!(l7r_lane::tiers::review_tier_at(tree).word());
+    line["tier"] = json!(l7r_lane_facts::knobs::review_tier_at(tree).word());
     if hand {
         line[run_held::HAND] = json!(true);
     }
@@ -319,7 +317,7 @@ fn block(
     };
     // THE REVIEW TIER: past the builder's, a builder edits, runs the first tier and commits with a Decisions list - no plan
     // section, `make decide` or plan review, the tier's batched review reading the list instead
-    let tier = l7r_lane::tiers::review_tier_at(tree);
+    let tier = l7r_lane_facts::knobs::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
         format!(
@@ -657,7 +655,7 @@ pub(crate) fn hinted(
     };
     for t in read {
         // another feature's task of a repair spanning features: `<feature>:<task>`, its line read in its own feature
-        let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+        let (f, id) = l7r_base::names::own(key.as_str(), t.as_str());
         let line = if f == key {
             task_line(&all, id).ok_or_else(|| unlined((cwd, &clone), &name, &key, id, env.staged))
         } else {
@@ -819,7 +817,7 @@ pub(crate) fn hinted(
     let reuse = if repair.is_some() {
         Reuse::Fresh
     } else {
-        l7r_lane::tiers::builder_reuse_at(&tree)
+        l7r_lane_facts::knobs::builder_reuse_at(&tree)
     };
     logged(
         &a,
@@ -870,7 +868,7 @@ pub(crate) fn hinted(
                     // a pending entry is ours where it names one of these tasks, `<feature>:<task>` in its own feature
                     &|feature: &str, task: &str| {
                         lines.iter().any(|(t, _)| {
-                            let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+                            let (f, id) = l7r_base::names::own(key.as_str(), t.as_str());
                             id == task && (feature == f || feature.starts_with(&format!("{f}-")))
                         })
                     },

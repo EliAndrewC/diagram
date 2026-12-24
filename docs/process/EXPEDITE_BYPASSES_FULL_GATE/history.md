@@ -36,3 +36,12 @@
 - **Reopens**: the process review ruling on what may land before its full gate.
 - **Measurements**: the commits that name the escape
   - `2026-12-22T22-18-38Z`: one, the commit that added it; a push's own use is not kept in git
+
+## A chance test's fix behind the batches it mends (2026-12-24, 526 T42)
+
+- **Weighed**: a fix waiting on `staging` for its promotion, whose batches its own fault turned red, against `develop` moved to it ahead of
+  the others.
+- **Taken**: `develop_for_chance_red` and `develop_tests_first`. The GM's words are in `specs/526-lane-builder-followups-16/request.md`,
+  "2026-12-24: a fix of a flaky test put onto develop at once". It was done by hand that day (commits 09c9f7c63d and cf93afcade).
+- **Rejected**: the tests run with promotion stopped: a fix that proved red would have cost promotion its run for nothing.
+- **Reopens**: a fix put on `develop` so that turned a later batch red.

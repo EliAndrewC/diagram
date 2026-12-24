@@ -1,14 +1,15 @@
 // The hand-in's own ledger rows, written into its tree.
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::put;
 
 use super::super::super::tests::has;
+use super::super::tests::begun;
 use super::written;
 
 fn tree(tag: &str) -> TempDir {
     let dir = TempDir::new(tag);
-    git(&dir, &["init", "-q"]);
+    begun(&dir);
     put(
         &dir,
         "specs/900-flow/tasks.md",

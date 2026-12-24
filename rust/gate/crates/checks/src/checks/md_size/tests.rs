@@ -23,6 +23,7 @@ fn at_base(tag: &str, files: &[(&str, &str)]) -> l7r_base::tempdir::TempDir {
     dir
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.bar_refused.
 #[test]
 fn an_under_bar_md_grown_past_the_bar_is_refused_naming_a_split_or_a_roll_over() {
     let dir = at_base("under", &[("docs/a.md", "short")]);
@@ -45,6 +46,7 @@ fn an_under_bar_md_grown_past_the_bar_is_refused_naming_a_split_or_a_roll_over()
     );
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.bar_refused.
 #[test]
 fn a_new_md_over_the_bar_is_refused_committed_or_not_and_an_untouched_one_is_not_judged() {
     let dir = at_base("new", &[("old.md", &bytes(CAP + 5))]);
@@ -60,6 +62,7 @@ fn a_new_md_over_the_bar_is_refused_committed_or_not_and_an_untouched_one_is_not
     assert_eq!(run(&dir).code, 0);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.baseline_shrinks.
 #[test]
 fn a_baseline_file_may_not_grow_past_its_row_and_may_shrink_and_regrow_to_it() {
     let row = format!("{{\"file\":\"dev/big.md\",\"bytes\":{}}}\n", CAP + 100);
@@ -79,6 +82,7 @@ fn a_baseline_file_may_not_grow_past_its_row_and_may_shrink_and_regrow_to_it() {
     assert_eq!(run(&dir).code, 0, "regrowing to its row");
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.appender_rolls.
 #[test]
 fn a_declared_file_whose_tool_does_not_roll_yet_is_held_to_its_row_or_the_bar_naming_its_task() {
     let rows = "{\"file\":\"dev/ledger.md\",\"rolls\":false,\"task\":\"485 T07\"}\n{\"file\":\"research/to-download.md\",\"rolls\":false,\"task\":\"486 T01\"}\n";
@@ -117,6 +121,7 @@ fn a_declared_file_whose_tool_does_not_roll_yet_is_held_to_its_row_or_the_bar_na
     assert_eq!(run(&dir).code, 0);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.appender_rolls.
 #[test]
 fn each_file_of_a_rolling_series_is_held_within_the_bar() {
     let rows = "{\"file\":\"specs/*/tasks-done*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
@@ -144,6 +149,7 @@ fn each_file_of_a_rolling_series_is_held_within_the_bar() {
 
 // Two sides each appending within the bar to one ledger part merge by row into a part over it - the last part, or one the other side
 // already rolled past - which is let through once, up to what two sides within the bar can merge to.
+// Asserts MARKDOWN_SIZE_CAPPED.merge_passes_once.
 #[test]
 fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
     let rows =
@@ -206,6 +212,7 @@ fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
     );
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.baseline_shrinks.
 #[test]
 fn a_moved_baseline_file_keeps_its_row_once_the_row_names_its_new_path() {
     let row = format!("{{\"file\":\"dev/big.md\",\"bytes\":{}}}\n", CAP + 100);
@@ -238,6 +245,7 @@ fn a_moved_baseline_file_keeps_its_row_once_the_row_names_its_new_path() {
         .contains("docs/big.md is 20,101 bytes, past the 20,100"));
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.baseline_shrinks.
 #[test]
 fn the_baseline_only_shrinks_against_the_base() {
     let row = |f: &str, n: usize| format!("{{\"file\":\"{f}\",\"bytes\":{n}}}\n");
@@ -273,6 +281,7 @@ fn the_baseline_only_shrinks_against_the_base() {
     assert_eq!(run(&dir).code, 0, "a row lowered");
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.baseline_shrinks.
 #[test]
 fn a_row_naming_no_file_or_not_parsing_is_refused() {
     let dir = at_base("rows", &[]);
@@ -370,6 +379,7 @@ fn the_check_answers_by_name() {
 
 // `make static`'s run judges every tracked .md, touched or not, each held as a change would hold it: an unlisted file
 // to the bar, a baseline file to its row, a rolling part to what a merge may take it to.
+// Asserts MARKDOWN_SIZE_CAPPED.bar_refused.
 #[test]
 fn with_all_every_tracked_md_is_judged_touched_or_not() {
     let rows = format!(
@@ -423,6 +433,7 @@ fn with_all_every_tracked_md_is_judged_touched_or_not() {
 
 // A rolling file that was over the bar when the check began holds to its baseline row: an edit in place (a path sweep) passes, an append
 // past the row is refused.
+// Asserts MARKDOWN_SIZE_CAPPED.baseline_shrinks.
 #[test]
 fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     let row = format!(
@@ -454,6 +465,7 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
 
 // A feature's open tasks.md and plan.md are rolled over by their one writer onto `staging` alone, after its merge, so a clone's or a
 // builder's copy past the bar is not judged. Their rolled parts still are, `make plan-split` named for a plan part.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
 fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -498,6 +510,7 @@ fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_par
 
 // A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split`; a file of that name under
 // another folder is named the plain split.
+// Asserts MARKDOWN_SIZE_CAPPED.bar_refused.
 #[test]
 fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     let row = format!(
@@ -526,6 +539,7 @@ fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
 // The tree's own rows declare a plan's parts a rolling series, its roll-over the hand-in's and `make plan-split`'s: a part a section was
 // appended to past the bar is refused naming that roll-over, not told to split by topic; a part's merge overflow is let through once as
 // any rolling file's is.
+// Asserts MARKDOWN_SIZE_CAPPED.appender_rolls.
 #[test]
 fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -552,6 +566,7 @@ fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
 
 // A process ident's history.md past the bar is named its roll-over - its oldest entries moved whole into `history/<nn>.md` parts, which
 // every reader of the history reads before it - not told to split by topic.
+// Asserts MARKDOWN_SIZE_CAPPED.bar_refused.
 #[test]
 fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
     let dir = at_base("history", &[("docs/process/SOME_RULE/history.md", "short")]);
@@ -583,6 +598,7 @@ fn a_feature_s_files_are_known_in_either_layout() {
 
 // A rolling part born since the base has no copy there, so its two sides' union past the bar is let through, up to twice the bar, as one
 // from a copy within the bar is; one moved from a path past the bar at the base is no such part.
+// Asserts MARKDOWN_SIZE_CAPPED.merge_passes_once.
 #[test]
 fn a_rolling_part_the_base_lacks_is_let_through_as_a_merge_s_overflow() {
     let rows = "{\"file\":\"ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";

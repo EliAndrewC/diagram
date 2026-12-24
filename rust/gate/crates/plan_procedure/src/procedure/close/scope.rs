@@ -13,7 +13,7 @@
 // Any other file is refused unless it is the same file once its comments are taken out ([`commented`]), read as a light tree's hand-in
 // and `make builder-checks` read it (`comment_form::only`), so that no change is a comment to one and code to the other; and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
 // out is the conversion's work too), is a test file of one that does, states a rule of it in an `Asserts` line, or is declared in
-// the queue entry's `files=`. `l7r_gate_core::ident_scope` finds those files, as it does for the opening check. A binary change, or
+// the queue entry's `files=`. `l7r_gate_comments::ident_scope` finds those files, as it does for the opening check. A binary change, or
 // a change of a file whose kind has no comment form, is never comment-only.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
@@ -40,8 +40,9 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::comment_form::only::same_code;
-use l7r_gate_core::ident_scope::{self, asserts, cites};
+use l7r_gate_comments::comment_form::only::same_code;
+use l7r_gate_comments::ident_scope::{self, asserts, cites};
+use l7r_gate_comments::test_files;
 use l7r_lane::queue_line;
 use l7r_records::ledger::{self, folder};
 
@@ -474,9 +475,10 @@ struct Work<'a> {
 }
 
 impl Work<'_> {
-    // The files of `diff` stating a rule of the ident, where every file of it is put in scope by its path, the queue's `files=`, its own
-    // `PROCESS:` or `Asserts` line at the new revision, or is read by another rule ([`out_of_scope_at`]). None where some file is told
-    // in or out only by the citing files of the whole tree. The baseline is one such, since its prune may ask where a setting moved to.
+    // The files of `diff` that cite the ident or state a rule of it at either revision, where every file of it is told in or out of scope
+    // by its path, the queue's `files=` or its own lines, or is read by another rule ([`out_of_scope_at`]). None where some file is told
+    // only by the citing files of the whole tree: a file that may be a test of one of them, a binary one, and the baseline, since its
+    // prune may ask where a setting moved to. Any other file with no such line is no citing file's, so it stands out of scope.
     fn told(&self, root: &Path, diff: &str, next: &[String]) -> Option<Vec<String>> {
         let scope = Scope {
             ident: self.ident,
@@ -499,14 +501,20 @@ impl Work<'_> {
             if scope.declared(p) {
                 continue;
             }
-            let text = git(root, &["show", &format!("{}:{p}", self.revs.1)])?;
-            if cites(&text, self.ident) {
+            let at = |rev: &str| git(root, &["show", &format!("{rev}:{p}")]).unwrap_or_default();
+            let now = at(self.revs.1);
+            if cites(&now, self.ident) {
                 continue;
             }
-            if f.binary || !asserts(&text, self.ident) {
+            let was = at(self.revs.0);
+            let says = |t: &str| asserts(t, self.ident) || cites(t, self.ident);
+            let named = says(&was) || says(&now);
+            if f.binary || (!named && test_files::may_be(p)) {
                 return None;
             }
-            stating.push(f.path);
+            if named {
+                stating.push(f.path);
+            }
         }
         Some(stating)
     }
@@ -676,11 +684,10 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
     let same = touched
         .into_iter()
         .filter(|(x, path, removed)| {
-            let ran = Command::new(&script)
-                .args(["check", "process-idents", "--refs", x])
-                .arg(&aside)
-                .output()
-                .is_ok_and(|o| o.status.success());
+            let mut run = Command::new(&script);
+            run.args(["check", "process-idents", "--refs", x])
+                .arg(&aside);
+            let ran = l7r_base::spawn::output(&mut run).is_ok_and(|o| o.status.success());
             let same = ran
                 && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|stood| {
                     std::fs::read_to_string(aside.join(path)).is_ok_and(|now| {

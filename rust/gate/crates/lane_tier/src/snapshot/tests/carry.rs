@@ -159,6 +159,18 @@ fn a_cut_holding_a_stuck_revert_snapshots_through_the_repairs_the_chain_holds_af
     let _ = (f18, x50);
 }
 
+// T18's repair ejected in its turn and mended under a task T18 never had: the cut is carried through the mend.
+#[test]
+fn a_cut_is_carried_through_the_repair_of_an_ejected_repair() {
+    let (w, [x18, ..], r18, _) = incident("carry-repair-of-repair");
+    let f18 = hand(&w, "T18", "t18.txt", &[], Some("r1"));
+    let f66 = hand(&w, "T66", "t66.txt", &[], Some("r3"));
+    let _gone = eject(&w, &f18, "T18", "t18.txt", "r4");
+    let mend = hand(&w, "T80", "t18.txt", &[], Some("r4"));
+    step_once(&w);
+    assert_eq!(snapshots(&w), [mend], "{x18} {r18} {f66}");
+}
+
 #[test]
 fn a_cut_already_run_red_is_not_run_again_when_staging_moves() {
     let (w, _, r18, _) = incident("carry-ran-red");

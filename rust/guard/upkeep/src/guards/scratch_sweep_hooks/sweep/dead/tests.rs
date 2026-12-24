@@ -200,6 +200,7 @@ fn world() -> (TempDir, Config) {
     put(&c.proc.join("1/comm"), "bash\n");
     c.space = Some((1000, 900));
     c.lock_wait = 60.0;
+    c.cargo_wait = 60.0;
     (base, c)
 }
 
@@ -240,19 +241,21 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     // cargo holds the profile's lock
     let cargo = l7r_base::tool::flock_within(&p.join(".cargo-lock"), 60.0);
     let cargo = cargo.unwrap().unwrap();
+    c.cargo_wait = 0.02;
     let held = run(&mut c, "dead");
     assert!(held.stdout.contains("0 entries"), "{}", held.stdout);
     assert_eq!(standing(&dead_of(&p)), vec![true; 11]);
     let next = due(&c, now + RETRY * 2);
     assert!(next && moved(&c), "left for the next start");
     drop(cargo);
+    c.cargo_wait = 60.0;
     // the tree takes other code between the plan and the removal
     let at = c.mirror.join(".worktrees/b1/rust/Cargo.lock");
     let lock = Lock::read(at.clone()).unwrap();
     let units = plan(&p, &lock);
     assert_eq!(units.len(), 3);
     put(&at, OLD);
-    assert_eq!(remove(&p, &lock, units), (0, false));
+    assert_eq!(remove(&p, &lock, units, 60.0), (0, false));
     assert_eq!(standing(&dead_of(&p)), vec![true; 11]);
     put(&at, NEW);
     let listed = run(&mut c, "dead-dry");
@@ -347,7 +350,7 @@ fn a_manifest_written_makes_the_tree_due_and_stops_a_sweep_under_way() {
     let units = plan(&p, &lock);
     assert_eq!(units.len(), 2);
     write(9);
-    assert_eq!(remove(&p, &lock, units), (0, false));
+    assert_eq!(remove(&p, &lock, units, 60.0), (0, false));
     assert_eq!(standing(&live_of(&p)), vec![true; 9]);
 }
 

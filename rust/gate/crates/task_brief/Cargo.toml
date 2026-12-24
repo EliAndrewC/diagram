@@ -20,6 +20,7 @@ readers = [
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_plan_procedure = { path = "../plan_procedure" }
@@ -34,6 +35,7 @@ l7r_records = { path = "../../../guard/shared/records" }
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 

@@ -46,15 +46,21 @@ impl Repo {
         said(rows.join("\n"))
     }
 
-    // `tag -a <name> -m <message>`: a tag of its own on HEAD.
+    // `tag -a <name> -m <message>`: a tag of its own on HEAD; `tag <name>`: a name of HEAD's commit alone.
     pub fn tag(&mut self, args: &[&str]) -> Said {
         let named = valued(args, "-m").1;
-        assert!(matches!(named[..], ["-a", _]), "the test's git in memory");
-        let name = format!("refs/tags/{}", named[1]);
+        let known = matches!(named[..], ["-a", _]) || (named == args && args.len() == 1);
+        assert!(known, "the test's git in memory");
+        let tag = named[named.len() - 1];
+        let name = format!("refs/tags/{tag}");
         if self.refs.contains_key(&name) {
-            return refused(128, format!("fatal: tag '{}' already exists", named[1]));
+            return refused(128, format!("fatal: tag '{tag}' already exists"));
         }
         let on = self.commit_of("HEAD").unwrap().id.clone();
+        if named.len() == 1 {
+            self.refs.insert(name, on);
+            return fails(0);
+        }
         let id = id_of(&("tag", &name, &on));
         self.tagged.insert(id.clone(), on);
         self.refs.insert(name, id);

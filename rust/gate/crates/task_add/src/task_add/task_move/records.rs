@@ -164,7 +164,7 @@ pub(crate) fn repair(
         .map(str::to_owned)
         .collect();
     let of = |t: &str| -> Option<(String, String)> {
-        let (k, id) = t.split_once(':').unwrap_or((closing, t));
+        let (k, id) = l7r_base::names::own(closing, t);
         (k == closing)
             .then(|| moved.get(&id_key(id)).cloned())
             .flatten()

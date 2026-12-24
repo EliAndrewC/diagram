@@ -8,7 +8,7 @@
 // failed `exec`'s ([`errored`]), is started again after [`ERROR_WAIT_S`].
 //
 // A start also waits until the memory in use is under a line set below the containers' memory cap (`Use::handout_line` in
-// `l7r_base::memuse`), since what killed the runner may have been a lack of memory. That line keeps the tier's own peak in reserve
+// `l7r_gate_memory::memuse`), since what killed the runner may have been a lack of memory. That line keeps the tier's own peak in reserve
 // while the tier is not running, so there is room for the restart.
 //
 // Each outcome is a `restart` line of the tier's in the lane's log, naming the dead pid, the new one, the reading and the line.
@@ -17,8 +17,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::memuse;
 use l7r_gate_core::Reply;
+use l7r_gate_memory::memuse;
 use serde_json::{json, Value};
 
 // The event of the line this module writes.
@@ -184,7 +184,7 @@ pub fn with<'a>(
     let exe = std::env::current_exe().unwrap_or_default();
     move || {
         let staged =
-            l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
+            l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
         let start = live_start(common, &exe);
         let ask = Ask {
             common,

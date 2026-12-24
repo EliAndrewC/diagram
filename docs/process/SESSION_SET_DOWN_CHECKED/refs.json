@@ -1,0 +1,391 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/holds.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/holds.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.read_error_passes"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.runner_counted"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.said_once"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/builders.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.runner_counted"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.coordinator_only"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
+      "citation": "# PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/history.md",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/task_tick/src/set_down.rs",
+    "rust/gate/crates/task_tick/src/set_down/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/holds.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/builders.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/gm_wait.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
+    "scripts/hooks/l7r-hook",
+    "tests/hooks/test-set-down-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "385 T70"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "451 T65"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "451 T102"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "451 T171"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "451 T183"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "468 T81"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "470 T110"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "477 T507"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "494 T46"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "500 T29"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "524 T53"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "524 T96"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/set_down/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/kept.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "name": "tests/hooks/test-set-down-hooks.sh"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "name": "docs/process/BUILDER_SCHEDULING_POLICY"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "name": "docs/process/COORDINATOR_KEPT_AWAKE"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/holds.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.read_error_passes"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.runner_counted"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.said_once"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/builders.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.runner_counted"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.coordinator_only"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.read_error_passes"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/gm_wait.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.coordinator_only"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.runner_counted"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.said_once"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
+      "rule": "SESSION_SET_DOWN_CHECKED.idle_check_says"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.active_silent"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.held_unnamed"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.read_error_passes"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.running_read_in_order"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.said_once"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
+    }
+  ]
+}

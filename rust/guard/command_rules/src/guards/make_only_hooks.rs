@@ -48,11 +48,11 @@ const GUARD_NAMES: [&str; 6] = [
     "switches.json",
     "work-budget.json",
 ];
-// What else makes a command worth walking: the guards' own sources, whose names are directories, a manifest and two scripts, not
+// What else makes a command worth walking: the guards' own sources, whose names are directories, a manifest and three scripts, not
 // suffixes. A write is never cleared by one of these names, as it can be by one of `GUARD_NAMES`: a `.rs` file overrules a pattern only
 // where the walk placed it in scratch, and only for its own statement. `l7r-hook` is the launcher's whole name, distinct enough to
 // screen by.
-const SOURCE_NAMES: [&str; 12] = [
+const SOURCE_NAMES: [&str; 13] = [
     "guard/src",
     "guard/shared",
     "guard/run_state",
@@ -64,6 +64,7 @@ const SOURCE_NAMES: [&str; 12] = [
     "guard/tree_rules",
     "Cargo.toml",
     "l7r-guard.sh",
+    "l7r-kept.sh",
     "l7r-hook",
 ];
 // The tools that change a file's mode, times or directory but never its text: a guard file `chmod +x`ed is not rewritten.
@@ -977,7 +978,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), PathBuf::from);
+    let tree =
+        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
     judge(event, session, &Ctx { tree, here })
 }
 

@@ -25,6 +25,7 @@ fn rule(c: &Path, feature: &str, trigger: &str, ruling: &str, what: &str, utc: &
 
 // The rulings that hold a feature read as holds, and those that send its work on do not. The newest set-down ruling decides.
 // Another feature's trigger and an unreadable log hold nothing.
+// Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
     let (_dir, c, _tr) = world("holds", "no");
@@ -121,6 +122,7 @@ fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
 
 // The idle check names an open task until a ruling holds the feature, and then says nothing. While a builder runs it says
 // nothing.
+// Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_held_feature_is_never_named_by_the_idle_check() {
     let (_dir, c, tr) = world("held", "no");
@@ -153,6 +155,7 @@ fn a_held_feature_is_never_named_by_the_idle_check() {
 // A task that a ruling holds by name is never named. The do-not-start clause of the newest set-down ruling holds the tasks it
 // names: here T150 to T158 are never the idle check's next, and T171, which the clause does not name, is. With only held tasks
 // open the check is silent. A later set-down ruling ends the hold, as it ends a feature's.
+// Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
     let (_dir, c, tr) = world("named-hold", "no");
@@ -199,6 +202,7 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
 // The idle check (`l7r-guard --idle-check`) is silent for a sub-agent's stop and for a Stop whose `background_tasks` names a run.
 // The harness's empty list is taken at its word over the transcript's reading. It is silent where the transcript gained a turn
 // while it waited, and else says the set-down block.
+// Asserts SESSION_SET_DOWN_CHECKED.active_silent.
 #[test]
 fn the_idle_check_speaks_only_when_idle_with_work() {
     let (_dir, c, tr) = world("idle", "no");
@@ -226,6 +230,7 @@ fn the_idle_check_speaks_only_when_idle_with_work() {
 
 // While the idle check waits, a prompt, a notice or a reply in the transcript is a turn: silent. A turn's own end records
 // (`system`) and a line that is no record are none. A transcript that cannot be opened reads as no turn.
+// Asserts SESSION_SET_DOWN_CHECKED.active_silent.
 #[test]
 fn a_turn_while_the_idle_check_waits_silences_it() {
     let (_dir, c, tr) = world("turned", "no");
@@ -250,6 +255,7 @@ fn a_turn_while_the_idle_check_waits_silences_it() {
 }
 
 // A reply written while the idle check waits silences `idle_check` itself, not only its reader.
+// Asserts SESSION_SET_DOWN_CHECKED.active_silent.
 #[test]
 fn a_reply_during_the_idle_check_s_wait_silences_it() {
     let (_dir, c, tr) = world("turned-live", "no");
@@ -281,6 +287,7 @@ fn only_the_session_s_own_dispatch_is_session_dispatched() {
 
 // The wait is the knob's: seven seconds asked of the clock, once, before the block is said. The clock is the machine's own, with
 // a real wait, unless a test's table stands in for it.
+// Asserts SESSION_SET_DOWN_CHECKED.idle_check_says.
 #[test]
 fn the_idle_check_waits_its_seconds() {
     use super::super::Procs as _;
@@ -305,6 +312,7 @@ fn the_idle_check_waits_its_seconds() {
 
 // A session the lane's runner started, known by its environment marker (`l7r_lane::lane_wake::agent`), is no coordinator, as a
 // subagent is not: the idle check that would wake the coordinator says nothing to it.
+// Asserts SESSION_SET_DOWN_CHECKED.coordinator_only.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     let (_dir, c, tr) = world("runner-agent", "no");
@@ -312,23 +320,24 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
     assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = idle_check_with(&input, &table(&[&[]], &[]));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     assert_eq!(said, None);
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = idle_check_with(&input, &table(&[&[]], &[]));
     drop(builder);
     assert_eq!(child, None);
     // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
-    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let _main = l7r_lane_facts::agent::testkit::hook(false);
     assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
 }
 
 // A headless `claude -p` session (`CLAUDE_CODE_ENTRYPOINT=sdk-cli`) ends when its turn does, so nothing is left to wake and its
 // process would only stay up for the wait. The check returns at once and never asks the clock for its wait. An interactive
 // session's still waits and speaks.
+// Asserts SESSION_SET_DOWN_CHECKED.coordinator_only.
 #[test]
 fn a_headless_session_is_neither_waited_for_nor_woken_idle() {
     let (_dir, c, tr) = world("headless", "no");

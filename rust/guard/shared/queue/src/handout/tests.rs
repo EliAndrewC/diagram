@@ -20,6 +20,7 @@ fn pick(tasks: &[&str], repair: bool) -> Pick {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn the_count_refuses_all_but_an_owed_repair_s_own() {
     assert!(!counted(1, 2, || unreachable!()));
@@ -50,9 +51,11 @@ fn owe(common: &Path) {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     let dir = TempDir::new("handout-refusal");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -134,6 +137,7 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
 #[test]
 fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
     let dir = TempDir::new("handout-refusal-read");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -160,22 +164,13 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
 // At the count, the task whose line cites its feature's open round-arbiter tooling fix builds it and passes, as an owed
 // repair's own does, since that fix refuses the hand-ins of the builders holding the trees; any other task of the feature is refused.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     let dir = TempDir::new("handout-fix-task");
     let clone = dir.join("c");
     let common = clone.join(".git");
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
     std::fs::create_dir_all(&clone).unwrap();
     git(&["init", "-q"]);
     put(
@@ -218,9 +213,11 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
 // A light pick is asked against the light trees alone - served at a full Rust count, refused at the light one - and a
 // repair of a light task is light as its task is, passing the light count where the lane owes it, as it passes the Rust one.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+// Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn a_light_pick_meets_the_light_count_alone() {
     let dir = TempDir::new("handout-light");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();

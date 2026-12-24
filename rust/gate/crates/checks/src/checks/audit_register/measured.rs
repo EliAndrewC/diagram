@@ -7,7 +7,6 @@
 // `levers-two`. Only what the delta adds is judged: a measurement that already stands is not refused at a push that adds no file to it.
 
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 use std::path::Path;
 
 use super::detect::Head;
@@ -128,17 +127,14 @@ pub(super) fn judge(
     (added.len(), unnamed)
 }
 
-// The refusal's lines for the measurements no entry names: each one, then the two places its entry goes.
-pub(super) fn refusal(unnamed: &[String]) -> String {
-    if unnamed.is_empty() {
-        return String::new();
-    }
-    let mut err = String::new();
-    for unit in unnamed {
-        let _ = writeln!(err, "audit-register: REFUSED - this delta saves the measurement `{unit}` that no entry names (451 T320: a measurement does not sit without its decision)");
-    }
-    let _ = writeln!(err, "audit-register: write its decision - adopted, declined or left for more data - naming its path, in {DECISIONS} or one of its parts under {PARTS}/ (the question, the GM's words if he decided it, the measurement with its date and command, the alternatives weighed, the falsifier) or in {}/<slug>.md (`kind: adopted` or `declined`, the skeleton above)", super::DIR);
-    err
+// The refusal's line for a measurement no entry names.
+pub(super) fn finding(unit: &str) -> String {
+    format!("audit-register: REFUSED - this delta saves the measurement `{unit}` that no entry names (451 T320: a measurement does not sit without its decision)")
+}
+
+// The two places such a measurement's entry goes.
+pub(super) fn advice() -> String {
+    format!("audit-register: write the measurement's decision - adopted, declined or left for more data - naming its path, in {DECISIONS} or one of its parts under {PARTS}/ (the question, the GM's words if he decided it, the measurement with its date and command, the alternatives weighed, the falsifier) or in {}/<slug>.md (`kind: adopted` or `declined`, the skeleton above)", super::DIR)
 }
 
 #[cfg(test)]

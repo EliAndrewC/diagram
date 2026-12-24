@@ -8,7 +8,7 @@ fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
 use serde_json::{json, Value};
 
 use super::*;
-use crate::record::bundle::tests::{scratch, state};
+use crate::record::bundle::tests::{held as scratch, state};
 use crate::record::testkit::{commit, git, put};
 
 fn assert_close(a: f64, b: f64) {
@@ -154,15 +154,8 @@ fn a_small_since_is_read_as_a_timestamp_not_a_day_of_the_month() {
     std::fs::create_dir_all(&out).unwrap();
     put(&root, crate::record::testkit::NOTES, "<ol></ol>\n");
     git(&root, &["add", "-A"]);
-    let made = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["commit", "-qm", "dated in 1970"])
-        .env("GIT_COMMITTER_DATE", "@100000 +0000")
-        .env("GIT_AUTHOR_DATE", "@100000 +0000")
-        .status()
-        .unwrap();
-    assert!(made.success());
+    let when = "@100000 +0000";
+    l7r_gate_core::ci::fixtures::git_at(&root, when, &["commit", "-qm", "dated in 1970"]);
     let files = vec![crate::record::testkit::NOTES.to_owned()];
     let lines =
         capped_round_cause(&root, &out, ("quote-check", "q:0094"), &files, 1.0, &[]).unwrap();
@@ -308,7 +301,10 @@ fn the_red_gates() {
         &json!({"commit": "bbbbbbb"})
     )[0]
     .contains("no diff from"));
-    put(&root, "big.txt", &"line\n".repeat(1600));
+    // past the lines a diff is shown whole in, over files short enough for the git in memory to draw each one's `--stat`
+    for n in 0..40 {
+        put(&root, &format!("big{n}.txt"), &"line\n".repeat(40));
+    }
     let big = commit(&root, "big");
     assert!(
         between(&root, &json!({"commit": next}), &json!({"commit": big}))[0]

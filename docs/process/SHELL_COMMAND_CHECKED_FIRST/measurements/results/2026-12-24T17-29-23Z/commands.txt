@@ -1,0 +1,1 @@
+bash count.sh > counts.tsv   (its header line added; the live days of ~/.claude/guard-log/ and the archives under archive/, 2026-11-24 to 2026-12-24)

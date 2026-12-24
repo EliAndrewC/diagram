@@ -23,7 +23,7 @@ fn run_list(common: &Path, names: &[&str], utc: &str) {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
-    use l7r_lane::tiers::HAND_IN_BASE;
+    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let t = repo("t420-pool-run");
     let common = t.path().join(".git");
     let exe = t.path().join("fake-l7r-gate");

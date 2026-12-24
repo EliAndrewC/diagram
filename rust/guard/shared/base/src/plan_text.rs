@@ -12,7 +12,7 @@ fn re(pattern: &str) -> Regex {
 
 // A heading, its level and its title.
 pub static HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{2,4})\s+(.*)$"));
-pub static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b(T\d+[a-z]?)\b"));
+pub static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b([ST]\d+[a-z]?)\b"));
 static ANY_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s.*$"));
 
 // `{task id: its section}`: every heading that names a task id, to the next heading at its level or above. A title that opens with
@@ -125,7 +125,7 @@ pub fn leading_task(title: &str) -> Option<&str> {
 // task's own.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"^(T\d+[a-z]?(?:,\s*T\d+[a-z]?)+)\s+(?:\(bundle\)|Approach\b|part B\b|Performance checklist\b)",
+        r"^([ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)+)\s+(?:\(bundle\)|Approach\b|part B\b|Performance checklist\b)",
     )
 });
 
@@ -149,7 +149,7 @@ pub fn leading_tasks(title: &str) -> Vec<&str> {
 // template's bold fields writes it. A form not read here leaves the task with no host, and its tick is refused. The gate's plan
 // crate and `make owed` both read it here, since `make owed` can build on no gate crate.
 static BUILT_HERE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?m)^(?:- )?(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - (\S[^\n]*)$")
+    re(r"(?m)^(?:- )?(?:Built here|\*\*Built here\*\*): ([ST][0-9]+[a-z]?) - (\S[^\n]*)$")
 });
 
 // Each `Built here:` line of `section`: (its offset, the task it names, what was built).

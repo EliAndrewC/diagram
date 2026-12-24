@@ -361,7 +361,7 @@ fn a_landing_step_newly_named_is_refused() {
     put(
         &dir,
         "rust/gate/crates/land_run/src/cheap.rs",
-        "const GATES: [&str; 1] = [\"a-gate.sh\"];\n",
+        "const GATES: [&str; 2] = [\n    \"a-gate.sh\",\n    \"c-gate.sh\",\n];\nconst CLAIMS: &str = \"c-gate.sh\";\n",
     );
     commit(&dir);
     assert_eq!(judged(&dir).code, 0);
@@ -378,7 +378,7 @@ fn a_landing_step_newly_named_is_refused() {
     put(
         &dir,
         "rust/gate/crates/land_run/src/cheap.rs",
-        "const GATES: [&str; 2] = [\"a-gate.sh\", \"b-gate.sh\"];\n",
+        "const GATES: [&str; 3] = [\n    \"a-gate.sh\",\n    // not \"d-gate.sh\"\n    \"b-gate.sh\",\n    \"c-gate.sh\",\n];\nconst CLAIMS: &str = \"e-gate.sh\";\n",
     );
     let said = judged(&dir);
     for name in [
@@ -388,7 +388,9 @@ fn a_landing_step_newly_named_is_refused() {
     ] {
         assert!(said.stderr.contains(&format!("`{name}`")), "{name}");
     }
-    assert!(!said.stderr.contains("push check old"));
+    for name in ["push check old", "gate a-", "gate c-", "gate d-", "gate e-"] {
+        assert!(!said.stderr.contains(name), "{name}: {}", said.stderr);
+    }
 }
 
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
@@ -608,49 +610,53 @@ fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
     assert!(odd[0].contains("`kind:` is `adopted`"));
 }
 
-// The landing's first pass shows only a long refusal's first three lines and its last, and the lane finds the change to blame by a path
-// there. So the refusal ends with the constant and the file adding it, not with the skeleton of the entry to write.
-// Asserts MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last.
-#[test]
-fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
-    let dir = base("tries");
-    put(
-        &dir,
-        "rust/gate/crates/lane_batch/src/fixup_carry.rs",
-        "// a knob\nconst TRIES: usize = 3;\n",
-    );
-    let said = judged(&dir);
-    assert_eq!(said.code, 1);
-    // the end of the refusal, its lines joined by " | "
-    let joined = said
-        .stderr
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .collect::<Vec<_>>()
-        .join(" | ");
-    let tail: String = joined
-        .chars()
-        .skip(joined.chars().count().saturating_sub(600))
-        .collect();
-    let named =
-        tail.contains("numeric constant `TRIES` (rust/gate/crates/lane_batch/src/fixup_carry.rs)");
-    assert!(named, "{tail}");
-    assert!(tail.ends_with("names in a `covers:` line"), "{tail}");
+// What the landing's first pass shows of a long refusal (`cohort/src/push.rs`, `bounded`): its first three lines and its last, each cut to
+// its first 240 characters. The lane finds the change to blame by a path there.
+fn shown(said: &Outcome) -> Vec<String> {
+    let lines: Vec<&str> = said.stderr.lines().filter(|l| !l.is_empty()).collect();
+    let (last, body) = lines.split_last().unwrap();
+    let kept = body.iter().take(3).chain([last]);
+    kept.map(|l| l.chars().take(240).collect()).collect()
 }
 
-// `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree.
+// Would catch a refusal whose findings stand where the landing cuts them away, behind the skeleton or the advice.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last.
 #[test]
-fn a_constants_file_is_read_from_git_greps_lines() {
-    let at = super::detect::const_files(
-        "abc:rust/gate/a.rs:const TRIES: usize = 3;\nabc:rust/gate/b.rs:const TRIES: usize = 4;\nno colon\nabc:rust/gate/c.rs:const NAME: &str = \"x\";\n",
-        Some("abc"),
+fn what_the_landing_shows_of_a_refusal_names_each_file_at_fault() {
+    let dir = base("tries");
+    let knob = "rust/gate/crates/lane_batch/src/fixup_carry.rs";
+    let saved = "docs/records/measurements/2026-12-01/levers/";
+    put(&dir, knob, "// a knob\nconst TRIES: usize = 3;\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    let named = format!("numeric constant `TRIES` ({knob})");
+    assert!(shown(&said)[3].contains(&named), "{}", said.stderr);
+    // a measurement beside it: both are shown, the advice on neither's place
+    put(&dir, &format!("{saved}results.md"), "x\n");
+    let said = judged(&dir);
+    assert!(shown(&said)[0].contains(&named), "{}", said.stderr);
+    assert!(shown(&said)[3].contains(saved), "{}", said.stderr);
+    // four findings of three kinds: each is shown, and nothing else
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
+    put(
+        &dir,
+        "docs/process/audits/bad.md",
+        &ENTRY
+            .replace("kind: adopted", "kind: maybe")
+            .replace("new_hooks.rs", "gone_hooks.rs"),
     );
-    assert_eq!(at.len(), 1);
-    assert_eq!(at["TRIES"], "rust/gate/a.rs");
-    let tree =
-        super::detect::const_files("rust/gate/d.rs:pub const MAX_WAIT_SECS: u64 = 9;\n", None);
-    assert_eq!(tree["MAX_WAIT_SECS"], "rust/gate/d.rs");
+    let said = judged(&dir);
+    let seen = shown(&said);
+    for want in ["audits/bad.md", knob, "guards/new_hooks.rs", saved] {
+        let times = seen.iter().filter(|l| l.contains(want)).count();
+        assert_eq!(times, 1, "{want}: {seen:?}");
+    }
+    // an escape whose reason is too short does not push the one finding off the end
+    let short = delta(&dir, Some("no"), &dir.join(".git/log"));
+    assert!(short
+        .stderr
+        .starts_with("audit-register: AUDIT_ENTRY_OK needs a reason"));
+    assert!(short.stderr.ends_with(&said.stderr));
 }
 
 // The landing scripts a refusal asks an entry for, in its order.

@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 
 use l7r_base::poll::until;
 use l7r_base::tempdir::TempDir;
-use l7r_lane::lane_wake::agent::{self, lives};
+use l7r_lane_facts::agent;
+use l7r_lane_facts::agent::lives;
 
 use crate::dispatch::builder::{descendants, stop};
 use crate::dispatch::{account, alone, builder, prompt_of, start_in, stderr_of};
@@ -74,6 +75,20 @@ fn an_agent_s_long_prompt_reaches_it_whole_and_its_stderr_is_kept_beside_its_out
     assert!(within(|| read(&s.log).trim() == "300000"));
     assert_eq!(read(&stderr_of(&s.log)), "started\n");
     assert_eq!(read(&prompt_of(&s.log)), prompt);
+}
+
+// Real because the environment is the one a started program inherits: an agent is not told the runner's launcher's tree, or its scripts
+// would run from there, validation's own tree, and not from the agent's. The test's process is given the variable, which nothing in
+// this crate reads.
+#[test]
+fn an_agent_is_not_handed_the_runner_s_launcher_s_tree() {
+    let (t, common) = clone("lane-dispatch-tree");
+    std::env::set_var(l7r_gate_core::build::TREE, "/the/runner's");
+    let sh = ["sh", "-c", "echo \"tree ${L7R_GATE_TREE-none}\""].map(str::to_owned);
+    let s = start_in(&common, t.path(), "lane-1", &sh).unwrap();
+    assert!(within(
+        || std::fs::read_to_string(&s.log).is_ok_and(|o| o == "tree none\n")
+    ));
 }
 
 // Real because the signal is: a stop ends the agent, and with it a process under it in its group.

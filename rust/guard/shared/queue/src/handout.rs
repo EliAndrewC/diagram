@@ -90,6 +90,7 @@ pub fn passes(
 
 // THE COUNT'S DECISION: refused where `held` builders' trees are at `builders` or past it and the handout is not an owed repair's
 // own (`own`, asked only then).
+// PROCESS: MEASURED_MAX_BUILDERS.refused_at_count
 pub fn counted(held: usize, builders: usize, own: impl FnOnce() -> bool) -> bool {
     held >= builders && !own()
 }
@@ -186,7 +187,7 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
     let passes = || passes(pool.common, ask, &pick.key, &pick.tasks);
     // a light pick is asked against the light count alone, which an owed repair's own passes as it does the other
     if pool.lights.pick(pick) {
-        let held = light::held(pool.common, Path::new("/proc"), pool.held).len();
+        let held = light::held(pool.common, Path::new(idle::PROC), pool.held).len();
         let lights = pool.lights.count;
         return counted(held, lights, passes).then_some(Refusal::Light { held, lights });
     }

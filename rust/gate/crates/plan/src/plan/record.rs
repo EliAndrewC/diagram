@@ -304,6 +304,7 @@ pub(super) fn record(
 
 // (task, block key) for each task's Decisions block re-reviewed after an earlier CLEAR on it and changed by more than a typo, but
 // for a task whose Approach block, re-answered, is among those reviewed.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
 fn redecided_tasks(
     plan: &Path,
     before: &Value,
@@ -312,8 +313,8 @@ fn redecided_tasks(
     let history = History::new(plan, "HEAD");
     let text = std::fs::read_to_string(plan).unwrap_or_default();
     let bodies = blocks(&text);
-    let decisions = re(r"^#{2,4}\s+(T\d+[a-z]?)\s+Decisions\b");
-    let re_answered = re(r"^#{2,4}\s+(T\d+[a-z]?)\s+Approach\b.*re-answered");
+    let decisions = re(r"^#{2,4}\s+([ST]\d+[a-z]?)\s+Decisions\b");
+    let re_answered = re(r"^#{2,4}\s+([ST]\d+[a-z]?)\s+Approach\b.*re-answered");
     let answered: BTreeSet<String> = named
         .keys()
         .filter_map(|k| {
@@ -463,10 +464,7 @@ pub(super) fn record_blocks(
         .collect();
     keep(&plan, &pairs);
     let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
-    let root = spec_dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new("."));
+    let root = &l7r_records::features::lookup::place_of(spec_dir).0;
     let owed: Vec<String> = if checklist(root).is_some() {
         redecided
             .iter()
@@ -530,19 +528,22 @@ pub fn task_ids(words: &str) -> Vec<String> {
             named.push(id);
         }
     };
-    let mut last: Option<(usize, &str)> = None;
+    let mut last: Option<(usize, String, &str)> = None;
     for m in ANY_CASE_ID.find_iter(words).map_while(Result::ok) {
-        let digits = &m.as_str()[1..];
-        if let Some((_, lo)) = last.filter(|(end, _)| &words[*end..m.start()] == "-") {
-            for id in range_between(lo, digits) {
+        let (letter, digits) = m.as_str().split_at(1);
+        let kind = letter.to_ascii_uppercase();
+        if let Some((_, _, lo)) =
+            last.filter(|(end, k, _)| &words[*end..m.start()] == "-" && *k == kind)
+        {
+            for id in range_between(&kind, lo, digits) {
                 push(id);
             }
         }
-        push(format!("T{}", digits.to_ascii_lowercase()));
+        push(format!("{kind}{}", digits.to_ascii_lowercase()));
         last = digits
             .bytes()
             .all(|b| b.is_ascii_digit())
-            .then_some((m.end(), digits));
+            .then(|| (m.end(), kind, digits));
     }
     named
 }
@@ -551,7 +552,7 @@ pub fn task_ids(words: &str) -> Vec<String> {
 const RANGE_MAX: u32 = 100;
 
 // The ids strictly between the plain ids `lo` and `hi`, padded as `lo` is, or none where `hi` is no plain id past `lo` within reach.
-fn range_between(lo: &str, hi: &str) -> Vec<String> {
+fn range_between(kind: &str, lo: &str, hi: &str) -> Vec<String> {
     let (Ok(a), Ok(b)) = (lo.parse::<u32>(), hi.parse::<u32>()) else {
         return Vec::new();
     };
@@ -559,12 +560,12 @@ fn range_between(lo: &str, hi: &str) -> Vec<String> {
         return Vec::new();
     }
     ((a + 1)..b)
-        .map(|n| format!("T{n:0w$}", w = lo.len()))
+        .map(|n| format!("{kind}{n:0w$}", w = lo.len()))
         .collect()
 }
 
 static ANY_CASE_ID: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| re(r"(?i)\b(T\d+[a-z]?)\b"));
+    std::sync::LazyLock::new(|| re(r"(?i)\b([ST]\d+[a-z]?)\b"));
 
 // The offsets of `task`'s section in `plan`, as `task_sections` joins it: each heading whose title opens with the id, to the next heading
 // at its level or above; or, with none, the first heading that names it.
@@ -619,7 +620,7 @@ pub fn feature_task(spec_dir: &Path, task: &str) -> bool {
 }
 
 static TASK_BOX: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
+    std::sync::LazyLock::new(|| re(r"^\s*- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
 
 // (the named tasks with a section in plan.md, whether the question is the whole plan's), or None where it names only archived
 // sections or no task of this feature. The question is the whole plan's where it names no task, or only the feature's own tasks

@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{git, held_repo as repo, put, scratch};
 use serde_json::json;
 
 use super::super::shared::iso_of;

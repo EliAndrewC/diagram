@@ -32,7 +32,7 @@ every git call `git -C <TREE>`. Send the reads you already know you need in ONE 
 
 1. Read the verdict and, in `docs/process/<IDENT>/`, the passages the set-aside findings quote.
 2. For each, find the fact its FIX lacks where it stands: the code the rule cites (`refs.json`'s `citations`, or a search for the
-   value or the token), that code's own comment, the commit that wrote the line (`git -C <TREE> log -S`), or the task line it
+   value or the token), that code's own comment, the commit that wrote the line (`make -C <TREE> word-origin WORD="<words of it>"`), or the task line it
    names (`specs/*/tasks*.md`). Another decision's rule: the ident that owns it (a search of `docs/process/*/CLAUDE.md`).
 3. COMPLETE it where what you read settles it: the block as the verdict has it - rule, `AT:`, `WORDS:`, `WHY:` verbatim - with its
    `FIX:` rewritten to the exact words to write, in the directory's own text, and a `READ:` line naming each `<path>:<line>` or

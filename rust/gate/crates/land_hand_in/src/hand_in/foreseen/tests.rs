@@ -12,7 +12,7 @@ use super::super::super::tests::has;
 use super::super::super::unfinished::unstartable;
 use super::super::tests::{commit, handed_out, holds, landed, pool, SCRATCH};
 use super::super::Named;
-use super::{cli, cli_at, CONFLICT};
+use super::{cli, cli_at, Steps, CONFLICT};
 
 const STAGING: &str = "refs/heads/staging";
 const CODE: &str = "rust/lib.rs";
@@ -22,7 +22,12 @@ const PAGE: &str = "docs/generated/make-targets.html";
 const REFS: &str = "docs/process/FLOW_RULE/refs.json";
 
 fn ask(tree: &Path, form: &str) -> Reply {
-    cli_at(&[form.to_owned()], tree, &|_| Ok(Base::Staged))
+    cli_at(
+        &[form.to_owned()],
+        tree,
+        &|_| Ok(Base::Staged),
+        &Steps::default(),
+    )
 }
 
 // `staging` moved to a commit of `files` in the checkout.
@@ -38,7 +43,6 @@ fn silent(said: &Reply) {
 
 #[test]
 fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-code");
     on_staging(&root, "500 T70: theirs", &[(CODE, "fn theirs() {}\n")]);
     put(&tree, CODE, "fn mine() {}\n");
@@ -53,10 +57,9 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
         &said.stderr,
         "Run: make builder-done T=T01 F=9001 ONTO_STAGING=1\n",
     );
-    // the notice is one line and stops nothing
-    let told = ask(&tree, "tell");
-    assert_eq!((told.code, told.stderr.lines().count()), (0, 1));
-    has(&told.stderr, " in rust/lib.rs;");
+    // any compile is one the resolution owes again, so `make rust-test` is refused as well
+    let compile = ask(&tree, "compile");
+    assert_eq!((compile.code, &compile.stderr), (CONFLICT, &said.stderr));
     // the command it names: the conflict left in the tree, resolved, added, and the question asked again
     let args = ["T01".to_owned(), "9001".to_owned()];
     let bring = || super::super::onto_staging::run(&args, &tree, Named::default());
@@ -67,6 +70,10 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
     // staging moves again before the hand-in: told again, and the route is still open
     on_staging(&root, "500 T71: again", &[(CODE, "fn others() {}\n")]);
     assert_eq!(ask(&tree, "refuse").code, CONFLICT);
+    // but the resolution in hand can still be tested: one line, and the compile goes on
+    let told = ask(&tree, "compile");
+    assert_eq!((told.code, told.stderr.lines().count()), (0, 1));
+    has(&told.stderr, " in rust/lib.rs;");
     let said = bring();
     has(
         &said.stderr,
@@ -84,7 +91,6 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
 // the generated page and an ident's list, which the apply writes again. Each is git's conflict alone, and the hand-in is asked too.
 #[test]
 fn what_a_rule_resolves_is_no_conflict() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-rule");
     let plan = |t: &str| format!("# Plan\n\n### {t} (its section)\n\nWhat {t} does.\n");
     let refs = |by: &str| format!("{{\"names\": [\"{by}\"]}}\n");
@@ -118,7 +124,11 @@ fn what_a_rule_resolves_is_no_conflict() {
         put(&tree, path, &text);
         silent(&ask(&tree, "refuse"));
         git(&tree, &["add", "-A"]);
-        let work = git(&tree, &["stash", "create"]);
+        let staged = git(&tree, &["write-tree"]);
+        let work = git(
+            &tree,
+            &["commit-tree", &staged, "-p", "HEAD", "-m", "the work"],
+        );
         let merge = [
             "merge-tree",
             "--write-tree",
@@ -148,7 +158,6 @@ fn hand_in(tree: &Path) -> Reply {
 // Two edits of one box are a choice no rule makes, so the rules are asked and not passed over.
 #[test]
 fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-choice");
     let edited = |to: &str| l7r_gate_land_base::testkit::TASKS.replace("T9 nine", to);
     let theirs = edited("T9 theirs");
@@ -172,7 +181,6 @@ fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
 
 #[test]
 fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-new");
     let at = git(&tree, &["rev-parse", "--absolute-git-dir"]);
     let index = || std::fs::read(Path::new(&at).join("index")).unwrap();
@@ -192,10 +200,70 @@ fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
     assert_eq!(trees.lines().count(), 2, "{trees}");
 }
 
+// An ask past its time is ended by its script, which says from this file what the time went to.
+#[test]
+fn each_step_is_written_as_it_begins() {
+    let (dir, root, tree) = pool("foreseen-steps");
+    on_staging(&root, "theirs", &[(CODE, "fn theirs() {}\n")]);
+    put(&tree, CODE, "fn mine() {}\n");
+    let at = dir.join("steps");
+    std::fs::write(&at, "").unwrap();
+    let steps = Steps(Some(at.clone()));
+    let words = ["compile".to_owned()];
+    let said = cli_at(&words, &tree, &|_| Ok(Base::Staged), &steps);
+    assert_eq!(said.code, CONFLICT);
+    let text = std::fs::read_to_string(&at).unwrap();
+    let rows: Vec<(f64, &str)> = text
+        .lines()
+        .map(|l| l.split_once(' ').unwrap())
+        .map(|(at, step)| (at.parse().unwrap(), step))
+        .collect();
+    assert!(rows.is_sorted_by_key(|r| r.0), "{text}");
+    let named: Vec<&str> = rows.iter().map(|r| r.1).collect();
+    assert_eq!(
+        named,
+        [
+            "the tree's hold and base",
+            "what the work and staging each changed",
+            "the work written as a commit",
+            "the merge and the rules of its conflicts",
+            "the pool's log and the tasks' refs",
+        ]
+    );
+}
+
+// Only what both sides changed is read: a file the work moved is found under its new name, and one left unmerged beside the question
+// hides no conflict.
+#[test]
+fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
+    let (_dir, root, tree) = pool("foreseen-moved");
+    let text = |last: &str| format!("fn a() {{}}\nfn b() {{}}\nfn c() {{}}\nfn d() {{}}\n{last}");
+    on_staging(&root, "the base", &[("rust/old.rs", &text(""))]);
+    handed_out(&root, &tree);
+    on_staging(&root, "theirs", &[("rust/old.rs", &text("fn e() {}\n"))]);
+    std::fs::rename(tree.join("rust/old.rs"), tree.join("rust/moved.rs")).unwrap();
+    silent(&ask(&tree, "refuse"));
+    std::fs::rename(tree.join("rust/moved.rs"), tree.join("rust/old.rs")).unwrap();
+    put(&tree, "rust/old.rs", &text("fn mine() {}\n"));
+    let blob = git(&tree, &["rev-parse", &format!("HEAD:{CODE}")]);
+    let stage = |n: u8| format!("100644 {blob} {n}\t{CODE}\n");
+    let mut set = std::process::Command::new("git");
+    set.arg("-C")
+        .arg(&tree)
+        .args(["update-index", "--index-info"]);
+    let gone = format!("0 {}\t{CODE}\n", "0".repeat(blob.len()));
+    let rows = gone + &stage(1) + &stage(2) + &stage(3);
+    let done = l7r_base::spawn::fed_bytes(&mut set, rows.into_bytes()).unwrap();
+    assert!(done.status.success());
+    let said = ask(&tree, "refuse");
+    assert_eq!(said.code, CONFLICT);
+    has(&said.stderr, "  rust/old.rs (");
+    assert!(!said.stderr.contains(CODE), "{}", said.stderr);
+}
+
 // A commit made in the tree by hand is the hand-in's too, so its conflict is told; past a few files the rest are counted.
 #[test]
 fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-since");
     let start = builder_pool::Started {
         start: "develop".to_owned(),
@@ -215,7 +283,6 @@ fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
 
 #[test]
 fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-open");
     let open = |said: &Reply, why: &str| {
         assert_eq!((said.code, said.stderr.lines().count()), (0, 1));
@@ -225,7 +292,7 @@ fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
     open(&ask(&tree, "refuse"), "does not exist");
     on_staging(&root, "theirs", &[(CODE, "fn theirs() {}\n")]);
     put(&tree, CODE, "fn mine() {}\n");
-    for sub in ["merge-base", "commit-tree", "-c", "read-tree"] {
+    for sub in ["merge-base", "diff", "commit-tree", "-c", "ls-tree"] {
         open(&unstartable(sub, || ask(&tree, "refuse")), "git: ");
     }
     // the base read as no commit's
@@ -235,7 +302,6 @@ fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
 
 #[test]
 fn a_tree_no_builder_hands_in_from_is_not_asked() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-whose");
     on_staging(&root, "theirs", &[(CODE, "fn theirs() {}\n")]);
     put(&tree, CODE, "fn mine() {}\n");
@@ -243,7 +309,12 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
     silent(&ask(&root, "refuse"));
     // a hand-in that goes elsewhere, and a build half, whose commit stays off staging
     let words = ["refuse".to_owned()];
-    silent(&cli_at(&words, &tree, &|_| Ok(Base::Origin)));
+    silent(&cli_at(
+        &words,
+        &tree,
+        &|_| Ok(Base::Origin),
+        &Steps::default(),
+    ));
     silent(&cli(&words, &tree));
     let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": "build-half"});
     put(&root, ".git/builder-pool.log", &format!("{brief}\n"));

@@ -186,15 +186,17 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// The delta of the tree holding `d` (`origin/main...HEAD`), the feature at `rel`; none where git cannot say (no `origin/main`).
+// The delta of the tree holding `d` since it left the branch work is compared with (`l7r_base::work_base`), the feature at `rel`;
+// none where git cannot say.
 #[must_use]
 pub fn delta_of(d: &Path, rel: &str) -> Option<Delta> {
-    let names = git(d, &["diff", "--name-only", "origin/main...HEAD"])?;
+    let against = l7r_base::work_base::of(d);
+    let names = git(d, &["diff", "--name-only", &format!("{against}...HEAD")])?;
     let judged = judged(names.lines().map(str::to_owned).collect(), rel);
     if judged.is_empty() {
         return Some(Delta::default());
     }
-    let base = git(d, &["merge-base", "origin/main", "HEAD"])?;
+    let base = git(d, &["merge-base", against, "HEAD"])?;
     let base = base.trim();
     let landed = last_changes(&git(
         d,

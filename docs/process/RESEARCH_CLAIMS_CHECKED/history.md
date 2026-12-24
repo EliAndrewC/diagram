@@ -16,6 +16,18 @@
   on the edits measured.
 - **Rejected**: the full round as it stood: 49 of 363 verdicts changed between two of them, 25 to 29 with nothing relevant
   changed.
+- **Reopens**: a claim cleared by triage that a later full check finds drifted by the same page edit.
+
+## 2026-10-07: the legacy settlements' findings deferred (328 amendment 8)
+
+- **Weighed**: mending every finding in the code, or only those in code that the scripted hamlets, the magistracies and the
+  country shrines run.
+- **Taken**: the second, the GM's ruling in 328's request: a finding on code only the legacy hand-drawn settlements run is
+  marked `DEFERRED`, and the push does not count it. The claims switch of 2026-10-28 kept the exemption at `clean`
+  (`switch_decides`).
+- **Rejected**: mending those too: the GM judged the legacy settlements probably not worth the effort to edit, and their
+  automated checks will go away in time.
+- **Reopens**: the legacy settlements converted to scripted generation.
 
 ## 2026-10-10: a research feature's findings held against the code (feature 378)
 
@@ -24,6 +36,7 @@
   mended.
 - **Rejected**: requiring the claim to be in step, which would make research work mend the engine; that stays with a feature
   whose spec asks it.
+- **Reopens**: a drifted claim a closed research feature left in the claims report, found later as a wrong map.
 
 ## 2026-10-17: a finding on unchanged code is carried (385 FR-013)
 
@@ -31,22 +44,29 @@
 - **Taken**: `carried_filed`, the third option put to the GM and ruled by him (385's request).
 - **Rejected**: refusing it as introduced, since the change did not cause it; only warning, which leaves nothing holding it
   open.
+- **Reopens**: a carried finding whose task was closed with the finding still standing.
 
 ## 2026-10-26: where a carry goes, and what else the change did not make (385 FR-013 amended; 405 T36; 430 T04, T06)
 
 - **Weighed**: research and tooling features held open by engine findings they cannot fix; findings resting on none of the lines
   a change made; drifts whose claims already name the task that fixes them.
-- **Taken**: the GM's rule that a landing with no engine code files its carries with the claims feature, 405; a finding outside
-  the changed lines carried, and filed by `make land` itself (`carried_filed`); a known drift admitted once recorded for the GM
-  (`known_drift_recorded`); a triage of `TRIAGE_SKIP_MAX` claims or fewer sent straight to the full check (`recheck_scoped`); a
-  pass kept for its exact content (`owed_refused`).
+- **Taken**: the GM's rule that a landing with no engine code files its carries with the claims feature, 405 (the amended
+  FR-013 adds that once 405 has no open task they go to the feature being landed again, until another claims feature is
+  named; it gives no reason for that condition); a finding outside the changed lines carried, and filed by `make land` itself
+  (`carried_filed`); a known drift admitted once recorded for the GM (`known_drift_recorded`); a triage of `TRIAGE_SKIP_MAX`
+  claims or fewer sent straight to the full check (`recheck_scoped`); a pass kept for its exact content (`owed_refused`).
 - **Rejected**: filing every carry in the feature being landed: feature 422 stood open on five such findings.
+- **Reopens**: a finding filed with the claims feature that the landing's own change is found to have caused.
 
 ## 2026-10-28: the claims switch (feature 445)
 
 - **Weighed**: a claims finding fixed in the task that notices it, or left to the report until the open ones are closed out.
-- **Taken**: `switch_decides`: both states built, `report` shipped, as the GM ruled in 445's request. The 2026-10-17 and
-  2026-10-26 rulings hold again at `clean`.
+- **Taken**: `switch_decides`: both states built, `report` shipped, as the GM ruled in 445's request. At `clean`
+  every open finding refuses the push, a pre-existing one included (`introduced_refused`): the GM ruled in 445's request that
+  in the long run claims issues are fixed in the task that notices them and a landing leaves no claim open. At `clean` that
+  ruling replaces three earlier rules: the 2026-10-02 rejection of refusing a pre-existing finding; the 2026-10-17 rule that
+  a filed carry lets the push go (`carried_filed`); and the 2026-10-26 admission of a recorded known drift, for a drift
+  already at the base (`known_drift_recorded`). The rest of the 2026-10-17 and 2026-10-26 rulings holds again at `clean`.
 - **Rejected**: a task for each finding meanwhile, and keeping 405 open for them: it closed, its claims work left to a feature
   after the rewrite.
 - **Reopens**: the open findings closed out, when the GM means `clean` to be thrown.
@@ -56,27 +76,32 @@
 - **Weighed**: an agent's check for a unit that only gained work counters.
 - **Taken**: `counter_only_cleared`, against the merge base's version alone.
 - **Rejected**: clearing any edit to a counter: one removed, moved or rewritten is owed as before.
+- **Reopens**: a unit cleared as counters only whose map is found to have changed with that edit.
 
 ## 2026-10-31: a rewritten stage lands clean (444 FR-021)
 
 - **Weighed**: a stage landing with its findings listed at `report`, or closed first.
 - **Taken**: `phase_task_clean`, the GM's ruling in 444's request, over the code the stage's change touches.
 - **Rejected**: holding a stage for findings elsewhere in a file it edits: they belong to the open-claims feature.
+- **Reopens**: a phase task held by a finding that its own change could not close.
 
 ## 2026-11-17: the claims read from the Rust (449 T165, T166)
 
-- **Weighed**: a list of the crates that hold claims, or every crate but the tooling; a Rust item's fingerprint of its own
-  tokens alone, or with the constants it reads.
-- **Taken**: every crate but the tooling, a new one read with nothing declared (`every_decision_claimed`); the constants' values
-  in the fingerprint, as the Python units' held them (`verdict_fingerprinted`).
+- **Weighed**: a Rust item's fingerprint of its own tokens alone, or with the constants it reads.
+- **Taken**: the constants' values in the fingerprint, as the Python units' held them (`verdict_fingerprinted`).
+- **Rejected**: the item's own tokens alone, under which a constant's new value would owe no check.
+- **Reopens**: a claim found drifted by a constant its item reads, with no check owed.
 
 ## 2026-11-22: a comment in a Rust file counts as an engine change (449 T247)
 
 - **Weighed**: whether a change of comments alone in a `.rs` file sends a carry to the claims feature, as the 2026-10-26 rule
   had it for the Python.
 - **Taken**: it does not; any change of an engine file counts (`carried_filed`), as the Rust had been read until then.
-- **Rejected**: reading the Rust's tokens there: the same change would have loosened two other gates over comments that hold
-  tests, and cost a new approval. It was priced, not built.
+- **Rejected**: letting a comment edit in a `.rs` file pass as no change of code. T247's plan section priced it, for the
+  check that holds an engine edit under a running review and the check of a task's wording: it would cost a new approval and
+  loosen those two over doc comments that hold tests. It was not built
+  (`specs/449-rust-codebase/archive/plan-done/033-T061-T417.md`, T247).
+- **Reopens**: a landing that changed comments alone in the Rust, held open by a carried finding it could not fix.
 
 ## 2026-11-23: the tool clears before the agent reads (451 T191, T195, T197, T223)
 
@@ -86,6 +111,7 @@
   landing asks such an answer again from the last clean one, by triage before a full check.
 - **Rejected**: a full check of every such claim, the only route the refused landing was offered; the round arbiter ruled it a
   fault.
+- **Reopens**: a claim the tool cleared that a later full check finds drifted by the same edit.
 
 ## 2026-11-27: a hand-in answers for its own claims (461 T40)
 
@@ -93,6 +119,17 @@
 - **Taken**: `hand_in_own_claims`, with the three bounds the spec-fidelity ruling set: what the work touches is the builder's;
   with no base named all is asked; only the owed refusal is divided.
 - **Rejected**: excusing a claim because it was owed at the base too, though the work touches it.
+- **Reopens**: a landing refused for an owed claim that its own builder's hand-in passed over.
+
+## 2026-11-27: the counter clear reads a hand-in's base (461 T41)
+
+- **Weighed**: which version of a unit a counters-only change is held to at a hand-in: the merge base's, or that of the base
+  the hand-in names.
+- **Taken**: `counter_only_cleared` against the base a hand-in names, and the merge base where none is named.
+- **Rejected**: the merge base alone, as 446 T02 had it: a gate reading the merge base judges another staged
+  task's work and misses the hand-in's own. 461 T41's line gives that reason for form problems, and none for the counters in
+  particular.
+- **Reopens**: a unit cleared against a hand-in's base whose map is found to have changed with that edit.
 
 ## 2026-12-24: the decision in the new format (524 T45)
 
@@ -105,3 +142,25 @@
 - **Measurements**: the gate's firings, its escapes and the claims standing
   - `2026-12-24T16-25-03Z`: 91 refusals logged since 2026-11-24, 521 escaped pushes, all in October and November, 3,703 claims
     in scope
+
+## Where the code and the text disagreed at the close-out (524 T45, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `rust_core` in `units.rs` (524 T70): `sha(tokens(body))` hashes the item's own name with the rest, which why.md itself records as "a fault of the code". `counter_only` in `counters.rs` (526 T17): an added counter that reads a constant is cleared.
+- **Taken**: the text stands, decided before the conversion ("docstrings, comments and formatting stripped, its own name removed"; "a counter removed, moved or rewritten, or one reading a constant, is owed as before"), and the code is to follow, filed as 524 T70, 526 T17.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a pure rename owes its claims a check again, and an old finding on the item reads as introduced by the change; a wrong write passes: a unit that gained a counter reading a constant has its claims recorded cleared and lands with no triage.
+- **Reopens**: an item is renamed with its body unchanged, and the check that rename owes finds its research claim no longer true because the new name changed what the item decides (524 T70); the claims owed only because an added counter reads a constant, such as `BINS as u64`, are triaged, and none of those triaged in the last 50 landed tasks is named as touched (a GUESS) (526 T17).
+
+## A claim whose blocks all stand is cleared with no agent (feature 432, R3)
+
+- **Weighed**: the triage kept for a claim whose blocks all stand, against a clear by the tool with no agent.
+- **Taken**: the clear with no agent (`recheck_scoped`), in place of the 2026-10-04 entry's triage for those claims. Of 5,304
+  such re-checks 7 became a finding, against 66 of 1,115 where a block the claim rests on had moved.
+- **Rejected**: the triage kept: the round arbiter ruled the price of clearing without it, those 7 findings, not material.
+- **Reopens**: a claim cleared with no agent that a later full check finds drifted by the same page edit.
+
+## Where the code and the text disagreed at the close-out (524 T45, drift run 2)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `delta_form_problems` in `report.rs` (526 T28): a module-level claim that does not parse is dropped: `coverage` words it "`<path>` module docstring: `<err>`", and the filter `changed.contains(x.split_once(':')...)` then compares "`<path>` module docstring".
+- **Taken**: the text stands, decided before the conversion ("a claims-grammar form problem, is refused at the push"), and the code is to follow, filed as 526 T28.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a malformed module-level claim is not refused at the push where the file's units still hold another claim, own or inherited, and only make static, for Rust, names it.
+- **Reopens**: a push that touches a file is found held up by a malformed module-level claim make static had already refused, so asking module claims' form at the push catches nothing new (526 T28).

@@ -237,6 +237,19 @@ pub fn fmt_g(v: f64) -> String {
 // the gate's `tick/late.rs`). A reader of ids should ask this: one that takes `T` and digits alone passes over a lettered box.
 #[must_use]
 pub fn is_task(word: &str) -> bool {
+    is_standalone(word) || is_feature_task(word)
+}
+
+// Whether `word` is a standalone task's id, `S123`: a number of its own, no feature's.
+#[must_use]
+pub fn is_standalone(word: &str) -> bool {
+    word.strip_prefix('S')
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+// Whether `word` is a task's id within its feature, `T7` or `T12a`.
+#[must_use]
+pub fn is_feature_task(word: &str) -> bool {
     word.strip_prefix('T').is_some_and(|n| {
         let digits = n
             .strip_suffix(|c: char| c.is_ascii_lowercase())

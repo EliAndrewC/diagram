@@ -28,7 +28,8 @@
 //
 // The next dispatch is the scheduling policy's pick over every queue, lane repair and unlisted task, with its exact `make
 // builder-brief` command ([`crate::builder_queue::dispatch`]). With none to hand out it says why, and the command still ends 0, since
-// the tree is committed.
+// the tree is committed. A builder the lane's runner started is named none ([`RUNNERS_NEXT`]): the runner makes the same pick itself for
+// the freed tree, and ranking every open task held the builder up for 8 to 26 seconds, for a line that it could not act on.
 //
 // What is carried ([`uncarried`], which `make builder-trees` lists after the trees): a done commit waits while its ref stands and the
 // clone's HEAD holds no commit of its author's time and subject. A commit the lane ejected still waits, though the history holds it. `make
@@ -57,11 +58,10 @@ use l7r_gate_task_tree::dones::{
 };
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
-// The co-author trailer for the model the session runs, read from the process's environment.
-#[must_use]
-pub(crate) fn trailer() -> String {
-    trailer::of(&|k| std::env::var(k).ok())
-}
+// The next dispatch as a builder that the lane's runner started is told it, where the runner hands out every freed tree.
+// PROCESS: POOL_TREES_KEPT_BUSY.next_named
+const RUNNERS_NEXT: &str =
+    "the lane's runner briefs this tree's next task itself: nothing to dispatch by hand\n";
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "builder-done-message";
 // What git leaves in a tree's git directory while an operation stands unfinished, and its name.
@@ -518,7 +518,13 @@ impl Found {
         if self.timed("marks", ended) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
-        let next = self.timed("next", || (self.doors.next)(p, a.feature));
+        let next = self.timed("next", || {
+            if env.lane_agent && l7r_lane::tiers::run_dispatches(&p.common) {
+                RUNNERS_NEXT.to_owned()
+            } else {
+                (self.doors.next)(p, a.feature)
+            }
+        });
         let out = self.said(sha, &kept, handed_in, &freed.stdout, &next);
         // an agent type the commit adds is not dispatchable by type in the running session
         let out = out + &agents::notice(&(self.doors.git)(&p.clone, &agents::ask(sha)).1);
@@ -654,14 +660,20 @@ impl Found {
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let var = |n: &str| std::env::var(n).unwrap_or_default();
-    cli_with(args, cwd, &var("MSG"), &var("GUARD"))
+    let (msg, guard, model) = (var("MSG"), var("GUARD"), session_model(&var));
+    let words = Words {
+        msg: &msg,
+        guard: &guard,
+        model: &model,
+    };
+    run_by(args, cwd, words, Doors::live())
 }
 
-// [`cli`] with the subject and the guard-edit reason handed in, for the tests: a test never sets `MSG` in its own process, where every
-// other test's commands would inherit it.
+// [`cli`] with the subject and the guard-edit reason handed in and no model, for the tests: a test never sets `MSG` in its
+// own process, where every other test's commands would inherit it.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Reply {
-    run_by(args, cwd, (msg, guard), Doors::live())
+    run_by(args, cwd, Words::plain(msg, guard), Doors::live())
 }
 
 #[must_use]
@@ -671,12 +683,12 @@ pub fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str) -> Re
         env: Box::new(move || env.clone()),
         ..Doors::live()
     };
-    run_by(args, cwd, (msg, guard), doors)
+    run_by(args, cwd, Words::plain(msg, guard), doors)
 }
 
 // [`run`], what it asks of git and the pool's trees through `doors`.
-fn run_by(args: &[String], cwd: &Path, msg_guard: (&str, &str), doors: Doors) -> Reply {
-    let f = match found::found_by(args, cwd, msg_guard, doors) {
+fn run_by(args: &[String], cwd: &Path, words: Words, doors: Doors) -> Reply {
+    let f = match found::found_by(args, cwd, words, doors) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
@@ -698,8 +710,9 @@ mod trailer;
 mod waiting;
 mod withdrawn;
 pub use also::into_msg as also;
-pub use found::found;
+pub use found::{found, Words};
 pub use parts::Part;
+pub use trailer::model as session_model;
 
 use doors::{Doors, Ran};
 

@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use l7r_gate_task_base::run_held;
-use l7r_lane::lane_wake::agent;
+use l7r_lane_facts::agent;
 
 use super::super::alone::Unstarted;
 use super::super::builder::SHELL;
@@ -151,7 +151,7 @@ fn holder(common: &Path, block: &str, tree: &Path) -> (String, String) {
         .into_iter()
         .find(|t| t.tree == tree && !t.tasks.is_empty())
         .map(|t| (t.tasks.join(","), t.feature))
-        .or_else(|| l7r_lane::builder_brief::parse(block).map(|m| (m.task, m.feature)))
+        .or_else(|| l7r_lane_facts::builder_brief::parse(block).map(|m| (m.task, m.feature)))
         .unwrap_or_default()
 }
 
@@ -174,9 +174,7 @@ pub fn release(
         .stdin(Stdio::null())
         .env_remove(agent::ENV)
         .process_group(0);
-    for k in crate::ask::STRIPPED {
-        c.env_remove(k);
-    }
+    crate::ask::no_caller_words(&mut c);
     let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     if out.status.success() {
         return Ok(());

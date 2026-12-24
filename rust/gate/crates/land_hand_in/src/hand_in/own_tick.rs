@@ -16,6 +16,8 @@
 // - Where a feature's ticks here close it (its last open boxes, no `report.md`), its report is written first by `make
 //   feature-report WRITE=1`'s writer (`closing_report::write`) and goes into the same commit. A writer's refusal refuses the
 //   hand-in as a refused tick does.
+// - A feature the work or its ticks closed goes to `specs/closed/features/`, and one they reopened back, in the same commit
+//   (`features::shelf`, 498 FR-012); a move that fails refuses the hand-in as a refused tick does.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
 use std::fmt::Write as _;
@@ -26,6 +28,7 @@ use l7r_base::names::own;
 use l7r_gate_core::Reply;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
+use l7r_records::features::{lookup, shelf};
 
 use super::super::closing_report;
 use super::super::unfinished::lines;
@@ -72,6 +75,7 @@ pub(super) fn in_commit(
         )
         .map(|said| said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))
     };
+    let ticks = ticks.and_then(|said| Ok(said + &settled(hand, message, staged)?));
     stepped(hand.f, "tick", began, i32::from(ticks.is_err()));
     let said_ticks = match ticks {
         Ok(said_ticks) => said_ticks,
@@ -92,6 +96,18 @@ pub(super) fn in_commit(
     )?);
     let tick_only = now.into_iter().filter(|p| !staged.contains(p)).collect();
     Ok(Ok((said_ticks, tick_only)))
+}
+
+// Each feature the work or its ticks closed or reopened moved to the folder of its state, in the hand-in's one commit; a line for each.
+fn settled(hand: &Hand, message: &str, staged: &[String]) -> Result<String, String> {
+    let homes: Vec<String> = closed(hand.f, message)
+        .iter()
+        .filter_map(|(feature, _)| tick::spec_dir(&hand.tree, feature))
+        .map(|d| lookup::place_of(&d).1)
+        .collect();
+    let changed = staged.iter().chain(&homes).map(String::as_str);
+    let moved = shelf::settle(&hand.tree, changed)?;
+    Ok(moved.iter().map(|m| format!("hand-in: {m}\n")).collect())
 }
 
 // The tasks the hand-in `f` of commit message `message` ticks ([`tasks_of`]), none for a build half.
@@ -217,12 +233,12 @@ pub fn ticked(
                 .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&format!("{feature}-")))
                 .count();
             if several > 1 {
-                return Err(format!("no single specs/{feature}* directory under {} - {several} match, so {}' box cannot be told; one feature number names one directory", root.display(), own.join(", ")));
+                return Err(format!("no single feature {feature} under {} - {several} match, so {}' box cannot be told; one feature number names one directory", root.display(), own.join(", ")));
             }
             // none holds a box to tick: said, nothing ticked (the queue and the lane read no box of it either)
             let _ = writeln!(
                 out,
-                "hand-in: no specs/{feature}* directory - {} not ticked",
+                "hand-in: no feature {feature} - {} not ticked",
                 own.join(", ")
             );
             continue;

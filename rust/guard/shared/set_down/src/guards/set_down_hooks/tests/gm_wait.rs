@@ -6,6 +6,7 @@ use super::{said, world};
 
 // An open question of the GM-review queue that names a task in its text holds the task from being named next, until his answer
 // moves the row on. A cut question, or one that names a task in its source alone, holds nothing.
+// Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 #[test]
 fn a_task_an_open_gm_question_names_is_never_the_next() {
     let (_dir, c, tr) = world("gm-wait", "no");

@@ -23,7 +23,10 @@ pub(super) fn merged(asked: &Asked, tip: Option<&str>) -> Vec<String> {
         return Vec::new();
     }
     let (tasks, feature) = (asked.tasks.iter(), asked.feature);
-    let tasks: Vec<String> = tasks.filter(|t| t.starts_with('T')).cloned().collect();
+    let tasks: Vec<String> = tasks
+        .filter(|t| t.starts_with(['T', 'S']))
+        .cloned()
+        .collect();
     with(asked.base, || {
         exits_owed(asked.tree, tip, feature, &tasks, asked.message)
     })

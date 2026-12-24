@@ -91,7 +91,7 @@ fn world(d: &Path) {
 
 #[test]
 fn the_lines_t23_left_are_placed_once() {
-    let d = crate::checks::scratch("measure-refile-left");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-left");
     world(&d);
     let ev = d.join("events");
     put(
@@ -176,7 +176,7 @@ fn the_lines_t23_left_are_placed_once() {
 // there, and one booked to T03, which 474 lacks, stays; with 474's started, the same.
 #[test]
 fn a_dispatchers_bare_number_counts_for_a_worked_feature_or_one_with_the_task() {
-    let d = crate::checks::scratch("measure-refile-left-bare");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-left-bare");
     world(&d);
     let subagents = d.join("projects/p/s/subagents");
     put(

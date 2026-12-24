@@ -57,6 +57,10 @@
   "named_by": [
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/audits/citation-trials/523-T78.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
@@ -651,6 +655,10 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/why.md",
       "name": "docs/process/COORDINATOR_ONLY_ORCHESTRATES"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/why.md",
+      "name": "docs/process/MARKDOWN_SIZE_CAPPED"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/why.md",

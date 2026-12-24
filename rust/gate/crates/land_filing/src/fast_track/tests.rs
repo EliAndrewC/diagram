@@ -564,8 +564,7 @@ fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() 
     let to = on(&root, &tip, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
     git(&root, &["update-ref", STAGING, &to]);
     let said = filed(&root, &tip, &to).unwrap().said();
-    let lost =
-        "it would take off develop the task line of specs/451-x T10, which staging still holds";
+    let lost = "it would take off develop the task line of 451 T10, which staging still holds";
     assert!(said.contains(lost), "{said}");
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
     let develop = git(&root, &["show", &format!("{DEVELOP}:{TASKS_MD}")]);

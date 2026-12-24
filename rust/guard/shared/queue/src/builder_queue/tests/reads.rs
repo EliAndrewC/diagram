@@ -212,19 +212,7 @@ fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
 
 // The commit `clone`'s HEAD names.
 fn head(clone: &Path) -> String {
-    String::from_utf8(
-        l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_owned()
+    crate::testkit::git(clone, &["rev-parse", "HEAD"])
 }
 
 // A `waits=` on a task whose newest hand-in is ejected waits whatever its refs say, and a box the ejected change filed waits on the

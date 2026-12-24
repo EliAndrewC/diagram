@@ -16,7 +16,8 @@ const GOOD: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing 
 #[test]
 fn a_relative_file_is_taken_from_where_make_ran_else_the_repository() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-resolve");
-    l7r_gate_core::record::testkit::git(&d, &["init", "-q"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     let top = std::fs::canonicalize(&*d).unwrap();
     std::fs::create_dir_all(top.join("sub/inner")).unwrap();
     std::fs::write(top.join("here.md"), "").unwrap();

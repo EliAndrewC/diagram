@@ -19,9 +19,9 @@ pub(crate) fn item(text: &str) -> bool {
     text.starts_with(|c: char| c == '-' || c == '*' || c.is_numeric())
 }
 
-// Whether `text` could name a task: a `T` before a digit.
+// Whether `text` could name a task: a `T` or an `S` before a digit.
 pub(crate) fn task(text: &str) -> bool {
-    let mut each = text.split('T').skip(1);
+    let mut each = text.split(['T', 'S']).skip(1);
     each.any(|rest| rest.starts_with(char::is_numeric))
 }
 

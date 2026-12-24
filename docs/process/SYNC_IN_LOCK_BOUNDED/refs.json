@@ -151,8 +151,15 @@
     }
   ],
   "named_by": [
+    "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+    "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/history.md",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+    "docs/process/UNRELATED_HISTORY_REFUSED/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/sync-hook-bound.md",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
@@ -289,6 +296,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/audits/sync-hook-bound.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"

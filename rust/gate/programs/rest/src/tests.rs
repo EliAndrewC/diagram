@@ -240,4 +240,5 @@ fn each_other_arm_reaches_its_command() {
         assert_ne!(ask(&[verb, "--no-such-word"]).code, 0, "{verb}");
     }
     assert_ne!(ask(&["json-field"]).code, 0);
+    assert_eq!(ask(&["word-origin"]).code, 2);
 }

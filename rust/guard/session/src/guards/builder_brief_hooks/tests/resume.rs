@@ -7,7 +7,7 @@ use super::super::{decide, refusal, resumed, Said};
 use super::{layout_world, marker, pool, T271};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane::tiers::Reuse;
+use l7r_lane_facts::knobs::Reuse;
 
 fn send(message: &str) -> Value {
     json!({"tool_name": "SendMessage", "tool_input": {"to": "a1", "summary": "next task", "message": message}})

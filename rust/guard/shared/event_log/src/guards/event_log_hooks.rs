@@ -128,9 +128,9 @@ pattern!(
 );
 pattern!(NUMBER, r"\b\d+\b");
 // a command's `T=`, quoted or not; of a list (`T="T1,T2"`), the first task only
-pattern!(TASK, r#"\bT=["']?(T\d+[a-z]?)\b"#);
+pattern!(TASK, r#"\bT=["']?([ST]\d+[a-z]?)\b"#);
 // the `T<n>` an agent's brief names (`451 T07: ...`)
-pattern!(TASK_NAMED, r"\b(T\d+[a-z]?)\b");
+pattern!(TASK_NAMED, r"\b([ST]\d+[a-z]?)\b");
 pattern!(UNIT, r"\bUNIT:\s*(\S+)");
 pattern!(GITDIR, r"gitdir:\s*(.+)");
 

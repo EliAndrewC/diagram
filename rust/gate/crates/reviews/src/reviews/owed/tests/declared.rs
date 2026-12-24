@@ -279,7 +279,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
         refusal.starts_with("drawing or placement code moved (rust/phases/src/waterward.rs) and")
     );
     assert!(refusal.contains(
-        "the started task, specs/449-r T236 (`make task-start`), is named by no line of its `## Occasions`"
+        "the started task, 449 T236 (`make task-start`), is named by no line of its `## Occasions`"
     ));
     assert!(refusal.contains("`- none: T236 - <why>`"), "{refusal}");
     // a line naming another task, or one whose id only begins with this one's, answers nothing
@@ -299,12 +299,12 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     started(&r, "449-r", "T234");
     assert!(check_declared(&r)
         .unwrap()
-        .contains("the started task, specs/449-r T234, was ticked on main already"));
+        .contains("the started task, 449 T234, was ticked on main already"));
     // a mark on another feature's task its section does not name
     started(&r, "451-t", "T26");
     assert!(check_declared(&r)
         .unwrap()
-        .contains("specs/451-t T26 (`make task-start`), is named by no line"));
+        .contains("451 T26 (`make task-start`), is named by no line"));
     // the started task's line answers it, whatever its kind
     started(&r, "449-r", "T236");
     swap(
@@ -366,7 +366,7 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
     started(&r, "449-r", "T234");
     let refusal = check_declared(&r).unwrap();
     assert!(
-        refusal.contains("the started task, specs/449-r T234, was ticked on main already"),
+        refusal.contains("the started task, 449 T234, was ticked on main already"),
         "{refusal}"
     );
 }
@@ -708,7 +708,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     put(&r, "specs/300-o/tasks.md", "- [ ] T1 another builder's\n");
     gits(&r, "git add specs/300-o");
     started(&r, "300-o", "T1");
-    assert!(verify("").1.contains("the started task, specs/300-o T1"));
+    assert!(verify("").1.contains("the started task, 300 T1"));
     assert_eq!(verify("449 T236"), (0, String::new()));
     gits(&r, "git rm -q --cached specs/300-o/tasks.md");
     cleared(&r, &["specs/300-o"]);
@@ -716,9 +716,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     let (code, said) = verify("449 T239,T236");
     assert_eq!(code, 1);
     assert!(
-        said.contains(
-            "the started task, specs/449-r T239 (`make task-start`), is named by no line"
-        ),
+        said.contains("the started task, 449 T239 (`make task-start`), is named by no line"),
         "{said}"
     );
     // a feature naming no directory, or no task, leaves the mark's rule
@@ -738,5 +736,5 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     swap(&r, "rust/phases/src/seat.rs", "8.0", "9.0");
     assert!(verify("449 T236")
         .1
-        .contains("the started task, specs/449-r T236, was ticked on main already"));
+        .contains("the started task, 449 T236, was ticked on main already"));
 }

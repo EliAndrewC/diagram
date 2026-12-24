@@ -842,11 +842,11 @@
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3a5eb7c8fc3a2cfc",
-   "0269-what-did-a-shrines-stonework-cost.html": "449729234fda3459"
+   "0269-what-did-a-shrines-stonework-cost.html": "c976b67df4a28fa5"
   },
-  "research": "44105f853832ae65",
+  "research": "8f9cfc509c926fdc",
   "section": "89d06ccda627d84b",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#sanctuary on the axis": {
@@ -1953,23 +1953,23 @@
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#service buildings in the outer court": {
   "body": "a9625b04a4f625d7",
   "claim": "service buildings in the outer court - holding-cells-agariya-and-roya: a magistracy's temporary cell stood in the quarter that held its court rooms; and servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin has a stable beside the gate passage, by the servants' quarters; the stables and the cell in the office court, in front of the divider (0090 puts a jail inside the walls but names no court)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c540d3af56afa5e1",
   "core": "816ea1bfffecc08e",
   "date": "2026-11-24",
   "note": "cell and stable on the office side of the divider",
   "pages": {
    "0096-holding-cells-agariya-and-roya.html": "4fc28379c7ed7e0c",
-   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "03ca4daf0ce87285"
+   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "851a024332926fdd"
   },
-  "research": "9d0f0c9b9ae02575",
+  "research": "301c75c1b82b87bd",
   "rests": [
    "0096-holding-cells-agariya-and-roya.html:46d27721497d60b0",
    "0096-holding-cells-agariya-and-roya.html:5f4b550c07fe660d",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html:90f6ef1941297876"
   ],
   "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#shrine smaller than the residence": {
@@ -4167,6 +4167,7 @@
  "docs/guidance/maps/buildings.md::Latrines and the rear service strip#servants in the rear strip": {
   "body": "7e3c941fea8ae424",
   "claim": "servants in the rear strip - servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin, servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing: a large household's menservants and gatekeeper in a range on its street edge, never a rowhouse behind the house, its grooms in the stable's grooms' room (stables-umaya), its maids and kitchen hands under the main roof (the Aizu house's rooms of the maids and servants; that the maids slept there a GUESS); the rear strip keeps the stores",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a4a95c6dc92aaf27",
   "core": "85ad9bd2565f0fa8",
   "date": "2026-11-24",
@@ -4174,10 +4175,11 @@
   "pages": {
    "0108-stables-umaya.html": "9bfefdaec9b14bb4",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html": "48271e1f50314e63",
-   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "03ca4daf0ce87285"
+   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "851a024332926fdd"
   },
-  "research": "4b3785bdf7c48b89",
+  "research": "8e14a1aec4259943",
   "section": "85ad9bd2565f0fa8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Latrines and the rear service strip#servants' range depth": {

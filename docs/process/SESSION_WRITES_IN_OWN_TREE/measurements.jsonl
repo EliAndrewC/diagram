@@ -1,0 +1,1 @@
+{"date":"2026-11-22","command":"451 T91's timer, release build: walk_judged over one command whose lone loop holds 64, 65, 128 and 256 literal values (the task's plan section)","value":128,"result":"10.8 ms at 64 values, 44.7 ms at 128, 171 ms at 256; the largest loop in 59,116 recorded commands held 31 values"}

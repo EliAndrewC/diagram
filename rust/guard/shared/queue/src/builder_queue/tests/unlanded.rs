@@ -23,19 +23,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
         &clone,
         &["commit", "-q", "--allow-empty", "-m", "451 T3: the change"],
     );
-    let change = String::from_utf8(
-        l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_owned();
+    let change = crate::testkit::git(&clone, &["rev-parse", "HEAD"]);
     // handed in and carried: it has no done ref, and that alone does not meet the wait
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
@@ -54,19 +42,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
         &clone,
         &["commit", "-q", "--allow-empty", "-m", "451 T3 repair"],
     );
-    let repair = String::from_utf8(
-        l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_owned();
+    let repair = crate::testkit::git(&clone, &["rev-parse", "HEAD"]);
     let again = done.replace(&change, &repair);
     // a done line carrying no commit names none
     let bare = "{\"event\":\"done\",\"detail\":\"451 T3\"}\n";
@@ -212,14 +188,7 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
         &["commit", "-q", "--allow-empty", "-m", "451 T3: the change"],
     );
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["rev-parse", "HEAD"]),
-    )
-    .unwrap();
-    let change = String::from_utf8(ran.stdout).unwrap().trim().to_owned();
+    let change = crate::testkit::git(&clone, &["rev-parse", "HEAD"]);
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
@@ -283,14 +252,7 @@ fn a_wait_a_staging_start_holds_is_met() {
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "451 T3: the change"]);
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["rev-parse", "HEAD"]),
-    )
-    .unwrap();
-    let change = String::from_utf8(ran.stdout).unwrap().trim().to_owned();
+    let change = crate::testkit::git(&clone, &["rev-parse", "HEAD"]);
     let done = format!(
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );

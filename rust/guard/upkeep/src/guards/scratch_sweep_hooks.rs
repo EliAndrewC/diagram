@@ -57,6 +57,8 @@ pub(crate) struct Config {
     pub state: PathBuf,
     // How long a sweep waits for that lock, in seconds (`locked_by`).
     pub lock_wait: f64,
+    // How long a dead unit waits for its profile's cargo lock, in seconds (`sweep::dead::WAIT`).
+    pub cargo_wait: f64,
     // Idle longer than this and a session's scratch is finished (3 days, `SCRATCH_SWEEP_DAYS`).
     pub age: Duration,
     // At most one sweep this often (1 day).
@@ -95,6 +97,8 @@ pub(crate) struct Config {
     // `~/.cache` and the guard log's directory, which `make disk-audit` sizes.
     pub cache_home: PathBuf,
     pub guard_log: PathBuf,
+    // The hourly sweep's ages, its bound on time and its pause ([`sweep::hourly`]).
+    pub hourly: sweep::hourly::Knobs,
 }
 
 impl Config {
@@ -146,6 +150,7 @@ impl Config {
             state: set("SCRATCH_SWEEP_STATE")
                 .map_or_else(|| home.join(".claude/scratch-sweep"), PathBuf::from),
             lock_wait: 1.0,
+            cargo_wait: sweep::dead::WAIT,
             age: Duration::from_secs_f64(days * DAY),
             period: Duration::from_secs_f64(DAY),
             keep: set("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
@@ -190,6 +195,7 @@ impl Config {
             cache_home: home.join(".cache"),
             guard_log: set("GUARD_LOG_DIR")
                 .map_or_else(|| home.join(".claude/guard-log"), PathBuf::from),
+            hourly: sweep::hourly::Knobs::of(&knob),
         }
     }
 
@@ -366,6 +372,10 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
             }
         }
         Some(mode @ ("cache" | "cache-dry")) => disk::cache(c, now, mode == "cache-dry"),
+        // the sweep a busy machine can run, started each hour by the lane's runners: only listed but for the word `act`
+        Some("hourly") => {
+            sweep::hourly::run(c, now, args.get(1).is_some_and(|a| a == "act"))
+        }
         // the low-disk trigger's eviction and the audit
         Some(mode @ ("evict" | "evict-dry")) => disk::evict(c, now, mode == "evict-dry"),
         Some("audit") => disk::audit(c, now),
@@ -379,7 +389,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         ),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
+            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | hourly [act] | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
                 .to_owned(),
             code: 2,
         },

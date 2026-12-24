@@ -53,11 +53,16 @@
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/523-T86.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+    "docs/records/review-ledger/2026-12-120.md",
     "rust/gate/crates/core/src/record/units.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",
     "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
@@ -144,6 +149,22 @@
     {
       "file": "Makefile",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
     },
     {
       "file": "rust/gate/crates/core/src/record/units.rs",

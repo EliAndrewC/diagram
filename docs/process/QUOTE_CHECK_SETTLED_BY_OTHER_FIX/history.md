@@ -3,7 +3,9 @@
 - **Weighed**: question 0251 had six quote-check passes, told apart by the edit before each: new material, a fix of the check's own
   finding, or another check's small fix. Counting every pass toward the round cap was weighed against skipping the third kind.
   The GM chose the skip (399's `request.md`).
-- **Rejected**: counting every pass. A limit on the length of the fix, which the GM ruled out (399's `report.md`, "For the GM").
+- **Rejected**: counting every pass. The session had declined it because it would undo the rule that a later change to a page owes
+  its checks again, with their rounds counted afresh (391's `arbiter.jsonl`); the GM's words choosing the skip give no reason of
+  their own (399's `request.md`). A limit on the length of the fix, which the GM ruled out (399's `report.md`, "For the GM").
 - **Taken**: `quotation_and_claim`, `other_fix_settles` and `hand_fix_declared`. Of 0251's last two passes the locator fix is now
   skipped; the corrected translation still owes its pass, being inside the quotation.
 - **Reopens**: a later quote-check finding fault with a footnote that was settled so and has not changed since.
@@ -13,7 +15,8 @@
 - **Weighed**: a round of wording fixes was to stop owing other checks again. Quote-check could follow that rule or keep its own.
 - **Rejected**: one rule for all: a changed quotation is a change of claim, whoever made it (451 T188's plan section).
 - **Taken**: `quotation_and_claim` stands for quote-check, whatever the kind of the other check's finding.
-- **Reopens**: a wording fix inside a quotation found to be common and harmless.
+- **Reopens**: harmless wording fixes inside a quotation re-owing quote-check in more than 10% of the last 50 landed tasks
+  (a GUESS).
 
 ## 2026-12-07: punctuation variants (477 T123)
 
@@ -27,10 +30,14 @@
 ## 2026-12-24: the decision in its present layout (523 T86)
 
 - **Weighed**: stating the rules as the code carries them out, against stating them as they were decided.
-- **Rejected**: the code's reading, which falls short twice: it does not see a link moved under the same source key, and it takes a
-  declaration that names quote-check itself.
+- **Rejected**: the text brought to the code, which would accept what its two faults let pass. The fault under `quotation_and_claim`
+  (524 T42): quote-check never opens the page a link was moved to. The fault under `hand_fix_declared` (524 T40): a fix of
+  quote-check's own finding gets no confirming pass, and is recorded "as another check's fix".
 - **Taken**: `quotation_and_claim` and `hand_fix_declared` as decided, the two faults filed as 524 T42 and 524 T40.
 - **Measurements**: how many quote-check answers rest on these rules, and whose fixes they were.
   - `measurements/results/2026-12-24T15-21-24Z/` - 91 of 7,573 records, 86 settled at `make apply-edits` and 5 declared; 3 of the
     5 name quote-check's own finding.
-- **Reopens**: a declaration that names quote-check, once 524 T40 has landed.
+- **Reopens**: a declaration that names quote-check, once 524 T40 has landed. For 524 T42: a footnote's address is found to be
+  derived from its source key alone, so that no edit can move the link while the key stands. For 524 T40: the GM rules that a hand
+  fix of quote-check's own finding, made outside the quotation and claim, owes no confirming pass; or a declaration that names
+  quote-check is shown to be always another check's finding misnamed by the session, so that refusing it only stops good fixes.

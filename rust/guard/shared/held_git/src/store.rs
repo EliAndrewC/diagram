@@ -13,6 +13,7 @@ impl Repo {
     pub fn stored(&mut self, words: &[&str], input: &str) -> Said {
         match words {
             ["cat-file", _, rev] => self.raw(rev),
+            ["hash-object", "--stdin"] => said(blob_id(input)),
             ["hash-object", "-w", _] => {
                 let id = blob_id(input);
                 self.files.insert(id.clone(), input.to_owned());

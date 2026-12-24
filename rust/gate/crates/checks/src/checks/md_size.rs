@@ -26,6 +26,7 @@ use super::MD_SIZE_CAP as CAP;
 // One row `{"file","bytes"}` per .md that was over the bar when the check began.
 pub(super) use l7r_records::features::archive::size_row::BASELINE;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
+// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 // What a file of a rolling series whose tool rolls over may reach once, where its base copy was within the bar. Two sides that each append
 // within the bar to one part are merged by row (the carry's `ledger::merged`, the `--merge-union` driver of `scripts/sync-with-main.sh`,
@@ -36,7 +37,7 @@ pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 // `staging` roll a review-ledger part over themselves (`rust/gate/crates/land_carry/src/carry/ledger.rs`, `rolled`); a pull's merge in a
 // clone does not, since its driver writes one path alone. The check cannot tell a merge from an append, so an append up to this size passes
 // once too.
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.merge_passes_once
 const MERGED: usize = 2 * CAP;
 const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>]\n";
 
@@ -182,6 +183,7 @@ fn by_hand(file: &str) -> String {
 // `make tick` and a builder write into them, and only the writer onto `staging` (`make file-staged`, the hand-in's commit) rolls them over,
 // after its merge. So a copy past the bar is not judged, though their parts are. WHY: if each side rolled them over itself, the numbered
 // parts of the two sides would collide when they merge; and if they were held to the bar here, a side's own filing would be refused.
+// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
 fn open_file(file: &str) -> bool {
     // wherever the feature's directory stands
     l7r_records::features::lookup::read(file).is_some_and(|r| {
@@ -191,6 +193,7 @@ fn open_file(file: &str) -> bool {
 }
 
 // The refusal for one touched file, if any.
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 fn judge(
     file: &str,
     n: usize,
@@ -234,6 +237,7 @@ fn judge(
 }
 
 // The baseline's rows the base's copy lacks or holds lower, a moved file's row matched to its old path's.
+// PROCESS: MARKDOWN_SIZE_CAPPED.baseline_shrinks
 fn raised(
     root: &Path,
     base: &str,

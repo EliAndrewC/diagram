@@ -45,6 +45,7 @@ for w in wide:
 for k in tally: print(k, tally[k], 'builds', secs[k], 's')
 "#;
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn a_program_that_only_reads_is_a_read() {
     for (body, q) in [
@@ -87,6 +88,7 @@ fn a_program_that_only_reads_is_a_read() {
     assert!(reads("print(1)", '"', None));
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn a_program_that_can_write_is_a_write() {
     let writes = [
@@ -377,6 +379,7 @@ fn placed(
 
 // A program that writes through `sys.argv[N]` writes the command's N-th word after the program, placed as the walk places a word.
 // Read as a write where the shell stands, a write of scratch would be refused standing in the mirror.
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn a_program_writes_the_word_its_argv_names() {
     let q = format!("{M}/research/questions");
@@ -406,6 +409,7 @@ fn a_program_writes_the_word_its_argv_names() {
 
 // A name bound once to `sys.argv[N]`, its every other mention an `open` of it, is `sys.argv[N]` there, and a mirror word bound so
 // is the mirror's.
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn a_name_bound_to_argv_writes_the_word_it_holds() {
     let q = format!("{M}/research/questions");
@@ -447,6 +451,7 @@ fn an_argv_word_is_placed_as_the_walk_places_a_word() {
 
 // Where the binding cannot say which word the program writes, or the walk cannot place it, the program is a write where the shell
 // stands (here the mirror's `q`, so a guard moves or refuses it).
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
     let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";

@@ -13,6 +13,7 @@ cadence-days: 30
 covers: LANE_IDLE_S
 covers: LANE_POLL_S
 covers: POLL_S
+covers: POLL_MIN_S
 covers: START_WAIT_S
 covers: STOP_WAIT_S
 covers: TAKE_S
@@ -86,3 +87,7 @@ kept rows are 185 MB on today's logs.
 - A red's bisection still holds them (filed as 511 T38).
 - Neither has been measured in a live runner yet. Falsifier: after this lands, the correctness tier's runner above 100 MB `RssAnon`
   during a check, or the lane's runner above 300 MB during a batch (GUESS, both bars).
+
+THE SWEEPS' LEAST PAUSE (`POLL_MIN_S`, 0.1 s, a GUESS; `rust/gate/crates/lane_dispatch/src/dispatch/run/beside.rs`, 491 T57, 2026-12-24): the
+threads that read the builders' ends and start the next ones wait the runner's poll between two runs, and never less than this, so a poll
+of 0 does not run them without a pause. At the runner's own 5 s it changes nothing.

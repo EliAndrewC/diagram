@@ -105,6 +105,7 @@ fn at(path: &str, class: &'static str, how: &'static str) -> Place {
 
 // A quoted destination that holds a space or a shell character is the one word its quotes make. With the quoted body blanked, `cp
 // /tmp/a "<mirror>/x y"` standing in `/tmp` would have the word before it for a destination, and main-tree would let it pass.
+// Asserts SESSION_WRITES_IN_OWN_TREE.quoted_word_whole.
 #[test]
 fn a_quoted_destination_is_the_word_its_quotes_make() {
     let (_d, m, c) = super::mirror("held");

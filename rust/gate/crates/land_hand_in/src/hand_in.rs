@@ -64,10 +64,11 @@ use std::time::SystemTime;
 
 use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found};
+use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick::Section;
 use l7r_lane::lane_log::ref_name;
 use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
@@ -153,13 +154,16 @@ pub(super) fn cli_with(
     close: &Close,
 ) -> Reply {
     let (msg, guard) = (var("MSG"), var("GUARD"));
+    let model = builder_done::session_model(var);
     // a task its builder found already built is closed from its own tree, with nothing of it to hand in (`already_built.rs`)
     if !var("ALREADY_BUILT").trim().is_empty() {
-        return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
+        let evidence = var("ALREADY_BUILT");
+        return built(args, cwd, (&evidence, &model), &base(cwd), close);
     }
     // a task its builder found must wait on another frees its tree, the wait written on its queue line (`waiting.rs`)
     if !var(waiting::VAR).trim().is_empty() {
-        return waiting::run(args, cwd, &var(waiting::VAR), &base(cwd));
+        let waits = var(waiting::VAR);
+        return waiting::run(args, cwd, (&waits, &model), &base(cwd));
     }
     // each task `ALSO=` names, built in full by this hand-in, is written into the message as its `Built here:` line
     let msg = match builder_done::also(&msg, &var("ALSO")) {
@@ -174,6 +178,7 @@ pub(super) fn cli_with(
         reverted: &reverted,
         bring: false,
         home: &home,
+        model: &model,
     };
     // the work is brought onto `staging`'s tip and left there uncommitted
     if onto_staging::given(var) {
@@ -267,7 +272,7 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
     if let Some(why) = tiers::env_refusal(var) {
         return Err(why);
     }
-    tiers::hand_in_base(&common_of(cwd)?)
+    knobs::hand_in_base(&common_of(cwd)?)
 }
 
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
@@ -291,9 +296,9 @@ fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
 // directory for the feature in the tree, or an error - is a reason too, never a clear.
 pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     let found = l7r_gate_task_base::place::spec_dir(asked.tree, asked.feature)
-        .filter(|d| d.join("tasks.md").is_file());
+        .filter(|d| l7r_records::features::spec_dir::has_tasks(d));
     let Some(d) = found else {
-        return vec![format!("no single specs/{}* directory with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
+        return vec![format!("no single feature {} with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };
     // the pass's own Phase lines name the hand-in's tasks and feature (`Land::pass_step`)
     land.landing_tasks.replace(asked.tasks.to_vec());
@@ -498,7 +503,8 @@ impl Hand<'_> {
 // `<file>=<to>` (`relocated.rs`); `RULED=`, the round arbiter's trigger whose ruling names the files dropped because the base holds
 // their change already (`waived.rs`); `REVERTED=`, the base's reverts that took out the code a change edits (`reverted.rs`).
 // `bring` asks for the work to be left on `staging`'s tip with no hand-in (`onto_staging.rs`). `home` is the
-// hand-in's `HOME`, whose transcripts its ledger rows and its feature report are priced from.
+// hand-in's `HOME`, whose transcripts its ledger rows and its feature report are priced from. `model` is what its commit's co-author
+// trailer names (`builder_done::session_model`), empty for the plain `Claude`.
 #[derive(Clone, Copy, Default)]
 pub struct Named<'a> {
     pub moved: &'a str,
@@ -506,6 +512,7 @@ pub struct Named<'a> {
     pub reverted: &'a str,
     pub bring: bool,
     pub home: &'a str,
+    pub model: &'a str,
 }
 
 // [`run_named`] with no ruling named: the tests' door.
@@ -538,7 +545,12 @@ pub(super) fn run_named(
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
     let began = SystemTime::now();
-    let mut f = match builder_done::found(args, cwd, msg, guard) {
+    let words = Words {
+        msg,
+        guard,
+        model: named.model,
+    };
+    let mut f = match builder_done::found(args, cwd, words) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
@@ -677,7 +689,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::write(&message, f.message()))?;
     // a tree on its task branch is detached first, so that the branch moves only by the hand-in's own commit
     let (_, on) = git(&hand.tree, &["symbolic-ref", "-q", "HEAD"])?;
-    if on.trim().starts_with(l7r_lane::task_refs::TASK_BRANCHES) {
+    if on
+        .trim()
+        .starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES)
+    {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     staging::all(&hand.tree)?;

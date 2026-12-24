@@ -111,7 +111,7 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
         |_: &std::path::Path| -> crate::Result<Box<dyn Client>> { Ok(Box::new(Fake::default())) };
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
     let mut err = String::new();
-    let code = backfill(&w.root, 2, &start, &say, &mut err, &store).unwrap();
+    let code = backfill(&w.root, 2, &w.joined(&start), &say, &mut err, &store).unwrap();
     let lines = said.lock().unwrap().clone();
     assert!(
         lines[0].starts_with("archive: ")
@@ -130,7 +130,7 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
         "<h3 id=\"more\"><code>more</code></h3>\n<p>https://e.org/more</p>\n",
     );
     assert_eq!(
-        backfill(&w.root, 1, &start, &say, &mut err, &store).unwrap(),
+        backfill(&w.root, 1, &w.joined(&start), &say, &mut err, &store).unwrap(),
         1
     );
     assert!(err.starts_with("archive: the final push failed - "));
@@ -149,9 +149,9 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
         "no browser"
     );
     std::fs::remove_dir_all(w.research().join("sources")).unwrap();
-    assert!(backfill(&w.root, 1, &start, &say, &mut err, &store).is_err());
+    assert!(backfill(&w.root, 1, &w.joined(&start), &say, &mut err, &store).is_err());
     let mut gone = w.store();
     gone.home = w.dir.path().join("file");
     std::fs::write(&gone.home, "x").unwrap();
-    assert!(backfill(&w.root, 1, &start, &say, &mut err, &gone).is_err());
+    assert!(backfill(&w.root, 1, &w.joined(&start), &say, &mut err, &gone).is_err());
 }

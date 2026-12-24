@@ -55,6 +55,13 @@ transcript "$T/stopped.jsonl" loopcmd "wake:$LOOP_PROMPT" stop "wake:$WAKE_PROMP
 transcript "$T/none.jsonl"
 
 echo "1. layer 1 - a ScheduleWakeup outside a live /loop is refused before it exists"
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape.
 wake_call "$T/plain.jsonl" "fallback while the agent runs" "$WAKE_PROMPT"; rc=$?
 [ "$rc" -eq 2 ] && ok "refused outside /loop" || no "not refused outside /loop" "(rc=$rc)"
 grep -q "wakes this session by itself" "$HOOK_ERR" && ok "...saying background work wakes the session by itself" || no "the refusal does not say why it is unneeded"
@@ -84,6 +91,10 @@ wake_call "$T/missing.jsonl" "x" "x" stop; rc=$?
 [ "$rc" -eq 0 ] && ok "...but stop:true still passes without a transcript (ending a loop is always allowed)" || no "stop:true refused without a transcript" "(rc=$rc)"
 
 echo "2. layer 2 - a turn cannot end with a stale wakeup pending"
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read.
+# Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split.
 stop_call s2 "$T/plain.jsonl" "[$(cron 43582eac "$WAKE_PROMPT")]"; rc=$?
 [ "$rc" -eq 2 ] && ok "a pending wakeup outside /loop blocks the turn end" || no "the stale wakeup did not block" "(rc=$rc)"
 grep -q "CronDelete 43582eac" "$HOOK_ERR" && ok "...naming the exact CronDelete" || no "the block does not name CronDelete <id>"
