@@ -25,6 +25,7 @@ struct Plans<'a> {
 }
 
 // The text of `name` a reader of `task` opens: plan.md whole, plan-done.md's parts holding the task (or the flat file).
+// PROCESS: PLAN_READ_BY_SECTION.part_by_index
 fn text_for(dir: &Path, name: &str, task: &str) -> String {
     if name == "plan.md" {
         // the whole open plan, its rolled-over parts too

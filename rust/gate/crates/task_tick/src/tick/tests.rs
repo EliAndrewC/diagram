@@ -294,6 +294,7 @@ fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
 
 // Where the feature's records are split, what a tick archives is folded into a new part; a fold that cannot write is said and the tick
 // done, its task in the flat tail.
+// Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
 fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     let dir = repo("split");

@@ -46,3 +46,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T25 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T16, the conversion of `PERF_BOOKENDS_REQUIRED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T26 [kind: docs/tooling] two rules with no owning process decision, found by 523 T78 converting PLAN_READ_BY_SECTION: the 20,000-byte md-size bar (rust/gate/crates/checks/src/checks/md_size.rs CAP, docs/settings/md-rolling.jsonl) and the roll-over of a feature's open files into parts at that bar (rust/guard/shared/records/src/features/archive/{series,plan_parts,tasks_parts,request,backfill_parts}.rs; 477 T238, T294, T330, 487 T08) - place each by docs/process/placement-checklist.md and cite its sites
+      research: rendering
+- [ ] T27 [kind: local/tooling] an archive part grows past the 20,000-byte bound when a hand-in merges a section another branch archived into it (PLAN_READ_BY_SECTION.records_cut; found by 523 T78): specs/502-lane-builder-followups-9/archive/plan-done/001-T03-T34.md was cut at 19,196 bytes (af9985c4c9) and stood at 24,890 after 502 T21's hand-in (79cf9052ec, 2026-12-22); the likely writer is rust/gate/crates/land_carry/src/carry/sections/archived.rs, which puts a carried section into its existing part and never cuts the part again
+      research: rendering
+- [ ] T28 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T78, the conversion of `PLAN_READ_BY_SECTION`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

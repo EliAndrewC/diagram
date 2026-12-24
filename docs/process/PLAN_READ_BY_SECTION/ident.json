@@ -1,5 +1,6 @@
 {
   "label": "GUESS",
+  "summary": "A feature's finished records are cut into parts, so a reader or a tool opens the part it needs and never the whole",
   "values": [
     {
       "name": "BOUND",
@@ -10,18 +11,24 @@
     }
   ],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
-    }
+    {"kind": "event", "case": "the Read tool's cap for one call changes, the md-size bar changes, or a tool that needs one task is found reading every part"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/records/src/features/archive.rs cites it at its knob constant(s)"
-    }
+    {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive.rs cuts the two records, writes the index and the note, and reads one task's parts"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/split.rs cuts the plan review's closed entries"},
+    {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/merge.rs merges two branches' archives"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "the parts and the flat records that stand past their bounds, and the largest note, counted by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/plan/src/plan/split/tests.rs", "why": "an open feature's plan.md, a heading's own ids and the split of a request.md"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's verbs and its refusals; the archive verb's test asserts which sections move, not the cut"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/", "why": "the plan review, its checklist and bundles, the open plan's parts, and how a section is printed"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "the tick's refusals, what it archives and how it closes a feature"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests/", "why": "the tick at a filing, at a briefed tier, of a late note, of an open file's part and of a procedure task"},
+    {"tests": "rust/guard/shared/records/src/features/archive/merge/tests.rs", "why": "how a merge settles one part both sides hold, and its errors; the names and numbers are asserted beside them"},
+    {"tests": "rust/guard/shared/records/src/features/archive/report/tests.rs", "why": "the report's cut, FEATURE_CLOSES_WITH_REPORT.large_report_cut's"},
+    {"tests": "rust/guard/shared/records/src/features/archive/tests.rs", "why": "a part with no header, a file that cannot be written, the staging, and an eject's take-out of a task"}
+  ]
 }

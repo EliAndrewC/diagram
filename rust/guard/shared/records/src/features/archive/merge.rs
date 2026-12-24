@@ -24,6 +24,7 @@ use serde_json::{json, Value};
 
 use super::{git, io, note_text, pieces, strings, DIR, INDEX, NOTE, RECORDS, REVIEW};
 
+// PROCESS: PLAN_READ_BY_SECTION.part_numbers
 // The rule's name, as a resolver reports it.
 pub const RULE: &str =
     "the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes";

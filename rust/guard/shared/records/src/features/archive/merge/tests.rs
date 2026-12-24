@@ -62,6 +62,7 @@ fn stopped(t: &TempDir) -> (std::path::PathBuf, Vec<String>) {
     (root, unmerged.lines().map(str::to_owned).collect())
 }
 
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
 #[test]
 fn two_ticks_parts_numbered_alike_merge_with_the_stopped_sides_part_renumbered_after_the_incoming_sides(
 ) {
@@ -133,6 +134,7 @@ fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     assert_eq!(seq("tasks-done/x-T1.md"), 0);
 }
 
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
 #[test]
 fn a_record_only_one_side_added_to_keeps_its_names_and_a_key_only_the_stopped_side_holds_is_kept() {
     let base = json!({"parts": {"plan-done.md": ["plan-done/001-T1-T1.md"]}});
@@ -280,6 +282,7 @@ fn a_part_holding_a_twice_ticked_task_and_another_keeps_the_other_alone() {
 
 // The stopped side ticked two tasks in one part and the incoming side one of them: the other stays, in its renumbered part, and
 // the twice-ticked one's line is cut from it on disk.
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
 #[test]
 fn a_shared_part_is_cut_on_disk_and_renumbered() {
     let t = TempDir::new("archive-merge-shared");
@@ -406,6 +409,7 @@ fn a_same_name_part_alone_unmerged_keeps_the_incoming_sides_copy() {
 
 // A same-name part whose stopped-side copy holds a task the incoming side's does not keeps the incoming copy at the name, and
 // the stopped side's other task, its twice-ticked pieces cut, is renumbered after.
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
 #[test]
 fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
     let t = TempDir::new("archive-merge-same-mixed");

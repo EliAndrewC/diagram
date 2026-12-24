@@ -58,6 +58,8 @@ fn own(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+// Asserts PLAN_READ_BY_SECTION.records_cut.
+// Asserts PLAN_READ_BY_SECTION.part_by_index.
 #[test]
 fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part() {
     let (_t, d) = scratch("split");
@@ -118,6 +120,7 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
     assert!(plan_done_is(&d, &before));
 }
 
+// Asserts PLAN_READ_BY_SECTION.records_cut.
 #[test]
 fn a_piece_whose_lead_continues_the_run_before_it_joins_that_run() {
     // a bundle heading followed by its member's part B: one run, so one part, and the next task, which would fit beside the
@@ -139,6 +142,7 @@ fn plan_done_is(d: &Path, before: &[(String, String)]) -> bool {
 
 // A tick numbers its part after the highest number the index or the disk holds, never by the count of parts: a merge that renumbers
 // a part leaves a gap, and a number taken from the count would then stand twice.
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
 #[test]
 fn a_tick_numbers_its_part_after_the_highest_held_never_by_the_count() {
     let (_t, d) = scratch("gap");
@@ -166,6 +170,7 @@ fn a_tick_numbers_its_part_after_the_highest_held_never_by_the_count() {
     assert!(head.contains(", part 12 (T11 to T11)"), "{head}");
 }
 
+// Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
 fn a_tail_written_after_the_split_is_folded_into_new_parts_and_read_with_them() {
     let (_t, d) = scratch("tail");
@@ -191,6 +196,8 @@ fn a_tail_written_after_the_split_is_folded_into_new_parts_and_read_with_them() 
     );
 }
 
+// Asserts PLAN_READ_BY_SECTION.cut_when.
+// Asserts PLAN_READ_BY_SECTION.records_cut.
 #[test]
 fn a_flat_feature_is_left_flat_unasked_and_a_task_over_the_bound_stands_alone() {
     let (_t, d) = scratch("small");
@@ -219,6 +226,7 @@ fn a_flat_feature_is_left_flat_unasked_and_a_task_over_the_bound_stands_alone() 
 
 // A flat record past [`TRIGGER`] folds at a tick unasked where no archive stands yet, since nobody is sure to run `make
 // archive-split` for it; one at the trigger, or a small tasks-done.md beside, waits.
+// Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
 fn a_flat_record_past_the_trigger_is_folded_unasked() {
     let (_t, d) = scratch("trigger");
@@ -274,6 +282,7 @@ fn a_part_that_cannot_be_written_is_named_and_the_flat_file_kept() {
 
 // A closed task's review entries added as JSON parts are read back for that task beside the flat (live) record, the flat entry over
 // a part's; the index, the note and the paths name them; a part that does not parse is passed over.
+// Asserts PLAN_READ_BY_SECTION.part_by_index.
 #[test]
 fn a_review_part_is_read_for_its_task_beside_the_live_record() {
     let (_t, d) = scratch("review");
@@ -398,6 +407,7 @@ fn an_io_error_names_its_path() {
 // A feature's records are held within the md-size bar (`l7r-gate check md-size`, 20,000 bytes): a flat record past it folds at a
 // tick unasked, and every part a fold writes is within it, its header line counted. A task larger than the bar is cut at line
 // breaks into parts of its own, each named for it, so its reader still opens it whole.
+// Asserts PLAN_READ_BY_SECTION.records_cut.
 #[test]
 fn every_part_a_fold_writes_is_within_the_md_size_bar() {
     let (_t, d) = scratch("bar");
@@ -431,6 +441,7 @@ fn every_part_a_fold_writes_is_within_the_md_size_bar() {
     assert!(plan_done_is(&d, &before));
 }
 
+// Asserts PLAN_READ_BY_SECTION.note_for_reader.
 #[test]
 fn the_note_stays_within_the_bar_however_many_parts_a_feature_has() {
     // a row a part would take the note past the md-size bar in a feature of many parts; a row a record holds it whatever the count,

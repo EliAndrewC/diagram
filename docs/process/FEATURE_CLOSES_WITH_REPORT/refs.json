@@ -85,6 +85,9 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/CLAUDE.md",
+    "docs/process/PLAN_READ_BY_SECTION/ident.json",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -251,6 +254,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.large_report_cut"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "FEATURE_CLOSES_WITH_REPORT.carried_key_held"
