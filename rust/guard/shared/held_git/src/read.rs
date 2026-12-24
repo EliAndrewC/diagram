@@ -179,6 +179,8 @@ impl Repo {
                 | "--abbrev-ref"
                 | "--short" => continue,
                 "--show-toplevel" => shown(&self.top),
+                "--show-prefix" if from.is_empty() => String::new(),
+                "--show-prefix" => format!("{from}/"),
                 // `.git` where it is asked from the top, as git says it
                 "--git-dir" if from.is_empty() && self.own == self.common => ".git".to_owned(),
                 "--git-dir" | "--absolute-git-dir" => shown(&self.own),

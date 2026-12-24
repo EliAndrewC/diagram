@@ -23,6 +23,19 @@ pub(super) fn valued<'a>(args: &[&'a str], flag: &str) -> (Vec<&'a str>, Vec<&'a
     (values, rest)
 }
 
+// The messages of a `commit`, each the word after a flag that ends in `m` (`-m`, `-qm`), and the other words, those flags among them.
+fn messages<'a>(args: &[&'a str]) -> (Vec<&'a str>, Vec<&'a str>) {
+    let (mut said, mut rest) = (Vec::new(), Vec::new());
+    let mut words = args.iter();
+    while let Some(word) = words.next() {
+        rest.push(*word);
+        if word.starts_with('-') && !word.starts_with("--") && word.ends_with('m') {
+            said.extend(words.next());
+        }
+    }
+    (said, rest)
+}
+
 // What git says of a commit whose signing program fails.
 pub(super) const UNSIGNED: &str =
     "error: gpg failed to sign the data:\nfatal: failed to write commit object";
@@ -81,7 +94,8 @@ impl Repo {
     // `commit`: the index, with `-a` the tracked files as they stand, or the paths named alone.
     pub fn commit(&mut self, from: &str, args: &[&str]) -> Said {
         // `-C <commit>`: its message and its author's time, kept; `--amend`: HEAD's, and HEAD's parents in place of HEAD
-        let (dated, args) = valued(args, "--date");
+        let (words, args) = messages(args);
+        let (dated, args) = valued(&args, "--date");
         let dated = dated.first().map(|d| dates::seconds(d));
         let (file, args) = valued(&args, "-F");
         let file = file.first().map(|f| self.top.join(from).join(f));
@@ -93,18 +107,7 @@ impl Repo {
         let kept = kept
             .or(amended.as_ref())
             .map(|c| (c.message.clone(), c.authored));
-        let args = &args[..];
-        // a message is the word after the flags that end in `m`
-        let message = args
-            .iter()
-            .position(|a| a.starts_with('-') && !a.starts_with("--") && a.ends_with('m'));
-        let rest: Vec<&str> = args
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| message.is_none_or(|m| *i != m + 1))
-            .map(|(_, a)| *a)
-            .collect();
-        let w = Words::of(&rest);
+        let w = Words::of(&args);
         let all = |f: &&str| !f.starts_with("--") && f.contains('a');
         if w.flags.iter().any(all) {
             self.index = self.tracked();
@@ -122,7 +125,7 @@ impl Repo {
         }
         let (merging, words_of) = (self.own.join("MERGE_HEAD"), self.own.join("MERGE_MSG"));
         let read = |f| std::fs::read_to_string(f).unwrap().trim_end().to_owned();
-        let given = message.map(|m| args[m + 1].to_owned());
+        let given = (!words.is_empty()).then(|| words.join("\n\n"));
         let given = given.or_else(|| file.map(read));
         let given = given.or_else(|| kept.as_ref().map(|(words, _)| words.clone()));
         let said = given.or_else(|| std::fs::read_to_string(&words_of).ok());
@@ -236,6 +239,20 @@ impl Repo {
         self.logged.push(format!("{how}: {subject}"));
     }
 
+    // `update-ref HEAD <new> [<old>]`: the branch HEAD stands on, or HEAD alone where it is on none, moved where it is at `old`.
+    fn swap_head(&mut self, w: &Words) -> Said {
+        let id = |rev: &str| self.commit_of(rev).map(|c| c.id.clone());
+        let (now, new) = (id("HEAD"), id(w.free[1]));
+        if w.free.get(2).is_some_and(|old| id(old) != now) {
+            return refused(128, "fatal: update_ref failed: cannot lock ref 'HEAD'");
+        }
+        let Some(new) = new else {
+            return refused(128, format!("fatal: {}: not a valid SHA1", w.free[1]));
+        };
+        self.move_head(new);
+        fails(0)
+    }
+
     pub fn move_head(&mut self, id: String) {
         if self.head.starts_with("refs/") {
             self.refs.insert(self.head.clone(), id);
@@ -269,6 +286,9 @@ impl Repo {
             }
             self.refs.remove(w.free[0]);
             return fails(0);
+        }
+        if w.free[0] == "HEAD" {
+            return self.swap_head(w);
         }
         if self.barred(w.free[0]).is_some() {
             return fails(128);
@@ -390,14 +410,16 @@ impl Repo {
         self.stages.clear();
     }
 
-    // `clean -fdq`: the untracked files removed, and with `-x` those git ignores too.
-    pub fn clean(&self, w: &Words) -> Said {
+    // `clean -fdq [<path>...]`: the untracked files removed, under the paths named or everywhere, and with `-x` those git ignores too.
+    pub fn clean(&self, from: &str, w: &Words) -> Said {
+        let specs = self.specs(from, &w.free).unwrap();
         let work = if w.has("-ffdxq") {
             self.on_disk()
         } else {
             self.work()
         };
-        for path in work.keys().filter(|p| !self.holds(p)) {
+        let asked = |p: &str| specs.is_empty() || under(&specs, p);
+        for path in work.keys().filter(|p| asked(p) && !self.holds(p)) {
             self.take_off(path);
         }
         fails(0)
