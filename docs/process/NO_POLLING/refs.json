@@ -414,6 +414,10 @@
     },
     {
       "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
+      "rule": "NO_POLLING.busy_waits"
+    },
+    {
+      "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
       "rule": "NO_POLLING.periodic_reports"
     },
     {

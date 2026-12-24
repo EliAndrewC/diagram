@@ -11136,6 +11136,32 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/core/src/logs.rs::run_record#FINISHED_RUN_REPORTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run",
+  "code": "8ba526ea89eaf2ca",
+  "note": "each recorded run's name is left in its own tree's git directory",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/downloads/src/record/downloads/add.rs::append#DOWNLOAD_COPY_MARKED_BY_GM": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
@@ -28113,6 +28139,58 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#FINISHED_RUN_REPORTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.told_once",
+  "code": "2c4e3908072aedc6",
+  "note": "`report(&clone, true, c.now)` marks the run told before it is delivered: at a Stop its line goes out as `Answer::Print`, plain output that why.md says reaches no model, and where `hold` refuses, `return vec![Answer::Refuse(words)]` drops `lines`; decided: \"surfaced to the session at its next prompt and at turn end, once\"; fix: code; effect: a run first met at a Stop is marked told though the session never saw it, the next prompt says nothing, and a failed run can still be reported as going; reopens: a session is shown to have read a finished run's line printed at a Stop, or named in that Stop's live-run refusal, before its next prompt",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#FINISHED_RUN_REPORTED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.report_only",
+  "code": "2c4e3908072aedc6",
+  "note": "the report only adds a line; the one refusal here is the live run's, not the report's",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`",
@@ -28253,6 +28331,58 @@
   },
   "research": "a047a6b0a01df569",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::report#FINISHED_RUN_REPORTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.told_once",
+  "code": "c58c86a6584849c8",
+  "note": "it reads the one name in `last-run-record` and compares it with the one name in `finished-run.seen`, so of two runs of the tree that end between two reports the older is never said; its comment gives a reason for reading the tree's own record, none for losing the older run; decided: \"A background run that has finished is surfaced to the session at its next prompt and at turn end, once\"; fix: code; effect: a failed run followed by another before the next prompt goes unsaid, and the session can still call it going; reopens: sessions told of two runs ended since their last report are misled by the older, superseded result into reporting it as the tree's current state",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::report#FINISHED_RUN_REPORTED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run",
+  "code": "c58c86a6584849c8",
+  "note": "reads the tree's own record and keeps the tree's own mark; a tree that names no run is told of none",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::run_said#LIVE_RUN_NOT_ABANDONED": {
@@ -48037,22 +48167,26 @@
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-24",
   "claim": "# PROCESS: FINISHED_RUN_REPORTED, LIVE_RUN_NOT_ABANDONED",
-  "code": "e92d9a0962458edd",
+  "code": "6ce5091b2c779baa",
   "note": "the path to the one guard that holds both decisions",
   "pages": {
    "FINISHED_RUN_REPORTED": {
     "blocks": [
-     "c0c0d7f5138b607b",
-     "ec98463069007347",
-     "a293192cbe684735",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "5d68cbe96605b293",
-     "9c6f017a70883915"
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
     ],
-    "ident": "d49ce0225497e297"
+    "ident": "d3927227bec9dc3c"
    },
    "LIVE_RUN_NOT_ABANDONED": {
     "blocks": [
@@ -48075,16 +48209,15 @@
      "cf70e5e4bd110fcf",
      "0c9760d4663f9da1",
      "1c12684f0471be47",
-     "5ed3927fc7a56dfa",
+     "6a795b3026642fd3",
      "aa3ffea106cfaabb",
      "235ba679b3399873",
      "9103d7707ffbcf2f"
     ],
-    "ident": "a4c9924ec71bcd6d"
+    "ident": "a413502c11e10218"
    }
   },
-  "research": "1c9ac8aa965fc933",
-  "triaged": "2026-12-19",
+  "research": "da1827f1d22f6439",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#WAIT_BOUNDED_BY_PRODUCER": {

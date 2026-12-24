@@ -111,6 +111,24 @@
     "format": "/diagram/.git/l7r-close-out/522-T04-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
    }
+  },
+  "T02": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:07:18Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T02-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T63": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:07:18Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T02-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
   }
  }
 }
