@@ -418,6 +418,59 @@ fn added_blocks_are_kept_both_only_where_the_files_kind_says_what_a_block_is() {
     );
 }
 
+// Two rewrites of process decisions in flight each named a rule at one place of a test file, and the hand-in stopped (519 T85).
+#[test]
+fn lines_that_only_name_a_rule_are_kept_from_both_sides_each_once() {
+    let line = |rule: &str| format!("// {} {rule}\n", "Asserts");
+    let cites = |rule: &str| format!("    // {}ESS: {rule}\n", "PROC");
+    let rust = |ours: &str, theirs: &str| {
+        let text = conflict("", ours, "", theirs) + "#[test]\n";
+        added::merged(&text, Prose::Rust).map(|(text, _)| text)
+    };
+    let (mine, yours) = (
+        line("CHECKS_DECIDE_THEN_FREEZE.round_not_resent."),
+        line("AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits."),
+    );
+    assert_eq!(rust(&mine, &yours), Ok(format!("{mine}{yours}#[test]\n")));
+    // a line both sides hold is kept once, where neither side's lines hold the other's
+    let shared = line("A_RULE.one and `A_RULE.two`.");
+    assert_eq!(
+        rust(&format!("{shared}{mine}"), &format!("{yours}{shared}")),
+        Ok(format!("{shared}{mine}{yours}#[test]\n"))
+    );
+    let (one, two) = (cites("A_RULE"), cites("`A_RULE.two`"));
+    assert_eq!(rust(&one, &two), Ok(format!("{one}{two}#[test]\n")));
+    // any other line on either side stops as before: code, a comment of words, a label that is no ident, a mark that names nothing
+    let stop = Err("both sides added lines at one place of a source file".to_owned());
+    for other in [
+        "fn a() {}\n".to_owned(),
+        "// a comment\n".to_owned(),
+        cites("GUESS"),
+        cites("A_RULE - and why"),
+        cites(""),
+    ] {
+        assert_eq!(rust(&mine, &format!("{yours}{other}")), stop, "{other}");
+        assert_eq!(rust(&format!("{other}{mine}"), &yours), stop, "{other}");
+    }
+    // a Makefile's comments, and a script's, which no kind of prose takes
+    let hashed = |text: &str| text.replace("//", "#");
+    let (mine, yours) = (hashed(&mine), hashed(&yours));
+    let text = conflict("", &mine, "", &yours);
+    let both = format!("{mine}{yours}");
+    assert_eq!(
+        added::merged(&text, Prose::Makefile),
+        Ok((both.clone(), "both sides' added blocks"))
+    );
+    assert_eq!(
+        added::held_only(&text),
+        Ok((both, "both sides' lines naming a rule"))
+    );
+    let changed = conflict("", &mine, "# was\n", &yours);
+    assert!(added::held_only(&changed).is_err());
+    let coded = conflict("", &mine, "", "true\n");
+    assert!(added::held_only(&coded).is_err());
+}
+
 #[test]
 fn a_record_changed_in_place_or_added_inside_the_file_stops() {
     let stop = Err("a record changed in place or added inside the file, not appended".to_owned());
