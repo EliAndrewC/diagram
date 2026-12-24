@@ -1,0 +1,42 @@
+window 2026-12-13T06:09:37Z .. 2026-12-13T11:24:39Z (5.25 h)
+-- wakes by kind
+      7 stop-hook feedback
+      1 tn agent: other agent
+     15 tn background: lane wait
+   total 23
+-- origin/main: 16 ticked commits, 16 tasks
+-- develop: 16 ticked commits, 16 tasks
+-- background and hook notices by summary
+     15 Background command "Keep the lane wake-up running" completed (exit code N)
+-- distinct tasks ticked on origin/main, by subjects that are a tick
+   16 tasks; 16 the runner dispatched; 13 of them dispatched inside the window
+-- owed lines: waking or info, by why
+     14 WAKE run
+     10 info run
+      9 WAKE a batch line
+      6 info a batch line
+      3 info heartbeat
+      2 WAKE owed-tick
+      1 WAKE runner
+      1 WAKE check-red
+-- the run list's own lines by form
+     10 info end, nothing owed
+      8 WAKE end, heading blank
+      3 WAKE end, owes
+      3 WAKE brief refused
+-- run moves
+     21 run-dispatch
+     10 run-ended owes false
+     11 run-ended owes true
+      3 run-refused
+-- refused tasks: refusals, and whether dispatched after the last (any later time)
+   477 T450 x1, last 2026-12-13T07:42:51Z, next dispatch: 2026-12-13T12:02:13Z
+   483 T59 x2, last 2026-12-13T10:50:25Z, next dispatch: 2026-12-13T10:55:10Z
+-- the lane's wakes (lane wait or watchdog), each by the whys of the waking owed lines since the one before
+      7 run
+      3 batch+run
+      1 runner
+      1 owed-tick
+      1 check-red+run
+      1 batch+owed-tick+run
+      1 batch
