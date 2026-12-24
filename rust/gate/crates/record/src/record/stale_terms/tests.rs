@@ -151,7 +151,7 @@ fn the_report_says_none_and_lists_every_candidate() {
     );
     assert_eq!(found.len(), 30);
     let all = render(&found, "");
-    assert!(all.starts_with("stale-terms: 30 candidate(s)") && !all.contains(" more"));
+    assert!(all.starts_with("stale-terms: 30 candidate(s):\n  ") && !all.contains(" more"));
 }
 
 fn write(root: &Path, name: &str, text: &[u8]) {

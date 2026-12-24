@@ -1,0 +1,62 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/container.md",
+      "citation": "<!-- PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/audits/citation-trials/519-T90.md",
+    "docs/process/claims-index.json",
+    "docs/process/container.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+    "docs/records/review-ledger/2026-12-102.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "301 T14"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "519 T90"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "522 T29"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/measurements/results/2026-12-24T06-05-00Z/count.txt",
+      "name": "rust/guard/shared/base/src/testkit"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder"
+    },
+    {
+      "file": "docs/process/container.md",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder"
+    }
+  ]
+}

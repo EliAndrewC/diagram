@@ -73,6 +73,7 @@ fn a_tick_with_no_plan_review_is_held_and_a_withdrawal_is_not() {
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
 #[test]
 fn a_spec_lint_finding_a_pointer_and_an_owed_question_are_held_each_named() {
     let (root, tip) = world("held-rows-each");

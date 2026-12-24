@@ -7,6 +7,9 @@
 // - a Markdown file: each side's lines are list lines with their continuation lines, kept as a tasks.md's are ([`super::both`]): a
 //   bullet of theirs that ours holds whole is not doubled, and one bullet with different lines under it on each side stops.
 //
+// In any file but a Markdown one, lines that each only name a rule, as a comment above a test or an item does, are kept from both
+// sides, each once ([`rule_lines`]): what such a line says does not turn on its place among the others.
+//
 // Anything else both added at one place - two functions of a Rust source, two paragraphs - stops, since their order can matter.
 
 use super::words::{self, Prose};
@@ -47,11 +50,61 @@ fn make_blocks(ours: &str, theirs: &str) -> Result<String, String> {
 
 // One hunk both sides only added to.
 fn blocks(ours: &str, theirs: &str, kind: Prose) -> Result<String, String> {
+    let marker = match kind {
+        Prose::Makefile => Some("#"),
+        Prose::Markdown => None,
+        Prose::Rust => Some("//"),
+    };
+    if let Some(both) = marker.and_then(|m| rule_lines(ours, theirs, m)) {
+        return Ok(both);
+    }
     match kind {
         Prose::Makefile => make_blocks(ours, theirs),
         Prose::Markdown => both(&split(ours), &split(theirs), Kind::Tasks),
         Prose::Rust => Err("both sides added lines at one place of a source file".to_owned()),
     }
+}
+
+// Is `line` a comment opened by `marker` that names rules and says nothing else: `Asserts`, or the citation's mark, then idents, each
+// alone or with its rule (`AN_IDENT.a_rule`)? The labels that stand for no ident have no underscore, and are none.
+fn names_rules(line: &str, marker: &str) -> bool {
+    let said = line.trim().strip_prefix(marker).map(str::trim_start);
+    let named = said.and_then(|s| {
+        s.strip_prefix("Asserts ")
+            .or_else(|| s.strip_prefix("PROCESS:"))
+    });
+    let ident = |word: &str| {
+        let word = word.trim_end_matches(['.', ',']).trim_matches('`');
+        let (name, rule) = word.split_once('.').unwrap_or((word, "a_rule"));
+        let of = |text: &str, letter: fn(&char) -> bool| {
+            !text.is_empty()
+                && text
+                    .chars()
+                    .all(|c| c == '_' || c.is_ascii_digit() || letter(&c))
+        };
+        name.contains('_')
+            && of(name, |c| c.is_ascii_uppercase())
+            && of(rule, |c| c.is_ascii_lowercase())
+    };
+    named.is_some_and(|names| {
+        let mut words = names.split_whitespace().filter(|w| *w != "and").peekable();
+        words.peek().is_some() && words.all(ident)
+    })
+}
+
+// The two sides' added lines, the clone's first and each distinct line once, where every line of both only names rules
+// ([`names_rules`]); `None` where any does not.
+fn rule_lines(ours: &str, theirs: &str, marker: &str) -> Option<String> {
+    let mut kept: Vec<&str> = Vec::new();
+    for line in ours.lines().chain(theirs.lines()) {
+        if !names_rules(line, marker) {
+            return None;
+        }
+        if !kept.contains(&line) {
+            kept.push(line);
+        }
+    }
+    Some(kept.join("\n") + "\n")
 }
 
 fn split(side: &str) -> Vec<&str> {
@@ -77,17 +130,28 @@ pub fn held<'a>(ours: &'a str, theirs: &'a str) -> Option<&'a str> {
 
 // The rule's name in a resolved file's line.
 pub const HELD: &str = "one side's added lines holding the other's";
+// The name in a file with no kind of its own, where a hunk's lines each only name a rule.
+const RULE_LINES: &str = "both sides' lines naming a rule";
 
 // A diff3 merge (`git merge-file -p --diff3`) of a file no other rule takes: its text, where both sides only added to each conflict and
-// one side holds the other's lines ([`held`]), else [`super::NOT_HELD`].
+// one side holds the other's lines ([`held`]) or every line only names a rule ([`rule_lines`], a shell script's comments and the like),
+// else [`super::NOT_HELD`].
 pub(super) fn held_only(text: &str) -> Result<(String, &'static str), String> {
-    let hunk = |[ours, base, theirs]: &[String; 3]| {
-        held(ours, theirs)
-            .filter(|_| base.is_empty())
-            .map(str::to_owned)
+    let mut rule = HELD;
+    let out = hunks(text, &mut |[ours, base, theirs]| {
+        if !base.is_empty() {
+            return Err(super::NOT_HELD.to_owned());
+        }
+        if let Some(fuller) = held(ours, theirs) {
+            return Ok(fuller.to_owned());
+        }
+        rule = RULE_LINES;
+        ["#", "//"]
+            .iter()
+            .find_map(|marker| rule_lines(ours, theirs, marker))
             .ok_or_else(|| super::NOT_HELD.to_owned())
-    };
-    Ok((hunks(text, &mut |sides| hunk(sides))?, HELD))
+    })?;
+    Ok((out, rule))
 }
 
 // `text`, a diff3 merge, with each conflict replaced by what `each` makes of its three sides (ours, base, theirs), or its error.

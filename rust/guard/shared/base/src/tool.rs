@@ -245,7 +245,7 @@ fn account_home() -> Option<std::path::PathBuf> {
 
 // What a test's thread answers in place of a program: `git` from the repositories it holds in memory ([`crate::testkit::git`]), a
 // launcher it stands in for ([`crate::testkit::launcher`]). None for any other, which is started.
-#[cfg(any(test, feature = "test-env"))]
+#[cfg(any(test, feature = "testkit"))]
 fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
     match program.get_program().to_str()? {
         "git" => crate::testkit::git::answer(dir, args),
@@ -257,7 +257,7 @@ fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
 // [`ask_started`] for a command already made, its environment set; its start is made again where it failed for a passing reason
 // ([`crate::spawn`]).
 fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::io::Result<Said> {
-    #[cfg(any(test, feature = "test-env"))]
+    #[cfg(any(test, feature = "testkit"))]
     if let Some(said) = in_memory(&program, dir, args) {
         return Ok(said);
     }
@@ -328,7 +328,7 @@ pub fn ask_within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> 
 
 // [`ask_within`] for a command already made, its environment set.
 fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration) -> Said {
-    #[cfg(any(test, feature = "test-env"))]
+    #[cfg(any(test, feature = "testkit"))]
     if let Some(said) = in_memory(&program, dir, args) {
         return said;
     }

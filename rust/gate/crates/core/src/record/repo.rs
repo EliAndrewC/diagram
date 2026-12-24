@@ -1,9 +1,10 @@
 // What the record's checks read of the repository: git's answers, many of a revision's files by one git process, and files with
 // their line ends made `\n`.
 
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
+
+use l7r_base::spawn::output;
 
 // Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
@@ -20,11 +21,7 @@ pub fn universal(text: &str) -> String {
 
 // The stdout of `git -C root args...`, or "" where it failed.
 pub fn git(root: &Path, args: &[&str]) -> String {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map_or_else(String::new, |o| {
@@ -35,11 +32,7 @@ pub fn git(root: &Path, args: &[&str]) -> String {
 // The stdout of `git -C root args...` whatever its exit: some of git's commands exit nonzero with an answer.
 #[must_use]
 pub fn git_out(root: &Path, args: &[&str]) -> String {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    output(Command::new("git").arg("-C").arg(root).args(args))
         .map(|o| universal(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default()
 }
@@ -47,12 +40,8 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
 // The text of `path` at `rev`, or None where the revision has no such file.
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["show", &format!("{rev}:{path}")])
-        .output()
-        .ok()?;
+    let at = format!("{rev}:{path}");
+    let done = output(Command::new("git").arg("-C").arg(root).args(["show", &at])).ok()?;
     done.status
         .success()
         .then(|| universal(&String::from_utf8_lossy(&done.stdout)))
@@ -88,24 +77,11 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     out
 }
 
-// Runs `cmd` with `input` on its stdin. The input is written from a thread while the output is read: with one after the other, both
-// pipes could fill and each side wait for the other.
-fn piped(cmd: &mut Command, input: &str) -> std::io::Result<std::process::Output> {
-    let mut child = cmd
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let (pipe, body) = (child.stdin.take(), input.to_owned());
-    let writer = std::thread::spawn(move || pipe.map(|mut p| p.write_all(body.as_bytes())));
-    let done = child.wait_with_output();
-    let _ = writer.join();
-    done
-}
-
 // The bytes `git -C root args...` prints when fed `input`, whatever its exit.
 fn git_stdin(root: &Path, args: &[&str], input: &str) -> Vec<u8> {
-    piped(Command::new("git").arg("-C").arg(root).args(args), input)
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(root).args(args);
+    l7r_base::spawn::fed(&mut cmd, input.to_owned())
         .map(|o| o.stdout)
         .unwrap_or_default()
 }

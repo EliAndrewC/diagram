@@ -616,6 +616,20 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     beside("by-hand", &verdict("by-hand", "Another fix."));
     held("a run with no time");
     std::fs::remove_dir_all(common.join("l7r-process-format/by-hand")).unwrap();
+    // a bundle with no verdict is a run only where a session's agent was sent on it
+    let later = "20990105T000000Z";
+    bundled(later, "# why");
+    let agent = e.config.join("projects/p/s/subagents");
+    put(
+        &agent,
+        "agent-1.meta.json",
+        "{\"agentType\": \"process-format\"}",
+    );
+    let path = format!("l7r-process-format/{later}/NO_POLLING.md");
+    let first_line = serde_json::json!({"message": {"content": format!("judge {path}")}});
+    put(&agent, "agent-1.jsonl", &format!("{first_line}\n"));
+    held("a newer bundle an agent was sent on");
+    std::fs::remove_dir_all(&agent).unwrap();
     assert!(pool_of(&root).is_empty());
     // the close-out's copy passes as the one beside the bundle does
     let saved = common.join(format!("l7r-process-format/{third}/NO_POLLING-verdict.md"));

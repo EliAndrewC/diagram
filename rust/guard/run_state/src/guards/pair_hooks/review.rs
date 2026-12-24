@@ -1,5 +1,3 @@
-// PROCESS: `CHECKS_DECIDE_THEN_FREEZE`
-//
 // A review check's dispatch (the pair-hooks guard's Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
 // prerequisites met, under the round cap, and a green gate for the content it reviews.
 
@@ -213,6 +211,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     )))
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
 // A check's dispatch waits for the plan's decisions to be ruled on, unless `DECIDE_OK="<reason>"` says why it need not.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);
@@ -256,6 +255,7 @@ fn reasoned(
 }
 
 // An owed glyph unit waits for the hour and goes out with the others, unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
+// PROCESS: GLYPH_CHECK_HOURLY.early_refused
 fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, Answer> {
     if atype != "glyph-check" || named.is_empty() {
         return Ok(false);
@@ -478,6 +478,7 @@ fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> 
 }
 
 // Each dispatched unit recorded: its glyph hour, its dispatch (and whether the owed units went out in parallel), its round.
+// PROCESS: GLYPH_CHECK_HOURLY.batch_together
 fn dispatched(cx: &Ctx, atype: &str, named: &[String], key: &str, glyph_escaped: bool) {
     if named.is_empty() || key.is_empty() {
         return;

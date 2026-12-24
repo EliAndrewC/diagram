@@ -135,9 +135,10 @@ pub fn cli_held(
     var: &dyn Fn(&str) -> String,
     hold: &dyn super::HandHold,
 ) -> Reply {
+    let home = var("HOME");
     let close = Close {
         moot: &|r: &str, why: &str| hold.moot(r, why),
-        report: &already_built::report,
+        report: &|t: &Path, f: &str| super::closing_report::write(t, f, &home),
     };
     let done = cli_with(args, cwd, var, &close);
     used::logged(args, cwd, var, &done);
@@ -166,12 +167,13 @@ pub(super) fn cli_with(
         Err(why) => return said(why, 2),
     };
     let (moved, ruled) = (var(relocated::VAR), var(waived::VAR));
-    let reverted = var(reverted::VAR);
+    let (reverted, home) = (var(reverted::VAR), var("HOME"));
     let named = Named {
         moved: &moved,
         ruled: &ruled,
         reverted: &reverted,
         bring: false,
+        home: &home,
     };
     // the work is brought onto `staging`'s tip and left there uncommitted
     if onto_staging::given(var) {
@@ -179,22 +181,20 @@ pub(super) fn cli_with(
     }
     // a hand-in that rests on the round arbiter's ruling, or on a revert its resolver names, says so in its message
     let msg = reverted::into_msg(&waived::into_msg(&msg, &ruled), &reverted);
-    run_named(
-        args,
-        cwd,
-        (&msg, &guard),
-        named,
-        &base(cwd),
-        &asking(fix_of(var), var(GATE_TREE)),
-    )
+    let first = asking(fix_of(var), var(GATE_TREE), &home);
+    run_named(args, cwd, (&msg, &guard), named, &base(cwd), &first)
 }
 
 // The tree of the hand-in's tools, which `l7r-gate.sh` sets; read through `var`, so a test's hand-in runs its own.
 const GATE_TREE: &str = "L7R_GATE_TREE";
 
-// The first pass as the process asks it, the fix it was given and its tools' tree kept beside it.
-pub(super) fn asking(fix: Option<Fix>, tools: String) -> impl Fn(&Asked) -> Vec<String> {
-    move |asked| first_pass(fix.as_ref(), &tools, asked)
+// The first pass as the process asks it, the fix it was given, its tools' tree and its `HOME` kept beside it.
+pub(super) fn asking(
+    fix: Option<Fix>,
+    tools: String,
+    home: &str,
+) -> impl Fn(&Asked) -> Vec<String> + '_ {
+    move |asked| first_pass(fix.as_ref(), (&tools, home), asked)
 }
 
 // The round arbiter's tooling fix that a hand-in carries, given as `make arbiter-fix-done` takes it, `ARBITER_FIX=` standing for
@@ -272,18 +272,19 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
 
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
 // finds the tree and `make builder-done` may be run from the clone - its tools where a landing's are.
-pub(super) fn first_pass(fix: Option<&Fix>, tools: &str, asked: &Asked) -> Vec<String> {
-    pass_with(&land_for(asked, tools), fix, asked)
+pub(super) fn first_pass(fix: Option<&Fix>, from: (&str, &str), asked: &Asked) -> Vec<String> {
+    pass_with(&land_for(asked, from), fix, asked)
 }
 
-// The landing [`first_pass`] asks, judged by the tools of the tree `tools` names, the hand-in tree's own where that is empty.
-fn land_for(asked: &Asked, tools: &str) -> Land {
+// The landing [`first_pass`] asks, judged by the tools of the tree `tools` names, the hand-in tree's own where that is empty; the
+// ledger it asks is priced from `home`.
+fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
     let of = if tools.is_empty() {
         asked.tree
     } else {
         Path::new(tools)
     };
-    Land::new(asked.tree, &of.join("scripts"))
+    Land::new(asked.tree, &of.join("scripts")).priced_from(home)
 }
 
 // What is asked of the applied tree before its commit, each reason with its fixing command. A pass that cannot be asked - no spec
@@ -496,13 +497,15 @@ impl Hand<'_> {
 // What the resolver names on the resume for the verified end to hold: `MOVED=`, each file whose change it moved into another, as
 // `<file>=<to>` (`relocated.rs`); `RULED=`, the round arbiter's trigger whose ruling names the files dropped because the base holds
 // their change already (`waived.rs`); `REVERTED=`, the base's reverts that took out the code a change edits (`reverted.rs`).
-// `bring` asks for the work to be left on `staging`'s tip with no hand-in (`onto_staging.rs`).
+// `bring` asks for the work to be left on `staging`'s tip with no hand-in (`onto_staging.rs`). `home` is the
+// hand-in's `HOME`, whose transcripts its ledger rows and its feature report are priced from.
 #[derive(Clone, Copy, Default)]
 pub struct Named<'a> {
     pub moved: &'a str,
     pub ruled: &'a str,
     pub reverted: &'a str,
     pub bring: bool,
+    pub home: &'a str,
 }
 
 // [`run_named`] with no ruling named: the tests' door.

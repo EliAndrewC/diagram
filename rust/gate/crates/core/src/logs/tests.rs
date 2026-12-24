@@ -50,6 +50,7 @@ fn none() -> RunEnv {
     }
 }
 
+// Asserts FINISHED_RUN_REPORTED.own_tree_run.
 #[test]
 fn a_run_is_recorded_with_its_mode_cache_and_stats_and_the_pointer_to_it() {
     let root = repo("logs-run");

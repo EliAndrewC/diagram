@@ -4,6 +4,7 @@
 // stand on the seven crates below this one: `lane_base`, the vocabulary every piece reads; `lane_dispatch`; `lane_watch` and
 // `lane_tier` beside each other; `lane_batch`; `lane_snapshot`; `lane_runner`.
 
+mod asks;
 pub mod detection;
 pub mod end;
 pub mod hold;

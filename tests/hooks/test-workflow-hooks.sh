@@ -45,6 +45,8 @@ rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
 
 echo "1. a script's agent() calls"
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused.
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
 # Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 wf "$(script "export const meta = {name: 'x', description: 'y'}
 const r = await agent('summarize the file', {label: 'a'})")"
@@ -88,6 +90,8 @@ wf "{\"scriptPath\": \"$T/saved.js\"}"
 [ "$(rc)" -eq 2 ] && ok "a scriptPath is read and judged as the inline script is" || no "a scriptPath went unjudged" "(rc=$(rc))"
 
 echo "2. check-wave: every unit through the Agent hooks"
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized.
+# Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 : > "$SEEN"
 wf '{"name":"check-wave","args":{"agentType":"quote-check","units":[{"label":"0105","prompt":"Read /tmp/a/MANIFEST.md"},{"label":"0106","prompt":"Read /tmp/b/MANIFEST.md","then":[{"agentType":"source-reader","prompt":"Verify /tmp/b/MANIFEST.md"}]}]}}'
 [ "$(rc)" -eq 0 ] && ok "a wave of clean units passes" || no "a clean wave was refused" "(rc=$(rc)) $(head -5 "$T/err")"

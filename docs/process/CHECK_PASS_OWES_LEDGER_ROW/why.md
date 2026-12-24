@@ -35,8 +35,13 @@ is no case for it, and an author-missed cell never is, since it takes `-`.
 the command for the rest, so the notice stays short however many are owed. It asks the gate binary there is and builds none, so that
 a commit never waits on a build; a tree with none is told nothing.
 
-`push_refuses` stands at the push because that is where a missing row would leave the session that can still write it. Refused, write
-the rows with `row_from_reply`'s command, commit and push again. The escape is for passes whose rows another tree is to write. Its
+`push_refuses` stands where a missing row would leave the session that can still write it. That was the push while the session pushed;
+now every push is the lane's, so it is the session's own filing, `make file-staged MSG=`. Refused at a push, write the rows with
+`row_from_reply`'s command, commit and push again. Refused at a filing, run the command it names and file again: that filing commits the
+rows. The filing leaves a pass a day because a page session or a tier-cycle still at work writes its own rows at its end, and a row
+written before that would stand twice; one day is a GUESS. The command it names takes `BEFORE=`, since a write is otherwise the
+session's own passes alone and an old pass's session may be gone. A filing that commits nothing (`COMMITTED=1`), a tick, the pages queue
+and a paperwork dispatch's tree are not asked: whoever runs them does not know what was done about the session's passes. The escape is for passes whose rows another tree is to write. Its
 reason is two words and eight characters or more, the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's
 escape; a shorter one leaves the push refused, and each use is logged. `make land-tooling` asks before its other checks, on the
 ledger as committed, and takes the same escape. Why a landing's first pass and a hand-in take none is unexplained.
@@ -45,15 +50,14 @@ ledger as committed, and takes the same escape. Why a landing's first pass and a
 is in that task's tree, and refusing on it left no route but the escape. A pass is tied to a task by its own words, its builder,
 its page session's brief, or the pool tree it was dispatched from.
 A pass no open task owns is the session's, and only the session can write its row, so a lane batch and a hand-in, which other hands
-run, leave it. Any other landing is refused on it, since no landing is left to write it. The session's push asks for every pass,
-another open task's too. Refused on another open task's pass, wait for that task's hand-in to write its row, or use
+run, leave it. Any other landing is refused on it, since no landing is left to write it. A push that is not the lane's asks for every
+pass, another open task's too. Refused on another open task's pass, wait for that task's hand-in to write its row, or use
 `push_refuses`'s escape, which is for passes whose rows another tree is to write.
 The lane and a hand-in are known by the pool's registry.
-The split says which stop asks for a pass and lets none off. The code falls short of that twice: a push leaves another open task's
-pass unasked, which no ruling allows, and every push is now the lane's, so the session's own passes are refused nowhere.
+The split says which stop asks for a pass and lets none off: an open task's is asked at its hand-in, any other at the session's filing.
 
 `staging_row_counts` exists because a landing writes no row onto main: its rows ride in the hand-in's commit or are filed onto
-`staging`, and reach main with the next batch. A row there is in the record already. A push naming no landing reads its own tree's
+`staging`, and reach main with the next batch. A row there is in the record already. The session's filing reads them too, since its tree can stand behind `staging`. A push naming no landing reads its own tree's
 ledger alone, since a row the session has not written is what it is being asked for.
 
 `state_read_chunk` is a knob of the hooks' speed, recorded here though it touches no ledger row: each Bash call looks for one key in

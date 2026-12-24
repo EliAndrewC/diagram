@@ -32,8 +32,7 @@ fn queued(tag: &str) -> (crate::told::Told, PathBuf, Env, PathBuf) {
         "specs/9001-x/tasks.md",
         &format!("{tasks}- [ ] T05 open\n- [x] T08 landed\n"),
     );
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
     assert!(tree.is_dir());
@@ -293,8 +292,7 @@ fn an_entry_is_appended_as_one_line_or_refused() {
         before
     );
     // from a pool tree: the queue is the clone's
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let from_tree = ask(
         "queue-add",
@@ -385,8 +383,7 @@ fn values(command: &str) -> std::collections::BTreeMap<String, String> {
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_printed() {
-    let (dir, root, mut e) = with_perf("queue-unlisted", QUEUE);
-    e.prewarm = false;
+    let (dir, root, e) = with_perf("queue-unlisted", QUEUE);
     let block = "builder-next: 9001 T06, open in specs/9001-x/tasks.md with no queue line, the scheduling policy's pick (class perf first, then feature 9001 (share)); no line names its files, so they are unchecked against the tasks in flight:\n  make builder-brief T=T06 F=9001 KIND=fix\n";
     let next = ask("builder-next", &["9001"], &root).stdout;
     assert!(next.starts_with(block), "{next}");
@@ -419,11 +416,10 @@ fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_print
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
-    let (dir, root, mut e) = with_perf(
+    let (dir, root, e) = with_perf(
         "queue-perf-start",
         "T02 fix files=docs/a.md\nT06 fix files=docs/b.md\n",
     );
-    e.prewarm = false;
     let next = ask("builder-next", &["9001"], &root).stdout;
     let command = next
         .lines()
@@ -623,8 +619,7 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
     let want = format!("  make builder-brief T=T10 F=9001 KIND=fix ENTRY=1\n  {FLAG10}\n    {HALF10}\n    {MISREAD}\n    {FIX10}\n");
     assert!(next.contains(&want), "{next}");
     // the flag is the brief's refusal: the fix command printed is refused for the mechanism, the build-half command taken
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let brief = |kind: &str, ok: &str| {
         let args = words(&["T10", "9001", kind, "", "", "", "", "", "1"]);
         crate::builder_brief::run(&args, &root, &e, ok)
@@ -807,8 +802,7 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
     );
     let said = "  set aside, its own brief refused by the sizing rule - mend its queue line (make queue-add) or split the task:\n    make builder-brief T=T01 F=9001 KIND=measurement MEASURES=8 ENTRY=1   (9001 T01: MEASURES=8: a measurement brief measures at most 6 things)\n";
     assert!(next.contains(said), "{next}");
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let args = words(&["T01", "9001", "measurement", "", "8", "", "", "", "1"]);
     assert_eq!(crate::builder_brief::run(&args, &root, &e, "").code, 2);
     drop(dir);

@@ -502,6 +502,9 @@ check "the disclosure is ONE string, not five copies" '[ "$(cat "$(dirname "$HOO
 
 case_16() {  # 10 s (new)
 # --- 10. A GLYPH CHECK IS DISPATCHED ON THE FEATURE'S HOUR (feature 375 amendment 9, the GM 2026-10-12) --
+# Asserts GLYPH_CHECK_HOURLY.early_refused.
+# Asserts GLYPH_CHECK_HOURLY.due_on_hour.
+# Asserts GLYPH_CHECK_HOURLY.landing_due.
 # GUARD_EDIT_OK: feature 375 amendment 9, FR-040 - an owed glyph unit waits for the feature's hour; before it the dispatch is
 # refused, naming when it comes due; GLYPH_DUE_OK passes it with a reason; on the hour, or once a push was refused for it, it passes.
 reset_prereq

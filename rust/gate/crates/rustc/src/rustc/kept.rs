@@ -536,9 +536,8 @@ fn binary_key(
     ))
 }
 
-// The binary key's build: the crate's test build, its binaries named as JSON; the counting build's with every feature. The pre-warm
-// tells its test build by these words (`prewarm.rs`), so its key is the one this build is told by.
-pub(super) fn binary_args(cmd: &str) -> Vec<&'static str> {
+// The binary key's build: the crate's test build, its binaries named as JSON; the counting build's with every feature.
+fn binary_args(cmd: &str) -> Vec<&'static str> {
     let mut args = vec!["test", "--no-run", "--message-format=json", "--quiet"];
     if cmd == "test-counters" {
         args.push("--all-features");
@@ -721,12 +720,6 @@ impl Kept {
         key_inputs(root, manifest, cmd, self.reads, &self.all, &self.ids, views)
             .iter()
             .any(|(p, _)| files.contains(*p))
-    }
-
-    // How many of the workspace's crates `manifest` builds from, its dependencies' own counted: the pre-warm builds the crate with
-    // the fewest first, so a crate is built before the crates that build on it.
-    pub(super) fn builds_from(&self, root: &Path, manifest: &Path) -> usize {
-        depended(root, manifest, &self.all).len()
     }
 }
 

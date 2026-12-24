@@ -181,6 +181,7 @@ done
 say "maps current ($(lap) s)"
 key=$("$GATE" delta key worktree) || die "the review tree's engine key could not be read"
 printf 'engine key %s (the review tree)\n' "${key:0:12}"
+# PROCESS: GLYPH_CHECK_HOURLY.waiting_named
 maps=$("$GATE" reviews owed --root "$WT" | tr '\n' ' ' | sed 's/ $//')
 why=$("$GATE" reviews owed --root "$WT" --why)
 case $why in *"HIDES until"* | *"HIDDEN until"*)

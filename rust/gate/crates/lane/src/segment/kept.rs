@@ -26,6 +26,8 @@ use std::time::{Duration, Instant, SystemTime};
 
 use l7r_gate_core::Reply;
 
+use crate::asks::Asks;
+
 // The kept line's file and its refresh's lock, in the lane's directory of the git common directory.
 pub(crate) const FILE: &str = "segment.txt";
 pub(crate) const LOCK: &str = "segment.lock";
@@ -184,9 +186,9 @@ fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
 // nothing outside a repository. It prints nothing. Its exit is [`LOCKED`] where another refresh holds the lock and [`UNWRITTEN`]
 // where the line could not be put in place, so that a blank redraw that waited for it can say why.
 #[must_use]
-pub fn refresh(cwd: &Path) -> Reply {
-    let code = match crate::git::common_dir(cwd) {
-        Ok(Some(common)) => match made(&common, cwd) {
+pub(crate) fn refresh(cwd: &Path, asks: &dyn Asks) -> Reply {
+    let code = match asks.clone_dir() {
+        Ok(Some(common)) => match made(&common, cwd, asks) {
             Made::Kept => 0,
             Made::Locked => LOCKED,
             Made::Unwritten => UNWRITTEN,
@@ -212,14 +214,14 @@ pub(super) enum Made {
 }
 
 // The line under `common` made and kept, where this refresh takes the lock at once.
-pub(super) fn made(common: &Path, cwd: &Path) -> Made {
+pub(super) fn made(common: &Path, cwd: &Path, asks: &dyn Asks) -> Made {
     let lock = common.join(crate::log::DIR).join(LOCK);
     let Ok(Some(_held)) = l7r_base::tool::flock_within(&lock, 0.0) else {
         return Made::Locked;
     };
     let kept = file(common);
     let draft = kept.with_extension(format!("{}", std::process::id()));
-    let line = format!("{}\n", super::line(common, cwd));
+    let line = format!("{}\n", super::line(common, cwd, asks));
     if std::fs::write(&draft, line).is_ok() && std::fs::rename(&draft, &kept).is_ok() {
         Made::Kept
     } else {

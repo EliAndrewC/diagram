@@ -34,7 +34,7 @@ pub struct Beside {
 }
 
 // The steps a tree is at work in; `cover-build` and `cover-run` count by their prefix. Left out: `tool-build` (the gate's own
-// tools, built once a machine), the slot steps (a wait is no work), `format` and `prewarm`.
+// tools, built once a machine), the slot steps (a wait is no work) and `format`.
 pub const WORK: [&str; 4] = ["build", "test", "lint", "cover"];
 
 // Whether `step` is a work step ([`WORK`]).

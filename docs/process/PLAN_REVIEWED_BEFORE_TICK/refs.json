@@ -319,6 +319,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",

@@ -8,6 +8,7 @@ fn put(dir: &std::path::Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.no_dependent.
 #[test]
 fn every_form_of_a_dependency_on_the_guard_is_found() {
     for (text, lines) in [
@@ -73,6 +74,7 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
     }
 }
 
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.no_dependent.
 #[test]
 fn a_name_a_comment_a_feature_or_another_crate_is_no_dependency() {
     for text in [
@@ -98,6 +100,7 @@ fn a_header_opens_its_section_and_a_comment_stops_outside_a_string() {
     assert_eq!(uncommented("a = \"b\""), "a = \"b\"");
 }
 
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead.
 #[test]
 fn the_shared_path_is_named_from_the_crate() {
     assert_eq!(
@@ -114,6 +117,9 @@ fn the_shared_path_is_named_from_the_crate() {
     );
 }
 
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt.
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read.
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.no_dependent.
 #[test]
 fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defaults() {
     let empty = super::super::scratch("guard-deps-empty");

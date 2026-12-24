@@ -7,7 +7,7 @@
 // (a coverage build) is often a later step's.
 //
 // Which slot a step held: a `build` or `lint` whose `slot-small` line has code 0 took the small lane. Every other build or lint, and
-// every coverage build, tool build, guard-cases run, dependents check and pre-warm, took a wide slot. A test run, a coverage run and a
+// every coverage build, tool build, guard-cases run and dependents check, took a wide slot. A test run, a coverage run and a
 // hooks suite take none.
 //
 // The report (`holders/report.rs`) gives each kind's memory added over its BASE, read ALONE, NO-WIDE and ANY; the memory a live span of
@@ -38,12 +38,11 @@ const GIB: f64 = 1_073_741_824.0;
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
 // The steps that compile or run tests: a span each. `guard-cases` is `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, and
 // `check` is `l7r-gate rust check`'s `cargo check` of a crate: a builder's own that no test reaches, and once each crate built on a changed one.
-const WORK: [&str; 10] = [
+const WORK: [&str; 9] = [
     "build",
     "cover-build",
     "tool-build",
     "guard-cases",
-    "prewarm",
     "lint",
     "test",
     "cover-run",
@@ -129,7 +128,6 @@ fn kind(r: &Value) -> String {
         "suite" => format!("hooks suite ({})", by("tier", "other")),
         "guard-cases" => format!("guard cases ({})", by("tier", "other")),
         "check" => format!("dependents check ({})", by("tier", "builder")),
-        "prewarm" => "pre-warm".to_owned(),
         "lint" => "lint".to_owned(),
         "test" => "test run".to_owned(),
         _ => "coverage run".to_owned(),
@@ -224,8 +222,7 @@ fn spans(work: &[Value], mut waits: Waits) -> Vec<Span> {
             }
             let slot = match text(r, "step") {
                 "build" | "lint" if lane == Some(0) => "small",
-                "build" | "lint" | "cover-build" | "tool-build" | "guard-cases" | "prewarm"
-                | "check" => "wide",
+                "build" | "lint" | "cover-build" | "tool-build" | "guard-cases" | "check" => "wide",
                 _ => "none",
             };
             let crates = r["crates"]

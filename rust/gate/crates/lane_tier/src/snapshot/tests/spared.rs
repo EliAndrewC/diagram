@@ -29,7 +29,7 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
 }
 
 fn stepped(w: &World) -> bool {
-    stepped_with(w, &|c| tree(&w.common, c)).unwrap()
+    stepped_with(w, &|c| brought(&w.common, c)).unwrap()
 }
 
 // [`stepped`], the tree of each commit brought by `t`.
@@ -210,7 +210,7 @@ fn a_prefix_before_mended_meanwhile_spares_nothing_and_one_with_no_tree_is_an_er
             let log = w.common.join(l7r_base::names::POOL_LOG);
             std::fs::write(log, format!("{done}\n")).unwrap();
         }
-        tree(&w.common, c)
+        brought(&w.common, c)
     };
     stepped_with(&w, &mended).unwrap();
     assert_ne!(w.tip(STAGING), hook);
@@ -223,7 +223,7 @@ fn a_prefix_before_mended_meanwhile_spares_nothing_and_one_with_no_tree_is_an_er
         if c == stale {
             Err("no tree to bring".to_owned())
         } else {
-            tree(&w.common, c)
+            brought(&w.common, c)
         }
     };
     assert_eq!(stepped_with(&w, &lost), Err("no tree to bring".to_owned()));

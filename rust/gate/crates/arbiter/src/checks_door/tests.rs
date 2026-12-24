@@ -11,6 +11,7 @@ fn quiet_log() {
     });
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn close_answers_its_usage_and_its_verdict() {
     quiet_log();

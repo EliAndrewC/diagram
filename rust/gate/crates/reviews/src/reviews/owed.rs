@@ -746,6 +746,9 @@ pub fn owed(root: &Path, landing: bool) -> (String, Vec<Unit>, Vec<String>) {
 }
 
 // [`owed`] with the root's environment carried.
+// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
+// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld
 #[must_use]
 pub fn owed_in(root: &Rooted, landing: bool) -> (String, Vec<Unit>, Vec<String>) {
     let (desc, units, problems) = all_owed(root);

@@ -263,6 +263,7 @@ fn numbers_in(text: &str) -> Vec<u64> {
         .collect()
 }
 
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
 // The list with `new` appended at its end, the one place a new entry goes.
 fn append(canon_text: &str, new: &[Entry]) -> String {
     let added: Vec<String> = new.iter().map(|e| e.lines().join("\n")).collect();

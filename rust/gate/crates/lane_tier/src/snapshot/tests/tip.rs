@@ -11,7 +11,7 @@ use super::*;
 fn stepped(w: &World, meanwhile: &dyn Fn()) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let asked = Cell::new(false);
     let make = |tree: &Path, target: &str, attempt: &Path| {
         if target != "rust-test" && !asked.replace(true) {

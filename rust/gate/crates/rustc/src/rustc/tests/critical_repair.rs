@@ -1,5 +1,5 @@
 // A builder whose held repair promotion waits for takes the critical slot with every counted one held; an ordinary builder does
-// not, nor one holding an integrate repair of main's conflict that nothing waits for, nor the awaited repair's own pre-warm.
+// not, nor one holding an integrate repair of main's conflict that nothing waits for.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -11,7 +11,6 @@ use serde_json::{json, Value};
 use super::critical::{all_held, world};
 use super::World;
 use crate::checks::scratch;
-use crate::rustc::prewarm;
 use crate::rustc::slot::{around, critical, Slots};
 
 fn line(file: &Path, v: &Value) {
@@ -33,10 +32,10 @@ fn held_tree(repair: Option<&str>, why: &str) -> TempDir {
     dir
 }
 
-// The critical slots a run of `make` in `tree` has.
-fn slots_of(tree: &Path, make: &str) -> Slots {
+// The critical slots a run in `tree` has.
+fn slots_of(tree: &Path) -> Slots {
     let root = Rooted::with(tree, &[]);
-    let env = critical::reader(&root, make);
+    let env = critical::reader(&root);
     Slots::critical(&env, tree)
 }
 
@@ -44,7 +43,7 @@ fn slots_of(tree: &Path, make: &str) -> Slots {
 fn takes(tree: &Path) -> bool {
     let (root, _) = super::alone::fixture();
     let dir = scratch("critical-repair-slots");
-    let count = slots_of(tree, "builder-checks").count;
+    let count = slots_of(tree).count;
     let w: Held<World> = world(&root, &dir, count);
     let _others = all_held(&dir);
     let args = ["test", "--no-run"].map(str::to_owned);
@@ -59,11 +58,9 @@ fn a_repair_promotion_waits_for_takes_the_critical_slot_with_both_wide_ones_held
     let tree = held_tree(Some("r622"), "develop");
     assert!(takes(tree.path()));
     // the reserved tokens too, as any marked run
-    let slots = slots_of(tree.path(), "builder-checks");
+    let slots = slots_of(tree.path());
     assert_eq!(slots.pool.as_ref().map(|p| p.from), Some(0));
     assert_eq!(critical::answer(tree.path()).code, 0);
-    // its own pre-warm, which yields to critical builds, stays off it
-    assert_eq!(slots_of(tree.path(), prewarm::STEP).count, 0);
 }
 
 #[test]

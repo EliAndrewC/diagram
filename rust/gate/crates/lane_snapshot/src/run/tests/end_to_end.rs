@@ -6,8 +6,8 @@
 // and keeping the red one off it (ejected, a revert on `staging`); the lane landing `develop`'s snapshot on `main`; and the main
 // checkout left clean, on the commit it stood at.
 //
-// The handout and the hand-in ([`handed_in`]) are stand-ins: the pool's own `take` runs the live environment (the sampler, the
-// prewarm), which a test does not start. The correctness tier's tree, the switch, the tier's step and the lane's step are the real
+// The handout and the hand-in ([`handed_in`]) are stand-ins: the pool's own `take` runs the live environment (the sampler),
+// which a test does not start. The correctness tier's tree, the switch, the tier's step and the lane's step are the real
 // ones.
 
 use std::path::{Path, PathBuf};

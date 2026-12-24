@@ -8,13 +8,16 @@ use super::*;
 // The round arbiter's ask as the tier runs it in its tree: its words kept in the common directory's `asked` file, a bundle named.
 pub(super) const ASK: &str = concat!(
     "arbiter-ask:\n\t",
-    r#"@c=$$(git rev-parse --git-common-dir); printf '%s\n' "SUBJECT=$(SUBJECT) FILES=$(FILES) spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" >> "$$c/asked"; echo "bundle: /tmp/arbiter-$(SUBJECT)/MANIFEST.md""#,
+    r#"@c=$$(sed 's|^gitdir: ||; s|/worktrees/.*||' .git); printf '%s\n' "SUBJECT=$(SUBJECT) FILES=$(FILES) spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" >> "$$c/asked"; echo "bundle: /tmp/arbiter-$(SUBJECT)/MANIFEST.md""#,
     "\n"
 );
 
 // A world whose base holds the ask's Makefile and the feature's spec directory.
 fn world(tag: &str) -> World {
-    let w = World::new(tag);
+    based(World::new(tag))
+}
+
+fn based(w: World) -> World {
     commit(&w.root, "Makefile", ASK);
     commit(&w.root, "specs/461-x/spec.md", "spec\n");
     for r in [STAGING, DEVELOP, MAIN] {
@@ -98,7 +101,7 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
 // one repair lays back both.
 #[test]
 fn a_later_commit_on_a_held_change_s_lines_is_held_with_it() {
-    let w = world("check-pin-with");
+    let w = based(World::new("check-pin-with"));
     let m = ByFile::new(&["bad.txt", "bad2.txt"]);
     hand_in_as(&w, "T02", "bad.txt");
     assert!(step_by(&w, &m, &mut None));

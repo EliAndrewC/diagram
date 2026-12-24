@@ -146,19 +146,18 @@ fn list(out: &mut String, rows: &[String]) {
     }
 }
 
-// The join's report over the window's lines by tree (the pre-warm's set aside).
+// The join's report over the window's lines by tree.
 #[must_use]
 pub fn report(trees: &Trees, window: (f64, f64)) -> String {
     let mut j = Join::default();
     for (tree, ev) in trees {
-        let ev: Vec<&Line> = ev.iter().filter(|r| r.step != "prewarm").collect();
         for (i, r) in ev.iter().enumerate() {
             if !matches!(r.step.as_str(), "build" | "check") || r.crates.len() != 1 {
                 continue;
             }
             let near = &ev[i.saturating_sub(6)..(i + 3).min(ev.len())];
             if let Some(tell) = near.iter().rev().find(|x| tells(x, r)) {
-                j.one(tree, r, tell, waited(ev.iter().copied(), r));
+                j.one(tree, r, tell, waited(ev, r));
             }
         }
     }

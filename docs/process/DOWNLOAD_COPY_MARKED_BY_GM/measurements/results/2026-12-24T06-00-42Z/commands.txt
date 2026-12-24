@@ -1,0 +1,22 @@
+# at d999a0df3a; the log runs from 2026-11-23 to 2026-12-24
+make guard-log GUARD=download-copy        # (no matching firings): 0 refusals, 0 escapes
+
+# the copy against the state file
+sha256sum /host-l7r-repo/academic-sources/TO-DOWNLOAD.md        # 7146315e..., the sha256 that `ingested` holds, dated 2026-10-09
+jq -r '.synced.date, .ingested.date' research/to-download.state.json        # 2026-10-02, 2026-10-09
+
+# each form of a shell write given to the hook as a call, none of them run (2 refused, 0 let through)
+C=/host-l7r-repo/academic-sources/TO-DOWNLOAD.md
+export GUARD_LOG_DIR=$(mktemp -d)
+t() { jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}' | tests/hooks/download-copy-hooks.sh pretool >/dev/null 2>&1; echo "$?  $1"; }
+t "echo x >> $C"                 # 2
+t "truncate -s 0 $C"             # 0
+t "dd if=a of=$C"                # 0
+t "sed -E -i s/a/b/ $C"          # 0
+t "perl -pi -e s/a/b/ $C"        # 0
+t "cp a b $C"                    # 0
+t "rsync a $C"                   # 0
+t "cd /host-l7r-repo/academic-sources && echo x >> TO-DOWNLOAD.md"        # 0
+t "echo x >| $C"                 # 0
+t "rm $C"                        # 0
+t "cat $C"                       # 0, a read

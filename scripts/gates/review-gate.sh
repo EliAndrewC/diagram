@@ -249,6 +249,7 @@ fi
 # PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 # PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 # PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
+# PROCESS: GLYPH_CHECK_HOURLY.landing_due
 owed_units="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing 2>/dev/null || true)"
 # AT RUST-ONLY A HAMLET'S MAP REVIEWS WAIT FOR THE THROW BACK (feature 444 FR-023; the GM 2026-11-07: "You should immediately stop
 # running all of the python map generating code as well"): no hamlet map is rolled through the Python stages while the port switch
@@ -344,6 +345,7 @@ fi
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - THE PUSH ASKS EVERY OWED UNIT (--landing above), the glyph units' hour aside; a
 # glyph unit with no answer marks the work LANDING, so the dispatch this refusal asks for is due and passes the pair guard
 # without GLYPH_DUE_OK - a clean push clears the mark (sync-with-main.sh)
+# PROCESS: GLYPH_CHECK_HOURLY.landing_due
 case " $fail " in *" glyph-check--"*) "$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing-mark on >/dev/null 2>&1 ;; esac
 if [ -n "$fail" ]; then
   printf '\n\033[1mreview-gate FAILED:%s\033[0m\n' "$fail"

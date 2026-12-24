@@ -128,8 +128,9 @@ fn a_ticked_task_s_a_block_review_s_and_any_other_pass_still_refuse() {
 }
 
 #[test]
-fn an_open_task_s_plan_review_alone_refuses_nothing_and_says_so() {
+fn an_open_task_s_plan_review_alone_refuses_no_other_landing_and_refuses_a_push() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     // two rounds of one task's review, the task named once
     let subject = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T2 (a decision";
     let log = [
@@ -142,12 +143,21 @@ fn an_open_task_s_plan_review_alone_refuses_nothing_and_says_so() {
         "specs/449-x/tasks.md",
         "- [ ] T2 two\n- [x] T20 twenty\n",
     );
-    let got = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
+    let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
+    let got = cli(&args(&[&L[..], &other].concat()), &env);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     let said = got.stdout.contains(
         "1 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2",
     );
     assert!(said);
+    // a push that names no landing lets neither by, and says whose hand-in writes them
+    let push = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
+    assert_eq!(push.code, 1);
+    assert!(push.stderr.starts_with("ledger-owed: 2 check pass(es)"));
+    assert_eq!(push.stdout, "ledger-owed: some of these passes are of 1 open task(s), whose own hand-ins write their rows (WRITE= leaves them): 449-x T2 - push after those, or LEDGER_ROWS_OK=\"<reason>\"\n");
+    // the session's own filing leaves them unsaid
+    let filing = cli(&args(&[&L[..], &["--refuse", "--filing"]].concat()), &env);
+    assert_eq!((filing.code, filing.stdout.as_str()), (0, ""));
     // the same pass the landing of T2 itself lands refuses
     let own = cli(
         &args(
@@ -457,9 +467,11 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
         assert!(said.starts_with(left));
         assert!(!said.contains("have no row"));
     }
-    // the push's check leaves T2's review too
-    let check = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
+    // the check of another landing leaves T2's review too, and a push that names none refuses on it
+    let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
+    let check = cli(&args(&[&L[..], &other].concat()), &env);
     assert_eq!((check.code, check.stdout.as_str()), (0, left));
+    assert_eq!(cli(&args(&[&L[..], &["--refuse"]].concat()), &env).code, 1);
     // T2's own landing writes it, once
     let landing = [
         &L[..],
@@ -703,7 +715,8 @@ fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
     let map =
         "300 T9\t449 T2\t2026-12-17\n300 T8\t449 T3\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n";
     put(&env.cwd, l7r_records::features::moved::MAP, map);
-    let got = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
+    let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
+    let got = cli(&args(&[&L[..], &other].concat()), &env);
     assert!(got.stdout.contains("left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 449-x T3"), "{}", got.stdout);
     assert_eq!(got.code, 1);
     assert!(

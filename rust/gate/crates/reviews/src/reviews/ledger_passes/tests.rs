@@ -493,6 +493,10 @@ fn the_log_and_the_kept_costs_follow_the_working_directory() {
     );
     let process = Env::of_process();
     assert!(process.cwd.is_absolute());
+    // an in-process caller's tree and home are its own, whatever the process's are
+    let own = Env::in_tree(&d, "/no/home");
+    assert_eq!(own.cwd, d.to_path_buf());
+    assert_eq!(own.default_root(), "/no/home/.claude/projects");
 }
 
 #[test]
@@ -784,4 +788,53 @@ fn the_default_ledger_is_the_folder_of_month_files() {
     assert!(text.contains("| applied or filed as the folder"), "{text}");
     let again = cli(&args(&["--refuse"]), &env);
     assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
+}
+
+#[test]
+fn a_day_filters_the_passes_listed_refused_and_written() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+    let on = |date: &str, agent: &str, wall: &str| {
+        pass(
+            "glyph-check",
+            agent,
+            &format!("of {date}"),
+            &json!({"date": date, "wall": wall}),
+        )
+    };
+    let log = [
+        on("2026-11-01", "b1", "5 s"),
+        on("2026-11-02", "b2", "6 s"),
+        on("2026-11-03", "b3", "7 s"),
+    ];
+    let (_d, env) = world("before", &log);
+    let asked = |more: &[&str]| {
+        let ledger = ["--ledger", "docs/records/review-ledger.md"];
+        cli(
+            &args(&[&ledger[..], &["--before", "2026-11-03"], more].concat()),
+            &env,
+        )
+    };
+    let brief = asked(&["--brief"]).stdout;
+    let head = "ledger-owed: 2 check pass(es)";
+    assert_eq!(&brief[..head.len()], head);
+    assert!(brief.contains("`make ledger-owed BEFORE=2026-11-03` lists all 2"));
+    assert_eq!(asked(&["--refuse", "--filing"]).code, 1);
+    let wrote = asked(&["--write", "a note", "--by-hand"]);
+    assert_eq!(wrote.code, 0, "{}", wrote.stderr);
+    assert_eq!(asked(&["--refuse", "--filing"]).code, 0);
+    let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let has = |day: &str| rows.contains(&format!("of {day}"));
+    assert_eq!(
+        ["2026-11-01", "2026-11-02", "2026-11-03"].map(has),
+        [true, true, false]
+    );
+}
+
+#[test]
+fn a_filing_is_named_beside_its_refusal_alone() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
+    let (_d, env) = world("filing-usage", &[]);
+    let got = cli(&args(&["--filing"]), &env);
+    assert_eq!(got.code, 2);
+    assert!(got.stderr.contains("--filing says whose --refuse it is"));
 }

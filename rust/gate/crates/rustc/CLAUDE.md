@@ -19,7 +19,6 @@
 | `rustc/cover.rs`, `cover/red.rs` | the coverage run, and which step of it failed |
 | `rustc/slot.rs`, `slot/` | how many compilers run at once and what waits for what (`slot/policy.rs`, `slot/pool.rs`); why: `docs/process/audits/build-slot.md` |
 | `rustc/nice.rs`, `runlock.rs`, `target_lock.rs` | which build gets the processor first; one run at a time in a build directory; a wait on cargo's own lock |
-| `rustc/prewarm.rs`, `prewarm/` | the builds started in a builder's tree as it is handed out; why: `docs/process/audits/builder-prewarm.md` |
 | `rustc/alive.rs`, `drain.rs`, `left.rs`, `failed.rs`, `tmpfs.rs` | a test run that is slow or hangs, whose output pipe stays open, that leaves a process behind; where a red run's output is kept; the tests' `TMPDIR` |
 | `rustc/stale.rs` | a link that fails with `undefined hidden symbol` after a build was cut short |
 | `rustc/under_load.rs`, `times.rs` | `make under-load`, a failure reproduced under load; `make test-times`, each test timed |

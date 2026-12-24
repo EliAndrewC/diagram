@@ -1,5 +1,5 @@
-// The tree's target lock before the slot: a compiling cargo call whose build directory another cargo of the same tree holds - the tree's
-// pre-warm finishing its crate - waits for it holding no slot, then takes one. Past the slot's ceiling it goes on and takes its slot; a
+// The tree's target lock before the slot: a compiling cargo call whose build directory another cargo of the same tree holds
+// waits for it holding no slot, then takes one. Past the slot's ceiling it goes on and takes its slot; a
 // lock nobody holds, or one of another profile's directory, is no wait.
 
 use std::collections::BTreeMap;
@@ -9,11 +9,11 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use super::runlock::Stepped;
-use super::slot::{quick, telling};
+use super::slot::{quick, spare, telling};
 use super::{calls, two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::cargo_in;
-use crate::rustc::slot::{around, around_small, spare, Slots};
+use crate::rustc::slot::{around, around_small, Slots};
 use crate::rustc::target_lock::{lock_of, wait_free};
 
 // What `wait_free` says waiting on `lock`: a notice at each of `notices` seconds, then the ceiling's line at `ceiling` seconds.
@@ -23,7 +23,7 @@ fn waited(lock: &Path, notices: &[u64], ceiling: u64) -> Vec<String> {
         .iter()
         .map(|s| {
             format!(
-                "rust-checks: waiting on this tree's target lock {lock}, {s} s so far - another cargo of this tree (its pre-warm) \
+                "rust-checks: waiting on this tree's target lock {lock}, {s} s so far - another cargo of this tree \
                  holds it; no build slot is held meanwhile (feature 461 T253)\n"
             )
         })
@@ -79,8 +79,8 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// A build that took its slot first would hold it with no thread running, its cargo blocked on the tree's own target lock behind the
-// pre-warm. The fake cargo waits on that lock as cargo does; while it is held the one slot stays free and cargo is not yet started, and
+// A build that took its slot first would hold it with no thread running, its cargo blocked on the tree's own target lock behind
+// another cargo. The fake cargo waits on that lock as cargo does; while it is held the one slot stays free and cargo is not yet started, and
 // once it is let go the call takes the slot and runs.
 #[test]
 fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
@@ -181,7 +181,7 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
         ..quick(&target, 1)
     };
     wait_free(&broken, &debug, &mut |l: &str| said.push(l.to_owned()));
-    // a tool build's directory is not the pre-warm's: no lock file there, no wait
+    // a tool build's directory is not the held one: no lock file there, no wait
     wait_free(&none, &target.join("tool/.cargo-lock"), &mut |l: &str| {
         said.push(l.to_owned());
     });

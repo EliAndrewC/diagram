@@ -75,6 +75,9 @@
     }
   ],
   "named_by": [
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/audits/citation-trials/502-T58.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",

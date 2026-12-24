@@ -251,6 +251,7 @@ fn no_dir(feature: &str, root: &Path) -> Reply {
 }
 
 // The closing check at the tick that would close the feature: may it close? The refusal goes to `err`.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 fn closing(ask: &Ask, err: &mut String) -> Raise<bool> {
     let reasons = closing_reasons(ask)?;
     if reasons.is_empty() {
@@ -476,6 +477,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
 // open and says so. The task's tick stands either way.
 //
 // Returns the text and `(ticked, the line)`, none where the box is not the one left open or a row waits.
+// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
 fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
     let lines = l7r_records::features::splitlines(&new);
     let mut open = lines.iter().filter(|l| l.starts_with("- [ ] "));

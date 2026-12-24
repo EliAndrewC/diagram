@@ -49,6 +49,7 @@ fn queue(name: &str) -> Held<PathBuf> {
     d
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.decisions_listed_first.
 #[test]
 fn the_whole_queue() {
     let d = queue("the_whole_queue");

@@ -366,6 +366,7 @@ hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
+# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
@@ -572,6 +573,7 @@ guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(FULL),--full)
 
 # PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
+# PROCESS: FILE_LINE_CAP.reason_in_file
 audit:          ## [project] how the gate has actually been used - every run and every bypass
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit runs
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit guards
@@ -734,10 +736,6 @@ fixup-reruns:   ## [project] the partial re-run's table, one lane batch with a f
 fixup-builders:   ## [project] each lane fix-up builder dispatched in the window (468 T252's hand reading made a tool): its repair, batch, tree and pid, its briefed, dispatched and fixed times, its make runs from its transcript (start, end, how each ended - killed, moved to the background), each run's steps from its Phase lines (lint --fix whole and by crate, wait, build, test, cover-build, cover-run), minutes by make target, the model's rest, and runs killed or repeated (468 T264); each crate a run lint-fixed marked first, changed or UNCHANGED since the builder's last clean lint --fix of it, from the transcript's edits and the crates it builds on (468 T266)   [SINCE=<ISO UTC>, default a day before UNTIL] [UNTIL=<ISO UTC>, default now]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure fixup-builders --common "$$(git rev-parse --path-format=absolute --git-common-dir)" --root "$$(git rev-parse --show-toplevel)" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",)
 
-.PHONY: fixup-prewarm
-fixup-prewarm:   ## [project] each lane fix-up briefed in the window and its pre-warm (468 T235's and T257's hand reading made a tool): the pool log's prewarm line (--cover, its log), the coverage builds its prewarm-<repair>.log says moved, warmed, failed and left and how it ended (its ceiling, the tree moved, a run took the rest), the gate's red crates asked first, its pre-warm builds, the builder's first coverage run (crates, compiled, seconds, minutes after the brief), when each crate of its coverage runs was warm, and its cover-build and cover-run minutes (468 T277)   [SINCE=<ISO UTC>, default a day before UNTIL] [UNTIL=<ISO UTC>, default now]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure fixup-prewarm --common "$$(git rev-parse --path-format=absolute --git-common-dir)" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",)
-
 events-refile:  ## [project] re-file the event-log lines written before 451 T26 under the feature of the task each carries (its dispatch's brief, else its task id), idempotent, its counts printed (feature 451 T26); FROM=<events dir> refiles another directory's logs into this repository's (451 T76); RETASK="<session id> ..." re-books those page sessions' lines, within their log, to the task their brief names (451 T168); BY_BUILDER=1 alone re-books, within their log, an agent's lines booked to the mark whose description names no task to its builder's task, as 451 T161's writer does, and moves none between logs (471 T01)   [DRY=1] [FROM=<dir>] [RETASK="<session id> ..."] [BY_BUILDER=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure event-log refile --root "$$(git rev-parse --show-toplevel)" $(if $(DRY),--dry-run,) $(foreach s,$(RETASK),--retask $(s)) $(if $(BY_BUILDER),--by-builder,) $(if $(FROM),--dir "$$(git rev-parse --show-toplevel)/.git/l7r-events" --from "$(FROM)",)
 
@@ -754,7 +752,7 @@ callgrind:      ## [project] a gate tool under valgrind --tool=callgrind (472 T2
 measure-compare: ## [project] two windows of the task time breakdown side by side (461 T210): tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking with its two sources, and each side's blocking by category as a share of its side, each window read as make task-time SINCE= UNTIL= reads it; a window is <from>[..<to>], each end <N>h or an ISO UTC time   A=<window> B=<window> [F=<feature>] [BACK=48h]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure compare --root "$$(git rev-parse --show-toplevel)" --a "$(A)" --b "$(B)" $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
 
-census:         ## [project] a live census of every compiler process for SECONDS (461 T162's sampler, made a tool by 461 T210): a look every EVERY seconds from /proc - each rustc and clippy-driver's tree, profile, crate, build slot and origin (pre-warm, guard or tool rebuild, a checks run, the lane), every l7r-gate lane process and any l7r-* over 200 MB - written to OUT (default the git common dir's l7r-census/), its tables printed at the window's end; run it with run_in_background, which wakes you at its end; REPORT=<file> prints an earlier census's tables   SECONDS=<n> [EVERY=2] [OUT=<file>] | REPORT=<file>
+census:         ## [project] a live census of every compiler process for SECONDS (461 T162's sampler, made a tool by 461 T210): a look every EVERY seconds from /proc - each rustc and clippy-driver's tree, profile, crate, build slot and origin (guard or tool rebuild, a checks run, the lane), every l7r-gate lane process and any l7r-* over 200 MB - written to OUT (default the git common dir's l7r-census/), its tables printed at the window's end; run it with run_in_background, which wakes you at its end; REPORT=<file> prints an earlier census's tables   SECONDS=<n> [EVERY=2] [OUT=<file>] | REPORT=<file>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure census --common "$$(git rev-parse --path-format=absolute --git-common-dir)" $(if $(REPORT),--report "$(REPORT)",--seconds "$(SECONDS)") $(if $(EVERY),--every "$(EVERY)",) $(if $(OUT),--out "$(OUT)",)
 
 tier-counts:    ## [project] the counts 461 US7 names under both settings of the hand-in-base knob (feature 464 T04, FR-012; 461 plan D23): the window cut at every knob line, a column a setting headed by its hours, pool trees held (time-weighted) and median load (FR-010) - hand-in to develop, develop to main, hand-in to main, make task-time's cross-blocking figure computed for each piece (464 T14), conflicts met at hand-in, conflicts returned later, what broke on work a later tier refused, the minutes main waited behind a hold, handouts refused on main not merging onto develop (episodes: count, minutes blocked, refusals; 468 T221); the review's findings are make tier-findings'   [SINCE=24h|<N>h|<ISO UTC>] [UNTIL=<ISO UTC>] [BACK=48h, task-time's]
@@ -853,6 +851,7 @@ plan-split:     ## [project] roll a feature's plan.md past the md-size bar over:
 	@if [ -z "$(F)" ]; then printf 'make plan-split: F=<feature> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan plan-split "$(F)"
 
+# PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
 check-closed:   ## [project] close the checks in flight on a page or pop-up whose agent went silent (the freeze names it)   SUBJECT=q:0105|modal:sheet/bath REASON="<why>" [AGENT=<id> a check you stopped yourself, closed though not silent]
 	@if [ -z "$$SUBJECT" ] || [ -z "$$REASON" ]; then printf 'make check-closed: SUBJECT=<q:NNNN or modal:<registry>/<slug>> and REASON="<why>" are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh checks-close "$$SUBJECT" "$$REASON" $(if $(AGENT),"$(AGENT)",)
@@ -943,7 +942,7 @@ land:           ## [project] land one task or several (it ticks nothing since 48
 # `git worktree add` under the main checkout's .worktrees/ (or the old shape's clones directory), and the removal of a pool tree or its cache, are refused by `builder_pool_hooks`.
 .PHONY: builder-tree builder-trees builder-tree-release builder-tree-adopt builder-tree-drop
 builder-tree: export DISCARD := $(DISCARD)
-builder-tree:   ## [project] a builder's worktree from the repository's standing pool: a free tree brought to the coordinator's tree's HEAD and held by the task, its path printed; none free, ONE more made up to the cap (the recorded builder count, make builders-set, default 4, plus the tiers' knob tree-spare, default 3, 499 T89), said to be cold, its guard built; make land releases it (feature 451 T285); a task whose own make builder-done commit is not yet carried has it applied onto the tree uncommitted, its next done superseding the ref (461 T09), and is refused, the make carry to run printed, only where that apply does not end verified (451 T398); a warm handout pre-warms the tree in the background - the test builds of the crates moved since its cache was last warm (470 T08), starting a crate only while a build slot is spare and never cutting one in flight (451 T336), L7R_PREWARM=0 for none (451 T316); every handout starts the repository's memory sampler where none runs, L7R_SAMPLER=0 for none (451 T274); from phase 2's base (HAND_IN_BASE origin, the default) refused while the coordinator's tree's HEAD holds commits origin/main lacks, naming scripts/sync-with-main.sh done (461 T22, plan D13)   T=<task(s)> [F=<feature>] [DISCARD="<why a free tree's uncommitted work may go>"]
+builder-tree:   ## [project] a builder's worktree from the repository's standing pool: a free tree brought to the coordinator's tree's HEAD and held by the task, its path printed; none free, ONE more made up to the cap (the recorded builder count, make builders-set, default 4, plus the tiers' knob tree-spare, default 3, 499 T89), said to be cold, its guard built; make land releases it (feature 451 T285); a task whose own make builder-done commit is not yet carried has it applied onto the tree uncommitted, its next done superseding the ref (461 T09), and is refused, the make carry to run printed, only where that apply does not end verified (451 T398); every handout starts the repository's memory sampler where none runs, L7R_SAMPLER=0 for none (451 T274); from phase 2's base (HAND_IN_BASE origin, the default) refused while the coordinator's tree's HEAD holds commits origin/main lacks, naming scripts/sync-with-main.sh done (461 T22, plan D13)   T=<task(s)> [F=<feature>] [DISCARD="<why a free tree's uncommitted work may go>"]
 	@if [ -z "$(T)" ]; then printf 'make builder-tree: T=<task> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree take "$(T)" "$(or $(F),$(SPECIFY_FEATURE))"
 builder-trees:  ## [project] the builder pool: each tree, the task holding it, since when, its build cache's size (feature 451 T285), LANDED beside a held tree whose work origin/main holds, with its release - scripts/sync-with-main.sh done releases such a tree after its push (461 T174) - and the lane's tree, held by lane, apart from the cap (461 T13); then each commit make builder-done kept that the coordinator's tree's HEAD does not hold yet, with its make carry (451 T394) - from phase 2's base (HAND_IN_BASE origin, the default) each that origin/main does not hold, waiting on the lane (461 T22, plan D8)
@@ -1190,7 +1189,7 @@ coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from
 tiers-init:      ## [project] make the two branches of the tools, refs/heads/staging and refs/heads/develop, at origin/main after a fetch - a no-op where they stand, one line a ref saying which (feature 461 T131, FR-012); refused where the fetch fails or origin holds no main
 	@$(LAND_RUN) --tiers-init
 
-file-staged:     ## [project] the coordinator's filing under the tiers (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"): at hand-in-base staged, in the coordinator's tree, its tracked changes to the coordinator's own files (tasks.md, request.md, the reviewer notes, the review ledger, a feature's report.md and its report/ parts new or changed, 462 T630) and the paths FILES names committed on its HEAD as MSG, any other changed path - another agent's draft - left alone and named (462 T626), then that HEAD brought under refs/heads/staging BY REF in a scratch tree by the swap - a fast-forward, or merged onto the tip a hand-in moved by the taking of main's rules, a lost swap done again - the coordinator's tree never checked out, merged or reset (477 T355: a spec-cycle committing there is never moved off its commit; a held filing's place beside the tip kept as the tree's ref refs/worktree/l7r-file-staged-kept), main never touched; the correctness tier promotes it to develop, its runner started by the filing as a hand-in starts it (468 T184). Refused, nothing done, at origin or clone (scripts/sync-with-main.sh done, as before), in a linked tree but a paperwork dispatch's (make paperwork-tree, 477 T656), on unfinished work, or with changes and no MSG; a merge no rule finishes stops, staging unmoved, naming the hand merge; COMMITTED=1 files the coordinator's tree's HEAD alone, committing nothing and leaving every uncommitted change as it stands (the tier-cycle's own commits, 468 T117)   MSG="<the commit's subject>" [FILES="<paths>"] | COMMITTED=1
+file-staged:     ## [project] the coordinator's filing under the tiers (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"): at hand-in-base staged, in the coordinator's tree, its tracked changes to the coordinator's own files (tasks.md, request.md, the reviewer notes, the review ledger, a feature's report.md and its report/ parts new or changed, 462 T630) and the paths FILES names committed on its HEAD as MSG, any other changed path - another agent's draft - left alone and named (462 T626), then that HEAD brought under refs/heads/staging BY REF in a scratch tree by the swap - a fast-forward, or merged onto the tip a hand-in moved by the taking of main's rules, a lost swap done again - the coordinator's tree never checked out, merged or reset (477 T355: a spec-cycle committing there is never moved off its commit; a held filing's place beside the tip kept as the tree's ref refs/worktree/l7r-file-staged-kept), main never touched; the correctness tier promotes it to develop, its runner started by the filing as a hand-in starts it (468 T184). Refused, nothing done, at origin or clone (scripts/sync-with-main.sh done, as before), in a linked tree but a paperwork dispatch's (make paperwork-tree, 477 T656), on unfinished work, with changes and no MSG, or while a check pass tied to no open task and older than a day has no ledger row (502 T71; LEDGER_ROWS_OK="<reason>"); a merge no rule finishes stops, staging unmoved, naming the hand merge; COMMITTED=1 files the coordinator's tree's HEAD alone, committing nothing and leaving every uncommitted change as it stands (the tier-cycle's own commits, 468 T117)   MSG="<the commit's subject>" [FILES="<paths>"] | COMMITTED=1
 	@MSG="$$MSG" FILES="$(FILES)" COMMITTED="$(COMMITTED)" $(LAND_RUN) --file-staged
 
 file-pages:     ## [project] each pages tree with no queue running (pages, pages2, pages3; 501 T97) filed onto staging by hand, its page-session queue's end run again (477 T147): l7r-gate land --file-pages in that tree, wherever this is run - its HEAD filed, nothing committed, the tree synced to staging's tip; a tree whose runner's mark (page-queue.running in the tree's own git directory) names a live queue is named and left, its queue's own end filing it (477 T154), and with no tree idle nothing is done, exit 2 - as after a stopped filing merged by hand there, which make file-staged refuses
@@ -1317,18 +1316,23 @@ open-features:   ## [project] list the features not yet closed - filed, planned,
 preflight:      ## [tests] the gate's first phase, in seconds: a probe test left in the tree refused, the derived files regenerated (docs, building-programs, glossary), the record built and its pointers resolved, make quick - the first failure stops it (feature 375; GATE_PREFLIGHT_FIRST cheap_first)
 	@$(call TIMED,preflight,preflight,"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)")
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first
 gm-review:      ## [project] what waits on the GM: the questions escalation-check KEPT (his decisions, the one source - feature 432), the questions OWED escalation-check (the session's), rows waiting on other work, and per feature the TO REVIEW rows (he may overturn) - feature 375   [F=<NNN> that feature's rows] [EXPLAIN=1 what needs the GM, or with F= each row in full] [ROW=<n>]
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review $(if $(EXPLAIN),explain $(F) $(ROW),list $(F))
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
 gm-question:    ## [project] put a question to the GM: written OWED escalation-check, it reaches him only once kept (feature 432)   F=<NNN> Q="<the question>" SOURCE="<what raised it>"
 	@if [ -z "$(F)" ] || [ -z "$$Q" ] || [ -z "$$SOURCE" ]; then printf 'make gm-question: F=, Q= and SOURCE= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review question "$(F)" "$$Q" "$$SOURCE"
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
+# PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded
 gm-escalated:   ## [project] record escalation-check's verdict on an owed question: KEEP holds it for the GM (name it in the turn's final message), CUT closes it with the reason (feature 432)   F=<NNN> ROW=<n> VERDICT=KEEP|CUT REASON="<escalation-check's reason>" [SUPERSEDED_BY=<a later question row>: CUT a kept question the GM has not reviewed, its premise overturned]
 	@if [ -z "$(F)" ] || [ -z "$(ROW)" ] || [ -z "$(VERDICT)" ] || [ -z "$$REASON" ]; then printf 'make gm-escalated: F=, ROW=, VERDICT= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review escalated "$(F)" "$(ROW)" "$(VERDICT)" "$$REASON" "$(SUPERSEDED_BY)"
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
+# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the repository's common git directory, so it works while a gate runs (461 T143); a WHEN= that is a condition (make wait-for's forms) is read at once and waited on, so run it with run_in_background: it exits, waking the session, the moment the condition holds - at once where it already does - and the Stop and the prompt name the item as due once it holds (477 T397); a filing (make task-add, file-staged or tick) waits on nothing and is refused, its command named, but for a tick on a condition (494 T51)   WHAT="<what is owed>" and/or NOTE="<what is owed, or why>" [FILING_WAITS_OK="<on what>"] WHEN="<YYYY-MM-DD[THH:MM]; or a condition: on-develop:<F> T<n>[,T<n>] | landed:<F> T<n>[,T<n>] | ref:<ref> <commit> | batch:<lane batch>; or its trigger in words: only a date or a condition is reminded, and a task's landing said in words is refused, its condition named (489 T54)>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN" "$$WHAT" "$$FILING_WAITS_OK"
 owed:           ## [project] the owed list's open items, each with its id, its trigger and when it was owed (461 T143)
@@ -1339,13 +1343,17 @@ wait-for:       ## [project] the conditional waiter, run with run_in_background:
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation wait-for "$$root" "$${OWED:-$$COND}"
 owed-done:      ## [project] close an owed item once it is done (461 T143)   ID=<n> [NOTE="<what was done>"]
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed-done "$$root" "$(ID)" "$$NOTE"
+# PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX=1 (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation promise-ruled "$$root" "$(RULING)" "$$PROMISE" "$$NAMED"
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 accept:         ## [project] accept a finding with a reason - the work goes on, and the GM may overturn it after landing (feature 375)   F=375 FINDING="<what>" REASON="<why it can stand>"
 	@if [ -z "$(F)" ] || [ -z "$$FINDING" ] || [ -z "$$REASON" ]; then printf 'make accept: F=, FINDING= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh gm-review accept "$(F)" "$$FINDING" "$$REASON"
 
+# PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded
+# PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row
 gm-reviewed: export GM_WORDS = $(WORDS)
 gm-reviewed:    ## [project] the GM has reviewed a feature's rows; OVERTURN=<row> TO=<feature> turns one into an open row there (feature 375); ROW=<n> marks that one row alone; WORDS= his words when a session marks a row he discussed   F=375 [OVERTURN=<n> TO=<NNN> | ROW=<n>] [WORDS="<the GM's words>"]
 	@if [ -z "$(F)" ]; then printf 'make gm-reviewed: F=<feature> is required\n' >&2; exit 2; fi
@@ -1648,12 +1656,15 @@ archive-find: ## [project] does the archive already hold it? by URL, registry ke
 downloads-ingest: ## [project] on the GM's word "ingest": the marks in the GM's copy of the download list recorded in research/to-download/, then the inbox archived (feature 313)   [KEEP="<ids>"] [DROP="<ids>"] [MARK="<id>=<downloaded|partial|paywalled|not-found> ..."]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record downloads ingest --keep "$(KEEP)" --drop "$(DROP)" --mark "$$MARK"
 
+# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes
+# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first
 downloads-sync: ## [project] on the GM's word "sync": the GM's copy of the download list replaced from research/to-download/ - refused while it holds anything not ingested (feature 313)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record downloads sync
 
 downloads-tag: ## [project] tag every download-list entry [money] or [diagram] after its number, derived from the questions its Rests-on line points at (the GM, 2026-10-20); download-add tags a new entry itself
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record downloads tag
 
+# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
 download-add: ## [project] append a source only the GM can fetch at the end of the canonical download list, under the next number taken under a host-wide lock (feature 313)   FILE=<draft.md, entries headed "### NEW. <the work>">
 	@if [ -z "$(FILE)" ]; then printf 'make download-add: FILE=<draft.md> is required - entries headed "### NEW. <the work>", each with a link line, "- Fallback:", "- **Rests on it:**" naming research/questions/<file>, and "- Blocked by:"\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record downloads add "$(FILE)"
@@ -1689,8 +1700,8 @@ review-accept:  ## [project] record a review finding as deliberately LEFT, with 
 review-paired-gate:  ## [project] the settlement-review's paired gate - green, running, red, or probe-failed (the probe of live runs did not run: unknown, never red, its fix on stderr; 474 T02), exit 0 whichever; UNIT= a unit's own, its review tree snapshot's gate where `make verify` took one (451 T164)   [UNIT=<unit>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews prereq gate-state --clone "$$(git rev-parse --show-toplevel)" $(if $(UNIT),--unit "$(UNIT)",)
 
-ledger-owed:     ## [project] every check pass logged in this repository with no row in the review ledger, each with the row to add (feature 371); WRITE= writes them from each reply, SUBJECT= (a prompt's head) or AGENT= (agent ids) only those passes, the rest left owed (464 T87); COMMIT= commits the rows written alone, another cycle's uncommitted rows left in the tree (467 T42)   [WRITE="<where you recorded what you did>"] [SUBJECT="<the passes' prompt head>"] [AGENT="<id> ..."] [COMMIT="<message>"]
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews ledger-owed --ledger "$$(git rev-parse --show-toplevel)/docs/records/review-ledger" $(if $(WRITE),--write "$$WRITE" --by-hand $(if $(CLAUDE_CODE_SESSION_ID),--session "$(CLAUDE_CODE_SESSION_ID)",) $(if $(SUBJECT),--subject "$$SUBJECT",) $(if $(AGENT),--agent "$$AGENT",) $(if $(COMMIT),--commit "$$COMMIT",),)
+ledger-owed:     ## [project] every check pass logged in this repository with no row in the review ledger, each with the row to add (feature 371); WRITE= writes them from each reply, SUBJECT= (a prompt's head) or AGENT= (agent ids) only those passes, the rest left owed (464 T87); BEFORE= only the passes dated before that day, listed or written, a write taking every session's (502 T71); COMMIT= commits the rows written alone, another cycle's uncommitted rows left in the tree (467 T42)   [WRITE="<where you recorded what you did>"] [SUBJECT="<the passes' prompt head>"] [AGENT="<id> ..."] [BEFORE=<YYYY-MM-DD>] [COMMIT="<message>"]
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews ledger-owed --ledger "$$(git rev-parse --show-toplevel)/docs/records/review-ledger" $(if $(BEFORE),--before "$(BEFORE)",) $(if $(WRITE),--write "$$WRITE" --by-hand $(if $(if $(BEFORE),,$(CLAUDE_CODE_SESSION_ID)),--session "$(CLAUDE_CODE_SESSION_ID)",) $(if $(SUBJECT),--subject "$$SUBJECT",) $(if $(AGENT),--agent "$$AGENT",) $(if $(COMMIT),--commit "$$COMMIT",),)
 
 # PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 dispatch-dropped: ## [project] record that a dispatch a guard refused is no longer wanted, so the turn may end (feature 385 T22)   TYPE=<agent type> BUNDLE=<path> WHY="<reason>"
@@ -1767,6 +1778,7 @@ doc-checks:     ## [tests] make quick without its engine build: the text, size, 
 	$(call TIMED,doc-checks,doc-checks,$(MAKE) --no-print-directory _doc-checks)
 	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
 
+# PROCESS: FILE_LINE_CAP.over_bar_refused
 _doc-checks:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .
@@ -1792,6 +1804,7 @@ closing-checks:  ## [tests] make static, make hooks-test and make quick at once,
 	$(DISK_FLOOR)
 	@CLOSING_TASK="$(T)" CLOSING_FEATURE="$(F)" "$$(git rev-parse --show-toplevel)/scripts/gates/closing-checks.sh"
 
+# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered
 bypass-audit:    ## [project] every escape token taken, with the reason its user gave   (the FULL prompt reads this)
 	@why="$$REF_WHY"; \
 	if [ -n "$$why" ] && [ ! -t 0 ]; then \
@@ -1869,6 +1882,7 @@ static format test: | guard
 
 # THE CLAIMS FORM BEFORE THE LANDING (feature 449 T169): `claims coverage --rust` names a walked crate's unit with no `Research:` claim,
 # which T168 met only at `make claims-owed`, before lint; it reads the Rust alone, 0.05 s over every walked crate (measured 2026-11-17).
+# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 # NO CRATE BUILDS ON THE GUARD (feature 451 T66): `check guard-deps` refuses a manifest under rust/ naming `l7r_guard`, but the guard's,
 # so a hook edit keeps rebuilding the guard alone (T58: 1 crate where the dependents made it 32); it names the shared crates instead.
 # EVERY STEP RUNS, EVERY RED TOGETHER (feature 468 T17): the steps were this recipe's lines and make stops at the first that fails, so a

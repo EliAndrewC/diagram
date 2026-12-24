@@ -186,12 +186,12 @@ fn read_table(path: &Path) -> BTreeMap<String, String> {
 // The repository's common git directory (a worktree's and its parent's are the same one), or None outside a repository.
 #[must_use]
 pub fn common_git_dir(root: &Path) -> Option<PathBuf> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", "--path-format=absolute", "--git-common-dir"])
-        .output()
-        .ok()?;
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args([
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+    ]))
+    .ok()?;
     done.status
         .success()
         .then(|| PathBuf::from(String::from_utf8_lossy(&done.stdout).trim()))

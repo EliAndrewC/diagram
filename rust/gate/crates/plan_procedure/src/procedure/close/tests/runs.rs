@@ -19,7 +19,7 @@ fn text_a_later_run_saw_in_its_diff_alone_is_no_new_ground() {
     let of = |words: &str| {
         let found = broken(card, words);
         let text = format!("BUNDLE: {third}\nprocess-format: X_Y - 1 finding(s)\n{found}");
-        new_ground_run(&common, "X_Y", &text).is_some()
+        new_ground_run(&common, &root.join("projects"), "X_Y", &text).is_some()
     };
     assert!(!of("Round 1 wrote this."));
     assert!(!of("The rule."));
@@ -120,7 +120,7 @@ fn a_run_after_a_passed_one_ends_on_new_ground() {
         let got = refusals(&root, "X_Y", &evidence);
         let why = got.into_iter().find(|w| w.starts_with("FORMAT="));
         // `make builder-brief`'s opening check reads the same ending
-        let run = new_ground_run(&root.join(".git"), "X_Y", &text);
+        let run = new_ground_run(&root.join(".git"), &root.join("projects"), "X_Y", &text);
         assert_eq!(run.is_some(), why.is_none(), "{why:?}");
         why.unwrap_or_default()
     };

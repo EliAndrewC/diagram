@@ -13,7 +13,8 @@ use super::super::branches::STAGING;
 use super::super::carry::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::super::carry::{self, Form};
 use super::{cli, take, take_main, verified, Sides, Took, MAIN, TAKE_TRIES};
-use l7r_gate_land_base::testkit::{repo, TASKS};
+use crate::held::repo;
+use l7r_gate_land_base::testkit::TASKS;
 
 // What the taking of main names in a failure: `origin/main` onto `staging`.
 const TAKEN: Sides = Sides {
@@ -38,7 +39,11 @@ struct World {
 impl World {
     // The clone holding `files` beside the fixture's, `origin/main` and `staging` both at its HEAD.
     fn new(tag: &str, files: &[(&str, &str)]) -> Self {
-        let (dir, root) = repo(tag);
+        Self::of(repo(tag), files)
+    }
+
+    // The clone at `root`, of the real git (`e2e`) or held in memory.
+    fn of((dir, root): (TempDir, PathBuf), files: &[(&str, &str)]) -> Self {
         for (rel, text) in files {
             put(&root, rel, text);
         }
@@ -560,53 +565,8 @@ fn a_checkout_git_refuses_stops_the_taking_with_its_words() {
     assert_eq!(w.staging(), old);
 }
 
-#[test]
-fn a_resolved_merge_whose_commit_git_refuses_is_aborted_and_filed() {
-    let w = World::new("take-main-commit-refused", &[]);
-    let old = w.on_staging(&[(TASKS_MD, &with_line("T7"))]);
-    let main = w.on_main(&[(TASKS_MD, &with_line("T8"))]);
-    crate::tests::hook(
-        &w.root,
-        "pre-commit",
-        "no-commit",
-        "echo refused by the hook >&2; exit 1",
-    );
-    std::fs::write(w.common().join("no-commit"), "").unwrap();
-    assert_eq!(
-        take_main(&w.tree, NOW),
-        Ok(Took::Conflict {
-            main,
-            files: vec!["the merge's commit failed: refused by the hook".to_owned()],
-            repair: "r1".to_owned()
-        })
-    );
-    assert_eq!((w.staging(), w.head()), (old.clone(), old));
-    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
-}
-
-#[test]
-fn a_merge_whose_end_does_not_verify_moves_nothing() {
-    // a hook that edits a tracked file once the merge is made: the tree is not clean after the merge's commit
-    let w = World::new("take-main-not-verified", &[]);
-    let old = w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
-    let main = w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
-    crate::tests::hook(
-        &w.root,
-        "post-merge",
-        "dirty",
-        "echo edited >> rust/staged.rs",
-    );
-    std::fs::write(w.common().join("dirty"), "").unwrap();
-    let why = take_main(&w.tree, NOW).unwrap_err();
-    let opens = format!(
-        "NOT VERIFIED - origin/main {} into staging {}, staging not moved: ",
-        &main[..10],
-        &old[..10]
-    );
-    let dirty = why.contains("the tree holds staged or changed files");
-    assert!(why.starts_with(&opens) && dirty, "{why}");
-    assert_eq!(w.staging(), old);
-}
+// what only the real git shows: the hooks it runs
+mod e2e;
 
 // two sides that added lines at one place, one side's holding the other's
 mod held;

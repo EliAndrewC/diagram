@@ -676,10 +676,10 @@ fn a_swap_lost_every_time_stops_with_the_tree_held() {
 fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
     let (_dir, _root, tree) = world("built-report");
     git(&tree, &["checkout", "-q", "--detach", STAGING]);
-    let wrote = super::super::already_built::report(&tree, "9001");
+    let wrote = crate::closing_report::write(&tree, "9001", "");
     assert_eq!(wrote, Ok(()));
     assert!(tree.join("specs/9001-x/report.md").is_file());
-    let none = super::super::already_built::report(&tree, "9404").unwrap_err();
+    let none = crate::closing_report::write(&tree, "9404", "").unwrap_err();
     has(&none, "no feature 9404");
 }
 

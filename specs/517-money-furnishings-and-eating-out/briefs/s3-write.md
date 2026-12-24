@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 517, noodle shops and eating houses, and ordinary restaurants (diagram#55 Q1 and Q2). Session S3: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages9`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/517-money-furnishings-and-eating-out/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#55, verbatim", its opening and its parts 1 and 2. With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `specs/517-money-furnishings-and-eating-out/briefs/qc-handoff.md`. Session S4 runs after you in this tree (fine restaurants, a banquet with entertainers) and reads your section.
 

@@ -1,0 +1,155 @@
+{
+ "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs::(file)#TASK_TICK_BRANCH": {
+  "checked": "2026-12-15",
+  "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
+  "code": "22238bb57847455d",
+  "note": "counts the earliest tick on develop's or main's first parent, not the make land end line",
+  "pages": {
+   "TASK_TICK_BRANCH": {
+    "blocks": [
+     "eb3dc29b3e6c5ff0",
+     "4497287cf16f9450",
+     "195ec1d2c2f0540e",
+     "4647f4cce82888e7",
+     "67f4a0bc4ed232d1",
+     "6389c8e123176f82",
+     "2457bb5fb9cf2622",
+     "c6b9b07b06b7f6fd",
+     "341a9a5bb03e7c44",
+     "ca38cd2aba5040e1",
+     "3f64c68424c80c5b",
+     "b19f1e12ab3483ac",
+     "bcbfee9b5ecb131c",
+     "430d24a1016e7975",
+     "d53af2d8052d60ea",
+     "c9a9bd3ccdd9d5d2"
+    ],
+    "ident": "b4e89cdf951a6bc0"
+   }
+  },
+  "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::live_paths#DISK_SWEPT_BY_AGE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept",
+  "code": "f3c059468de58468",
+  "note": "cwd, binary and open files",
+  "pages": {
+   "DISK_SWEPT_BY_AGE": {
+    "blocks": [
+     "c2a20dfece8e818a",
+     "38e3d35e2eb81543",
+     "8c657cadcac6df3a",
+     "82dacf79815570e1",
+     "56068bea3dcf4a6e",
+     "d701fa5f45d7a3f2",
+     "4612f5c200e118df",
+     "559960b3f7b29063",
+     "d0082e045fe6d4d9",
+     "dc1eb25ae6105ead",
+     "2dc907456b868135",
+     "17df50e0ee7621e9",
+     "72482c329c9f1821",
+     "79e09f8013ba4dad",
+     "8fb4a0c0ec694b8d",
+     "a750b938f374c314",
+     "9a6efbe445eb59e6",
+     "bbe4022344634ba9",
+     "37312ccef9c11c79",
+     "9ee3188b76739713",
+     "cb0882c79743561f",
+     "8e933013cc066aeb",
+     "52ed668383c274dc",
+     "d23ba8f0eb53f35a",
+     "cd262270f9a3b4ae"
+    ],
+    "ident": "85d438af25162ae0"
+   }
+  },
+  "research": "457ba9d210292a26",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::set -uo pipefail#SPEC_REVIEWED_BEFORE_BUILD+REVIEW_OWED_ON_OCCASION+SPEC_VERDICT_READ_ONCE": {
+  "checked": "2026-12-19",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE",
+  "code": "a2032f748d565396",
+  "note": "lines 21-22 give \"a manifest changed by a mechanical sweep\" as a case for REVIEW_GATE_OK, where REVIEW_OWED_ON_OCCASION's CLAUDE.md says \"a map that only moved owes nothing\" and its why.md keeps the escape, of the map reviews, for \"a change another task declared\"; line 13 also names only a Mode B map where the gate holds Mode A sheets too; fix: code (the header comment); effect: none on what is refused, but a reader is pointed to the whole-gate escape for a case that owes nothing",
+  "pages": {
+   "REVIEW_OWED_ON_OCCASION": {
+    "blocks": [
+     "e908f2325657e9da",
+     "3fe1b5d27020ddf6",
+     "4d5ad97b47bf09c4",
+     "61da963ba904512d",
+     "d3621b831f85874b",
+     "570e178cc73ea334",
+     "cfd897b0e20bb1b9",
+     "a8b69dbda1856b9a",
+     "54902d55930f0df1",
+     "932efeca10029ff2",
+     "6c6ca256ffb9ed88",
+     "7e4438e18edfd1c0",
+     "7af3245573730e6f",
+     "a8a549fee30fd3a3",
+     "0b06cb5b441f0f3b",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
+     "9370c4d9a3a1e6df",
+     "7f57a8ebd024da27",
+     "f8f7d8566eead74b",
+     "f2b3af2b17010fe5",
+     "5392cf2320c1d060",
+     "09241bdfbb025ca9",
+     "915700621e5fd390",
+     "fbad570cf5b24a62",
+     "3c3aa9d374f2bd1b",
+     "d9ac440f63de2237",
+     "ffb07aaa2658e13c",
+     "c23cd03641f0611b",
+     "00c4a9368e174c17",
+     "aa9442624dd634ed",
+     "6700c90d25b66dba",
+     "4b7bbb4f77942aa7",
+     "58165f243449c1b7",
+     "649b292e7b884ede",
+     "d704916cb987ee8d",
+     "f0e86e688dbd174b",
+     "eee2a424fc90c72c",
+     "732076e983cad666",
+     "d8b7c87964f3ea8e",
+     "d63e8b6f5f135cc9"
+    ],
+    "ident": "6b2adf1cb9563569"
+   },
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "adcf9b5f66125e49",
+     "ec98463069007347",
+     "4290927246494a81",
+     "a6f3c828fb5d0595",
+     "4e0cbeb134d9069f",
+     "cc81ecf58612f7a4",
+     "66f248ece3dfdd28",
+     "0c900b875742e09e"
+    ],
+    "ident": "7416d02d7ed86618"
+   },
+   "SPEC_VERDICT_READ_ONCE": {
+    "blocks": [
+     "6814736b8a46a29f",
+     "ec98463069007347",
+     "b65b8bb19b694a7f",
+     "4e0cbeb134d9069f",
+     "cc81ecf58612f7a4",
+     "1e9b6a99a19f9e92"
+    ],
+    "ident": "bce709c24916efcc"
+   }
+  },
+  "research": "7273aae1adb1deda",
+  "triage": "touched",
+  "verdict": "DRIFTED"
+ }
+}

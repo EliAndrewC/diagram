@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use super::super::fixtures::{commit, put, repo, scratch};
+use super::super::fixtures::{commit, held_repo, put, scratch};
 use super::{ancestors, cli, describe, idle_context, read, write, LiveTable, Table};
 
 fn sets(dir: &std::path::Path, name: &str, state: &str) {
@@ -31,7 +31,7 @@ fn an_absent_file_is_the_defaults_and_refuses_nothing() {
 
 #[test]
 fn an_axis_is_thrown_alone_the_others_kept_and_a_release_returns_the_default() {
-    let dir = repo("throw");
+    let dir = held_repo("throw");
     sets(&dir, "claims", "clean");
     sets(&dir, "port", "integrated");
     let sw = read(&dir);
@@ -60,7 +60,7 @@ fn an_empty_reason_and_an_unknown_state_or_axis_are_refused() {
 
 #[test]
 fn a_malformed_file_closes_and_a_throw_repairs_it() {
-    let dir = repo("bad");
+    let dir = held_repo("bad");
     for body in ["not json", "[]"] {
         put(&dir, "docs/settings/switches.json", body);
         let sw = read(&dir);
@@ -74,7 +74,7 @@ fn a_malformed_file_closes_and_a_throw_repairs_it() {
 
 #[test]
 fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
-    let dir = repo("unknown");
+    let dir = held_repo("unknown");
     put(
         &dir,
         "docs/settings/switches.json",
@@ -151,7 +151,7 @@ fn idle_needs_the_marker_an_ancestor_and_the_timer_s_command_line() {
 
 #[test]
 fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
-    let dir = repo("cli");
+    let dir = held_repo("cli");
     assert_eq!(ask(&dir, &["state", "port"]).stdout, "rust-only\n");
     assert_eq!(ask(&dir, &["state", "claims"]).stdout, "report\n");
     assert_eq!(ask(&dir, &["idle"]).stdout, "0\n");
@@ -169,6 +169,7 @@ fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
 
 #[test]
 fn the_guard_refuses_outside_make_and_answers_under_it() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     use crate::ci::via_make::Procs;
     struct Tree(&'static str, String);
     impl Procs for Tree {
@@ -185,7 +186,7 @@ fn the_guard_refuses_outside_make_and_answers_under_it() {
             Vec::new()
         }
     }
-    let dir = repo("guard");
+    let dir = held_repo("guard");
     let args = ["state".to_owned(), "port".to_owned()];
     assert_eq!(
         super::guarded(&args, &dir, &Tree("bash", dir.display().to_string())).code,
@@ -201,7 +202,7 @@ fn the_guard_refuses_outside_make_and_answers_under_it() {
 // some of the axes erases the rest.
 #[test]
 fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
-    let dir = repo("research");
+    let dir = held_repo("research");
     assert_eq!(read(&dir).research.state, "open");
     assert!(describe(&read(&dir)).contains("research open"));
     sets(&dir, "research", "deferred");
@@ -227,7 +228,7 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
 // shows them from the switch home's file.
 #[test]
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
-    let dir = repo("tiers-kept");
+    let dir = held_repo("tiers-kept");
     let knob = "{\"state\":\"clone\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
     put(
         &dir,
@@ -246,7 +247,7 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert!(now.get("scope").is_none());
     // a knob the tree's own list alone names is kept; and where that list does not read, every key is
     for (list, kept) in [("{\"later\": {}}", false), ("{", true)] {
-        let d = repo("tiers-kept-listed");
+        let d = held_repo("tiers-kept-listed");
         let record = "{\"later\": {\"state\": \"1\"}, \"scope\": {\"state\": \"locked\"}}";
         put(&d, "docs/settings/switches.json", record);
         put(&d, "docs/settings/knobs.json", list);
@@ -335,7 +336,7 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
 
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() {
-    let dir = repo("missing");
+    let dir = held_repo("missing");
     // a scratch world: no manifest, so a missing record is the defaults
     assert!(read(&dir).error.is_empty());
     commit(&dir, "rust/Cargo.toml", "");

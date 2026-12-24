@@ -33,12 +33,12 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
         "specs/900-flow/plan-review.json",
         &format!("{record}\n"),
     );
-    assert_eq!(written(&dir, "900", &tasks), "");
+    assert_eq!(written(&dir, "900", &tasks, ""), "");
     let rows =
         l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();
     assert!(rows.contains("task T01"), "{rows}");
     // no specs directory of the feature: nothing asked
-    assert_eq!(written(&dir, "901", &tasks), "");
+    assert_eq!(written(&dir, "901", &tasks, ""), "");
 }
 
 #[test]
@@ -47,7 +47,7 @@ fn a_write_that_cannot_run_is_said_for_each_write() {
     // a ledger that is no text: both writes raise on reading it
     std::fs::create_dir_all(dir.join("docs/records")).unwrap();
     std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
-    let said = written(&dir, "900", &["T01".to_owned()]);
+    let said = written(&dir, "900", &["T01".to_owned()], "");
     has(&said, "could not be written (--write-plan-reviews)");
     has(&said, "could not be written (--write)");
 }

@@ -303,14 +303,14 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
         "| the window, the tasks' side | ",
         "Beside its minutes (451 T512): `tests` ",
         "`tests` 2.7 min, `compile` 0.3 min; its counted lines (451 T522, listed under its tables): 2 unit-test runs, 0.1 min each, 0 \
-         coverage runs, 1 compiles (1 that compiled), 0.3 min each - 1 builds, 0 coverage builds, 0 lint passes, 0 pre-warm builds; \
+         coverage runs, 1 compiles (1 that compiled), 0.3 min each - 1 builds, 0 coverage builds, 0 lint passes; \
          0 link heals (0.0 s, inside their builds' spans); 2 make runs (each target's in the runs column below, with its minutes per run);",
         "|---|\n| 11-25T10:00:40 |  | static | build |  | 20.0 | compile |\n| 11-25T10:01:05 |  | static | test |  | 5.0 | unit-test run |",
         // a line class carries no share
         "commits: test +2 -0, non-test +6 -0, prose +1 -0, 1 of its non-test `.rs` files holding an inline test block; turns: builders \
          2, review agents 1, session 1; tokens: output 0.3k (10.9%)",
         "`tests` 0.0 min, `compile` 0.0 min; its counted lines (451 T522, listed under its tables): 0 unit-test runs, 0 coverage \
-         runs, 0 compiles (0 that compiled) - 0 builds, 0 coverage builds, 0 lint passes, 0 pre-warm builds; 0 link heals (0.0 s, \
+         runs, 0 compiles (0 that compiled) - 0 builds, 0 coverage builds, 0 lint passes; 0 link heals (0.0 s, \
          inside their builds' spans); 0 make runs",
         "| make static | tests | 1 | 1.0 | ",
         // a target's runs beside its own row's minutes per run, no share of the table's runs

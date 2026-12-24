@@ -3,23 +3,22 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_gate_core::ci::fixtures::commit;
 use l7r_lane::lane_log::write;
 
 use super::*;
 use crate::log;
 
 struct World {
-    dir: l7r_base::tempdir::TempDir,
+    dir: l7r_gate_task_tree::told::Told,
     attempt: PathBuf,
 }
 
 // A repository of one commit holding `crate_b`, a package, and `output` as the snapshot's attempt file.
 fn world(tag: &str, output: &str) -> World {
     let dir = l7r_base::tempdir::TempDir::new(tag);
-    git(dir.path(), &["init", "-q", "-b", "main"]);
-    git(dir.path(), &["config", "user.email", "t@t"]);
-    git(dir.path(), &["config", "user.name", "t"]);
+    let root = dir.path().to_path_buf();
+    let dir = l7r_gate_task_tree::told::empty(dir, &root);
     commit(dir.path(), "rust/crate_b/Cargo.toml", "[package]\n");
     let attempts = dir.join(".git/l7r-lane/attempts");
     std::fs::create_dir_all(&attempts).unwrap();

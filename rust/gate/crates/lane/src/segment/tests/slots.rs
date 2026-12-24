@@ -5,7 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{put, repo};
+use crate::asks::tests::repo;
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use crate::lane::tests::ask;
@@ -101,13 +102,19 @@ fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
     assert!(whole(root).starts_with(&head(1, 4)), "{}", whole(root));
 }
 
-// Now as the event log stamps it, asked of `date`.
+// Now as the event log stamps it.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "now is a positive count of seconds"
+)]
 pub(super) fn stamp_now() -> String {
-    let done = std::process::Command::new("date")
-        .args(["-u", "+%Y-%m-%dT%H:%M:%S.000Z"])
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    stamp(l7r_base::iso::now() as u64)
+}
+
+// `secs` since the epoch as the event log stamps it (`2026-12-12T20:11:03.000Z`).
+pub(super) fn stamp(secs: u64) -> String {
+    l7r_base::iso::utc(secs).replace('Z', ".000Z")
 }
 
 // The head alone as the built-in format says it: `slots`' fields rendered, the line cut at its first part.

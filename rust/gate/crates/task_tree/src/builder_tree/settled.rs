@@ -330,7 +330,7 @@ fn holds_lines(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
             .map(|l| &l[1..])
             .collect()
     };
-    let (added, removed) = (marked('+', "+++"), marked('-', "---"));
+    let (mut added, removed) = (marked('+', "+++"), marked('-', "---"));
     // settled by the change alone, before the renames are walked and the tip is searched
     if diffed != Some(0) || !removed.is_empty() || added.is_empty() {
         return false;
@@ -339,6 +339,13 @@ fn holds_lines(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
     let (shown, copy) = git(&p.clone, &["show", &format!("refs/heads/staging:{now}")]);
     let copy = String::from_utf8_lossy(&copy).into_owned();
     let on_staging: std::collections::HashSet<&str> = copy.lines().collect();
+    // The longest line first where each is a search of the whole tip, some seconds: of a file `staging` lacks, the longest is the one
+    // least likely to stand in some other file, so one search settles it. A new file of 1,700 lines, most of them common to other
+    // files, held two handouts for 12 minutes (2026-12-24).
+    if shown != Some(0) {
+        added.sort_by_key(|l| std::cmp::Reverse(l.len()));
+        added.dedup();
+    }
     let held = |l: &&str| {
         if shown == Some(0) {
             on_staging.contains(*l)

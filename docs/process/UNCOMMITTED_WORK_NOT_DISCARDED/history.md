@@ -6,9 +6,12 @@
   133 T33. The reasons are in `why.md`.
 - **Rejected**: refusing every checkout and restore: restoring an untouched file costs nothing. Refusing `git stash`: a stash can be
   recovered.
-- **Reopens**: refusals of a command that would have lost nothing, in more than 5 of the last 50 landed tasks (a GUESS).
+- **Reopens**: refusals of a command that would have lost nothing, in more than 5 of the last 50 landed tasks (a GUESS), bounded from
+  above, each refusal taken as a task of its own.
 - **Measurements**:
-  - `measurements/results/2026-12-24T03-26-58Z/`: 275 refusals and 372 escapes in a month.
+  - `measurements/results/2026-12-24T03-26-58Z/`: 275 refusals and 372 escapes from 2026-11-23 to 2026-12-24, over
+    3,317 landed tasks (the distinct task ids opening a commit subject in `git log 916435870c --since=2026-11-23T03:55:59Z`, the
+    log's first row). The log names a tree and a time, not a task, so each share is a bound from above.
 
 ## Picking a side in a merge: refused like any checkout, or passed (165 T02, 2026-08-30)
 
@@ -23,23 +26,44 @@
 
 - **Weighed**: a word equal to `git`, as the guard read it, against one reader shared by the tree guards that knows a path, a backslash
   and the wrappers. `/usr/bin/git checkout -- <file>` passed the old reading.
-- **Taken**: `any_spelling_read`. 451 T306 added `xargs` to the wrappers, having found 5 `xargs git add` calls among 71,565.
-- **Rejected**: reading a git command inside a string given to a shell, found once in the same calls, and a name the shell builds
-  (`$GIT`), found in none.
+- **Taken**: `any_spelling_read`. 451 T306 added `xargs` to the wrappers, having found 5 `xargs git add` calls among the
+  71,565 Bash calls in the session transcripts from 2026-11-20 to 2026-11-27. The count is in its plan section,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/047-T286-T454.md`.
+- **Rejected**: reading a git command inside a string given to a shell, found once in the same calls (a probe under `/tmp`), and a
+  name the shell builds (`$GIT`), found in none. Both counts are from the same plan section.
 - **Reopens**: uncommitted work lost to a git command the shared reader did not see, once.
 
 ## A worktree removed with its work in it (467 T05, 2026-12-01)
 
 - **Weighed**: leaving removals alone, against judging them as discards. A forced removal had deleted a tree holding changed and new
   files with nothing asked. Nothing was lost that time, since a copy stood elsewhere.
-- **Taken**: `tree_removal_refused`, for a forced and an unforced removal alike. The reasons are in `why.md`.
-- **Rejected**: counting ignored files as work: a build directory would refuse every removal.
-- **Reopens**: a tree of finished work refused for files nobody would keep, in more than 5 of the last 50 landed tasks (a GUESS).
+- **Taken**: `tree_removal_refused`, for a forced and an unforced removal alike. 467 T05's line asks for the forced one; commit
+  ca5f3dd922, which built it, records the reach to the unforced one. The reasons are in `why.md`.
+- **Rejected**: counting ignored files as work: a build directory would refuse every removal (commit ca5f3dd922).
+- **Reopens**: a tree of finished work refused for files nobody would keep, in more than 5 of the last 50 landed tasks (a GUESS),
+  bounded from above, each refused removal taken as a task of its own.
+
+## The two merge flags on a file not in conflict: passed, or refused (519 T70, 2026-12-24)
+
+- **Weighed**: passing the flags on every path during a merge, as commit bf62ef1fc1 built it, against passing them on files in conflict
+  alone. The commit held every path safe, saying git skips one not in conflict. Run in throwaway repositories (git 2.53.0), `git checkout`
+  and `git restore` with either flag, on the file or on `.`, wrote the staged copy over its unstaged edit.
+- **Taken**: `merge_side_passes` as the card words it, for files in conflict. The reasons are in `why.md`. The code is filed
+  under 519 T62.
+- **Rejected**: keeping the pass on every path: its one recorded reason is false.
+- **Reopens**: a merge's own `--ours` or `--theirs` refused though it would have lost nothing, once.
 
 ## Where the code falls short of the rule (519 T54, 2026-12-24)
 
 - **Weighed**: writing the card to what the code does, against keeping the rule as 133 T33 decided it.
-- **Taken**: the rule is kept. The commands `discard_refused` and `lossless_passes` get wrong are named in `why.md`, and filed for the
-  code as 519 T62 and 509 T49.
+- **Taken**: the rule is kept. The commands the code got wrong were filed as 519 T62 (the forced switch among them), 509 T49
+  (`git restore -S` among them), 519 T89 (a git option before the subcommand) and 519 T96 (the same option before a worktree's
+  removal). All were mended together on 2026-12-24, by reading a command as the conflict-marker guard does. That reading follows a
+  string given to a shell too, which the entry on spellings above had left unread.
 - **Rejected**: calling the missed commands limits of the rule: no ruling and no task ever weighed leaving them out.
-- **Reopens**: either task closed with one of its commands still judged wrongly.
+- **Reopens**: any of these, once: one of the four tasks closed with one of its commands still judged wrongly; sessions found to
+  put a git option before checkout or restore only on files with no uncommitted changes (519 T89); a multi-line, parenthesized or
+  post-`cd` checkout refused over a file unchanged in the tree the shell ran it in (519 T62); a switch to a branch sharing its
+  name with a changed file refused, though git would have kept the edits (509 T49); a command let through as a mere mention (519
+  T62), or as a `-S` unstage (509 T49), that overwrote a working file's edits; a side-choosing checkout refused in a merge for a
+  file not in conflict, whose edits were only leftover conflict text already settled (519 T62).

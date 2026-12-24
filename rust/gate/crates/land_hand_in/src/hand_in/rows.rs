@@ -10,6 +10,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+
 // The hand-in's mark: the trailer put in the commit's message unless a write of the rows failed, by which the landing tells a
 // hand-in that carried its rows from one that did not, whose owed rows it files onto `staging` (`rows_filed.rs`). Its words are the
 // plan crate's, whose `make procedure-close` tells a hand-in from a session's commit by them.
@@ -32,9 +34,10 @@ pub fn stamped(message: &str, wrote: bool) -> String {
 }
 
 // The rows the hand-in of `tasks` under `feature` owes, written into `tree`'s ledger; one line for each write that failed, "" where
-// none did or where the tree holds no spec directory of the feature, which owes no row.
+// none did or where the tree holds no spec directory of the feature, which owes no row. The passes are priced from the transcripts
+// under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
-pub fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
+pub fn written(tree: &Path, feature: &str, tasks: &[String], home: &str) -> String {
     let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature) else {
         return String::new();
     };
@@ -43,15 +46,15 @@ pub fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
     let ledger = ledger.to_string_lossy().into_owned();
     let ids = tasks.join(" ");
     // where the feature stands, whichever layout of `specs/` that is
-    let home = l7r_records::features::lookup::place_of(&dir).1;
-    let at = format!("{home}/ (the records its hand-in wrote; make builder-done)");
+    let place = l7r_records::features::lookup::place_of(&dir).1;
+    let at = format!("{place}/ (the records its hand-in wrote; make builder-done)");
     let mut out = String::new();
     for first in [vec!["--write-plan-reviews"], vec!["--write", at.as_str()]] {
         let mut args: Vec<String> = first.iter().map(|a| (*a).to_owned()).collect();
         for a in ["--ledger", &ledger, "--landing", &name, "--tasks", &ids] {
             args.push(a.to_owned());
         }
-        let said = ask(&args, tree);
+        let said = cli(&args, &Env::in_tree(tree, home));
         if said.code != 0 {
             let _ = writeln!(
                 out,
@@ -62,17 +65,6 @@ pub fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
         }
     }
     out
-}
-
-// `l7r-gate reviews ledger-owed <args>` in process, run from `tree` as the landing's `inproc::Real` asks it of its root.
-fn ask(args: &[String], tree: &Path) -> l7r_gate_core::Reply {
-    use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
-    let mut env = Env::of_process();
-    if std::env::var_os("L7R_GATE_TREE").is_none() {
-        env.tree = tree.to_path_buf();
-    }
-    env.cwd = tree.to_path_buf();
-    cli(args, &env)
 }
 
 #[cfg(test)]

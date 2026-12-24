@@ -1,23 +1,60 @@
-# FILE_LINE_CAP: history
+## The bar becomes a refusal (2026-08-31, 173)
 
-Append-only: one dated entry a change.
+- **Weighed**: the report of long files `make audit` printed, against a check that fails the gate and the push (the GM, 173
+  `request.md`); where the check runs; whether any file may stay long.
+- **Taken**: `over_bar_refused`, in the lint step and at the push, `split_into_directory` as the remedy the refusal prints,
+  `reason_in_file` and `repeating_list_derived` as its two exceptions, for `why.md`'s reasons.
+- **Rejected**: a unit test as the only home, since the quick run picked tests by what changed and would not have rerun it when a
+  file grew; a gate step of its own, for a check of milliseconds; the escape for a map's draw script of 1,592 lines, which was
+  a program with functions of its own, and whose argument, that its order of execution is a contract, nearly every module could make
+  (173 D4); no escape at all, which would have deleted a clause nobody asked to delete; a new document on splitting, since the
+  existing packages showed the shape.
+- **Reopens**: the files taking the escape grow past a handful.
 
-## 2026-12-07
+## Split, never trimmed (2026-10-21, 405 T53)
 
-Made by feature 481 T12 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/06-guard-table.md` at 4a1c5b85e1, its relative links rewritten for this directory: the row opening "a Python file past **1,000 raw lines** fails, on the gate AN" (line 7). Cited by `rust/gate/crates/checks/src/checks/file_scale.rs`.
+- **Weighed**: leaving the way of getting under the bar to the session, against saying it; two tasks (405 T11, T49) had each
+  trimmed a file to just under it, a minute or two apiece.
+- **Taken**: `split_never_trimmed`, in the refusal's words, with parts of about two thirds of the bar (405 D28); the bar and both
+  exceptions unchanged.
+- **Reopens**: a split forced by the bar that a reviewer finds made the code harder to read.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## Every source file, not Rust alone (2026-12-19, 496 T28 and 496 T09)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 19 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-19: sorted: "the gate" names no file; the checks it states.
+- **Weighed**: a check that read `.rs` files alone, while the `Makefile` stood at 1,892 lines and one shell suite at 1,273, against
+  one that reads every language; and two rules that stood only in the constitution, which feature 496 was deleting.
+- **Taken**: `every_language_read` (496 T08's ruling); the suite split. The `Makefile` took `reason_in_file`, for the reason in
+  the Rejected bullet below. The index of `split_into_directory` and the limit of `reason_in_file` to ordered data were written
+  into this decision.
+- **Rejected**: splitting the `Makefile` by `include`, since each tool that reads its targets opens the one path and follows no
+  `include`, so a target moved to a part would drop out of each unseen; splitting the suite into shards, each a suite of its own,
+  since each would build the fixture's template again and the documents that cite the suite by name would point at nothing (496
+  T28's plan section, `specs/496-retire-spec-kit/archive/plan-done/006-T28-T28.md`).
+- **Reopens**: the tools that read the `Makefile` learn to follow an `include`.
 
-| guard | what it does | escape |
-|---|---|---|
-| the gate | the PREFLIGHT first (`make preflight`: the derived files, the record, its pointers, `make quick`, the changed engine lines a quick test runs; feature 375), the 100% floor, the 1,000-line bar, the 100-statement function cap (`check-function-cap.py`, first in `static` and `quick` and at the push - feature 370), `ratchet.py` (a target that gets slower fails), `rust/gate/crates/checks/src/checks/documents/agent_models.rs` (the pinned tiers, and `omitClaudeMd` on every agent file but the one the test names) | `FILE_SIZE_OK` in the file, `PREFLIGHT_OK`; no green when the tree moved during the run |
+## Where a builder meets it (2026-12-23, 516 T21)
 
-## 2026-12-18: every source file, not Rust alone (496 T28)
+- **Weighed**: asking a builder's own checks for the files it changed, as 462 T586 had them do after two hand-ins (461 T110, T153)
+  were refused, about 1.8 minutes each; against leaving the bar to promotion.
+- **Taken**: promotion alone, with `make static` refusing it, for `why.md`'s reason under `over_bar_refused`, which keeps its
+  places in the gate and at the push.
+- **Reopens**: hand-ins or promotions refused for a file's length in more than 5% of the last 200 landed tasks (a GUESS).
 
-Check file-scale read `.rs` files alone, while the `Makefile` stood at 1,892 lines and `tests/hooks/test-sync-with-main.sh` at 1,273 (`wc -l`, 2026-12-18). On 496 T08's ruling on row X-13b (`specs/496-retire-spec-kit/inventory/b-code-and-guards/principle-x.md`) it reads every kind of source file the tree holds: shell, Python, JavaScript, CSS, C, PowerShell and jq files, a script named with no extension by its `#!` line, and Makefiles. No other file stood over the bar. The suite was split: its cases are in `tests/hooks/sync-with-main-cases.land.sh` and `tests/hooks/sync-with-main-cases.sync.sh`. The `Makefile` carries a `FILE_SIZE_OK` reason: its readers take it whole by its one path. The guard table's row said "a Python file" until then.
+## The conversion (2026-12-24, 522 T01)
 
-## 2026-12-19: two rules of the constitution's Principle X written in (496 T09)
+- **Weighed**: the refusal's worked example and the ceiling of 5,000 files a directory, which the same check holds, each as a rule
+  here or as something to mend elsewhere; and a self-assessment left at none against a count.
+- **Taken**: the decision as made, no rule changed. The worked example is the code's fault, filed as 522 T38. The ceiling has no rule
+  here, since no ruling put it in this decision: 522 T39 settles its owner. The count is of the files at the bar, the ones just
+  under it, and the escapes in use.
+- **Reopens**: more than 3 files taking the escape at once (a GUESS, the audit entry's figure).
+- **Measurements**: the tree as it stands
+  - `measurements/results/2026-12-24T06-16-21Z/`: of 4,745 source files counted by extension, 1 past the bar (the `Makefile`,
+    2,066 lines, with its reason), 36 at 950 to 1,000 lines and 43 at 900 to 949
 
-Clause 13's shape for a split file and its limit on the escape stood only in the constitution, which feature 496 deletes; the decision called the escape "the clause's own carve-out". Both are now in the decision in full (rows X-13c and X-13e, `specs/496-retire-spec-kit/inventory/b-code-and-guards/principle-x.md`). What the check refuses is unchanged.
+## Where the code and the text disagreed at the close-out (522 T01, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `wanted` in `file_scale.rs` (522 T85): line 95 `!name.contains('.') && a_script(..)` reads the `#!` line only where the name has no extension, so a script with an unlisted extension is never read, and why.md itself says this "falls short of the rule".
+- **Taken**: the text stands, decided before the conversion ("code in any language the tree holds, by its extension or its `#!` line"), and the code is to follow, filed as 522 T85.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a script over 1,000 lines named with an unlisted extension clears `make quick`, the gate and the push unread.
+- **Reopens**: a file with an unlisted extension and a `#!` first line turns out to be data or a document, not code, and is refused for its length (522 T85).

@@ -14,6 +14,8 @@ fn rules(text: &str) -> Vec<&'static str> {
 }
 
 // Deferred one-offs and standing changes, in the words a session said them in.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn the_day_s_promises_are_read() {
     let deferred = [
@@ -55,6 +57,7 @@ fn the_day_s_promises_are_read() {
 
 // A promise to cease or change a behavior with no `from now on` in it is a standing change; the session's own one-off `I'll stop` and
 // `I won't` reports and a report of what comes next are not.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn a_promise_to_cease_is_a_standing_change() {
     let standing = [
@@ -93,6 +96,7 @@ fn a_promise_to_cease_is_a_standing_change() {
 }
 
 // The next step of the work in hand, and words the patterns could mistake for a promise, are not read.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn next_steps_and_other_words_are_not_read() {
     let quiet = [
@@ -127,6 +131,7 @@ fn next_steps_and_other_words_are_not_read() {
 
 // `write` the feature's next document is the work in hand's next step, and an offer that waits on the GM's word is his to start; a
 // `write` of anything else, and a deferral beside the offer's sentence, still hold.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn next_documents_and_offers_to_the_gm_are_not_read() {
     let quiet = [
@@ -243,6 +248,7 @@ fn a_turn_runs_from_the_last_message_that_is_no_feedback() {
 
 // A deferred one-off said mid-turn is held until it is owed - past a hook's feedback too - and an unrelated item owed in an earlier
 // turn does not answer for it.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_deferred_one_off_is_held_until_it_is_owed() {
     let d = world("owed");
@@ -280,6 +286,7 @@ fn a_deferred_one_off_is_held_until_it_is_owed() {
 }
 
 // `OWED_OK` with a reason passes and is recorded; with none it is held.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn the_owed_escape_takes_a_reason() {
     let d = world("owed-ok");
@@ -303,6 +310,7 @@ fn the_owed_escape_takes_a_reason() {
 
 // A Stop names an open item only once its trigger has come, since naming it at every Stop costs a turn each time: a `when` that names an
 // event never, however long it waits (`make owed` lists it); a dated `when` from its date on, then once an interval; closed, nothing.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn an_open_item_is_named_once_its_date_has_come() {
     let d = world("late");
@@ -361,6 +369,7 @@ fn check_returns(d: &Path) {
 
 // The real sequence: the promise is held; the filter is dispatched (async) and the Stop passes while it is out; its return is a
 // NEW turn, whose plain final message is still held until the ruling is recorded; NOT ENFORCED owes the plain words; then it is closed.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn a_standing_change_is_held_across_the_check_s_return() {
     let d = world("ruled");
@@ -465,6 +474,7 @@ fn a_standing_change_is_held_across_the_check_s_return() {
 // The hold reads a ruling by its time, never its words, so a ruling recorded with no `escalation-check` dispatch does not lift it: what
 // is missing, the dispatch, is named, or the session would record the ruling again in other words. The promise is quoted as said, its
 // code spans kept.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn a_ruling_with_no_dispatch_is_named_and_the_promise_quoted_as_said() {
     let d = world("spans");
@@ -487,6 +497,7 @@ fn a_ruling_with_no_dispatch_is_named_and_the_promise_quoted_as_said() {
 }
 
 // `PROMISE_OK` with a reason passes; with none it is held; both rules' refusals come together.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn the_promise_escape_takes_a_reason_and_both_rules_answer() {
     let d = world("promise-ok");
@@ -577,6 +588,7 @@ fn result(id: &str, failed: bool) -> Value {
 
 // A filing put off and then done in the same turn owes nothing: `I'll file ...` said before a filing command that did not fail,
 // and not said again after it. A refused filing, another verb, and the promise said again after the filing are all still held.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_filing_done_in_its_own_turn_is_released() {
     let d = world("filed");
@@ -657,6 +669,7 @@ fn a_prompt_names_the_due_items() {
 
 // One owed item a deferred line, and one `I'll file` line a filing: neither a single `make owe` nor a single filing answers for
 // a turn's every promise, or the others would be dropped unseen.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn each_deferred_line_owes_its_own_answer() {
     let d = world("each");
@@ -696,6 +709,7 @@ fn each_deferred_line_owes_its_own_answer() {
 }
 
 // A filing releases only where its exit status is the command's own: piped, followed or backgrounded, a refusal would read as done.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_filing_whose_status_is_hidden_releases_nothing() {
     let d = world("hidden");
@@ -726,6 +740,7 @@ fn a_filing_whose_status_is_hidden_releases_nothing() {
 
 // A promise an open item of an earlier turn already holds passes: the item's words overlap the line's, or the line or the final
 // message names its `#<id>`. Each item answers one promise, and an unrelated one is still held.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_promise_an_open_item_holds_passes() {
     let d = world("held");
@@ -771,6 +786,7 @@ fn a_promise_an_open_item_holds_passes() {
 }
 
 // An item owed and closed in the same turn still answers that turn's promise: the items written this turn are counted open or closed.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn an_item_owed_and_done_this_turn_still_counts() {
     let d = world("owed-done");
@@ -793,6 +809,7 @@ fn an_item_owed_and_done_this_turn_still_counts() {
 
 // A name in the final message holds whatever the words left: line A shares its words with #2 and line B with none, the message names
 // #1; A goes to #2 and B to #1, though #1 comes first in the list and would hold A too.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_named_item_takes_only_what_the_words_left() {
     let d = world("named-last");

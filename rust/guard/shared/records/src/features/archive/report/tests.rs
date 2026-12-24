@@ -28,6 +28,7 @@ fn scratch(tag: &str) -> (TempDir, std::path::PathBuf) {
     (t, d)
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.large_report_cut.
 #[test]
 fn a_large_report_is_cut_at_its_rows_and_its_index_names_every_part() {
     let text = report();
@@ -81,6 +82,7 @@ fn a_large_report_is_cut_at_its_rows_and_its_index_names_every_part() {
 }
 
 // A report past the bar is split with no `archive/` beside it.
+// Asserts FEATURE_CLOSES_WITH_REPORT.large_report_cut.
 #[test]
 fn write_splits_past_the_bar_with_no_archive_and_clears_an_earlier_split() {
     let (_t, d) = scratch("write");
@@ -113,6 +115,7 @@ fn write_splits_past_the_bar_with_no_archive_and_clears_an_earlier_split() {
     assert!(write(&d, &text).is_err());
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.large_report_cut.
 #[test]
 fn a_section_with_no_rows_under_its_header_is_one_part() {
     let one = rows_cut("## A\n\n| h |\n|---|\n\ntext\n");
@@ -132,6 +135,7 @@ fn a_section_with_no_rows_under_its_header_is_one_part() {
 
 // A section may hold several tables, and one task may have more rows than a part can hold: a later table's part opens with that
 // table's header, and one task's long run is cut between rows.
+// Asserts FEATURE_CLOSES_WITH_REPORT.large_report_cut.
 #[test]
 fn every_table_of_a_section_is_cut_and_a_long_run_too() {
     let mut s = String::from("## Many\n\n| a | b |\n|---|---|\n");
@@ -178,6 +182,7 @@ fn report_484() -> String {
     t
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.large_report_cut.
 #[test]
 fn a_report_past_the_md_bar_is_cut_and_every_file_stands_within_it() {
     let text = report_484();
@@ -193,6 +198,7 @@ fn a_report_past_the_md_bar_is_cut_and_every_file_stands_within_it() {
 }
 
 // Small sections that together pass the bar: the index moves its largest ones to parts until it stands within it.
+// Asserts FEATURE_CLOSES_WITH_REPORT.large_report_cut.
 #[test]
 fn the_index_stays_within_the_bar_when_its_small_sections_together_pass_it() {
     let mut text = String::from("# Feature report - 485-scratch\n\n");

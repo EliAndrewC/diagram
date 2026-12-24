@@ -1,0 +1,2 @@
+grep -rhF 'missing-program hook, ~/.claude' --include=*.jsonl ~/.claude/projects/*diagram* 2>/dev/null | jq -r 'select(.type=="attachment" and .attachment.type=="hook_additional_context" and .timestamp>="2026-12-17" and .timestamp<"2026-12-24") | (.attachment.content|tostring) as $c | [.attachment.toolUseID, ($c|if test("Missing: ") then capture("Missing: (?<n>.*?)\\. This container").n else "(off the PATH)" end)] | @tsv' | sort -u | cut -f2 | sort | uniq -c | sort -rn
+bash ~/.claude/hooks/test-missing-program-hook.sh

@@ -111,6 +111,10 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/FINISHED_RUN_REPORTED/CLAUDE.md",
+    "docs/process/FINISHED_RUN_REPORTED/history.md",
+    "docs/process/FINISHED_RUN_REPORTED/ident.json",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
@@ -312,6 +316,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
+      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"

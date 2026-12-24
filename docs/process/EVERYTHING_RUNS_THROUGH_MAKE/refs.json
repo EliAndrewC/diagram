@@ -1,0 +1,440 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
+      "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
+      "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/via_make.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/audits/citation-trials/519-T93.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/efficiency-tooling/part-3.md",
+    "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/process-idents/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+    "docs/records/review-ledger/2026-12-102.md",
+    "l7r/diagram/CLAUDE.md",
+    "rust/CLAUDE.md",
+    "rust/gate/crates/ci/src/ci/gated.rs",
+    "rust/gate/crates/ci/src/ci/gated/tests.rs",
+    "rust/gate/crates/ci/src/ci/switches.rs",
+    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/gate/crates/ci/src/ci/via_make.rs",
+    "rust/gate/crates/ci/src/ci/via_make/tests.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+    "scripts/container/builder/common.md",
+    "tests/hooks/test-make-only-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "170 T04"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "385 T61"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "444 T17"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "449 T028"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "449 T213"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "449 T222"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "451 T33"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "451 T34"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "467 T26"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "519 T93"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T33"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T34"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T83"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T86"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T88"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/via_make.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/via_make/tests.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
+      "name": "docs/process/GUARD_EDIT_STATES_REASON"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "rust/CLAUDE.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/via_make.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/via_make/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    }
+  ]
+}

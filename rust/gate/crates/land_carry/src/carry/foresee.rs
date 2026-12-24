@@ -97,6 +97,10 @@ fn stopped_index(tree: &Path, merged: &str, stages: &str, paths: &[String]) -> R
         args.extend(read.iter().map(String::as_str));
         ran(&args)?;
     }
+    // a rule writes the file it resolves, and the scratch tree holds only the directories read out above
+    for dir in paths.iter().filter_map(|p| Path::new(p).parent()) {
+        std::fs::create_dir_all(tree.join(dir)).map_err(io)?;
+    }
     let gone = "0".repeat(merged.trim().len());
     let mut info: String = paths.iter().map(|p| format!("0 {gone}\t{p}\n")).collect();
     info += stages;

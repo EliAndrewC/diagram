@@ -10,7 +10,6 @@ use serde_json::json;
 use super::borrow::none;
 use super::slot::quiet;
 use crate::checks::scratch;
-use crate::rustc::prewarm;
 use crate::rustc::slot::pool::{Pool, Wait};
 use crate::rustc::slot::ticket::Ticket;
 use crate::rustc::slot::{critical, first};
@@ -99,25 +98,21 @@ fn a_run_goes_first_where_the_priority_s_first_hold_its_tree() {
     let home = common.join("home");
     let hold = json!({"trees": [{"tree": tree, "feature": "511", "tasks": ["T22"], "since": "u"}]});
     std::fs::write(common.join("builder-pool.json"), hold.to_string()).unwrap();
-    let goes = |env: &[(&str, &str)], make: &str| {
+    let goes = |env: &[(&str, &str)]| {
         let root = Rooted::with(tree, env);
-        critical::sets(&root, make, &home)[0]
-            .pool
-            .as_ref()
-            .unwrap()
-            .first
+        critical::sets(&root, &home)[0].pool.as_ref().unwrap().first
     };
-    assert!(!goes(&[], "builder-checks"));
+    assert!(!goes(&[]));
     assert_eq!(first::answer(tree).code, 1);
     l7r_lane::pool_hold::run::write_priority(&common, &["511 T22".to_owned()], "u").unwrap();
-    assert!(goes(&[], "builder-checks") && !goes(&[], prewarm::STEP));
+    assert!(goes(&[]));
     assert_eq!(first::answer(tree).code, 0);
     // backed out for one run, and for all
-    assert!(!goes(&[(first::KNOB, "off")], "builder-checks"));
+    assert!(!goes(&[(first::KNOB, "off")]));
     let slots = home.join(".cache/l7r-build-slots");
     std::fs::create_dir_all(&slots).unwrap();
     std::fs::write(slots.join(first::FILE), "off\n").unwrap();
-    assert!(!goes(&[], "builder-checks") && goes(&[(first::KNOB, "on")], "builder-checks"));
+    assert!(!goes(&[]) && goes(&[(first::KNOB, "on")]));
     // a tree in no repository is held by nobody
     assert_eq!(first::answer(Path::new("/proc")).code, 1);
 }

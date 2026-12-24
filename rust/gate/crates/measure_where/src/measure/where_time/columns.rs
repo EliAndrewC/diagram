@@ -398,6 +398,7 @@ pub fn scratch_wait(p: &Event) -> bool {
 // The spans of a run's scratch waits, which [`Split::of`] takes out before every category.
 const SCRATCH: &str = "a measurement's scratch slot hold";
 
+// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate
 // The categories a phase is booked to, in order of precedence: a second that two phases hold goes to the earlier one. A wait on a
 // build slot is before all, because the step it was part of (a lint, a test build) spans it and is to hold only what ran. Compile
 // is next, since a hook suite or a map run that compiles is compiling; then the hook suites and map generation, before the tests
@@ -413,6 +414,7 @@ pub const PHASE_COLUMNS: [&str; 8] = [
     "review",
 ];
 
+// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece
 // A `Phase` line's category, or None for a step that holds others and is booked by its run (a landing's `end`, `make done`'s
 // `static` or `hooks-test`, a lint). A cohort, the gate's seeds and its reference map are map generation, because each rolls maps.
 #[must_use]
@@ -430,9 +432,6 @@ pub fn category(p: &Event) -> Option<&'static str> {
         ("land", "gate" | "cohort") => "gate",
         ("record", _) | ("page-session", "write") => "docs",
         ("page-session", _) => "review",
-        // a pool tree's pre-warm (`rustc/prewarm.rs`) is no call's compile: its step is `prewarm`, never `build`, so that one whose
-        // span falls inside a builder's own call is not booked to that call. `make task-time` books its seconds to a category of
-        // their own (`task_time::book::window::span_minutes`)
         _ => return None,
     })
 }
@@ -517,8 +516,6 @@ pub struct Runs {
     pub detached: Vec<(String, &'static str, f64)>,
     // The scratch waits' spans ([`scratch_wait`]), every one read, the reports counting their window's.
     pub scratch: Vec<(f64, f64)>,
-    // The pool trees' pre-warm builds ([`ran::PREWARM`]): held by no run, each counted under its line's own task.
-    pub prewarm: Vec<Ran>,
     // Every `slot-wait` line's span, whoever wrote it: the total that `make task-time`'s footnote reconciles its booked waits to.
     pub waits: Vec<(f64, f64)>,
     // The `slot-wait` lines' spans tied to no run and to no task, among [`Runs::loose`].

@@ -46,6 +46,7 @@ record() { "$G" log usage --tool static-run --kind check --outcome "$1" >/dev/nu
 # the steps, in make static's old order: a label (the words the gate log is searched by) and its command
 LABELS=(); CMDS=()
 step() { LABELS+=("$1"); shift; CMDS+=("$(printf '%q ' "$@")"); }
+# PROCESS: FILE_LINE_CAP.over_bar_refused
 step "check file-scale --selftest"    "$G" check file-scale --selftest
 step "check file-scale"               "$G" check file-scale .
 step "check question-size --all"      "$G" check question-size --all
@@ -69,6 +70,7 @@ step "check audit-register --delta"   "$G" check audit-register --delta "$ROOT"
 # PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
 step "check conflict --selftest"      "$G" check conflict --selftest
 step "check conflict --tracked"       "$G" check conflict --tracked .
+# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 step "check guard-deps"               "$G" check guard-deps --root "$ROOT"
 # PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 step "check coverage-marks"           "$G" check coverage-marks --root "$ROOT"

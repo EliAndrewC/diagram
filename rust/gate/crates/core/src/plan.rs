@@ -21,7 +21,7 @@ pub fn pretty(value: &Value) -> String {
 // `git <args>`'s stdout, trimmed; empty where git cannot start.
 #[must_use]
 pub fn git_line(root: &Path, args: &[&str]) -> String {
-    let done = Command::new("git").arg("-C").arg(root).args(args).output();
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     done.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }

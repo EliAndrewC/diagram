@@ -76,7 +76,7 @@ characters, the 90th percentile 967 priced and not taken, set from the wordings 
     };
     let blocks = many(block);
     format!(
-        "stale-terms: {MANY} candidate(s) - each names a subject whose value CHANGED and still carries the old value:\n{}",
+        "stale-terms: {MANY} candidate(s):\n{}",
         listed::capped(&blocks, "  ", "make stale-terms F=451")
     )
 }

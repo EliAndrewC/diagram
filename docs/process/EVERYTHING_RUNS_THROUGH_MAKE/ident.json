@@ -1,19 +1,53 @@
 {
   "label": "CONVENTION",
+  "summary": "Every engine run, check and tool is started through its make target",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the refusals of this card's own rules in `make guard-log GUARD=make-only` (every blocked case but guard-write) above 5 over the last 50 landed tasks (10%, an upper bound, each refusal taken as a task of its own, a GUESS; 2 measured 2026-12-24); or one that fired on correct work; or an operation found run outside make unrefused"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "rust/guard/command_rules/src/guards/make_only_hooks.rs rewrites a wrapped entry point to its make target and refuses the rest"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/ci/src/ci/via_make.rs refuses an operation that no make of this repository started"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=make-only counted by case, whole and over the last 50 landed tasks, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "why": "the shell's write of a guard file, which GUARD_EDIT_STATES_REASON holds, and the seams of the guard's reading; each test of a rule of this card names it"
+    },
+    {
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
+      "why": "the shell's write of a guard file in each form, which GUARD_EDIT_STATES_REASON holds"
+    },
+    {
+      "tests": "tests/hooks/test-make-only-hooks.sh",
+      "why": "the guard file section is GUARD_EDIT_STATES_REASON's, and the last two test what the Makefile's recipes do with free text and name; each section of a rule of this card names it"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/via_make/tests.rs::the_live_process_table_reads_this_process",
+      "why": "plumbing: the live process table's reader"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "why": "the conditions of a paid gate run, which PAID_CI_RUN_CONDITIONS and EXPEDITE_BYPASSES_FULL_GATE hold; the tests of the refusal outside make name their rule"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "why": "the switches' own states and file; the test of the refusal outside make names its rule"
+    }
+  ]
 }

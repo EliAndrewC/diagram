@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::Env;
-use crate::world::{apply, common_of, doors_keeping, layout_world, pool_of, staged, words};
+use crate::told::{doors, layout_world, staged, Told};
+use crate::world::{common_of, pool_of, words};
 
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
@@ -34,7 +35,7 @@ fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
 // The world as the join leaves it: C1 (T01) and C2 (T02) committed, `staging` at C1's revert when r1's tree was handed out for
 // T01 (C2 still committed there) and its builder edited it; then C2 ejected too - reverted on `staging` (and, with `clash`, a
 // later commit there adding the file C1 adds), and joined to r1. The tree, C1, C2 and the tip it was handed out at.
-fn joined(tag: &str, clash: bool) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
+fn joined(tag: &str, clash: bool) -> (Told, PathBuf, PathBuf, [String; 3]) {
     let (dir, root) = layout_world(tag);
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&root, &["update-ref", MAIN, "HEAD"]);
@@ -151,7 +152,6 @@ fn a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_wit
 #[test]
 fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
     let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-back", false);
-    let fail = PathBuf::from(format!("{}.fail", apply(&dir)[0]));
     let stood = |why: &str| {
         assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1, "{why}");
         let n = std::fs::read_to_string(tree.join("scripts/n.py")).unwrap();
@@ -171,10 +171,11 @@ fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
         assert_eq!(held[0].tasks, ["T01"], "{why}");
     };
     // the joined change's apply fails: refused, the tree put back
-    std::fs::write(&fail, &c2).unwrap();
+    dir.refuse(&c2);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     stood(&r.stderr);
+    dir.refuse("");
     // the work's own apply fails: refused, the tree put back
     let failing = Env {
         apply: vec!["false".to_owned()],
@@ -273,9 +274,10 @@ fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_no
 fn work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_change_applied_after_it(
 ) {
     let (dir, root, tree, _) = joined("pool-grow-resolved", true);
-    // after `staged`, whose doors are written to the same file
-    let mut e = staged(&dir);
-    e.land = doors_keeping(&dir, "git add -A; exit 0");
+    let e = Env {
+        land: doors("scripts/"),
+        ..staged(&dir)
+    };
     let r = brief(&root, "T01,T02", &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(!r.stderr.contains("IN CONFLICT"), "{}", r.stderr);

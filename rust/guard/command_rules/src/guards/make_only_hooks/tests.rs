@@ -21,6 +21,10 @@ fn v(cmd: &str) -> String {
 
 #[test]
 fn each_verdict_has_its_shape() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.makefile_own.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.variable_once.
     for (cmd, want) in [
         ("", "ok"),
         ("make quick", "ok"),
@@ -55,6 +59,7 @@ fn each_verdict_has_its_shape() {
 // A pytest run has no make target to be routed to, and a command that only names one is no run, so the guard judges neither.
 #[test]
 fn a_pytest_command_or_mention_is_left_alone() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
     for cmd in [
         "pytest -q",
         "python3 -m pytest tests/a/test_b.py -k x",
@@ -68,6 +73,7 @@ fn a_pytest_command_or_mention_is_left_alone() {
 
 #[test]
 fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     assert_eq!(
         v("~/.cache/x/release/l7r-guard --only y PreToolUse"),
         "bare-binary"
@@ -119,6 +125,8 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
 // bound name run at a command position is the binary run.
 #[test]
 fn a_binary_s_path_named_and_not_run_is_let_through() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.mention_passes.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     for cmd in [
         "for d in ~/.cache/l7r-cargo-target/*/; do b=$d/tool/l7r-guard; [ -e $b ] && stat -c %.Y $b; done",
         "b=~/.cache/x/tool/l7r-gate",
@@ -143,6 +151,8 @@ fn a_binary_s_path_named_and_not_run_is_let_through() {
 // guard must let it through; the same work written as the gate binary's own line is refused.
 #[test]
 fn each_line_of_a_repair_s_rest_file_is_let_through() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     let line =
         l7r_queue::builder_queue::repairs::rest_line("0123456789abcdef0123456789abcdef01234567");
     assert_eq!(v(&line), "ok", "{line}");
@@ -177,6 +187,7 @@ fn the_segment_ends_at_an_unquoted_separator() {
 
 #[test]
 fn an_entry_point_a_target_wraps_is_rewritten() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
     let ok = |c: &str| wrapped(c, MAKEFILE).unwrap();
     assert_eq!(
         ok("python3 -m l7r.diagram.ci status --route"),
@@ -224,6 +235,7 @@ fn an_entry_point_a_target_wraps_is_rewritten() {
 
 #[test]
 fn the_recipes_are_read_as_make_writes_them() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
     let all = recipes(MAKEFILE);
     assert!(all.iter().any(|(t, l)| t == "multi" && l.len() == 2));
     assert!(!all.iter().any(|(t, _)| t == "exp"));
@@ -309,6 +321,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 
 #[test]
 fn each_refusal_names_what_to_run() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
     let d = world("refuse");
     for (cmd, words) in [
         ("make x Q=1 Q=2", "sets Q twice"),
@@ -382,6 +395,8 @@ fn a_relative_write_is_resolved_from_where_the_command_starts() {
 
 #[test]
 fn the_rewrites_and_the_escape() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped.
     let d = world("rewrite");
     assert!(run("pytest tests/a/test_b.py -q", &d).is_empty());
     let got = run("python3 -m l7r.diagram.ci status", &d);
@@ -411,6 +426,7 @@ fn the_rewrites_and_the_escape() {
 
 #[test]
 fn the_makefile_is_the_trees_the_command_runs_in() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
     let d = world("makefile");
     std::fs::create_dir_all(d.join("sub")).unwrap();
     let tree = world("makefile-tree");
@@ -425,6 +441,7 @@ fn the_makefile_is_the_trees_the_command_runs_in() {
 
 #[test]
 fn an_escape_is_recorded_with_its_reason() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped.
     let d = world("recorded");
     // its own guard log: the crate's shared one can be emptied under it by a child run of this test binary
     let log = l7r_base::tempdir::TempDir::new("escape-log");
@@ -684,6 +701,7 @@ fn reads_and_writes_elsewhere_through_an_interpreter_are_left_alone() {
 // `make format`, which rewrites every crate.
 #[test]
 fn a_bare_rustfmt_is_refused_naming_the_scoped_format() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
     for cmd in [
         "rustfmt rust/guard/src/guards/x.rs",
         "rustfmt --check rust/guard/src/lib.rs",
@@ -895,6 +913,7 @@ fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
 // `cargo` by its path, behind a `\` or behind `command`, `exec`, `sudo` or `builtin` is a bare cargo run.
 #[test]
 fn cargo_is_read_however_it_is_spelled() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
     for cmd in [
         "/usr/bin/cargo test",
         "$HOME/.cargo/bin/cargo build",

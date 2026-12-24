@@ -1,10 +1,11 @@
 // A runner rebuilding its tools reads so; without that the line would show a queue with nothing at work on it. Each runner's
 // `rebuild` line opens the state, and its `rebuilt` line, or its own `start` or `stop`, ends it.
 
+use crate::asks::tests::{point, repo, tip};
 use serde_json::json;
 
 use super::{hand_in, lines, local, segment};
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::put;
 
 const MOVED: &str = "2026-12-05T20:23:55Z";
 const REBUILD: &str = "2026-12-05T20:23:56Z";
@@ -26,15 +27,15 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
 ) {
     let dir = repo("lane-segment-rebuild");
     let root = dir.path();
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
+    let base = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &base);
     // five hand-ins on staging
     super::queued::staged(root);
     let five: Vec<String> = (0..5)
         .map(|k| hand_in(root, &format!("470 T{k}")))
         .collect();
-    let s = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/staging", &s]);
+    let s = tip(root, "HEAD");
+    point(root, "refs/heads/staging", &s);
     let since = local(REBUILD);
     // green, develop moved, then the runner's rebuild before its next snapshot
     let moved = [
@@ -94,7 +95,7 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
         "promotion: 5 queued (rebuilding tools since {since}) · "
     )));
     // a snapshot under way whose runner rebuilds: its state, then the rebuild
-    git(root, &["update-ref", "refs/heads/develop", &base]);
+    point(root, "refs/heads/develop", &base);
     lines(
         root,
         &[
@@ -114,8 +115,8 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     let dir = repo("lane-segment-rebuild-lane");
     let root = dir.path();
     let a = super::hand_in(root, "463 T9");
-    git(root, &["update-ref", "refs/heads/develop", &a]);
-    git(root, &["update-ref", "refs/heads/staging", &a]);
+    point(root, "refs/heads/develop", &a);
+    point(root, "refs/heads/staging", &a);
     let since = local(REBUILD);
     lines(root, &[runner("rebuild", false, &json!({}))]);
     assert!(segment(root).ends_with(&format!(

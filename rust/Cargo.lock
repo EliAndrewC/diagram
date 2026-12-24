@@ -656,6 +656,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_held_git",
  "memchr",
  "serde",
  "serde_json",
@@ -976,6 +977,7 @@ dependencies = [
  "l7r_gate_task_base",
  "l7r_gate_task_brief",
  "l7r_gate_task_tree",
+ "l7r_held_git",
  "l7r_lane",
  "l7r_records",
  "serde_json",
@@ -2105,6 +2107,14 @@ dependencies = [
  "l7r_records",
  "l7r_tree_walk",
  "serde_json",
+]
+
+[[package]]
+name = "l7r_held_git"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
 ]
 
 [[package]]

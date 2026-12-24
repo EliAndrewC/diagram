@@ -265,7 +265,7 @@ pub const LANE_READ: [&str; 14] = [
 
 // The pool log's lines a reading's readers read: the `done` lines (the ranking's reads, the offer's answers) and the moots the
 // ranking reads (`moot`, [`crate::lane_log::moots`]). The hand-ins and the lines that settle their kinds (`take`, `make`, `adopt`,
-// `brief`) are folded apart ([`Reading::done_lines`]); read by none: `prewarm`, `lane`, `release` and the refusals.
+// `brief`) are folded apart ([`Reading::done_lines`]); read by none: `lane`, `release` and the refusals.
 pub const POOL_READ: [&str; 2] = ["\"done\"", "\"moot\""];
 
 // The lane log's lines the Stop's rules read, a superset by quoted text: the batches (a line carrying `batch`,

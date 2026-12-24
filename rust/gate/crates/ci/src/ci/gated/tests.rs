@@ -1,6 +1,6 @@
-// The route and a gated push's conditions, on a real repository.
+// The route and a gated push's conditions, on a repository held in memory.
 
-use super::super::fixtures::{commit, git, put, repo, scratch};
+use super::super::fixtures::{commit, git, held_repo};
 use super::{cli, entry, excused, green_since_edit, merged_engine_green};
 use crate::state;
 
@@ -11,34 +11,18 @@ fn ask(dir: &std::path::Path, args: &[&str]) -> crate::Reply {
 
 #[test]
 fn the_route_is_direct_with_no_engine_code_and_gated_with_it() {
-    let dir = repo("route");
+    let dir = held_repo("route");
     commit(&dir, "docs/a.md", "x");
     assert_eq!(ask(&dir, &["status", "--route"]).stdout, "DIRECT\n");
     commit(&dir, "pool/m.json", "x = 2\n");
     assert_eq!(ask(&dir, &["status", "--route"]).stdout, "GATED\n");
 }
 
-// A repository whose delta changes engine code: [`repo`]'s, `origin/main` at its first commit. To keep the test fast it is laid out
-// with four git processes where `repo` and a commit take eight: `git init`'s files are written by hand, the config names the
-// committer and turns off the maintenance that each commit would start, and `origin/main` is a copy of the first commit's ref.
+// A repository whose delta changes engine code.
 fn engine_delta(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = scratch(tag);
-    for sub in ["objects", "refs/heads", "refs/remotes/origin"] {
-        std::fs::create_dir_all(dir.join(".git").join(sub)).unwrap();
-    }
-    put(&dir, ".git/HEAD", "ref: refs/heads/main\n");
-    put(
-        &dir,
-        ".git/config",
-        "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\
-         [user]\n\temail = t@t\n\tname = t\n[maintenance]\n\tauto = false\n",
-    );
+    let dir = held_repo(tag);
     commit(&dir, "pool/m.json", "x = 1\n");
-    std::fs::copy(
-        dir.join(".git/refs/heads/main"),
-        dir.join(".git/refs/remotes/origin/main"),
-    )
-    .unwrap();
+    git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     commit(&dir, "pool/m.json", "x = 2\n");
     dir
 }
@@ -86,7 +70,7 @@ fn a_green_local_done_pushes_until_the_code_changes() {
 
 #[test]
 fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists() {
-    let dir = repo("conflict");
+    let dir = held_repo("conflict");
     commit(&dir, "pool/m.json", "ours = 1\n");
     let head = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["reset", "-q", "--hard", "HEAD~1"]);
@@ -101,6 +85,8 @@ fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists
 
 #[test]
 fn an_unreadable_repository_is_an_error_and_the_live_door_refuses_outside_make() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
+    let _none = l7r_base::testkit::git::elsewhere();
     let dir = super::super::fixtures::scratch("norepo");
     assert_eq!(ask(&dir, &["status", "--route"]).code, 2);
     assert_eq!(ask(&dir, &["status"]).code, 2);
@@ -142,7 +128,8 @@ impl crate::ci::via_make::Procs for Under {
 
 #[test]
 fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
-    let dir = repo("no-make");
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
+    let dir = held_repo("no-make");
     let got = super::guarded(&["status".to_owned()], &dir, &Under(None), None);
     assert_eq!(got.code, 2);
     assert!(got.stderr.contains("make ci-status"));

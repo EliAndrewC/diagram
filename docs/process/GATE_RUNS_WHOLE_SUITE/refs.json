@@ -1,0 +1,201 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
+    },
+    {
+      "file": "docs/process/iteration-loop/part-1.md",
+      "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded -->"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "citation": "// PROCESS: `GATE_RUNS_WHOLE_SUITE`"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/engine/loop.md",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/iteration-loop.md",
+    "docs/process/iteration-loop/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/command_rules/src/guards/gate_hooks.rs",
+    "rust/guard/command_rules/src/guards/gate_hooks/tests.rs",
+    "rust/guard/shared/base/src/make.rs",
+    "rust/guard/shared/base/src/make/tests.rs",
+    "scripts/container/builder/common.md",
+    "tests/hooks/test-gate-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
+      "name": "rust/guard/command_rules/src/guards/gate_hooks.rs"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "docs/process/audits/guards-make-and-gate.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "docs/process/iteration-loop.md"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "162 T10"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "162 T11"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "170 T03"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "449 T213"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "522 T03"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "522 T56"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "522 T57"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "522 T59"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/gate_hooks.rs"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/gate_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "rust/guard/shared/base/src/make.rs"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "rust/guard/shared/base/src/make/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "tests/hooks/test-gate-hooks.sh"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
+    },
+    {
+      "file": "docs/process/iteration-loop/part-1.md",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks/tests.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_hooks/tests.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/tests.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/tests.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
+    },
+    {
+      "file": "tests/hooks/test-gate-hooks.sh",
+      "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "tests/hooks/test-gate-hooks.sh",
+      "rule": "GATE_RUNS_WHOLE_SUITE.reasoned_escape"
+    },
+    {
+      "file": "tests/hooks/test-gate-hooks.sh",
+      "rule": "GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    }
+  ]
+}

@@ -341,7 +341,7 @@ impl Live<'_> {
         proc: &Path,
         said: &[(String, String)],
     ) -> Vec<l7r_base::builder_pool::Tree> {
-        use super::orphan::{builders, named, orphaned};
+        use super::orphan::{named, orphaned, standing};
         let Some(Ok(briefs)) = self
             .transcript
             .map(l7r_set_down::guards::set_down_hooks::running_briefs)
@@ -349,7 +349,7 @@ impl Live<'_> {
             return Vec::new();
         };
         let trees = l7r_base::builder_pool::read(self.common);
-        let lives = |t: &Path| !builders(proc, t).is_empty() || named(&briefs, t);
+        let lives = |t: &Path| !standing(proc, t).is_empty() || named(&briefs, t);
         orphaned(&trees, now, ceiling, &lives, said)
     }
 }

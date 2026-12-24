@@ -115,6 +115,7 @@ fn a_ruling_is_recorded_once_and_lifts_its_trigger() {
     assert!(!owed.contains("ask:foo") && !owed.contains("ask:bar"));
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.for_gm_asked.
 #[test]
 fn a_ruling_is_checked_before_anything_is_written() {
     let root = clone_at("checks");
@@ -608,6 +609,7 @@ fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
     assert!(failed.code == 0 || failed.code == 1, "{}", failed.stderr);
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.question_judged.
 #[test]
 fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
     let root = clone_at("half");

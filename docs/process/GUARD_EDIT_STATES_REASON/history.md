@@ -14,6 +14,7 @@
 - **Weighed**: whether a hand edit of the switches is flagged as an edit of a guard is.
 - **Taken**: it is, under `files_held`: the file decides what the guarded targets refuse, so its edit should be a change someone
   reviews.
+- **Reopens**: the file no longer deciding what a guarded target refuses.
 
 ## 2026-08-30: a Read says it first (feature 164, FR-005)
 
@@ -28,6 +29,7 @@
 - **Weighed**: whether `tests/rolls.py`, which decides what the gate rolls, is held as the Makefile is.
 - **Taken**: it is, on both routes, `files_held` and `shell_route`, its Read naming the
   doctrine that the gate rolls only what its coverage floor needs.
+- **Reopens**: the roster no longer deciding what the gate rolls.
 
 ## 2026-10-18: the reason given outside the file (feature 170 amendment 1, FR-006)
 
@@ -42,16 +44,20 @@
 
 ## 2026-10-28: the work budgets join (feature 443 T03, D6)
 
-- **Weighed**: who may write the table of work budgets.
+- **Weighed**: who may write the table of work budgets; and what the refusal of its edit names, the general permit, which is refused
+  for that file, or the budgets' own targets.
 - **Taken**: the budget targets, `budget_by_its_targets`: a first budget needs a review's verdict and a change the GM's words, checked
-  against his messages. Any other edit needs the marker, the table being on the list of `files_held`.
+  against his messages. Any other edit needs the marker, the table being on the list of `files_held`. The refusal names
+  `make budget-change` (since 2026-11-19, 449 T225).
+- **Reopens**: a figure of the table changed by hand under a marker.
 
 ## 2026-11-19: a shell write read on the same list (449 T227)
 
-- **Weighed**: patterns over the command's text, or the command's write targets worked out and looked up. The patterns missed 87 of
-  156 pairs of a write form and a held file, measured 2026-11-19.
-- **Taken**: the targets, following the command's own `cd`s, `shell_route`, with the patterns kept for what that reading cannot see. A
-  name fed through `xargs`, and a target in a variable the command does not set, stay unseen, since the command is read before it runs.
+- **Weighed**: patterns over the command's text, or the command's write targets worked out and looked up. The patterns had
+  let `scripts/gates/review-gate.sh` and its suite be rewritten through a shell heredoc with no refusal, so an edit with no permit
+  would have passed the same way.
+- **Taken**: the targets, following the command's own `cd`s, `shell_route`, with the patterns kept for what that reading cannot see.
+- **Reopens**: a guard file written from a shell in a form the reading does not see.
 
 ## 2026-11-19: the guards' own sources join (449 T229, `ask:449-guard-sources-held`)
 
@@ -61,26 +67,37 @@
   read are held too, going past the ruling's letter to serve its reason. The cost was judged affordable: about 8 of the 200 events
   counted were edits of such sources, against 36 of the Makefile.
 - **Rejected**: the suites and the guards' test files: they decide nothing a guard refuses, and were 18 of the 200.
-
-## 2026-11-19: the refusal names the budgets' own writer (449 T225)
-
-- **Weighed**: the refusal of an edit of the work budgets sent the reader to `make guard-edit`, which refuses that file.
-- **Taken**: it names `make budget-change` instead, `budget_by_its_targets`.
+- **Reopens**: what a guard refuses moved again to a file the list does not name.
 
 ## 2026-11-21: a name in scratch is no guard file (451 T87)
 
-- **Weighed**: the name alone, which refused builders' fixtures and preview copies: 110 of the shell route's 745 refusals and 11 of this
-  guard's 180 named a file under `/tmp` alone, measured 2026-11-21.
-- **Taken**: `scratch_free`, with every other place still read by name, and a scratch worktree of a project repository held: 43 of those
-  110 wrote into one.
+- **Weighed**: the name alone, which refused builders' fixtures and preview copies: 110 of the shell route's 745 logged refusals
+  of a guard file's write, and 11 of this guard's 180, were of a guard file's name under `/tmp` alone, measured 2026-11-21 on the
+  guard log (451 T87's plan section, item 4: `specs/451-time-retro-and-efficiency/archive/plan-done/018-T83-T105.md`).
+- **Taken**: `scratch_free`, with every other place still read by name, and a scratch worktree of a project repository held: 43 of
+  those 110 refused commands wrote into one (the same item).
 - **Rejected**: a list of the project's roots as the only places held: a path the shell computes is read as `/Makefile`, in no root, so
   such a write of a real guard file would pass, and `~/.claude/settings.json` would go free.
+- **Reopens**: a guard weakened through a path the scratch rule freed.
+
+## 2026-11-21: a command naming `CDPATH` or `worktree add` still read by name (451 T87, commit 036703ef21)
+
+- **Weighed**: freeing scratch for every shell command, as T87's first fix did: a `cd` that a `CDPATH` carried from `/tmp/q` into a
+  project tree let a write of that tree's `Makefile` through, since the shell walk placed it in scratch, measured 2026-11-21.
+  `CDPATH` stood in none of 9,646 recorded Bash commands (T87's plan section, "Found and left?":
+  `specs/451-time-retro-and-efficiency/archive/plan-done/018-T83-T105.md`).
+- **Taken**: such a command is judged by the names alone, scratch included (`shell_route`): the walk did not read a `CDPATH`, so its
+  `cd` could "carry a write out of scratch", and a `worktree add` "makes a project's worktree in scratch before any pointer shows
+  it" (the same section). 467 T10 (2026-12-01, commit bca9d10f30) taught the walk to read a `CDPATH` where the disk shows the
+  directory, and left this reading by name as it was.
+- **Reopens**: a fixture written in scratch by such a command found refused in the guard log.
 
 ## 2026-11-23: the hook launcher joins (451 T169)
 
 - **Weighed**: the hook entries' long commands, echoed with every hook message, against a short launcher script that chooses the
   dispatcher.
 - **Taken**: the launcher, `scripts/hooks/l7r-hook`, on the list of `files_held`, since it now holds what the settings file's commands held.
+- **Reopens**: the launcher no longer choosing the dispatcher.
 
 ## 2026-12-01: the permit and the reminder follow the scratch rule (467 T04, 467 T07)
 
@@ -89,19 +106,34 @@
 - **Taken**: that permit is refused with what to do instead, `permit_an_hour`; a scratch copy's Read is told nothing, `told_on_read`.
 - **Rejected**: a store elsewhere for such a permit: the reader finds no git directory for the file either, so it would never take
   effect.
+- **Reopens**: the reader finding a permit for a file in no repository.
 
 ## 2026-12-01: one list of names (467 T23)
 
-- **Weighed**: a second copy of the list in the builder's hand-in, which could not read the guard's crate, or one list both read. The copy
-  had drifted: it freed a guard source the guard holds.
+- **Weighed**: a second copy of the list in the builder's hand-in, which could not read the guard's crate, or one list both read. A
+  guard file added to one list would be missed by the other.
 - **Taken**: one list, `files_held`, the guard's reading kept, since the guard is what an edit meets.
+- **Reopens**: a guard file the hand-in and the guard read differently.
 
 ## 2026-12-09: the permit and the reminder read the same list (477 T307)
 
 - **Weighed**: the permit and the Read reminder had patterns of their own, and these fell behind when the switches' file moved: the
   refusal named a permit that was then refused.
-- **Taken**: both read the one list, `permit_an_hour` and `told_on_read`. The work budgets stay out of both, as their refusal names their
-  own targets. A `Makefile` below the root may have a permit but is told nothing at a Read, the root's text being wrong for it.
+- **Taken**: both read the one list, `permit_an_hour`, the work budgets left out of both and a `Makefile` below the root out of
+  the reminder: see `told_on_read` and `budget_by_its_targets`. The two exemptions from the reminder stood before, and 477 T307
+  kept them (its commit, e0fc3ebb53).
+- **Reopens**: a refusal naming a permit that is then refused.
+
+## 2026-12-19: every crate under `rust/guard/` held (451 T58, 494 T40, 494 T41)
+
+- **Weighed**: the list left at the paths it named, or following the guards' files as their crate was split. The list matched only
+  the old paths, so each split of 494 alone would have freed the guard files it moved (decision 3 of each task's plan section:
+  `specs/494-lane-builder-followups-5/archive/plan-done/004-T40-T40.md` and
+  `specs/494-lane-builder-followups-5/archive/plan-done/030-T41-T41.md`).
+- **Taken**: the list follows the files, `files_held`: `rust/guard/shared/` and its manifest with 451 T58 (2026-11-21), each crate
+  under `rust/guard/shared/` with 494 T40 (2026-12-18), and every crate under `rust/guard/` with 494 T41. The old path stays held,
+  and the test files stay free.
+- **Reopens**: a guard's source moved to a path the list does not match.
 
 ## 2026-12-24: where the code falls short of the decision (519 T55)
 
@@ -109,7 +141,16 @@
 - **Taken**: the rules kept. Filed: 519 T63, a marker already in the replaced text passing for a new reason (`reason_stated`); 519 T65, no
   check holding the root Makefile at no marker since 449 T78 deleted the one there was (`makefile_permit_only`); 519 T64, the
   hand-in's own refusal of a changed guard file with no reason, which no decision records, and the texts that say the work
-  budgets take no marker (`budget_by_its_targets`).
+  budgets take no marker (`budget_by_its_targets`); and 522 T25, a Read of a `Makefile` below the root or of the work budgets
+  saying nothing of what an edit needs (`told_on_read`).
+- **Reopens**: one of the filed tasks closed by changing the rule and not the code.
 - **Measurements**: the guard's firings of 2026-12-10 to 2026-12-23, against the 1,444 tasks landed.
   - `measurements/results/2026-12-24T03-29-54Z/`: 224 refusals for want of a reason, 176 followed by the edit with its reason within the hour; 1,026
     edits on a permit and 555 on a marker; 459 Reads told, but only 36 of the refusals had one of the same file in the 24 hours before.
+
+## Where the code and the text disagreed at the close-out (519 T55, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `budget_text` in `guard_file_hooks.rs` (519 T64): the refusal says the file is written "only by the budget targets - not by an edit", but `judge` passes an edit of it that carries the marker and a reason, and why.md says the refusal is wrong here. `judge` in `guard_file_hooks.rs` (519 T63): `body.contains(TOKEN)` takes any marker in the new text, so one that already stood in the replaced text passes as this edit's reason, as why.md admits. `The conversion's rule sites: found, cited, noted` in `conversion-sites.md` (522 T19): the pitfall's list of guard files reads as whole but names only the root Makefile and leaves out scripts/hooks/l7r-guard.sh, scripts/hooks/l7r-hook, switches.json, work-budget.json and the other crates under rust/guard/. `cli` in `guard_file_hooks.rs` (522 T21): for work-budget.json `!grantable` prints "is not a guard file, so its edits need no permit", but the file is on the guard list and a plain edit of it is refused. `judge` in `make_only_hooks.rs` (522 T22): the `guard-edit-ok` branch passes any command with a reasoned trailing comment, the root Makefile's among them, and the `guard-write` refusal offers that comment with no exception for it.
+- **Taken**: the text stands, decided before the conversion ("or the `GUARD_EDIT_OK` marker with a reason, the root Makefile taking only the permit"; "An edit of a guard file states its reason first"; "any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`, `docs/settings/switches.json`, `docs/settings/work-budget.json`"; "The guard files (`held`, read by `make_only_hooks.rs` for the shell route too): any `Makefile`, ... `docs/settings/work-budget.json`"; "the ROOT MAKEFILE takes only that"), and the code is to follow, filed as 519 T64, 519 T63, 522 T19, 522 T21, 522 T22.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a session with a table edit no budget target makes is told that no edit passes, though the marker would; a wrong write passes: an edit around an old marker weakens a guard with no reason of its own, and the log records the old one; a converter citing a site in an unlisted guard file makes a plain write and is refused once; a session that asks for a permit is told to edit freely, then is refused at the edit; a wrong write passes: a shell write of the root Makefile goes through on `# GUARD_EDIT_OK: <reason>` with no permit, and can put markers in the file that no check finds.
+- **Reopens**: a budget figure is found changed by a marker edit without the GM's words, so that telling sessions of the marker for this file did the harm (519 T64); edits that kept an old marker are read back from the guard log and the old marker's reason is found to be the true reason for each new edit (519 T63); a file in the old list, such as `scripts/hooks/l7r-hook` or a Makefile below the root, is found to take a citation line by a plain write with no refusal (522 T19); work-budget.json leaves the guard list, so that a plain edit of it with no reason is meant to pass (522 T21); a needed root Makefile change is found that only a shell command can make, so that the permit followed by the Edit tool cannot carry it (522 T22).

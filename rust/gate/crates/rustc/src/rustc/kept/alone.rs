@@ -40,13 +40,11 @@
 //
 // ONE TELLING A CRATE A RUN, asked beside the binary key's build (`Verdict::ask`) and kept on the verdict, so the second asking
 // of a red build (`stepped`) runs in the same lane by construction. A build that passes keeps its keys; one that fails keeps none of
-// its own and leaves those there as they are, so a red build told alone is told alone again: no dependency moved. The pre-warm's
-// passing test build keeps the same key (`keeping`), so a builder's first test build after a handout is told alone.
+// its own and leaves those there as they are, so a red build told alone is told alone again: no dependency moved.
 //
 // A LINT PASS IS TOLD THE SAME WAY, BY A KEY OF ITS OWN (`lint.rs`): clippy's check units have their own fingerprints, which a test
 // build does not freshen, and one pass's are not another's, so each pass keeps a key named by its words
-// (`<crate>-lint--all-targets`) and is told alone only by what the same pass last built, for this crate or another of its family - a
-// checks' lint or the pre-warm's.
+// (`<crate>-lint--all-targets`) and is told alone only by what the same pass last built, for this crate or another of its family.
 //
 // Each telling writes a `Phase` line, `slot-tell`: its span is the telling's cost (some milliseconds: one `stat` a dependency's
 // file), its code 0 where the build was told alone, 1 where not and 2 where it has nothing to compile. A line of code 1 says why in
@@ -442,7 +440,7 @@ impl Told {
     // The build, in the lane it was told: no slot where it compiles nothing, the small lane where its crate alone, a wide slot
     // otherwise; its keys written before it starts and kept where it passes.
     pub(in crate::rustc) fn cargo(&self, world: &World, args: &[&str], manifest: &Path) -> Ran {
-        self.keeping("new", || {
+        self.keeping(|| {
             let ran = match self.work {
                 Work::Nothing => cargo_current(world, args, manifest, &[]),
                 Work::Alone => cargo_small(world, args, manifest, &[]),
@@ -463,7 +461,7 @@ impl Told {
         manifest: &Path,
         after: &[&str],
     ) -> Ran {
-        self.keeping("new", || {
+        self.keeping(|| {
             let ran = if self.compiles() {
                 cargo_small(world, args, manifest, after)
             } else {
@@ -475,15 +473,13 @@ impl Told {
     }
 
     // The build `go` runs, which says whether it passed, its keys kept where it did: the crate's own written beside itself
-    // (`<key>.<beside>`) before `go` starts and moved into place after, so the key's time is the build's start, and the same time
-    // given to each dependency's key. Told nothing, or told nothing is left to compile, it keeps nothing. The checks' own builds
-    // and the pre-warm's (`prewarm.rs`) both run through it, each beside the key by its own name, since the pre-warm joins no run
-    // lock and a run's build of the same crate can start while its own is in flight.
-    pub(in crate::rustc) fn keeping<T>(&self, beside: &str, go: impl FnOnce() -> (T, bool)) -> T {
+    // (`<key>.new`) before `go` starts and moved into place after, so the key's time is the build's start, and the same time
+    // given to each dependency's key. Told nothing, or told nothing is left to compile, it keeps nothing.
+    pub(in crate::rustc) fn keeping<T>(&self, go: impl FnOnce() -> (T, bool)) -> T {
         let Some(at) = self.at.as_ref().filter(|_| self.work != Work::Nothing) else {
             return go().0;
         };
-        let new = PathBuf::from(format!("{}.{beside}", at.display()));
+        let new = PathBuf::from(format!("{}.new", at.display()));
         let _ = std::fs::create_dir_all(at.with_file_name(UNITS));
         let _ = std::fs::write(&new, &self.key);
         let (done, passed) = go();
@@ -493,7 +489,7 @@ impl Told {
         }
         if let Some(when) = modified(&new) {
             for (unit, key) in &self.units {
-                let _ = keep_at(unit, beside, key, when);
+                let _ = keep_at(unit, key, when);
             }
         }
         let _ = std::fs::rename(&new, at);
@@ -502,8 +498,8 @@ impl Told {
 }
 
 // `key` at `at` with the time `when`, put there in one rename.
-fn keep_at(at: &Path, beside: &str, key: &str, when: SystemTime) -> std::io::Result<()> {
-    let new = PathBuf::from(format!("{}.{beside}", at.display()));
+fn keep_at(at: &Path, key: &str, when: SystemTime) -> std::io::Result<()> {
+    let new = PathBuf::from(format!("{}.new", at.display()));
     std::fs::write(&new, key)?;
     std::fs::File::options()
         .write(true)
