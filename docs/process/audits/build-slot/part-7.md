@@ -51,6 +51,9 @@ build there waits for no shared one. Its own crates are read as a builder's are,
 too: fewer than the 23 runs may be served. `rustc_base` joined that list only now; since 501 T98 (2026-12-22) a tree that edited it alone could
 run a kept build without the edit.
 
+Widened 2026-12-24 on the GM's word ("we should just use Develop's copy"): the check tree builds no tool where a kept build stands, whatever
+its snapshot changed. Before: 60 builds, 156 minutes in 36 hours. A changed tool first judges the batch after its own.
+
 The third part, adopted 2026-12-23 too: a staging build ends at its next crate, its tokens freed, once staging has left its tip for other tool
 sources, unless a tree waits for that tip, a builder's tree stands there, or the build before it was cut the same way. Measured on the same two days
 (`docs/records/measurements/2026-12-23/516-t54-staging-cuts/results.md`): 12 of 70 staging builds would be cut, freeing at most 43 minutes; 3 more

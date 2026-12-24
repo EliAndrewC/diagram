@@ -81,7 +81,7 @@ until_there() { local _; for _ in $(seq 300); do [ -e "$1" ] && return 0; sleep 
 
 develop v11; refresh
 # A PROMOTION'S l7r-rust (516 T54): the check tree at a snapshot that leaves that program's own crates as develop has them runs develop's
-# kept one; at one that changes them it builds its own at once - rustc_base among them, whose edit no list named after 501 T98.
+# kept one, and so does one that changes them (the GM, 2026-12-24): no tool is built there but for a word only the snapshot's has.
 K="$M/.worktrees/check"
 snapshot() { staging "$@"; git -C "$C" worktree remove --force "$K" 2>/dev/null; rm -rf "$K" "$TMP/check-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$K" staging 2>/dev/null; }
@@ -90,12 +90,12 @@ waited() { grep -c "waiting for" "$TMP/k.err"; }
 snapshot c1 rust/guard/shared/lib.rs c1
 is "a snapshot of a crate l7r-rust only builds on: develop's kept one" "develop v11 l7r-rust y" "$(kgate rust y)"
 is "...no build of its own, no wait" "0 0" "$(owns) $(waited)"
-is "...and l7r-gate, of the same snapshot, is its own" "own x" "$(kgate x)"
+is "...and l7r-gate, of the same snapshot, is the kept one too" "develop v11 l7r-gate x 0" "$(kgate x) $(owns)"
 git -C "$K" commit -q --allow-empty -m "a change taken out"; rm -rf "$TMP/check-target" "$OWN_CALLS"
 is "a snapshot off both branches: the kept one still" "develop v11 l7r-rust y 0" "$(kgate rust y) $(owns)"
 for k in rustc rustc_base memory comments core; do
   snapshot "c-$k" "rust/gate/crates/$k/lib.rs" c2
-  is "a snapshot of the $k crate: its own, at once" "own y 0" "$(kgate rust y) $(waited)"
+  is "a snapshot of the $k crate: the kept one, no build and no wait" "develop v11 l7r-rust y 0 0" "$(kgate rust y) $(owns) $(waited)"
 done
 # A CHECK THAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): a builder's first call stood over three minutes behind a shared build
 slots9() { env -u L7R_BUILD_TOKENS -u L7R_BUILD_TOKENS_RESERVED -u L7R_BUILD_TOKENS_EXPRESS -u L7R_BUILD_SLOT_HELD -u CARGO_MAKEFLAGS -u L7R_BUILD_CRITICAL \

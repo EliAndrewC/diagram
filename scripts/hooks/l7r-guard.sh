@@ -383,7 +383,7 @@ elif stale || failed_builder; then
       [ -n "$kept" ] || cheap
     fi
     if [ -n "$kept" ]; then
-      [ -n "$HOOK" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change, and promotion builds it); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
+      [ -n "$HOOK" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
     elif stale; then mkdir -p "$TARGET" && build; fi
   fi
 fi
