@@ -17,9 +17,6 @@ The question task is `research: physical` with its five boxes; the rest are `res
 - [ ] T02 [kind: docs/map] The implementation check, the reply on #25 and the report (D2; FR-001, FR-003, FR-004)
       research: rendering
       verify: `make impl-check F=480` reports nothing missing; the reply is on diagram#25
-- [x] T06 [kind: docs/map] 0359 Yixing section: Zhang Dai's price line says 'a pot ... fetched five or six gold, so that the clay or pewter and its price weighed the same' - pewter arrives unannounced; record-format's EDIT: 'a clay pot or a pewter ewer, just off the maker's hands, fetched five or six "gold"' (Zhang prices 'one pot or one ewer'); filed as a row, not applied, since applying re-owes every check (477 T123) and lane-280 waits
-      research: rendering
-      verify: DONE. 0359 gives Zhang Dai's price for a clay pot or a pewter ewer, on staging as 95296f5692; quote-check SUPPORTS
 - [ ] T09 [kind: mechanism/tooling] planhold (rust/guard/shared/src/checks/planhold.rs) wrote a stale hold's text into a tree re-dispatched to another task: 477 T468 r507's held plan section (66 lines, +5,612 bytes, 56-t468-to-t470.md to 21,923 bytes, past md-size) was written back into pool tree b2 after every Bash call of 480 T08's builder on 2026-12-13, though r507 was answered moot and b2 freed - its review agent never returned; a hold should die with its tree's release (observed 2026-12-13, method: git status and wc -c across the pool trees)
       research: rendering
 - [ ] GM review (make gm-reviewed F=480) [lands-open]

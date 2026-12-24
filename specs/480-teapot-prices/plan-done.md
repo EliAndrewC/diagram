@@ -203,3 +203,8 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T06 (record-format's EDIT; the round arbiter's batch ruling on q:0359, 2026-12-07)
+
+- **Approach**: 0359's Yixing block says that Zhang Dai prices a clay pot or a pewter ewer, just off the maker's hands, at five or six "gold", as the quoted passage does.
+
