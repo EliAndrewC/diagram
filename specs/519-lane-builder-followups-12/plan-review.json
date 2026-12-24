@@ -210,6 +210,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T13 (a build waiting on its own tree's cargo lock holds a compiler token)": {
+   "sha256": "df96e59918b4fc3e108f8cd00b2f295d45254643bd1ade84c359e7686c08e48d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "5e04fea939c198b4693b85099ce86f75563aadc8a2ef8dd5c321ebfbbbefadb3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1317,6 +1329,152 @@
      "why": "It covers the reported fault and both constraints; no part of the ask is left out."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T13 (a build waiting on its own tree's cargo lock holds a compiler token)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shell: every look asks the target's .cargo-lock first; held, the build asks for no token, leaves the line and comes back with its first start time",
+     "class": "within",
+     "why": "The task line's own remedy: no token is held while the lock is waited on. Returning in the old place keeps the line's order."
+    },
+    {
+     "id": "D2",
+     "summary": "Shell: the wait for the target has no ceiling past which a token is taken anyway",
+     "class": "within",
+     "why": "Holds the task's rule at every length of wait."
+    },
+    {
+     "id": "D3",
+     "summary": "Shell: the build that gets a token takes .l7r-turn without waiting and holds it to its end; one that finds it taken gives the token back",
+     "class": "within",
+     "why": "Closes the gap between cargo's start and its taking the lock, in which a second token would be held idle; it serves the task's purpose."
+    },
+    {
+     "id": "D4",
+     "summary": "Rust: with its token in hand a check's build looks at the lock again; held, it gives the token back, waits, and asks again",
+     "class": "within",
+     "why": "The task line's second remedy, give the token back while the lock is waited on."
+    },
+    {
+     "id": "D5",
+     "summary": "Rust: past the slots' ceiling the build goes on although the lock is still held, as target_lock.rs does today",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Past the ceiling the build takes a token and starts a cargo that blocks on the held lock: the task's defect, left for the longest waits, where it costs most. The task line asks that no token be held while the lock is waited on and names no limit. The only reason given is that the code does so today, which is existing behavior kept. It is not impossible to do otherwise: the same section gives the shell a wait with no ceiling, and its first line says a build asks for a token only while nothing else compiles in its directory, at every look."
+    },
+    {
+     "id": "D6",
+     "summary": "Rust takes no turn (and does not look at the shell's), since two of its builds meet only within one run",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The reason given admits the case: two builds of one run do meet in one target directory. Both can see the lock free after their tokens are given and before either cargo locks it, and the second then holds a token idle for the whole of the first's build. That is the race the section closes in the shell with the turn, and the goal is that each token given has a compiler running on it. The section shows neither that two builds of one run cannot overlap nor that the turn cannot be taken in Rust. If they cannot overlap, stating that with its evidence would remove the narrowing."
+    },
+    {
+     "id": "D7",
+     "summary": "The slot (place) is kept through both waits",
+     "class": "within",
+     "why": "The task is about the compiler token; places are not what was short."
+    },
+    {
+     "id": "D8",
+     "summary": "tool-refresh.sh, bench.rs and crate_split/build.rs do not name a target",
+     "class": "within",
+     "why": "As the section states them, each has a directory no other build shares at that time, so there is no lock to wait on and the defect cannot arise there. Judged on the section's statement; the bundle carries no code."
+    },
+    {
+     "id": "D9",
+     "summary": "A build told it has nothing to compile takes no token and waits for nothing",
+     "class": "within",
+     "why": "It holds no token, so the task does not reach it."
+    },
+    {
+     "id": "D10",
+     "summary": "Done is shown by tests holding a real flock, in the shell and in Rust; the rule is written in the build-slot audit part 8",
+     "class": "within",
+     "why": "Tests of the outcome asked for, and where it is recorded; neither narrows it."
+    }
+   ],
+   "tasks": [
+    "T13"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T13 (a build waiting on its own tree's cargo lock holds a compiler token)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shell: a look that finds the target directory's .cargo-lock held asks for no token, leaves the token's line, and returns with its first start time",
+     "class": "within",
+     "why": "The task line's first remedy, the target's lock before the token; the old place in line is kept."
+    },
+    {
+     "id": "D2",
+     "summary": "A turn file .l7r-turn beside .cargo-lock, taken without waiting by the build that has a token and held until its build ends; one that finds it taken gives the token back",
+     "class": "within",
+     "why": "Closes the gap between a token given and cargo taking its lock; the task line's second remedy."
+    },
+    {
+     "id": "D3",
+     "summary": "Shell: the wait for the target directory has no ceiling past which a token is taken anyway",
+     "class": "within",
+     "why": "A ceiling would bring back the idle token the task files."
+    },
+    {
+     "id": "D4",
+     "summary": "The build slot is kept through both waits",
+     "class": "within",
+     "why": "The task is about compiler tokens; the slot is not the resource found idle, and the plan states places are plenty."
+    },
+    {
+     "id": "D5",
+     "summary": "Rust: with its token in hand a build looks at both files again; where either is held it gives the token back and waits with no ceiling (was: past the slots' ceiling it went on)",
+     "class": "within",
+     "why": "Round 1's block is answered: no path is left on which a token is kept while the directory is held. The ceiling that remains is on the wait before the slot and gives only a slot; the token is still subject to the look."
+    },
+    {
+     "id": "D6",
+     "summary": "Rust takes the same turn and looks at the same files as the shell (was: Rust takes no turn)",
+     "class": "within",
+     "why": "Round 1's block is answered: the two sides can meet in the checks' own debug directory and now exclude each other there."
+    },
+    {
+     "id": "D7",
+     "summary": "After the wait a Rust build stands in the token's line anew, where a shell build returns to its old place",
+     "class": "within",
+     "why": "The task asks that no token stand idle, which holds either way; place in line after giving a token back is not something the task line settles."
+    },
+    {
+     "id": "D8",
+     "summary": "tool-refresh.sh, bench.rs and crate_split/build.rs do not name their directory to the take",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged each: tool-refresh runs one at a time under the tools lock; bench and crate_split each build in their own scratch directory. On the plan's stated reading no second build shares the directory at that time, so the fault, a wait on one's own target's lock, cannot arise there."
+    },
+    {
+     "id": "D9",
+     "summary": "A build told it has nothing to compile takes no token and does not wait",
+     "class": "within",
+     "why": "It holds no token, so it cannot hold one idle."
+    },
+    {
+     "id": "D10",
+     "summary": "A launcher under a holder's mark takes neither token nor turn",
+     "class": "within",
+     "why": "It runs on its holder's token and turn; asking again would make it wait on its own holder."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1889,6 +2047,75 @@
      "summary": "The test runs the step's own command on a scratch tree: repeat, wrapped, new tasks under the same mark, and a missing task failing",
      "class": "within",
      "why": "It covers the reported fault and both constraints; no part of the ask is left out."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "0366ff35b8e9e9ebed90a3a1f90f2c453b26cb2370a984824b249704f6555d1f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shell: a look that finds the target directory's .cargo-lock held asks for no token, leaves the token's line, and returns with its first start time",
+     "class": "within",
+     "why": "The task line's first remedy, the target's lock before the token; the old place in line is kept."
+    },
+    {
+     "id": "D2",
+     "summary": "A turn file .l7r-turn beside .cargo-lock, taken without waiting by the build that has a token and held until its build ends; one that finds it taken gives the token back",
+     "class": "within",
+     "why": "Closes the gap between a token given and cargo taking its lock; the task line's second remedy."
+    },
+    {
+     "id": "D3",
+     "summary": "Shell: the wait for the target directory has no ceiling past which a token is taken anyway",
+     "class": "within",
+     "why": "A ceiling would bring back the idle token the task files."
+    },
+    {
+     "id": "D4",
+     "summary": "The build slot is kept through both waits",
+     "class": "within",
+     "why": "The task is about compiler tokens; the slot is not the resource found idle, and the plan states places are plenty."
+    },
+    {
+     "id": "D5",
+     "summary": "Rust: with its token in hand a build looks at both files again; where either is held it gives the token back and waits with no ceiling (was: past the slots' ceiling it went on)",
+     "class": "within",
+     "why": "Round 1's block is answered: no path is left on which a token is kept while the directory is held. The ceiling that remains is on the wait before the slot and gives only a slot; the token is still subject to the look."
+    },
+    {
+     "id": "D6",
+     "summary": "Rust takes the same turn and looks at the same files as the shell (was: Rust takes no turn)",
+     "class": "within",
+     "why": "Round 1's block is answered: the two sides can meet in the checks' own debug directory and now exclude each other there."
+    },
+    {
+     "id": "D7",
+     "summary": "After the wait a Rust build stands in the token's line anew, where a shell build returns to its old place",
+     "class": "within",
+     "why": "The task asks that no token stand idle, which holds either way; place in line after giving a token back is not something the task line settles."
+    },
+    {
+     "id": "D8",
+     "summary": "tool-refresh.sh, bench.rs and crate_split/build.rs do not name their directory to the take",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged each: tool-refresh runs one at a time under the tools lock; bench and crate_split each build in their own scratch directory. On the plan's stated reading no second build shares the directory at that time, so the fault, a wait on one's own target's lock, cannot arise there."
+    },
+    {
+     "id": "D9",
+     "summary": "A build told it has nothing to compile takes no token and does not wait",
+     "class": "within",
+     "why": "It holds no token, so it cannot hold one idle."
+    },
+    {
+     "id": "D10",
+     "summary": "A launcher under a holder's mark takes neither token nor turn",
+     "class": "within",
+     "why": "It runs on its holder's token and turn; asking again would make it wait on its own holder."
     }
    ],
    "verdict": "CLEAR"

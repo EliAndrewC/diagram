@@ -10,10 +10,12 @@
 
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::time::Duration;
+use std::path::Path;
+use std::time::{Duration, Instant};
 
-use super::pool::{self, Joined, Wait};
+use super::pool::{self, locked, Joined, Wait, LOCK_UN};
 use super::Slots;
+use crate::rustc::target_lock;
 
 // The variable cargo reads its -j from: a `-j` on the command line wins over it, and it reaches every cargo the call starts.
 pub(in crate::rustc) const CARGO: &str = "CARGO_BUILD_JOBS";
@@ -29,10 +31,13 @@ pub(in crate::rustc) fn set(env: &mut BTreeMap<String, String>, jobs: usize) {
 }
 
 // The cargo about to start under `slots` joined to their token pool on its first token, free at once or waited for with no
-// ceiling; nothing where the set has no slots or no pool. The wait's length, where it waited.
+// ceiling; nothing where the set has no slots or no pool. The wait's length, where it waited. The token is kept only with the turn of
+// the build directory of `lock`, cargo's own there: where another build holds that directory it is given back, the directory waited
+// for and a token asked for again (`target_lock.rs`).
 pub(in crate::rustc) fn bound(
     env: &mut BTreeMap<String, String>,
     slots: &Slots,
+    lock: &Path,
 ) -> (Option<Joined>, Option<Duration>) {
     let Some(p) = slots.pool.as_ref().filter(|_| slots.count > 0) else {
         return (None, None);
@@ -44,8 +49,21 @@ pub(in crate::rustc) fn bound(
         poll: slots.poll,
         say: &say,
     };
-    let (first, waited) = p.take_first(Some(&w));
-    (joined_on(env, slots, first), waited)
+    let (began, mut stood) = (Instant::now(), false);
+    loop {
+        let (first, waited) = p.take_first(Some(&w));
+        stood |= waited.is_some();
+        if let Some(turn) = target_lock::turn(lock) {
+            let joined = joined_on(env, slots, first).map(|j| j.in_turn(turn));
+            return (joined, stood.then(|| began.elapsed()));
+        }
+        // unlocked, and not only closed: a child forked meanwhile may hold a copy of the open file
+        for token in first {
+            locked(&token, LOCK_UN);
+        }
+        stood = true;
+        target_lock::wait_within(slots, Duration::MAX, lock, &mut |line| say(line));
+    }
 }
 
 // The cargo about to start under `slots` joined to their pool on `first`, a token it holds: where its fifo cannot be made, the
