@@ -144,3 +144,19 @@ refresh, and with none after it is refused. The refresh runs `develop`'s kept sc
 
 Price: until `develop` takes a move, its older reader runs over newer records; one line says so where git can tell. Falsifier: a record misread
 that way and acted on, or `make tool-builds` still naming builds in those trees.
+
+## A build waits for its target directory before a token
+
+Adopted 2026-12-24 (519 T13). Cargo locks its build directory for the length of a build, so a second cargo of that directory only waits.
+On 2026-12-23 at 17:18 ET a tree's second tool build had held a compiler token for 1301 s so, with no CPU used, while another tree's check
+had waited over 1685 s for one (read from `/proc` and `ps`). The tool builds never looked at that lock, and the checks' builds looked
+once, before their slot, minutes before they got a token.
+
+Now a build keeps a token only with its directory's turn: the file `.l7r-turn` beside cargo's `.cargo-lock`, held until the build ends. Where
+either file is held it gives the token back and waits with none, and with no ticket and no waiter's mark. The turn covers the while
+between a build's start and cargo's own lock. A tool build comes back to its old place in the line, a check's build stands in it anew.
+The rule stands in `build-slot.sh` (`_build_slot_busy`, `_build_slot_turn`) and in `target_lock.rs`; a launcher names its directory in
+`BUILD_SLOT_TARGET`.
+
+Price: two or three more lock looks at each poll. Falsifier: a cargo that has compiled nothing for minutes, waiting on a `.cargo-lock`, with a
+token held by its launcher; or a build that waits on a turn nobody compiles under.

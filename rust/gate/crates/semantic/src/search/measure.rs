@@ -18,10 +18,11 @@ static MEASURE: LazyLock<Regex> = LazyLock::new(|| {
     let num = format!(
         r"(?:\d[\d,.]*|[〇一二三四五六七八九十百千万壱弐参拾廿壹贰貳叁參肆伍陆陸柒捌玖佰仟两兩]+|\b(?:{words})\b(?: an?)?)"
     );
+    // one `\b` after all the units spelled in letters: each `\b` is a costly pattern of its own to compile
     let unit = concat!(
         r"(?:反|段|畝|畆|歩|步|坪|町|亩|顷|頃|坵|丘|分|厘|毫|間|尺|丈|㎡|m2|m²|平方メートル|平方米|ヘクタール|公顷|",
-        r"hectares?\b|ha\b|acres?\b|square (?:feet|foot|yards?|met(?:er|re)s?)\b|feet\b|foot\b|ft\b|yards?\b|mows?\b|mu\b|",
-        r"tan\b|se\b|bu\b|tsubo\b|ch[oō]\b|ken\b|qing\b|qiu\b)"
+        r"(?:hectares?|ha|acres?|square (?:feet|foot|yards?|met(?:er|re)s?)|feet|foot|ft|yards?|mows?|mu|",
+        r"tan|se|bu|tsubo|ch[oō]|ken|qing|qiu)\b)"
     );
     l7r_gate_research::pyre::py(&format!(r"(?i){num}\s*{unit}"))
 });

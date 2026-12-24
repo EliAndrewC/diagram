@@ -9,6 +9,11 @@
 // (`\bgit\b[^;&|]*\badd`) is tried from every trigger, and takes seconds on tens of kilobytes of that trigger repeated. Such a
 // pattern starts at its segment's first trigger, `(?:\A|(?<=[;&|]))(?>[^;&|]*?\bgit\b)`, or runs on short text alone.
 //
+// Such a pattern is dear to BUILD too, and a hook call builds each one it reaches anew. The library splits it at the boundary or
+// lookaround and compiles each piece left, down to a single `\s`, as an engine of its own with its own state table: 141 engines for one
+// pattern on a command position (491 T86). A pattern with none of the three is one engine, so one that every command reaches is
+// written without them where it can say the same: a closing `\b` or `(?![\w.-])` that nothing follows is `(?:\W|$)` or `(?:[^\w.-]|$)`.
+//
 // The machine's stack (`MAX_STACK`, a million entries, not configurable) still errs on a greedy span near a megabyte. So a scan
 // ends on its first error: `.map_while(Result::ok)`, never `.flatten()`. The gate's check `documents/regex_scans.rs` holds the tree
 // to both rules, that patterns are built here and that scans end so.
@@ -123,9 +128,27 @@ pub fn builder(pattern: &str) -> RegexBuilder {
     b
 }
 
+// Whether `pattern` holds nothing the library splits it at - a lookaround, an atomic group, a word boundary - and so is built as one
+// engine: what a test holds a pattern to that every hook call reaches (the header above).
+#[cfg(any(test, feature = "test-env"))]
+#[must_use]
+pub fn whole(pattern: &str) -> bool {
+    !["(?=", "(?!", "(?<=", "(?<!", "(?>", r"\b", r"\B"]
+        .iter()
+        .any(|split| pattern.contains(split))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{build, Lazy};
+    use super::{build, whole, Lazy};
+
+    #[test]
+    fn a_pattern_with_a_boundary_or_a_lookaround_is_not_whole() {
+        assert!(whole(r"(?:^|\W)make(?:\W|$)"));
+        for split in [r"make\b", r"make(?=\s)", r"(?<!\w)make", r"(?>a+)b"] {
+            assert!(!whole(split), "{split}");
+        }
+    }
 
     static DIGITS: Lazy = Lazy::new(
         |t| t.contains(|c: char| c.is_ascii_digit()),

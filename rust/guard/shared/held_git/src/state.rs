@@ -362,6 +362,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--all",
             "--all-match",
             "--cherry-pick",
+            "--date=iso",
             "--date=unix",
             "--diff-merges=first-parent",
             "--diff-filter=A",

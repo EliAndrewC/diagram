@@ -15,13 +15,8 @@ use super::{
 fn clone_at(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),

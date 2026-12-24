@@ -230,7 +230,8 @@ fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling(
     let said = Mutex::new(Vec::new());
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
     let w = Wait {
-        ceiling: Duration::from_millis(5),
+        // long past one look on a loaded machine: a first look slower than the ceiling gives up with nothing said
+        ceiling: Duration::from_millis(200),
         notice: Duration::ZERO,
         poll: Duration::from_millis(1),
         say: &say,
@@ -310,7 +311,10 @@ fn a_call_past_the_slots_ceiling_still_joins_the_pool() {
     // no slot and no join is no hold; no slots at all (a run under a holder) nothing set
     assert!(with_pool(None, None).is_none());
     let mut env = BTreeMap::new();
-    assert!(matches!(jobs::bound(&mut env, &Slots::off()), (None, None)));
+    assert!(matches!(
+        jobs::bound(&mut env, &Slots::off(), &dir.join(".cargo-lock")),
+        (None, None)
+    ));
     assert!(env.is_empty());
 }
 
@@ -454,7 +458,7 @@ fn a_call_whose_every_token_is_held_waits_says_so_and_joins_on_the_one_freed() {
             assert!(waits(&pool_at(&dir, 1, 0)));
             drop(other);
         });
-        jobs::bound(&mut env, &slots)
+        jobs::bound(&mut env, &slots, &dir.join(".cargo-lock"))
     });
     assert!(waited.is_some());
     assert!(joined.is_some());

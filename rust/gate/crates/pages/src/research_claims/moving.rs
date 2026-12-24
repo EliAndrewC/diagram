@@ -257,16 +257,16 @@ pub fn relocate(
     to: &Path,
     then: Option<&str>,
     reown: Option<&Reown>,
+    hold_wait: f64,
 ) -> Result<Moved, String> {
     if !sheet.is_file() {
         return Ok(refused(&format!("no sheet at {}", sheet.display())));
     }
     let lock_path = PathBuf::from(format!("{}.lock", sheet.display()));
-    let Some(lock) =
-        l7r_base::tool::flock_within(&lock_path, HOLD_WAIT_S).map_err(io(&lock_path))?
+    let Some(lock) = l7r_base::tool::flock_within(&lock_path, hold_wait).map_err(io(&lock_path))?
     else {
         return Ok(refused(&format!(
-            "{} is held past {HOLD_WAIT_S} s: a claim is mid-write - rerun once it is free",
+            "{} is held past {hold_wait} s: a claim is mid-write - rerun once it is free",
             lock_path.display()
         )));
     };

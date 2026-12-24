@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
-use super::{decide, judge, local_minute, Ctx};
+use super::{decide, holds, judge, local_minute, Ctx, RUNNER, STARTER};
 use l7r_base::session::Session;
 use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_hooks::protocol::{Answer, Event};
@@ -942,4 +942,25 @@ fn a_detached_cargo_is_read_however_it_is_spelled() {
         assert!(detach_refused(cmd), "{cmd}");
     }
     assert!(!detach_refused("/tmp/mycargo test &"));
+}
+
+// A command that names no make or cargo, and no nohup or setsid, builds neither pattern that reads for them; one that does is read.
+#[test]
+fn the_runner_and_starter_patterns_are_built_only_for_a_text_that_names_them() {
+    // Asserts NO_POLLING.untracked_runs.
+    assert!(RUNNER.on("git status").is_none() && STARTER.on("make a &").is_none());
+    for run in ["make $t", "$(MAKE) $t", "\\cargo test"] {
+        assert!(holds(run), "{run}");
+    }
+    assert!(!holds("git status") && !holds("ls make"));
+    // the starter by its path or behind a `\` is one too
+    for (span, started) in [
+        ("nohup make a", true),
+        ("/usr/bin/nohup make a", true),
+        ("timeout 5 \\setsid -w make a", true),
+        ("ls nohup make a", false),
+        ("x/mynohup make a", false),
+    ] {
+        assert_eq!(STARTER.is_match(span), started, "{span}");
+    }
 }

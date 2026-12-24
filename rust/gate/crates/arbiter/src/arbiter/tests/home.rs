@@ -472,14 +472,7 @@ fn filed_under_the_landing(home: &str) {
 
 // `git` in `at`, which must succeed.
 pub(super) fn git_in(at: &Path, args: &[&str]) {
-    let ok = std::process::Command::new("git")
-        .arg("-C")
-        .arg(at)
-        .args(args)
-        .status()
-        .unwrap()
-        .success();
-    assert!(ok, "git {args:?}");
+    l7r_gate_core::ci::fixtures::git(at, args);
 }
 
 // The develop branch layout: the main checkout `<tmp>/m` holds the common directory, and the coordinator's tree
@@ -489,7 +482,8 @@ pub(super) fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf,
     let top = std::fs::canonicalize(&base).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
-    git_in(&m, &["init", "-q"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
     git_in(
         &m,
         &[

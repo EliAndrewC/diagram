@@ -10,7 +10,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::*;
-use crate::record::bundle::tests::{args, scratch, state};
+use crate::record::bundle::tests::{args, held as scratch, state};
 use crate::record::testkit::{commit, git, put};
 
 fn feature(root: &Path) {

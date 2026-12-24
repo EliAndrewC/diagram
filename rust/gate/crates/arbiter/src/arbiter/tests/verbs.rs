@@ -104,15 +104,7 @@ fn every_verb_answers_on_a_clone() {
 }
 
 pub(super) fn committed(root: &Path, rel: &str) {
-    let run_git = |args: &[&str]| {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    };
+    let run_git = |args: &[&str]| super::home::git_in(root, args);
     run_git(&["add", rel]);
     run_git(&[
         "-c",
@@ -206,13 +198,8 @@ fn fixes_are_settled_and_nits_answered() {
     );
     committed(&root, "tests/t.sh");
     // a landed copy of the test settles it; the origin ref is the fixture's main
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["update-ref", "refs/remotes/origin/main", "HEAD"])
-        .status()
-        .unwrap()
-        .success());
+    let landed = ["update-ref", "refs/remotes/origin/main", "HEAD"];
+    super::home::git_in(&root, &landed);
     let done = run(
         &root,
         &["fix", "done", "ask:f1", "a note here", "tests/t.sh"],

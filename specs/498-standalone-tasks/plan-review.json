@@ -228,6 +228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T30 (what stands in the wrong folder for its state is named at every push, and one command moves it)": {
+   "sha256": "c0eee9200ea998f40aac6957d7da34e09848aa38dfdc6c539d5cf2d98d96ab19",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "0874f4fe7f98956ee67c0ea22f4caba8945ca0977e42c2a3ac45bf3c5069f3d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2344,6 +2356,71 @@
      "summary": "The check that names a feature in the wrong folder for its state is not built here but filed as T30, to land before T13.",
      "class": "within",
      "why": "T10's line and FR-012 ask for the move, not this check; the spec's edge case stays owed by the same feature, in a task that lands before T13, before which no feature is moved. It is reassigned, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T30 (what stands in the wrong folder for its state is named at every push, and one command moves it)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30-1",
+     "summary": "The question is asked of the whole tree, not of a change's delta",
+     "class": "within",
+     "why": "T30's line leaves where it is asked to be decided; asking of everything covers a state that turned with no change to the files."
+    },
+    {
+     "id": "T30-2",
+     "summary": "Asked in the existing open-features --check row, at every push and in every hand-in's first pass",
+     "class": "within",
+     "why": "T30's line asks for a check and leaves its place open."
+    },
+    {
+     "id": "T30-3",
+     "summary": "A wrong folder refuses the push, even for a hand-in that did not cause it, and the refusal names the command",
+     "class": "within",
+     "why": "The folder is what the request makes the state's mark (open/ and closed/); a refusal holds that and drops nothing asked."
+    },
+    {
+     "id": "T30-4",
+     "summary": "A stray whose state no change to it recorded is moved by make open-features SETTLE=1, run by whoever meets the refusal, not automatically by every hand-in and filing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The proposal the GM answered says closing moves a file by itself, and here someone runs a command. FR-012 asks the move in the change that records the closing, with no step to REMEMBER: T10 still does that for every recorded close or reopen, and here the refusal supplies the step, so nobody has to remember it and no hand-in passes with the stray left. The edge case T30 builds, as the plan quotes it, asks that the check name such a stray, not move it. The ruling rests on this and not on the 90 s cost the plan gives, which would not justify it alone."
+    },
+    {
+     "id": "T30-5",
+     "summary": "A change of the state rule carries the moves it causes in its own hand-in",
+     "class": "within",
+     "why": "This is FR-012's move in the change that records it."
+    },
+    {
+     "id": "T30-6",
+     "summary": "A task is judged by its header: an open file with a DONE verify or withdrawn is named, and a closed one with no verify, built-inside or withdrawn; an open file's not-yet-run verify stands",
+     "class": "within",
+     "why": "It settles how a task's wrong folder is told; standalone tasks and features' tasks are both covered."
+    },
+    {
+     "id": "T30-7",
+     "summary": "A malformed task file is left to the lists, which report its fault",
+     "class": "within",
+     "why": "FR-004 has it reported and never dropped; its state cannot be read from a broken header."
+    },
+    {
+     "id": "T30-8",
+     "summary": "A feature or task in both folders is named at each place and moved by nothing",
+     "class": "within",
+     "why": "It is named, as asked; no requirement asks a tool to choose between two copies, and choosing could discard work."
+    },
+    {
+     "id": "T30-9",
+     "summary": "In the flat layout no feature is named before T13's move; standalone tasks are asked about from now",
+     "class": "within",
+     "why": "The flat layout has no open or closed folder for a feature to be wrong in, and T30 lands before T13, so nothing asked goes unchecked once the folders exist."
     }
    ]
   }

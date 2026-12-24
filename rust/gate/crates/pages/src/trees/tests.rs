@@ -20,7 +20,8 @@ impl Site {
         let main = std::fs::canonicalize(&*dir).unwrap().join("repo");
         put(&main, "page.html", "one\n");
         put(&main, ".gitignore", ".worktrees/\n");
-        git(&main, &["init", "-q"]);
+        // held in memory, the files on disk
+        l7r_base::testkit::git::run(&main.to_string_lossy(), &["init", "-q"]);
         git(&main, &["add", "-A"]);
         git(&main, &["commit", "-qm", "base"]);
         git(&main, &["branch", "staging"]);
@@ -186,7 +187,7 @@ fn a_resumed_session_goes_back_to_the_tree_it_ran_in() {
 #[test]
 fn a_repository_with_no_staging_makes_its_tree_at_head_and_none_is_refused() {
     let s = Site::new("trees-no-staging");
-    git(&s.main, &["branch", "-D", "staging"]);
+    git(&s.main, &["update-ref", "-d", "refs/heads/staging"]);
     assert_eq!(s.take(&[]).0.as_deref(), Ok("pages"));
     assert_eq!(s.take(&[]), (Ok("pages".to_owned()), String::new()));
     let nowhere = World {

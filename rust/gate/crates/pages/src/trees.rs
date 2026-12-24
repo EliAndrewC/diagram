@@ -34,7 +34,7 @@ const STAGING: &str = "refs/heads/staging";
 // git in `tree`: its output, or its words where it failed.
 fn git(tree: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = std::process::Command::new("git");
-    let out = cmd.arg("-C").arg(tree).args(args).output();
+    let out = l7r_base::spawn::output(cmd.arg("-C").arg(tree).args(args));
     let out = out.map_err(|e| format!("git: {e}"))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())

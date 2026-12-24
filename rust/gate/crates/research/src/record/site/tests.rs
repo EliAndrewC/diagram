@@ -38,13 +38,13 @@ fn edit(root: &Path, e: &[Value]) {
     }
 }
 
-// The cases `cases.json` holds, every third from `first`. Each case is a fresh tree and a build, so the 28 are split three ways to keep
-// each test under a tenth of a second; the three tests together build every case.
+// The cases `cases.json` holds, every fifth from `first`. Each case is a fresh tree and a build, so the 28 are split five ways to keep
+// each test under a tenth of a second; the five tests together build every case.
 fn cases_from(first: usize) -> Vec<(String, Value)> {
     let cases: serde_json::Map<String, Value> =
         serde_json::from_str(include_str!("cases.json")).unwrap();
     assert_eq!(cases.len(), 28);
-    cases.into_iter().skip(first).step_by(3).collect()
+    cases.into_iter().skip(first).step_by(5).collect()
 }
 
 #[test]
@@ -53,13 +53,23 @@ fn every_case_builds_as_the_python_built_it() {
 }
 
 #[test]
-fn every_case_builds_as_the_python_built_it_the_second_third() {
+fn every_case_builds_as_the_python_built_it_the_second_fifth() {
     builds_as_the_python_built(&cases_from(1));
 }
 
 #[test]
-fn every_case_builds_as_the_python_built_it_the_last_third() {
+fn every_case_builds_as_the_python_built_it_the_third_fifth() {
     builds_as_the_python_built(&cases_from(2));
+}
+
+#[test]
+fn every_case_builds_as_the_python_built_it_the_fourth_fifth() {
+    builds_as_the_python_built(&cases_from(3));
+}
+
+#[test]
+fn every_case_builds_as_the_python_built_it_the_last_fifth() {
+    builds_as_the_python_built(&cases_from(4));
 }
 
 fn builds_as_the_python_built(cases: &[(String, Value)]) {
