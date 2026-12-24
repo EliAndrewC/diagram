@@ -81,7 +81,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
-    "docs/records/review-ledger/2026-12-98.md",
+    "docs/records/review-ledger/2026-12-99.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "scripts/gates/review-gate.sh",

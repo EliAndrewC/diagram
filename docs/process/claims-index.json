@@ -160,6 +160,105 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/building-review.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "156e80aa53efc17f",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/entry-drift.md::End each DRIFTED finding with its EDIT (feature 250 D17)#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "aa16fe3409d23229",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/escalation-check.md::Escalation check - is this actually worth the GM's attention?#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "2845daa6bcef2342",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/fix-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->",
@@ -215,6 +314,72 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/fix-check.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "5024a6c743ed7475",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/fix-reader.md::The fix reader - each set-aside finding's fact, read once#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "26d8ef7b0d8914ec",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/glyph-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -329,6 +494,105 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/glyph-check.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "ea9c2ea724c50167",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/impl-drift.md::Your reply IS your report: counts first, then the lines the session records#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "26374af4a8704765",
+  "note": "known reads and greps in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/perf-audit.md::Performance Audit#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "4e6c1545dd9d0067",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/process-format.md::When to dispatch this agent#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -630,6 +894,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/settlement-review.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "d24cf1e2b449584b",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/size-audit.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -744,6 +1041,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/size-audit.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "3ec3c8cb8f7ad9e6",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/source-reader.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -779,6 +1109,39 @@
    }
   },
   "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/source-reader.md::Source Reader#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "8c4567586dad165a",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::Draft (the first message)#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -901,6 +1264,39 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-amend.md::Spec amendment - the drafter#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "c5fd08e2b8911e7b",
+  "note": "known reads and greps in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -1188,6 +1584,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::The spec cycle - one amendment, draft to FAITHFUL#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "1ab929a8bbc2018f",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-cycle.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -1434,6 +1863,39 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-fidelity-verify.md::Spec Fidelity Review - a round after the first#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "b30366b53afebb45",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-fidelity.md::FIGURES: re-run them, never adjudicate them by eye (feature 239, both modes)#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->",
@@ -1478,6 +1940,39 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity.md::Spec Fidelity Review#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "784db4fa856fcce3",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-fidelity.md::When to dispatch this agent#SPEC_REVIEWED_BEFORE_BUILD": {
@@ -1556,6 +2051,39 @@
   },
   "research": "4eb15d29fc637d6b",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/verdict-apply.md::The verdict apply - one format verdict into one ident's text#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "ac7b202eaab54f34",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "Makefile::.PHONY#BUILDER_BRIEF_FROM_TOOLING": {
@@ -3723,6 +4251,39 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/engine/diagnostics.md::Looking at a drawn map#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.regions_together -->",
+  "code": "082251187b3a9694",
+  "note": "every region cropped in one Bash call, read together next turn",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/engine/loop.md::Before the gate, run the WHOLE affected test file - not a `-k` subset#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
@@ -4348,6 +4909,72 @@
    }
   },
   "research": "e7c50abd1b7685ac",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "2dded5da82972779",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->",
+  "code": "2dded5da82972779",
+  "note": "the hook blocks a run of single-call recon turns",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
@@ -5543,6 +6170,72 @@
    }
   },
   "research": "e7c50abd1b7685ac",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "fe80df26f121fd23",
+  "note": "independent lookups in one turn, dependent ones serialized",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->",
+  "code": "fe80df26f121fd23",
+  "note": "3 of the last 6 turns, only a bare read refused, window cleared",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
@@ -34188,6 +34881,301 @@
   "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::(file)#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED",
+  "code": "f7ad6b8c01dbefeb",
+  "note": "known (519 T91): `matcher: \"Read|Grep|Glob|Bash\"` keeps every other tool's turn from the guard, so a turn of one Edit or WebFetch adds no `0` to the window and does not lower the bar, though the file's header says one entry a TURN, \"`0` for anything else\", and the card says \"Every other turn counts as none and ages the window\"; decided: \"a run of single bare reads is refused\"; fix: code; effect: three bare reads with any number of Edit turns between them are taken for a run and the next bare read is refused, good work stopped; reopens: sessions are seen sending single reads they already knew they needed with a lone Edit or WebFetch between each, a serial habit that an aged window would leave unrefused",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::NOT_RECON#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted",
+  "code": "459544d26ed71628",
+  "note": "the list holds the fold, heredoc, test, lint, make and commit shapes",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::State.read#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.window_per_session",
+  "code": "eaf1e969c6f05d8d",
+  "note": "one state file per session id",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::is_recon#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted",
+  "code": "b64234d7def31ddd",
+  "note": "`NOT_RECON.iter().any(|n| text.contains(n))` searches the whole hook event (`event.input.to_string()`), not the command, so a Bash lookup with two lines of output or a `;` in its description is taken for a fold, where the card's fold is \"in the command\"; decided: \"only a bare single read FILLS the window\", and such a grep is one; fix: code; effect: a run of single Bash greps with multi-line output is never counted, so it is never warned of or refused; reopens: runs of single Bash greps with multi-line output, read in the transcripts, prove to be chains where each output named the next search, so none could have been sent together",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::posttool#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted",
+  "code": "fe0735c4745ccf9e",
+  "note": "only call, under 2 s, not in the background, a lookup",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::posttool#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bar_rearmed",
+  "code": "fe0735c4745ccf9e",
+  "note": "each call that is not a quick bare read lowers the bar by 1, to 3 at least, as `bar_rearmed` now says",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::pretool#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.run_refused",
+  "code": "501e2c93f7bfa530",
+  "note": "a lone bare read at the bar refused, window cleared, no escape",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::pretool#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bar_rearmed",
+  "code": "501e2c93f7bfa530",
+  "note": "a refusal clears the window and doubles the bar, to 6 at most",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::pretool#TOOL_CALLS_BATCHED@3": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.notice_first",
+  "code": "501e2c93f7bfa530",
+  "note": "`if st.calls == 1 && n + 1 >= st.rearm` gives the notice on any turn's first call, a batch's included, which why.md calls \"a fault of the code\"; the old decision says only that it \"speaks on ANY single-call turn at or above one below the bar\", never that a batch's first call must go without, and the file's header states the choice (\"on a turn's first call, and costs no round trip\"); fix: claim - in why.md replace \"The guard falls short of `notice_first` here: ... a fault of the code\" with words saying it speaks on a turn's first call, before it can know whether a second is coming, so a batch's first call carries the notice too, at no round trip (the header's words), and in CLAUDE.md's `notice_first` change \"every single-call turn that is not refused carries a notice\" to \"the first call of every turn that is not refused carries a notice, a batch's first call included\"; effect: a session already batching reads a short notice asking it to batch, nothing refused",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -35301,7 +36289,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "73a2ab1e6f3afdb4",
+     "8c657cadcac6df3a",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -35313,11 +36301,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "9c54c31d82770ebe",
+     "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "59d281712def35bb",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
-     "f68411f9c1e72fe4",
+     "37312ccef9c11c79",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -35328,8 +36316,9 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "research": "457ba9d210292a26",
+  "triage": "touched",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::running_sessions#DISK_SWEPT_BY_AGE": {
@@ -37959,6 +38948,39 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "3790bb020c4428c5",
+  "note": "\"batch the reads you know you need\"",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->",
@@ -38100,6 +39122,39 @@
   },
   "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
+ },
+ "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "b61eab1287f29372",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
  },
  "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {
   "checked": "2026-12-20",

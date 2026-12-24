@@ -19,7 +19,7 @@
 - **Weighed**: a streak any batched or slow turn resets, or a count over the last turns; and whether a background launch counts.
 - **Taken**: `run_refused` at 3 of the last 6 turns, and `bare_read_counted` leaving out a background launch (`why.md`).
 - **Rejected**: the streak: 15 batched turns scattered through 147 single-call ones each wiped it, and the guard fired twice.
-- **Reopens**: over half of the last 100 refusals falling on a session that had batched in the turn before (a GUESS).
+- **Reopens**: a refusal of a session that had batched in the turn before, in over 10 of the last 100 landed tasks (a GUESS).
 
 ## 2026-08-10: only a lookup is refused, and the bar backs off (commit 61d60fc39b)
 
@@ -52,7 +52,7 @@
 ## 2026-09-19: the line in the reviewers' instructions (feature 255 FR-004)
 
 - **Weighed**: telling a checking agent to send its known lookups in one message, or leaving its instructions as they were.
-- **Taken**: `lookups_together` said in seven agent files: about a quarter less weight on a later review round, nothing missed
+- **Taken**: `lookups_together` said in seven agent files (`why.md`): about a quarter less weight on a later review round
   (255 `research.md` R3).
 - **Reopens**: a recorded finding missed in a run with the line and found in one without it.
 
@@ -80,10 +80,23 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T03-24-00Z/`: 2026-12-10 to 2026-12-24, 677 notices and 32 refusals; no refusal was read for a misfire.
 
-## 2026-12-24: two readings of the guard put to tasks (519 T59, T60)
+## 2026-12-24: the guard's faults put to tasks (519 T59, T60, T83, T84, T91)
 
 - **Weighed**: writing the guard's reading as the rule, or keeping the rule as decided and filing the code.
-- **Taken**: `bare_read_counted` kept as decided, the words it looks for outside the command filed as 519 T59; whether an agent's
-  reads get a window of their own under `window_per_session` filed as 519 T60.
-- **Rejected**: the reading as the rule: no ruling left out a lookup for the length of its output.
-- **Reopens**: 519 T60's decision.
+- **Taken**: the text kept and the code to follow. For `bare_read_counted` and `bar_rearmed` the faults are in `why.md`: the words
+  looked for outside the command are filed as 519 T59, the turns of other tools the guard never sees as 519 T84; 519 T91, filed by
+  the close-out's drift run, repeats 519 T84. `notice_first` is kept on single-call turns, the notice on a batch's first call
+  filed as 519 T83. Whether an agent's reads get a window of their own under `window_per_session` is filed as 519 T60.
+- **Rejected**: the reading as the rule: no ruling left out a lookup for the length of its output, and it would accept what the
+  faults do (`why.md`).
+- **Reopens**: what 519 T60 or 519 T83 decides; runs of single Bash greps with multi-line output, read in the transcripts, prove to
+  be chains where each output named the next search, so none could have been sent together (519 T59); sessions are seen sending
+  single reads they already knew they needed with a lone Edit or WebFetch between each, a serial habit that an aged window would
+  leave unrefused (519 T84, T91).
+
+## 2026-12-24: the bar falls by call (519 T53)
+
+- **Weighed**: `bar_rearmed` lowering the bar by 1 for each turn that is no bare read, as the card said before, or for each call.
+- **Taken**: by call, so a batch of three lowers a bar of 6 to 3 where a fall by turn would leave it at 5. No source explains the
+  choice; it is a GUESS (`why.md`).
+- **Reopens**: a source or a ruling that gives the fall to the turn.

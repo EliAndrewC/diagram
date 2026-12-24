@@ -148,12 +148,16 @@
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/verdict-apply.md",
     "docs/guidance/engine/diagnostics.md",
+    "docs/process/audits/citation-trials/519-T53.md",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
+    "docs/records/review-ledger/2026-12-99.md",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
     "scripts/container/builder/common.md",
@@ -180,6 +184,18 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "519 T60"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T83"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T84"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T91"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
@@ -262,6 +278,34 @@
     {
       "file": "docs/guidance/engine/diagnostics.md",
       "rule": "TOOL_CALLS_BATCHED.regions_together"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.bar_rearmed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.notice_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.regions_together"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "TOOL_CALLS_BATCHED.window_per_session"
     },
     {
       "file": "docs/process/efficiency-tooling/part-4.md",

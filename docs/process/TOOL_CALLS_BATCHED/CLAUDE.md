@@ -7,10 +7,10 @@ Lookups a session knows it needs go in one message; a run of single bare reads i
   (`bare_read_counted`). A message of several lookups that opens at the bar has its first call refused. No escape: send
   the lookups together; one that truly stands alone is sent again and passes, the window having been cleared.
 - `bare_read_counted`: a bare read is a turn's only call, back in under 2 s, not in the background: a Grep, a Glob, a Read of
-  anything but an image, or a Bash command that is no fold (`&&`, `;`), heredoc, test, lint, make or commit run. Every other turn
-  counts as none and ages the window. Calls under 3 s apart are one turn.
-- `notice_first`: from one turn below the bar, the first call of every turn that is not refused carries a notice, whatever its
+  anything but an image, or a Bash command that is no fold (`&&`, `;` or a line break in the command), heredoc, test, lint, make
+  or commit run. Every other turn counts as none and ages the window. Calls under 3 s apart are one turn.
+- `notice_first`: from one turn below the bar, every single-call turn that is not refused carries a notice, whatever its
   shape, folded and background ones included. It refuses nothing.
-- `bar_rearmed`: a refusal clears the window and doubles the bar, to 6 at most; each turn that is no bare read lowers it by 1, to 3
-  at least.
+- `bar_rearmed`: a refusal clears the window and doubles the bar, to 6 at most; each call that is not a quick bare read lowers
+  it by 1, so a batch lowers it once for each of its calls, to 3 at least.
 - `window_per_session`: each session has a window of its own, kept under its session id.

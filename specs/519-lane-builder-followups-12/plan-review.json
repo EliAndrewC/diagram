@@ -1098,6 +1098,28 @@
     "ruled": "ask:SPEC_REVIEWED_BEFORE_BUILD-format-close",
     "waived": []
    }
+  },
+  "T53": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:47:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T53-TOOL_CALLS_BATCHED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T53-triage3/reply.md",
+    "ruled": "ask:TOOL_CALLS_BATCHED-format-close",
+    "waived": []
+   }
+  },
+  "T68": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:47:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T53-TOOL_CALLS_BATCHED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T53-triage3/reply.md",
+    "ruled": "ask:TOOL_CALLS_BATCHED-format-close",
+    "waived": []
+   }
   }
  }
 }
