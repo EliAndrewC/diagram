@@ -15,12 +15,13 @@ use super::cli;
 use crate::write_executable;
 
 fn git(dir: &Path, args: &[&str]) {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
+    let done = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args),
+    )
+    .unwrap();
     let said = String::from_utf8_lossy(&done.stderr);
     assert!(done.status.success(), "{said}");
 }
@@ -43,7 +44,7 @@ fn trees(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let tmp = crate::checks::scratch(tag);
     let main = tmp.join("diagram");
     std::fs::create_dir_all(&main).unwrap();
-    git(&main, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&main, &[]);
     git(&main, &["config", "user.email", "t@t"]);
     git(&main, &["config", "user.name", "t"]);
     std::fs::write(tmp.join("engine.bin"), "a stand-in engine").unwrap();
@@ -73,20 +74,22 @@ fn trees(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
         "{\"program\": 1}\n",
     );
     std::fs::create_dir_all(main.join("scripts/gates")).unwrap();
-    write_executable(
-        &main.join("scripts/gates/l7r-gate.sh"),
-        &format!(
-            "#!/bin/sh\nprintf '%s\\n' '{}'\n",
-            tmp.join("engine.bin").display()
-        ),
-    );
+    let launcher = |root: &Path| {
+        let engine = tmp.join("engine.bin");
+        let text = format!("#!/bin/sh\nprintf '%s\\n' '{}'\n", engine.display());
+        write_executable(&root.join("scripts/gates/l7r-gate.sh"), &text);
+    };
+    launcher(&main);
     commit(&main, "a");
     crate::layout_world::coordinator_of(&main);
     git(
         &main,
         &["worktree", "add", "-q", "--detach", ".worktrees/b1"],
     );
-    (tmp, main.clone(), main.join(".worktrees/b1"))
+    let tree = main.join(".worktrees/b1");
+    // the git in memory keeps no file's mode
+    launcher(&tree);
+    (tmp, main, tree)
 }
 
 // The stand-in binary `root`'s launcher names.

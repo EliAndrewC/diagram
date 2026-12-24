@@ -78,6 +78,7 @@ fn decide_said(lines: &[Value], by: &str) -> Option<Told> {
     )
 }
 
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_order() {
     let lines = vec![edit(
@@ -119,6 +120,7 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
 // A builder's `make builder-checks` started since its last code edit is the first tier's check run, so the notice is silent: otherwise
 // it would tell a first-tier builder at every `make decide` to start the closing checks its brief forbids. The main session's silences
 // nothing.
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn a_builder_checks_run_started_since_a_builders_last_code_edit_silences_it() {
     let mut lines = vec![edit(
@@ -149,6 +151,7 @@ fn a_builder_checks_run_started_since_a_builders_last_code_edit_silences_it() {
     assert!(decide_said(&main, "").is_some());
 }
 
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn a_closing_checks_run_started_since_the_last_code_edit_silences_it() {
     let mut lines = vec![edit(
@@ -231,6 +234,7 @@ fn main_ran(t: &str, id: &str, target: &str, done: bool) -> Vec<Value> {
 
 // In a clone with work carried for a batch landing, the batch gate is the check: the main session is told that the lane runs it, never
 // `make closing-checks`, and nothing while a landing runs.
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_one_runs() {
     let repair = edit_of(
@@ -291,6 +295,7 @@ fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_on
     assert!(decide_said(&before, "").is_some());
 }
 
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn an_edit_before_a_landing_of_its_task_is_landed_and_never_told() {
     // were the landing matched on the decide's task, the main session would be told of an edit already landed at every later decide,
@@ -333,6 +338,7 @@ fn an_edit_before_a_landing_of_its_task_is_landed_and_never_told() {
     assert!(text.contains("rust/guard/src/z.rs"), "{text}");
 }
 
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn a_builders_edit_is_landed_by_the_main_sessions_landing_of_its_task() {
     // every landing line is the main session's (`make land` runs there): a builder's edit of the task is landed by it too
@@ -357,6 +363,7 @@ fn a_builders_edit_is_landed_by_the_main_sessions_landing_of_its_task() {
     ));
 }
 
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn a_plan_or_document_edit_is_not_code_and_no_edit_says_nothing() {
     assert!(decide_said(&[], "a1").is_none());
@@ -379,6 +386,7 @@ fn a_plan_or_document_edit_is_not_code_and_no_edit_says_nothing() {
     }
 }
 
+// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 #[test]
 fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_is_read() {
     let read = std::cell::Cell::new(0);
@@ -458,6 +466,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
 // A builder whose review tier is past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check,
 // and a background run would only end its turn for nothing: its foreground closing check passes. A builder at `builder`, and the main
 // session, are refused.
+// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 #[test]
 fn a_builder_with_nothing_to_run_beside_its_check_runs_it_in_the_foreground() {
     let count = std::cell::Cell::new(0);
@@ -501,6 +510,7 @@ fn a_builder_with_nothing_to_run_beside_its_check_runs_it_in_the_foreground() {
     );
 }
 
+// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 #[test]
 fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
     let say = |cmd: &str| {
@@ -539,6 +549,10 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
     );
 }
 
+// Asserts STATIC_RUNS_PER_TASK.third_run_refused.
+// Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
+// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn the_closing_run_named_is_the_callers_task_and_feature_number() {
     // `F=` takes the feature's number, not its whole name

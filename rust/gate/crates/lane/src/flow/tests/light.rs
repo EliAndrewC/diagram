@@ -10,6 +10,7 @@ use l7r_queue::builder_queue::Verdict;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tree::told::{self, Told};
 use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 
 use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS};
 
@@ -41,7 +42,7 @@ pub(super) fn world(tag: &str, lines: &str) -> World {
         who: "t",
         utc: "2026-12-13T00:00:00Z",
     };
-    tiers::set(&tiers::clone_of(&common), tiers::HAND_IN_BASE, "staged", by).unwrap();
+    tiers::set(&knobs::clone_of(&common), knobs::HAND_IN_BASE, "staged", by).unwrap();
     let tree = root.join(l7r_base::layout::WORKTREES).join("t01");
     let at = tree.to_string_lossy().into_owned();
     git(

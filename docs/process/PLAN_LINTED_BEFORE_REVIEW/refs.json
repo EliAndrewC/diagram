@@ -215,6 +215,7 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",

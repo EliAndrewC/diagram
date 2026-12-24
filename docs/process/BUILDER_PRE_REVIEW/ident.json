@@ -82,7 +82,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane/src/tiers.rs cites it at REVIEW_TIER: the knob's value, set_to_builder"
+      "what": "rust/guard/shared/lane_facts/src/knobs.rs cites it at REVIEW_TIER: the knob's value, set_to_builder"
     },
     {
       "kind": "tool",
@@ -105,7 +105,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
       "why": "every knob of make tiers read, set and refused; the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read and staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review assert the knob PLAN_REVIEWED_BEFORE_TICK.builder_tier reads, not set_to_builder's value; the rest are other knobs' - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {

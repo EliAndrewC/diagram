@@ -10,7 +10,7 @@
 
 use l7r_base::regex::Lazy;
 
-use super::{landing, record, wait_for};
+use super::{landing, record};
 use crate::guards::escalation_hooks::re;
 use l7r_base::escape::enough;
 
@@ -48,7 +48,7 @@ fn filings(text: &str) -> Vec<(String, String)> {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub(super) fn refused(text: &str, when: &str, why: &str) -> Option<String> {
     let mut found = filings(text);
-    if wait_for::parse(when).is_some() || landing::worded(when).is_some() {
+    if l7r_lane_facts::wait_cond::parse(when).is_some() || landing::worded(when).is_some() {
         found.retain(|(target, _)| target != TICK);
     }
     if found.is_empty() {

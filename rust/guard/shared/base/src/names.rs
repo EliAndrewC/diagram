@@ -73,6 +73,14 @@ pub fn key_for<'a>(feature: &'a str, id: &str) -> &'a str {
         feature
     }
 }
+// The hourly disk sweep's record in the lane's directory, a line a sweep that ended: the guard writes it (`sweep/hourly.rs`), and the
+// lane's runners and the coordinator's watchdog read when the last one ended.
+pub const DISK_SWEEP: &str = "disk-sweep.jsonl";
+// GUESS knob: a sweep that freed less than this many gigabytes of a disk freed next to nothing. It then records what it passed over there,
+// and the watchdog says so while the disk goes on filling.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+pub const SWEEP_LITTLE_GB: f64 = 1.0;
+pub const SWEEP_LITTLE_KNOB: &str = "L7R_SWEEP_LITTLE_GB";
 
 // The feature and the bare id of `task`, one of `feature`'s hand-in. A hand-in may name another feature's task, `<feature>:<task>`,
 // as a repair that spans features does; a bare id is `feature`'s own, but a standalone task's ([`key_for`]). A reader that matches a task to a `tasks.md` or a done ref
@@ -87,7 +95,7 @@ pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
 
 // The branch that a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`l7r_lane::task_refs` says why). Each
 // task is read by its own feature ([`own`]), which is named again where it is not the first task's. No task gives
-// `task/<feature>-`, which stands for none (`task_refs::names`).
+// `task/<feature>-`, which stands for none (`l7r_lane_facts::ref_names::names`).
 #[must_use]
 pub fn branch_of(feature: &str, tasks: &[&str]) -> String {
     let owned: Vec<(&str, &str)> = tasks.iter().map(|t| own(feature, t)).collect();

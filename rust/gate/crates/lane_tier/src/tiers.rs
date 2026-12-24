@@ -16,6 +16,7 @@ use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
 use l7r_lane::compiler_places;
 use l7r_lane::tiers::{self, By};
+use l7r_lane_facts::knobs;
 use serde_json::json;
 
 use crate::git::git;
@@ -83,8 +84,8 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
 // (`crate::review::decisions`). Only a hand-in whose builder asked no review carries that list; a filing, a tick or a revert does
 // not. Also none where the set is another, the tier is already that, or git cannot answer.
 fn unreviewed_at_switch(common: &Path, knob: &str, to: &str) -> Option<String> {
-    let staged = tiers::ReviewTier::StagedToDevelop;
-    if knob != tiers::REVIEW_TIER || to != staged.word() || tiers::review_tier(common) == Ok(staged)
+    let staged = knobs::ReviewTier::StagedToDevelop;
+    if knob != knobs::REVIEW_TIER || to != staged.word() || knobs::review_tier(common) == Ok(staged)
     {
         return None;
     }

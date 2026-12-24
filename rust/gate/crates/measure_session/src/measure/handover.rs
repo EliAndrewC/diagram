@@ -114,7 +114,7 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .clone()
         .or_else(|| seen.as_ref().map(|s| s.transcript.clone()))
         .unwrap_or_default();
-    let tokens = l7r_lane::context::context(Path::new(&transcript)).unwrap_or(0);
+    let tokens = l7r_lane_facts::context::context(Path::new(&transcript)).unwrap_or(0);
     let utc = l7r_base::iso::utc(now);
     let log = handover::log(&common);
     let own = log

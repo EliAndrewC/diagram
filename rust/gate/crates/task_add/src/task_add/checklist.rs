@@ -57,7 +57,7 @@ pub(super) fn asked(
         return Ok(String::new());
     }
     if answers.iter().all(String::is_empty) {
-        let builder = l7r_lane::tiers::review_tier_at(d).at_builder();
+        let builder = l7r_lane_facts::knobs::review_tier_at(d).at_builder();
         if !(need && builder && owes(title, root)) {
             return Ok(String::new());
         }

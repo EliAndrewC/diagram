@@ -9,6 +9,8 @@
 // each other, nor `main r2` with the change `main r1` mended, so the walk goes on from each ejected hand-in to those answering its own
 // repair. Without this a hand-in built on the first change waits for ever with the work back on `staging`. Only the repair is
 // followed there, never the ejected hand-in's tasks: a task it does not share with the first change is no repair of that change.
+//
+// The way back, from a mend to the red changes it is fixed on top of ([`Logs::under`]), is read by the bisection alone.
 
 use std::collections::{BTreeSet, VecDeque};
 
@@ -16,7 +18,7 @@ use l7r_lane::lane_log::tail::Rows;
 use l7r_lane::lane_log::{names, HandIn, Mentions};
 use serde_json::Value;
 
-use super::waits::{built_on, repair_of};
+use super::waits::{built_on, repair_of, revert_of};
 use crate::log;
 
 // What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
@@ -83,6 +85,54 @@ impl<'a> Logs<'a> {
             }
             None
         })
+    }
+
+    // The red changes that the hand-in at index `at` of `chain` is fixed on top of, oldest first, each with its index: those before it
+    // that it mends ([`Self::mends`]) and that were never reverted, and the same of each of those in its turn. One a revert took out is
+    // not named, since its work is in no later tree, but what it was fixed on top of is.
+    pub fn under(&self, chain: &[String], at: usize) -> Vec<(usize, String)> {
+        let mut found = BTreeSet::new();
+        let mut todo = vec![at];
+        while let Some(j) = todo.pop() {
+            for i in self.mends(chain, j) {
+                if found.insert(i) {
+                    todo.push(i);
+                }
+            }
+        }
+        found
+            .into_iter()
+            .map(|i| (i, chain[i].clone()))
+            .filter(|(_, x)| revert_of(self.lane, x).is_none())
+            .collect()
+    }
+
+    // The ejected changes of `chain` before index `at` that the hand-in there mends: those whose ejection filed the repair it answers. One
+    // that answers no repair mends those it shares a task with, but not one another hand-in answers, which may still be red without that
+    // other.
+    fn mends(&self, chain: &[String], at: usize) -> Vec<usize> {
+        let answers: Vec<&str> = self
+            .pool
+            .iter()
+            .filter(|l| l["event"] == "done")
+            .filter(|l| l["commit"].as_str().is_some_and(|c| names(&chain[at], c)))
+            .filter_map(|l| l["repair_of"].as_str().filter(|r| !r.is_empty()))
+            .collect();
+        let hand_in = |x: &str| self.all.iter().find(|h| names(&h.commit, x));
+        let own = hand_in(&chain[at]);
+        let mended = |x: &str| {
+            let repair = repair_of(self.lane, x);
+            if !answers.is_empty() {
+                return answers.contains(&repair.as_str());
+            }
+            let shares = own.zip(hand_in(x)).is_some_and(|(h, o)| o.shares(h));
+            shares && self.answering(&repair).is_empty()
+        };
+        let before = chain[..at].iter().enumerate();
+        before
+            .filter(|(_, x)| self.index.ejected(x, self.lane) && mended(x))
+            .map(|(i, _)| i)
+            .collect()
     }
 
     // What each change of `chain` was built on, and those of them all ejected since, each asked once.

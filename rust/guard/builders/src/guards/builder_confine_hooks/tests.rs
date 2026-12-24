@@ -558,12 +558,12 @@ fn the_lane_runner_s_headless_builder_is_confined() {
     l7r_base::env::unset("L7R_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
     // a child session (`claude -p --agent builder`, no lane marker) is confined the same
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = ask();
     drop(builder);
     assert_eq!(child, refused);
     // the main session, whose hooks carry the same variable, is no builder
-    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let _main = l7r_lane_facts::agent::testkit::hook(false);
     assert!(ask().is_empty());
 }
 

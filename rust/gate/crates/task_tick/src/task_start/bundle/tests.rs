@@ -11,6 +11,7 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
+// Asserts STATIC_RUNS_PER_TASK.whole_task_counted.
 #[test]
 fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
     let dir = held_repo("start-bundle");

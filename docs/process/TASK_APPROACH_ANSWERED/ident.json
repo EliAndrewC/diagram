@@ -1,7 +1,31 @@
 {
   "label": "CONVENTION",
+  "summary": "A task's approach is answered in its plan before its tick, and again after a trigger",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/plan/src/plan/approach.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {"kind": "event", "case": "a task that answered its Approach spends hours on a constraint nobody researched"},
+    {"kind": "event", "case": "a task is refused for a part B it does not owe, or a heading written as asked is refused"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/approach.rs, asked by make tick, make decide and make plan-delta"},
+    {"kind": "tool", "what": "rust/gate/crates/task_tick/src/set_down.rs refuses make set-down while a part B waits on a ruling"},
+    {"kind": "checklist", "what": "docs/process/approach-checklist.md"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "what triggers owed, what was written and what was withdrawn, counted by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::the_checklist_s_items_are_read_by_part", "why": "how the checklist and a stamp are parsed, which the rules stand on; no rule of this card"},
+    {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items", "why": "which questions the checklist holds; the card names the file, not its items"},
+    {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::a_part_named_otherwise_is_shown_as_it_is", "why": "the wording of a part no trigger owes; no rule of this card"},
+    {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::outside_a_repository_the_git_directory_is_the_conventional_one_and_nothing_is_in_flight_but_the_active", "why": "the fallback outside a repository, a seam of the tests; no rule of this card"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's commands, their escape and records; the plan review's, PLAN_REVIEWED_BEFORE_TICK's"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/", "why": "what the plan review, the archive and the section reader ask of a plan; no rule of this card"},
+    {"tests": "rust/gate/crates/plan/src/plan/record/tests.rs", "why": "how a review's verdict is recorded, PLAN_REVIEWED_BEFORE_TICK's"},
+    {"tests": "rust/gate/crates/plan/src/plan/record/tests/", "why": "how the round arbiter's accept is recorded as a verdict; no rule of this card"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs", "why": "the cohort's records, baselines and landing check; what a new failure owes is asserted by the tests that name it"},
+    {"tests": "rust/gate/crates/task_tick/src/set_down/tests.rs", "why": "the set-down's row, its hold under the usage cap and its reading of files; no rule of this card"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "the tick's other refusals, its archive and its closing; no rule of this card"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs", "why": "the tick's other refusals; no rule of this card"}
+  ]
 }

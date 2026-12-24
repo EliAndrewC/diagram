@@ -709,6 +709,7 @@ fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
 
 // Catches a fix-up's first pass that drops one of its delta-wide refusals: a stale exempt entry and the push's table are each
 // said, and a tree on a history main no longer shares is said alone.
+// Asserts UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone.
 #[test]
 fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     let fx = fx("cheap-fixup-wide");

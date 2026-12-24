@@ -72,6 +72,12 @@ touch -d "2 hours ago" "$T/projects/p/question.jsonl"
 session recent   interactive idle dirty %8 "10 minutes ago"
 
 echo "--- 1. one pass: what is marked, where, and what is nudged (SC-004) ---"
+# --- 1. one pass: what is marked, where, and what is nudged (SC-004) ---
+# Asserts STALLED_SESSION_MARKED.stall_shape.
+# Asserts STALLED_SESSION_MARKED.tab_marked.
+# Asserts STALLED_SESSION_MARKED.nudged_in_own_pane.
+# Asserts STALLED_SESSION_MARKED.host_tab_marked.
+# Asserts STALLED_SESSION_MARKED.loop_outside_sessions.
 OUT=$("$HOOK" once)
 check "the stalled session is marked in its OWN pane" yes "$(has "$OUT" 'stalled name-own (own) idle 120 min, uncommitted changes')"
 check "...its tab retitled, with the bell" yes "$(grep -q $'STALLED 2h00m - name-own\007\a' "$T/tty-%1" && echo yes || echo no)"
@@ -93,6 +99,9 @@ check "the active dispatcher and parker are not stalls" "no no" "$(has "$OUT" 's
 check "every action is a line in the watchdog's log" 5 "$(wc -l < "$T/state/log")"
 
 echo "--- 2. once per stall: a second pass rings and nudges nothing more; new activity is a new stall ---"
+# --- 2. once per stall: a second pass rings and nudges nothing more; new activity is a new stall ---
+# Asserts STALLED_SESSION_MARKED.tab_marked.
+# Asserts STALLED_SESSION_MARKED.nudged_in_own_pane.
 : > "$T/sent"; : > "$T/tty-%1"
 "$HOOK" once >/dev/null
 check "the second pass re-titles (the idle time moves)" yes "$(grep -q 'STALLED 2h00m - name-own' "$T/tty-%1" && echo yes || echo no)"
@@ -103,6 +112,8 @@ touch -d "70 minutes ago" "$T/projects/p/own.jsonl"
 check "activity since, then quiet again: a new stall, nudged again" yes "$(has "$(cat "$T/sent")" '-t %1 -l watchdog')"
 
 echo "--- 3. a page-session queue in its usage-limit retry wait (FR-005a; plan review round 1) ---"
+# --- 3. a page-session queue in its usage-limit retry wait (FR-005a; plan review round 1) ---
+# Asserts STALLED_SESSION_MARKED.retry_wait_exempt.
 mkdir -p "$T/lone/.git/page-sessions"
 RL="$T/lone/.git/page-sessions/run-abc.log"
 printf 'started orphan x.md\nfailed orphan rc=1 - waiting 15 min (reset in 40), then resuming it (limit)\n' > "$RL"
@@ -126,6 +137,8 @@ touch "$RL"
 check "...nor does another session's queue in the same clone" yes "$(has "$("$HOOK" once)" 'stalled name-orphan')"
 
 echo "--- 4. the loop: one instance, revived by any prompt ---"
+# --- 4. the loop: one instance, revived by any prompt ---
+# Asserts STALLED_SESSION_MARKED.loop_outside_sessions.
 export STALL_PERIOD=3600
 # EACH WAIT IS FOR ITS EVENT, TO A DEADLINE, NEVER A FIXED SLEEP (451 T111): a fixed 1 s before the lock check went red at T92's landing
 # ("expected no, got yes", a load near 28 beside three builders) and green on both reruns. The deadline, 300 tries of 0.1 s, is a GUESS

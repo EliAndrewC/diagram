@@ -21,6 +21,7 @@ use crate::Reply;
 
 // Files whose old values are right to stand: `research.md` keeps the value that was tested, and when it was searched too, 16 of
 // 18 candidates were false.
+// PROCESS: STALE_TERMS_SEARCHED.records_not_searched
 const SKIP_NAMES: [&str; 5] = [
     "request.md",
     "gm-request.md",
@@ -102,6 +103,7 @@ fn plain_word(subject: &str) -> bool {
 //
 // The plain word is looked for as the literal `` `word` `` and not among [`spans`], because a line that opens inside a span
 // wrapped from the line before pairs every backtick after it the wrong way.
+// PROCESS: STALE_TERMS_SEARCHED.subject_in_its_sense
 fn names(text: &str, subject: &str) -> bool {
     if plain_word(subject) {
         return text.contains(&format!("`{subject}`"));
@@ -147,6 +149,7 @@ fn changed_pairs(old: &str, new: &str) -> Vec<(String, String, String)> {
 // The accepted cost: where new words are inserted before a sentence that is kept whole, no word of that sentence is touched, so a
 // line made stale by the insertion alone is missed. Keeping the lines with two or more words wrapped again would catch some of
 // these, but 15 of the 16 candidates it added were false.
+// PROCESS: STALE_TERMS_SEARCHED.touched_words_alone
 fn touched(old: &[&str], new: &[&str]) -> Vec<String> {
     let (a, b) = (passage_words(old), passage_words(new));
     let (at, bt): (Vec<&str>, Vec<&str>) = (
@@ -179,6 +182,7 @@ fn passage_words<'a>(block: &[&'a str]) -> Vec<(usize, &'a str)> {
 
 // For each line of `new` the change replaced (counted from 1), the whole old block it replaced: a passage may come back with more
 // lines or fewer, so no line has one old line of its own.
+// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared
 fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
     let Some(old) = old else {
         return HashMap::new();
@@ -195,6 +199,7 @@ fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
 }
 
 // A file no candidate may come from: a skipped name or a skipped directory.
+// PROCESS: STALE_TERMS_SEARCHED.records_not_searched
 fn skipped(name: &str) -> bool {
     let path = Path::new(name);
     let last = path.file_name().unwrap_or_default().to_string_lossy();
@@ -209,6 +214,7 @@ fn skipped(name: &str) -> bool {
 }
 
 // `(line number, line)` of `text` that may be a candidate: none of a skipped file, none of the Review history, no task's dated `verify:` note.
+// PROCESS: STALE_TERMS_SEARCHED.records_not_searched
 fn watched_lines<'a>(name: &str, text: &'a str) -> Vec<(usize, &'a str)> {
     if skipped(name) {
         return Vec::new();
@@ -226,6 +232,7 @@ fn watched_lines<'a>(name: &str, text: &'a str) -> Vec<(usize, &'a str)> {
 }
 
 // Every line of `new` that names a changed line's subject and still carries its old value.
+// PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject
 pub fn stale_candidates(old: &Files, new: &Files) -> Vec<Candidate> {
     let wrote: HashMap<&String, HashMap<usize, String>> = new
         .iter()
@@ -321,6 +328,7 @@ fn items(text: &str, pattern: &Regex) -> BTreeMap<String, (usize, String, String
 }
 
 // Each success criterion that cites a requirement the change rewrote and was not itself touched.
+// PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind
 pub fn criteria_left_behind(old: &Files, new: &Files) -> Vec<Candidate> {
     let mut found = Vec::new();
     for (name, text) in new {
@@ -488,6 +496,7 @@ fn refused(words: &str) -> Reply {
 }
 
 // `record stale-terms <feature> [--clone DIR] [--against REF]`: exit 1 with candidates, as a search that found something.
+// PROCESS: STALE_TERMS_SEARCHED.searched_by_hand
 pub fn cli(args: &[String]) -> Reply {
     let flag = |name: &str| {
         args.windows(2)
@@ -532,6 +541,7 @@ pub fn cli(args: &[String]) -> Reply {
 
 // `record stale-dirs <old dir> <new dir> [<rest>]`: what the review-round guard asks. It prints the count and then the candidates
 // as [`render`] shows them with `rest`, or nothing where there is none.
+// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
 pub fn dirs_cli(args: &[String]) -> Reply {
     let (old, new, rest) = match args {
         [old, new] => (old, new, ""),

@@ -169,7 +169,12 @@ fn last_lines(rows: &[Row], floor: f64) -> BTreeMap<Key, f64> {
 
 // The lines of the finished hours and the `after` lines owed at `now`, written; nothing while another pass runs.
 pub fn sweep(common: &Path, homes: &Homes, now: u64) {
-    let lock = l7r_base::tool::flock_within(&common.join(LOCK), SWEEP_LOCK_S);
+    sweep_within(common, homes, now, SWEEP_LOCK_S);
+}
+
+// [`sweep`], waiting `wait` seconds for the lock.
+fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
+    let lock = l7r_base::tool::flock_within(&common.join(LOCK), wait);
     let (Ok(Some(_lock)), Some(projects)) = (lock, homes.projects.as_deref()) else {
         return;
     };

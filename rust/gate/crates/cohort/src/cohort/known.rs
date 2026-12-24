@@ -176,7 +176,7 @@ pub fn standing(record: &Value, base: &BTreeMap<i64, &Value>) -> Vec<String> {
         let rules = rules_of(x);
         let Some(b) = base.get(&n) else {
             if now_bad {
-                out.push(format!("cohort: seed {n} fails ({rules}) with NO BASELINE on main's engine - roll one: git worktree add --detach /tmp/base origin/main && make -C /tmp/base cohort N=1 SEED={n}"));
+                out.push(format!("cohort: seed {n} fails ({rules}) with NO BASELINE on develop's engine - roll one: git worktree add --detach /tmp/base develop && make -C /tmp/base cohort N=1 SEED={n}"));
             }
             continue;
         };
@@ -230,6 +230,7 @@ pub(super) fn newly_failing(
 
 // What a seed newly failing owes: part B of the active task's approach checklist, with the room table printed beside it where the
 // failure is one of fit.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
 fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
     let Some((last, earlier)) = recs.split_last() else {
         return String::new();

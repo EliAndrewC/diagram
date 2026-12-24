@@ -1,0 +1,350 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only -->"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/attempt.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.remote_branch_only"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
+    "docs/process/NO_LOCAL_BRANCHES/history.md",
+    "docs/process/NO_LOCAL_BRANCHES/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/UNRELATED_HISTORY_REFUSED/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/worktrees/part-3.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/land_base/src/backup.rs",
+    "rust/gate/crates/land_base/src/backup/tests.rs",
+    "rust/gate/crates/land_base/src/backup/tests/e2e.rs",
+    "rust/gate/crates/lane_batch/src/run/attempt.rs",
+    "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+    "rust/guard/src/guards/case_tables/repo_safety.rs",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+    "scripts/land-tooling.sh",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh",
+    "tests/hooks/test-land-tooling.sh",
+    "tests/hooks/test-no-branch-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/CLAUDE.md",
+      "name": "rust/gate/crates/land_base/src/backup.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/CLAUDE.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "321 T01"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "461 T14"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "461 T145"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "463 T069"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "526 T54"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "526 T66"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "526 T67"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "526 T89"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "rust/gate/crates/land_base/src/backup.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "rust/gate/crates/land_base/src/backup/tests.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "rust/gate/crates/land_base/src/backup/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
+      "name": "tests/hooks/test-no-branch-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "UNLANDED_WORK_BACKED_UP.saved_without_landing"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup/tests.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup/tests.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup/tests/e2e.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/attempt.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables/repo_safety.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.failure_is_one_line"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.remote_branch_only"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.saved_without_landing"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.failure_is_one_line"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.remote_branch_only"
+    },
+    {
+      "file": "tests/hooks/test-land-tooling.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    }
+  ]
+}

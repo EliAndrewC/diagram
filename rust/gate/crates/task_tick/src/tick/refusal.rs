@@ -189,7 +189,7 @@ pub(crate) fn ejected_refusal(
     let Some((h, repair)) = l7r_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();
     };
-    // a repair answered as moot by `make repair-moot`, its change already on origin/main, owes no hand-in
+    // a repair answered as moot by `make repair-moot`, its change already landed, owes no hand-in
     if l7r_lane::lane_log::mooted(&pool, &repair).is_some() {
         return String::new();
     }
@@ -197,16 +197,12 @@ pub(crate) fn ejected_refusal(
     if !repair.is_empty() && repair_of_hand_in == Some(repair.as_str()) {
         return String::new();
     }
-    // a repair whose done commit is on origin/main is answered. An integrate repair can be answered only so, since it hands nothing in to
+    // a repair whose done commit is on `develop` (`l7r_base::work_base`) is answered. An integrate repair can be answered only so, since it hands nothing in to
     // the lane
-    let on_main = |c: &str| {
-        crate::git(
-            root,
-            &["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"],
-        )
-        .0 == Some(0)
-    };
-    if l7r_lane::lane_log::answered_on_main(&pool, &repair, on_main) {
+    let develop = l7r_base::work_base::of(root);
+    let landed =
+        |c: &str| crate::git(root, &["merge-base", "--is-ancestor", c, develop]).0 == Some(0);
+    if l7r_lane::lane_log::answered_on_main(&pool, &repair, landed) {
         return String::new();
     }
     let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -288,7 +284,7 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
         }
     };
     if common.is_empty()
-        || l7r_lane::tiers::hand_in_base(Path::new(&common))
+        || l7r_lane_facts::knobs::hand_in_base(Path::new(&common))
             != Ok(l7r_base::builder_pool::Base::Staged)
     {
         return None;
@@ -303,17 +299,20 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
     ))
 }
 
-// Does `f` differ from origin/main (`git diff --quiet origin/main -- f` exits nonzero)?
-fn off_main(root: &Path, f: &str) -> bool {
-    git(root, &["diff", "--quiet", "origin/main", "--", f]).0 != Some(0)
+// Does `f` differ from what has landed: from the branch landed work stands on (`l7r_base::work_base`) and from main, where `make
+// land-tooling` puts it (`git diff --quiet` exits nonzero)?
+fn unlanded(root: &Path, f: &str) -> bool {
+    [l7r_base::work_base::of(root), l7r_base::work_base::MAIN]
+        .iter()
+        .all(|branch| git(root, &["diff", "--quiet", branch, "--", f]).0 != Some(0))
 }
 
-// The files of this task's own commits that HEAD holds and origin/main does not, one a line. A commit is the task's own where it is
+// The files of this task's own commits that HEAD holds and the branch landed work stands on does not, one a line. A commit is the task's own where it is
 // the one the task's done ref (`refs/l7r/done/<key>-<task>`) or a task branch naming it points at, or names the feature's key and the task
-// in its subject; one whose patch main already has is left out (`--cherry-pick`).
+// in its subject; one whose patch that branch already has is left out (`--cherry-pick`).
 //
-// The whole of `origin/main..HEAD` would not do: under the staged tiers the coordinator's clone stands at `staging`'s tip, ahead of main by
-// every other task's hand-in, and a tick would be refused over their files.
+// The whole of the range would not do: under the staged tiers the coordinator's clone stands at `staging`'s tip, ahead of `develop` by
+// other tasks' hand-ins, and a tick would be refused over their files.
 fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     let key = l7r_gate_task_base::place::feature_key(feature);
     // its done ref's commit and that of each task branch naming it; refs that cannot be read give none
@@ -338,7 +337,7 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
             "--cherry-pick",
             "--right-only",
             "--format=%H %s",
-            "origin/main...HEAD",
+            &format!("{}...HEAD", l7r_base::work_base::of(root)),
         ],
     );
     let mut files = String::new();
@@ -353,8 +352,8 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
 }
 
 // Why the note may not say "landed" (any case), or "": the task's last `make land-tooling` failed, or a file it named differs from
-// origin/main. A task with no run is refused only where one of its own commits holds a file, outside the records, that differs from main.
-// Files that reached main another way pass.
+// the branch landed work stands on. A task with no run is refused only where one of its own commits holds a file, outside the records,
+// that differs from it. Files that reached it another way pass.
 fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<String> {
     if !LANDED.is_match(note).unwrap_or(false) {
         return Ok(String::new());
@@ -380,8 +379,8 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     let Some(&at) = mine.last() else {
         let _ = git(root, &["fetch", "-q", "origin"]);
         let ahead = own_ahead(root, feature, task);
-        // ...compared by content: `make land-tooling` lands a file as a new commit on main, so a commit ahead of origin/main may hold a
-        // file main already has
+        // ...compared by content: `make land-tooling` lands a file as a new commit, so a commit ahead of that branch may hold a file it
+        // already has
         let mut off: Vec<&str> = split(&ahead)
             .into_iter()
             .filter(|f| {
@@ -390,12 +389,12 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
                     && !f.starts_with("dev/")
                     && !f.starts_with("docs/process/")
                     && !f.starts_with("docs/records/")
-                    && off_main(root, f)
+                    && unlanded(root, f)
             })
             .collect();
         off.sort_unstable();
         off.dedup();
-        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick")));
+        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on {} - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick", l7r_base::work_base::word(l7r_base::work_base::of(root)))));
     };
     let mut last = &every[at];
     // a later run of the same files lands them, whichever task was active when it ran
@@ -410,7 +409,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     let files = files_of(last)?;
     let off: Vec<&String> = files
         .iter()
-        .filter(|f| !rider(f) && off_main(root, f))
+        .filter(|f| !rider(f) && unlanded(root, f))
         .collect();
     let outcome = field(last, "outcome")?;
     if outcome != Some(&Value::from("landed"))
@@ -424,7 +423,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
         ));
     }
     Ok(off.first().map_or(String::new(), |f| {
-        format!("the NOTE says landed, but {f} differs from origin/main - land it (make land-tooling FILES=...), then tick")
+        format!("the NOTE says landed, but {f} differs from {} - land it (make land-tooling FILES=...), then tick", l7r_base::work_base::word(l7r_base::work_base::of(root)))
     }))
 }
 
@@ -490,11 +489,13 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     } = *ask;
     // a task built inside another's section is judged by its host's: the plan gate is asked of the host, no Approach block of its own is
     // asked, and [`inside_refusal`] is asked beside the rest
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let host = l7r_gate_plan::plan::built_inside(dir, task);
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
     // the plan gate's ask of the task, and its Approach block's, are put off where its section is owed later. They are not asked either at
     // a review tier past the builder's, where no task owes a section and the tier's batched review stands in their place
     // (`l7r_gate_plan::plan::tier_review_owed`). The tier is the one the task's brief carried, not the one in force now
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let later =
         ask.section == Section::Closing || !super::briefed::tier(root, dir, gated).at_builder();
     // a task whose procedure replaces the plan review is held on its close-out record at every tier, asked here in place of the plan gate
@@ -549,7 +550,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             &text,
             task,
             boxes,
-            l7r_lane::switches::research(root).deferred(),
+            l7r_lane_facts::switches::research(root).deferred(),
         ),
         waits(root, dir)?,
         ejected_refusal(root, dir, task, ask.repair.as_deref()),
@@ -562,6 +563,8 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
         },
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
+        // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+        // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,
             None if later || procedure => String::new(),

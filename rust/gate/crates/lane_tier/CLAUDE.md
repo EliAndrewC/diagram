@@ -9,6 +9,7 @@ The correctness tier: a snapshot of `staging` checked, and `develop` moved to it
 |  | `snapshot.rs`: the step, from the snapshot to the move; `snapshot/first.rs` a blocking hand-in put first; `rest.rs` a poll skipped where nothing moved |  |
 |  | `snapshot/waits.rs`: a snapshot cut short of a hand-in built on an ejected change; `unreverted.rs` short of a red change that could not be reverted |  |
 |  | `snapshot/carry.rs`, `tier_carry.rs`: a cut carried on past that point, by itself or by `make tier-carry` |  |
+|  | `develop_fix.rs`: `make develop-fix`, a fix of what turns promotion's batches red put onto `develop` at once |  |
 |  | `snapshot/reverts.rs`: a snapshot refused because it undoes what `develop` holds |  |
 |  | `snapshot/promoted.rs`, `kept.rs`: the line a move writes, and a green that could not be moved to; `direct.rs` a blocking task put straight onto `main` |  |
 |  | `snapshot/review.rs`: the tier review, where `review-tier` is `staged-to-develop` |  |

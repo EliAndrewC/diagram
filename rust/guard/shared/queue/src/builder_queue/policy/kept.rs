@@ -37,6 +37,7 @@ use serde::{Deserialize, Serialize};
 
 use super::Ranking;
 use crate::builder_queue::Verdict;
+use l7r_lane_facts::runner;
 
 // The kept ranking under the git common directory: its print's line, then the ranking's.
 pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
@@ -205,12 +206,12 @@ fn refs(common: &Path) -> Option<String> {
 fn locks(common: &Path) -> [bool; 4] {
     use l7r_lane::lane_wake as w;
     let all = [
-        w::RUNNER_LOCK,
+        runner::RUNNER_LOCK,
         w::CHECK_LOCK,
         w::SUPERVISE_LOCK,
         w::SUPERVISE_CHECK_LOCK,
     ];
-    all.map(|name| w::lock_held(common, name))
+    all.map(|name| runner::lock_held(common, name))
 }
 
 // The passes lapsed at `now`, epoch seconds.
@@ -378,14 +379,19 @@ pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
 // [`ranked_by`], the ranking kept in this thread's memory where `held` (a lane's runner, which keeps its logs so too) and else at
 // [`FILE`].
 pub fn ranked_by_as(clone: &Path, held: bool, rank: impl FnOnce() -> Ranking) -> Ranking {
-    let common = super::super::common_of(clone);
-    let file = common.join(FILE);
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
     let now = l7r_base::iso::now() as u64;
+    ranked_at(clone, held, now, rank)
+}
+
+// [`ranked_by_as`] at `now`, epoch seconds.
+pub fn ranked_at(clone: &Path, held: bool, now: u64, rank: impl FnOnce() -> Ranking) -> Ranking {
+    let common = super::super::common_of(clone);
+    let file = common.join(FILE);
     if let Some(r) = served(held, &file, (clone, &common), now) {
         return r;
     }

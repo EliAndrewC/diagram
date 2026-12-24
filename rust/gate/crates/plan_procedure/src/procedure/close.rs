@@ -67,7 +67,7 @@ pub fn ident_of(line: &str) -> Option<String> {
 // - the process-format agent's reply on the ident's newest run, counting `0 finding(s)` with no rule ruled BROKEN;
 // - the agent's reply on a newest run that no other follows ([`last_run`]), where every finding is on new ground ([`new_ground`]):
 //   such findings are fixed with no further run (`new_ground_fixed` in `docs/process/process-format.md`).
-fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
+fn format_refusal(root: &Path, projects: &Path, ident: &str, text: &str) -> Option<String> {
     let common = &l7r_check_rounds::checks::common_dir(root);
     if let Some(reply) = serde_json::from_str::<Value>(text)
         .ok()
@@ -76,7 +76,7 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
         return (!format_ruled(root, ident, &reply)).then(|| format!("is a ruling recorded on no format trigger of {ident} - give the round arbiter's reply to the one make arbiter-ask SUBJECT={ident}-format, as recorded in arbiter.jsonl (old_text_to_arbiter)"));
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
-    let Runs { named, all } = Runs::of(common, ident, text);
+    let Runs { named, all } = Runs::read(common, projects, ident, text);
     let clean = !lines.iter().any(|l| l.ends_with(": BROKEN"))
         && lines.contains(&format!("process-format: {ident} - 0 finding(s)").as_str());
     let earlier = earlier(&all, named.as_deref());
@@ -116,17 +116,7 @@ struct Runs {
 }
 
 impl Runs {
-    fn of(common: &Path, ident: &str, text: &str) -> Self {
-        let home = std::env::var("HOME").unwrap_or_default();
-        Self::read(
-            common,
-            &Path::new(&home).join(".claude/projects"),
-            ident,
-            text,
-        )
-    }
-
-    // [`Runs::of`] with the sessions' transcripts under `projects`.
+    // The runs under `common`, the sessions' transcripts under `projects`.
     fn read(common: &Path, projects: &Path, ident: &str, text: &str) -> Self {
         let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
         let named = bundle_named(text).and_then(|b| b.parent().and_then(run));
@@ -206,7 +196,9 @@ fn prompts(projects: &Path) -> Vec<String> {
             meta["agentType"] == "process-format"
         })
         .map(|p| {
-            l7r_lane::builder_brief::live::prompt(&p.with_extension("").with_extension("jsonl"))
+            l7r_lane_facts::builder_brief::live::prompt(
+                &p.with_extension("").with_extension("jsonl"),
+            )
         })
         .collect()
 }
@@ -450,15 +442,21 @@ fn triage_refusal(root: &Path, path: &Path, text: &str, ident: &str) -> Option<S
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }
 
-// Each refusal of `evidence` for a task naming `ident`; a relative path is read from `root`.
+// Each refusal of `evidence` for a task naming `ident`; a relative path is read from `root`. The sessions' transcripts are under `projects`,
+// a value so that a test never reads the thousands the machine holds.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
-pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<String> {
+pub(super) fn refusals(
+    root: &Path,
+    projects: &Path,
+    ident: &str,
+    evidence: &Evidence,
+) -> Vec<String> {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
     let mut why = Vec::new();
     match read(evidence.format) {
         None => why.push(format!("FORMAT={} reads no file - give the last process-format verdict of the stopping rule's runs", evidence.format)),
         Some(t) => {
-            if let Some(w) = format_refusal(root, ident, &t) {
+            if let Some(w) = format_refusal(root, projects, ident, &t) {
                 why.push(format!("FORMAT={} {w}", evidence.format));
             }
         }
@@ -662,6 +660,7 @@ fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<()
 }
 
 // `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     let (feature, task, format, triage, ruled) = match words {
         [f, t, fo, tr] => (f, t, fo, tr, None),
@@ -678,7 +677,9 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
         return (2, format!("procedure-close: refused - {task}'s line names no one ident in backticks (plan D4)\n"));
     };
     let evidence = Evidence { format, triage };
-    let mut why = refusals(root, &ident, &evidence);
+    let home = std::env::var("HOME").unwrap_or_default();
+    let projects = Path::new(&home).join(".claude/projects");
+    let mut why = refusals(root, &projects, &ident, &evidence);
     let name_of = dir
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())

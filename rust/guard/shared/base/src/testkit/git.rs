@@ -2,13 +2,38 @@
 // not as a parameter of each guard, because every one of the guards' git questions passes one of the two. A test build reads its
 // thread's own environment in the same way (`env::VARS`). No normal build holds a line of this.
 
+use std::cell::Cell;
 use std::path::Path;
+use std::process::{Command, Output};
 
 use crate::tempdir::TempDir;
 use crate::tool::Said;
 
-pub(crate) use l7r_held_git::output;
 pub use l7r_held_git::{dated, sharing, stage};
+
+thread_local! {
+    // The `git` commands answered in memory on this thread ([`asked`]).
+    // PROCESS: NONE - a test-only counter, no process decision lies behind it.
+    static ASKED: Cell<usize> = const { Cell::new(0) };
+}
+
+// How many `git` commands the code under test has asked on this thread that its repositories in memory answered, a fixture's own ([`run`])
+// not among them: a test counts a reader's questions by it, as `spawn::SPAWNED` counts the children it starts.
+#[must_use]
+pub fn asked() -> usize {
+    ASKED.get()
+}
+
+// `said`, counted where it is an answer.
+fn counted<T>(said: Option<T>) -> Option<T> {
+    ASKED.set(ASKED.get() + usize::from(said.is_some()));
+    said
+}
+
+// [`l7r_held_git::output`], counted.
+pub(crate) fn output(cmd: &Command, input: &str) -> Option<Output> {
+    counted(l7r_held_git::output(cmd, input))
+}
 
 fn told(said: l7r_held_git::Said) -> Said {
     Said {
@@ -21,7 +46,7 @@ fn told(said: l7r_held_git::Said) -> Said {
 // `git <args>` in `dir` as this thread's repositories answer it, its last newlines off as `tool::ask` leaves them; None where the thread
 // holds none, and the real git is asked.
 pub(crate) fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
-    l7r_held_git::answer(dir, args).map(told)
+    counted(l7r_held_git::answer(dir, args)).map(told)
 }
 
 // A fixture's own `git -C <repo> <args>`: `init` makes the repository, and the rest is asked of it.

@@ -29,7 +29,9 @@ use std::path::Path;
 use l7r_base::builder_pool;
 use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
-use l7r_lane::tiers::{self, By, HAND_IN_BASE, START_BASE};
+use l7r_lane::{tiers, tiers::By, tiers::START_BASE};
+use l7r_lane_facts::knobs;
+use l7r_lane_facts::knobs::HAND_IN_BASE;
 
 use super::{changed, in_clone, logged, reply, user};
 use crate::git::git;
@@ -173,7 +175,7 @@ fn switch(common: &Path, cwd: &Path, why: &str, now: &str, to: &[(&str, &str)]) 
     let mut out = String::new();
     let mut owed = Vec::new();
     for &(knob, value) in to {
-        match tiers::value(&clone, knob) {
+        match knobs::value(&clone, knob) {
             Ok(stands) if stands == value => {
                 let _ = writeln!(out, "tiers: {knob} is {value} already - left as it is");
             }

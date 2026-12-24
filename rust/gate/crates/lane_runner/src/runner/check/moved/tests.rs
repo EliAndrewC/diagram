@@ -228,7 +228,7 @@ fn a_move_of_documents_alone_leaves_the_runner_running_and_one_of_the_program_re
         who: "test",
         utc: "2026-12-24T12:00:00Z",
     };
-    l7r_lane::tiers::set(clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    l7r_lane::tiers::set(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let own = r#"{"commit": "documents-alone", "dirty": {}}"#;
     let tool = w.common.join("tool");
     std::os::unix::fs::symlink(std::env::current_exe().unwrap(), &tool).unwrap();
@@ -275,7 +275,7 @@ fn staged(w: &World) {
         utc: "2026-12-24T18:30:00Z",
     };
     let clone = w.common.parent().unwrap();
-    l7r_lane::tiers::set(clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    l7r_lane::tiers::set(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
 }
 
 // Catches a promotion that stands still for the tools: while develop's build is owed each step runs, on the build that stands and with
@@ -445,7 +445,7 @@ fn under_a_hold_at_staged_the_check_runner_still_follows_develop() {
         utc: "2026-12-23T12:00:00Z",
     };
     let clone = w.common.parent().unwrap();
-    l7r_lane::tiers::set(clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    l7r_lane::tiers::set(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-12-22T19:24:00Z".to_owned(),
         reason: "validation held".to_owned(),

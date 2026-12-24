@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use l7r_base::builder_pool;
 use l7r_gate_core::program::{answering, LAND, MEASURE};
 use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 
 #[expect(
     clippy::struct_excessive_bools,
@@ -39,7 +40,7 @@ pub struct Env {
     // The program and arguments that apply a done commit onto a handed-out tree uncommitted - the gate binary's `land --carry
     // --no-commit`, given `""` and the sha, run in the tree; empty where the binary is not known.
     pub apply: Vec<String>,
-    // The clone's `hand-in-base` is not `clone` (`l7r_lane::tiers::hand_in_base`; `staged` counts too): a handout is refused while the
+    // The clone's `hand-in-base` is not `clone` (`l7r_lane_facts::knobs::hand_in_base`; `staged` counts too): a handout is refused while the
     // clone's HEAD holds commits its hand-in's base lacks, but at `staged` with a `develop` start (`settled.rs`), and a done commit is
     // carried once `origin/main` holds it.
     pub origin: bool,
@@ -144,9 +145,7 @@ impl Env {
             built: var("BUILT_OK"),
             waits: var("WAITS"),
             repair_hand: var("REPAIR_HAND_OK"),
-            lane_agent: l7r_lane::lane_wake::agent::started_by(Some(&var(
-                l7r_lane::lane_wake::agent::ENV,
-            ))),
+            lane_agent: l7r_lane_facts::agent::started_by(Some(&var(l7r_lane_facts::agent::ENV))),
             session: var("CLAUDE_CODE_SESSION_ID"),
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
             holder_ok: var("HOLDER_OK"),
@@ -171,7 +170,7 @@ pub(super) fn knobs(common: &str, var: &str) -> (bool, bool, String) {
         return (true, false, String::new());
     }
     let common = std::path::Path::new(common);
-    let origin = tiers::hand_in_base(common) != Ok(builder_pool::Base::Clone);
+    let origin = knobs::hand_in_base(common) != Ok(builder_pool::Base::Clone);
     let start = tiers::start_base(common);
     let develop = start == Ok(tiers::Start::Develop);
     let held = tiers::env_refusal(Some(var)).or_else(|| start.err());
@@ -181,7 +180,7 @@ pub(super) fn knobs(common: &str, var: &str) -> (bool, bool, String) {
 // Whether the clone whose git common directory is `common` ("" outside a repository) hands in at `staged`.
 pub fn staged(common: &str) -> bool {
     !common.is_empty()
-        && tiers::hand_in_base(std::path::Path::new(common)) == Ok(builder_pool::Base::Staged)
+        && knobs::hand_in_base(std::path::Path::new(common)) == Ok(builder_pool::Base::Staged)
 }
 
 // The words that ask for the clone's sampler: `measure sampler start` of the program that answers it for the gate binary `exe`

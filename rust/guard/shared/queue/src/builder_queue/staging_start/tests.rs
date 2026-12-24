@@ -6,18 +6,7 @@ use std::path::{Path, PathBuf};
 use super::*;
 use l7r_base::tempdir::TempDir;
 
-fn git(root: &Path, args: &[&str]) -> String {
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
-}
+use crate::testkit::git;
 
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(tag);
@@ -114,7 +103,7 @@ fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
     // about one sha in a hundred abbreviates to ten digits and no letter; a tag of digits stands in for it
     let (_dir, root) = world("staging-start-digits");
     let (_, staging) = three(&root, "- [ ] T02 another task\n");
-    git(&root, &["tag", "1234567", &staging]);
+    git(&root, &["update-ref", "refs/tags/1234567", &staging]);
     filed(&root, &staging, "- [ ] T01 finish what 1234567 began\n");
     assert_eq!(
         staging_start(&root, "9001", &["T01".to_owned()]),

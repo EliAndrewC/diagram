@@ -73,7 +73,7 @@ fn a_green_hand_in_is_promoted_over_a_task_filed_with_its_queue_line_with_stagin
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
@@ -361,6 +361,50 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
     assert!(!held.lines().any(|f| f == "notes/bad.txt"), "{held}");
 }
 
+// A `[blocking]` HAND-IN BUILT ON A CHANGE BEFORE IT, in a snapshot another change turns red. Run on the prefixes that lack what it was
+// built on, it is red for that alone: the red change is ejected, and the blocking one is promoted.
+#[test]
+fn a_blocking_hand_in_is_not_blamed_on_a_prefix_that_lacks_what_it_was_built_on() {
+    let w = World::new("flow-promotion-cure-base");
+    handed(&w.hand_in());
+    let lane = w.lane();
+    let put = |file: &str, text: &str, subject: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        git(&lane, &["rev-parse", "HEAD"])
+    };
+    let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
+    put("notes/bad.txt", "b\n", "901: a change red for good");
+    let tasks = "- [x] T01 [blocking] the lane is broken\n";
+    let blocking = put("specs/901-b/tasks.md", tasks, "901 T01: the blocking work");
+    let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
+        "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    let red = |tree: &Path, _: &str| {
+        let has = |f: &str| tree.join(f).exists();
+        let absent = has("specs/901-b/tasks.md") && !has("notes/base.txt");
+        i32::from(has("notes/bad.txt") || absent)
+    };
+    w.promote_by(&red);
+    w.promote_by(&red);
+    let log = crate::log::read(&w.common).to_vec();
+    let alone = |l: &serde_json::Value| l["event"] == "run" && l["alone"] == true;
+    assert!(log.iter().any(alone), "{log:#?}");
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING), "{log:#?}");
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
+    let has = |f: &str| held.lines().any(|l| l == f);
+    assert!(
+        has("specs/901-b/tasks.md") && has("notes/base.txt"),
+        "{held}"
+    );
+    assert!(!has("notes/bad.txt"), "{held}");
+}
+
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
 // filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
 #[test]
@@ -371,7 +415,7 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
         who: "t",
         utc: "2026-12-22T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let path = format!("{SPEC}/plan.md");
@@ -424,7 +468,7 @@ fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_a
         who: "t",
         utc: "2026-12-24T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     assert!(w.promote());

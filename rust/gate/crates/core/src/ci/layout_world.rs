@@ -56,7 +56,7 @@ pub fn coordinator_tree(checkout: &Path) -> PathBuf {
     coordinator_of(checkout)
 }
 
-// A session clone's repository at `<dir>/.clones/old` (`git init`, its `.git` a directory of its own), holding the event log
+// A session clone's repository at `<dir>/.clones/old` (held in memory, its `.git` a directory of its own), holding the event log
 // `l7r-events/<file>` with `text` and a `task-starts.jsonl`: it shows that no reader takes up a clone left there.
 #[expect(
     clippy::must_use_candidate,
@@ -66,13 +66,7 @@ pub fn stray_clone(dir: &Path, file: &str, text: &str) -> PathBuf {
     let clones = dir.join(".clones");
     let old = clones.join("old");
     std::fs::create_dir_all(&old).unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&old)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    super::fixtures::held(&old, &[]);
     let git = old.join(".git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
     std::fs::write(git.join("l7r-events").join(file), text).unwrap();

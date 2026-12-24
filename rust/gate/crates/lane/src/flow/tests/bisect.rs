@@ -17,7 +17,8 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::tiers::{set, By, REVIEW_TIER};
+use l7r_lane::{tiers::set, tiers::By};
+use l7r_lane_facts::knobs::REVIEW_TIER;
 use serde_json::{json, Value};
 
 use super::{World, DEVELOP, FEATURE, STAGING};

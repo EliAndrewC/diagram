@@ -1,5 +1,6 @@
 // A repeat round's cap: where a unit's rounds are ruled, what restarts the count in a later batch, and the refusal.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -7,6 +8,7 @@ use serde_json::{json, Map, Value};
 use super::super::{arbiter, git_stdout, map_mut, text};
 use super::{open_round, subject_of_path, subject_of_unit, Dispatch, ROUND_CAP, UNIT_FP};
 use l7r_base::pyjson::falsy;
+use l7r_base::work_base;
 
 // The feature directory a unit's rounds are filed and ruled in: that of the feature its count began in (`round_home`, else the state's),
 // so a ruling is read there whatever feature is active. It is looked for in this tree, then in the home tree, where every ruling is
@@ -50,17 +52,17 @@ pub fn unit_rulings(
     out
 }
 
-// The batch a round is counted in: the `origin/main` the clone stands on.
+// The batch a round is counted in: the tip of the branch work is compared with (`l7r_base::work_base`).
 #[must_use]
 pub fn batch_of(root: Option<&Path>) -> String {
     root.map_or_else(String::new, |r| {
-        git_stdout(r, &["rev-parse", "origin/main"])
+        git_stdout(r, &["rev-parse", work_base::of(r)])
     })
 }
 
-// Whether a dispatch in `batch` owes `unit` a fresh count: its last round was counted under another `origin/main`, and its subject itself
-// has moved upstream since (`moved_upstream`). A move of `origin/main` alone is not enough: several sessions land between two rounds, so
-// the cap would seldom fire.
+// Whether a dispatch in `batch` owes `unit` a fresh count: its last round was counted under another tip of that branch, and its subject
+// itself has moved upstream since (`moved_upstream`). A move of the branch alone is not enough: several sessions land between two rounds,
+// so the cap would seldom fire.
 fn new_cause(state: &Value, root: &Path, unit: &str, batch: &str) -> bool {
     let seen = state
         .get("round_batch")
@@ -74,13 +76,43 @@ fn new_cause(state: &Value, root: &Path, unit: &str, batch: &str) -> bool {
         && moved_upstream(root, subject, seen, batch)
 }
 
-// Whether `subject` itself moved upstream between batches `from` and `to`, other than by this clone's own landing. The ref's reflog,
+// Whether `subject` itself moved upstream between batches `from` and `to`, other than by this tree's own work.
+fn moved_upstream(root: &Path, subject: &str, from: &str, to: &str) -> bool {
+    if work_base::of(root) == work_base::DEVELOP {
+        moved_on_develop(root, subject, from, to)
+    } else {
+        moved_on_main(root, subject, from, to)
+    }
+}
+
+// [`moved_upstream`] on `develop`, whose moves say nothing of who made them: whether a commit of `from..to` that this tree did not make
+// changed a file of the subject. The tree's own are the commits its HEAD's reflog says were made in it, known on `develop` by their
+// author's time and their subject, which a hand-in and a filing keep. A `from` git cannot read moves nothing.
+fn moved_on_develop(root: &Path, subject: &str, from: &str, to: &str) -> bool {
+    let made = git_stdout(root, &["log", "-g", "--format=%gs%x01%at %s", "HEAD"]);
+    let own: HashSet<&str> = made
+        .lines()
+        .filter_map(|l| l.split_once('\u{1}'))
+        .filter(|(how, _)| how.starts_with("commit"))
+        .map(|(_, commit)| commit)
+        .collect();
+    let format = "--format=%x01%at %s";
+    let range = format!("{from}..{to}");
+    git_stdout(root, &["log", "--no-merges", "--name-only", format, &range])
+        .split('\u{1}')
+        .filter_map(|c| c.split_once('\n'))
+        .any(|(commit, files)| {
+            !own.contains(commit) && files.lines().any(|p| subject_of_path(p) == subject)
+        })
+}
+
+// [`moved_upstream`] where main is that branch. The ref's reflog,
 // which every worktree of the clone shares, marks this clone's pushes `update by push`. A push is taken to carry this clone's work alone:
 // of about 150 looked at, none carried a commit made elsewhere. Any other entry, such as a fetch or a pull, is another session's work,
 // and counts where it changed a file of the subject. Where the reflog does not reach back to `from` (expired, or no remote tracking log),
 // any change of the subject between the two batches counts, whoever made it. A `from` git cannot read moves nothing, so the cap holds and
 // the round arbiter rules.
-fn moved_upstream(root: &Path, subject: &str, from: &str, to: &str) -> bool {
+fn moved_on_main(root: &Path, subject: &str, from: &str, to: &str) -> bool {
     let common = git_stdout(root, &["rev-parse", "--git-common-dir"]);
     let log = root
         .join(if common.is_empty() { ".git" } else { &common })

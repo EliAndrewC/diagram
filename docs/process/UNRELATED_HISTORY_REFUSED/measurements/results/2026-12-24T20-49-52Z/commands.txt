@@ -1,0 +1,6 @@
+# at 93ebc8ce55
+git worktree list --porcelain | awk '/^worktree/{print $2}' | while read t; do git -C "$t" merge-base HEAD origin/main >/dev/null 2>&1 || echo "$t"; done    # nothing printed: 0 of 77 trees
+cat docs/records/history-rewrite-301/*.md | awk 'NF==2 && length($1)==40 {if ($1==$2) same++; else moved++} END {print same, moved}'    # 3768 3204
+# each of the 3,768 is in `git rev-list origin/main` (compared by its first nine digits), so a tree on the old history has a merge base
+# tried in a scratch repository, git 2.53.0: a branch rewritten from its second commit has a merge base with the old one, and their
+# merge restores the dropped file; two branches with no commit in common are refused by git merge itself

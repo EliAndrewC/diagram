@@ -71,6 +71,7 @@ fn whole(head: &str, items: &[String]) -> String {
 
 #[test]
 fn items_merge_as_a_set_each_side_s_change_kept() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     use super::super::notes::merged;
     let i = |ns: &[u32]| ns.iter().map(|n| item(*n)).collect::<Vec<_>>();
     let base = part(&[1, 2, 3]);
@@ -112,6 +113,7 @@ fn items_merge_as_a_set_each_side_s_change_kept() {
 
 #[test]
 fn a_choice_between_the_sides_stops_naming_it() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     use super::super::notes::merged;
     let stop = |b: &[String], o: &[String], t: &[String]| {
         merged(

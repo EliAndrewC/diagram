@@ -6,11 +6,16 @@ use std::fmt::Write as _;
 use serde_json::{json, Value};
 
 use super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
-use super::{ident_of, new_ground_run, recorded, refusals, scope_at_hand_in, Evidence, Runs};
+use super::{ident_of, new_ground_run, recorded, scope_at_hand_in, Evidence, Runs};
 use l7r_gate_plan::plan::tick_gate;
 
 mod runs;
 mod waivers;
+
+// [`super::refusals`], the sessions' transcripts those the test wrote, never the machine's own.
+fn refusals(root: &std::path::Path, ident: &str, evidence: &Evidence) -> Vec<String> {
+    super::refusals(root, &root.join("projects"), ident, evidence)
+}
 
 // A verdict naming the bundle at `path` saved beside it, as a run's reply is.
 fn judged(path: &std::path::Path) {

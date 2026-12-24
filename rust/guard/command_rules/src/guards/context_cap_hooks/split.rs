@@ -52,7 +52,7 @@ pub(super) fn spawn(input: &Value, tree: &Path) -> Option<(String, String)> {
         "" => "general-purpose",
         k => k,
     };
-    let defined = super::plain(kind) && l7r_lane::builder_brief::defined_check(tree, kind);
+    let defined = super::plain(kind) && l7r_lane_facts::builder_brief::defined_check(tree, kind);
     (!defined).then(|| (kind.to_owned(), field(ti, "prompt").to_owned()))
 }
 
@@ -103,14 +103,14 @@ pub(super) fn code_builder(own: &Path) -> bool {
 
 // The brief of the builder whose own transcript is `own`.
 pub(super) fn brief(own: &Path) -> String {
-    l7r_lane::context::brief(own)
+    l7r_lane_facts::context::brief(own)
 }
 
 // Whether `brief` is a code builder's: a line opening `STOP POINT`, and no claims round's.
 // PROCESS: BUILDER_CONTEXT_CAP.stop_point_split
 pub(super) fn is_code(brief: &str) -> bool {
     !brief.trim_start().starts_with("Run the claims round")
-        && l7r_lane::builder_brief::stop_point(brief)
+        && l7r_lane_facts::builder_brief::stop_point(brief)
 }
 
 // The verdict on a code builder's dispatch of `kind`, its escape read from `text`.

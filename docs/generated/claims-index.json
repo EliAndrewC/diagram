@@ -842,11 +842,11 @@
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3a5eb7c8fc3a2cfc",
-   "0269-what-did-a-shrines-stonework-cost.html": "449729234fda3459"
+   "0269-what-did-a-shrines-stonework-cost.html": "c976b67df4a28fa5"
   },
-  "research": "44105f853832ae65",
+  "research": "8f9cfc509c926fdc",
   "section": "89d06ccda627d84b",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#sanctuary on the axis": {
@@ -1960,9 +1960,9 @@
   "note": "cell and stable on the office side of the divider",
   "pages": {
    "0096-holding-cells-agariya-and-roya.html": "4fc28379c7ed7e0c",
-   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "fd00c68e05397143"
+   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "851a024332926fdd"
   },
-  "research": "10999651eb96d330",
+  "research": "301c75c1b82b87bd",
   "rests": [
    "0096-holding-cells-agariya-and-roya.html:46d27721497d60b0",
    "0096-holding-cells-agariya-and-roya.html:5f4b550c07fe660d",
@@ -4175,9 +4175,9 @@
   "pages": {
    "0108-stables-umaya.html": "9bfefdaec9b14bb4",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html": "48271e1f50314e63",
-   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "fd00c68e05397143"
+   "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "851a024332926fdd"
   },
-  "research": "95aac7d54eb28b1b",
+  "research": "8e14a1aec4259943",
   "section": "85ad9bd2565f0fa8",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"

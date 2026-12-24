@@ -12,34 +12,35 @@ fn put(path: &Path, text: &str) {
 }
 
 fn git(d: &Path, args: &[&str]) {
-    let ok = Command::new("git")
-        .arg("-C")
-        .arg(d)
-        .args([
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "commit.gpgsign=false",
-        ])
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success();
+    let ok = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(d)
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args),
+    )
+    .unwrap()
+    .status
+    .success();
     assert!(ok, "git {args:?}");
 }
 
 #[test]
 fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
     let d = crate::checks::scratch("measure-refile-staging");
-    git(&d, &["init", "-q", "-b", "main"]);
+    l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
     put(&d.join("specs/471-a/tasks.md"), "- [ ] T21 x\n");
     put(&d.join("specs/461-b/tasks.md"), "- [ ] T22 y\n");
     git(&d, &["add", "specs"]);
     git(&d, &["commit", "-qm", "base"]);
-    git(&d, &["checkout", "-qb", "staging"]);
+    git(&d, &["checkout", "-q", "-b", "staging"]);
     put(
         &d.join("specs/471-a/tasks.md"),
         "- [ ] T21 x\n- [ ] T22 z\n",

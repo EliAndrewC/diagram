@@ -26,6 +26,7 @@ l7r_base = { path = "../shared/base" }
 l7r_records = { path = "../shared/records" }
 l7r_hooks = { path = "../shared/hooks" }
 l7r_lane = { path = "../shared/lane" }
+l7r_lane_facts = { path = "../shared/lane_facts" }
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 fancy-regex = "0.14"
@@ -38,6 +39,7 @@ l7r_check_rounds = { path = "../shared/check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "../shared/tree_walk", features = ["test-env"] }
 l7r_hooks = { path = "../shared/hooks", features = ["test-env"] }
 l7r_lane = { path = "../shared/lane", features = ["test-env"] }
+l7r_lane_facts = { path = "../shared/lane_facts", features = ["test-env"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

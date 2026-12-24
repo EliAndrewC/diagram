@@ -28,7 +28,8 @@
 //
 // The next dispatch is the scheduling policy's pick over every queue, lane repair and unlisted task, with its exact `make
 // builder-brief` command ([`crate::builder_queue::dispatch`]). With none to hand out it says why, and the command still ends 0, since
-// the tree is committed.
+// the tree is committed. A builder the lane's runner started is named none ([`RUNNERS_NEXT`]): the runner makes the same pick itself for
+// the freed tree, and ranking every open task held the builder up for 8 to 26 seconds, for a line that it could not act on.
 //
 // What is carried ([`uncarried`], which `make builder-trees` lists after the trees): a done commit waits while its ref stands and the
 // clone's HEAD holds no commit of its author's time and subject. A commit the lane ejected still waits, though the history holds it. `make
@@ -57,6 +58,10 @@ use l7r_gate_task_tree::dones::{
 };
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
+// The next dispatch as a builder that the lane's runner started is told it, where the runner hands out every freed tree.
+// PROCESS: POOL_TREES_KEPT_BUSY.next_named
+const RUNNERS_NEXT: &str =
+    "the lane's runner briefs this tree's next task itself: nothing to dispatch by hand\n";
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "builder-done-message";
 // What git leaves in a tree's git directory while an operation stands unfinished, and its name.
@@ -513,7 +518,13 @@ impl Found {
         if self.timed("marks", ended) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
-        let next = self.timed("next", || (self.doors.next)(p, a.feature));
+        let next = self.timed("next", || {
+            if env.lane_agent && l7r_lane::tiers::run_dispatches(&p.common) {
+                RUNNERS_NEXT.to_owned()
+            } else {
+                (self.doors.next)(p, a.feature)
+            }
+        });
         let out = self.said(sha, &kept, handed_in, &freed.stdout, &next);
         // an agent type the commit adds is not dispatchable by type in the running session
         let out = out + &agents::notice(&(self.doors.git)(&p.clone, &agents::ask(sha)).1);

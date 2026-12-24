@@ -10,6 +10,7 @@
 use std::path::Path;
 
 use crate::tiers;
+use l7r_lane_facts::knobs;
 
 // The crates the switch leaves out, as directories from the repository's top: no gate or guard crate builds on either.
 pub const MAP_CRATES: [&str; 2] = ["rust/mode_a", "rust/phases"];
@@ -18,8 +19,8 @@ pub const MAP_CRATES: [&str; 2] = ["rust/mode_a", "rust/phases"];
 // record that does not read, is `on` - every check whole.
 #[must_use]
 pub fn off_at(path: &Path) -> bool {
-    tiers::common_of(path).is_some_and(|common| {
-        tiers::value(&tiers::clone_of(&common), tiers::MAP_WORK).is_ok_and(|v| v == "off")
+    knobs::common_of(path).is_some_and(|common| {
+        knobs::value(&knobs::clone_of(&common), tiers::MAP_WORK).is_ok_and(|v| v == "off")
     })
 }
 

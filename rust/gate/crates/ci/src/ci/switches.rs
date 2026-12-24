@@ -1,5 +1,5 @@
 // The iteration switches: `docs/settings/switches.json` holds `claims`, `port` and `research`. `research` is read by
-// `l7r_lane::switches`, which takes a missing or malformed entry as `open`. For the other two:
+// `l7r_lane_facts::switches`, which takes a missing or malformed entry as `open`. For the other two:
 //
 // - No file is the defaults, except in a tree of this project, where the file should be: there it closes as a malformed one does,
 //   and says MISSING.
@@ -140,7 +140,7 @@ fn axis(data: &Value, name: &str, allowed: &[&str; 2], default: &str) -> Result<
 
 // The research axis through its one reader, which the guard and the tick share.
 fn research_axis(root: &Path) -> Axis {
-    let r = l7r_lane::switches::research(root);
+    let r = l7r_lane_facts::switches::research(root);
     Axis {
         state: r.state,
         why: r.why,
@@ -221,7 +221,7 @@ pub fn write(
     let allowed = match name {
         "claims" => CLAIMS_STATES,
         "port" => PORT_STATES,
-        "research" => l7r_lane::switches::RESEARCH_STATES,
+        "research" => l7r_lane_facts::switches::RESEARCH_STATES,
         _ => ["", ""],
     };
     if state.is_empty() || !allowed.contains(&state) {
@@ -265,7 +265,7 @@ pub fn write(
 fn knobs(root: &Path) -> serde_json::Map<String, Value> {
     let text = std::fs::read_to_string(root.join(FILE)).unwrap_or_default();
     let data: Value = serde_json::from_str(&text).unwrap_or_default();
-    let list = l7r_lane::tiers::Knobs::of(root);
+    let list = l7r_lane_facts::knobs::Knobs::of(root);
     let named = |k: &String| list.as_ref().map_or(true, |l| l.has(k));
     let held = data.as_object().cloned().unwrap_or_default();
     held.into_iter().filter(|(k, _)| named(k)).collect()

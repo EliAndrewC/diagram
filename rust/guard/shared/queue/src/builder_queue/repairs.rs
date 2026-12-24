@@ -20,7 +20,7 @@
 //    briefed without `REPAIR=`. One made while the batch was still open, before the eject, counts too: it waits for the open batch,
 //    then supersedes the ejected one, and asked against the eject alone the entry would be offered to a fresh builder beside the
 //    work that replaced it.
-// 4. LANDED - every one of its tasks ticked on `origin/main` as the clone last fetched it: a task landed by another road while its
+// 4. LANDED - every one of its tasks ticked on `develop` (`l7r_base::work_base`): a task landed by another road while its
 //    hand-in's batch ran leaves an entry with nothing to repair. Never asked of an arbiter's entry (`why` `arbiter`), whose ruling
 //    may ask a repair of the process, which a tick does not answer; nor of one whose eject found its tasks ticked already
 //    (`ticked`, on the entry or on any of its `eject` lines), since the box ticked at its promotion onto develop and the later
@@ -47,7 +47,7 @@
 //   a fresh builder's;
 // - THE LANE'S RUNNER'S - a runner has started, or will start, its builder ([`runner`]);
 // - HELD, SET ASIDE OR WAITING ON A TOOLING FIX - `make pool-hold TASKS=r<n>`, a remembered `SCHED_OK` while the entry is
-//   unchanged, or a round-arbiter tooling fix open on `origin/main` in its feature ([`set_aside`]);
+//   unchanged, or a round-arbiter tooling fix open on `staging` in its feature ([`set_aside`]);
 // - NOT A BRIEF'S KIND - a kind `make builder-brief` does not take: never offered as a command that refuses. An `integrate` entry
 //   (a push failed twice, a carry stopped in conflict or failed) is briefed as a `fix` ([`Repair::brief_kind`]), read first from
 //   its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the conflict in the
@@ -360,12 +360,11 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 pub fn open(common: &Path) -> Vec<Repair> {
     open_with(
         common,
-        &mut l7r_records::features::tasks::TextsAt::new(common, "origin/main"),
+        &mut l7r_records::features::tasks::TextsAt::new(common, l7r_base::work_base::of(common)),
     )
 }
 
-// [`open`], rule 4 reading `origin/main`'s tasks from `ticks` (a reader of that rev under the same repository): `make lane` passes
-// its own, which has already read most of the features this asks.
+// [`open`], rule 4 reading `develop`'s tasks from `ticks`, a reader of that rev under the same repository.
 #[must_use]
 pub fn open_with(common: &Path, ticks: &mut l7r_records::features::tasks::TextsAt) -> Vec<Repair> {
     let dir = common.join(l7r_base::names::LANE_DIR);
@@ -545,10 +544,10 @@ fn superseded(
     })
 }
 
-// Rule 4: whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main`, each
+// Rule 4: whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `develop`, each
 // feature's tasks text read once into `ticks`. No task is not landed.
 //
-// Each task is read through `origin/main`'s task map: `make task-move` renames a closing feature's open entries alone, so an
+// Each task is read through that branch's task map: `make task-move` renames a closing feature's open entries alone, so an
 // answered or landed one keeps the closed key, and once the closed feature's directory is removed its ticks would read as none and
 // a landed entry would open again. A task the map moves is landed where its successor's box is ticked; one of a closed feature (a
 // feature the map moves tasks out of) that the map leaves, its directory gone, is landed - the move carries every open task, so one
@@ -603,7 +602,7 @@ pub(crate) fn offer_in(held: &[Tree], read: &l7r_lane::lane_wake::Reading) -> Of
             Some(w.to_owned())
         } else if let Some(w) = aside.why(&r) {
             Some(w)
-        } else if l7r_lane::builder_brief::KINDS.contains(&r.brief_kind()) {
+        } else if l7r_lane_facts::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits on its revert on `develop`, an unmerged snapshot on an open taking; one whose handout would
             // apply nothing is passed over naming `make repair-moot`
             staged::waits(&known, &r, open_read(read)).or_else(|| staged::empty_apply(common, &r))

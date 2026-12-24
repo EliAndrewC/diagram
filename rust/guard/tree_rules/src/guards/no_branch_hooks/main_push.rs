@@ -14,7 +14,7 @@ use super::tiers::git_sub;
 use l7r_base::builder_pool::Base;
 use l7r_base::layout;
 use l7r_base::spelled;
-use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 use l7r_tree_walk::tree;
 
 // The escape.
@@ -91,7 +91,7 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
 fn staged(repo: &str) -> bool {
     let at = Path::new(repo);
     at.is_dir()
-        && layout::common_dir(at).is_some_and(|c| tiers::hand_in_base(&c) == Ok(Base::Staged))
+        && layout::common_dir(at).is_some_and(|c| knobs::hand_in_base(&c) == Ok(Base::Staged))
 }
 
 // The first push to main of `cmd` from a staged clone, the shell standing in `standing` ("" where the event named none).

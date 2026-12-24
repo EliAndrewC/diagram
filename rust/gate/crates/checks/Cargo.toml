@@ -37,6 +37,7 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 serde = { workspace = true }

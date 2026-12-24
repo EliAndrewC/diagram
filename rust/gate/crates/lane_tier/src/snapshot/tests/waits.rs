@@ -8,7 +8,7 @@ use super::direct::handed_in;
 use super::*;
 
 // `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
-fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
+pub(super) fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
     keyed(w, &format!("77 {task}"), None, files, built_on)
 }
 
@@ -66,11 +66,11 @@ fn checks(tree: &Path, _: &str) -> i32 {
     ) * 2
 }
 
-fn step_once(w: &World) -> bool {
+pub(super) fn step_once(w: &World) -> bool {
     super::direct::stepped(w, &checks, &|_, _| Ok(()), &|_| Ok(()))
 }
 
-fn ejected(w: &World) -> Vec<String> {
+pub(super) fn ejected(w: &World) -> Vec<String> {
     of(w, "eject")
         .iter()
         .filter_map(|l| l["change"].as_str().map(str::to_owned))
@@ -78,7 +78,7 @@ fn ejected(w: &World) -> Vec<String> {
 }
 
 // The world with feature 77's tasks file on `staging` and `develop`, so a hand-in's box reads; `main` lacks it, as nothing has landed.
-fn world(tag: &str) -> World {
+pub(super) fn world(tag: &str) -> World {
     based(World::new(tag))
 }
 
@@ -556,6 +556,31 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
         .map(|r| (r.from, r.to, r.commit.as_str(), r.own))
         .collect();
     assert_eq!(said, [(0, 1, "ddddddd", false)]);
+}
+
+// A dependent whose dependency's repair was ejected in its turn and never reverted: the mend that stands is named with that repair, which
+// a prefix at the dependent lacks.
+#[test]
+fn a_mend_on_top_of_an_ejected_repair_is_named_with_it() {
+    use crate::snapshot::waits::repaired;
+    let done = |c: &str, detail: &str, of: &str, built_on: &[&str]| serde_json::json!({"event": "done", "handed_in": of.is_empty(), "commit": c, "detail": detail, "repair_of": of, "built_on": built_on});
+    let pool = vec![
+        done("aaaaaaa", "77 T58", "", &[]),
+        done("bbbbbbb", "77 T62", "", &["aaaaaaa"]),
+        done("ccccccc", "main r1", "r1", &[]),
+        done("ddddddd", "main r2", "r2", &[]),
+    ];
+    let chain = ["bbbbbbb", "ccccccc", "ddddddd"].map(str::to_owned);
+    let lane = [
+        serde_json::json!({"event": "eject", "change": "aaaaaaa", "repair": "r1"}),
+        serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}),
+        serde_json::json!({"event": "eject", "change": "ccccccc", "repair": "r2"}),
+    ];
+    let none = Path::new("/nonexistent");
+    let named = repaired(none, none, &chain, &pool.into(), &lane);
+    assert_eq!(named.len(), 1, "{named:?}");
+    assert_eq!((named[0].from, named[0].to), (0, 2));
+    assert_eq!(named[0].under, [(1, chain[1].clone())]);
 }
 
 // A blocking hand-in between a waiting dependent and its dependency's repair. The whole tip holds the repair, so nothing waits

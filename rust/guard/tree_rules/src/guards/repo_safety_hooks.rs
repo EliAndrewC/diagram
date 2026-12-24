@@ -51,6 +51,7 @@ fn at_pos(tail: &str) -> Regex {
 
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| re(r#"'[^']*'|"[^"]*""#));
 // PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused
+// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it
 static FORCE: LazyLock<[Regex; 2]> = LazyLock::new(|| {
     [
         at_pos(r"git\b[^\n;|&]*\bpush\b[^\n;|&]*(?:--force(?:-with-lease)?|(?<![\w-])-f(?![\w-]))"),

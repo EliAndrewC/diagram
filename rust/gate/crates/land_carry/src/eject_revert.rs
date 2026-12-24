@@ -57,7 +57,7 @@ use std::path::Path;
 use l7r_gate_task_base::held::REFS as DONE_REFS;
 use l7r_lane::lane_log::write;
 use l7r_lane::repair_type::{INTEGRATE, WHY_ON_TOP};
-use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_lane_facts::ref_names::TASK_BRANCHES;
 use serde_json::{json, Value};
 
 use super::branches::{self, short, Swap};

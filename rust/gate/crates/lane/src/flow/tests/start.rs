@@ -107,8 +107,8 @@ fn made() -> TempDir {
         who: "t",
         utc: "2026-12-13T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    let clone = l7r_lane_facts::knobs::clone_of(&common);
+    l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let tree: PathBuf = dir.join("t01");
     git(
         &root,

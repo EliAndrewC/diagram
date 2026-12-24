@@ -16,7 +16,7 @@ fn validation_switched_off_reads_off_and_its_queue() {
     lines(dir.path(), &[batch]);
     put(
         dir.path(),
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": AT}}).to_string(),
     );
     assert_eq!(

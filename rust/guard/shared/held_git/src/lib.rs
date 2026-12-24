@@ -66,11 +66,14 @@ fn now() -> u64 {
     GIVEN.get().unwrap_or_else(|| clock().as_secs())
 }
 
-// The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>`; None where it sets none.
+// The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>` or as [`dates::zoned`] reads it; None where it sets none.
 fn date_of(cmd: &Command) -> Option<u64> {
     let mut set = cmd.get_envs().filter(|(k, _)| *k == "GIT_COMMITTER_DATE");
     let date = set.next()?.1?.to_str()?;
-    date.strip_prefix('@')?.split(' ').next()?.parse().ok()
+    match date.strip_prefix('@') {
+        Some(at) => at.split(' ').next()?.parse().ok(),
+        None => Some(dates::zoned(date)),
+    }
 }
 
 // `repos` themselves, also after a command they do not know stopped a test while they were held.
@@ -166,7 +169,9 @@ fn placed<'a>(dir: &Path, args: &'a [&'a str]) -> (PathBuf, &'a [&'a str]) {
                 more
             }
             // no path a test names holds a pattern's letters
-            ["-c", _, more @ ..] | ["--literal-pathspecs", more @ ..] => more,
+            ["-c", _, more @ ..] | ["--literal-pathspecs" | "--no-optional-locks", more @ ..] => {
+                more
+            }
             _ => return (at, rest),
         };
     }
@@ -398,9 +403,10 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         }
         _ if between(rest) => asked(dir, words)?,
         ["patch-id", "--stable"]
-        | ["cat-file", "--batch" | OBJECT | OBJECT_KIND]
+        | ["cat-file", "--batch" | "--batch-check" | OBJECT | OBJECT_KIND]
         | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
+        | ["hash-object", "-w", "--stdin-paths"]
         | ["update-index", "--index-info"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
         ["cat-file", "commit", _]
@@ -419,6 +425,14 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             said
         })?,
         // the revisions on its stdin are read as those it names
+        ["log", asks @ ..] if asks.contains(&"--stdin") => asked(
+            dir,
+            &words
+                .iter()
+                .copied()
+                .chain(input.lines())
+                .collect::<Vec<_>>(),
+        )?,
         ["rev-list", "--stdin", ..] => {
             let named = words.iter().copied().filter(|w| *w != "--stdin");
             asked(dir, &named.chain(input.lines()).collect::<Vec<_>>())?
@@ -460,9 +474,16 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         let from = from_top(repo, at);
         match words[0] {
             "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
+            "cat-file" if words[1] == "--batch-check" => said(repo.batch_sizes(input)),
             "cat-file" => said(repo.batch_check(input, words[1] == OBJECT_KIND)),
             "diff-tree" => said(repo.changed_by_each(words, input)),
-            "hash-object" => repo.hash_each(&from, input),
+            "hash-object" => {
+                let said = repo.hash_each(&from, input);
+                if said.ok() && words.contains(&"-w") {
+                    input.lines().for_each(|p| drop(repo.keep_file(&from, p)));
+                }
+                said
+            }
             "patch-id" => said(read::patch_ids(input)),
             _ => repo.index_info(input),
         }

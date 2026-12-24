@@ -56,8 +56,9 @@
 use std::path::{Path, PathBuf};
 
 use l7r_lane::lane_wake::silent::repair_of;
-use l7r_lane::lane_wake::{agent, INFO};
+use l7r_lane::lane_wake::INFO;
 use l7r_lane::pool_hold::run::Run;
+use l7r_lane_facts::agent;
 use l7r_queue::builder_queue::{policy, Idle, Verdict};
 use l7r_queue::handout::idle::stopped::Stopped;
 use serde_json::{json, Value};
@@ -356,7 +357,7 @@ fn next_as(
             mv["released"] = json!(t.to_string_lossy());
         }
         // a launch's end (its tree released or kept) is said every time, a brief's refusal once, past the bound
-        let stands = u.step == launch::BRIEF && l7r_lane::builder_brief::stands(&why);
+        let stands = u.step == launch::BRIEF && l7r_lane_facts::builder_brief::stands(&why);
         if stands {
             mv[refused::STANDS] = json!(true);
         }

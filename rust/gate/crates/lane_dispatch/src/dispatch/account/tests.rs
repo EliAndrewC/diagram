@@ -71,7 +71,7 @@ fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     // at a dispatch with no transcripts named, nothing is spent: the same key
     assert_eq!(super::at_dispatch(&common, &home(&common)).unwrap(), c);
     // a knob that takes no words names no other account
-    assert!(super::words_of(l7r_lane::tiers::Takes::Seconds).is_empty());
+    assert!(super::words_of(l7r_lane_facts::knobs::Takes::Seconds).is_empty());
     assert_eq!(c.vars(), ["ANTHROPIC_API_KEY", "ANTHROPIC_CUSTOM_HEADERS"]);
     let shown = format!("{c:?}");
     assert!(!shown.contains("sk-"), "{shown}");
@@ -234,7 +234,7 @@ fn a_launch_on_a_key_records_its_account() {
         ("P", &Chosen::inherit()),
     )
     .ok();
-    let text = std::fs::read_to_string(l7r_lane::lane_wake::launched::path(&common)).unwrap();
+    let text = std::fs::read_to_string(l7r_lane_facts::launched::path(&common)).unwrap();
     let lines: Vec<serde_json::Value> = text
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -302,7 +302,7 @@ fn a_key_s_spend_is_its_launches_transcripts_this_month() {
     )
     .unwrap();
     std::fs::write(dir.join("notes.txt"), "x").unwrap();
-    let launched = l7r_lane::lane_wake::launched::path(&common);
+    let launched = l7r_lane_facts::launched::path(&common);
     std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
     let line = |utc: &str, account: &str| {
         json!({"utc": utc, "tree": "/diagram/.worktrees/b1", "account": account}).to_string()

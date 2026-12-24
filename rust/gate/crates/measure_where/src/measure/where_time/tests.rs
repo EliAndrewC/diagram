@@ -513,12 +513,7 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
 )]
 fn the_columns_book_make_runs_compile_and_until() {
     let d = crate::checks::scratch("measure-where-columns");
-    let ok = std::process::Command::new("git")
-        .args(["init", "-q"])
-        .current_dir(&d)
-        .status()
-        .unwrap();
-    assert!(ok.success());
+    l7r_gate_core::ci::fixtures::held(&d, &[]);
     put(&d, "specs/901-s/tasks.md", "- [ ] T05\n- [ ] T06\n");
     put(
         &d,
@@ -753,12 +748,7 @@ fn a_start_undone_opens_no_window() {
 #[test]
 fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     let d = crate::checks::scratch("measure-where-pool");
-    let ok = std::process::Command::new("git")
-        .args(["init", "-q"])
-        .current_dir(&d)
-        .status()
-        .unwrap();
-    assert!(ok.success());
+    l7r_gate_core::ci::fixtures::held(&d, &[]);
     put(&d, "specs/901-s/tasks.md", "- [ ] T05\n- [ ] T06\n");
     put(
         &d,

@@ -29,20 +29,20 @@ pub const CONVERSION: &str = "process-decision-conversion";
 const DOCS: &str = "docs";
 
 // Whether a task's `line` says its change compiles nothing: its kind tag `docs`, the conversion's procedure tag, or a measurement
-// (read as the policy's class reads one and briefed KIND=measurement, `l7r_lane::builder_brief::measurement`), whatever its kind tag,
+// (read as the policy's class reads one and briefed KIND=measurement, `l7r_lane_facts::builder_brief::measurement`), whatever its kind tag,
 // which names the kind of its follow-up's change: a measurement runs develop's tools on records, and one that needs a build hands
 // back and is turned back ([`BACK`]).
 #[must_use]
 pub fn line(line: &str) -> bool {
     let docs = matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
     docs || l7r_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
-        || l7r_lane::builder_brief::measurement(line).is_some()
+        || l7r_lane_facts::builder_brief::measurement(line).is_some()
 }
 
 // The light builders' count recorded in a test's clone, beside whatever its record holds.
 #[cfg(test)]
 pub(crate) fn record(common: &Path, count: usize) {
-    let at = l7r_lane::tiers::clone_of(common).join(l7r_lane::switches::FILE);
+    let at = l7r_lane_facts::knobs::clone_of(common).join(l7r_lane_facts::switches::FILE);
     let read = std::fs::read_to_string(&at).unwrap_or_else(|_| "{}".to_owned());
     let mut all: Value = serde_json::from_str(&read).unwrap();
     all[l7r_lane::tiers::BUILDERS_LIGHT] = serde_json::json!({ "state": count.to_string() });
@@ -113,7 +113,7 @@ impl Lights {
     // Whether every one of `tasks` of feature `key` only ticks others, read at any light count: the session's `make tick`, no builder's.
     #[must_use]
     pub fn ticks(&self, key: &str, tasks: &[String]) -> bool {
-        let tick = |l: String| l7r_lane::builder_brief::tick_only(&l);
+        let tick = |l: String| l7r_lane_facts::builder_brief::tick_only(&l);
         tasks.iter().all(|t| self.line_of(key, t).is_some_and(tick))
     }
 
@@ -185,7 +185,7 @@ pub fn fresh(layout: &Layout, trees: &[Tree]) -> PathBuf {
 // would be made ([`fresh`]); none at the light count. The set starts with no tree, so an empty pool is room, as no Rust set's is.
 #[must_use]
 pub fn room(common: &Path, trees: &[Tree], lights: usize) -> Option<PathBuf> {
-    if held(common, Path::new("/proc"), trees).len() >= lights {
+    if held(common, Path::new(crate::handout::idle::PROC), trees).len() >= lights {
         return None;
     }
     let free = trees

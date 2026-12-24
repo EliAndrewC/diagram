@@ -11,7 +11,7 @@ const OWED_WOKE: &str = r#"{"utc": "2026-11-28T03:00:20Z", "event": "owed", "bat
 
 fn runner(common: &std::path::Path, state: &str) {
     put(
-        &super::coordinator(common).join(l7r_lane::switches::FILE),
+        &super::coordinator(common).join(l7r_lane_facts::switches::FILE),
         &format!(r#"{{"lane-dispatch": {{"state": "{state}"}}}}"#),
     );
 }
@@ -397,7 +397,7 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     let lock = std::fs::File::create(
         common
             .join("l7r-lane")
-            .join(l7r_lane::lane_wake::RUNNER_LOCK),
+            .join(l7r_lane_facts::runner::RUNNER_LOCK),
     )
     .unwrap();
     assert!(l7r_base::tool::flock(&lock, "-x"));
@@ -433,7 +433,7 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     drop(lock);
 }
 
-// A fix-up's `fixup` line makes it the runner's only while the lane's runner lives (its lock, `lane_wake::RUNNER_LOCK`) and until an
+// A fix-up's `fixup` line makes it the runner's only while the lane's runner lives (its lock, `l7r_lane_facts::runner::RUNNER_LOCK`) and until an
 // UNBUILT `owed` line of its batch (`stuck::reowe`, which names no repair). A runner dead or stopped with `NOW=1` mid head start
 // writes no `linted` or `owed` line naming it, and nothing else gives the repair back.
 #[test]
@@ -448,7 +448,7 @@ fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch
     let lock = std::fs::File::create(
         common
             .join("l7r-lane")
-            .join(l7r_lane::lane_wake::RUNNER_LOCK),
+            .join(l7r_lane_facts::runner::RUNNER_LOCK),
     )
     .unwrap();
     assert!(l7r_base::tool::flock(&lock, "-x"));

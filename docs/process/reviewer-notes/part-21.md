@@ -68,3 +68,11 @@ The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: a
 A message of the coordinating session that names a problem, its own slowness included, says in the same message what mends it: the fix in hand, the task filed, or why nothing is owed.
 **What stood on 2026-12-24**: the Stop hook reads the final message by lists of words, for a promise put off, a standing change and a question, and only what they hit goes to a reader (`GM_ESCALATIONS_FILTERED`). A fault admitted with no promise beside it matches none, and passed. The session's "about 20 minutes" was wrong as well: the builder's report was written at 2:11 PM, the arbiter was asked at 2:15, and the hand-in was through by 2:23.
 **The reviewer's look**: in the day's messages to the GM, each problem named, and beside it a fix, a task or a reason; the ones with none, with what became of them. Of the check once it is built: what it held, how many of those were right, and the turns it cost.
+
+<!-- item: RN-263 -->
+The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: the coordinating session ends the sessions it started without asking (RN-263)", from "Why are you not allowed to end another Claude session".
+
+The coordinating session ends an agent or a session it started whenever its judgment says so, and never asks the GM for leave: that is the orchestrator's work.
+**What stood on 2026-12-24**: no rule of the project forbade it. The session had kept a rule of its own, "never kill a claude process", after a day when it ended its own process by a parent pid it had looked up, and had carried it on as if it were a permission. A duplicate session it had started by mistake held 23 minutes of compile places meanwhile.
+**What stays**: a process is ended only once its tree and command line were read; the GM's own sessions, Host's and another project's are not the coordinating session's to end; committed work is kept as a bundle first.
+**The reviewer's look**: in the messages to the GM, each request for leave; the ones for what is the coordinating session's own work, with what waited meanwhile.

@@ -34,7 +34,7 @@ pub struct Reads {
     // The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`l7r_lane::task_refs::read`]); a
     // read that failed, none.
     pub refs: BTreeSet<String>,
-    on_main: std::cell::OnceCell<BTreeSet<String>>,
+    on_develop: std::cell::OnceCell<BTreeSet<String>>,
     // The lane's log by the commits its lines name ([`l7r_lane::lane_log::Mentions`]), built the first time a board asks.
     index: std::cell::OnceCell<l7r_lane::lane_log::Mentions>,
     // The repairs a `moot` line answers and each repair's `done` commits, from the pool's log in one pass the first time a board asks
@@ -79,7 +79,7 @@ impl Reads {
             all,
             fix_ups: read.done_lines().hand_ins(true),
             refs,
-            on_main: std::cell::OnceCell::new(),
+            on_develop: std::cell::OnceCell::new(),
             index: std::cell::OnceCell::new(),
             answered: std::cell::OnceCell::new(),
             dones: std::cell::OnceCell::new(),
@@ -106,7 +106,7 @@ impl Reads {
     }
 
     // Whether the repair `r` is answered: a `moot` line of the pool's log answers it ([`l7r_lane::lane_log::mooted`]), or a `done`
-    // line answering it names a commit `origin/main` holds ([`l7r_lane::lane_log::answered_on_main`]) - their rules, over the pool's
+    // line answering it names a commit `develop` holds ([`l7r_lane::lane_log::answered_on_main`]) - their rules, over the pool's
     // log gathered once a ranking, since a pass of it for each ejected hand-in is a large part of a ranking's work.
     fn answered(&self, clone: &Path, r: &str) -> bool {
         let (moots, answers) = self.answered.get_or_init(|| {
@@ -127,7 +127,7 @@ impl Reads {
             && (moots.contains(r)
                 || answers
                     .get(r)
-                    .is_some_and(|cs| cs.iter().any(|c| self.on_main(clone, c))))
+                    .is_some_and(|cs| cs.iter().any(|c| self.on_develop(clone, c))))
     }
 
     // The pool log's `done` lines read once a ranking ([`Reads`]' `dones`).
@@ -232,7 +232,7 @@ impl Reads {
             return;
         };
         let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-        if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
+        if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
             return;
         }
         let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
@@ -338,10 +338,10 @@ impl Reads {
         }
     }
 
-    // Whether `origin/main` holds `c`, a commit of a `done` line answering a repair: every such commit asked in one
+    // Whether `develop` holds `c`, a commit of a `done` line answering a repair: every such commit asked in one
     // [`held_by`] the first time, none where no board asks.
-    fn on_main(&self, clone: &Path, c: &str) -> bool {
-        self.on_main
+    fn on_develop(&self, clone: &Path, c: &str) -> bool {
+        self.on_develop
             .get_or_init(|| {
                 let asked: Vec<&str> = self
                     .pool
@@ -349,7 +349,7 @@ impl Reads {
                     .filter(|l| l["event"] == "done" && l["repair_of"].as_str().is_some())
                     .filter_map(|l| l["commit"].as_str())
                     .collect();
-                held_by(clone, &asked, "refs/remotes/origin/main")
+                held_by(clone, &asked, l7r_base::work_base::of(clone))
             })
             .contains(c)
     }
@@ -518,7 +518,7 @@ pub(super) fn promoted(
     ticked: &BTreeSet<String>,
     waits: bool,
 ) -> BTreeSet<String> {
-    if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
+    if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
         return ticked.clone();
     }
     if !waits {
@@ -674,7 +674,7 @@ pub const STAGING: &str = l7r_base::names::STAGING;
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     // a task that is a file of its own is read with the feature's lists and plan (498 T07)
     let filed = task_view::adds_to(name);
     if !staged {
@@ -707,7 +707,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 #[must_use]
 pub fn done_text(dir: &Path) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     if !staged {
         return l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     }
@@ -727,7 +727,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         return Vec::new();
     };
     let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     if !staged {
         return dirs
             .iter()

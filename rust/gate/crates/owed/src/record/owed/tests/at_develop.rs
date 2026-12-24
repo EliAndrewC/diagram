@@ -2,12 +2,19 @@
 // count there though one stands. `--unanswered` gives, on its second line, the words the lane reads and the files that differ, and
 // marks the unit, so that the refusal says why.
 
+use std::path::Path;
+
 use l7r_gate_core::record::units::AT_DEVELOP;
 
-use super::{git, put, record, run, store, units, write_answer};
+use super::{git, held, put, run, store, units, write_answer};
 use crate::record::testkit::NOTES;
 
 const DEVELOP: &str = "refs/heads/develop";
+
+// `--unanswered` as the lane's batch asks it, a landing's empty base handed to it.
+fn unanswered(root: &Path) -> String {
+    l7r_gate_core::delta_base::with("", || run(root, &["--unanswered"]).stdout)
+}
 
 // The note `k` with the link `href`: the quote-check unit on it owed against the base's.
 fn note(href: &str) -> String {
@@ -17,7 +24,7 @@ fn note(href: &str) -> String {
 // The record with HEAD holding the note at `e.org/b` (the batch's older content) and `develop` one commit on, at `e.org/c`; the
 // base's commit.
 fn frozen_before(tag: &str) -> (crate::checks::TempDir, String) {
-    let root = record(tag);
+    let root = held(tag);
     let base = git(&root, &["rev-parse", "HEAD"]);
     put(&root, NOTES, &note("https://e.org/b"));
     super::commit(&root, "the batch's content");
@@ -32,7 +39,7 @@ fn frozen_before(tag: &str) -> (crate::checks::TempDir, String) {
 #[test]
 fn a_unit_answered_only_at_develop_s_content_is_said_so_naming_the_file() {
     let (root, base) = frozen_before("owed-at-develop");
-    let before = run(&root, &["--unanswered"]).stdout;
+    let before = unanswered(&root);
     assert!(before.contains("quote-check:0094#k"), "{before}");
     assert!(!before.contains(AT_DEVELOP), "{before}");
     // every unit answered at develop's content
@@ -41,7 +48,7 @@ fn a_unit_answered_only_at_develop_s_content_is_said_so_naming_the_file() {
     for u in &theirs {
         write_answer(&s, &u.slug, &u.fingerprint, "ok", None).unwrap();
     }
-    let said = run(&root, &["--unanswered"]).stdout;
+    let said = unanswered(&root);
     let lines: Vec<&str> = said.lines().collect();
     assert!(lines[0].starts_with("record-owed: "), "{said}");
     // the second line, which a refusal's row keeps (its first three lines), names the file the runner reads
@@ -55,5 +62,5 @@ fn a_unit_answered_only_at_develop_s_content_is_said_so_naming_the_file() {
     );
     // no develop: nothing said of it
     git(&root, &["update-ref", "-d", DEVELOP]);
-    assert!(!run(&root, &["--unanswered"]).stdout.contains(AT_DEVELOP));
+    assert!(!unanswered(&root).contains(AT_DEVELOP));
 }

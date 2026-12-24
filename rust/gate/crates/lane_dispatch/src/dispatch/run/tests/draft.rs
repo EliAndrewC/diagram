@@ -141,7 +141,7 @@ fn a_draft_whose_check_runs_past_its_bound_is_ended_and_its_end_says_so() {
     assert_eq!(made[0]["why"], OVERDUE);
     let proc = &crate::dispatch::proc();
     let pid = u64::from(w.builder);
-    assert!(!l7r_lane::lane_wake::agent::lives(proc, pid, MARK));
+    assert!(!l7r_lane_facts::agent::lives(proc, pid, MARK));
     let late = "2030-01-01T00:00:00Z";
     let ends = ended(&w.common, &crate::dispatch::tests::no_env, late, proc);
     let line = ends[0]["line"].as_str().unwrap();
@@ -161,7 +161,7 @@ fn a_make_that_ended_as_it_was_read_is_no_live_check() {
     std::fs::create_dir_all(&own).unwrap();
     std::fs::create_dir_all(&tree).unwrap();
     std::os::unix::fs::symlink(&tree, own.join("cwd")).unwrap();
-    let marker = format!("{}={MARK}\0", l7r_lane::lane_wake::agent::ENV);
+    let marker = format!("{}={MARK}\0", l7r_lane_facts::agent::ENV);
     std::fs::write(own.join("environ"), marker).unwrap();
     std::fs::write(own.join("cmdline"), "make\0").unwrap();
     let stat = |rest: &str| std::fs::write(own.join("stat"), format!("41 (make) S{rest}")).unwrap();

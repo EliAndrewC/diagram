@@ -29,7 +29,7 @@ use super::promotion;
 use crate::lines::STOPPED;
 
 // The `why` of each `owed` line that reports a stall, which wakes a quiet wait only with nothing alive working the lane.
-pub const STALLS: [&str; 2] = [l7r_lane::lane_wake::heartbeat::WHY, promotion::FROZEN];
+pub const STALLS: [&str; 1] = [l7r_lane::lane_wake::heartbeat::WHY];
 
 // What a quiet wait asks beside the log, handed in so a test drives it.
 #[derive(Clone, Copy)]

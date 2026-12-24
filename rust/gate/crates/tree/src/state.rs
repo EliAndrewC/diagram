@@ -199,7 +199,7 @@ fn lane_run(root: &Path, run: &Run) -> bool {
 }
 
 // Whether the lane's log has a `batch` line for `batch` with no `landed` or `stop` of it after. A `stop` marked open
-// (`lane_log::OPEN_FIELD`) ends nothing: it holds a change, not the batch. A line that does not parse is skipped, as the lane skips it.
+// (`l7r_lane_facts::runner::OPEN_FIELD`) ends nothing: it holds a change, not the batch. A line that does not parse is skipped, as the lane skips it.
 // The log is read here because the lane crate builds on this one.
 fn batch_open(common: &Path, batch: &str) -> bool {
     let text = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
@@ -211,7 +211,7 @@ fn batch_open(common: &Path, batch: &str) -> bool {
         if line["batch"] == batch {
             match line["event"].as_str().unwrap_or_default() {
                 "batch" => open = true,
-                "stop" if line[l7r_lane::lane_log::OPEN_FIELD] == true => open = true,
+                "stop" if line[l7r_lane_facts::runner::OPEN_FIELD] == true => open = true,
                 "landed" | "stop" => open = false,
                 _ => {}
             }
@@ -225,7 +225,7 @@ fn batch_open(common: &Path, batch: &str) -> bool {
 fn runner_started(common: &Path, me: u32) -> bool {
     let lock = common.join("l7r-lane/lane.lock");
     // the probe shared with the guards
-    let held = l7r_lane::lane_wake::runner_lives(common);
+    let held = l7r_lane_facts::runner::runner_lives(common);
     let holder = std::fs::read_to_string(&lock)
         .ok()
         .and_then(|t| t.trim().parse::<u32>().ok());

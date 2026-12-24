@@ -43,3 +43,19 @@ And a few minutes later:
 The GM, 2:29 PM ET, after the session wrote of a held tree "That was too slow on my part" and proposed nothing:
 
 > Also, if something has to wait 20 minutes for its ruling and it was too slow on your part, then what is the tooling fix that we are going to make in order to have that not happen in the future? And do we need to expand our checks of your messages? 'Cause we have stop hooks that I think run our messages through a separate LLM checker to specifically ask whether you have promised to do something without filing a task for it. And so, does that need to be widened? Because I'm surprised and considered a problem that you clearly identified a problem, and then there was no proposed fix for it or anything. You know?
+
+## 2026-12-24: the coordinating session ends the sessions it started without asking (RN-263)
+
+The GM, about 3:05 PM ET, after the session asked leave to end a duplicate session of its own:
+
+> Why are you not allowed to end another Claude session on your own? If it's an agent that you started, then why is that not okay? Your job is the orchestrator. That's a key part of your responsibilities. You shouldn't have to ask me.
+
+And two minutes on:
+
+> What do we need to do in order to make it clear for the next time this comes up that you don't need to ask me in the future?
+
+## 2026-12-24: a fix of a flaky test put onto develop at once (526 T42)
+
+The GM, 2:28 PM ET, as the task's line records it:
+
+> if we have failing flaky tests, can we expedite getting the changes actually on to develop when they are critical showstopper bugs that are ruining our ability to have good throughput?

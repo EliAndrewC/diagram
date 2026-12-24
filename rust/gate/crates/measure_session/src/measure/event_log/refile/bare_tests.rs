@@ -37,7 +37,7 @@ fn line(id: &str, by: &str, task: &str, t: &str) -> String {
 
 #[test]
 fn a_bare_id_one_other_feature_has_moves_there_once() {
-    let d = crate::checks::scratch("measure-refile-bare");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bare");
     put(&d.join("specs/461-b/tasks.md"), "- [ ] T01 x\n");
     put(
         &d.join("specs/462-e/tasks.md"),

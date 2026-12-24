@@ -168,6 +168,17 @@ pub fn parse(text: &str) -> Vec<Scope> {
     out
 }
 
+// The pauses of a wait that looks again and again: 1 ms, then twice the last, up to `most_ms`, so a wait that is short ends soon
+// after its event and a long one costs few looks.
+pub fn looks(most_ms: u64) -> impl FnMut() -> Duration {
+    let mut next = 1;
+    move || {
+        let pause = Duration::from_millis(next);
+        next = (next * 2).min(most_ms);
+        pause
+    }
+}
+
 // `argv` run with its standard output read, killed with its process group past `timeout`: the output, or why there is none.
 //
 // # Errors
@@ -190,10 +201,11 @@ pub fn call(argv: &[String], timeout: Duration) -> Result<String, String> {
         text
     });
     let deadline = Instant::now() + timeout;
+    let mut looks = looks(20);
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break Some(status),
-            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)),
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(looks()),
             _ => break None,
         }
     };

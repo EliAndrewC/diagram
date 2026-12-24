@@ -469,6 +469,7 @@ fn a_commands_task_is_its_t() {
 // A `make closing-checks` call that names its own `T=` says so (`own_t`), since the static-runs guard counts its run by the line
 // that its script writes under that task, and a call with none by its own line.
 // Asserts HOOK_EVENTS_LOGGED.line_fields.
+// Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn a_closing_run_with_its_own_t_says_so() {
     for (command, want) in [

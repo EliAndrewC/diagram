@@ -145,7 +145,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     };
     let picks = ["495 T40".to_owned()];
     let at = |utc: &str| live.pick(&picks, l7r_base::iso::parse(utc).unwrap(), 600.0);
-    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::RUNNER_LOCK), 1.0);
+    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0);
     let held = held.unwrap().unwrap();
     assert_eq!(at("2026-12-19T19:56:59Z"), None);
     let f = at("2026-12-19T19:57:00Z").unwrap();

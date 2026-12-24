@@ -171,7 +171,7 @@ fn home_log() -> String {
 
 #[test]
 fn the_tools_refresh_s_lines_move_to_their_owner_once() {
-    let d = crate::checks::scratch("measure-refile-tools");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-tools");
     put(&d.join("specs/358-a/tasks.md"), "- [ ] T01 x\n");
     put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 tools\n");
     let ev = d.join("events");
@@ -246,7 +246,7 @@ fn the_tools_refresh_s_lines_move_to_their_owner_once() {
 
 #[test]
 fn no_owner_feature_here_moves_nothing() {
-    let d = crate::checks::scratch("measure-refile-tools-none");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-tools-none");
     put(&d.join("specs/358-a/tasks.md"), "- [ ] T01 x\n");
     let ev = d.join("events");
     let line = phase(

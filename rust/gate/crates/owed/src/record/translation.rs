@@ -71,12 +71,17 @@ fn cache_path(delta: &mut Delta) -> std::path::PathBuf {
         .join("translation-pairs.json")
 }
 
-fn parser_key() -> String {
-    let mut bytes = CACHE_VERSION.as_bytes().to_vec();
-    for source in PARSER_SOURCES {
-        bytes.extend(source.as_bytes());
-    }
-    sha1::hex(&bytes).chars().take(12).collect()
+// The build's own parser, by its sources: the same for the whole of a process, so worked out once in it.
+fn parser_key() -> &'static str {
+    // PROCESS: NONE - a hash kept for the process, no process decision lies behind it.
+    static KEY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        let mut bytes = CACHE_VERSION.as_bytes().to_vec();
+        for source in PARSER_SOURCES {
+            bytes.extend(source.as_bytes());
+        }
+        sha1::hex(&bytes).chars().take(12).collect()
+    });
+    &KEY
 }
 
 fn walk_notes(dir: &Path, rel: &str, out: &mut Vec<String>) {
@@ -311,13 +316,13 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
     let at_base = if base.is_empty() {
         Vec::new()
     } else {
-        record_pairs(delta, Some(&base), &parser, &mut cache)?
+        record_pairs(delta, Some(&base), parser, &mut cache)?
     };
     let held: HashSet<Place> = at_base.iter().flat_map(places).collect();
     let then: HashSet<(String, String)> = at_base.into_iter().map(|(k, _)| k).collect();
     let files = record_files(delta, None)?;
-    let now = pairs_in(&files, &parser, &mut cache);
-    let since = answered::changed(delta, &files, &now, &then, &parser, &mut cache);
+    let now = pairs_in(&files, parser, &mut cache);
+    let since = answered::changed(delta, &files, &now, &then, parser, &mut cache);
     if cache.len() != size {
         save_cache(&path, &cache);
     }

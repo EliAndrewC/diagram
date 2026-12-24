@@ -230,7 +230,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert_ne!(again.sent.pid, built.sent.pid);
     assert_eq!(again.tree, tree);
     // the builder briefed before the join stopped (its pid the one this test's owe spawned)
-    assert!(!l7r_lane::lane_wake::agent::lives(
+    assert!(!l7r_lane_facts::agent::lives(
         proc,
         u64::from(built.sent.pid),
         "check-7-r1"
@@ -357,9 +357,8 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let (t, common) = repo("t09-reap-red");
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
-    let alive = || {
-        l7r_lane::lane_wake::agent::lives(&crate::dispatch::proc(), u64::from(pid), "check-7-r1")
-    };
+    let alive =
+        || l7r_lane_facts::agent::lives(&crate::dispatch::proc(), u64::from(pid), "check-7-r1");
     assert!(alive());
     pool(&common, &[handed_in()]);
     let made = crate::moves::sweep(&common, "2099-01-01T00:00:00Z");
@@ -430,7 +429,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let now = l7r_gate_core::record::repo::utc_now();
     assert!(super::reap(&common, &now, proc, 600.0).is_empty());
     let made = super::reap(&common, late, proc, 600.0);
-    let ended = !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1");
+    let ended = !l7r_lane_facts::agent::lives(proc, u64::from(pid), "check-7-r1");
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -489,14 +488,14 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     assert!(std::fs::metadata(&err).is_ok_and(|m| m.len() > 0));
     assert_eq!(std::fs::metadata(&built.sent.log).unwrap().len(), 0);
     assert!(super::reap(&common, "2099-01-01T00:00:00Z", proc, 0.0).is_empty());
-    assert!(l7r_lane::lane_wake::agent::lives(
+    assert!(l7r_lane_facts::agent::lives(
         proc,
         u64::from(pid),
         "check-7-r1"
     ));
     std::fs::write(&built.sent.log, "nothing handed in\n").unwrap();
     let made = super::reap(&common, "2099-01-01T00:00:00Z", proc, 600.0);
-    let ended = !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1");
+    let ended = !l7r_lane_facts::agent::lives(proc, u64::from(pid), "check-7-r1");
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);

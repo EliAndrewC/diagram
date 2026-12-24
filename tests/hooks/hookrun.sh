@@ -334,7 +334,7 @@ unset L7R_LANE_AGENT
 [ "${L7R_SUITE_BUILD:-}" = own ] || unset L7R_SUITE_BUILD
 # GUARD_EDIT_OK: 500 T29 - NOR A CHILD SESSION'S: Claude Code sets CLAUDE_CODE_CHILD_SESSION in every shell a session starts, and a
 # suite run under a builder has that builder's own `claude` process above it, which the coordinator's guards read as no coordinator
-# (`lane_wake::agent::headless_here`: the variable here makes them ask the process, 502 T36).
+# (`l7r_lane_facts::agent::headless_here`: the variable here makes them ask the process, 502 T36).
 unset CLAUDE_CODE_CHILD_SESSION
 # GUARD_EDIT_OK: main r516 - NOR A HEADLESS SESSION'S ENTRYPOINT: 470 T110's idle check passes a `claude -p` Stop at once
 # (CLAUDE_CODE_ENTRYPOINT=sdk-cli), so a suite run from a headless session or the lane's runner read every fixture Stop as

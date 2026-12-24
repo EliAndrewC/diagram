@@ -3,19 +3,7 @@
 
 use super::*;
 
-// A git call in `clone` that must succeed; its stdout, trimmed.
-pub(super) fn git(clone: &Path, args: &[&str]) -> String {
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
-}
+pub(super) use crate::testkit::git;
 
 // An empty commit with `message`; its sha.
 pub(super) fn commit(clone: &Path, message: &str) -> String {

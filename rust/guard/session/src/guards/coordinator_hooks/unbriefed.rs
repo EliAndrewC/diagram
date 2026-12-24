@@ -4,7 +4,7 @@
 // It cannot see a builder whose prompt names nothing, or whose brief is kept in a file (`Your full brief is at <file>`); what the
 // builder does is seen. So here, where the main session's own writes are judged, an ad-hoc subagent's Edit, Write or
 // `NotebookEdit` of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `spec_and_plan_writes` or `code_writes` holds is refused
-// where its dispatch - its own transcript's first row, `l7r_lane::context::brief`, as `context_cap_hooks` reads it - carries no
+// where its dispatch - its own transcript's first row, `l7r_lane_facts::context::brief`, as `context_cap_hooks` reads it - carries no
 // `BUILDER-BRIEF` line. A reader is never refused: nothing here judges a read, a dispatch, or a call outside the coordinator's
 // tree.
 //
@@ -29,8 +29,8 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane::builder_brief;
-use l7r_lane::context::{brief, own_transcript};
+use l7r_lane_facts::builder_brief;
+use l7r_lane_facts::{context::brief, context::own_transcript};
 
 // A name a path can take: an agent's id or type.
 fn plain(name: &str) -> bool {

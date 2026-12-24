@@ -1,7 +1,7 @@
 // A deliberate stop. A recorded `make lane-hold` (`crate::lane_hold`, `l7r-lane/hold.json`) is a stop someone chose, its reason and time on
 // record, and it stops every runner. While it stands, a lane at rest is the hold working and no stall, and the guards must tell the two
-// apart: the Stop guard for an idle pool does not ask its stall holds (`Lane::Stalled`, `Lane::Held`), the watchdog finds no stall, and the
-// wait's heartbeat and the frozen tier's line are written as lines that owe nothing ([`held`]). What the hold did not stop still counts: an
+// apart: the Stop guard for an idle pool does not ask its stall holds (`Lane::Stalled`, `Lane::Held`), the watchdog finds no stall but promotion
+// idle that the hold did not cause, and the wait's heartbeat is written as a line that owes nothing ([`held`]). What the hold did not stop still counts: an
 // owed review dispatch, and an owed list with nothing to wake the session. A pool pause is no deliberate stop of the lane, since it stops
 // handouts while the work in flight goes on to land, so it silences none of this.
 //

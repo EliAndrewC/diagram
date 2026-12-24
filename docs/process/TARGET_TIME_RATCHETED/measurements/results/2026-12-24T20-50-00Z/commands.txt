@@ -1,0 +1,12 @@
+# Run from the checkout; G is the repository's common git directory.
+G=$(git rev-parse --path-format=absolute --git-common-dir); SINCE=2026-11-10T05:26:00Z
+
+# 1. green `make done` runs since SINCE, by mode: the runs the ratchet could judge are those not incremental
+find "$G/l7r-records/run-log" -name '*.json' -exec cat {} + | jq -r --arg s "$SINCE" 'select(.target=="done" and .result=="green" and .utc>=$s) | .mode // "none"' | sort | uniq -c
+
+# 2. green `make quick` runs since SINCE: how many, and how many at or over 15 s, raw
+cat "$G"/l7r-events/*.jsonl | grep -a '"step":"quick"' | jq -Rr --arg s "$SINCE" 'fromjson? | select(.ev=="Phase" and .src=="quick" and .code==0 and .t0>=$s) | def e: (.[0:19]+"Z"|fromdate)+("0."+.[20:23]|tonumber); ((.t1|e)-(.t0|e))' | awk '{n++; if ($1>=15) o++} END {print n+0, "green quick runs,", o+0, "at or over 15 s"}'
+
+# 3. the ratchet's recorded verdicts, and the last one
+grep -a '"tool": "ratchet"' "$G/tool-usage.jsonl" | jq -r .outcome | sort | uniq -c
+grep -a '"tool": "ratchet"' "$G/tool-usage.jsonl" | jq -r .utc | sort | tail -1

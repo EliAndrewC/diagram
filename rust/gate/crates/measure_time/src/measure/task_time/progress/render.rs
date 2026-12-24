@@ -3,7 +3,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_lane::context::CAP_TOKENS;
+use l7r_lane_facts::context::CAP_TOKENS;
 
 use super::super::super::events::fixed;
 use super::{AgentNow, Block, PageNow, View};

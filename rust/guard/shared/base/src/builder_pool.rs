@@ -115,7 +115,7 @@ pub fn is_light(path: &Path) -> bool {
 // The name of an environment variable that is refused where a command is given it (`l7r_lane::tiers::env_refusal`), because the
 // hand-in's base is a setting of the whole clone: the knob `hand-in-base` in its switch record, which says where `make
 // builder-done` applies a builder's work and so where that work lands. The hand-in, the start of its runner, the handout, the
-// lane's wake and the Stop rule all read it through `l7r_lane::tiers::hand_in_base`, which reads the word by [`hand_in_base`], so
+// lane's wake and the Stop rule all read it through `l7r_lane_facts::knobs::hand_in_base`, which reads the word by [`hand_in_base`], so
 // that they never disagree. Were each to have a default of its own, work could be handed in where no runner starts to land it.
 // The reading of the word is here because the guard and the gate share it, and the guard reaches no gate crate.
 pub const HAND_IN_BASE: &str = "HAND_IN_BASE";

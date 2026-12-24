@@ -12,6 +12,12 @@ use super::write::valued;
 use super::{dates, extended, fails, refused, said};
 use crate::Said;
 
+// Each of `ids` cut to seven letters, with a space between.
+fn short(ids: &[String]) -> String {
+    let each: Vec<&str> = ids.iter().map(|id| &id[..7]).collect();
+    each.join(" ")
+}
+
 // `format` with each `%` placeholder of `git log` answered of `c`, written by `who`. One not known here stops the test.
 pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
     let mut out = String::new();
@@ -27,8 +33,10 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("x1f", "\x1f".to_owned()),
             ("H", c.id.clone()),
             ("P", c.parents.join(" ")),
+            ("p", short(&c.parents)),
             ("h", c.id[..7].to_owned()),
             ("aI", dates::shown(c.authored)),
+            ("cI", dates::shown(c.when)),
             ("cs", dates::shown(c.when)[..10].to_owned()),
             ("ct", c.when.to_string()),
             ("at", c.authored.to_string()),
@@ -37,6 +45,7 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("B", format!("{}\n", c.message.trim_end())),
             ("b", body(&c.message)),
             ("s", c.message.lines().next().unwrap_or_default().to_owned()),
+            (LEDGER, trailers(&c.message, "Ledger-rows")),
         ];
         let named = known.iter().find(|(name, _)| after.starts_with(name));
         let Some((name, text)) = named else {
@@ -47,6 +56,26 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
         rest = &after[name.len()..];
     }
     out + rest
+}
+
+// The one asking of trailers known here.
+const LEDGER: &str = "(trailers:key=Ledger-rows,separator=%x2C)";
+
+// The trailers of `message` with the key `key`, whatever its case, joined by commas: of its last paragraph, below its subject, where each
+// line of that is a trailer. Git also reads a paragraph of trailers and other lines where git itself wrote one of them.
+fn trailers(message: &str, key: &str) -> String {
+    let last = message.trim_end().rsplit_once("\n\n");
+    let rows: Option<Vec<(&str, &str)>> = last.map_or(Some(Vec::new()), |(_, p)| {
+        p.lines().map(|l| l.split_once(": ")).collect()
+    });
+    let word = |k: &str| k.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let rows = rows.filter(|r| r.iter().all(|(k, _)| word(k)));
+    let named = rows
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| k.eq_ignore_ascii_case(key));
+    let each: Vec<String> = named.map(|(k, v)| format!("{k}: {v}")).collect();
+    each.join(",")
 }
 
 // The words of `message` below its subject, ended by one newline; nothing where it has none.
@@ -184,24 +213,35 @@ fn with_next(text: &str, holds: &impl Fn(&str) -> bool, out: &mut Vec<String>) {
     }
 }
 
-// `each` left with the commits up to the second of `--until=@`, and of `--since=` on, where `w` gives them: a second, `@<seconds>`, or a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one
-// of UTC.
+// The second a `--since=` or an `--until=` names: `@<seconds>`, or a day with its time, one of no zone read as UTC's. None for another
+// form: a window (`7.days`), or what git cannot read and takes as now.
+fn second(value: &str) -> Option<u64> {
+    if let Some(at) = value.strip_prefix('@') {
+        return at.split(' ').next()?.parse().ok();
+    }
+    let plain = value.len() == 19;
+    of_a_day(value).then(|| match plain {
+        true => dates::seconds(value),
+        false => dates::zoned(value),
+    })
+}
+
+// `each` left with the commits from `--since=` on and up to `--until=` or `--before=`, where `w` gives a [`second`] for one.
 fn within(each: &mut Vec<&Commit>, w: &Words) {
     let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
-    if let Some(from) = option("--since=@") {
+    if let Some(from) = option("--since=").and_then(second) {
+        each.retain(|c| c.when >= from);
+    }
+    if let Some(to) = option("--until=").or(option("--before=")).and_then(second) {
+        each.retain(|c| c.when <= to);
+    }
+    if let Some(from) = option("--max-age=") {
         let from: u64 = from.parse().unwrap();
         each.retain(|c| c.when >= from);
     }
-    if let Some(to) = option("--until=@") {
-        let to: u64 = to.parse().unwrap();
-        each.retain(|c| c.when <= to);
-    }
-    if let Some(from) = option("--since=").filter(|d| of_a_day(d)) {
-        each.retain(|c| *dates::shown(c.when) >= *from);
-    }
 }
 
-// Whether a `--since=` value is a day with its time, not a window (`7.days`).
+// Whether a `--since=` or `--before=` value is a day with its time, not a window (`7.days`).
 pub fn of_a_day(value: &str) -> bool {
     value.as_bytes().get(10) == Some(&b'T')
 }
@@ -228,8 +268,8 @@ impl Repo {
             false => Sought::Words(words),
         };
         let sought = pattern.or(option("-S").map(counted));
-        let most = ["-1", "-3"].iter().find(|f| w.has(f));
-        let most = most.map_or(each.len(), |f| f[1..].parse().unwrap());
+        let most = w.flags.iter().find_map(|f| f[1..].parse().ok());
+        let most = most.unwrap_or(each.len());
         let shown = each.into_iter().filter_map(|c| {
             let rows = self.changed(c, &w, &specs, sought.as_ref())?;
             Some((c, rows))
@@ -267,7 +307,11 @@ impl Repo {
         let mut flags = w.flags.iter();
         let letter = flags.find_map(|f| f.strip_prefix("--diff-filter="));
         let picks = letter.is_some() || sought.is_some();
-        let first = w.has("-m") && w.has("--first-parent");
+        let first = w.has("--first-parent") && w.has("-m");
+        let first = first || w.has("--diff-merges=first-parent");
+        // git lists such a merge once for each parent, which nothing has asked here
+        let each_parent = w.has("-m") && !first && c.parents.len() > 1;
+        assert!(!each_parent, "`-m` alone over a merge is not known here");
         if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
         }
@@ -289,27 +333,26 @@ impl Repo {
         Some(rows.map(|c| row(c, w, &a, &b)).collect())
     }
 
-    // `log -g -1 --format=<form> <ref>`: the ref's newest reflog entry. With `%gd`, asked with `--date=unix`, it is when the ref last moved;
-    // any other form tells the commit it moved to.
-    pub fn last_move(&self, w: &Words) -> Said {
+    // `log -g -<n> --format=<form> <ref>`: the ref's newest `n` reflog entries, the newest first, each told of the commit it moved the ref
+    // to. A `%gd`, asked with `--date=unix`, is the ref with when it moved.
+    pub fn last_moves(&self, w: &Words) -> Said {
         let name = w.free[0];
-        let Some(c) = self.commit_of(name) else {
+        if self.commit_of(name).is_none() {
             return fails(128);
-        };
-        let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
-        if let Some(form) = form.filter(|f| *f != "%gd") {
-            let stands = self.moved.contains_key(name);
-            return said(if stands {
-                formatted(form, c, "t")
-            } else {
-                String::new()
-            });
         }
+        let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let form = form.expect("the test's git in memory");
+        let most = w.flags.iter().find_map(|f| f[1..].parse().ok());
         let short = ["refs/heads/", "refs/remotes/"]
             .iter()
-            .find_map(|p| name.strip_prefix(p));
-        let at = self.moved.get(name).zip(short);
-        said(at.map_or_else(String::new, |(at, n)| format!("{n}@{{{at}}}\n")))
+            .find_map(|p| name.strip_prefix(p))
+            .unwrap_or(name);
+        let moves = self.moved.get(name).into_iter().flatten().rev();
+        let rows = moves.take(most.unwrap_or(usize::MAX)).map(|(at, id)| {
+            let form = form.replace("%gd", &format!("{short}@{{{at}}}"));
+            formatted(&form, self.commit_of(id).unwrap(), "t") + "\n"
+        });
+        said(rows.collect::<String>())
     }
 
     pub fn rev_list(&self, from: &str, args: &[&str]) -> Said {
@@ -318,6 +361,12 @@ impl Repo {
         let Some(mut each) = self.walked(from, &args) else {
             return refused(128, "fatal: bad revision");
         };
+        if w.has("--ancestry-path") {
+            // those alone that descend from a commit left out
+            let out = args.iter().filter_map(|a| a.strip_prefix('^'));
+            let out: Vec<&Commit> = out.filter_map(|r| self.commit_of(r)).collect();
+            each.retain(|c| out.iter().any(|o| self.within(o, c)));
+        }
         each = self.picked(&args, each);
         within(&mut each, &w);
         if let Some(most) = most.first() {
@@ -326,7 +375,7 @@ impl Repo {
         if w.has("--count") {
             return said(each.len().to_string());
         }
-        if w.has("-n1") {
+        if w.has("-n1") || w.has("-1") {
             each.truncate(1);
         }
         if w.has("--reverse") {
@@ -437,6 +486,9 @@ impl Repo {
         let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
         let known = by != w.has("-E") && !(h && names) && (h || !about);
         let known = known && (!alone || (h && !by && !about && patterns.len() == 1));
+        // how many lines hold it (`-c`), a row a file that has one
+        let count = w.has("-c");
+        let known = known && !(count && (h || names || alone || w.has("-z")));
         assert!(known, "the test's git in memory greps so: {args:?}");
         let holds = holding(&w, by, &patterns);
         let only = alone.then(|| extended::built(patterns[0]));
@@ -448,6 +500,11 @@ impl Repo {
                 continue;
             }
             let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
+            if count {
+                let n = lines.count();
+                out.extend((n > 0).then(|| format!("{before}{path}:{n}")));
+                continue;
+            }
             if alone {
                 let found = lines.flat_map(|(l, _)| only.iter().flat_map(|re| re.find_iter(l)));
                 out.extend(found.map(|m| m.unwrap().as_str().to_owned()));

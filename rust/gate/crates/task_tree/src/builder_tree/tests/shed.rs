@@ -212,7 +212,8 @@ fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
 fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {
     let (dir, root, mut e) = pool("pool-shed-spare", 7, 7);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
-    let record = |body: &str| std::fs::write(root.join(l7r_lane::switches::FILE), body).unwrap();
+    let record =
+        |body: &str| std::fs::write(root.join(l7r_lane_facts::switches::FILE), body).unwrap();
     record(r#"{"builders": {"state": "4"}}"#);
     assert_eq!(l7r_lane::tiers::builders_at(&root), Some(4));
     let cap = || {

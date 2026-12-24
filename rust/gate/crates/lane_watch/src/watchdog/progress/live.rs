@@ -44,9 +44,26 @@ fn git(common: &Path, args: &[&str]) -> Option<String> {
     crate::git::git(common, args).map(|s| s.trim().to_owned())
 }
 
+// The last `n` moves of `rf` by its reflog, newest first: when each was made (seconds) and the commit it moved to. The time is the
+// move's own. The commit's would be earlier, by the whole of a check where promotion moves `develop`.
+#[must_use]
+pub fn moves(common: &Path, rf: &str, n: usize) -> Vec<(f64, String)> {
+    let n = format!("-{n}");
+    let args = ["log", "-g", &n, "--date=unix", "--format=%H %gd", rf, "--"];
+    git(common, &args)
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| {
+            let (sha, entry) = l.split_once(' ')?;
+            let (_, at) = entry.strip_suffix('}')?.rsplit_once("@{")?;
+            Some((at.parse().ok()?, sha.to_owned()))
+        })
+        .collect()
+}
+
 // When `rf` last moved by its reflog (seconds), and how many commits `ahead` holds that it lacks.
 fn moved(common: &Path, rf: &str, ahead: &str) -> (Option<f64>, usize) {
-    let at = git(common, &["log", "-g", "-1", "--format=%ct", rf]).and_then(|s| s.parse().ok());
+    let at = moves(common, rf, 1).first().map(|(at, _)| *at);
     let n = git(common, &["rev-list", "--count", &format!("{rf}..{ahead}")])
         .and_then(|s| s.parse().ok())
         .unwrap_or(0);

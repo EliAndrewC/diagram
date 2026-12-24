@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::{base_of, cli, owed, owed_from, Loaded};
 use crate::record::repo::Fail;
-use crate::record::testkit::{commit, git, put};
+use crate::record::testkit::{commit, git, git_held, put};
 use l7r_gate_registry::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
 const Q: &str = "research/questions";
@@ -52,63 +52,37 @@ fn few(root: &Path) -> Result<Loaded, Fail> {
     ])
 }
 
-// The repository every test starts from, built once a test binary, in the directory the test runner removes whole when the crate's run ends
-// (`beside_binary`): the four kinds written from questions 0001, 0005 and 0006, committed once and set as its own origin/main.
-fn template() -> &'static Path {
-    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| {
-        let root = l7r_base::tempdir::beside_binary("owed-entry-template");
-        git(&root, &["init", "-q"]);
-        // The committer is written into the config file itself, which spares two `git config` processes.
-        let config = root.join(".git/config");
-        let text = std::fs::read_to_string(&config).unwrap();
-        std::fs::write(&config, text + "[user]\n\temail = t@t\n\tname = t\n").unwrap();
-        for (registry, keys) in [
-            (&HAMLET_REGISTRY, &HAMLET[..]),
-            (&SHEET_REGISTRY, &SHEET[..]),
-        ] {
-            for key in keys {
-                put(
-                    &root,
-                    &modal_rel(registry, key),
-                    &l7r_gate_registry::testkit::modal(key, &entry()),
-                );
-            }
-        }
-        put(
-            &root,
-            &format!("{Q}/0001-a.html"),
-            &page("A", "why", "a finding"),
-        );
-        put(
-            &root,
-            &format!("{Q}/0005-old-slug.html"),
-            &page("Old", "why", "old finding"),
-        );
-        put(&root, &format!("{Q}/0007-empty.html"), "");
-        put(&root, "research/sources/x.html", "<p>w</p>\n");
-        let base = commit(&root, "base");
-        git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
-        root
-    })
-}
-
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for e in std::fs::read_dir(from).unwrap().flatten() {
-        let (src, dest) = (e.path(), to.join(e.file_name()));
-        if e.file_type().unwrap().is_dir() {
-            copy_tree(&src, &dest);
-        } else {
-            std::fs::copy(&src, &dest).unwrap();
-        }
-    }
-}
-
-// A copy of the template repository a test owns.
+// The repository every test starts from, its commits held in memory: the four kinds written from questions 0001, 0005 and 0006, committed
+// once and set as its own origin/main.
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    copy_tree(template(), &root);
+    git_held(&root);
+    for (registry, keys) in [
+        (&HAMLET_REGISTRY, &HAMLET[..]),
+        (&SHEET_REGISTRY, &SHEET[..]),
+    ] {
+        for key in keys {
+            put(
+                &root,
+                &modal_rel(registry, key),
+                &l7r_gate_registry::testkit::modal(key, &entry()),
+            );
+        }
+    }
+    put(
+        &root,
+        &format!("{Q}/0001-a.html"),
+        &page("A", "why", "a finding"),
+    );
+    put(
+        &root,
+        &format!("{Q}/0005-old-slug.html"),
+        &page("Old", "why", "old finding"),
+    );
+    put(&root, &format!("{Q}/0007-empty.html"), "");
+    put(&root, "research/sources/x.html", "<p>w</p>\n");
+    let base = commit(&root, "base");
+    git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     root
 }
 
@@ -277,14 +251,12 @@ fn a_page_deleted_a_drawing_renumbered_and_a_kind_with_no_text_then() {
 #[test]
 fn the_base_is_the_merge_base_or_head() {
     let fresh = crate::checks::scratch("entry-fresh");
-    git(&fresh, &["init", "-q"]);
+    git_held(&fresh);
     assert_eq!(
         base_of(&fresh),
         (String::new(), "no commits yet".to_owned())
     );
     assert_eq!(owed(&fresh).unwrap(), ("no commits yet".to_owned(), vec![]));
-    git(&fresh, &["config", "user.email", "t@t"]);
-    git(&fresh, &["config", "user.name", "t"]);
     put(&fresh, "a.txt", "a\n");
     let head = commit(&fresh, "one");
     let short: String = head.chars().take(8).collect();

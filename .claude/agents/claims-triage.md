@@ -26,8 +26,8 @@ Each lists ONLY that page's new and changed blocks, its REMOVED blocks, and each
 reach (its OLD, its NEW there and a WORD DIFF: only the diff's words changed; 451 T196), then the claims that cite it: each claim's
 KEY, its line, and its last verdict with that check's note.
 
-A section headed `<path>::<name> (a unit of code; its diff against origin/main)` shows instead the diff hunks of that unit of
-code since main, then its claims (feature 385 T116): there the question is whether the CHANGE to the code could change a claim's
+A section headed `<path>::<name> (a unit of code; its diff against develop)` shows instead the diff hunks of that unit of
+code since it left develop, then its claims (feature 385 T116): there the question is whether the CHANGE to the code could change a claim's
 verdict - a figure, a test, an order or a branch the claim describes - not whether the code is right.
 
 A PROCESS triage (`make claims-triage KIND=process`, feature 479 T15) has a section per process decision whose `decision.md` (old

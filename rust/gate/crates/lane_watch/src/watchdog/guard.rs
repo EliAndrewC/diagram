@@ -8,7 +8,8 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_lane::lane_wake::{lock_held, watchdog::guard};
+use l7r_lane::lane_wake::watchdog::guard;
+use l7r_lane_facts::runner::lock_held;
 use serde_json::json;
 
 use super::{stall, stamp, state, Finding};

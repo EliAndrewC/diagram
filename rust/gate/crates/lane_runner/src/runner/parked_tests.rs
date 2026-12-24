@@ -15,7 +15,11 @@ use super::{log, stop_path, work, Run};
 fn dispatch(clone: &Path, to: &str) {
     std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
     let record = json!({"run-dispatch": {"state": to, "why": "the GM: dispatch apart", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
-    std::fs::write(clone.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        clone.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
 }
 
 fn moves(common: &Path, of: &str) -> Vec<Value> {

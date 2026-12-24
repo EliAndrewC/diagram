@@ -36,6 +36,7 @@ l7r_gate_reviews = { path = "../reviews" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 # the status line's template (502 T02, `segment/format.rs`)

@@ -1,3 +1,6 @@
+- 0279: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'charcoal' l7r pool (glossary, pop-up prose, map captions and one magistracy's notes; none decides a price)
+- 0301: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price series|necessities' l7r pool (none decides a price)
+- 0357: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'coasting|coastal ship|kitamae|sengoku-bune|cargo ship' l7r pool (glossary entries only; none decides a price)
 - 0395: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'boatman|boatmen|tracker' l7r pool (its hits are the boatmen's shrine, the river landing's and tax barge's pop-ups and glossary entries; none decides a pay); and for the continuation's words: grep -rnIiE 'boat broker|ferry share|lighter hire|harbor lighter|lighterage|stamp money|landing money|boat due' l7r pool (no hit)
 - 0396: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'river fare|passage fare|boat fare' l7r pool; and for the continuation's words: grep -rnIiE 'boat broker|ferry share|lighter hire|harbor lighter|lighterage|stamp money|landing money|boat due' l7r pool (no hit)
 - 0397: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'boat guild|licensed boat|boat share' l7r pool; and for the continuation's words: grep -rnIiE 'boat broker|ferry share|lighter hire|harbor lighter|lighterage|stamp money|landing money|boat due' l7r pool (no hit)
@@ -6,3 +9,10 @@
 - 0400: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'river boat|river barge|ferry boat|takasebune' l7r pool (glossary terms, the tax barge's and the altar's pop-ups, one magistracy's notes: none decides a price)
 - 0401: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sailcloth|fishing net|\boars?\b|anchor' l7r pool ("anchor" in its other senses, and glossary terms: none decides a price)
 - 0402: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'shipwright|boatyard' l7r pool (the boatmen's altar and a glossary term: neither decides a price)
+- 0411: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'net fishery|seine|net owner' l7r pool
+- 0412: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'whal(e|ing)' l7r pool (one false hit, the glossary's whale-foot measure, a cloth measure)
+- 0413: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hoshika|dried sardine|katsuobushi|fish fertilizer' l7r pool (l7r/diagram/interactive/assets/modals/choice/town_nearness--far.md:15 and --near.md:16 name dried sardines as manure near towns: no price)
+- 0414: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price of fish|fish price|salted fish' l7r pool
+- 0420: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price of fish|fish price|salted salmon|sea bream' l7r pool
+- 0425: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fisherman|fishermen|sailor|net owner' l7r pool (glossary and pop-up prose; none decides a pay)
+- 0429: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'whal(e|ing)' l7r pool (one false hit, the glossary's whale-foot measure)

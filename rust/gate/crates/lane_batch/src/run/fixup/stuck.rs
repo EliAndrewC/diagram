@@ -188,7 +188,7 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bo
             && x["repair"] == repair
     })?;
     let pid = sent["pid"].as_u64().and_then(|p| u32::try_from(p).ok())?;
-    if !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), &b.id) {
+    if !l7r_lane_facts::agent::lives(proc, u64::from(pid), &b.id) {
         return None;
     }
     let utc = sent["utc"].as_str().unwrap_or_default();

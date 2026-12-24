@@ -427,7 +427,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.hidden_task
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
-    let base = git(top, &["merge-base", "HEAD", "origin/main"]).out;
+    let base = l7r_base::work_base::merge_base(Path::new(top));
     if base.is_empty() {
         return Vec::new();
     }

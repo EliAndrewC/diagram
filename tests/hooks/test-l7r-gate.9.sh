@@ -2,7 +2,7 @@
 # test-l7r-gate.9.sh - the ninth shard of l7r-gate.sh's suite: A SCRATCH TREE OF THE TOOLS NEVER COMPILES (494 T70). A scratch
 # checkout in the new shape - the coordinator's tree, the registry naming it - with a filing's scratch tree under its git directory
 # (`.git/l7r-file-staged-<pid>`): git's merge of two sides' plan-review.json there runs the merge driver by that tree's launcher,
-# which runs the build that started the filing, else the kept good build, else the coordinator's, and with none refuses - a fake
+# which runs the build that started the filing, else the kept good build, and with none refuses - a fake
 # cargo records any build.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -61,10 +61,8 @@ is "a scratch tree under a worktree's own git directory too" "started l7r-gate $
 export L7R_GATE_STARTED="$TMP/gone/tool/l7r-gate"
 is "the starting build gone: the kept good build" "merged by kept" "$(merged)"
 rm "$TMP/tools/good"
-is "no kept build: the coordinator's" "merged by coordinator" "$(merged)"
-rm -rf "$TMP/targets/coordinator"
-is "none at all: refused, what to run said" \
-  "l7r-gate: no build of l7r-gate to run in the scratch tree $S, which never compiles one (494 T70): build the coordinator's, $C/scripts/gates/l7r-gate.sh --version, and run the command again" "$(scratch x)"
+is "no kept build: refused, the coordinator's own not run, what to run said" \
+  "l7r-gate: no build of l7r-gate to run in the scratch tree $S, which never compiles one (494 T70): $C/scripts/gates/l7r-gate.sh --version waits for develop's; then run the command again" "$(scratch x)"
 scratch x > /dev/null; is "exit 1" 1 "$?"
 L7R_GATE_HOOK=1 scratch x > /dev/null; is "a hook's query: exit 75, its skip" 75 "$?"
 is "no cargo in any of them" 0 "$(cargos)"

@@ -101,7 +101,7 @@ fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
             .is_some_and(|t| t.contains("nothing is running"))
     };
     pool(&["T01"]);
-    let record = l7r_lane::lane_wake::launched::path(&common);
+    let record = l7r_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     let launch = json!({"utc": "2026-12-19T01:00:05Z", "tree": "/w/b2", "pid": 41, "marker": "run-496-T01", "agent_log": "/a/41.log"});
     std::fs::write(&record, format!("{launch}\n")).unwrap();
@@ -110,7 +110,7 @@ fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
     let at = proc.join("41");
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), "41 (claude) S 1 0").unwrap();
-    let mark = format!("{}=run-496-T01\0", l7r_lane::lane_wake::agent::ENV);
+    let mark = format!("{}=run-496-T01\0", l7r_lane_facts::agent::ENV);
     std::fs::write(at.join("environ"), mark).unwrap();
     // alive: running, the harness's own list of the session's work empty or not given
     assert!(!idle(true) && !idle(false));

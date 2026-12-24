@@ -13,8 +13,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::agent::{self, LOG, PID};
+use l7r_lane::lane_wake::agent::{LOG, PID};
 use l7r_lane::lane_wake::silent::builders;
+use l7r_lane_facts::agent;
 use serde_json::Value;
 
 use super::builder::{descendants, handing_in, tier, FIELD};

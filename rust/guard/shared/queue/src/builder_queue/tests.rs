@@ -43,17 +43,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{args:?}");
-}
+use crate::testkit::git;
 
 // A TASK THE COORDINATING SESSION RUNS ITSELF, such as one that needs every pool tree free: `waits=session` holds it whatever lands -
 // never READY to `make builder-next`, its wait named as the session's - and is written back as read.
@@ -340,7 +330,7 @@ fn the_counts_are_the_record_s_whatever_the_environment_says() {
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     std::fs::write(
-        t.path().join(l7r_lane::switches::FILE),
+        t.path().join(l7r_lane_facts::switches::FILE),
         r#"{"builders": {"state": "6"}}"#,
     )
     .unwrap();

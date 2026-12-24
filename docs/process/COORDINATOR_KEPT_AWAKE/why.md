@@ -100,6 +100,15 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   wake: it writes what it finds as the lane's owed lines, read at the next prompt or by the session's own watchdog, which takes
   its lock over. Its limit: an idle session is not woken by one. Do instead of leaving it down: end the turn, which starts
   the session's own.
+- **`promotion_idle`: a tier with nothing in test is no slow run and no red, so nothing told of it.** On 2026-12-24 the runner
+  waited 652 s for the shared tools' lock after check-3880, with 38 changes on `staging`, and nobody was told. The GM: "Why did it
+  take us over 30 minutes to notice that promotion hadn't started a new batch? I thought that our watchdog was supposed to catch
+  that much more quickly." The lane-wait had a line for a frozen tier, but its 30 minutes ran from the last snapshot's start, so a
+  batch's own testing counted, and a lane hold placed for validation on 2026-12-22 wrote it owing nothing, though promotion went
+  on. So the clock starts when both are true, work waiting and nothing in test, and a hold is the reason only where no runner
+  lives and the tier has not run since it was placed. The 3 minutes are past the ordinary: of 392 gaps between batches in the three days to 2026-12-24 the median was 28 s and
+  the 95th percentile 130 s. Do instead of waiting it out: act on what the line names, the lock's holder, the dead runner or the
+  repair nobody works. Its limit: a red whose search has stopped with no line reads as in test, and is `watchdog_idle_wake`'s.
 - **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence must be seen by something else.** On
   2026-12-24 the session stopped it to take up new code, told the GM it would come back by itself, and it stood off until the GM
   asked: "if the watchdog is ever not running for any length of time, then there should be a background service or something that
@@ -130,7 +139,7 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   stops every runner, so the lane's work standing still under it is the hold working. The GM, 2026-12-17: "the stop hook itself
   does not have a way to detect the difference between something that has been deliberately stopped for a reason and is
   currently stopped correctly, versus something that is not functioning". So under a hold, `lane_wait_running` holds no Stop,
-  the watchdog finds no stall, and the wait writes its heartbeat and the frozen tier's line owing nothing. Do instead: the
+  the watchdog finds no stall but `promotion_idle`'s, and the wait writes its heartbeat owing nothing. Do instead: the
   coordinator's passing Stop prints the hold's one line, and `LANE_HOLD_RELEASED`'s reminder says a forgotten hold once. What
   the hold did not stop still holds: `owed_dispatch_stop`, since a hold stops landings, not a tier review, and `unwoken_stop`,
   since the owed list's dates are the session's own. A pool pause is no such stop of the lane (`pause_holds_wake`).

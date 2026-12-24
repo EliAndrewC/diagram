@@ -175,7 +175,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
 // The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` and `utc` as `make builder-brief`
 // writes them, which the hand-in's tier reads.
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
-    let tier = l7r_lane::tiers::review_tier_at(&fx.root).word();
+    let tier = l7r_lane_facts::knobs::review_tier_at(&fx.root).word();
     let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }

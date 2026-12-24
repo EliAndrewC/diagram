@@ -72,6 +72,7 @@ fn a_list_both_sides_took_the_same_entries_out_of_is_held_though_the_base_s_move
 // The commit's line is dropped from the tree after the pick. The merge would hold it, and no generator writes the list without it.
 #[test]
 fn a_list_the_pick_lost_is_refused_and_named() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (was, theirs) = (list(&["a.rs"]), list(&["a.rs", "b.rs"]));
     let (_dir, root, sha) = sides("generated-lost", [&was, &theirs, &was]);
     assert!(matches!(

@@ -1,7 +1,6 @@
 // The plan gate's command line, and what the other test modules share.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::OnceLock;
 
 use l7r_base::tempdir::Held;
@@ -74,24 +73,12 @@ pub(super) fn current(decisions: &[Value], verdict: &str, plan: &str) -> Value {
     json!({"plan_sha256": digest(plan.as_bytes()), "decisions": decisions, "verdict": verdict})
 }
 
+// `git -C root <args>` asked of the git in memory (`l7r_base::testkit::git`), `init` making the repository: no process is started for a
+// fixture, nor for what the code under test asks of it through `l7r_base::spawn`.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        // no automatic maintenance, which each commit otherwise starts as a process of its own
-        .args([
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "maintenance.auto=false",
-        ])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {args:?}");
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}: {}", said.err);
+    said.out.trim().to_owned()
 }
 
 pub(super) fn repo() -> l7r_base::tempdir::TempDir {
@@ -104,7 +91,11 @@ pub(super) fn repo_at(tier: &str) -> l7r_base::tempdir::TempDir {
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let record = serde_json::json!({"review-tier": {"state": tier}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        root.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
     root
 }
 
@@ -352,6 +343,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.other_holds and PLAN_LINTED_BEFORE_REVIEW.before_review.
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
 #[test]
 fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
     let root = repo();
@@ -430,6 +422,7 @@ fn a_wording_only_section_is_named_and_a_missing_request_writes_no_bundle() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged and PLAN_LINTED_BEFORE_REVIEW.before_review.
+// Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
 #[test]
 fn the_delta_owes_changed_blocks_and_says_when_none_is() {
     let root = repo();
@@ -785,6 +778,7 @@ fn a_tree_with_no_dev_directory_records_no_bypass() {
     assert!(!root.join("dev").exists() && !root.join(".git").exists());
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
     let root = repo();

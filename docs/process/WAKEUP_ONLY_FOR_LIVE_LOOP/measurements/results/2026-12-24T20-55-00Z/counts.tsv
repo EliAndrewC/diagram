@@ -1,0 +1,9 @@
+what	count
+first firing of any guard in the log read	2026-11-24T00:00:37
+firings, every guard	187284
+firings, wakeup	304
+of them, blocked/unreadable	304
+of them, naming no session	304
+of them, on 2026-11-27	3
+of them, on 2026-12-07	300
+of them, on 2026-12-09	1

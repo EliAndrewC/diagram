@@ -68,7 +68,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     if let Some(why) = pool_tree(&root, &common, feature, task) {
         return Ok(said(String::new(), format!("{why}\n"), 2));
     }
-    if l7r_lane::tiers::hand_in_base(&common) != Ok(Base::Staged) {
+    if l7r_lane_facts::knobs::hand_in_base(&common) != Ok(Base::Staged) {
         return Ok(tick::cli_with(words, cwd, env));
     }
     if let Some(why) = ground(&root, Door::Clone)? {

@@ -819,16 +819,16 @@ fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     std::fs::create_dir_all(&lane).unwrap();
     let owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "line": "lane: for the coordinator"});
     std::fs::write(lane.join("lane.jsonl"), format!("{owed}\n")).unwrap();
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = w.prompt("s", "");
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     assert!(said.is_empty(), "{said}");
     // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = w.prompt("s", "");
     drop(builder);
     assert!(child.is_empty(), "{child}");
     // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
-    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let _main = l7r_lane_facts::agent::testkit::hook(false);
     assert!(w.prompt("s", "").contains("lane: for the coordinator"));
 }
