@@ -35,6 +35,7 @@ fn red_of(verdict: Verdict, review: Vec<(Option<usize>, String)>) -> Redden {
         n: 1,
         attempt: "/a/lane-1-1.log".to_owned(),
         units: vec!["u".to_owned()],
+        reds: Vec::new(),
         one_pass: Vec::new(),
         verdict,
         review,

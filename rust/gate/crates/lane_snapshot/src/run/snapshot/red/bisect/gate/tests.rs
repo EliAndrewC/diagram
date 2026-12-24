@@ -136,3 +136,40 @@ fn a_gate_refused_before_it_judged_keeps_its_line() {
     assert_eq!(as_ran(&Judged::Lock("held")), Ran::Lock("held".to_owned()));
     assert_eq!(as_ran(&Judged::Floor("low")), Ran::Floor("low".to_owned()));
 }
+
+// The base's targets are the batch's red crates and suites afresh, `make done` after them only where a unit is left unanswered; any
+// other prefix's is `make done` alone.
+#[test]
+fn the_base_is_asked_for_the_batch_s_red_afresh_and_a_prefix_for_its_gate() {
+    use crate::run::bare::{bare, gap, phase, redden, reds};
+    let b = bare("lane-gate-base");
+    std::fs::create_dir_all(b.tree.join("lib/two")).unwrap();
+    let events = [phase("test", "lib/two")];
+    let of = |k: usize, text: &str| targets(k, &b.tree, &redden(&reds(&events, text), &[]));
+    let two = "rust-test CRATE=lib/two L7R_RUST_FRESH=1";
+    let suites = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=a-hooks.sh";
+    assert_eq!(of(0, "HOOK TESTS FAILED: a-hooks.sh\n"), [two, suites]);
+    assert_eq!(of(0, &gap("a.txt")), [two, DONE]);
+    assert_eq!(of(1, ""), [DONE]);
+    assert_eq!(targets(0, &b.tree, &redden(&[], &[])), [DONE]);
+}
+
+// Every target runs though one before it is red, and the first red's exit is kept; `make done` runs only after greens.
+#[test]
+fn each_fresh_run_is_made_and_the_gate_only_after_greens() {
+    let dir = l7r_base::tempdir::TempDir::new("lane-gate-made");
+    let makefile =
+        "red:\n\t@echo red ran; exit 1\ngreen:\n\t@echo green ran\ndone:\n\t@echo done ran\n";
+    std::fs::write(dir.join("Makefile"), makefile).unwrap();
+    let ran = |all: &[&str]| {
+        let at = dir.join("out.log");
+        let file = File::create(&at).unwrap();
+        let all: Vec<String> = all.iter().map(|t| (*t).to_owned()).collect();
+        let code = made(dir.path(), &all, &[], (&file, &file)).unwrap();
+        let text = std::fs::read_to_string(&at).unwrap();
+        let ran = text.lines().filter_map(|l| l.strip_suffix(" ran"));
+        (code, ran.collect::<Vec<_>>().join(" "))
+    };
+    assert_eq!(ran(&["red", "green", DONE]), (2, "red green".to_owned()));
+    assert_eq!(ran(&["green", DONE]), (0, "green done".to_owned()));
+}

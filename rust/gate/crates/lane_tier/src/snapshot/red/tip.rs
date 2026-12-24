@@ -23,8 +23,9 @@ use std::path::Path;
 use l7r_gate_land_base::branches::short;
 use serde_json::{json, Value};
 
-use super::{events, git, line, named, probe, Snap, Tier, REPORTED_STEPS};
-use crate::attribute::{self, Red, Rerun};
+use super::{events, git, line, named, Snap, Tier, REPORTED_STEPS};
+use crate::attribute::afresh::Afresh;
+use crate::attribute::{self, Red};
 use crate::dispatch::builder::tier;
 use crate::dispatch::run::one_path;
 use crate::place::Place;
@@ -124,23 +125,8 @@ fn targets(common: &Path, snap: &Snap, units: &[String]) -> Option<Vec<String>> 
             asked.push(reds.iter().find(|r| r.unit == *u)?);
         }
     }
-    let (mut crates, mut suites): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
-    for red in asked {
-        let (into, more) = match red.rerun(snap.tree)? {
-            Rerun::Crates(dirs) => (&mut crates, dirs),
-            Rerun::Suite(guard) => (&mut suites, vec![guard]),
-        };
-        for m in more {
-            if !into.contains(&m) {
-                into.push(m);
-            }
-        }
-    }
-    let mut out: Vec<String> = crates.iter().map(|c| probe(c)).collect();
-    if !suites.is_empty() {
-        out.push(named::alone(&suites));
-    }
-    (!out.is_empty()).then_some(out)
+    let afresh = Afresh::of(asked.into_iter().map(Some), snap.tree);
+    afresh.whole.then(|| afresh.targets())
 }
 
 #[cfg(test)]

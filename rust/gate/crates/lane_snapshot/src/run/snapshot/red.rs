@@ -18,7 +18,8 @@
 //   of the first red prefix is the failing one, but where that prefix ends a chain of repairs, it is the change of the chain that
 //   the red is read on (`bisect::step`). A change is ejected as above; a merge that took main files one `integrate` repair, `why`
 //   `main`; a commit that cannot be ejected (an earlier ejection, a revert) is said on the batch's line and ends it. Where the
-//   first change's prefix is red, `origin/main` is gated alone before anything is blamed (`bisect::base_red`).
+//   first change's prefix is red, or the red's crates and suites run afresh answer it whole, `origin/main` is asked alone before
+//   anything is blamed (`bisect::base_red`).
 // - A red that names no unit is never bisected ([`whole`]): cargo could not load the workspace, or a preflight refused, so no
 //   change is named, and halving the batch cannot find a fault that no change holds alone. It files one `integrate` repair, `why`
 //   `develop`, on the whole candidate, nothing ejected. The batch ends with nothing landed, and no snapshot batch forms until that

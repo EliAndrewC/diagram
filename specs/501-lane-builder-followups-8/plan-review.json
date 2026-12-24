@@ -564,6 +564,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T78 (the landing tier's base read green on kept greens: found by reading in 501 T60, never seen to happen)": {
+   "sha256": "cb629b32797c14cde8b95ca3fab6f6bb666909fb55f2691a6a5839fc4bf4e039",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "cd88243f7f1f52336196dfc01f9e160b825f7b3674d3eb136f909ef124a130be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4443,6 +4455,70 @@
      "why": "The task line asks for the split of one crate, and FR-001 holds each task to its own line. The gap is in another tool, is older than the split, and is filed rather than dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T78 (the landing tier's base read green on kept greens: found by reading in 501 T60, never seen to happen)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "At prefix 0 the batch's red crates and suites run fresh on origin/main in the whole gate's place; the whole make done follows only where a red unit is of a kind no such run answers and the fresh runs were green",
+     "class": "within",
+     "why": "This is the remedy the task line names (red crates and suites alone on the base, L7R_RUST_FRESH=1, HOOKS_NAMED); the fallback keeps the old question for units it cannot reach, so nothing asked before goes unasked."
+    },
+    {
+     "id": "A2",
+     "summary": "The base is asked after a green cut too, where the fresh runs answer every red unit",
+     "class": "within",
+     "why": "Goes further than the task line, which names only the base's question, toward its stated purpose: a sound change not blamed for the host's red."
+    },
+    {
+     "id": "A3",
+     "summary": "The re-check of a test or cover red on staging's tip runs fresh; lint and format keep their greens",
+     "class": "within",
+     "why": "Same cause at a sibling site the task line does not name; lint and format read the tree alone by the plan's reading, so a kept green answers them rightly."
+    },
+    {
+     "id": "S1",
+     "summary": "The search's green prefixes keep their kept greens rather than each running a fresh whole gate",
+     "class": "within",
+     "why": "The task line asks about the base's question, not the prefixes; the wrong cut they can give is met by asking the base after a green cut (A2)."
+    },
+    {
+     "id": "D1",
+     "summary": "The red's runs come from Red::rerun, one reader shared with the correctness tier in lane_base",
+     "class": "within",
+     "why": "Implementation choice; the task line says 'as the correctness tier's probe does'."
+    },
+    {
+     "id": "D2",
+     "summary": "Every fresh run is made, none skipped after a red one",
+     "class": "within",
+     "why": "Asks more, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "A unit whose red was not read counts as unanswered, so at the first cut the whole gate still runs",
+     "class": "within",
+     "why": "Keeps the present question for what the fresh runs cannot answer."
+    },
+    {
+     "id": "D4",
+     "summary": "After a green cut the base is not asked where any unit is unanswered by the fresh runs",
+     "class": "within",
+     "why": "The base is not asked after a green cut at all today and the task line does not ask for it, so this bounds the plan's own extension (A2) and takes nothing from what was asked."
+    },
+    {
+     "id": "L1",
+     "summary": "A red placed on one change by its files is still ejected with origin/main never asked; left to 519 T31, before 501 T85",
+     "class": "within",
+     "why": "The task line's defect is a base question answered wrongly by kept greens; here no base question is asked, a different step. It is declared, filed as its own task and given an order, so not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5558,6 +5634,68 @@
      "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
      "class": "within",
      "why": "The line's own waits: T90 lands, and the sweep knows a build whose crate gained a dependency."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "c441350021a94f05a15dd56f7454e6a776638518df9b3973074038bf4a18d418",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "At prefix 0 the batch's red crates and suites run fresh on origin/main in the whole gate's place; the whole make done follows only where a red unit is of a kind no such run answers and the fresh runs were green",
+     "class": "within",
+     "why": "This is the remedy the task line names (red crates and suites alone on the base, L7R_RUST_FRESH=1, HOOKS_NAMED); the fallback keeps the old question for units it cannot reach, so nothing asked before goes unasked."
+    },
+    {
+     "id": "A2",
+     "summary": "The base is asked after a green cut too, where the fresh runs answer every red unit",
+     "class": "within",
+     "why": "Goes further than the task line, which names only the base's question, toward its stated purpose: a sound change not blamed for the host's red."
+    },
+    {
+     "id": "A3",
+     "summary": "The re-check of a test or cover red on staging's tip runs fresh; lint and format keep their greens",
+     "class": "within",
+     "why": "Same cause at a sibling site the task line does not name; lint and format read the tree alone by the plan's reading, so a kept green answers them rightly."
+    },
+    {
+     "id": "S1",
+     "summary": "The search's green prefixes keep their kept greens rather than each running a fresh whole gate",
+     "class": "within",
+     "why": "The task line asks about the base's question, not the prefixes; the wrong cut they can give is met by asking the base after a green cut (A2)."
+    },
+    {
+     "id": "D1",
+     "summary": "The red's runs come from Red::rerun, one reader shared with the correctness tier in lane_base",
+     "class": "within",
+     "why": "Implementation choice; the task line says 'as the correctness tier's probe does'."
+    },
+    {
+     "id": "D2",
+     "summary": "Every fresh run is made, none skipped after a red one",
+     "class": "within",
+     "why": "Asks more, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "A unit whose red was not read counts as unanswered, so at the first cut the whole gate still runs",
+     "class": "within",
+     "why": "Keeps the present question for what the fresh runs cannot answer."
+    },
+    {
+     "id": "D4",
+     "summary": "After a green cut the base is not asked where any unit is unanswered by the fresh runs",
+     "class": "within",
+     "why": "The base is not asked after a green cut at all today and the task line does not ask for it, so this bounds the plan's own extension (A2) and takes nothing from what was asked."
+    },
+    {
+     "id": "L1",
+     "summary": "A red placed on one change by its files is still ejected with origin/main never asked; left to 519 T31, before 501 T85",
+     "class": "within",
+     "why": "The task line's defect is a base question answered wrongly by kept greens; here no base question is asked, a different step. It is declared, filed as its own task and given an order, so not dropped."
     }
    ],
    "verdict": "CLEAR"

@@ -4,8 +4,15 @@
 // refused before it judged anything, by the tree's gate lock or the disk floor, is answered, and the prefix is gated again from its
 // spans.
 //
+// THE BASE ALONE (prefix 0, `origin/main`) is asked whether it has the batch's red, not whether its gate is green: a whole `make
+// done` may answer by kept greens and the already-verified stamp, and neither says anything of the machine, so a red of the host
+// would read green there and be blamed on a change. The batch's red crates and suites are therefore run on it afresh
+// (`attribute::afresh`), every one, since a base red in another test of one crate may hold the batch's red in the next. `make done`
+// follows them only where they are green and leave a unit of the red unanswered (a lint, a coverage gap, a crate the base lacks).
+//
 // The decider keeps no state of its own: it is replayed over the outcomes at each call.
 
+use std::fs::File;
 use std::path::Path;
 
 use l7r_base::layout::log_path_in;
@@ -34,7 +41,7 @@ pub(in crate::run) enum Do {
     Pick(String),
     // a span's change reverted, uncommitted (the tree cleaned where it stops)
     Revert(String),
-    // `make done` run over the tree as it stands, these reverts applied
+    // the prefix's targets ([`targets`]) run over the tree as it stands, these reverts applied
     Run(Vec<String>),
     // a refused run answered: its holder waited out, or space freed (else the runner stops, an error)
     Stop { ran: Ran, attempt: String },
@@ -162,8 +169,57 @@ fn judged(ran: &Ran) -> Judged<'_> {
     }
 }
 
-// `make done` run once in the prefix's tree, `applied` the reverts it holds uncommitted: the tree cleaned after, its red units read
-// from the gate's record and output, its `run` line written, and what it came to.
+// The gate's own target.
+const DONE: &str = "done";
+
+// The `make` targets that gate the prefix of length `k`: `make done`, and for the base alone the module's doc.
+fn targets(k: usize, tree: &Path, red: &Redden) -> Vec<String> {
+    let mut out = Vec::new();
+    if k == 0 {
+        let afresh = red.afresh(tree).held_by(tree);
+        out = afresh.targets();
+        if afresh.whole {
+            return out;
+        }
+    }
+    out.push(DONE.to_owned());
+    out
+}
+
+// Each of `targets` run in `tree` under `env`, its output on `file` and `err`: the first exit that is not 0, else 0. `make done`
+// is not run after a red.
+fn made(
+    tree: &Path,
+    targets: &[String],
+    env: &[(&str, &str)],
+    (file, err): (&File, &File),
+) -> Result<i32, String> {
+    let mut code = 0;
+    for target in targets {
+        if code != 0 && target == DONE {
+            break;
+        }
+        let words: Vec<&str> = std::iter::once("--no-print-directory")
+            .chain(target.split(' '))
+            .collect();
+        let (file, err) = file
+            .try_clone()
+            .and_then(|f| Ok((f, err.try_clone()?)))
+            .map_err(|e| format!("lane: the attempt's file for {target}: {e}"))?;
+        let came = in_tree(tree, &words, env)
+            .stdout(file)
+            .stderr(err)
+            .status()
+            .map_or(-1, |s| s.code().unwrap_or(-1));
+        if code == 0 {
+            code = came;
+        }
+    }
+    Ok(code)
+}
+
+// The prefix's [`targets`] run once in its tree, `applied` the reverts it holds uncommitted: the tree cleaned after, its red units
+// read from the gate's record and output, its `run` line written, and what it came to.
 fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, String> {
     let (id, tree) = (p.id, p.tree);
     let feature = p.todo.first().map_or("", |h| h.feature.as_str());
@@ -176,11 +232,8 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
         ("L7R_LANE_BATCH", id),
     ];
     let t0 = now_stamp(std::time::SystemTime::now());
-    let code = in_tree(tree, &["--no-print-directory", "done"], &env)
-        .stdout(file)
-        .stderr(err)
-        .status()
-        .map_or(-1, |s| s.code().unwrap_or(-1));
+    let targets = targets(p.k, tree, p.red);
+    let code = made(tree, &targets, &env, (&file, &err))?;
     let t1 = now_stamp(std::time::SystemTime::now());
     clean(tree);
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
@@ -195,7 +248,7 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
     l.append(
         "run",
         &json!({"batch": id, "n": p.n, "prefix": p.prefix, "k": p.k, "code": code, "minutes": minutes,
-                "attempt": attempt, "reverted": applied, "gate": "done", "red": red}),
+                "attempt": attempt, "reverted": applied, "gate": "done", "targets": targets, "red": red}),
     )?;
     let ran = match as_ran(&step::judged(code, &output, &red, p.fixed)) {
         Ran::Green(green) => Ran::Green(green || another(p.red, &output, &red)),

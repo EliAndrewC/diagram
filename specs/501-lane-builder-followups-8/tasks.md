@@ -9,7 +9,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/03-t36-to-t63.md`
 - `tasks/04-t65.md`
 - `tasks/05-t56-to-t79.md`
-- `tasks/06-t78.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T85 [kind: local/tooling] a builder past 200,000 tokens of context with no edit made is told so once, with what to do: build one part that compiles, file the rest, hand in (rust/guard/command_rules/src/guards/context_cap_hooks.rs, a notice, no refusal); of 62 sessions of 2026-12-19 to 12-22 at 200,000 or more at their first edit 48 passed the 300,000 cap, against 10 of 259 under 100,000 (docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md), and 491 T35, T36, T44 and 501 T68 stopped with code never compiled

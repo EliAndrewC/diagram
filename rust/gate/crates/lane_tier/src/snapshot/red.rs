@@ -89,6 +89,7 @@ use serde_json::{json, Value};
 
 use super::waits::{self, Repair};
 use super::{unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
+use crate::attribute::afresh::probe;
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 use crate::place::Place;
@@ -414,17 +415,10 @@ struct Own {
     stands: Option<stands::Stands>,
 }
 
-// The probe's target for the crate at `dir`, run fresh (`L7R_RUST_FRESH`): it asks whether `develop` is red now, on this machine,
-// and a kept green cannot answer that. A green is keyed by what the crate builds from and declares it reads, which holds nothing
-// of the host, so a test that reads the host's `/proc` may be red here while its kept green stands, and the bisection would then
-// blame the batch for develop's red.
-fn probe(dir: &str) -> String {
-    format!("rust-test CRATE={dir} L7R_RUST_FRESH=1")
-}
-
 // Step 4's probe: the red `test` units of the snapshot whose every crate is red on `develop` alone too, asked before placement
 // and bisection alike. None where there is no such unit: a unit of no crate's `test`, a crate `develop` does not hold, a probe
-// green. Each crate is probed once a snapshot, in one tree brought once.
+// green. Each crate is probed once a snapshot, in one tree brought once, and afresh ([`probe`]): it asks whether `develop` is red
+// now, on this machine, which no kept green says.
 fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
     let attempt = snap
         .attempt

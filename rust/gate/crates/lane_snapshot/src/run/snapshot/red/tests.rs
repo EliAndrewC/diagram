@@ -44,6 +44,7 @@ fn red_of(units: &[&str]) -> Redden {
         n: 1,
         attempt: "/a/lane-1-1.log".to_owned(),
         units: units.iter().map(|u| (*u).to_owned()).collect(),
+        reds: Vec::new(),
         one_pass: Vec::new(),
         verdict: Verdict::Unplaced,
         review: Vec::new(),

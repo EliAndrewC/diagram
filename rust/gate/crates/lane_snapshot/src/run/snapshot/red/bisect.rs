@@ -43,6 +43,7 @@ pub(in crate::run) fn bisect(
 ) -> Result<Out, String> {
     let desc = Desc {
         named: named(todo, &r.verdict),
+        afresh: r.afresh(s.tree).whole,
         ..read(l, s, todo, fix)
     };
     let on = On { s, todo, r, fix };
@@ -105,6 +106,7 @@ fn desc(
         fixed,
         chains,
         named: Vec::new(),
+        afresh: false,
     }
 }
 
@@ -214,8 +216,10 @@ fn cannot(s: &Snap, r: &Redden, bad: &str) -> String {
 }
 
 // A red the base brings. A bisection whose first change's prefix is red takes for granted that its empty prefix, `origin/main`, is
-// green, which no run has shown: a red may have reached main by another route. So the base is gated alone (`make done`, never
-// pushed, without the batch's fix-up; its `run` line has `k` 0). Where it is green, the first change is the red. Where it is red,
+// green, which no run has shown: a red may have reached main by another route, or be the machine's own. So the base is asked alone
+// ([`gate`], never pushed, without the batch's fix-up; its `run` line has `k` 0), over the batch's red crates and suites run afresh.
+// It is asked past a green prefix too where those runs answer the whole red: a prefix that leaves the red crate as main has it
+// stands on its kept green. Where it is green, the change found is the red. Where it is red,
 // this files one `integrate` repair, `why` `main`, keyed `main-<that tip>`, and the batch's end line says so, no change ejected or
 // blamed. That is a red merge's key, so that a later batch's repair for the same tip is withdrawn as its duplicate, and a green run
 // that holds the tip answers it.

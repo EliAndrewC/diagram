@@ -1,6 +1,7 @@
 // What each kind of red answers of itself. The lane crates above this one ask it, so it is pinned here.
 
 use super::*;
+use crate::attribute::afresh::Afresh;
 
 // What each kind of red answers of its step, its lint's crates and its md-size file.
 #[test]
@@ -60,4 +61,49 @@ fn a_red_answers_the_crates_or_the_suite_it_is_run_again_over() {
         Some(Rerun::Suite("g.sh".into()))
     );
     assert_eq!(of("s", Kind::Stamp), None);
+}
+
+// The runs that answer a red's units, each crate and suite once: whole where every unit is answered by one, never over no unit, a
+// unit read as no red, a lint, or a crate the tree lacks.
+#[test]
+fn a_red_is_asked_afresh_over_its_crates_and_suites() {
+    let dir = l7r_base::tempdir::TempDir::new("attribute-afresh");
+    std::fs::create_dir_all(dir.join("rust/a")).unwrap();
+    let red = |unit: &str, kind| Red {
+        unit: unit.into(),
+        kind,
+    };
+    let test = |dirs: &[&str]| {
+        let dirs = dirs.iter().map(|d| (*d).to_owned()).collect();
+        red("test", Kind::Crates(dirs))
+    };
+    let one = Red {
+        unit: "rust/a test".into(),
+        ..test(&["rust/a"])
+    };
+    let two = Red {
+        unit: "rust/a rust/b test".into(),
+        ..test(&["rust/a", "rust/b"])
+    };
+    let suite = |g: &str| red("hooks", Kind::Suite(g.into()));
+    let (g, h) = (suite("g.sh"), suite("h.sh"));
+    let of = |asked: &[Option<&Red>]| Afresh::of(asked.iter().copied(), dir.path());
+    let all = of(&[Some(&one), Some(&g), Some(&two), Some(&h), Some(&g)]);
+    assert!(all.whole);
+    let hooks = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=g.sh,h.sh";
+    let a = "rust-test CRATE=rust/a L7R_RUST_FRESH=1";
+    let b = "rust-test CRATE=rust/b L7R_RUST_FRESH=1";
+    assert_eq!(all.targets(), [a, b, hooks]);
+    let held = all.held_by(dir.path());
+    assert_eq!(
+        (held.whole, held.targets()),
+        (false, vec![a.to_owned(), hooks.to_owned()])
+    );
+    assert!(of(&[Some(&one)]).held_by(dir.path()).whole);
+    let lint = red("rust/a lint", Kind::Crates(vec!["rust/a".into()]));
+    for unanswered in [None, Some(&lint)] {
+        let read = of(&[unanswered, Some(&one)]);
+        assert_eq!((read.whole, read.targets()), (false, vec![a.to_owned()]));
+    }
+    assert_eq!(of(&[]), Afresh::default());
 }

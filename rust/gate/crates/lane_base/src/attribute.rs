@@ -952,6 +952,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     Verdict::Placed(placed)
 }
 
+pub mod afresh;
 mod another;
 mod cases;
 mod contested;

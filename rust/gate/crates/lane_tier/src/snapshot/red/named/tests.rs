@@ -37,11 +37,3 @@ fn a_suite_unit_and_a_hook_target_are_told_apart() {
     assert!(!runs_hooks("rust-changed"));
     assert!(!runs_hooks(""));
 }
-
-#[test]
-fn suites_run_alone_are_picked_by_name_with_nothing_changed() {
-    assert_eq!(
-        super::alone(&units(&["a.sh", "b.sh"])),
-        "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=a.sh,b.sh"
-    );
-}
