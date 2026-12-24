@@ -78,3 +78,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T87 [bugfix] [kind: local/tooling] a CLOSE_OK whose reason is under the floor is ignored without a word, by the push (scripts/sync-with-main.sh, where GATE_STAMP_OK just above it dies naming the floor) and by make land (rust/gate/crates/land_run/src/cheap.rs push_refusal): say the reason was too short, as GATE_STAMP_OK does (522 T51's report, 2026-12-24)
       research: rendering
+- [ ] T90 [bugfix] [kind: local/tooling] the status line calls promotion stuck while the runner is at work on a red snapshot: from 2:47 to about 2:55 AM ET on 2026-12-24 it said 'stuck' with a check-tier probe of check-3811 running under the runner, where 'finding bad commit' was so; say stuck only where no process of the runner's is on the snapshot
+      research: rendering
