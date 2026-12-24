@@ -9,7 +9,7 @@
 // writes - the box, the verify note, the archive move - are staged into the hand-in's commit.
 //
 // - A box already ticked in the tree is passed over, never refused: a lost swap's carry and a resume apply a commit already holding
-//   its tick, and a filing may have ticked it.
+//   its tick, and a filing may have ticked it. An open copy of it standing beside the tick is taken out (`open_copy.rs`).
 // - A build half ticks nothing: its commit stays off `staging` and its closing half's hand-in carries the tick.
 // - A refused tick refuses the hand-in, the tick's words printed and its writes put back, with nothing committed and `staging`
 //   unmoved.
@@ -225,6 +225,10 @@ pub fn ticked(
             );
             continue;
         };
+        // before the report, whose writer reads the open boxes
+        for task in &own {
+            out += &open_copy::taken_out(&dir, task)?;
+        }
         // the report first, where these ticks close the feature, so that the closing check reads it and the commit's `git add -A`
         // takes it
         let text = l7r_records::features::tasks::all_text(&dir)?;
@@ -267,5 +271,6 @@ pub fn ticked(
     Ok(out)
 }
 
+mod open_copy;
 #[cfg(test)]
 mod tests;
