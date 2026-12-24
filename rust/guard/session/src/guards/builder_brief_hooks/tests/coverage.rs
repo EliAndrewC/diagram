@@ -141,14 +141,14 @@ fn the_escape_is_a_note_line_with_a_reason() {
 
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
-fn the_refusal_quotes_the_ruling_and_names_the_landing_tier() {
+fn the_refusal_names_the_landing_tier() {
     assert_eq!(refusal(&Said::CoverageOk("a b c".to_owned())), None);
     let m = marker("closing-half", 1, "T334", T271);
     let (text, rule) = refusal(&Said::CoverageAsk(m, "prove 100% coverage".to_owned())).unwrap();
     assert_eq!(rule, "coverage-ask");
     for words in [
         "BLOCKED (builder-brief): a note under 451 T334's block asks its builder for a coverage run:\n  prove 100% coverage\n",
-        "A builder runs no coverage (the GM: \"Our goal is to maximize task throughput.\");\nthe landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=<r<n>>",
+        "A builder runs no coverage; the landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=r<n>",
         "COVERAGE_ASK_OK: <reason, two words or more>",
     ] {
         assert!(text.contains(words), "{text}");

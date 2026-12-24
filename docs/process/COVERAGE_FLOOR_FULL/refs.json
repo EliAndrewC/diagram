@@ -110,6 +110,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
       "file": "rust/guard/src/lib.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -183,6 +187,8 @@
     "rust/gate/crates/tree/src/stamp/tests.rs",
     "rust/guard/Cargo.toml",
     "rust/guard/session/src/guards/builder_brief_hooks/coverage.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation/tests.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
     "rust/guard/src/lib.rs",
     "scripts/container/builder/common.md",
@@ -919,6 +925,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage.rs",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {

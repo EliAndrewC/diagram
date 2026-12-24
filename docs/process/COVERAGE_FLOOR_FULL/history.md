@@ -206,3 +206,13 @@
 - **Rejected**: the author alone - a marked line reads as 100% and nobody is told. The text - `all(unix, not(coverage))` passes it, and
   `any(test, not(coverage))`, which is counted, does not. A list of uses let off - a test says it is one in its own attribute.
 - **Reopens**: `#[cfg(not(test))]`, 43 uses on 2026-12-23, is ruled on; or shipped code that cannot be built with the coverage flag.
+
+## 2026-12-23: a negation excuses only the words it governs (500 T88)
+
+- **Weighed**: a sentence holding a negation word passed whole, as the guard on a builder's notes had it; the words the negation governs
+  taken out and the rest judged; every sentence naming coverage beside an ask verb refused, negated or not.
+- **Taken**: the words it governs taken out (`landing_tier_only`). A negation turned back ("do not skip coverage", "ensure no coverage
+  gap is left") is an ask.
+- **Rejected**: passing the sentence whole - "Run coverage before you hand in, do not skip it" reached the builder with no
+  `COVERAGE_ASK_OK`. Refusing negated asks too - a note that tells a builder to run no coverage says what this decision wants said.
+- **Reopens**: notes that only decline a coverage run refused because the negation stands away from the ask.

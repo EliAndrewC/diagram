@@ -576,6 +576,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T88 (a negation passes only the words it governs in a note's coverage ask; found by process-drift in 500 T61's close-out)": {
+   "sha256": "62022da01008f20ad59192b0031c0b6d413dd4016add687cb2c5cd496124dd05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "1798b94a270d4620cecd9a3ebfdef11659ab4023936e8a22a5f2c88b6fd0b50d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3532,6 +3544,123 @@
      "summary": "finished_run_hooks is left as it is; 500 T81 stays apart",
      "class": "within",
      "why": "The section says it reads the tree's own record, so it lacks the cause; T68 names neither."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T88 (a negation passes only the words it governs in a note's coverage ask; found by process-drift in 500 T61's close-out)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "Take out only the words a negation governs and judge the rest by the same TERM, ASK and OPENS; a sentence with no negation is judged as today",
+     "class": "within",
+     "why": "This is the task line's fix (code, the decision's text stands), made to the cause and not to the one quoted sentence, as the GM's 'fix causes, not symptoms' asks."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Items 1 and 2: a negation's reach is its clause, clauses after it with no ask verb and or/nor lists; a negated clause about the run is taken out except after if/when/where/until/while or an ask verb",
+     "class": "within",
+     "why": "Says which words a negation governs, which the task leaves open; the examples passed only decline a run."
+    },
+    {
+     "id": "T88-3",
+     "summary": "Item 3: a negation turned back by a second one before the coverage words is an ask",
+     "class": "within",
+     "why": "'Do not skip coverage' is a genuine ask that today's rule excuses; the same class of fault."
+    },
+    {
+     "id": "T88-4",
+     "summary": "Item 4: 'ensure no coverage gap is left' is known to pass still and is left so",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task is that a negation which does not negate the ask must not excuse the sentence. Here 'no' negates the gap, not the ask, so this is the task's own fault left in place: a check passing what it should refuse. The plan refuses the same request worded 'check that coverage is not below the floor' (item 2). It is not shown to be impossible: 'no ... gap' is a negation turned back by a word for a lack, the shape item 3 handles. It contradicts the plan's own goal ('refused whatever else its sentence says') and its 'Found and left? none', and the decision's text, which the task says stands, gives only words outside the verb list as passing. Cure: refuse a negated lack of coverage (gap, hole, shortfall, drop) after an ask verb, with a test, while 'ensure no coverage run is started' still passes; and drop the 'known to pass' sentence."
+    },
+    {
+     "id": "T88-5",
+     "summary": "The reach is labeled a guess; a note refused wrongly is reworded or carries COVERAGE_ASK_OK",
+     "class": "within",
+     "why": "An honest label on a word-matching rule, with the override that exists already; no known case is left by the label itself."
+    },
+    {
+     "id": "T88-6",
+     "summary": "Three other negation sites read and left unchanged",
+     "class": "within",
+     "why": "The plan gives why none shares the cause; the task names coverage.rs only."
+    },
+    {
+     "id": "T88-7",
+     "summary": "No rule of COVERAGE_FLOOR_FULL changes; why.md drops its fault sentence and says what a negation passes, history.md takes an entry",
+     "class": "within",
+     "why": "Keeps the text true once the code is fixed. It may describe negations that decline a run; it may not record T88-4's pass as allowed."
+    },
+    {
+     "id": "T88-8",
+     "summary": "Tests: the task line's note shown failing on the old code first, each form refused or passed, the present suite and the refusal's words unchanged",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch and still passes a note that only declines."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T88 (a negation passes only the words it governs in a note's coverage ask; found by process-drift in 500 T61's close-out)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "The fix is of the class: the words a negation governs are taken out and the rest of the sentence is judged by the same TERM, ASK and OPENS",
+     "class": "within",
+     "why": "The task line says fix: code, and the GM asks for causes fixed, not symptoms; this fixes the cause (a negation tested with no regard to what it governs) and not only the reported note."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Item 1: a negation's reach is its clause, and on over clauses with no ask verb of their own or in a list closed by or/nor",
+     "class": "within",
+     "why": "Says how the fix tells a declined run from an asked one; the reported note is refused, and lists that decline the run pass."
+    },
+    {
+     "id": "T88-3",
+     "summary": "Items 2 and 3: a negated clause about the coverage run is taken out whole except after a condition word or an ask verb; a negation turned back by a second one is an ask",
+     "class": "within",
+     "why": "Both refuse asks that pass today and keep passing notes that only decline the run, as why.md's text requires."
+    },
+    {
+     "id": "T88-4",
+     "summary": "Item 4: a negated lack of coverage after an ask verb is an ask ('ensure no coverage gap is left'), while 'ensure no coverage run is started' passes",
+     "class": "within",
+     "why": "Round 1's finding was that this form was known to pass still and was left so. It is now refused, and the Tests bullet covers each form above; the 'known to pass still' sentence is gone and no known pass is left."
+    },
+    {
+     "id": "T88-5",
+     "summary": "Item 5: the reach is a labeled guess that can only refuse more than today; a note refused wrongly is reworded or carries COVERAGE_ASK_OK",
+     "class": "within",
+     "why": "States a limit of reading free text and leaves no known wrong outcome; the escape is the one the guard already has. A sentence with no negation is judged as today, so nothing refused now begins to pass."
+    },
+    {
+     "id": "T88-6",
+     "summary": "The three other negation sites in rust/ are left as they are",
+     "class": "within",
+     "why": "The plan looked for the cause elsewhere and gives a reason for each site that it does not share it, so no known defect is left."
+    },
+    {
+     "id": "T88-7",
+     "summary": "Tests: the task line's note shown failing on the old code first, each refused and passed form, the present suite unchanged, two cases in the hook's suite; the refusal's words unchanged",
+     "class": "within",
+     "why": "Shows the guard doing its job both ways and drops nothing asked."
+    },
+    {
+     "id": "T88-8",
+     "summary": "No rule of COVERAGE_FLOOR_FULL changes; why.md drops its 'A fault of the code' sentence and says what a negation passes; history.md takes a dated entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands; its rules do, and only the description of the fault being fixed goes."
     }
    ]
   }
