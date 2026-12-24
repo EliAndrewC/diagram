@@ -89,6 +89,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 
 ## Agents
 
+<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->
 - The defined checks (`source-reader`, `quote-check`, `record-format`, `source-applicability`, `entry-drift`,
   `intro-check`) run on their pinned tiers; dispatch them in ONE message in the FOREGROUND, each naming its bundle's
   MANIFEST - several Agent calls in one message still run side by side. A page session is headless, and a headless session

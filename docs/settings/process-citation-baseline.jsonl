@@ -195,10 +195,6 @@
 {"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"RETRY_EVERY","kind":"rust","init":"15.0 * 60.0"}
 {"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"BACKOFF","kind":"rust","init":"[15 * 60, 30 * 60, 60 * 60]"}
 {"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"RESET_BOUND","kind":"rust","init":"6.0 * 3600.0"}
-{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"STALL_AFTER","kind":"rust","init":"15.0 * 60.0"}
-{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"STALL_CHECK","kind":"rust","init":"60.0"}
-{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"STALL_RESUMES","kind":"rust","init":"8"}
-{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"RETURNED_AFTER","kind":"rust","init":"5.0 * 60.0"}
 {"file":"rust/gate/crates/plan/src/plan/bundle.rs","name":"TOO_LONG","kind":"rust","init":"40"}
 {"file":"rust/gate/crates/plan/src/plan/bundle.rs","name":"INDEX_CAP","kind":"rust","init":"420"}
 {"file":"rust/gate/crates/plan/src/plan/history.rs","name":"CHUNK","kind":"rust","init":"25"}

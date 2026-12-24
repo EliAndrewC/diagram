@@ -23,6 +23,8 @@ fn lines(rows: &[serde_json::Value]) -> String {
         .collect()
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.reports_handed.
+// Asserts HEADLESS_SESSION_RESUMED.returned_resumed_early.
 #[test]
 fn the_transcript_says_what_was_queued_and_whether_the_turn_ended() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-read");
@@ -61,6 +63,8 @@ fn the_transcript_says_what_was_queued_and_whether_the_turn_ended() {
     assert_eq!(turn_ended(&p, "u"), Some(false));
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.reports_handed.
+// Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
 #[test]
 fn the_returned_reports_and_the_transcripts_directory() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-files");
@@ -104,6 +108,7 @@ fn claude_in(proc: &Path, sid: &str) -> std::process::Child {
     child
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
 #[test]
 fn the_session_s_processes_are_read_by_their_arguments() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-pids");
@@ -142,6 +147,8 @@ fn counted(checks: u32, asked: &mut u32) -> impl FnMut(Duration) -> bool + '_ {
 // Each path the watch takes, its checks counted on this thread: a stall ended, a session whose agents returned ended though its quiet is
 // short of `after`, a session still at work or whose turn ended with nothing waiting watched on, and one whose transcript has no known
 // form left on the first check. The bounds are infinities, so no branch turns on how long the host took.
+// Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
+// Asserts HEADLESS_SESSION_RESUMED.returned_resumed_early.
 #[test]
 fn each_check_takes_its_path_however_slow_the_host() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-paths");
@@ -195,6 +202,7 @@ fn each_check_takes_its_path_however_slow_the_host() {
 
 // A started watch ends a stalled session on its own thread, and one stopped while its session works says it stalled nothing; each
 // waits on an event (the process ended, the thread joined), never on a sleep.
+// Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
 #[test]
 fn a_started_watch_ends_a_stall_and_stops_when_halted() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-stall");
