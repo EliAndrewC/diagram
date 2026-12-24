@@ -535,6 +535,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "round-arbiter"
+  },
+  "### T45 (`make procedure-close` opened every agent file of every session, found by the timing of its tests, 2026-12-24)": {
+   "sha256": "2f848b0d238fe24ff79317c638abed024fa3bb285bb431030aba7858fe6d7dab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "f374e98be0f92d9a5fe06c33054634075e2064583fbb14234760f052b48c18cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1557,6 +1569,46 @@
    ],
    "tasks": [
     "T59"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T45 (`make procedure-close` opened every agent file of every session, found by the timing of its tests, 2026-12-24)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "prompts() passes over, unopened, each .meta.json last written before the oldest bundle with no verdict",
+     "class": "within",
+     "why": "It is the task line's own fix, by the same bound and the same file time."
+    },
+    {
+     "id": "T45-2",
+     "summary": "The bundle's time is read from its run directory's name, not its file time",
+     "class": "within",
+     "why": "The task line leaves open how the bundle's age is read; the name is the earlier of the two, so the bound errs toward opening more files and misses no run."
+    },
+    {
+     "id": "T45-3",
+     "summary": "The bound is the oldest unjudged bundle of the ident, the verdict in hand counted as one; an unreadable name or file time falls back to reading",
+     "class": "within",
+     "why": "The check asks only about this ident's bundles, and each unknown case reads as before, so nothing the check covers is dropped."
+    },
+    {
+     "id": "T45-4",
+     "summary": "No second bound for an ident whose old bundle nobody was sent on, where the median ident still opens 88%",
+     "class": "within",
+     "why": "The task line asks for the one bound and no more; the smaller gain is stated, and a guessed window could miss a real run, which the check must not."
+    },
+    {
+     "id": "T45-5",
+     "summary": "The measure_* crates' readers of .meta.json are left",
+     "class": "within",
+     "why": "The task line names prompts() in procedure-close; those are reports over their own window with no bundle to bound by, so the fix does not apply to them."
+    }
    ]
   }
  ]
