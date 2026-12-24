@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "4",
-    "why": "the containers re-read programs that do not fit in memory (381 MB/s, Host 8:12 AM ET); up again once the file cache holds",
+    "state": "8",
+    "why": "the GM, 10 AM 2026-12-24: raise it quickly and back off if it hurts",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T13:13:19Z"
+    "utc": "2026-12-24T14:58:26Z"
   },
   "builders-light": {
     "state": "9",
