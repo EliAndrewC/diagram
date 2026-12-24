@@ -273,3 +273,28 @@ fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_star
         assert_eq!(shared, [81]);
     }
 }
+
+// Catches a standalone task's scratch left at its landing, and a feature's task of the same number taken for it, or the other way round.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
+#[test]
+fn a_landed_standalone_task_s_scratch_goes_by_its_own_name_alone() {
+    let (base, c) = world();
+    for n in [
+        "standalone-s2-x.log",
+        "standalone-s20-x",
+        "498-t2-x",
+        "t2/x",
+    ] {
+        put(&c.tmp.join(n), 0);
+    }
+    let starts = base.join("task-starts.jsonl");
+    // another feature's T2 started today holds nothing of S2's, so no number is said to be left
+    let other = r#"{"feature": "451-time", "task": "T2", "utc": "2999-01-01T00:00:00Z"}"#;
+    std::fs::write(&starts, other).unwrap();
+    let (gone, shared) = landed(&c, "standalone", &[2], &starts, SystemTime::now());
+    assert_eq!(names(&gone, &c.tmp), ["standalone-s2-x.log"]);
+    assert!(shared.is_empty());
+    let none = base.join("none");
+    let (gone, _) = landed(&c, "498", &[2], &none, SystemTime::now());
+    assert_eq!(names(&gone, &c.tmp), ["498-t2-x", "t2"]);
+}

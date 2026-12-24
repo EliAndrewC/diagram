@@ -522,6 +522,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/unreverted.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs"
     },
     {
@@ -767,6 +771,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "526 T27"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "526 T34"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-no-history.md",

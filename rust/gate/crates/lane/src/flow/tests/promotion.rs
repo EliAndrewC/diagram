@@ -151,52 +151,93 @@ fn documents_built_on_an_ejected_change_are_promoted_and_code_waits_for_the_repa
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
+// `files` committed onto `staging` in the lane's tree: the commit.
+fn onto_staging(w: &World, files: &[&str], subject: &str) -> String {
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    for f in files {
+        l7r_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
+    }
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", subject]);
+    let sha = git(&lane, &["rev-parse", "HEAD"]);
+    git(&lane, &["update-ref", STAGING, &sha]);
+    sha
+}
+
+// `file` on `staging` as T01's answer to the repair `of`: the commit.
+fn answering(w: &World, file: &str, of: &serde_json::Value) -> String {
+    let fix = onto_staging(w, &[file], "900 T01 repair: the red mended on top");
+    let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
+        "repair_of": of, "base": "staged"});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    fix
+}
+
+// The check: red while T01's work stands without its fix.
+fn red_unfixed(tree: &Path, _: &str) -> i32 {
+    i32::from(tree.join(super::WORK).exists() && !tree.join("notes/fix.txt").exists())
+}
+
+// T01 red with a sweep over its file, which keeps its revert from being made: the world, and the repair filed on top.
+fn fixed_on_top(tag: &str) -> (World, serde_json::Value) {
+    let w = World::new(tag);
+    w.review_t01();
+    handed(&w.hand_in());
+    onto_staging(&w, &[super::WORK, "notes/other.txt"], "477 T580: the sweep");
+    assert!(w.promote_by(&red_unfixed));
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "on-top");
+    let repair = entries[0]["repair"].clone();
+    (w, repair)
+}
+
 // A RED CHANGE WHOSE REVERT CANNOT BE MADE: T01 is red, a sweep over its file keeps its revert from being made, and its repair is filed on
 // top. `develop` stands, nothing run and no other change ejected, until that repair is in; then the whole of `staging` is promoted.
 #[test]
 fn promotion_waits_for_the_repair_of_a_red_change_it_could_not_revert() {
-    use l7r_lane::lane_log::write;
-    let w = World::new("flow-promotion-on-top");
-    w.review_t01();
-    handed(&w.hand_in());
+    let (w, repair) = fixed_on_top("flow-promotion-on-top");
     let before = w.tip(DEVELOP);
-    let lane = w.lane();
-    let put = |files: &[&str], subject: &str| {
-        git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        for f in files {
-            l7r_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
-        }
-        git(&lane, &["add", "-A"]);
-        git(&lane, &["commit", "-qm", subject]);
-        let sha = git(&lane, &["rev-parse", "HEAD"]);
-        git(&lane, &["update-ref", STAGING, &sha]);
-        sha
-    };
-    put(&[super::WORK, "notes/other.txt"], "477 T580: the sweep");
-    let red = |tree: &Path, _: &str| {
-        i32::from(tree.join(super::WORK).exists() && !tree.join("notes/fix.txt").exists())
-    };
-    assert!(w.promote_by(&red));
-    let entries = write::repairs(&w.common);
-    assert_eq!(entries.len(), 1, "{entries:?}");
-    assert_eq!(entries[0]["why"], "on-top");
-    put(&["notes/later.txt"], "900 T02: a later hand-in");
-    assert!(!w.promote_by(&red), "nothing is run before the repair");
+    onto_staging(&w, &["notes/later.txt"], "900 T02: a later hand-in");
+    assert!(
+        !w.promote_by(&red_unfixed),
+        "nothing is run before the repair"
+    );
     assert_eq!(w.tip(DEVELOP), before);
     let said = ask(&["status"], &w.root).stdout;
     assert!(
         said.contains("is red and could not be reverted; it waits for repair"),
         "{said}"
     );
-    let fix = put(&["notes/fix.txt"], "900 T01 repair: the red mended on top");
-    let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
-        "repair_of": entries[0]["repair"], "base": "staged"});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
-    let text = std::fs::read_to_string(&log).unwrap_or_default();
-    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
-    assert!(w.promote_by(&red));
-    git(&w.root, &["merge-base", "--is-ancestor", &fix, DEVELOP]);
-    assert_eq!(write::repairs(&w.common).len(), 1, "nothing else ejected");
+    let fix = answering(&w, "notes/fix.txt", &repair);
+    assert!(w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(DEVELOP), fix);
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 1, "nothing else ejected");
+}
+
+// ITS REPAIR EJECTED, AND THAT ONE ANSWERED MOOT: the first repair leaves T01 red and is ejected, the mend reaches `staging` under no
+// repair's name, and `make repair-moot C=` answers the ejected repair. `develop` then moves to the mend; else it would stand for ever.
+#[test]
+fn promotion_goes_on_once_the_ejected_repair_of_such_a_change_is_answered_moot() {
+    let (w, repair) = fixed_on_top("flow-promotion-on-top-moot");
+    let vain = answering(&w, "notes/vain.txt", &repair);
+    assert!(w.promote_by(&red_unfixed));
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(entries.len(), 2, "{entries:?}");
+    let mend = onto_staging(&w, &["notes/fix.txt"], "900 T02: the mend");
+    let before = w.tip(DEVELOP);
+    assert!(!w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(DEVELOP), before, "promotion waits");
+    let why = Some("mended on staging");
+    let now = "2026-12-24T19:00:00Z";
+    let said = crate::moot::moot_change(&w.common, Some(&vain), why, now);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(DEVELOP), mend);
 }
 
 // A hand-in of `file` on `staging`, T02's, its tree's base holding the ejected `change` and not the revert.

@@ -64,12 +64,19 @@ impl<'a> Search<'a> {
     // `git <args>`'s answer.
     fn git(&self, args: &[&str]) -> Result<Said, String> {
         let left = self.end.saturating_duration_since(Instant::now());
+        let stopped = || {
+            Err(format!(
+                "the search was stopped at its {LIMIT_S} second limit; narrow it with IN=\"<paths>\""
+            ))
+        };
+        // past the limit nothing is started: a quick answer would pass for one in time
+        if left.is_zero() {
+            return stopped();
+        }
         let said = ask_within(self.root, "git", args, left);
         match said.code {
             // `ask_within`'s code for a program stopped at its limit
-            -1 => Err(format!(
-                "the search was stopped at its {LIMIT_S} second limit; narrow it with IN=\"<paths>\""
-            )),
+            -1 => stopped(),
             // `git grep` exits 1 where nothing matches, `rev-parse --verify` where there is no such commit
             0 | 1 => Ok(said),
             _ => Err(said.err),

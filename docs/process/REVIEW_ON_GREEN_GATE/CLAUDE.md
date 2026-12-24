@@ -41,8 +41,9 @@ The checks are `settlement-review`, `building-review`, `glyph-check`, `size-audi
 
 - `reviewer_rereads`: the reviewer runs `make review-paired-gate UNIT=<unit>` first and again just before its verdict; on anything
   but `green` it writes NOT-REVIEWABLE and stops. No escape: a dispatch let through by `PAIR_OK` or `GATE_RED_OK` stops there too.
-- `red_voids`: `make review-verdict` records any verdict as NOT-REVIEWABLE while the gate reads red; with `SCOPE=change`
-  the verdict is recorded as given but does not carry, and the full round is owed. No escape: gate green, review again.
+- `red_voids`: `make review-verdict` records any verdict as NOT-REVIEWABLE while the gate reads red. `SCOPE=change` marks the
+  verdict of a change-scoped round, a `building-review` of the one edit `make review-fixed` declared as fixing only nitpicks: on a
+  red gate it is recorded as given but does not carry, and the full round is owed. No escape: gate green, review again.
 - `state_named`: the gate reads `green`, `running`, `red` or `probe-failed`; on the last, no verdict is recorded, with `SCOPE=change`
   or without, and the fix is printed.
 
