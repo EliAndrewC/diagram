@@ -72,6 +72,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "f30f119c30655a847bcf571734999bf8fd61bd46b260e25d803945e42620956d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -392,6 +398,64 @@
      "summary": "The documents' builders stay with 516 T50; this task's report tells the session to add the three memory-limiting wrappers to its line",
      "class": "within",
      "why": "The task line itself gives the fifth item to 516 T50 and notes the missing wrappers; the hand-over is carried, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 (519 T23's measurement: crates name the queue for what is not the queue's)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-1",
+     "summary": "The six crates read the repair names from l7r_lane::repair_type, and all six manifests drop l7r_queue",
+     "class": "within",
+     "why": "The task's own ask, all six crates kept; the GM (RN-250) wants the excess of crates rebuilt looked at next"
+    },
+    {
+     "id": "T26-2",
+     "summary": "Class tags, BUILDERS, recorded and the queue-line reading move into shared/lane (class_tags.rs, builder_auto.rs, queue_line.rs)",
+     "class": "within",
+     "why": "Everything the task line names is moved; the file placement is design the spec leaves open"
+    },
+    {
+     "id": "T26-3",
+     "summary": "ranks_blocking, the wait's holders, the states and the ranking stay in the queue",
+     "class": "within",
+     "why": "None is named by the task line as moving, and they read the queue's own policy; all six crates still drop the dependency"
+    },
+    {
+     "id": "T26-4",
+     "summary": "builder_queue and its policy re-export the moved names, so crates staying above the queue are not edited",
+     "class": "within",
+     "why": "The queue already builds on the lane, so the re-export leaves the asked reduction whole"
+    },
+    {
+     "id": "T26-5",
+     "summary": "No other crate naming the queue is changed: each was grepped and names something that is the queue's own",
+     "class": "within",
+     "why": "The task is for six named crates; the block looks past them and leaves out none that has the same cause"
+    },
+    {
+     "id": "T26-6",
+     "summary": "Tests move with what they test; those that also ask the board or ranking stay; process records and the guide name the new places",
+     "class": "within",
+     "why": "Upkeep of the move; no test or record is dropped"
+    },
+    {
+     "id": "T26-7",
+     "summary": "Done is the crate graph reading 27 or fewer above the queue, the manifests clean and tests passing; builds saved are left as 519 T23's model",
+     "class": "within",
+     "why": "27 is the task line's own target, and the block says plainly that the saving is modeled and not measured"
+    },
+    {
+     "id": "T26-8",
+     "summary": "Worked before T27 and T28, in one landing",
+     "class": "within",
+     "why": "Order only; nothing asked is left out"
     }
    ]
   }

@@ -475,7 +475,7 @@ fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
 #[test]
 fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let k = built_in(BUILDER_COUNT);
-    // `builder_queue::BUILDERS` is held to this default by the queue crate's own test, which this crate cannot reach
+    // `builder_auto::BUILDERS` is held to this default by that module's own test
     assert_eq!(k.default.parse::<usize>(), Ok(l7r_base::builder_pool::CAP));
     for bad in ["0", "-1", "five", ""] {
         assert!(k.takes(bad).is_err(), "{bad}");

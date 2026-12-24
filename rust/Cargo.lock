@@ -950,7 +950,6 @@ dependencies = [
  "l7r_gate_task_base",
  "l7r_gate_task_tree",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde_json",
 ]
@@ -976,7 +975,6 @@ dependencies = [
  "l7r_gate_task_brief",
  "l7r_gate_task_tree",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde_json",
 ]
@@ -1354,7 +1352,6 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_gate_trials",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde",
  "serde_json",
@@ -1376,7 +1373,6 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_gate_trials",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "memchr",
  "serde",
@@ -1698,7 +1694,6 @@ dependencies = [
  "l7r_gate_rustc_base",
  "l7r_gate_tree",
  "l7r_lane",
- "l7r_queue",
  "serde_json",
 ]
 

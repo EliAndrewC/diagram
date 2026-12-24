@@ -102,12 +102,12 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
     },
     {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+      "file": "rust/guard/shared/lane/src/queue_line.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
     },
     {
-      "file": "rust/guard/shared/queue/src/builder_queue.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue.rs",
@@ -251,6 +251,8 @@
     "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs",
     "rust/guard/shared/lane/src/pool_hold/tests.rs",
+    "rust/guard/shared/lane/src/queue_line.rs",
+    "rust/guard/shared/lane/src/queue_line/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
@@ -755,6 +757,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/guard/shared/lane/src/queue_line.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
@@ -780,10 +786,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "tests/hooks/test-pool-idle-hooks.sh"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "name": "461 T161"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -1952,16 +1954,24 @@
       "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     },
     {
+      "file": "rust/guard/shared/lane/src/queue_line.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/queue_line/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/queue_line/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/builder_queue.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue.rs",
@@ -2038,10 +2048,6 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/tests/gm.rs",

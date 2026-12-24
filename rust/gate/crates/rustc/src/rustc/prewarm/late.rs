@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_base::names::LANE_DIR;
-use l7r_queue::builder_queue::repairs::{Repair, FILE};
+use l7r_lane::repair_type::{Repair, FILE};
 use serde_json::Value;
 
 use super::{shown, Job, Queue, World};

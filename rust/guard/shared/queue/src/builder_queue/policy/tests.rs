@@ -119,23 +119,6 @@ fn class_none_ranks_no_class_and_stands_alone() {
     }
 }
 
-#[test]
-fn the_bugfix_tag_is_read_among_the_tags_after_the_id_and_never_from_the_title() {
-    assert!(bugfix("[bugfix] the lane drops a superseded change"));
-    assert!(bugfix("[P] [bugfix] a tag after another"));
-    assert!(bugfix("[bugfix] [perf] before perf"));
-    assert!(bugfix("[bugfix]"));
-    assert!(!bugfix("names a [bugfix] tag in its prose"));
-    assert!(!bugfix("[P] plain"));
-    assert!(!bugfix(""));
-    // a tag holding a space is read whole, as PERF_TAG reads it; a tag run into the next word, or left open, ends the scan
-    assert!(bugfix("[waits: T80] [bugfix] after a spaced tag"));
-    assert!(bugfix("[P]  [bugfix] two spaces"));
-    assert!(!bugfix("[bugfix]x run on"));
-    assert!(!bugfix("[P]x [bugfix] run on"));
-    assert!(!bugfix("[open tag [bugfix]"));
-}
-
 // THE CASE THE POLICY WAS MADE FOR: 462's disk entries were handed builders while 461's phase 3 tasks stood ready, asked from a
 // 462 tree (`make builder-done`'s caller) and from the Stop guard (no caller). Under `461 all`, every pick is 461's while one
 // stands ready, and a performance or bugfix task of any feature goes ahead of both.

@@ -41,7 +41,7 @@ use std::process::Command;
 
 use l7r_gate_core::comment_form::opener;
 use l7r_gate_core::ident_scope::{self, cites};
-use l7r_queue::builder_queue;
+use l7r_lane::queue_line;
 use l7r_records::ledger::{self, folder};
 
 use l7r_gate_plan::plan::HAND_IN_MARK;
@@ -415,7 +415,7 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
 // The paths `task`'s queue entries in feature directory `dir` declare (`files=`).
 fn listed(dir: &Path, task: &str) -> Vec<String> {
     let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
-    builder_queue::parse(&queue)
+    queue_line::parse(&queue)
         .unwrap_or_default()
         .into_iter()
         .filter(|e| e.tasks.iter().any(|t| t == task))

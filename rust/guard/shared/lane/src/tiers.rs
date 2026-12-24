@@ -490,7 +490,7 @@ pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
 
 // The builder count (`make builders-set N= REASON=`) recorded in the clone holding `at`, any tree of it: its value, the knob's
 // default where the record has none. None where `at` is in no git tree or the record does not read, and each reader then keeps
-// its own default (`builder_queue::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
+// its own default (`builder_auto::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
 #[must_use]
 pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;

@@ -54,7 +54,7 @@
     "takes": "count",
     "default": "4",
     "sets": "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm (make builders-set N=)",
-    "why": "The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is `builder_queue::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it."
+    "why": "The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is `builder_auto::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it."
   },
   "tree-spare": {
     "takes": "whole",
