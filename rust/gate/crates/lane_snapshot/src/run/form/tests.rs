@@ -5,6 +5,7 @@ use super::super::bare::{bare, hand_in, sha, Bare, ID};
 use super::super::{kept, step as run_step};
 use super::*;
 use crate::log::HandInState;
+use serde_json::Value;
 
 // The batch picked of `lane`, every hand-in of the pool on the lane, `on_main` landed: each commit's first letter, and the wait's.
 fn picked(b: &Bare, on_main: &[&str]) -> (String, Option<(String, String)>) {
