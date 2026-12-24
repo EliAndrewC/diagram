@@ -13,8 +13,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#28, after queue 3 lands and T09, naming any change T09 made to #27 Q1, and the close: make impl-check F=487 reports nothing missing (D7; FR-001, FR-002, FR-005, FR-006)
       research: rendering
       verify: `make impl-check F=487` reports nothing missing; the reply is on diagram#28
-- [ ] T10 [kind: docs/map] 487 queue 2's leftovers from the round arbiter's 0364 ruling (c2-checks.md): quote the 同断 entries for the other four Iseya boys as a passage (each robe now rests on a comment); registry wording outside the change - isoda's 'Mimasaka' and 'western Japan' are not in the paper (done with 504 T08, 2026-12-24: the entry and 0361), fukui's 'one retired lord' and 'August 2021' are not on the sheet; a possible ニ after 半季奉公 on Morisada koma 41 (re-read the image)
+- [x] T10 [kind: docs/map] 487 queue 2's leftovers from the round arbiter's 0364 ruling (c2-checks.md): quote the 同断 entries for the other four Iseya boys as a passage (each robe now rests on a comment); registry wording outside the change - isoda's 'Mimasaka' and 'western Japan' are not in the paper (done with 504 T08, 2026-12-24: the entry and 0361), fukui's 'one retired lord' and 'August 2021' are not on the sheet; a possible ニ after 半季奉公 on Morisada koma 41 (re-read the image)
       research: rendering
+      verify: DONE. 0364 quotes the entries for the other four Iseya boys and the Fukui entry drops both phrases, on staging as 8f6dd4457e; koma 41 read again on its image: no particle after half-yearly service, the quotation stands
 - [ ] GM review (make gm-reviewed F=487) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
