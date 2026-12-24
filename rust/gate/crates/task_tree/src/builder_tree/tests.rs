@@ -1,4 +1,4 @@
-// The builder pool on a real repository and its worktrees: a tree handed out warm, a landed tree's edits no hold, a cold tree made
+// The builder pool on a repository described in memory (`told`) and its worktrees: a tree handed out warm, a landed tree's edits no hold, a cold tree made
 // only when none is free, the cap, the release that never fails a landing, the drop and the adoption.
 
 use std::os::unix::fs::PermissionsExt as _;
@@ -11,7 +11,8 @@ use l7r_gate_core::write_executable;
 use super::{run, Env};
 
 mod light;
-pub(crate) use crate::world::{common_of, coordinator_entry, env, layout_world, pool_of, words};
+pub(crate) use crate::told::layout_world;
+pub(crate) use crate::world::{common_of, coordinator_entry, env, pool_of, words};
 
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
@@ -19,7 +20,7 @@ pub(crate) use crate::world::{common_of, coordinator_entry, env, layout_world, p
 fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     let (dir, root) = layout_world("pool-take");
     let e = env(&dir);
-    // none in the pool: one made, held, said to be cold, no guard built in it
+    // none in the pool: one made, held, said to be cold
     let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(first.code, 0, "{}", first.stderr);
@@ -29,7 +30,6 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
         "{}",
         first.stderr
     );
-    assert!(!dir.join("repo/.worktrees/b1.guard-built").exists());
     assert_eq!(pool_of(&root)[0].holder(), "9001 T01");
     assert!(!common_of(&root).join("builder-pool.lock").exists());
     // asked again by its task, from the tree itself: the same tree
@@ -518,7 +518,7 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
     let clone_base = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(clone_base.code, 0);
     // pushed, the handout goes ahead where hand-ins apply onto origin/main too
-    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     e.origin = true;
     assert_eq!(run(&words(&["take", "T01", "9001"]), &root, &e).code, 0);
     // an origin/main the clone cannot read refuses too, naming the fetch
@@ -713,21 +713,6 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
     );
 }
 
-// The stand-in for the gate binary's `land --keep` door: its words written to `keep-args` beside the tree's clone, the path
-// `rust/lib.rs` on stdout and `code` its exit.
-fn keep_door(dir: &Path, code: i32) -> Vec<String> {
-    let script = dir.join(format!("keep-door-{code}"));
-    let args = dir.join("keep-args");
-    write_executable(
-        &script,
-        &format!(
-            "#!/bin/sh\necho \"$@\" > {}\necho rust/lib.rs\necho \"keep: said\" >&2\nexit {code}\n",
-            args.display()
-        ),
-    );
-    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
-}
-
 // A staged integrate repair's handout stands at `staging` (`at=refs/heads/staging`), builds on no done commit, since for a revert
 // that would be the failing change itself, and runs the land crate's `--keep` door in the tree, its conflict left and said. A door
 // that refuses, or a keep of no form, hands nothing out and holds nothing, cold or warm.
@@ -744,7 +729,7 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
     let e = |code: i32| Env {
         // an apply that never ends verified: a handout that built on T01's done commit would be refused
         apply: vec!["false".to_owned()],
-        land: keep_door(&dir, code),
+        land: crate::told::keeping(code),
         ..env(&dir)
     };
     let take = |t: &str, f: &str, keep: &str, e: &Env| {
@@ -754,7 +739,6 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
             e,
         )
     };
-    let args = || std::fs::read_to_string(dir.join("keep-args")).unwrap_or_default();
     // a refusing door, cold: nothing handed out, nothing held
     let no = take("r1", "main", &format!("keep=merge:{main}"), &e(2));
     assert_eq!(no.code, 2, "{}", no.stderr);
@@ -770,7 +754,7 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
     assert_eq!(r.code, 0, "{}", r.stderr);
     let tree = PathBuf::from(r.stdout.trim());
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
-    assert_eq!(args(), format!("land --keep merge {main}\n"));
+    assert_eq!(dir.kept(), format!("--keep merge {main}"));
     assert!(
         r.stderr
             .contains(&format!("at refs/heads/staging's tip ({})", &staging[..10])),
@@ -783,7 +767,7 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
     // a revert, the failing change's own task: no build on its done commit, the door asked to revert it
     let r = take("T01", "9001", &format!("keep=revert:{done}"), &e(0));
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert_eq!(args(), format!("land --keep revert {done}\n"));
+    assert_eq!(dir.kept(), format!("--keep revert {done}"));
     assert!(!r.stderr.contains("builds on"), "{}", r.stderr);
     assert!(
         r.stderr.contains("builder-tree: keep: said\n"),
@@ -821,6 +805,8 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
     );
     assert_eq!(said.code, 2);
     assert!(super::NoPool::NotARepo.refusal("task-add").is_none());
+    // a directory outside the one repository this thread holds
+    let _told = crate::told::repo("builder-tree-elsewhere");
     let dir = l7r_base::tempdir::TempDir::new("builder-tree-no-repo");
     let none = super::pool(dir.path()).err().unwrap();
     assert_eq!(none.to_string(), "not in a git repository");
@@ -836,6 +822,7 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
 fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path() {
     // a failed `git rev-parse --absolute-git-dir` read as an empty path would make the handout write its files, and wipe the
     // message store, relative to the process's working directory
+    let (_world, root) = layout_world("pool-git-dir-names");
     let dir = l7r_gate_core::ci::fixtures::scratch("pool-git-dir-fails");
     for tree in [dir.path().to_path_buf(), dir.path().join("gone")] {
         let said = super::tree_git_dir(&tree).unwrap_err();
@@ -845,8 +832,7 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path()
         );
         assert_eq!(said.get(..want.len()), Some(want.as_str()));
     }
-    // a real tree's is its own, absolute
-    let (_world, root) = layout_world("pool-git-dir-names");
+    // a pool tree's is its own, absolute
     let named = super::tree_git_dir(&root).unwrap();
     assert_eq!(named, common_of(&root).join("worktrees/coordinator"));
     // and a handout whose tree git cannot name keeps no commit, never one at a relative path

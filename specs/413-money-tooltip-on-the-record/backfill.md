@@ -42,6 +42,20 @@ money-candidates` reads every part.
 - `backfill/19-0495-to-0526.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
+- 0531-what-did-a-commoner-pilgrim-spend-in-a-day-on-the-road | * | feature 518: prices of 1419 to 1563, outside every era; wages restated from 0250 and 0275; the parts of days whose totals are marked; the day a modern historian averages; a middle day this project worked out
+- 0531-what-did-a-commoner-pilgrim-spend-in-a-day-on-the-road.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-paid-for | * | feature 518: totals of 1419 and 1563-64, outside every era; wages restated from 0250 and 0275; a rate a historian reckons by; the parts of totals that are marked, and gold with an unexplained purpose; a cost this project worked out
+- 0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-paid-for.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0539-what-did-a-pilgrim-in-china-spend-in-a-day-on-the-road | * | feature 518: a wage restated from 0288; the parts and the total of a tax a writer reckons; cash of 1866, outside every era
+- 0539-what-did-a-pilgrim-in-china-spend-in-a-day-on-the-road.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0540-how-did-a-pilgrim-pay-for-a-long-journey | * | feature 518: a sum this project worked out from a gift list; what each giver gave
+- 0540-how-did-a-pilgrim-pay-for-a-long-journey.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0541-what-did-a-pilgrim-pay-at-the-shrine | * | feature 518: a sum's own parts beside its marked whole; a wage restated from another question; coin given with a marked sum of gold or silver
+- 0541-what-did-a-pilgrim-pay-at-the-shrine.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0542-what-did-a-pilgrimage-club-cost-its-members-and-who-went | * | feature 518: sums of 1687 and 1763, outside every era; gifts of a few coins to a fund; a sum's own parts or its restatement beside its marked whole
+- 0542-what-did-a-pilgrimage-club-cost-its-members-and-who-went.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0543-what-did-a-pilgrim-pay-at-a-holy-mountain-or-temple | * | feature 518: sums of 1608 to 1613, 1686 and 1727, outside every era; the parts of a marked fee; fees whose year the source does not give
+- 0543-what-did-a-pilgrim-pay-at-a-holy-mountain-or-temple.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0548-what-did-lessons-in-the-arts-cost | * | feature 520: a late editor's sums for the years before 1868, which he gives no date; day wages restated from 0250 and 0275; sums restated beside a marked figure and this project's arithmetic. The dated gifts are marked
 - 0548-what-did-lessons-in-the-arts-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the dated figures
 - 0549-what-did-a-license-from-a-head-school-of-the-arts-cost | * | feature 520: day wages and the official rate restated from 0250, this project's arithmetic, and the guild payments of 1863 to 1870, which run past every era; the license fees of 1790, 1825 and 1837-1853 are marked

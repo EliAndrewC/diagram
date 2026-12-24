@@ -250,3 +250,4 @@
 {"id": "RN-250", "source": "docs/process/reviewer-notes.md", "anchor": "A builder's compiles are two numbers: how often it asked, and how many compiler runs those requests made", "status": "UNCOVERED", "returns": []}
 {"id": "RN-251", "source": "docs/process/reviewer-notes.md", "anchor": "A crate is worth splitting where its parts have different users", "status": "UNCOVERED", "returns": []}
 {"id": "RN-252", "source": "docs/process/reviewer-notes.md", "anchor": "The builder count is judged by the work finished in an hour, never by the wait for a compiler place", "status": "UNCOVERED", "returns": []}
+{"id": "RN-253", "source": "docs/process/reviewer-notes.md", "anchor": "The coordinating session's turns are counted by what started them", "status": "UNCOVERED", "returns": []}

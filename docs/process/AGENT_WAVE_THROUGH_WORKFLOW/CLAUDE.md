@@ -3,7 +3,8 @@ A wave of four or more agents of one type runs as one check-wave workflow, which
 - `wave_through_check_wave`: four or more agents of one type go as one call, `Workflow({name: "check-wave", args: {agentType:
   "<job>", units: [{label, prompt}, ...]}})`. Two or three stay plain `Agent` calls in one message.
 - `fourth_launch_refused`: an `Agent` launch is refused when three of its type (`WAVE_N`), on any model, passed in the same
-  session, its subagents' launches included, in the 10 seconds before it (`WAVE_S`, a GUESS). Instead: the call above; for a type
+  session, its subagents' launches included, in the 10 seconds before it (`WAVE_S`, a GUESS). A refused launch is not counted, and
+  neither is a unit the Workflow guard puts through the `Agent` guards (`L7R_WAVE_UNIT=1`). Instead: the call above; for a type
   that is no wave job, three now and the rest in the next message.
 - `wave_ok_with_reason`: `WAVE_OK: <reason>` in the prompt, the reason two words or more, passes a batch that must be launched by
   hand together. It opens `fourth_launch_refused` alone.

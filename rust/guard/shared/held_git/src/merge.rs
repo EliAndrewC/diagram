@@ -17,6 +17,10 @@ impl Repo {
         let Some(id) = self.commit_of(at).map(|c| c.id.clone()) else {
             return fails(128);
         };
+        if let Some(why) = self.barred(&format!("refs/heads/{name}")) {
+            let why = format!("fatal: cannot lock ref 'refs/heads/{name}'{why}");
+            return refused(128, why);
+        }
         self.refs.insert(format!("refs/heads/{name}"), id);
         fails(0)
     }

@@ -31,13 +31,16 @@ fn point(repos: &mut [Repo], repo: &Repo, now: Vec<(String, String)>) {
     shared(repos, &repo.top);
 }
 
-// `remote add <name> <path>`, `push -q <to> <rev>:<ref>` or `fetch -q <from> [<branch>]`, asked in `at`.
+// `remote add <name> <path>`, `remote set-url <name> <path>`, `push -q <to> <rev>:<ref>` or `fetch -q <from> [<branch>]`, asked in `at`.
 pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
     let Some(here) = innermost(repos, at) else {
         return outside();
     };
-    if let ["remote", _, name, path] = words {
+    if let ["remote", how, name, path] = words {
         let key = format!("remote.{name}.url");
+        if *how == "set-url" && !here.config.contains_key(&key) {
+            return refused(2, format!("error: No such remote '{name}'"));
+        }
         here.config.insert(key, (*path).to_owned());
         shared(repos, at);
         return fails(0);

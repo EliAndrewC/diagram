@@ -270,12 +270,7 @@ impl Repo {
             self.refs.remove(w.free[0]);
             return fails(0);
         }
-        // git's rules for a ref's name, those a fixture breaks
-        let within = |a: &str, b: &str| a.strip_prefix(b).is_some_and(|r| r.starts_with('/'));
-        let mut held = self.refs.keys();
-        // one ref cannot stand below another
-        let meets = held.any(|r| within(r, w.free[0]) || within(w.free[0], r));
-        if meets || w.free[0].contains("..") {
+        if self.barred(w.free[0]).is_some() {
             return fails(128);
         }
         let Some(id) = self.commit_of(w.free[1]).map(|c| c.id.clone()) else {
@@ -430,7 +425,10 @@ impl Repo {
                 );
             }
             if w.has("-b") || w.has("-B") {
-                self.branch(branch, w.free.get(1).unwrap_or(&"HEAD"));
+                let new = self.branch(branch, w.free.get(1).unwrap_or(&"HEAD"));
+                if !new.ok() {
+                    return new;
+                }
             }
             return self.switch(branch);
         }

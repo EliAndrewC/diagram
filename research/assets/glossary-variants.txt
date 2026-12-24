@@ -219,6 +219,8 @@ baba	baba
 back crop	back crop
 back crops	back crop
 back grove	fengshui grove
+back guard post	back guard post
+back guard posts	back guard post
 back lowland	back marsh
 back lowlands	back marsh
 back marsh	back marsh
@@ -268,6 +270,7 @@ bamboo-grass	sasa
 ban-hinin	banta
 bancha	bancha
 band	band
+bando round	Bando round
 bands	band
 banfang	banfang
 bangi	clapper-board
@@ -441,6 +444,7 @@ blind stitching	blind stitching
 blind-stitch	blind stitching
 block village	kaison
 block villages	kaison
+blood-bowl sutra	blood-bowl sutra
 bloomeries	bloomery
 bloomery	bloomery
 blubber	blubber
@@ -1319,6 +1323,8 @@ diversion dam	diversion weir
 diversion dams	diversion weir
 diversion weir	diversion weir
 diversion weirs	diversion weir
+divided spirit	divided spirit
+divided spirits	divided spirit
 divided-residence retirement	divided-residence retirement
 division flume	division flume
 division flumes	division flume
@@ -1552,6 +1558,7 @@ emergent	emergent
 emergent plant	emergent
 emergent plants	emergent
 emergents	emergent
+en no gyoja	En no Gyoja
 enbun	Enbun
 enceinte	enceinte
 enclosed house	weilongwu
@@ -1730,6 +1737,7 @@ field roads	sakuba-michi
 field to field	tagoshi kangai
 field-to-field	tagoshi kangai
 field-to-field irrigation	tagoshi kangai
+fifth station	fifth station
 fifth watch	night watch
 figured silk	figured silk
 figured silks	figured silk
@@ -1803,6 +1811,7 @@ fishway	fishway
 fishways	fishway
 fit zoom	fit zoom
 fit-zoom	fit zoom
+five and a half stations	fifth station
 five classics	Four Books and Five Classics
 five dynasties	Five Dynasties
 five festivals	five festivals
@@ -1963,6 +1972,8 @@ fudō	Fudo
 fudō myōō	Fudo
 fuel-and-fodder commons	commons
 fuhchau	Fuzhou
+fuji club	Fuji club
+fuji clubs	Fuji club
 fujian	Fujian
 fujiwara	Fujiwara-kyo
 fujiwara no tameie	Fujiwara no Tameie
@@ -2057,6 +2068,7 @@ garans	garan
 garret	garret
 garret-room	garret
 garrets	garret
+gassan	Three Mountains of Dewa
 gassho	gassho
 gassho-zukuri	gassho
 gasshozukuri	gassho
@@ -2220,6 +2232,8 @@ grand abbots'	grand abbot
 grand canal	Grand Canal
 grand coordinator	grand coordinator
 grand coordinators	grand coordinator
+grand dance	grand dance
+grand dances	grand dance
 grand preceptor	Grand Preceptor
 grand preceptor's	Grand Preceptor
 grand preceptors	Grand Preceptor
@@ -2335,6 +2349,7 @@ hackney coach	hackney coach
 hackney coaches	hackney coach
 hageyama	bald hill
 hagi	Hagi
+haguro	Three Mountains of Dewa
 hahaki	hahaki
 haibutsu kishaku	haibutsu kishaku
 haiden	haiden
@@ -3275,6 +3290,7 @@ kaya-haguchi	kaya-haguchi
 kayaba	magusaba
 kayabuki	kayabuki
 kazusa	Kazusa
+kazusa no suke	Kazusa no suke
 kazusa province	Kazusa
 ke	ke
 kebiishi	kebiishi
@@ -3790,6 +3806,7 @@ lord mayor's day	Lord Mayor's Day
 lottery club	lottery club
 lottery clubs	lottery club
 lottery-club	lottery club
+lotus sutra	Lotus Sutra
 louzeyuan	louzeyuan
 low city	Low City
 low stage	river stage
@@ -4175,8 +4192,12 @@ moto	Moto
 moto-kiba	Eitaijima
 motojime	motojime
 mou	mu
+mount gassan	Three Mountains of Dewa
+mount haguro	Three Mountains of Dewa
 mount koya	Kōyasan
+mount putuo	Putuo
 mount song	Mount Song
+mount yudono	Three Mountains of Dewa
 mountain ascetic	yamabushi
 mountain ascetics	yamabushi
 mouth silver	mouth silver
@@ -4393,6 +4414,7 @@ ninjōbon	ninjōbon
 ninomaru	ninomaru
 ninsoku	ninsoku
 ninsokusashi	ninsokusashi
+ninth station	fifth station
 nio gate	Niomon
 niomon	Niomon
 nippo jisho	Nippo Jisho
@@ -4446,6 +4468,7 @@ nucleated	nucleated
 nucleation	nucleated
 nuisance trade	nuisance trade
 nuisance trades	nuisance trade
+nukemairi	nukemairi
 nukimon	nukimon
 numajiro	numajiro
 numazu	Numazu
@@ -4620,6 +4643,7 @@ oxbow lake	ox-bow lake
 oxbow lakes	ox-bow lake
 oyaike	oyaike
 oyako-ike	stacked pond
+oyama	Oyama
 paasche	Paasche index
 paasche index	Paasche index
 paasche indexes	Paasche index
@@ -4748,6 +4772,8 @@ pigsty-privies	pigsty-privy
 pigsty-privy	pigsty-privy
 pile	pile
 piles	pile
+pilgrimage club	kō
+pilgrimage clubs	kō
 pilgrimage confraternities	kō
 pilgrimage confraternity	kō
 pilings	pile
@@ -4878,6 +4904,8 @@ provincial graduate	provincial graduate
 provincial graduates	provincial graduate
 provincial seats	provincial seat
 provincial-capital	provincial seat
+proxy pilgrim	proxy pilgrim
+proxy pilgrims	proxy pilgrim
 pu	pu
 public house	public house
 public houses	public house
@@ -4898,6 +4926,7 @@ purveyor merchant	purveyor merchant
 purveyor merchants	purveyor merchant
 put-out	put-out
 putting-out	put-out
+putuo	Putuo
 px	px
 qi	qi
 qian	qian
@@ -5374,6 +5403,7 @@ scaffold man's	scaffold man
 scaffold men	scaffold man
 scantling	scantling
 scantlings	scantling
+scattered coins	scattered coins
 scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
@@ -5421,6 +5451,7 @@ seam	seam
 seams	seam
 season word	season word
 season words	season word
+second station	fifth station
 second watch	second watch
 secondary forest	secondary forest
 secondary river	secondary river
@@ -5534,6 +5565,7 @@ settsu	Settsu
 seven autumn grasses	seven autumn grasses
 seven sevenths	seven sevenths
 seven-hall garan	garan
+seventh hour	seventh hour
 seventh-day rite	seven sevenths
 seventh-day rites	seven sevenths
 seville orange	Seville orange
@@ -5610,6 +5642,7 @@ shenbao	Shenbao
 sheng	sheng
 shi	shi
 shi of silver	shi of silver
+shiba shinmei	Shiba Shinmei
 shibai-goya	shibai-goya
 shibata domain	Shibata domain
 shiboku sanso	four trees
@@ -5715,6 +5748,8 @@ shoinzukuri	shoin
 shoji	shoji
 shokuho	Shokuho period
 shokuho period	Shokuho period
+shonai	Shonai
+shonai domain	Shonai
 shop-house	machiya
 shop-houses	machiya
 shophouse	machiya
@@ -5808,6 +5843,7 @@ six-blow	mutsu-buki
 six-blow working	mutsu-buki
 six-day market	rokusai-ichi
 six-day markets	rokusai-ichi
+six-road money	six-road money
 sized	sizing
 sizing	sizing
 skimmer wall	skimmer wall
@@ -6146,6 +6182,8 @@ sutra house	sutra house
 sutra houses	sutra house
 suwa	Suwa
 suwa cloth	Suwa cloth
+suwa shrine	Suwa shrine
+suwa shrines	Suwa shrine
 suwo	Suo
 suzaku avenue	Suzaku-oji
 suzaku boulevard	Suzaku-oji
@@ -6319,6 +6357,7 @@ tea bureaus	tea bureau
 tea bureaus'	tea bureau
 tea garden	tea garden
 tea gardens	tea garden
+tea money	tea money
 tea-boat	tea-boat
 tea-boats	tea-boat
 tea-factor	tea-factor
@@ -6434,6 +6473,7 @@ three feudatories	Three Feudatories
 three great cities	three great cities
 three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
+three mountains of dewa	Three Mountains of Dewa
 three parts a month	three parts a month
 three rations	men's rations
 three treasures	Three Treasures
@@ -7061,9 +7101,12 @@ winter cherry	winter cherry
 withies	withies
 withy	withies
 wokou	wokou
+wood money	wood money
 wood street compter	compter
 wood-fee lodging	kichin-yado
 wood-fee lodgings	kichin-yado
+wood-money inn	kichin-yado
+wood-money inns	kichin-yado
 woodstreet compter	compter
 worship hall	haiden
 worship halls	haiden

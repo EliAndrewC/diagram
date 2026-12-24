@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T20:17:57+00:00",
+ "final_url": "https://web.archive.org/web/20240917212351id_/https://toyo.repo.nii.ac.jp/record/164/files/toyohogaku56-1_332-316.pdf",
+ "first": "f9/f90e356d2297/20261223T201755Z",
+ "gm_copies": [],
+ "keys": [
+  "tanigama-2012-hoko-kyori"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "f9/f90e356d2297/20261223T201755Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "0abaa7e8248200a58a290068f28d6faf410aa655c85bd78393c971a52c8fba29",
+ "url": "https://toyo.repo.nii.ac.jp/record/164/files/toyohogaku56-1_332-316.pdf"
+}

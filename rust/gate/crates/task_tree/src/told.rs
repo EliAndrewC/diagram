@@ -31,6 +31,10 @@ struct Holder {
 struct Asides {
     // the change whose apply is refused ([`Told::refuse`])
     refused: String,
+    // what git says as it refuses every question ([`Told::failing`]); empty, it answers them
+    fails: String,
+    // the words of the last keep asked of a [`keeping`] door
+    kept: String,
     // whether `flock` is started ([`Told::real_locks`])
     locks: bool,
     // the holder of the lock a test describes ([`Told::held_lock`])
@@ -102,7 +106,9 @@ fn answers(asides: &Arc<Mutex<Asides>>) -> Rc<Answers> {
             let words: Vec<_> = words.collect();
             let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
             let cwd = cmd.get_current_dir().unwrap_or(Path::new("."));
-            asked(&held(&asides).refused, cwd, &words, input)
+            let said = asked(&mut held(&asides), cwd, &words);
+            // git's own answer, by the index and the date its environment names
+            said.unwrap_or_else(|| answered(l7r_held_git::output(cmd, input), &words))
         })
     })
 }
@@ -115,30 +121,43 @@ fn placed(words: &[&str]) -> usize {
     }
 }
 
-// What `git <words>` started in `cwd` prints, `input` on its stdin; the pick of the change `refused` fails.
-fn asked(refused: &str, cwd: &Path, words: &[&str], input: &str) -> Output {
+// What a test has `git <words>` started in `cwd` print in place of git's own answer: None where it is asked of git as it stands.
+fn asked(asides: &mut Asides, cwd: &Path, words: &[&str]) -> Option<Output> {
+    if !asides.fails.is_empty() {
+        return Some(ended(128, "", &asides.fails));
+    }
     // `git -C <dir> ..`: what stands before the command is kept for each question asked in its place
     let (place, rest) = words.split_at(placed(words));
-    let mut words = words.to_vec();
     match rest {
+        ["land-doors", KEEPING, code, form @ ..] => {
+            asides.kept = form.join(" ");
+            Some(ended(code.parse().unwrap(), "rust/lib.rs\n", "keep: said"))
+        }
         ["land-doors", under, form @ ..] => {
-            return door(&|w| given(cwd, &[place, w].concat(), ""), under, form);
+            let git = |w: &[&str]| given(cwd, &[place, w].concat());
+            Some(door(&git, under, form))
+        }
+        ["cherry-pick", "-n", .., rev] if *rev == asides.refused => {
+            Some(ended(1, "", "error: could not apply it"))
         }
         // the no-commit carry's door gives an empty word, and `--stacked`, before the commit ([`staged`])
-        ["cherry-pick", "-n", .., rev] => {
-            if *rev == refused {
-                return ended(1, "", "error: could not apply it");
-            }
+        ["cherry-pick", "-n", ..] => {
+            let mut words = words.to_vec();
             words.retain(|w| !["", "--stacked"].contains(w));
+            Some(given(cwd, &words))
         }
-        _ => {}
+        _ => None,
     }
-    given(cwd, &words, input)
 }
 
-// The git in memory's own answer.
-fn given(cwd: &Path, words: &[&str], input: &str) -> Output {
-    l7r_held_git::given(cwd, words, input).unwrap_or_else(|| {
+// The git in memory's own answer to `git <words>` in `cwd`.
+fn given(cwd: &Path, words: &[&str]) -> Output {
+    answered(l7r_held_git::given(cwd, words, ""), words)
+}
+
+// `said`, or the panic of a question the git in memory has no answer for.
+fn answered(said: Option<Output>, words: &[&str]) -> Output {
+    said.unwrap_or_else(|| {
         let asked = &words[placed(words)..];
         panic!("the git in memory has no answer for: git {asked:?}: teach it in rust/guard/shared/held_git, or stand the test on real git")
     })
@@ -179,6 +198,17 @@ impl Told {
     // Makes every later apply of the commit `change` fail with nothing applied; empty, none does.
     pub fn refuse(&self, change: &str) {
         change.clone_into(&mut held(&self.asides).refused);
+    }
+
+    // Makes git refuse every later question, saying `why`, as it does where it cannot read its config.
+    pub fn failing(&self, why: &str) {
+        why.clone_into(&mut held(&self.asides).fails);
+    }
+
+    // The words the last [`keeping`] door was asked with.
+    #[must_use]
+    pub fn kept(&self) -> String {
+        held(&self.asides).kept.clone()
     }
 
     // Starts a real `flock` for every later lock, for a test in which one is held: a described lock is always free.
@@ -258,6 +288,19 @@ fn ended(code: i32, out: impl Into<Vec<u8>>, err: &str) -> Output {
     }
 }
 
+// The clone at `root` given the remote `origin` that [`crate::world::layout_world`]'s has: a bare repository beside it, its `main` at the
+// clone's `origin/main`.
+pub fn origin(dir: &Told, root: &Path) {
+    let far = dir.join("origin.git");
+    let far = far.to_string_lossy();
+    git(root, &["init", "-q", "--bare", &far]);
+    git(root, &["remote", "add", "origin", &far]);
+    git(
+        root,
+        &["push", "-q", "origin", "origin/main:refs/heads/main"],
+    );
+}
+
 // [`crate::world::staged`] for a described repository: its carry's door is `git cherry-pick -n` itself and its land doors are
 // [`doors`]', both of which the description answers, so no script is written or started.
 #[must_use]
@@ -283,6 +326,16 @@ pub fn doors(under: &str) -> Vec<String> {
 // The [`doors`] whose `--file-onto-staging` moves nothing: every change held back, exit 0, or the filing refused, exit 1.
 pub const HOLDING: &str = "holding";
 pub const REFUSING: &str = "refusing";
+
+// The [`doors`] that answer any keep with the path `rust/lib.rs`, a word on stderr and the exit `code`, the words asked read back by
+// [`Told::kept`].
+#[must_use]
+pub fn keeping(code: i32) -> Vec<String> {
+    ["git", "land-doors", KEEPING, &code.to_string()]
+        .map(str::to_owned)
+        .to_vec()
+}
+const KEEPING: &str = "keeping";
 
 #[cfg(test)]
 mod tests;

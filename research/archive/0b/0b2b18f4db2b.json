@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T20:17:46+00:00",
+ "final_url": "https://web.archive.org/web/20240918143926id_/https://toyo.repo.nii.ac.jp/record/7226/files/toyohogaku58-3_181-219.pdf",
+ "first": "0b/0b2b18f4db2b/20261223T201742Z",
+ "gm_copies": [],
+ "keys": [
+  "tanigama-2015-kyushu-ise"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "0b/0b2b18f4db2b/20261223T201742Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "d597ab7d33313293a8f570c4a4473123c4df1b5ca91255289d4b0d364d8fde4c",
+ "url": "https://toyo.repo.nii.ac.jp/record/7226/files/toyohogaku58-3_181-219.pdf"
+}
