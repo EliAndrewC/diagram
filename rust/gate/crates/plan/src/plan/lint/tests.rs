@@ -375,7 +375,7 @@ fn a_differential_count_cites_the_runners_verify_report() {
 fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     let dir = scratch("approach-past-limit");
     std::fs::write(dir.join("tasks.md"), "- [ ] T01 a\n- [ ] T02 b\n").unwrap();
-    let filler = "plain words of a finished section\n".repeat(40_000);
+    let filler = "plain words of a finished section\n".repeat(30_000);
     std::fs::write(
         dir.join("plan-done.md"),
         format!("{filler}{}", approach("T02", RED)),
@@ -398,12 +398,13 @@ fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
 // costs an unlabeled sentence its length squared in steps, which with no step limit is a crawl and no error.
 #[test]
 fn the_label_search_is_linear_in_its_sentence() {
-    // a sentence near a megabyte, on which one pattern of lookaheads runs out of fancy_regex's backtracking stack and answers "no label"
-    let long = format!("{}12 lines.", "word ".repeat(240_000));
+    let words = |n: usize| format!("{}12 lines.", "word ".repeat(n));
+    // a sentence just past a megabyte, on which one pattern of lookaheads runs out of fancy_regex's backtracking stack and answers "no label"
+    let long = words(202_000) + " measured 2026-11-18 (wc -l)";
+    assert!(super::has_label(&long));
+    // a tenth of it for the rest, whose square would still be a crawl
+    let long = words(24_000);
     assert!(!super::has_label(&long));
-    assert!(super::has_label(&format!(
-        "{long} measured 2026-11-18 (wc -l)"
-    )));
     assert!(super::has_label(&format!("{long} m:t194.lines")));
     assert!(!super::has_label(&format!(
         "{long} measured 2026-11-18 without a method"

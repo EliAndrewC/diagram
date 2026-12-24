@@ -684,11 +684,10 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
     let same = touched
         .into_iter()
         .filter(|(x, path, removed)| {
-            let ran = Command::new(&script)
-                .args(["check", "process-idents", "--refs", x])
-                .arg(&aside)
-                .output()
-                .is_ok_and(|o| o.status.success());
+            let mut run = Command::new(&script);
+            run.args(["check", "process-idents", "--refs", x])
+                .arg(&aside);
+            let ran = l7r_base::spawn::output(&mut run).is_ok_and(|o| o.status.success());
             let same = ran
                 && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|stood| {
                     std::fs::read_to_string(aside.join(path)).is_ok_and(|now| {

@@ -37,6 +37,7 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("B", format!("{}\n", c.message.trim_end())),
             ("b", body(&c.message)),
             ("s", c.message.lines().next().unwrap_or_default().to_owned()),
+            (LEDGER, trailers(&c.message, "Ledger-rows")),
         ];
         let named = known.iter().find(|(name, _)| after.starts_with(name));
         let Some((name, text)) = named else {
@@ -47,6 +48,26 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
         rest = &after[name.len()..];
     }
     out + rest
+}
+
+// The one asking of trailers known here.
+const LEDGER: &str = "(trailers:key=Ledger-rows,separator=%x2C)";
+
+// The trailers of `message` with the key `key`, whatever its case, joined by commas: of its last paragraph, below its subject, where each
+// line of that is a trailer. Git also reads a paragraph of trailers and other lines where git itself wrote one of them.
+fn trailers(message: &str, key: &str) -> String {
+    let last = message.trim_end().rsplit_once("\n\n");
+    let rows: Option<Vec<(&str, &str)>> = last.map_or(Some(Vec::new()), |(_, p)| {
+        p.lines().map(|l| l.split_once(": ")).collect()
+    });
+    let word = |k: &str| k.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let rows = rows.filter(|r| r.iter().all(|(k, _)| word(k)));
+    let named = rows
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| k.eq_ignore_ascii_case(key));
+    let each: Vec<String> = named.map(|(k, v)| format!("{k}: {v}")).collect();
+    each.join(",")
 }
 
 // The words of `message` below its subject, ended by one newline; nothing where it has none.
@@ -317,6 +338,12 @@ impl Repo {
         let Some(mut each) = self.walked(from, &args) else {
             return refused(128, "fatal: bad revision");
         };
+        if w.has("--ancestry-path") {
+            // those alone that descend from a commit left out
+            let out = args.iter().filter_map(|a| a.strip_prefix('^'));
+            let out: Vec<&Commit> = out.filter_map(|r| self.commit_of(r)).collect();
+            each.retain(|c| out.iter().any(|o| self.within(o, c)));
+        }
         each = self.picked(&args, each);
         within(&mut each, &w);
         if let Some(most) = most.first() {

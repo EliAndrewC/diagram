@@ -49,10 +49,7 @@ fn holds(root: &Path, of: &str, commit: &str) -> bool {
 // `scripts/take-tip.sh <tip>` run in `root`: its words, or its refusal's.
 fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
     let script = root.join("scripts/take-tip.sh");
-    let out = Command::new(&script)
-        .arg(tip)
-        .current_dir(root)
-        .output()
+    let out = l7r_base::spawn::output(Command::new(&script).arg(tip).current_dir(root))
         .map_err(|e| format!("{} did not run: {e}", script.display()))?;
     let said = format!(
         "{}{}",

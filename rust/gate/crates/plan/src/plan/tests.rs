@@ -1,7 +1,6 @@
 // The plan gate's command line, and what the other test modules share.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::OnceLock;
 
 use l7r_base::tempdir::Held;
@@ -74,24 +73,12 @@ pub(super) fn current(decisions: &[Value], verdict: &str, plan: &str) -> Value {
     json!({"plan_sha256": digest(plan.as_bytes()), "decisions": decisions, "verdict": verdict})
 }
 
+// `git -C root <args>` asked of the git in memory (`l7r_base::testkit::git`), `init` making the repository: no process is started for a
+// fixture, nor for what the code under test asks of it through `l7r_base::spawn`.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        // no automatic maintenance, which each commit otherwise starts as a process of its own
-        .args([
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "maintenance.auto=false",
-        ])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {args:?}");
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}: {}", said.err);
+    said.out.trim().to_owned()
 }
 
 pub(super) fn repo() -> l7r_base::tempdir::TempDir {

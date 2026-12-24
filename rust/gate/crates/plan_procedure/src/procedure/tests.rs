@@ -1,7 +1,9 @@
 // The command line, and what the three verbs' test modules share: a scratch repository and a feature in it.
 
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 use std::sync::Once;
 
 use super::cli;
@@ -34,18 +36,35 @@ pub(super) fn feature_at(root: &Path, plan: Option<&str>, name: &str) -> PathBuf
     dir
 }
 
+// `git -C root <args>` asked of the git in memory (`l7r_base::testkit::git`), `init` making the repository: no process is started for a
+// fixture, nor for what the code under test asks of it through `l7r_base::spawn`.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        // no automatic maintenance, which each commit otherwise starts as a process of its own
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(["-c", "maintenance.auto=false"])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {args:?}");
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}: {}", said.err);
+    said.out.trim().to_owned()
+}
+
+// From here on `answer` is asked for each command first, in place of its start: what a script does and says, or a git that fails, which the
+// git in memory never does of itself. None: the git in memory answers.
+pub(super) fn told(answer: impl Fn(&Command) -> Option<Output> + 'static) {
+    l7r_base::spawn::answering(Some(Rc::new(move |cmd, _| answer(cmd))));
+}
+
+// Every `git <sub>` from here on fails as git does where it cannot read what it is asked.
+pub(super) fn unreadable(sub: &'static str) {
+    told(move |cmd| {
+        let asked = cmd.get_program() == "git" && cmd.get_args().any(|a| a == sub);
+        asked.then(|| ended(128, "", "fatal: bad object"))
+    });
+}
+
+// A program that ended with `code`.
+pub(super) fn ended(code: i32, out: &str, err: &str) -> Output {
+    Output {
+        status: ExitStatus::from_raw(code << 8),
+        stdout: out.into(),
+        stderr: err.into(),
+    }
 }
 
 // A repository at review tier `builder`, where a tick asks the plan review a close-out's row stands for.
