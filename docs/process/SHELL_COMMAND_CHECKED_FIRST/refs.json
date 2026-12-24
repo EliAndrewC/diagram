@@ -1,0 +1,378 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/gate/crates/core/src/word_origin.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/conflict.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.cut_conflict"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/history_search.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.sed_address"
+    },
+    {
+      "file": "rust/guard/shared/base/src/shape.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/core/src/word_origin.rs",
+    "rust/gate/crates/core/src/word_origin/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/conflict.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/conflict/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/history_search.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/prompt/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+    "rust/guard/shared/base/src/shape.rs",
+    "rust/guard/src/guards/case_tables.rs",
+    "rust/guard/src/guards/case_tables/shell_check.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "docs/records/measurements/2026-12-24/word-origin/results.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "specs/236-catch-mistakes-early-and-cheaply/request.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "451 T453"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "474 T37"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "477 T549"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "497 T83"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "500 T17"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "516 T45"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "519 T94"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "524 T58"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "526 T05"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/gate/crates/core/src/word_origin.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/shared/base/src/shape.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/shared/base/src/shape/tests"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/src/guards/case_tables.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/gate/crates/core/src/word_origin.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/gate/crates/core/src/word_origin/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/conflict.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.cut_conflict"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/conflict/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.cut_conflict"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/history_search.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/prompt/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.sed_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.sed_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/shared/base/src/shape.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.cut_conflict"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.escape"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.sed_address"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables/shell_check.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables/shell_check.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    }
+  ]
+}

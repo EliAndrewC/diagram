@@ -7,12 +7,17 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{guard_file, quoted, trailer};
+use super::{guard_file, quoted};
 use bare::{world, FREED, NEXT, SHA};
 
 const T01: &str = "refs/l7r/done/9001-T01";
 const T02: &str = "refs/l7r/done/9001-T02";
 const OLD: &str = "01d01d01d01d01d01d01d01d01d01d01d01d01d0";
+
+// The trailer of a hand-in given no model.
+fn trailer() -> String {
+    "Co-Authored-By: Claude <noreply@anthropic.com>".to_owned()
+}
 
 #[test]
 fn each_refusal_leaves_the_tree_held_and_nothing_committed() {

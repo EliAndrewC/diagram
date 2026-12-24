@@ -7,8 +7,8 @@ use std::path::Path;
 use super::super::format::{CHECKED_HERE, HELD_ELSEWHERE, STANDARDS};
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
-use super::{ident, refused, run, GOOD};
-use crate::checks::tests::{put, repo};
+use super::{ident, refused, run, Outcome, GOOD};
+use crate::checks::tests::{held as repo, put};
 
 // `NEW_RULE`, passing, with `file` of its directory replaced by `text` and its refs.json written again.
 fn with_file(name: &str, file: &str, text: &str) -> l7r_base::tempdir::TempDir {
@@ -21,8 +21,12 @@ fn with_file(name: &str, file: &str, text: &str) -> l7r_base::tempdir::TempDir {
 
 // The run's refusals, each holding `says` and naming `rule`.
 fn refused_by(root: &Path, says: &str, rule: &str) {
-    let out = run(root, &[]);
-    refused(&out, says);
+    names(&run(root, &[]), says, rule);
+}
+
+// `out`, one run's, refuses with a line holding `says` and naming `rule`: a test of several refusals of one tree runs the check once.
+fn names(out: &Outcome, says: &str, rule: &str) {
+    refused(out, says);
     let line = out.stderr.lines().find(|l| l.contains(says)).unwrap();
     assert!(line.contains(&format!("({STANDARDS} `{rule}`)")), "{line}");
 }
@@ -121,42 +125,42 @@ fn history_entries_are_bold_labeled_bullets_each_run_under_one_entry() {
     let history = "stray opening\n\n## First (2026-12-08, 483 T06)\n\n- **Weighed**: two ways,\n  over two lines.\n- **Decided**: one.\n- plain\n  - nested outside\n\nloose text\n\n## Empty\n\n## Measurement runs\n\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n";
     let root = with_file("pf-history", "history.md", history);
     let at = "NEW_RULE/history.md";
-    refused_by(
-        &root,
+    let out = run(&root, &[]);
+    names(
+        &out,
         &format!("{at}:1: a line before the first entry"),
         "history_bullets",
     );
-    refused_by(
-        &root,
+    names(
+        &out,
         &format!("{at}:7: a bullet with no bold label"),
         "history_bullets",
     );
-    refused_by(
-        &root,
+    names(
+        &out,
         &format!("{at}:8: a bullet with no bold label"),
         "history_bullets",
     );
-    refused_by(
-        &root,
+    names(
+        &out,
         &format!("{at}:9: a nested bullet outside Measurements"),
         "history_bullets",
     );
-    refused_by(
-        &root,
+    names(
+        &out,
         &format!("{at}:11: a line outside a bullet"),
         "history_bullets",
     );
-    refused_by(
-        &root,
+    names(
+        &out,
         &format!("{at}:13: the entry Empty holds no bullet"),
         "history_bullets",
     );
-    refused_by(
-        &root,
+    names(
+        &out,
         &format!("{at}:15: a \"Measurement runs\" section"),
         "history_bullets",
     );
-    let out = run(&root, &[]);
     assert!(
         out.stderr.contains("check-process-idents: 7 problem(s)"),
         "{}",

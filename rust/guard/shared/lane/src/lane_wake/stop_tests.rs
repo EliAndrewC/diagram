@@ -148,6 +148,16 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
     let rules = super::Reading::new(common);
     assert_eq!(answers(&rules), answers(&whole));
     assert_eq!((rules.lane_read().len(), rules.pool_read().len()), (1, 1));
+    // a runner, its logs kept parsed, is handed the kept rows and no copy, and the rules answer the same over them
+    let common = whole.common().to_path_buf();
+    crate::lane_log::tail::enable();
+    let (runner, beside) = (
+        super::Reading::new(common.clone()),
+        super::Reading::new(common),
+    );
+    assert_eq!(answers(&runner), answers(&whole));
+    let ((lane, pool), (same, too)) = (runner.logs(), beside.logs());
+    assert!(std::sync::Arc::ptr_eq(&lane, &same) && std::sync::Arc::ptr_eq(&pool, &too));
 }
 
 // The logs as every reader of a reading gets them - the ranking's reads and its offer too - hold only the lines one of them can

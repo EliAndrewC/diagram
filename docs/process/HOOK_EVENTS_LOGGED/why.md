@@ -14,8 +14,9 @@ because nothing is ever held.
 
 - An Edit's two strings are kept as digests: enough to see one put back what another replaced, without a copy of the text.
 - The verdict is a failing one wherever a `VERDICT:` line fails, or a FAIL follows a unit's key or a `FIDELITY` or `BREVITY` label,
-  whatever the reply's first line says. Any other reply gives its first verdict, so one that records several units can be logged as
-  PASS though a later one needs work. Why the line is drawn at those shapes is unexplained.
+  whatever the reply's first line says. The line is drawn at those shapes because they are the ones a check's reply gives its units'
+  verdicts in, and a refusal it only quotes, or a count in its prose, never takes one. Any other reply gives its first verdict, so one
+  that records several units as `recorded <verdict>` can be logged as PASS though a later one needs work.
 - An agent's cost waits up to 1 s (`REPLY_WAIT`) for its last reply, which is often not on disk when the agent stops. The latest seen
   landed after 89.2 ms, and the wait is some ten times that; past it, what is on disk is counted.
 - The main session's own calls carry `names`, the tasks they name, since one session directs many builders. A builder's carry none: it
@@ -24,13 +25,18 @@ because nothing is ever held.
 - A builder's lines carry the tree its brief named, by which the status line sees one that has no process of its own.
 
 `session_tree_log`: a builder's shell can be reset to another tree, and its lines filed there would be missed by a report made in the
-session's. The claim alone is read, so a session with no claim is filed by where its call ran, even where its name would have told.
+session's. That tree is the coordinator's tree that the builder pool's registry names, else the session's claim. A session with
+neither is filed by where its call ran, even where its name would have told.
 
 `own_task_filed`: `make task-start` rewrites `feature.json` to the feature started last, so with two features worked in one tree every
 line would land in one log and both reports would be wrong. The line's own words are asked first: a make command's `F=` and `T=`, the
-brief its agent was sent, the page session's brief. The start log comes next, then the tree's holder in the builder pool, and only
-then `feature.json`. It stops at these bounds:
+brief its agent was sent, the page session's brief. An `F=` with no `T=` beside it yields to a brief that names a feature. For the
+feature, the start log comes next, then the tree's holder in the builder pool, then the session's environment
+(`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), and only then `feature.json`, whose lines are marked `fallback`, as the environment's
+are not. It stops at these bounds:
 
+- The task of a main session's line that names none is the pool's holder's before the last start's, because a handout makes no start and
+  the last one in the tree may be an earlier builder's. A start made since the handout is the holder's own later word, and names it.
 - A number in a brief names a feature only before a task id, or where this repository has started a task of that feature, because most
   numbers in a brief are counts and ids.
 - An agent's first line comes before the file holding its brief is written, so it is filed by the dispatches of the 300 s before it
@@ -59,11 +65,12 @@ stay as filed. A brief of two tasks is not corrected by a step naming its second
 
 - The writes of a Python script run from a file, and of a program in another language, are not named. Why the line is drawn there is
   unexplained.
-- Where the reader cannot tell, it counts the name: a literal bound to a name, or a glob, counts whatever the name is then used for.
-  The log then keeps only a file on disk. So a file that a program only reads through a name can be logged as written. A name too
-  many sets the caller's own file apart and lets it pass unjudged; a name too few only costs a saving.
-- Beside those, a literal that is only read, run as a command or tested names nothing, nor does one joined onto a base the
+- The log leans to too few names: one too many sets the caller's own file apart and lets it pass unjudged, and one too few only costs a
+  saving. So a literal that is only read, run as a command or tested names nothing, nor does a glob, nor one joined onto a base the
   program computes. One joined onto a root that the program itself spells out is named at that join, in a function's call or on its own.
+- That holds through a name too, where the reader can follow each use: a name only opened to read, a list only run or tested, a `for`'s
+  variable only read. Where it cannot, as with a name handed on to another function or a list grown, it counts the literal, since the
+  guards that share it must not miss a write. So a file that a program only reads by such a use can still be logged as written.
 - A file must stand on disk because most literals (`'w'`, `'utf-8'`) are no path. So a file that a background program has yet to write
   is missed.
 

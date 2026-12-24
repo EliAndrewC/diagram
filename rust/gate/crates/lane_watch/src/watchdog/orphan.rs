@@ -5,11 +5,13 @@
 //
 // It is a finding because nothing else would tell of it: a tree still held reads as work under way, so whatever waits behind that
 // task or repair, promotion included, would stand with no one working it. It is said once for a hold and then hourly, from the
-// tree and `since` in the watchdog's own wake lines ([`said`]).
+// tree and `since` in the watchdog's own wake lines ([`said`]). A hold that `make pool-hold` keeps waiting ([`on_hold`]) is none: its
+// builder ended on purpose.
 
 use std::path::Path;
 
 use l7r_base::builder_pool::Tree;
+use l7r_lane::pool_hold::{holding, Held};
 
 // GUESS knob (`LANE_WATCHDOG_ORPHAN_S`): how long a tree must have been held before a hold with no live builder is said. Ten
 // minutes is well past the seconds between `make builder-brief` taking a tree and its builder's launch, and is unmeasured.
@@ -40,6 +42,25 @@ pub fn orphaned(
         .filter(|t| !lives(&t.tree))
         .cloned()
         .collect()
+}
+
+// Whether `make pool-hold` holds all that the tree `t` is held for, by the holds `held` (`pool_hold::read`, which leaves out one whose
+// date has passed): the repair it was briefed for, by the pool's log's lines `pool`, else every one of its tasks. One task that is
+// not held is work that could go on. A task's name holds no repair of it.
+#[must_use]
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+pub fn on_hold(held: &[Held], pool: &[serde_json::Value], t: &Tree) -> bool {
+    // most checks find no hold, and then the pool's log is not searched
+    if held.is_empty() || t.free() {
+        return false;
+    }
+    if let Some(r) = super::heal::repair_of(pool, t) {
+        return holding(held, &r).is_some();
+    }
+    let key = t.feature.split('-').next().unwrap_or_default();
+    t.tasks
+        .iter()
+        .all(|x| holding(held, x).is_some() || holding(held, &format!("{key} {x}")).is_some())
 }
 
 // The two halves of the test for a live builder: a process standing in the tree, and a running agent's brief naming it. A release

@@ -35,17 +35,20 @@ use l7r_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
 use crate::dispatch::run::refused;
-use crate::locks;
+use crate::{locks, real};
 
 pub mod find;
+pub mod guard;
 pub mod heal;
 pub mod judge;
 pub mod line;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
+pub mod restart;
 pub mod stall;
 pub mod still;
+pub mod stray;
 
 pub use find::Finding;
 // The log and its lines, which the guards read too.
@@ -152,6 +155,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 // the trees that can be freed (`heal`), waking no one. The watch ends, giving the lines to print, where
 //
 // - a stop was recorded since it started;
+// - a restart was ([`restart`]), its first line then [`restart::TAKEN`] and the held lines after it;
 // - the wait's step wakes, its lines given at once ([`find::LANE`]);
 // - a session's own watchdog asks the stand-in for its lock; or
 // - a finding holds and the session has been inactive for `idle_s`. The stand-in hands such a finding on ([`hand_on`]) and
@@ -174,6 +178,10 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let now = (w.now)();
         if let Some(why) = stopped_since(w.common, started) {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
+        }
+        if restart::asked(w.common, started) {
+            held.insert(0, restart::TAKEN.to_owned());
+            return Ok(held);
         }
         if w.unattended && asked_since(w.common, started) {
             return Ok(vec![
@@ -272,7 +280,7 @@ fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
 pub const INFO_HEAD: &str = "lane: meanwhile, owing nothing: ";
 
 // A wake's last line, which tells the session what to do next.
-pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\"";
+pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\" FOR=<minutes>";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -304,7 +312,7 @@ fn lane_stalls(
     let mut found = stall::stalls(&stall::read(common, at, bounds.queued_s), &log, at, bounds);
     let attempts = l7r_base::names::lane_dir(common).join(crate::ask::ATTEMPTS);
     found.extend(progress::found(
-        &progress::live::read(common, Path::new("/proc")),
+        &progress::live::read(common, &real::proc()),
         &log,
         at,
         progressed,
@@ -326,7 +334,7 @@ fn line_faults(
     bounds: &line::Bounds,
 ) -> Vec<Finding> {
     let log = lines(common);
-    let asked = line::live::asked(common, Path::new("/proc"), shown, briefs, &log);
+    let asked = line::live::asked(common, &real::proc(), shown, briefs, &log);
     let mut record = line::Record::read(common);
     let found = line::found((shown, &asked), &mut record, &log, at, bounds);
     record.write(common);
@@ -341,7 +349,7 @@ fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Rep
     let failed = |e: String| reply(String::new(), format!("{e}\n"), 1);
     let mut got = l7r_base::tool::flock_within(&lock, 0.0);
     if matches!(got, Ok(None)) && !unattended && state::unattended(common) {
-        let now = crate::hold::now();
+        let now = real::now();
         let ask = json!({"utc": stamp(now), "t": now, "event": state::ATTEND});
         record(common, &ask).map_err(failed)?;
         got = l7r_base::tool::flock_within(&lock, wait);
@@ -359,6 +367,32 @@ fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Rep
     }
 }
 
+// The sessions' commands that have stood still past `bound` at `at` ([`still`]).
+fn stood_still(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    at: f64,
+    bound: f64,
+) -> Vec<Finding> {
+    let home = env("HOME");
+    still::still(common, &real::proc(), (at, bound), &lines(common), &|sid| {
+        find::transcript(home.as_deref(), Some(sid))
+    })
+}
+
+type AllBounds = (stall::Bounds, progress::Bounds, line::Bounds, stray::Bounds);
+
+// The bounds of the findings that have several, from `env`; the stalls' period is the progress's and the strays' too.
+fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String> {
+    let stalled = stall::Bounds::of(env)?;
+    Ok((
+        stalled,
+        progress::Bounds::of(env, stalled.again_s)?,
+        line::Bounds::of(env)?,
+        stray::Bounds::of(env, stalled.again_s)?,
+    ))
+}
+
 // `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 // `shown` reads the status line's fields, from the `lane` crate, which is built on this one.
@@ -368,30 +402,26 @@ pub fn cli(
     env: &dyn Fn(&str) -> Option<String>,
     shown: &dyn Fn(&Path) -> line::Shown,
 ) -> Reply {
-    let (every_s, idle_s, orphan_s, still_s, free_s, bounds) =
-        match knobs(env).and_then(|(e, i, _)| {
-            Ok((
-                e,
-                i,
-                locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
-                locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
-                locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?,
-                stall::Bounds::of(env)?,
-            ))
-        }) {
-            Ok(k) => k,
-            Err(e) => return reply(String::new(), e, 2),
-        };
-    let progressed = match progress::Bounds::of(env, bounds.again_s) {
+    let (every_s, idle_s, orphan_s, still_s, free_s) = match knobs(env).and_then(|(e, i, _)| {
+        Ok((
+            e,
+            i,
+            locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
+            locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
+            locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?,
+        ))
+    }) {
+        Ok(k) => k,
+        Err(e) => return reply(String::new(), e, 2),
+    };
+    let (bounds, progressed, compared, strayed) = match all_bounds(env) {
         Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let compared = match line::Bounds::of(env) {
-        Ok(b) => b,
-        Err(e) => return reply(String::new(), e, 2),
-    };
+    let tools = stray::tools(env);
+    let seen = std::cell::RefCell::new(stray::Seen::default());
     let unattended = env(state::UNATTENDED_VAR).is_some_and(|v| !v.trim().is_empty());
-    let _held = match take(common, unattended, HANDOVER_S) {
+    let held = match take(common, unattended, HANDOVER_S) {
         Ok(f) => f,
         Err(r) => return r,
     };
@@ -405,34 +435,31 @@ pub fn cli(
         events: &events,
         transcript: transcript.as_deref(),
     };
-    let now = crate::hold::now;
+    let now = real::now;
+    let proc = real::proc();
     let readers = find::Readers {
         due: &|| live.due(now()),
         free_pick: &|| live.pick(&crate::offer::free_pick(common), now(), free_s),
         dispatch: &|| live.dispatch(),
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
-        orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        orphans: &|| live.orphans(now(), orphan_s, proc.as_path()),
         state: &|t| orphan::state(common, t),
-        still: &|| {
-            let home = env("HOME");
-            still::still(
-                common,
-                Path::new("/proc"),
-                (now(), still_s),
-                &lines(common),
-                &|sid| find::transcript(home.as_deref(), Some(sid)),
-            )
-        },
+        still: &|| stood_still(common, env, now(), still_s),
         line: &|| {
             let briefs = find::briefs(transcript.as_deref());
             line_faults(common, &shown(common), &briefs, now(), &compared)
+        },
+        stray: &|| {
+            let at = (common, proc.as_path(), tools.as_path());
+            stray::found(at, &mut seen.borrow_mut(), &lines, now(), &strayed)
         },
         // a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),
         stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
     };
     // the same wait that `make lane-wait` waits by, stepped by the watch
+    let guarded = std::cell::Cell::new(now());
     let got = crate::wake::live(common, env, &mut |wait| {
         let waiter = std::cell::RefCell::new(crate::wake::step::Waiter::start(wait));
         let w = Watch {
@@ -441,12 +468,15 @@ pub fn cli(
             every_s,
             idle_s,
             now: &now,
-            sleep: &crate::wake::clock_sleep,
+            sleep: &real::sleep,
             find: &|| {
                 if unattended {
                     find::standing(&readers)
                 } else {
-                    find::find(&readers)
+                    let mut found = find::find(&readers);
+                    let active = find::last_write(transcript.as_deref());
+                    found.extend(guard::gone(common, &guarded, now(), active));
+                    found
                 }
             },
             active: &|| find::last_write(transcript.as_deref()),
@@ -458,7 +488,7 @@ pub fn cli(
                 waiter.borrow_mut().step(wait)
             },
             heal: &|| {
-                let at = (now(), orphan_s, Path::new("/proc"));
+                let at = (now(), orphan_s, proc.as_path());
                 live.heal(at, &heal::clean, &release)
             },
             unattended,
@@ -466,6 +496,9 @@ pub fn cli(
         watch(&w)
     });
     match got {
+        Ok(Ok(l)) if l.first().is_some_and(|f| f == restart::TAKEN) => {
+            restart::again(common, env, held, &l[1..], &restart::live)
+        }
         Ok(watched) => lines_reply(watched),
         Err(e) => reply(String::new(), e, 2),
     }
@@ -494,21 +527,39 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
     }
 }
 
-// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON=`): records at `now` the session's reason for being idle, on which a
-// running watchdog ends at its next poll. A reason of fewer than two words is refused (exit 2).
+// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON= [FOR=<minutes>]`): records at `now` the session's reason for being idle,
+// on which a running watchdog ends at its next poll, and till when its guard is quiet about it. A reason of fewer than two words, or
+// minutes that are none or past the most a stop may name, is refused (exit 2). Its last line says what happens next, since a stop
+// made to take up new code was once left standing.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn stop(common: &Path, reason: Option<&str>, now: f64) -> Reply {
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
+pub fn stop(common: &Path, reason: Option<&str>, minutes: Option<&str>, now: f64) -> Reply {
+    use state::guard::{AGAIN_S, QUIET_MIN, QUIET_MOST_MIN};
     let why = reason.unwrap_or_default().trim();
     if !l7r_base::escape::enough(why) {
-        let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\"\n";
+        let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\" [FOR=<minutes>]\n";
         return reply(String::new(), said.to_owned(), 2);
     }
-    let line = json!({"utc": stamp(now), "t": now, "event": "stop", "reason": why});
+    let given = minutes.map(str::trim).filter(|m| !m.is_empty());
+    let quiet = given.map_or(Some(QUIET_MIN), |m| m.parse().ok());
+    let Some(quiet) = quiet.filter(|m| *m > 0.0 && *m <= QUIET_MOST_MIN) else {
+        let said = format!("watchdog: FOR={} is no number of minutes from 1 to {QUIET_MOST_MIN}, the longest a stop is quiet; a longer one is stopped again when its guard speaks\n", given.unwrap_or_default());
+        return reply(String::new(), said, 2);
+    };
+    let until = now + quiet * 60.0;
+    let line = json!({"utc": stamp(now), "t": now, "event": "stop", "reason": why, "until": until});
     lines_reply(record(common, &line).map(|()| {
-        vec![format!(
-            "watchdog: stop recorded ({why}); a running watchdog ends at its next check"
-        )]
+        vec![
+            format!("watchdog: stop recorded ({why}); a running watchdog ends at its next check"),
+            format!(
+                "watchdog: IT STAYS OFF until you run `make watchdog` (run_in_background: true) - no turn's end starts it over a stop. \
+                 Its guard is quiet till {} ({quiet} min), then wakes you every {} min until one runs. To take up new code: make \
+                 watchdog-restart, not a stop",
+                stamp(until),
+                AGAIN_S / 60.0
+            ),
+        ]
     }))
 }
 

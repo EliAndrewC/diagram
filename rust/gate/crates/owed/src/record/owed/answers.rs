@@ -206,6 +206,7 @@ pub const RERUN: &str = "rerun";
 // manifest differs because its bundle holds one more earlier round.
 pub const MANIFEST: &str = "manifest";
 
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held
 // [`write_answer`] for a check's reply, marking the record a re-run where `fp` was answered before: the earlier result stands beside the
 // new one, and `make apply-edits` holds the re-run's wording EDITs on that unit while its fingerprint stands.
 //
@@ -345,6 +346,7 @@ fn write_judged(
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle
 pub fn settle(store_dir: &Path, slug: &str, before: &str, after: &str) -> Result<String, Fail> {
     if before.is_empty() || after.is_empty() || before == after {
         return Ok(String::new());
@@ -399,6 +401,7 @@ pub fn reply_checks(reply: &str) -> Vec<String> {
 }
 
 // Whether `fp` is answered or, for a source-reader or quote-check note, its `reading` was answered under another fingerprint.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands
 pub fn answered(store_dir: &Path, slug: &str, fp: &str, reading: &str) -> bool {
     let rec = read_answer(store_dir, slug);
     rec.get("fingerprint").and_then(Value::as_str) == Some(fp)
@@ -515,6 +518,7 @@ pub(super) fn keep_parts(
 
 // Whether a source-reader note changed by nothing but passages its readers quoted themselves, on pages they read, with at least one passage
 // they read still there: then it is not owed again.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands
 fn readers_own(root: &Path, store_dir: &Path, slug: &str) -> Result<bool, Fail> {
     let rec = read_answer(store_dir, slug);
     let known: HashSet<String> = strings(rec.get("passages")).into_iter().collect();
@@ -569,6 +573,7 @@ impl<'a> Judged<'a> {
 
     // Why `u`, though answered at its fingerprint, is owed again: the build that answered it held uncommitted files that no commit of this
     // landing, and none since that build, holds ([`build::Own`]). None where the answer stands.
+    // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked
     fn mixed(&mut self, store_dir: &Path, u: &Unit) -> Option<String> {
         if !self.landing {
             return None;
@@ -602,6 +607,7 @@ pub fn unanswered(root: &Path) -> Result<Vec<Unit>, Fail> {
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands
 pub fn unanswered_in(delta: &mut Delta, rows: Vec<Unit>) -> Result<Vec<Unit>, Fail> {
     let s = delta.store();
     let root = delta.root();
@@ -698,6 +704,7 @@ fn quotation_keys_in(
         .collect())
 }
 
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 // Answers quote-check notes that a hand fix of another check's finding changed, as the caller declares: at today's words, where the
 // quotation and its claim stand. It answers all of them or none, and gives the units answered and the units refused.
 //
@@ -763,6 +770,7 @@ pub fn fixed_answer(
 }
 
 // Why a record without a bundle is refused, or "".
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read
 #[must_use]
 pub fn bundle_less_refusal(check: &str, notes: &str, reason: &str) -> String {
     if check == "source-reader" && !notes.is_empty() {
@@ -800,6 +808,7 @@ pub fn bundle_manifest(bundle: &str) -> std::path::PathBuf {
 }
 
 // Answers the units of `checks` that the bundle's manifest lists, each at the fingerprint it lists.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read
 fn answer_from_bundle(
     s: &Path,
     checks: &[String],

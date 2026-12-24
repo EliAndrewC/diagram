@@ -7,7 +7,8 @@ use std::time::{Duration, SystemTime};
 use serde_json::json;
 
 use super::{at_cap, newest, PAUSED};
-use crate::dispatch::run::tests::{moves_named, repo, run_list};
+use crate::dispatch::run::tests::{moves_named, run_list};
+use crate::dispatch::stand::repo;
 
 // A reading of `sid` under `dir` for `account` at `usage`, its week resetting at `resets`, written `age` seconds ago.
 fn reading(

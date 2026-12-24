@@ -4,7 +4,7 @@ use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{cli, holds, phase_of, record, resolved};
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -22,7 +22,7 @@ fn a_block_s_phase_and_old_code() {
 
 #[test]
 fn a_held_file_is_let_through_for_ten_minutes_with_its_reason() {
-    let dir = repo("phase-read");
+    let dir = held_repo("phase-read");
     let root = root_of(&dir);
     let state = root.join(".git/phase-sources.json");
     let run = |args: &[&str]| cli(&words(args), &root);
@@ -89,7 +89,7 @@ fn python_s_in_reads_the_files_as_it_finds_them() {
 
 #[test]
 fn the_state_is_written_for_a_phase_task_and_cleared_for_another() {
-    let dir = repo("phase-record");
+    let dir = held_repo("phase-record");
     let root = root_of(&dir);
     let state = root.join(".git/phase-sources.json");
     assert_eq!(record(&root, "9001-x", "T01", "- [ ] T01 x\n").unwrap(), "");
@@ -114,7 +114,7 @@ fn the_state_is_written_for_a_phase_task_and_cleared_for_another() {
 
 #[test]
 fn a_path_resolves_as_path_resolve_resolves_it() {
-    let dir = repo("resolve");
+    let dir = held_repo("resolve");
     let root = root_of(&dir);
     let real = root.canonicalize().unwrap();
     std::os::unix::fs::symlink(&root, dir.join("link")).unwrap();
@@ -132,7 +132,7 @@ fn a_path_resolves_as_path_resolve_resolves_it() {
 fn the_state_keeps_the_derivation_the_block_cites() {
     // the guard's refusal names the derivation, which need not stand where a stage's name would put it, so the state keeps the path that
     // the block gives
-    let dir = repo("phase-derivation");
+    let dir = held_repo("phase-derivation");
     let root = root_of(&dir);
     let state = root.join(".git/phase-sources.json");
     let derivation = || {

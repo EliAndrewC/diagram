@@ -135,9 +135,7 @@ impl Archive {
         let dir = self.dir.to_string_lossy().into_owned();
         let mut all = vec!["-C", dir.as_str()];
         all.extend_from_slice(args);
-        let out = self
-            .command(&all)
-            .output()
+        let out = l7r_base::spawn::output(&mut self.command(&all))
             .map_err(|e| os_error(&e, Path::new("git")))?;
         if check && !out.status.success() {
             return Err(Error::new(
@@ -168,10 +166,9 @@ impl Archive {
         let up = self.dir.parent().unwrap_or(&self.dir);
         std::fs::create_dir_all(up).map_err(|e| os_error(&e, up))?;
         let dir = self.dir.to_string_lossy().into_owned();
-        let done = self
-            .command(&["clone", "-q", &self.remote, &dir])
-            .output()
-            .map_err(|e| os_error(&e, Path::new("git")))?;
+        let mut clone = self.command(&["clone", "-q", &self.remote, &dir]);
+        let done =
+            l7r_base::spawn::output(&mut clone).map_err(|e| os_error(&e, Path::new("git")))?;
         if !done.status.success() {
             let said = String::from_utf8_lossy(&done.stderr);
             return Err(Error::new(

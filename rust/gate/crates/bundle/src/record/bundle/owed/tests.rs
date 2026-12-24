@@ -15,6 +15,7 @@ fn unit(slug: &str, occasion: &str) -> Unit {
     }
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
 #[test]
 fn a_question_bundle_is_owed_refused_or_escaped() {
     let root = scratch("bundle-owed-q");
@@ -40,6 +41,7 @@ fn a_question_bundle_is_owed_refused_or_escaped() {
 
 // A question bundle escaped with a reason is owed every check but entry-drift. The owed computations of this file are spread over many
 // tests, each on a scratch record of its own, because a test may take a tenth of a second at most and a few of them together take longer.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
 #[test]
 fn a_question_bundle_escaped_with_a_reason_is_owed_every_check() {
     let root = scratch("bundle-owed-q-escaped");
@@ -63,6 +65,7 @@ fn a_question_bundle_escaped_with_a_reason_is_owed_every_check() {
     );
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
 #[test]
 fn an_edited_question_is_owed_and_another_refused() {
     let root = scratch("bundle-owed-q-edited");
@@ -97,6 +100,7 @@ fn a_drawing_page_is_owed_its_own_units() {
     assert_eq!(drift.0.len(), 1);
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
 #[test]
 fn a_key_bundle_is_owed_refused_or_escaped() {
     let root = scratch("bundle-owed-key");
@@ -121,6 +125,7 @@ fn a_key_bundle_is_owed_refused_or_escaped() {
 }
 
 // An edited write-up owes its applicability check, and edited notes their reader.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
 #[test]
 fn an_edited_key_is_owed_its_checks() {
     let root = scratch("bundle-owed-key-edited");
@@ -131,6 +136,7 @@ fn an_edited_key_is_owed_its_checks() {
     assert_eq!((rows.len(), check.as_str()), (1, "source-reader"));
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only.
 #[test]
 fn the_lines_and_cuts_a_bundle_carries() {
     let rows = vec![

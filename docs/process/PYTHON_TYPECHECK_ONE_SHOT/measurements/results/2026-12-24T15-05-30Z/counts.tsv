@@ -1,0 +1,10 @@
+figure	value
+make done runs	1905
+type check failed	14
+type check alone failed	3
+runs with its seconds	265
+median s	1
+p95 s	2
+max s	3
+Python files outside docs and specs	0
+Makefile lines naming a type checker	0

@@ -1,0 +1,56 @@
+`readme_refused`: a directory's `CLAUDE.md` is loaded into a session whenever work happens there, and a README is not, so what a
+README tells a session is found only by luck. The case behind it: the rule that a shared append-only log must be a directory stood in
+a README. A session read that file, quoted it, and hours later made the log a single file. A README is also a person's writing for
+people, so changing one is not a session's to do.
+
+- The name is matched whole, so a file whose name only begins with the word (`readme-hooks.sh`) passes: it is no README.
+- A removal is refused as a write is, since either changes what the GM wrote.
+- It falls short in two places, both faults of the guard: a README that git itself removes, renames or puts in place (`git rm`,
+  `git mv`) passes, and so does a notebook named as a README. The rule holds there too.
+
+`knowledge_home`: those are the two places a session does read, and the refusal names both. It covers what a session needs in order to
+act; what is meant for people is the GM's to put in a README or leave out. No guard asks where such knowledge went.
+
+`wrong_readme_reported`: a wrong README is still the GM's text, so the session's part ends at saying what is wrong and what it would
+put instead. Nothing checks this. A session that makes the correction unasked meets `readme_refused`.
+
+`tree_bounds`: builders write in work trees of the project made under `/tmp`, and a README there is the project's, so a copy is known by
+what the directory is.
+
+- A directory is a copy when its git directory is the project's own, or when its origin is this repository by any address. An origin
+  that is a local repository is followed up to three times to see whether it leads here. If the third repository's own origin is
+  neither the tree nor this project's address, the directory passes as outside the tree, though a longer chain might still lead
+  here. A limit is needed because local origins can chain without end; three is a GUESS, above the longest chain found among 1,289
+  work trees on 2026-11-21, which was one.
+- The project's shared git directory lies inside the main checkout, so a README among the handoff files kept there is the tree's.
+- A work tree that the command itself makes is not on disk yet, so it is judged by what it is made from. A README under its place is
+  the tree's and one beside it is not.
+- A README elsewhere is no part of this project, and refusing one had stopped good work in a scratch repository. A directory that
+  `mktemp` makes is scratch.
+- It falls short in one place, a fault of the guard: a work tree added through `--git-dir`, or a repository copied with `--filter` or
+  `--shallow-since` and a separate value, is misread, so a README in it can pass. The rule holds there too.
+
+`destination_judged`: a command holds the name without writing the file in many ways - a test's text, a `sed` script, a copy's source -
+and refusing those had stopped good work. A program run by a shell's `-c` is read as a command of its own. In a Python program only the lines that write are read, and there a
+string that itself holds a quoted string is taken as text, since it is most often the text of another program and not a
+place. An f-string path that holds a quoted key (`f"{cfg['dir']}/README.md"`) is the exception: it is taken as text and passes, a fault
+of the guard.
+
+`unresolved_refused`: the guard cannot run the command to learn the place, so in the write positions the rule names it fails closed: the
+GM's text is not changed on a guess.
+
+- Other forms pass where a variable read from input names the place: `read D; rm $D/README.md`, `touch $D/README.md` and
+  `cp -f a $D/README.md` are let through. The write positions are those of the guard's earlier pattern, kept for a place that cannot
+  be told so that a README such a command only reads (`cp docs/README.md $UNSET/x.md`) passes. No source explains why `rm`, `touch`
+  and a `cp` with a flag were left out.
+- It covers a place named by a variable read from input, a new work tree whose place cannot be told, and a README joined onto a
+  directory that a Python program computes. For such a work tree, every README the command writes is refused.
+- It falls short in two places, both faults of the guard: a Python program started in an unknown directory has a README at a plain
+  outside path refused, and one README at an outside path lets a second on a computed directory pass.
+- A variable that nothing sets is empty, as the shell reads it, so its place is known and is judged by `tree_bounds`.
+- It has no escape of its own. Beside `readme_refused`, `README_OK` opens it for a delegated edit and no other.
+
+`gm_delegated_escape`: the GM may hand over one edit, and the reason carries his words so that the log shows whose authority it rests
+on. A token with no reason is refused, whatever the command does. The guard checks only that a reason is there (at least two words
+and eight characters, `docs/process/GUARD_ESCAPE_STATES_REASON/`); that it quotes him is the session's to keep. The guard looks for the token in a shell command alone, so a token in the text of a Write
+or an Edit opens nothing; why no form was given to the file tools is unexplained.

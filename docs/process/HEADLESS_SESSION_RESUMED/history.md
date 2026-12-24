@@ -38,3 +38,26 @@
 - **Taken**: the text stands, decided before the conversion ("ends and resumes a headless session silent 15 minutes with its process alive"), and the code is to follow, filed as 523 T12.
 - **Rejected**: the text brought to the code: a session silent 15 minutes whose transcript has no known form would never be ended (523 T12; found by reading, no such transcript seen).
 - **Reopens**: a session whose last assistant entry has a form the runner cannot read is ended at 15 quiet minutes while still at work, and loses that work (523 T12).
+
+## The resume of a failed session placed here (2026-12-24, 523 T13)
+
+- **Weighed**: which decision owns the runner's resume of a failed session, by the placement checklist: this one,
+  `FINISHED_RUN_REPORTED`, `WAIT_BOUNDED_BY_PRODUCER`, `NO_POLLING`, `STALLED_SESSION_MARKED`, `AGENT_STALL_REPORTED`, or an ident of
+  its own. No rule's behavior changed.
+- **Taken**: this one, as `failure_resumed` and `far_reset_stops`. Its rule is the same, a headless session stopped short is taken up
+  again with its own context, and the two are weighed together: the quiet's resume was built from the failure's (295 T03).
+- **Rejected**: `FINISHED_RUN_REPORTED` (how a run's end reaches its caller), `WAIT_BOUNDED_BY_PRODUCER` and `NO_POLLING` (how a caller
+  waits), `STALLED_SESSION_MARKED` and `AGENT_STALL_REPORTED` (stalls outside the runner): none says what the runner does with a
+  failed session, and changing the wait after a failure weighs none of them again.
+- **Rejected**: an ident of its own: every change to how a session is resumed would weigh both.
+- **Rejected**: (commit f8526265d7, 2026-09-27) passing a failed session over for the next brief, which fails the same way.
+- **Rejected**: (commit b078a937cb, 2026-09-29) one sleep as long as the wait computed: two queues sat idle 88 minutes after a
+  limit was reset early. The sleeps were cut to 15 minutes, and the resumes raised from 14 to 44 to keep the reach near 11 hours.
+- **Rejected**: (474 T03) resuming through the weekly limit: on 2026-11-24 a session that could not run for about 46 hours was
+  retried, and its waiting builder and the stall check read it as live work.
+- **Measurements**: the failures the runner's logs hold.
+  - `measurements/results/2026-12-24T15-45-56Z/` - 3 of 426 sessions started were resumed after a failure, once each: one ended without
+    an error, one was still in its 15-minute wait, and one's log stops at its wait, on 2026-11-24's weekly limit (474 T03). No queue
+    has stopped at a far reset.
+- **Reopens**: a session given up after its 44th resume that a later run finished; or a queue stopped at a reset that came inside 6
+  hours.

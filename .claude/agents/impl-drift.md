@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-<!-- PROCESS: RESEARCH_CLAIMS_CHECKED -->
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted -->
 Feature 316 (GM 2026-10-02): *"the code that generates a hamlet must have citations for anything that should be research
 derived ... that research annotation should be evaluated by a subagent to see whether we are correctly implementing what our
 research finding shows"*. Every function, type and constant of the code that generates a hamlet, and every section of
@@ -21,6 +21,7 @@ Use whenever `make claims-owed` names claims, at the push's refusal, and for the
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 ## Read the BUNDLE you are given, and nothing under the repository
 
 Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle`, under `/tmp/l7r-check/`). **Read it once: it holds

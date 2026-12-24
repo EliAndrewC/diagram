@@ -483,10 +483,11 @@ fn restart(b: &Back, env: &Env, done: &mut Vec<String>) -> Result<(), String> {
         return Ok(());
     };
     let out = crate::unstarted(
-        std::process::Command::new(bin)
-            .args(["lane", "start"])
-            .current_dir(&b.clone)
-            .output(),
+        l7r_base::spawn::output(
+            std::process::Command::new(bin)
+                .args(["lane", "start"])
+                .current_dir(&b.clone),
+        ),
         "lane start: did not start: ",
     )?;
     let said = format!(

@@ -103,11 +103,13 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
         feature: "485-f",
         declared: &[],
     };
-    for r in l7r_records::procedure::conversion_records("485-f") {
-        assert!(scope.by_path(&r), "{r}");
-    }
-    for r in l7r_records::procedure::conversion_records("999-g") {
-        assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+    for at in ["specs", "specs/open/features", "specs/closed/features"] {
+        for r in l7r_records::procedure::conversion_records(&format!("{at}/485-f")) {
+            assert!(scope.by_path(&r), "{r}");
+        }
+        for r in l7r_records::procedure::conversion_records(&format!("{at}/999-g")) {
+            assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+        }
     }
 }
 
@@ -894,7 +896,7 @@ fn a_citing_file_s_change_is_a_comment_where_a_light_tree_s_hand_in_takes_it_as_
     for (i, (path, was, now, comment)) in changes.iter().enumerate() {
         let task = format!("T{}", 10 + i);
         commit(&root, &format!("375 {task}: converted"), &[(path, now)]);
-        let read = l7r_gate_core::comment_form::only::comments_only(path, was, now);
+        let read = l7r_gate_comments::comment_form::only::comments_only(path, was, now);
         assert_eq!(read, *comment, "{path}");
         let got = refusals(&root, &dir, &task, "X_Y");
         assert_eq!(got.is_empty(), *comment, "{path}: {got:?}");

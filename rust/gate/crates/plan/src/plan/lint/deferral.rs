@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_records::features::lookup::{self, At, Folder, Missed};
 
 use super::super::sections::re;
 use super::{has_label, shown};
@@ -66,7 +67,7 @@ static OBSERVED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d\s*,\s*method:"));
 
 // The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds; and its
-// directory, whose number makes `477 T16` its own `T16` and whose siblings hold another feature's boxes.
+// directory, whose number makes `477 T16` its own `T16` and whose tree holds another feature's boxes.
 pub(super) struct Boxes {
     pub(super) filed: BTreeSet<String>,
     pub(super) open: BTreeSet<String>,
@@ -104,18 +105,14 @@ impl Boxes {
     }
 
     // `id` as this feature reads it: a qualified id resolved through the task map (`l7r_records::features::moved`, `specs/task-map.tsv`
-    // under the repository root two levels above `dir`), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
+    // under the root of `dir`'s tree), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
     // in this feature is bare (`477 T16` in feature 477 is `T16`), another feature's keeps its number, its space made one.
     fn canon(&self, id: &str) -> String {
         let Some(c) = QUALIFIED.captures(id).ok().flatten() else {
             return id.to_owned();
         };
-        let root = self
-            .dir
-            .parent()
-            .and_then(Path::parent)
-            .unwrap_or(Path::new(""));
-        let (number, bare) = l7r_records::features::moved::resolve(root, &c[1], &c[2]);
+        let root = lookup::place_of(&self.dir).0;
+        let (number, bare) = l7r_records::features::moved::resolve(&root, &c[1], &c[2]);
         if number == Self::number(&self.dir) {
             bare
         } else {
@@ -124,8 +121,8 @@ impl Boxes {
     }
 
     // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
-    // feature directory beside this one whose name opens with its number. Not filed: why. A feature closed by its Status line
-    // (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more: an id there that
+    // feature of its number, wherever that stands in this one's tree. Not filed: why. A feature in the closed folder, or closed by its
+    // Status line (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes), has its tasks read no more: an id there that
     // the map moves nowhere is refused.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
@@ -137,20 +134,18 @@ impl Boxes {
                 Err(NOWHERE)
             };
         };
-        let sibling = self
-            .dir
-            .parent()
-            .and_then(|root| std::fs::read_dir(root).ok())
-            .into_iter()
-            .flatten()
-            .map_while(Result::ok)
-            .map(|e| e.path())
-            .find(|p| Self::number(p) == number)
-            .ok_or(NOWHERE)?;
-        if l7r_records::features::closed_by_status(&sibling).unwrap_or(false) {
+        let root = lookup::place_of(&self.dir).0;
+        let found = lookup::feature(At::Tree(&root), number).map_err(|missed| match missed {
+            Missed::Many(..) => "has a feature number that more than one directory carries",
+            _ => NOWHERE,
+        })?;
+        let other = root.join(&found.path);
+        if found.folder == Some(Folder::Closed)
+            || l7r_records::features::closed_by_status(&other).unwrap_or(false)
+        {
             return Err("is in a closed feature, moved by no line of specs/task-map.tsv");
         }
-        let theirs = boxes(&sibling);
+        let theirs = boxes(&other);
         if theirs.filed.contains(bare) {
             Ok(theirs.open.contains(bare))
         } else {

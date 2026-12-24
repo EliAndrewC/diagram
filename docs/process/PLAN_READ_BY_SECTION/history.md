@@ -1,12 +1,15 @@
 ## 2026-11-27: finished records cut into parts (451 T537)
 
 - **Weighed**: leaving the records whole, against cutting them for the sessions that come back to them, as the GM asked (451 T537;
-  his words in 451's `request.md`, under that task). For the cut: a fixed range of ids against a bound on bytes, and the order of
-  the ids against the record's own.
-- **Rejected**: ranges of ten ids, which ran to 152 KB against a 60 KB median on 451's `plan-done.md`; and sorting by id, which
-  printed T352's bundle heading after its part B headings.
-- **Taken**: `records_cut`, at 65,536 bytes a part then, with `part_by_index` and `note_for_reader`. On a copy of 451, one finished
-  task's section read 56,874 bytes where the flat file cost 3,661,843.
+  his words in 462's `request.md`, repeated in 451's under that task). For the cut: a fixed range of ids against a bound on bytes,
+  and the order of the ids against the record's own.
+- **Rejected**: ranges of ten ids, which ran to 152 KB against a 60 KB median on a copy of 451's `plan-done.md`; and sorting by
+  id, which printed T352's bundle heading after its part B headings (both measured 2026-11-27, in 451 T537's plan section,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/062-T513-T537.md`).
+- **Taken**: `records_cut`, at 65,536 bytes a part then, with `part_by_index` and `note_for_reader`. On a copy of 451, one
+  finished task's section read 56,874 bytes where the flat file cost 3,661,843 (2026-11-27,
+  `docs/records/measurements/2026-11-27/t536-record-readers/results.md`, "The AFTER figure"). A tick cut only a feature with an
+  `archive/` (451 T537's plan section; the reason is `cut_when`'s in `why.md`).
 - **Reopens**: a reader of one task that needs more than its own parts.
 
 ## 2026-11-27: one command for one task's plan sections (451 T501)
@@ -21,8 +24,9 @@
 - **Weighed**: cutting `plan-review.json` with the other two records, against leaving it whole, against moving its closed tasks'
   entries alone. 451 T537 had left it out as a live record; the round arbiter accepted the move to 462 T545
   (`ask:451-T537-plan-review-json`).
-- **Rejected**: leaving it whole: 451's stood at 5,074,158 bytes, and the tools read it whole on every call.
-- **Taken**: `review_cut`, with `BOUND` as 451 T537 set it. 451's flat record came to 129,646 bytes.
+- **Rejected**: leaving it whole: 451's stood at 5.0 MB, of which about 0.4 MB was live.
+- **Taken**: `review_cut`, with `BOUND` as 451 T537 set it; its plan section gives no value for the Read tool's cap. Feature 312
+  found that the tool returns about 60,000 characters of a file (2026-10-02, `specs/312-uncited-source-catalog/research.md`).
 - **Reopens**: a change to the Read tool's cap for one call.
 
 ## 2026-11-30 and 2026-12-12: the numbers of the parts (464 T133, 477 T383)
@@ -30,7 +34,8 @@
 - **Weighed**: a collision of two branches' parts settled by hand, against a merge rule; and a new part numbered by the count of
   parts, against the highest number held.
 - **Rejected**: the hand: while a session renumbered one part, no builder's tree could be handed out. The count: it had given ten
-  numbers twice in 477's archive.
+  numbers twice in 477's archive, because a merge's renumbering and an eject leave gaps that put the count below the highest
+  number (the cause found in 477 T383's plan section and d70663e2e6).
 - **Taken**: `part_numbers`.
 - **Reopens**: two parts of one record with the same number.
 
@@ -43,14 +48,24 @@
 
 ## 2026-12-08: parts within the md-size bar (477 T201, 477 T214)
 
-- **Weighed**: Markdown parts of 65,536 bytes and a 1 MiB limit on a flat record, against the 20,000-byte bar for both; and a note
-  with a row a part, against a row a record.
-- **Rejected**: the larger bounds, which let a part and a flat record stand past the bar; and the row a part, which wrote a note
-  of 219,451 bytes for 2,000 parts a record.
+- **Weighed**: Markdown parts of 65,536 bytes and a 1 MiB limit on a flat record, against the 20,000-byte bar for both, the
+  ruling 477 T201 carried out (484 spec US4 scenario 3); and a note with a row a part, against a row a record.
+- **Rejected**: the larger bounds, which let a part and a flat record stand past the bar; and the row a part, at about
+  60-80 bytes a row: 461's note stood at 12,714 bytes, and its part count was to rise about 3x.
 - **Taken**: 20,000 bytes in `records_cut` and `cut_when`, a task longer than a part now cut at line breaks where it had stood
-  whole; the row a record in `note_for_reader`. `BOUND` stays for `review_cut`.
+  whole. The ruling behind that is the bar itself, 20,000 bytes for every `.md` the repository tracks (484 spec US4 scenario 1);
+  the spec does not mention dividing a task, which 477 T201 chose in order to keep to the bar (e1ba45ad51). Also taken: the row a
+  record in `note_for_reader`. `BOUND` stays for `review_cut`. Older parts are left as they stand (484 spec US4 scenario 5;
+  the reason is `records_cut`'s in `why.md`).
 - **Reopens**: a change of the md-size bar, or a part that a cut made since stands past it. One does, grown by a merge: a fault of the
   code, filed as 524 T27.
 - **Measurements**:
   - 2026-12-24T14-42-42Z: 144 of 3,254 Markdown parts and 29 flat records stand past 20,000 bytes, and one of 111 review parts
     past `BOUND`.
+
+## Where the code and the text disagreed at the close-out (523 T78, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `cut` in `archive.rs` (524 T41): `Some(run) if run.0.contains(&lead)` joins a piece only to the run just before it, so a task shorter than a part whose sections stand apart can be divided among parts.
+- **Taken**: the text stands, decided before the conversion ("cut, whole task by whole task, into parts of a bounded size"), and the code is to follow, filed as 524 T41.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a reader or tool wanting one such task opens several parts instead of one, though the index names them all and no text is lost.
+- **Reopens**: a bundle member's sections, gathered into one part, are found read back in another order than the record wrote them (524 T41).

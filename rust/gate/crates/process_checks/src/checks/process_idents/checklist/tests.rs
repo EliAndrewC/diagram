@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::super::cli;
 use super::BASELINE;
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held as repo, put};
 use crate::checks::Outcome;
 
 // A checklist's HTML comment naming `words`.

@@ -28,17 +28,18 @@ while IFS=: read -r _ _ uid _ _ home _; do [ "$uid" = "$UID" ] && { real=$home; 
 TARGET=${L7R_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}
 # THE TOOL PROFILE (T95): incremental release, `[profile.tool]` in rust/Cargo.toml, shared with l7r-rust and l7r-guard, into `tool/`
 BIN="$TARGET/tool/l7r-gate"
-# THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from crates/{core,tree,rustc,rustc_base} alone, so an
-# edit of claims (say) no longer rebuilds the release `l7r-gate` before `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s
-# of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
+# THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from
+# crates/{core,comments,tree,rustc,rustc_base,memory} alone, so an edit of claims (say) no longer rebuilds the release `l7r-gate` before
+# `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
 PKG=(-p l7r_gate)
 SOURCES=("$TREE"/rust/gate)
 # the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
   shift; BIN="$TARGET/tool/l7r-rust"; PKG=(-p l7r_gate_rustc --bin l7r-rust)
-  # rustc_base beside rustc, which it was cut out of (501 T98): unnamed here, a tree that edited it alone ran a kept build without the edit
-  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base)
+  # rustc_base beside rustc, which it was cut out of (501 T98), and memory, cut out of the shared base (519 T34):
+  # unnamed here, a tree that edited one alone ran a kept build without the edit
+  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/comments "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory)
 fi
 # THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
 # drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `l7r-gate` nor `l7r-guard` depends
@@ -65,6 +66,24 @@ fi
 # (a page session's runner too, whose queue's end runs `record record-owed`: one of 983 MB once held no place; and
 # the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07)
 case ${1:-} in record|page-session|arbiter|push-checks) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+# THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
+# programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main
+# checkout it serves; an engine, of which no build is kept, is that tree's own launcher's.
+if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
+  at=; [ -r "$TREE/clone" ] && read -r at < "$TREE/clone"
+  [ -n "$at" ] && [ -e "$at/.git" ] || read -r at < "$TREE/main-checkout"
+  case ${BIN##*/}:${1:-} in
+    l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
+    l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
+    l7r-gate:mode-a|l7r-gate:hamlet) exec "$at/scripts/gates/l7r-gate.sh" "$@" ;;
+  esac
+  BIN=$TREE/${BIN##*/}
+  [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
+  L7R_GATE_BUILD=; [ -r "$BIN.build.json" ] && L7R_GATE_BUILD=$(< "$BIN.build.json")
+  export L7R_GATE_BUILD L7R_GATE_TREE="$at" L7R_GATE_FRESH="$BIN" L7R_GATE_STARTED="$BIN"
+  exec "$BIN" "$@"
+fi
 # THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.
@@ -110,7 +129,7 @@ gate_program() {
     stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
     coverage-exempt|content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;
     open-features|close-check|impl-check|claims|tunables|research-backlog|claim) GATE_AREA=rest ;;
-    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find) GATE_AREA=rest ;;
+    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find|word-origin) GATE_AREA=rest ;;
   esac
 }
 SHARED=${BIN##*/} GATE_AREA= TAG=
@@ -512,7 +531,7 @@ elif stale; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         older=; [ -n "${TOOLS_OLDER:-}" ] && older=" (of an older commit than this tree's ${TOOLS_OLDER:0:10}, its own crates the same)"
         [ "$how" = any ] || L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
-        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: $SHARED is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change, and promotion builds it); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
+        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: $SHARED is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
         [ -n "$HOOK${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"

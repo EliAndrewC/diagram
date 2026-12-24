@@ -32,6 +32,7 @@ fn row_of(key: &str, line: &str) -> Row {
 
 #[test]
 fn the_known_drifts_come_from_a_named_open_task_or_an_accept() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = fixture("claims-carry-known");
     put(
         &root,
@@ -206,6 +207,7 @@ fn introduced(tag: &str) -> (l7r_base::tempdir::TempDir, Cur) {
 
 #[test]
 fn an_introduced_finding_refuses_and_an_answered_relabel_does_not() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let (root, _) = introduced("claims-carry-intro");
     let got = claims(&root, &["gate"]);
     assert_eq!(got.code, 0);
@@ -227,6 +229,7 @@ fn at_a_hand_in_a_finding_below_its_base_is_not_introduced() {
 
 #[test]
 fn at_clean_an_introduced_finding_is_refused() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let (root, _) = introduced("claims-carry-intro-clean");
     put(
         &root,

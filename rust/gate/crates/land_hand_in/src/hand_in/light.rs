@@ -1,6 +1,6 @@
 // A light builder's hand-in takes documents and comments alone: its tree compiled nothing, so a change of code there was checked by
 // nobody. This is asked of every hand-in from a tree named `light<N>`, a repair's and a close-out's too, by the rule `make
-// builder-checks` has for a comment-only delta (`l7r_gate_core::comment_form::only`). Anything else is refused and turned back: the
+// builder-checks` has for a comment-only delta (`l7r_gate_comments::comment_form::only`). Anything else is refused and turned back: the
 // work is kept at a ref, the tree freed, and the task is a Rust builder's from then on, whose tree starts with that work (the task
 // crate's `builder_tree/back.rs`).
 //
@@ -11,7 +11,7 @@
 // and its next run is judged against the base the work then stands on (`only::work_base`, which `make builder-checks` reads too).
 
 use l7r_base::builder_pool;
-use l7r_gate_core::comment_form::only::{more_than, work_base};
+use l7r_gate_comments::comment_form::only::{more_than, work_base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_queue::builder_queue::light::Lights;

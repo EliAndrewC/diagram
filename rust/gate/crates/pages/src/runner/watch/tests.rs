@@ -8,8 +8,8 @@ use std::time::Duration;
 use serde_json::json;
 
 use super::{
-    entries, last_activity, now, projects_dir, returned_file, session_pids, terminate, turn_ended,
-    undelivered, watch, Times, Watch,
+    each, last_activity, now, projects_dir, returned_file, session_pids, terminate, turn_ended,
+    undelivered, waited, watch, Times, Watch,
 };
 
 fn put(path: &Path, text: &str) {
@@ -43,7 +43,9 @@ fn the_transcript_says_what_was_queued_and_whether_the_turn_ended() {
             json!({"type": "assistant", "message": {"stop_reason": "end_turn"}}),
         ]) + "[1]\nnot json\n"),
     );
-    assert_eq!(entries(&format!("{p}/s.jsonl")).len(), 8);
+    let mut turns = 0;
+    each(&format!("{p}/s.jsonl"), "assistant", |_| turns += 1);
+    assert_eq!(turns, 2);
     assert_eq!(
         undelivered(&p, "s"),
         [note.to_owned(), format!("{{'text': '{note}'}}")]
@@ -220,4 +222,30 @@ fn a_started_watch_ends_a_stall_and_stops_when_halted() {
     assert!(stall.stop().0);
     let working = Watch::start(p, "q".to_owned(), quick(f64::INFINITY, f64::INFINITY), proc);
     assert_eq!(working.stop(), (false, 0));
+}
+
+// The resident anonymous memory of this process, in MB.
+fn resident_mb() -> usize {
+    let text = std::fs::read_to_string("/proc/self/status").unwrap();
+    let line = text.lines().find(|l| l.starts_with("RssAnon")).unwrap();
+    let kb: usize = line.split_whitespace().nth(1).unwrap().parse().unwrap();
+    kb / 1024
+}
+
+// What the watch and its queue freed is given back before the wait.
+#[test]
+fn a_check_s_wait_gives_back_what_was_freed() {
+    let held: Vec<Vec<u8>> = (0..100_000).map(|_| vec![1; 1000]).collect();
+    // a block above them, so that the freed run is no arena top, which a free gives back itself
+    let pin = std::hint::black_box(vec![1_u8; 1000]);
+    let before = resident_mb();
+    drop(held);
+    let (halt, wait) = std::sync::mpsc::channel();
+    assert!(waited(&wait, Duration::ZERO));
+    let after = resident_mb();
+    drop(pin);
+    assert!(after + 50 < before, "{after} of {before}");
+    // a halt ends the wait at once
+    halt.send(()).unwrap();
+    assert!(!waited(&wait, Duration::from_secs(60)));
 }

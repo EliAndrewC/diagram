@@ -65,6 +65,7 @@
     {"tests": "rust/gate/crates/land_run/src/cheap/tests/", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/direct.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/bundle.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/gate/crates/land_run/src/tests/bundle/e2e.rs", "why": "the closing checks' split of a bundle's edits (491 T60, out of tests/bundle.rs); no tick is made or asked"},
     {"tests": "rust/gate/crates/land_run/src/tests/fix.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/unfinished.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/layout.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},

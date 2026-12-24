@@ -5,7 +5,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::super::tests::{fx, has, push_call, tool, Fx, NOTE};
+use super::super::super::tests::{fx, has, logged, push_call, tool, Fx, NOTE};
 use super::{tasks, PHASE_TASKS, TEMPLATE};
 use crate::Pass;
 
@@ -219,6 +219,7 @@ fn a_named_file_is_held_by_the_applied_tree_not_by_the_base() {
 
 #[test]
 fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("hand-in-phase");
     let d = fx.root.join("specs/444-x");
     put(&d, "tasks.md", PHASE_TASKS);
@@ -256,13 +257,18 @@ fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
 #[test]
 fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
     let fx = fx("hand-in-base");
-    let said = r#"printf 'base=%s\n' "${L7R_DELTA_BASE-unset}" >> "$STUB_DIR/log""#;
     for line in [
         tool("gates/entry-gate.sh"),
         tool("gates/claims-gate.sh"),
         push_call(&fx),
     ] {
-        fx.answer(&line, "sh", said);
+        let log = fx.stub.join("log");
+        fx.does(&line, move |cmd| {
+            let base = cmd.get_envs().find(|(k, _)| *k == "L7R_DELTA_BASE");
+            let base = base.map_or("unset".into(), |(_, v)| v.unwrap().to_string_lossy());
+            logged(&log, &format!("base={base}\n"));
+            String::new()
+        });
     }
     staged(&fx, "scripts/work.sh", "true\n");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);

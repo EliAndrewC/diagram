@@ -28,6 +28,7 @@ pub const GUARD: Guard = Guard {
 const TOKEN: &str = "RESEARCH_OK";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    // PROCESS: RESEARCH_WAITS_ON_SWITCH.coordinator_record
     // the session's clone, else the switch record's home: in the develop branch layout the coordinator's tree, which the resolver
     // names, never the main checkout's own `docs/settings/switches.json`; in the clones' layout the main checkout
     let root = session.clone_dir().map_or_else(
@@ -42,6 +43,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &root)
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused
 // What starts research here: `research-pass` (an Agent dispatch) or `page-session` (a make target), with the text an escape is read
 // from; None for anything else.
 fn starts(event: &Event) -> Option<(&'static str, &str)> {
@@ -59,6 +61,7 @@ fn starts(event: &Event) -> Option<(&'static str, &str)> {
     }
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason
 // The escape: a command's by the shell's rule, a prompt's by its token and reason alone (a prompt is prose, whose apostrophes the
 // shell's quote-stripping would read as quotes).
 fn escaped(event: &Event, text: &str) -> Escape {
@@ -88,6 +91,8 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
         return Vec::new();
     };
     let switch = research(root);
+    // PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent
+    // PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused
     // a record missing from a tree of this project is no "open": the GM may have deferred research
     if !switch.deferred() && !switch.missing {
         return Vec::new();

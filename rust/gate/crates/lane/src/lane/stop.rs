@@ -57,6 +57,7 @@ pub(super) fn now(common: &Path, one: Option<Which>, wait_s: f64, at: f64) -> Re
 }
 
 // PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command
+// PROCESS: LANE_STOPPED_BY_COMMAND.outcome_said_last
 // Both runners, or the one `one` names, stopped (`now`: its group ended at once; otherwise asked to end after its batch or snapshot in
 // flight, waited for `wait_s`): each one's own lines, then the closing line.
 pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) -> Reply {
@@ -94,7 +95,7 @@ pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) ->
     all
 }
 
-// PROCESS: LANE_STOPPED_BY_COMMAND
+// PROCESS: LANE_STOPPED_BY_COMMAND.outcome_said_last
 // What became of one runner: `was` its pid before the stop, `held` its lock after it, `in_flight` what it finishes first
 // without `now`, `last` its last `stop` line's words where it was not running.
 fn outcome(was: Option<u32>, held: bool, now: bool, in_flight: &str, last: &str) -> String {
@@ -114,6 +115,7 @@ fn outcome(was: Option<u32>, held: bool, now: bool, in_flight: &str, last: &str)
     }
 }
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.outcome_said_last
 // `" (its last stop <utc>: <why>)"` from the lane's log - the correctness tier's (`"tier": "check"`) where `tier`, else the
 // lane runner's - or nothing where the log has none.
 fn last_stop(common: &Path, tier: bool) -> String {

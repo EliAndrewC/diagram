@@ -110,6 +110,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
         .filter(|t| held.iter().any(|h| h.starts_with(t)))
         .map(|t| t.chars().take(80).collect())
         .collect();
+    // PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
     let faithful = !crate::arbiter::spec_verdict(&dir).is_empty();
     FeatureStatus {
         name: owned,

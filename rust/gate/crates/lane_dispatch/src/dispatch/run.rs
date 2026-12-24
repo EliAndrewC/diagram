@@ -128,7 +128,7 @@ pub(crate) fn pick_kept(common: &Path, back: &[String]) -> Option<String> {
 fn ground(common: &Path, back: &[String], keyed: bool) -> String {
     let trees = l7r_base::builder_pool::read(common);
     let there: Vec<bool> = trees.iter().map(|t| t.tree.is_dir()).collect();
-    let idle = l7r_queue::handout::idle::held_idle_in(common, Path::new("/proc"), &trees);
+    let idle = l7r_queue::handout::idle::held_idle_in(common, &super::proc(), &trees);
     let due: Vec<String> = stopped::due(common).iter().map(Stopped::name).collect();
     let paused = crate::offer::runner_pause(common, keyed);
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
@@ -153,11 +153,12 @@ pub fn holds(back: &[String], p: &l7r_queue::handout::Pick) -> bool {
 #[must_use]
 pub fn heads(common: &Path) -> String {
     let tree = crate::git::pool_tree(common);
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&tree)
-        .args(["rev-parse", "HEAD", "refs/heads/staging"])
-        .output();
+    let out = l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&tree)
+            .args(["rev-parse", "HEAD", "refs/heads/staging"]),
+    );
     out.map(|o| {
         String::from_utf8_lossy(&o.stdout)
             .split_whitespace()
@@ -385,7 +386,7 @@ fn next_as(
     };
     // the task's briefing lock is held from before its brief to after its dispatch line, so that a hand brief of it between the
     // two is refused (`run_held::enter`); it is let go when this returns
-    let briefing = l7r_gate_task_base::run_held::briefing(common, &name, std::process::id());
+    let briefing = launch::briefing(common, env, &name, l7r_gate_task_base::run_held::BRIEFS);
     // and while a hand brief of it, or another command, has that lock, none is started
     if briefing.missed() {
         return unstarted(launch::Unlaunched::brief(resume::MISSED.to_owned()));
@@ -878,7 +879,7 @@ pub fn handouts_until(
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
 pub const CGROUP: &str = "LANE_RUN_CGROUP";
 
-// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`), by the figures the clone of
+// Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
 pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
@@ -886,7 +887,7 @@ pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool 
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
         let asks = l7r_lane::tiers::start_room(common);
-        l7r_base::mem_limit::start_room(Path::new(&c), asks)
+        l7r_gate_memory::mem_limit::start_room(Path::new(&c), asks)
     })
 }
 

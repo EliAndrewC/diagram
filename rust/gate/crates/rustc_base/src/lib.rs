@@ -115,21 +115,27 @@ pub fn declared_reads(manifest: &Path) -> Vec<String> {
     metadata_list(manifest, "reads")
 }
 
+// The patterns a manifest's list is read by, each compiled once: a run asks every crate's lists several times over.
+static METADATA: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?ms)^\[package\.metadata\.l7r\]\n(.*?)(?:^\[|\z)"));
+static LIST: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^(\w+)\s*=\s*\[(.*?)\]"));
+static QUOTED: LazyLock<Regex> = LazyLock::new(|| re(r#""([^"]*)""#));
+
 // A list of the manifest's `[package.metadata.l7r]`: `reads`, or `readers` (`rustc`'s `kept/readers.rs`).
 #[must_use]
 pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let section = re(r"(?ms)^\[package\.metadata\.l7r\]\n(.*?)(?:^\[|\z)")
+    let section = METADATA
         .captures(&text)
         .ok()
         .flatten()
         .map_or(String::new(), |c| c[1].to_owned());
-    let list = re(&format!(r"(?ms)^{key}\s*=\s*\[(.*?)\]"))
-        .captures(&section)
-        .ok()
-        .flatten()
-        .map_or(String::new(), |c| c[1].to_owned());
-    re(r#""([^"]*)""#)
+    let list = LIST
+        .captures_iter(&section)
+        .map_while(Result::ok)
+        .find(|c| &c[1] == key)
+        .map_or(String::new(), |c| c[2].to_owned());
+    QUOTED
         .captures_iter(&list)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())

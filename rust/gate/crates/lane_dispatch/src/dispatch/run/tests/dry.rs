@@ -5,7 +5,6 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
 use l7r_lane::lane_wake::take_unread;
 use l7r_lane::pool_hold;
@@ -14,14 +13,14 @@ use serde_json::Value;
 
 use super::super::dry::{said, DRY};
 use super::super::{handouts, LANDED};
-use super::{git, moves_named, repo, run_list, BY};
+use super::{git, moves_named, repo, run_list, Stand, BY};
 use crate::{log, moves};
 
 const NOW: &str = "2026-12-18T05:00:00Z";
 
 // A clone whose feature 451 holds T1 to T6 open, T6 a light task, each with a queue line of its own files; its pool
 // the trees b1 to b3, the first `held` of them at T51, T52, ... (no box, so no pick).
-fn world(tag: &str, held: usize) -> (TempDir, PathBuf) {
+fn world(tag: &str, held: usize) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
     let tasks = "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n- [ ] T4 four\n- [ ] T5 five\n- [ ] T6 [kind: docs/tooling] a guide\n";
     put(t.path(), "specs/451-x/tasks.md", tasks);

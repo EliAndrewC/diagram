@@ -7,7 +7,7 @@ use std::path::Path;
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, ident, refused, run, GOOD};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 // A card naming two rules, `held_writes` and `carries`.
 const CARD: &str = "the rule's summary\n\n**The rule.** The session hands work off.\n\n- `held_writes`: a write of a held file;\n- `carries`: `make carry` in its tree.\n\nThe others.\n";

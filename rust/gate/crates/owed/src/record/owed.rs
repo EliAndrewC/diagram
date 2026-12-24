@@ -749,6 +749,7 @@ fn modal_batches(
 }
 
 // The listing `make record-owed` prints.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered
 fn report(
     rows: &[Unit],
     now: &Record,

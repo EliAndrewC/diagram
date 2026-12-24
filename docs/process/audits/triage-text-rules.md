@@ -7,7 +7,7 @@ measurement: SUBJECT_WORDS 3: at 3, 18 of 167 pairs the tool cleared before were
 command: make audits (BACKFILL names any of these uncovered); grep -n 'const <NAME>:' in the files named in the prose
 falsifier: a pop-up or claim the triage cleared that a later check found drifted (a miss), or a triage that sends most pairs on (no saving)
 threshold: one miss in thirty days, or more than half the pairs sent on (GUESS)
-cost: a triage agent's turn per bundle (modal-triage, claims-triage), unbooked in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed) while the research switch is deferred
+cost: a triage agent's turn per bundle (modal-triage, claims-triage), unbooked in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed) (research open since 2026-11-26T04:22:44Z, docs/settings/switches.json)
 last-audited: never
 cadence-days: 30
 covers: PAIR_RATIO

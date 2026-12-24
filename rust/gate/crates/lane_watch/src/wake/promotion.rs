@@ -303,7 +303,7 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
 fn empty(common: &Path, held: &[(String, String)]) -> Vec<(String, String)> {
     use l7r_queue::handout::idle::stopped::{standing, Stopped};
     let id = |s: &Stopped| s.brief["repair"].as_str().unwrap_or_default().to_owned();
-    standing(common, Path::new("/proc"), std::time::SystemTime::now())
+    standing(common, &crate::real::proc(), std::time::SystemTime::now())
         .into_iter()
         .filter(|s| held.iter().any(|(h, _)| *h == id(s)))
         .map(|s| {

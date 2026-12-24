@@ -3,10 +3,20 @@
 use std::path::PathBuf;
 
 use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
 
 use super::{free_pick, named, pick, Offer, Seen};
+
+// `at` and all under it last changed an hour ago.
+fn dated_back(at: &std::path::Path) {
+    for one in std::fs::read_dir(at).into_iter().flatten() {
+        dated_back(&one.unwrap().path());
+    }
+    let hour_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    let file = std::fs::File::open(at).unwrap();
+    file.set_modified(hour_ago).unwrap();
+}
 
 fn idle(tasks: &str, unlisted: &[&str]) -> Verdict {
     idle_next(tasks, unlisted, &[])
@@ -62,7 +72,7 @@ fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() {
-    let t = TempDir::new("lane-wake-offer-pick");
+    let t = told::dir("lane-wake-offer-pick");
     let common = t.path().join("repo").join(".git");
     std::fs::create_dir_all(&common).unwrap();
     // no pool, no queue: nothing offered
@@ -87,7 +97,7 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
 #[test]
 fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let t = TempDir::new("lane-wake-offer-clone");
+    let t = told::dir("lane-wake-offer-clone");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
@@ -139,7 +149,8 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
 #[test]
 fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let t = TempDir::new("lane-wake-offer-free");
+    let t = told::dir("lane-wake-offer-free");
+    t.real_locks();
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
@@ -237,7 +248,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
 #[test]
 fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let t = TempDir::new("lane-wake-offer-count");
+    let t = told::dir("lane-wake-offer-count");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
@@ -288,7 +299,7 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
 #[test]
 fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let t = TempDir::new("lane-wake-offer-built");
+    let t = told::dir("lane-wake-offer-built");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
@@ -427,7 +438,7 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
-    let t = TempDir::new("lane-offer-fix-room");
+    let t = told::dir("lane-offer-fix-room");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
     let b1 = Tree {
@@ -447,7 +458,7 @@ fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
 fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
     use l7r_gate_core::ci::fixtures::{git, put};
     use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
-    let t = TempDir::new("lane-offer-light");
+    let t = told::dir("lane-offer-light");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
@@ -504,7 +515,7 @@ fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
 fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
     use l7r_gate_core::ci::fixtures::{git, put};
     use l7r_lane::builder_auto;
-    let t = TempDir::new("lane-wake-offer-stepped");
+    let t = told::dir("lane-wake-offer-stepped");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
@@ -545,11 +556,7 @@ fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
     );
     step("{\"count\": 1}");
     // every file dated back, or the answer is never kept
-    let dated = std::process::Command::new("find")
-        .arg(&repo)
-        .args(["-exec", "touch", "-d", "1 hour ago", "{}", "+"])
-        .status();
-    assert!(dated.unwrap().success());
+    dated_back(&repo);
     let kept = || crate::dispatch::run::pick_kept(&common, &[]);
     assert_eq!((kept(), kept()), (None, None), "one builder at work of one");
     step("{\"count\": 2}");

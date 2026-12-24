@@ -1,8 +1,10 @@
 // The runner's tool build: the launcher run to build the `l7r-gate` of the lane's tree ([`build`]), a failed build's words kept
-// ([`keep`]), the commit that a build's id names ([`built_from`]), the runner's build compared with its tree's ([`tool_moved`]),
-// and what `make lane` says of it ([`built_line`]).
+// ([`keep`]), the commit that a build's id names ([`built_from`]), the runner's build compared with its tree's ([`tool_moved`]), the
+// id of a build that is the running program taken as the runner's own ([`own_id`]), and what `make lane` says of it ([`built_line`]).
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use crate::left::same;
 use crate::locks::{holder, LAUNCHER};
@@ -27,9 +29,7 @@ pub fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     c.env("L7R_GATE_PRINT_FRESH", "1")
         .env_remove("L7R_GATE_STALE_OK")
         .env_remove("L7R_GATE_NO_BUILD");
-    for k in ask::STRIPPED {
-        c.env_remove(k);
-    }
+    ask::no_caller_words(&mut c);
     // the tools' build, not the tree's; set after the strip
     c.env(TOOLS, "1");
     l7r_base::spawn::output(&mut c)
@@ -88,10 +88,58 @@ pub struct Moved {
     pub why: String,
 }
 
+// The file this process runs, by the kernel's link: it opens even once the path it was started from is gone.
+const RUNNING: &str = "/proc/self/exe";
+
+// The ids this process took as its own since it started, by the id it was handed: see [`own_id`].
+static TAKEN: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
+
+// The id of the build this process is, `handed` the one its launcher gave it: the last id [`tool_moved`] found beside a build whose
+// program is the very one running, else `handed`. Nearly every move of `develop` is of documents, and lays a build that differs from
+// the last in its commit alone; a runner that replaced itself for each threw away the step it was in, five times in the 18
+// minutes to 17:18Z on 2026-12-24.
+#[must_use]
+pub fn own_id(handed: &str) -> String {
+    let handed = handed.trim();
+    let taken = TAKEN.lock().unwrap_or_else(PoisonError::into_inner);
+    taken
+        .get(handed)
+        .map_or_else(|| handed.to_owned(), Clone::clone)
+}
+
+// Whether the files `a` and `b` hold the same program: one inode, else one size and the same bytes. A file that cannot be read is
+// not the same.
+fn same_program(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt as _;
+    let (Ok(x), Ok(y)) = (std::fs::metadata(a), std::fs::metadata(b)) else {
+        return false;
+    };
+    (x.dev(), x.ino()) == (y.dev(), y.ino())
+        || (x.len() == y.len() && same_bytes(a, b).unwrap_or(false))
+}
+
+// Whether two files of one size hold the same bytes, read a piece at a time: a build is 75 MB.
+fn same_bytes(a: &Path, b: &Path) -> std::io::Result<bool> {
+    use std::io::Read as _;
+    let (mut a, mut b) = (std::fs::File::open(a)?, std::fs::File::open(b)?);
+    let (mut x, mut y) = (vec![0; 1 << 16], vec![0; 1 << 16]);
+    loop {
+        let n = a.read(&mut x)?;
+        if n == 0 {
+            return Ok(true);
+        }
+        b.read_exact(&mut y[..n])?;
+        if x[..n] != y[..n] {
+            return Ok(false);
+        }
+    }
+}
+
 // The runner's build against its tree's. `tree`'s launcher is run to build the tree's tool where stale, and waited for. The id it
 // wrote beside the binary (`<binary>.build.json`: the commit and the uncommitted sources it was built from) is compared with `own`,
-// the id the launcher handed this runner (`L7R_GATE_BUILD`). `Some` where they differ. The ids are compared, never the binary's
-// inode or time, since a reset that rebuilds the same code gives the same build. Without this, a runner whose tree was reset under
+// the id the launcher handed this runner (`L7R_GATE_BUILD`), or the one it took since ([`own_id`]). `Some` where they differ and the
+// program does too ([`same_program`], the file this process runs against the tree's). Where the program is the same, the runner takes
+// the new id as its own and goes on. Without this, a runner whose tree was reset under
 // it would go on serving batches by the rules of its old build until someone restarted it.
 //
 // `None`, with nothing built, for a runner handed no id (a test's, or a binary no launcher started: there is nothing to compare,
@@ -127,22 +175,28 @@ pub fn tool_moved(common: &Path, tree: &Path, own: Option<&str>) -> Result<Optio
     let Ok(theirs) = std::fs::read_to_string(format!("{bin}.build.json")) else {
         return Ok(None);
     };
-    if theirs.trim() == own {
+    let now = own_id(own);
+    if theirs.trim() == now {
+        return Ok(None);
+    }
+    if same_program(Path::new(RUNNING), Path::new(&bin)) {
+        let mut taken = TAKEN.lock().unwrap_or_else(PoisonError::into_inner);
+        taken.insert(own.to_owned(), theirs.trim().to_owned());
         return Ok(None);
     }
     let at = |stamp: &str| built_from(stamp).chars().take(10).collect::<String>();
     let why = format!(
         "the lane's tree's tool moved under this runner (its build is of {}, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)",
-        at(own),
+        at(&now),
         at(&theirs)
     );
     Ok(Some(Moved { launcher, why }))
 }
 
 // [`tool_moved`], said on the lane's log: a `rebuild` line as the build starts and a `rebuilt` line as it ends, with its `seconds`,
-// whether the tool `moved` and whether it built (`ok`). Each has this runner's `pid` and, for the correctness tier's runner, its
-// `tier`. A runner can wait minutes on that build, and without the lines the status line (`segment`'s `rebuild`) would show work
-// waiting and nothing running.
+// whether the tool `moved`, whether it built (`ok`) and the commit of the runner's build after it (`built`, [`own_id`]). Each has
+// this runner's `pid` and, for the correctness tier's runner, its `tier`. A runner can wait minutes on that build, and without the
+// lines the status line (`segment`'s `rebuild`) would show work waiting and nothing running.
 //
 // Where the ask builds nothing (no id handed down, or no launcher) neither line is written. A line that cannot be written stops
 // nothing, since only the status line reads them.
@@ -174,9 +228,27 @@ pub fn tool_moved_said(
     let seconds = (t0.elapsed().as_secs_f64() * 10.0).round() / 10.0;
     said(
         "rebuilt",
-        serde_json::json!({"seconds": seconds, "moved": matches!(moved, Ok(Some(_))), "ok": moved.is_ok()}),
+        serde_json::json!({"seconds": seconds, "moved": matches!(moved, Ok(Some(_))), "ok": moved.is_ok(),
+                           "built": built_from(&own_id(own.unwrap_or_default()))}),
     );
     moved
+}
+
+// The tree whose launcher starts a runner and is asked for the runner's tool: the coordinator's where the tools come from
+// `develop`, since that tree takes every move of `develop`, else the lane's.
+//
+// Never the lane's at the `staged` base. Validation alone moves that tree, and validation can be off: one that stood three days
+// back went on starting a tool builder that `develop` had taken out, 160 binaries in 11 hours. The coordinator's uncommitted work
+// reaches no runner there, because the launcher then runs `develop`'s build ([`TOOLS`]).
+#[must_use]
+pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
+    if l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
+        return Some(l7r_base::layout::Layout::from_common(common).coordinator());
+    }
+    l7r_base::builder_pool::read_all(common)
+        .into_iter()
+        .find(l7r_base::builder_pool::Tree::lane)
+        .map(|t| t.tree)
 }
 
 // The ref that the runners' tools follow, as a name and a rev: `develop` where the clone's `hand-in-base` is `staged`, else
@@ -190,10 +262,10 @@ pub fn tools_ref(common: &Path) -> (&'static str, &'static str) {
     }
 }
 
-// What `make lane` says of the running runner's build: the commit its tool was built from (the `built` of the last `start` line of
-// the pid that holds the lock) beside `tip`, the commit of the ref `name` that the tools follow ([`tools_ref`]), where the two
-// differ. Where that ref's move changed the tool the runner serves, the runner starts again on it before its next batch
-// ([`tool_moved`]). Empty with no runner, no `tip`, a `start` line that has no `built`, or the two the same.
+// What `make lane` says of the running runner's build: the commit its tool was built from (the `built` of the last `start` or
+// `rebuilt` line of the pid that holds the lock) beside `tip`, the commit of the ref `name` that the tools follow ([`tools_ref`]),
+// where the two differ. Where that ref's move changed the tool the runner serves, the runner starts again on it before its next
+// batch ([`tool_moved`]). Empty with no runner, no `tip`, a `start` line that has no `built`, or the two the same.
 #[must_use]
 pub fn built_line(
     common: &Path,
@@ -207,8 +279,8 @@ pub fn built_line(
     let built = lane
         .iter()
         .rev()
-        .find(|l| l["event"] == "start" && l["pid"] == pid)
-        .and_then(|l| l["built"].as_str());
+        .filter(|l| (l["event"] == "start" || l["event"] == "rebuilt") && l["pid"] == pid)
+        .find_map(|l| l["built"].as_str().filter(|b| !b.is_empty()));
     match (built, tip) {
         (Some(b), Some(m)) if !same(b, m) => format!(
             "lane: the runner (pid {pid}) is the build of {}; {name} is at {} - where the tool it serves moved with it, the runner starts again on that build before its next batch\n",

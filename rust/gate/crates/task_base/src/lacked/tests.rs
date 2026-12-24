@@ -2,13 +2,13 @@
 // diff-tree --stdin`'s output.
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, repo, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo, scratch};
 
 use super::{diffs, lacked, lacking, must, split, STAGING};
 
 // A repository at `tag` with one commit, `staging` at it.
 fn based(tag: &str) -> TempDir {
-    let root = repo(tag);
+    let root = held_repo(tag);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     root
 }
@@ -42,6 +42,7 @@ fn a_root_commit_beside_staging_s_history_is_lacked_for_what_it_holds() {
 
 #[test]
 fn a_git_call_that_fails_is_said() {
+    let _outside = l7r_base::testkit::git::elsewhere();
     let dir = scratch("lacked-no-repo");
     let asked = [("0".repeat(40), None)];
     let err = diffs(&dir, &asked).unwrap_err();

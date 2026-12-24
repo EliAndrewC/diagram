@@ -23,6 +23,7 @@ fancy-regex = { workspace = true }
 # a hand-in's `check claims-rekey` (502 T86), and in the tests the engine claims' item labels over the real tree (451 T187); built for
 # this crate already, through `process_checks`
 l7r_gate_claims = { path = "../claims" }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_downloads = { path = "../downloads" }
 # the process checks, asked by name (their own crate since 499 T91)

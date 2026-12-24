@@ -315,10 +315,11 @@ fn settle_ticked_now(
         "utc": utc_now(),
     });
     append_jsonl(&home.join("arbiter.jsonl"), &row)?;
+    let ruled = super::home::name_of(home);
     let said = format!(
-        "{} {task} is ticked, its done row written to specs/{}/arbiter.jsonl",
+        "{} {task} is ticked, its done row written to feature {}'s arbiter.jsonl",
         super::home::name_of(d),
-        super::home::name_of(home)
+        ruled.split('-').next().unwrap_or_default()
     );
     Ok(json!({"settled": said}))
 }

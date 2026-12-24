@@ -51,6 +51,7 @@ fn kept(
 type Owed = Vec<(String, String)>;
 
 // Divides `due`, every owed claim, into (the builder's, the landing's). `root` is the tree as it is now.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.hand_in_own_claims
 pub(super) fn split(
     root: &Path,
     due: Owed,

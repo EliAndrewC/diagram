@@ -1,0 +1,882 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/entry-drift.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/intro-check.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/intro-check.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/quote-check.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/quote-check.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
+    },
+    {
+      "file": ".claude/agents/record-format.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/record-format.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
+    },
+    {
+      "file": ".claude/agents/record-style.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
+    },
+    {
+      "file": ".claude/agents/translation-check.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": ".claude/agents/translation-check.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/core/src/build.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed.rs",
+      "citation": "// PROCESS: `RECORD_CHECKS_OWED_BY_WORDS`"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/at_develop.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/ruled.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "citation": "# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "citation": "# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/entry-drift.md",
+    ".claude/agents/impl-drift.md",
+    ".claude/agents/intro-check.md",
+    ".claude/agents/modal-depiction.md",
+    ".claude/agents/modal-form.md",
+    ".claude/agents/modal-research.md",
+    ".claude/agents/quote-check.md",
+    ".claude/agents/record-format.md",
+    ".claude/agents/record-style.md",
+    ".claude/agents/source-applicability.md",
+    ".claude/agents/source-reader.md",
+    ".claude/agents/translation-check.md",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/why.md",
+    "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/523-T90.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+    "docs/records/review-ledger/2026-12-120.md",
+    "research/CLAUDE.md",
+    "research/citing.md",
+    "research/editing-the-record.md",
+    "research/record-checks.md",
+    "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+    "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
+    "rust/gate/crates/core/src/build.rs",
+    "rust/gate/crates/core/src/record/units.rs",
+    "rust/gate/crates/core/src/record/units/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/unowned.rs",
+    "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
+    "rust/gate/crates/owed/src/record/owed.rs",
+    "rust/gate/crates/owed/src/record/owed/answers.rs",
+    "rust/gate/crates/owed/src/record/owed/at_develop.rs",
+    "rust/gate/crates/owed/src/record/owed/ruled.rs",
+    "rust/gate/crates/owed/src/record/owed/tests.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/at_develop.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/between.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/listing_tail.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/narrow.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/rerun.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/ruled.rs",
+    "rust/gate/crates/pages/src/runner/work.rs",
+    "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
+    "rust/gate/crates/record/src/record/apply_edits/round.rs",
+    "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs",
+    "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+    "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
+    "scripts/gates/entry-gate.sh",
+    "tests/hooks/test-check-bundle-hooks.sh",
+    "tests/hooks/test-entry-gate.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "385 T21"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "385 T42"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "451 T188"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "451 T197"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "451 T224"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "451 T232"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "451 T241"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "461 T34"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "462 T592"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "477 T123"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "477 T127"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "477 T520"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "477 T534"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "502 T88"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "523 T90"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "524 T52"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "524 T55"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "524 T63"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/bundle/src/record/bundle/owed.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/core/src/build.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/core/src/record/units.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/core/src/record/units/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests/layout.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests/narrow.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests/noted.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests/ruled.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "scripts/gates/entry-gate.sh"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "tests/hooks/test-check-bundle-hooks.sh"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
+      "name": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/entry-drift.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/intro-check.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/intro-check.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/quote-check.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/quote-check.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": ".claude/agents/record-format.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/record-format.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": ".claude/agents/record-style.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": ".claude/agents/translation-check.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": ".claude/agents/translation-check.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "research/citing.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "research/citing.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "research/editing-the-record.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "research/editing-the-record.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.owed_notes_only"
+    },
+    {
+      "file": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/core/src/build.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/at_develop.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/ruled.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/at_develop.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/between.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/listing_tail.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/narrow.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/rerun.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/ruled.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "tests/hooks/test-check-bundle-hooks.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "tests/hooks/test-check-bundle-hooks.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "tests/hooks/test-entry-gate.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "tests/hooks/test-entry-gate.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
+    },
+    {
+      "file": "tests/hooks/test-entry-gate.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "tests/hooks/test-entry-gate.sh",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    }
+  ]
+}

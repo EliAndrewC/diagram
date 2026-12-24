@@ -2,7 +2,7 @@
 // call - whatever state the session's tree is in.
 
 use super::super::claims::GITS;
-use super::{git, script, World};
+use super::{gate_noted, git, World};
 
 // What one prompt says, and the git calls it made.
 fn prompted(w: &World) -> (String, Vec<String>) {
@@ -16,9 +16,8 @@ fn prompted(w: &World) -> (String, Vec<String>) {
 fn a_prompt_starts_no_sync_and_asks_git_once() {
     let w = World::new("prompt-syncs-nothing");
     let asked = w.gitdir.join("gate-asked");
-    let stub = format!("echo \"$1\" >> {}\nexit 1\n", asked.display());
-    script(&w.tree.join("scripts/gates/l7r-gate.sh"), &stub);
-    script(&w.clone.join("scripts/gates/l7r-gate.sh"), &stub);
+    gate_noted(&w.tree, &asked);
+    gate_noted(&w.clone, &asked);
     let quiet = |state: &str| {
         let (said, gits) = prompted(&w);
         assert_eq!(said, "", "{state}");

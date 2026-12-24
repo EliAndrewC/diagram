@@ -6,10 +6,15 @@
     "docs/process/PERF_AB_QUICK_FIRST/refs.json",
     "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/audits/citation-trials/523-T18.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md",
+    "docs/records/review-ledger/2026-12-119.md",
+    "docs/records/review-ledger/2026-12-120.md"
   ],
   "names": [
     {

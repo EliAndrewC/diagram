@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::{bundle, close, start, Role};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{asked, commit, held, put};
 
 const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 
@@ -89,7 +89,7 @@ fn holds(dir: &Path, needle: &str) -> bool {
 
 // A started run with the author's copy filled and committed.
 fn authored(tag: &str) -> l7r_base::tempdir::TempDir {
-    let root = repo(tag);
+    let root = held(tag);
     ident(&root);
     start(&root, "SOME_RULE", "2026-12-07").unwrap();
     put(&root, &format!("{RUN}/author.md"), &author());
@@ -99,7 +99,7 @@ fn authored(tag: &str) -> l7r_base::tempdir::TempDir {
 
 #[test]
 fn start_makes_the_run_s_directory_and_copies_the_checklist_into_author_md() {
-    let root = repo("psa-start");
+    let root = held("psa-start");
     ident(&root);
     let said = start(&root, "SOME_RULE", "2026-12-07").unwrap();
     let copied = std::fs::read_to_string(root.join(RUN).join("author.md")).unwrap();
@@ -148,7 +148,7 @@ fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_o
 
 #[test]
 fn the_assessor_s_bundle_is_refused_before_author_md_is_committed_and_complete() {
-    let root = repo("psa-uncommitted");
+    let root = held("psa-uncommitted");
     ident(&root);
     start(&root, "SOME_RULE", "2026-12-07").unwrap();
     put(
@@ -276,7 +276,7 @@ fn close_wants_both_copies_complete_and_the_run_found() {
     has(&blank, "assessor.md fails make self-assessment-check");
     let none = close(&root, "SOME_RULE", Some("2026-12-01")).unwrap_err();
     has(&none, "no run of 2026-12-01");
-    let fresh = repo("psa-norun");
+    let fresh = held("psa-norun");
     ident(&fresh);
     let never = close(&fresh, "SOME_RULE", None).unwrap_err();
     has(
@@ -309,7 +309,7 @@ fn args(words: &[&str]) -> Vec<String> {
 
 #[test]
 fn the_command_line_runs_a_fixture_from_start_to_close() {
-    let root = repo("psa-cli");
+    let root = held("psa-cli");
     ident(&root);
     let at = root.display().to_string();
     let cli = super::super::cli;
@@ -449,7 +449,7 @@ fn a_bundle_or_a_run_that_cannot_be_written_is_refused() {
     )
     .unwrap_err();
     has(&unrecorded, "bundled.json cannot be written");
-    let other = repo("psa-start-blocked");
+    let other = held("psa-start-blocked");
     ident(&other);
     put(&other, &format!("{DIR}/SOME_RULE/assessments"), "a file\n");
     let blocked = start(&other, "SOME_RULE", "2026-12-07").unwrap_err();
@@ -474,13 +474,7 @@ fn assessed(tag: &str) -> l7r_base::tempdir::TempDir {
 
 // `author.md`'s blob at HEAD, as the assessor's bundle records it.
 fn head_blob(root: &Path) -> String {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", &format!("HEAD:{RUN}/author.md")])
-        .output()
-        .unwrap();
-    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+    git_out(root, &["rev-parse", &format!("HEAD:{RUN}/author.md")])
 }
 
 // The assessor's copy, one verdict off the author's.
@@ -553,13 +547,7 @@ fn close_wants_the_record_committed_and_written_before_author_md_changed() {
     put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
     assessor_copy(&root);
     amend_author(&root);
-    let hashed = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&*root)
-        .args(["hash-object", &format!("{RUN}/author.md")])
-        .output()
-        .unwrap();
-    let blob = String::from_utf8(hashed.stdout).unwrap().trim().to_owned();
+    let blob = git_out(&root, &["hash-object", "--", &format!("{RUN}/author.md")]);
     put(
         &root,
         &format!("{RUN}/bundled.json"),
@@ -642,12 +630,7 @@ fn close_wants_the_assessor_s_bundle_recorded() {
 
 // `git` in the fixture, its output.
 fn git_out(root: &Path, args: &[&str]) -> String {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .unwrap();
+    let out = asked(root, args);
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
 

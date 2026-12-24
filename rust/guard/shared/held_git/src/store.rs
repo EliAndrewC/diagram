@@ -13,6 +13,7 @@ impl Repo {
     pub fn stored(&mut self, words: &[&str], input: &str) -> Said {
         match words {
             ["cat-file", _, rev] => self.raw(rev),
+            ["hash-object", "--stdin"] => said(blob_id(input)),
             ["hash-object", "-w", _] => {
                 let id = blob_id(input);
                 self.files.insert(id.clone(), input.to_owned());
@@ -42,7 +43,10 @@ impl Repo {
         if id.contains(':') {
             return self.blob(id);
         }
-        let mut all = self.commits.iter().flat_map(|c| c.tree.values());
+        let trees = self.commits.iter().map(|c| &c.tree);
+        // a tree no commit holds has files of its own, such as a merge's
+        let trees = trees.chain(self.written.values().map(Arc::as_ref));
+        let mut all = trees.flat_map(|t| t.values());
         let held = self.files.get(id);
         held.or_else(|| all.find(|t| blob_id(t) == id)).cloned()
     }

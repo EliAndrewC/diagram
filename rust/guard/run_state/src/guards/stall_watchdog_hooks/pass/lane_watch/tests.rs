@@ -61,7 +61,7 @@ fn started(w: &World, n: usize) -> String {
         if text.lines().count() >= n || Instant::now() > until {
             return text;
         }
-        std::thread::sleep(Duration::from_millis(20));
+        std::thread::sleep(Duration::from_millis(2));
     }
 }
 

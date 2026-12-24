@@ -32,7 +32,7 @@ fn run(w: &World, args: &[&str], start: &Start) -> (Reply, Vec<String>) {
     let store = |_: &Path| w.store();
     let reach = Reach {
         store: &store,
-        start,
+        start: &w.joined(start),
         say: &say,
     };
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();

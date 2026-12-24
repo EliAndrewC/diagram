@@ -21,11 +21,13 @@ use l7r_base::shape::shlex;
 // The most bindings the walk reads one command in where several names are many-valued: past it, the names that would multiply
 // them further are unknown (a loop's nine values inside another's, 81, is past it). A product is never walked at one value of a
 // name while another's are tried: `cd $a; touch $b` writes the mirror at one pair alone.
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.text_resolved
 const MAX_BINDINGS: usize = 64;
 
 // The most bindings for a command's one many-valued name, each of its values in turn; past it the name is unknown. A CONVENTION, the
 // walk's cost bound: each binding is a walk of the whole command, and the command grows with its values, so the cost is quadratic - a
 // lone loop of 64 values took 10.8 ms, 128 values 44.7 ms, 256 values 171 ms. No loop met in real commands is past 31 values.
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.text_resolved
 pub(super) const MAX_VALUES: usize = 128;
 
 // A value the walk cannot know: a name no command assigns, so every word holding it is unresolved.

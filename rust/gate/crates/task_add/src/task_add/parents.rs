@@ -18,12 +18,23 @@ pub fn cli_wrote_by(
     title: &str,
     parents: &[String],
 ) -> (Reply, wrote::Wrote) {
+    cli_wrote_by_with(words, cwd, title, parents, &process_env)
+}
+
+// [`cli_wrote_by`] with the environment read through `env`.
+pub(super) fn cli_wrote_by_with(
+    words: &[String],
+    cwd: &Path,
+    title: &str,
+    parents: &[String],
+    env: Env,
+) -> (Reply, wrote::Wrote) {
     let named = parents.join(", ");
     cli_wrote_with(words, cwd, title, &|k| {
         if k == PARENTS {
             Some(named.clone())
         } else {
-            process_env(k)
+            env(k)
         }
     })
 }

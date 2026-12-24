@@ -7,7 +7,7 @@ use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::{cli, cli_with, get, git_dir, truthy};
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -19,9 +19,10 @@ fn down(root: &Path, env: &[(&str, &str)]) -> crate::Reply {
     cli_with(&words(&["9001"]), root, &env_of(&pairs))
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 #[test]
 fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
-    let dir = repo("set-down");
+    let dir = held_repo("set-down");
     let root = root_of(&dir);
     let said = cli_with(
         &words(&["9001"]),
@@ -96,7 +97,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
 
 #[test]
 fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
-    let dir = repo("set-down-owed");
+    let dir = held_repo("set-down-owed");
     let root = root_of(&dir);
     let owed = root.join(".git/approach-owed.json");
     std::fs::write(
@@ -154,7 +155,7 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
 // A repository and a usage-cap directory, the session's words naming it: what the cap's tests share. Each case has its own test and
 // repository, because one test of them all is slow.
 fn capped(tag: &str) -> (TempDir, std::path::PathBuf, TempDir) {
-    let dir = repo(tag);
+    let dir = held_repo(tag);
     let root = root_of(&dir);
     let cap = scratch(&format!("{tag}-dir"));
     (dir, root, cap)
@@ -317,7 +318,7 @@ fn python_s_truth_and_get() {
 // every push that touches that feature's specs as that task's.
 #[test]
 fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_again() {
-    let dir = repo("set-down-mark");
+    let dir = held_repo("set-down-mark");
     let root = root_of(&dir);
     let mark = root.join(".git/active-task");
     let ours = "{\"feature\": \"9001-x\", \"task\": \"T02\"}\n";
@@ -435,7 +436,7 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
 // Where no `.git` stands above a path there is none, never `<path>/.git` joined on.
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_directory() {
-    let dir = repo("set-down-layout");
+    let dir = held_repo("set-down-layout");
     let root = root_of(&dir);
     let coordinator = root.join(".worktrees").join("coordinator");
     let added = l7r_gate_core::spawn::output(

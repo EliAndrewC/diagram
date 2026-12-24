@@ -204,12 +204,7 @@ impl Facts {
     fn has(&mut self, feature: &str, task: &str) -> bool {
         let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
-            let d = l7r_records::features::lookup::dir_named(&self.root, feature).unwrap_or_else(
-                || {
-                    self.root
-                        .join(l7r_records::features::lookup::old_path(feature, ""))
-                },
-            );
+            let d = l7r_records::features::spec_dir::dir(&self.root, feature);
             let mut all = l7r_records::features::tasks::all_text(&d).unwrap_or_default();
             let number = feature.split('-').next().unwrap_or(feature);
             all.push('\n');

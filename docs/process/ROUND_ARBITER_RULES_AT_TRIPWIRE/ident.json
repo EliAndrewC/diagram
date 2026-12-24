@@ -123,7 +123,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/arbiter/src/arbiter.rs and commands.rs and the Makefile's arbiter-ask cite it: the ruling and the ask"
+      "what": "rust/gate/crates/arbiter/src/arbiter.rs, arbiter/bundle.rs and arbiter/commands.rs, rust/guard/shared/check_rounds/src/checks/arbiter/batch.rs and the Makefile's arbiter-ask cite it: the ruling, its batch and the ask"
     },
     {
       "kind": "tool",
@@ -184,6 +184,38 @@
     {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
       "why": "the command line's verbs and a round's nit: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::a_round_trigger_and_its_rounds",
+      "why": "what a trigger's bundle holds, and its refusal over a record short of a round: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::an_ask_s_bundle_and_a_busy_out",
+      "why": "what a trigger's bundle holds, and its refusal over a record short of a round: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::reversals_red_gates_and_reviews",
+      "why": "what a trigger's bundle holds, and its refusal over a record short of a round: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::the_rare_paths_of_the_arbiters_bundle",
+      "why": "what a trigger's bundle holds, and its refusal over a record short of a round: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::a_staged_edit_and_an_unstaged_one_are_both_in_the_edits_between_rounds",
+      "why": "what a trigger's bundle holds, and its refusal over a record short of a round: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_form",
+      "why": "which feature a trigger's bundle is read from, by the name in its id: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature",
+      "why": "which feature a trigger's bundle is read from, by the name in its id: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs::a_plan_round_naming_a_moved_task_is_read_in_its_new_feature",
+      "why": "which feature a trigger's bundle is read from, by the name in its id: plumbing no card rule states"
     },
     {
       "tests": "rust/gate/crates/land_run/src/cheap/tests.rs",

@@ -1,6 +1,7 @@
 // A check passed stays passed across its fix-up (`across.rs`): a crate green at the red attempt is not run again at the fix-up's
 // attempt where the lane says the fix keeps that check, and no green is kept for the fixed code.
 
+use super::fakes::git;
 use super::kept::{binary_world, test_runs};
 use super::*;
 
@@ -98,26 +99,6 @@ fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
     assert!(!answer(&only, "test", &[], false)
         .stdout
         .contains("kept across"));
-}
-
-// `git` in `root`, as the test's own committer; its output.
-fn git(root: &Path, words: &[&str]) -> String {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args([
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "commit.gpgsign=false",
-        ])
-        .args(words)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "{words:?}: {done:?}");
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
 // A fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch (`untouched`): the

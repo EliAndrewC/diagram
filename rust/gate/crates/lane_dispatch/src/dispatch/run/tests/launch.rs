@@ -12,6 +12,7 @@ use serde_json::Value;
 use super::super::{next, REFUSED};
 use super::{moves_named, repo, run_list};
 use crate::dispatch::builder::SHELL;
+use crate::dispatch::stand;
 use crate::dispatch::PROGRAM;
 
 // A stand-in shell at `dir` that appends each command to `dir/commands` and runs it, but answers a release itself (exit 0), and
@@ -19,7 +20,7 @@ use crate::dispatch::PROGRAM;
 fn logging_shell(dir: &Path) -> String {
     let shell = dir.join("shell");
     let log = dir.join("commands");
-    l7r_gate_core::write_executable(
+    stand::script(
         &shell,
         &format!(
             "#!/bin/sh\nprintf '%s\\n' \"$2\" >> '{}'\ncase \"$2\" in make\\ builder-tree-release*) exit 0;; esac\nexec sh -c \"$2\"\n",
@@ -188,10 +189,10 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     let tree = t.path().join("b2");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
+    stand::script(&stub, "#!/bin/sh\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let cmd = [program.clone()];
-    let worker = crate::dispatch::alone::start(
+    let _worker = crate::dispatch::alone::start(
         &common,
         &tree,
         "check-3124-r621",
@@ -225,10 +226,6 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     );
     let pick = Some(("main r621 (repair r621)".to_owned(), brief));
     let made = next(&common, &env, "2026-12-18T15:10:10Z", pick);
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(worker.pid),
-        l7r_base::signal::SIGKILL,
-    );
     let released = commands(t.path())
         .into_iter()
         .filter(|c| c.starts_with("make builder-tree-release"))

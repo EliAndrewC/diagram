@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use serde_json::json;
 
 use super::last_check::{keeps, GREEN, WHERE};
-use super::{dispatch, held, moves_named, swept, within, Held, DISPATCHED, ENDED};
+use super::{dispatch, held, moves_named, swept, Held, DISPATCHED, ENDED};
 use crate::dispatch::run::{restart, resume};
 use crate::{log, moves};
 
@@ -39,7 +39,7 @@ fn told(h: &Held) -> String {
     let d = moves_named(&h.common, DISPATCHED);
     let out = PathBuf::from(d.last().unwrap()["agent_log"].as_str().unwrap());
     let read = || std::fs::read_to_string(&out).unwrap_or_default();
-    assert!(within(|| read().contains("LAST CHECK:")), "{}", read());
+    assert!(read().contains("LAST CHECK:"), "{}", read());
     let all = read();
     all[all.find("RESUME:").unwrap()..].to_owned()
 }

@@ -124,6 +124,7 @@ fn plan(root: &Path, src: &str, dst: &str) -> Result<Move, String> {
     })
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable
 // Do the move; the files it changed, repository-relative, sorted.
 fn relocate(root: &Path, src: &str, dst: &str) -> Result<Vec<String>, String> {
     let m = plan(root, src, dst)?;
@@ -249,6 +250,7 @@ fn repoint_confusables(data: &Path, m: &Move, owner: &str) -> Result<bool, Strin
     Ok(moved)
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable
 // Every tracked file outside the record naming the stem - any of its pages, notes or originals.
 fn repoint_tracked(root: &Path, old: &str, new: &str) -> Result<Vec<String>, String> {
     let stem = compiled(&format!(

@@ -19,6 +19,14 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   It also says, once each, where the status line shows for 10 minutes more builders than their count, an empty held tree, or a stage
   with no process or switched off (GUESS); its queue a third up in 6 hours, by 5 or more (GUESS); or a priority of the GM's an hour
   unmoved. Neither the pool's pause nor a `make lane-hold` silences these.
+- `stray_code_said`: the watchdog also says, then hourly, a live process started by a script of a worktree 12 hours (GUESS)
+  behind `develop`, or of the lane's tree while validation is off and its scripts are not `develop`'s; and 3 tools (GUESS)
+  built in an hour into a folder nobody owns. A tree a builder holds or a live session stands in is never said; no hold
+  silences it.
+- `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run
+  for 3 minutes, whatever the reason, then every 10, till one runs; after a wake, counted from the session's last write.
+  A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS), 120 at most (GUESS). The watchdog says where that
+  waiter is gone. New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules (the pool and hold rules it does silence
   are others'), nor the watchdog; a soft cap's pause (`make pool-pause SOFT_CAP=1`) silences its Stop rules until it lifts,

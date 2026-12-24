@@ -2,22 +2,32 @@ An optimization that is never looked at again stands forever, whether or not it 
 day it is added, what it was measured to save and what figure would show it is not worth its cost, so that it can be judged again on a
 date. The check exists because the entry is easiest to write by whoever has just built the thing, and easiest to forget.
 
-The detectors read paths and names, never prose, and each doubtful form is left out: a check that fires on correct work teaches a
-session to escape every check, so a miss is taken as cheaper than a false refusal.
+`guard_module`, `threshold_constant`, `chain_target`, `landing_step` and `agent_file` read paths and names, never prose
+(`prose_by_hand`), and each doubtful form is left out: a check that fires on correct work teaches a session to escape every check, so
+a miss is taken as cheaper than a false refusal.
 
 ## What is detected
 
-- `guard_module`: a guard's own parts (`<name>_hooks/x.rs`) belong to the guard, so they owe nothing.
+- `guard_module`: a guard's own parts (`<name>_hooks/x.rs`) belong to the guard, so they owe nothing. The rule's directories are
+  `rust/guard/src/guards/` and `rust/guard/shared/src/guards/`. The code reads further than the rule, by `MODULE_DIRS` in
+  `rust/guard/shared/paths/src/guard_files.rs`: every `guards/` directory under `rust/guard/` that a guard's module may stand in, and
+  two where guards stood before, so that an older commit still names its guard. No source says why only the two suffixes,
+  `_hooks.rs` and `_gate.rs`, count.
 - `threshold_constant`: the crates are `rust/guard/`, `rust/gate/`, `rust/browser/` and `rust/embed/`, whose numbers cost a session time
-  or tokens. The engine's are drawing rules, listed by `make tunables`. Tests, and constants inside a function, are not read. The name
-  needs a threshold's word (`CAP`, `MAX`, `BUDGET`, `_S`, `_DAYS`); a unit's name alone, such as `GB`, is a conversion and passes.
+  or tokens. The engine's are drawing rules, listed by `make tunables`. Test files are not read, and only a line that
+  starts at column 0 is, so a constant inside a function, an `impl` or an inline test module passes. No source gives a reason for
+  either boundary. The name needs a threshold's word, `CAP`, `MAX`, `BUDGET`, `_S` and `_DAYS` among them (the whole list is
+  `THRESHOLD_WORDS` in `rust/gate/crates/checks/src/checks/audit_register/detect.rs`); a unit's name alone, such as `GB`, is a
+  conversion and passes.
   A new threshold is missed where its name already stands elsewhere in those crates, the price of `delta_alone`'s reading by name.
 - `chain_target`: the chain is what every landing or builder's close runs: `done`, `quick`, `static`, `hooks-test`, `closing-checks`,
   `land`, `land-batch` and `land-tooling`, and whatever they reach through prerequisites and `$(MAKE)` calls, to any depth. An old
   target newly wired in counts, since it is from then on that landings pay for it.
 - `landing_step`: a landing refusal has no name, so refusals are counted, and one more is one to cover. A script counts where a
-  landing recipe, the push's own scripts or a script one of those calls names it, to any depth. Only shell scripts are read, since a
-  script also names data files. A script named through a variable no plain loop binds is missed, and one a message only mentions is
+  landing recipe (`make land`'s, `land-batch`'s or `land-tooling`'s), a Makefile variable one expands, or the push's own
+  `scripts/land-tooling.sh` and `scripts/sync-with-main.sh` name it. The code reads further than the rule: it also takes
+  what a called script names in its turn, to any depth. Only shell scripts are read.
+  A script named through a variable no plain loop binds is missed, and one a message only mentions is
   taken as called; both are accepted. Two misses are faults of the code: `make land`'s phases are read in one file, and two stand in
   others; and the list of landing gates is read from its first line, while its names stand on the lines below.
 - `agent_file`: an agent file is how a review or check that is an agent's comes into force. No source says why a skill or a saved
@@ -33,8 +43,8 @@ would otherwise silence the check. The cost is that one bad entry refuses work t
 it. `measured: unmeasured` passes only with `first-audit:`, the measurement that will be its first. A threshold or a cadence no
 record states is labeled a GUESS in its entry.
 
-An entry's `kind` is `adopted`, or `declined` for an option weighed and not built, whose falsifier says what would reopen it. That a
-declined option is recorded at all is `DECISION_RECORDED_WHERE_MADE`'s rule, as is the refusal of a saved measurement no entry names,
+`entry_whole` takes two kinds: `adopted`, or `declined` for an option weighed and not built, whose falsifier says what would reopen
+it. That a declined option is recorded at all is `DECISION_RECORDED_WHERE_MADE`'s rule, as is the refusal of a saved measurement no entry names,
 which the same check prints; its escape opens both.
 
 ## Where it is asked
@@ -51,5 +61,7 @@ which the same check prints; its escape opens both.
   refused for what other work waiting beside it adds. No escape is needed: what it leaves out is never refused.
 - `adder_named_last`: the landing shows only the start and end of a long refusal, and the lane finds the change to blame by a path in it.
   A refusal naming no file stops the lane instead of returning the work. The rule stops nothing, so it has no escape.
+  No source says why a landing script's caller is not named. The limit: a change that only adds the call to an existing script is not
+  found by the path the refusal prints.
 - `overdue_listed`: an entry never audited comes before every dated one. Being overdue refuses nothing: the list is for whoever next
   audits, and the thing overdue is still in force.

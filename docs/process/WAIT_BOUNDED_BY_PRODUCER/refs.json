@@ -59,6 +59,10 @@
     },
     {
       "file": "rust/guard/shared/base/src/wait.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.clause_escaped`"
+    },
+    {
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
     },
     {
@@ -96,6 +100,8 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/NO_POLLING/CLAUDE.md",
     "docs/process/NO_POLLING/history.md",
     "docs/process/NO_POLLING/ident.json",
@@ -104,6 +110,7 @@
     "docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/answers-reader.md",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/why.md",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -161,6 +168,10 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "specs/295-hook-misfires-and-silent-stalls/research.md"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "specs/451-time-retro-and-efficiency/archive/plan-done/002-T12-T20.md"
     },
     {
@@ -186,6 +197,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "227 T09"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "295 T06"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -527,6 +542,10 @@
   "rules": [
     {
       "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.clause_escaped"
+    },
+    {
+      "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {
@@ -595,6 +614,10 @@
     },
     {
       "file": "rust/guard/shared/base/src/wait.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.clause_escaped"
+    },
+    {
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
     },
     {
@@ -604,6 +627,10 @@
     {
       "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
+    },
+    {
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.clause_escaped"
     },
     {
       "file": "rust/guard/shared/base/src/wait/tests.rs",

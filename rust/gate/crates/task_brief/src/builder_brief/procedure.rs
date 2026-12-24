@@ -6,7 +6,7 @@
 // THE OPENING CHECK runs before the tree is taken, so before any edit; a refusal names the task and what is wrong with it, with no
 // escape. For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 // directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN: that directory, each file citing `PROCESS: <IDENT>` and those
-// files' tests (`l7r_gate_core::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`) -
+// files' tests (`l7r_gate_comments::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`) -
 // never taken from the queue entry's `files=`, a list written at filing that a later change makes stale. An entry's path outside
 // the scope is refused as a wider task's, but one the scope held when it was listed ([`once_held`]) is stale: said on stderr, held
 // to nothing. A diff reaching past the scope is the close-out's record's to refuse, which builds the same one at the diff's commit
@@ -24,7 +24,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_check_rounds::checks::arbiter::iso_seconds;
-use l7r_gate_core::ident_scope;
+use l7r_gate_comments::ident_scope;
+use l7r_gate_core::word_origin::Search;
 use l7r_queue::builder_queue;
 use l7r_queue::builder_queue::policy::closing;
 use l7r_records::features::lookup;
@@ -326,8 +327,8 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
         .filter(|f| !within(f) && !procedure::is_conversion_record(o.name, f))
         .filter(|f| !scope.iter().any(|s| s == f))
     {
-        if !once_held(o.clone, base, id, f) {
-            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(o.name).join(", ")));
+        if !once_held(o.clone, base, id, f)? {
+            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(&super::home_in(o.clone, o.name)).join(", ")));
         }
         let _ = writeln!(notes, "builder-brief: {} {task}'s queue entry lists {f}, in `{id}`'s scope when it was listed and no longer: a change there is not this conversion's", o.key);
     }
@@ -339,17 +340,19 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
 
 // Whether `file` was in `id`'s scope when a queue entry listed it: at any commit of `base`'s history that wrote or took out the
 // path in a feature's queue file (a task moved to another feature keeps its first listing's). Such a path went stale; any other was
-// put there as a wider scope, which the opening check refuses.
-fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> bool {
+// put there as a wider scope, which the opening check refuses. The search is bounded ([`Search`]); one that gives no answer is said, and
+// never read as a path that was not held.
+fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> Result<bool, String> {
     let pick = format!("-S{file}");
     let queues = lookup::pathspecs(l7r_base::names::QUEUE_FILE);
-    let mut args = vec!["log", "--format=%H", &pick, base, "--"];
+    let mut args = vec!["--format=%H", &pick, base, "--"];
     args.extend(queues.iter().map(String::as_str));
-    crate::git_out(clone, &args).is_ok_and(|out| {
-        String::from_utf8_lossy(&out.stdout)
-            .lines()
-            .any(|c| ident_scope::files(clone, c, id).iter().any(|s| s == file))
-    })
+    let listed = Search::of(clone)
+        .and_then(|search| search.log(&args))
+        .map_err(|why| format!("whether its queue entry's files= path {file} was once in `{id}`'s scope is not known: {why}"))?;
+    Ok(listed
+        .lines()
+        .any(|c| ident_scope::files(clone, c, id).iter().any(|s| s == file)))
 }
 
 // The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s

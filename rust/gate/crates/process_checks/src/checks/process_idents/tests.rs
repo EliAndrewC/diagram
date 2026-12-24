@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::{cli, judge, DIR};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 use crate::checks::Outcome;
 
 // An ident that passes: a convention, its trigger an event, its enforcement a tool, its self-assessment none with a why.
@@ -509,6 +509,7 @@ fn a_bad_argument_is_a_usage_error() {
 mod capture;
 mod criteria;
 mod delta;
+mod e2e;
 mod exits;
 mod expand;
 mod format;
@@ -529,6 +530,7 @@ mod rewrite;
 mod rules;
 mod specs_alone;
 mod speed;
+mod streamed;
 mod summary;
 mod tested;
 mod untested;

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::tests::{fx, has, tool, NOTE, TASKS};
+use super::super::tests::{fx, given, has, tool, NOTE, TASKS};
 use super::super::Group;
 use super::{boxes_in, phase_of, task_block};
 
@@ -364,6 +364,7 @@ fn a_phase_task_lands_only_with_its_checklist_ticked() {
 
 #[test]
 fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("cheap-open-claims");
     let d = fx.root.join("specs/444-x");
     assert_eq!(
@@ -450,11 +451,10 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
         fx.root.display()
     );
     fx.answer(&call, "rc", "1");
-    fx.answer(
-        &call,
-        "sh",
-        "echo \"sync-with-main: told $L7R_LAND_TICKS $SPECIFY_FEATURE\"\n",
-    );
+    fx.does(&call, |cmd| {
+        let (ticks, feature) = (given(cmd, "L7R_LAND_TICKS"), given(cmd, "SPECIFY_FEATURE"));
+        format!("sync-with-main: told {ticks} {feature}\n")
+    });
     fx.answer(
         &call,
         "err",
@@ -630,6 +630,8 @@ fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none()
 // push would take them to main.
 #[test]
 fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let fx = fx("cheap-carry-staged");
     let d = fx.root.join("specs/449-x");
     put(&fx.root, "specs/405-engine/tasks.md", "- [ ] T07 open\n");

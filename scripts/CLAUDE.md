@@ -13,7 +13,7 @@ A script that says "the clone" means the coordinating session's tree, `/diagram/
 | `state-sync.sh`, `records-move.sh` | check answers, event logs and run records kept in the private repository (`make state-push`, `make state-restore`); the one-time move that filled their store |
 | `statusline-segment` | the lane's part of the status line |
 | `tool-registry.json` | the tools that record their runs; a new one is listed here |
-| `hooks/` | `l7r-hook` is the command every hook entry of `.claude/settings.json` calls, and `l7r-guard.sh` starts the guards for it; the two `*-hooks.sh` are run by hand or by the gate |
+| `hooks/` | `l7r-hook` is the command every hook entry of `.claude/settings.json` calls. It runs the copy of these scripts kept with develop's tools build (`l7r-kept.sh`), else the main checkout's `l7r-guard.sh`; the two `*-hooks.sh` are run by hand or by the gate |
 | `hooks/lib/` | shell the launchers source: which build of a tool runs (`tool-source.sh`, `tool-store.sh`), the refresh of the shared ones (`tool-refresh.sh`), the wait for a build slot (`build-slot.sh`), the guard log |
 | `git-hooks/` | git's own hooks: `pre-commit` formats a commit's Rust files (`docs/process/RUST_FORMATTED_ON_COMMIT/`) |
 | `gates/l7r-gate.sh` | the launcher of the Rust tools: which binary runs, and when one is built |

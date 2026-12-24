@@ -537,7 +537,7 @@ fn a_sweep_waits_for_a_lock_about_to_be_let_go() {
         let held = File::create(c.state.join("lock")).unwrap();
         assert!(flock(&held, "-w60"));
         let holder = std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(300));
+            std::thread::sleep(Duration::from_millis(20));
             drop(held);
         });
         let ran = with(&args(&[mode]), &mut c, now());

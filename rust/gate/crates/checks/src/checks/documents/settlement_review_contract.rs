@@ -78,6 +78,7 @@ fn first_stage_first(texts: &[(String, String)]) -> Vec<String> {
     bad
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads
 // A check is dispatched only on a green gate, so its first stage reads the gate once, and again before the verdict.
 fn paired_gate(texts: &[(String, String)]) -> Vec<String> {
     let mut bad = Vec::new();
@@ -170,6 +171,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
+    // Asserts REVIEW_ON_GREEN_GATE.reviewer_rereads.
     #[test]
     fn a_seeded_contract_is_caught() {
         let dir = crate::checks::scratch("review-contract");

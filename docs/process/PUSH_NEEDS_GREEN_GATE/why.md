@@ -1,0 +1,113 @@
+A session may run its gate, see it fail and push all the same: a red `make hooks-test`, joined to the push by a `;`, once reached main.
+That no work lands on a red gate was already the rule, but the push never knew whether a gate had run.
+
+## `stamped_on_green`
+
+- The stamp is a hash of the files the gate covers, written to `gate-green-<area>` in the git directory that every tree shares. It
+  proves that this gate went green on this content, and nothing about a gate the change also needed but nobody ran.
+- `make done` that finds its content already verified runs no test. It then stamps the engine's area alone: a stamp of the page there would pass
+  an asset edit that no run had seen.
+- `make hooks-changed`, which leaves suites out, stamps the guards' area only where every suite is green or unchanged since it was, and
+  the check of the guards' messages is green too. The stamp skips the full run later, so here it may not stand for a suite left unrun.
+- The code falls short for a suite kept across a fix-up, one green in the lane's red attempt and not run again on the fixed code: the
+  full `make hooks-test` stamps the guards' area all the same. It does so because, with no stamp, the landing refused the push it had
+  just gated. The kept suite's own key stays unmarked, so its next run runs it. `make hooks-changed` writes no stamp in that case.
+- The code also falls short for the page: `make page-check` runs no test since the page's Python tests were deleted, and stamps all the
+  same. Its stamp says that somebody ran the command. A task is filed for it.
+- The code also falls short for the guards: `make hooks-test` hashes the hook paths at its end, so a file edited while the suites ran is
+  stamped without having been run. A task is filed for it.
+- It has no escape of its own.
+
+## `unstamped_refused`
+
+- Each area is judged alone, since each has its own gate: a green `make hooks-test` says nothing of the engine. A change to a guard's
+  Rust falls in two areas and owes both gates.
+- The engine's area is all Rust under `rust/`, with its Cargo files. It must hold every path that sends a push down the gated route, or
+  `make land` would skip a gate that the push asks for.
+- The code also asks `make done` for data: the building types, the pool's drawings, manifests and notes, and the frozen maps' manifests.
+  The decision names engine code alone, and no ruling adds these. Until one is given, a push that changes them is refused all the same: run
+  `make done`. A task is filed for the ruling.
+- The page's area is every file under `l7r/diagram/interactive/assets/`: the script, the style sheet, the pop-ups' texts and the
+  glossary. It owes `make page-check` and not `make done`, because only the page reads those files, and a change of style is no reason
+  to run every test again. The area also names `classes/*.py` beside `assets/`, which matches no file now. The Rust that
+  writes the page is under `rust/`, so it is the engine's.
+- The guards' area is the hook paths listed under `hooks_test_skipped`.
+- A question git cannot answer refuses the push. Outside a git checkout the check stands aside, since there is no push to judge.
+- Its escape is `stamp_escape`'s.
+
+## `ungated_owes_nothing`
+
+- No gate reads docs, specs or research, so no green run could vouch for them.
+- A guard script, or the `Makefile`, owes `make hooks-test` and not `make done`, by the GM's ruling.
+- `tests/` is out by his ruling too, at a stated cost: a test edited after the last green run can land without having run. It runs at the
+  next gate. The hook suites, `tests/hooks/`, are in the guards' area. A Rust crate's own tests are Rust under `rust/`, so they count as
+  code; no source weighs that boundary.
+- It needs no escape, as it refuses nothing.
+
+## `stamp_escape`
+
+- It is read from the environment of the push, and its value is the reason: two words and eight characters, or the push stops and asks for
+  one. That is the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's escape, a ruling, not measured. It skips
+  this check and `hash_tested_first`'s, and no other check of the push.
+- The first case is a gate that was green on the content while the stamp differs, as when the same change landed by another route. The
+  second is a fix so urgent that the GM let it bypass the gate, the full gate then running on main and its reds fixed there. The gated
+  route has conditions of its own, whose escape is `EXPEDITE_OK` (`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`).
+- A gate that has not been run is no case for it: run the gate named.
+
+## `comments_move_nothing`
+
+- A comment cannot change what a gate finds, and while comments counted, writing down a reason cost a whole gate. For Rust, the hash reads
+  the code's tokens.
+- The page's assets are hashed by their bytes, as their words are what a reader sees. Files of other kinds are too: only Rust has a
+  reader that tells code from comment.
+- It has no escape. An edit of a comment in a shell script or in the `Makefile` owes `make hooks-test`.
+
+## `hooks_test_skipped`
+
+- The hook suites are nearly a project of their own, and map code is not expected to break them. Run beside the other checks they still
+  took processor and memory: a median of 119 s a full gate over 12 gates.
+- The hook paths are listed once, in `rust/gate/crates/tree/src/stamp.rs`: `scripts/`, `tests/hooks/`, the hook settings, the `Makefile`,
+  the Rust and manifests of the guard and of the gate, the tables compiled into the gate, and the workspace's `Cargo.toml` and
+  `Cargo.lock`. The gate is in because 135 of the 146 suite files ran it or a make target. A comment in Rust is no change here either.
+- A red suite caused by a change outside those paths would be missed, and would reopen the list.
+- To run the suites all the same, type `make hooks-test`. Which of them it then runs is `docs/process/HOOK_SUITES_RUN_BY_CHANGE/`'s.
+
+## `one_hooks_stamp`
+
+- The check that runs on the way to `develop` and the lane's batch gate stand in different trees. With each file named by its full path,
+  three trees of one content had three stamps, and the second ran again what the first had passed.
+- Only the guards' area is so. The others name the full path, so a stamp of theirs holds in the tree that made it. The guards' suites
+  drew the line: they were what the second tree ran again.
+- It has no escape and refuses nothing.
+
+## `green_keys_kept`
+
+- All trees write the same stamp file. With one stamp in it, a tree's green gate wiped out another's, and the other gated again for
+  nothing: `make hooks-test` ran again in 32 of 37 gates that followed another tree's.
+- 6 is a GUESS, one for each tree that gates at once: the session's, its landing and review trees, and three of the pool's. Past it
+  the oldest goes, and content whose stamp is gone owes its gate once more.
+- It has no escape of its own. For content whose stamp was pushed out, run the gate again: that is what the code's own comment says of
+  it, and no source offers `stamp_escape` for this case.
+
+## `landing_runs_named`
+
+- One command then lands a change, and a change that owes `make hooks-test` alone runs no full gate.
+- A gate that goes red stops the landing. Fix it and run `make land` again.
+- If the check still refuses after those gates went green, nothing lands, and the landing prints the areas still refused. In the lane,
+  the runner stops with its batch open, for the session to answer in the lane's tree. No source gives a further step.
+- It has no escape. `make land` asks the stamp before it pushes and does not read `GATE_STAMP_OK`; only `scripts/sync-with-main.sh
+  done` does.
+
+## `skip_key_never_owed`
+
+- The stamp of the browser tests records that they were green, research pages included, so that a gate can skip them. It vouches for no
+  area of the push.
+- Nothing reads that stamp now: the step it skipped went with the Python tests. It is still written, and a task is filed for it.
+- It needs no escape, as it refuses nothing.
+
+## `hash_tested_first`
+
+- A hash that stopped moving would pass every push in silence. The test changes, deletes and re-comments sample files and sees that the
+  hash moves or stays as it should. A failure stops the push and names the file to fix.
+- A failed test of the hash is no case for the escape by itself: fix the file named. `stamp_escape` skips the test only because it skips
+  the whole check, in its own two cases.

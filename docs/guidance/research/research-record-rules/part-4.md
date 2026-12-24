@@ -18,6 +18,9 @@ asset or the build's code changed (the stamp of `record/site/write.rs`, which re
 the tools or the tests reads a built page: they read the record through the in-memory assembly
 (`sources.record_text`), so a fresh clone needs no build to work.
 
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 **A pointer names the fragment.** *"The obvious solution is to not link to the generated HTML page, but to link to the
 source which is fed into and used to generate that HTML page, because that is the canonical location of the research"*.
 A code comment, a doc, a spec, a modal's `Entry:` names the question's file (since feature 303

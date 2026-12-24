@@ -56,14 +56,20 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
         super::super::parents(&common, &root, &given),
         ["9001 T02", "9001 T03"]
     );
-    // a filing whose caller names a listed task joins, through the whole filing; cli_wrote_by names them so
+    // a filing whose caller names a listed task joins, through the whole filing; cli_wrote_by names them so,
+    // its environment given here, so what this run's own caller holds changes nothing
     let env = crate::tests::env_of(&[(super::super::PARENTS, "9001 T01")]);
     let joined = super::super::cli_with(&words(&["9001"]), &root, "a carried finding", &env);
     let line = "joins the end of the run list, a follow-up of 9001 T01";
     assert!(joined.stdout.contains(line), "{}", joined.stdout);
     let parents = ["9001 T01".to_owned()];
-    let (by, _) =
-        super::super::cli_wrote_by(&words(&["9001"]), &root, "a second finding", &parents);
+    let (by, _) = super::super::parents::cli_wrote_by_with(
+        &words(&["9001"]),
+        &root,
+        "a second finding",
+        &parents,
+        &crate::tests::env_of(&[]),
+    );
     assert!(by.stdout.contains(line), "{}{}", by.stdout, by.stderr);
 }
 

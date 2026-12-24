@@ -70,6 +70,7 @@ presented with an overwhelming amount of third party sources."* Who the record i
   record's site, `research/site/q/<heading id>.html`. With none to list the tab is hidden.
 - No line introduces the list (the GM: *"the links are self-explanatory"*), and none names the record's files (the GM: *"I don't think we
   need lines like [that] on our main modal"*).
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 - A question's heading id is also the slug of its file's name, so renaming a heading moves the file and the link: `make fragment-move`
   does it with every pointer.
 - A page shows a question that cannot be found as nothing at all, with no error. `l7r-gate check entry-headings` refuses it at the push; after
@@ -147,6 +148,7 @@ nothing, silently. So a typo in a key goes unsaid: draw the map again and open i
 
 ## Checking a change
 
+<!-- PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused -->
 - **An edit under `assets/` owes `make page-check`** and no gate. It runs no test: it records the state of `assets/` that the push asks
   for. A pop-up's words owe their own checks too: `make record-owed` names them.
 - **The tests** are beside the code: a modal file for every kind and none left over (`kinds/tests.rs`), the form refused (`about/tests.rs`), the

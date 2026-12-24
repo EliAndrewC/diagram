@@ -35,12 +35,23 @@ pub(super) fn on_index<T>(
 }
 
 impl Repo {
-    // The tree's index file made, for the code that copies it.
+    // The tree's index file made, for the code that copies it. None in a tree whose `.git` is a file, as [`super::worktree`] makes it by
+    // hand: its own directory is elsewhere, and a fixture that asks `init` of it reads no index.
     pub fn index_stands(&self) {
         let at = self.own.join("index");
-        if !at.exists() {
+        if self.own.is_dir() && !at.exists() {
             std::fs::write(at, OWN).unwrap();
         }
+    }
+
+    // Whether the tree's index file is a test's own spoiled one, which git cannot read: neither one written here nor a real git's, which a
+    // fixture's kept files hold and which is read past.
+    pub fn index_corrupt(&self) -> bool {
+        let Ok(held) = std::fs::read(self.own.join("index")) else {
+            return false;
+        };
+        let id = held.len() == 40 && held.iter().all(u8::is_ascii_hexdigit);
+        !(id || held == OWN.as_bytes() || held.starts_with(b"DIRC"))
     }
 
     // The index in the file `at` taken for one command, an empty one where there is no such file. The tree's own is returned, for

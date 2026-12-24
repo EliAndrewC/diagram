@@ -1,0 +1,12 @@
+Gates that refuse for want of a spec's verdict: 3, each asking spec_verdict - scripts/gates/review-gate.sh and
+  land_filing/src/file_staged/held.rs through spec_owes, ci/src/ci/features.rs directly. Gates with a reading of their own: 0.
+Other readings of the word, neither refusing a push, a landing or a filing: review_round_hooks.rs (numbers the rounds), unqueued.rs (the
+  builder queue, the last verdict of the Review history).
+Specs in the tree: 440.
+  345 pass on a line, 5 of them with a ruling recorded too
+  7 have no such line and a ruling recorded (420, 428, 439, 440, 443, 445, 446)
+  88 have neither
+  25 of the 345 have a last recorded verdict that asks for changes
+  0 pass only on one of the four words inside a longer word
+The review gate, 2026-11-24 to 2026-12-24: 9 refusals for a spec's verdict, the last 2026-12-01T14:26:45Z, so none in the last 50 landed
+  tasks (from 2026-12-24T07:12:13-05:00).

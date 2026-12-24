@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool;
 use l7r_base::layout::{Layout, Shape, PARKED_PENDING};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::write_executable;
 use l7r_lane::lane_hold;
 
 use super::super::super::tests::{files, has};
@@ -17,20 +16,14 @@ use super::super::PAGES_REF;
 use super::{file_back, joined, logged, remove, split, Count};
 use crate::builder_tree::run;
 use crate::builder_tree::Env;
-use crate::world::{env, words, world};
+use crate::told::{world, Told};
+use crate::world::{env, words};
 
-// A stand-in gate binary that writes its words and where it ran to `<dir>/lane-start.txt`, exiting `code`.
-fn gate(dir: &Path, code: i32) -> Env {
-    let bin = dir.join("fake-gate");
-    write_executable(
-        &bin,
-        &format!(
-            "#!/bin/sh\necho \"$* in $(pwd)\" >> {}\necho runner started\nexit {code}\n",
-            dir.join("lane-start.txt").display()
-        ),
-    );
+// The environment whose gate binary's `lane start` says `runner started` and exits `code`.
+fn gate(dir: &Told, code: i32) -> Env {
+    dir.starting(code);
     let mut e = env(dir);
-    e.land = vec![bin.to_string_lossy().into_owned(), "land".to_owned()];
+    e.land = words(&["git", "land"]);
     e
 }
 
@@ -139,10 +132,8 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
         &root,
         &["rev-parse", "--verify", "-q", PAGES_REF]
     ));
-    assert_eq!(
-        read(&dir.join("lane-start.txt")).trim(),
-        format!("lane start in {}", clone.canonicalize().unwrap().display())
-    );
+    let started = format!("{}: lane start", clone.canonicalize().unwrap().display());
+    assert_eq!(dir.doored(), [started]);
     // and the cutover can run again
     let again = layout(&clone, &dir, "check", "cutover");
     assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
@@ -207,11 +198,9 @@ fn state_back(c: &Path, m: &Path) {
 }
 
 fn git_fails(dir: &Path, args: &[&str]) -> bool {
-    !std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
+    let mut asked = std::process::Command::new("git");
+    asked.arg("-C").arg(dir).args(args);
+    !l7r_base::spawn::output(&mut asked)
         .unwrap()
         .status
         .success()
@@ -220,6 +209,7 @@ fn git_fails(dir: &Path, args: &[&str]) -> bool {
 #[test]
 fn every_ground_mirrored_from_d7_not_standing_is_named_and_nothing_is_written() {
     let (dir, root) = world("restore-grounds");
+    dir.real_locks();
     let clone = today(&root, &dir);
     let before = files(&dir);
     let none = restore(&clone, &env(&dir));

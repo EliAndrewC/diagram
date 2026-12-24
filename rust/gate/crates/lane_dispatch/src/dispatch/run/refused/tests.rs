@@ -5,9 +5,10 @@
 use l7r_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
-use super::super::tests::{moves_named, repo, run_list};
+use super::super::tests::{moves_named, run_list};
 use super::super::{heads, held_back, next, DISPATCHED, REFUSED};
 use super::{briefing, hands_out, overdue, standing, Standing, FREE_KNOB, STANDS, TOLD};
+use crate::dispatch::stand::repo;
 use crate::dispatch::PROGRAM;
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -96,6 +97,7 @@ fn a_task_s_refusals_are_counted_from_its_last_builder_under_the_standing_list()
 #[test]
 fn the_runner_hands_out_only_with_its_knob_and_its_process() {
     let (t, common) = repo("t16-hands-out");
+    t.real_locks();
     run_list(&common, &["497 T16"], "2026-12-19T19:00:00Z");
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
@@ -125,7 +127,8 @@ fn the_runner_hands_out_only_with_its_knob_and_its_process() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_brief_under_way_is_a_fresh_lock_held() {
-    let (_t, common) = repo("t16-briefing");
+    let (t, common) = repo("t16-briefing");
+    t.real_locks();
     let now = || {
         let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
         at.unwrap().as_secs_f64()

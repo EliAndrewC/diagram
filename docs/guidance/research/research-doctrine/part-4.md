@@ -10,6 +10,8 @@ The full record with the GM's rulings is `docs/guidance/research/research-doctri
 operative form of the citation rules (the footnote shape, the notes and the works cited) is `research/CLAUDE.md`, which
 auto-loads when a session edits the record; the archive and the download list are `research/downloads.md`.
 
+<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->
+<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question. Run
   the search pass (the `research-pass` agent runs one) before asking the GM and before writing "guess". Where the
   record is silent on a choice, take a knob or the easier route and say which; an ask that does reach the GM says what was searched and found. A NEW rendering decision may
@@ -41,6 +43,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
   tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
   says so at the point of change.
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
 - A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10, `specs/378-research-findings-checked-against-code/request.md`),
   by a task of its own after the research tasks: each
   question whose findings it changed is cited (its findings page, not only its drawing page) by a `Research:` claim of
@@ -63,6 +66,9 @@ auto-loads when a session edits the record; the archive and the download list ar
   canon, not evidence, and need no citation. A source only the GM can fetch is appended to the canonical
   download list `research/to-download/` with `make download-add FILE=<draft>` (feature 313); the GM's
   `academic-sources/TO-DOWNLOAD.md` is their marked copy, written only by `make downloads-sync`.
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 - The record is HTML under `research/`, each heading the question a reader would ask from the map,
   each entry written for a casual reader: glossary tooltips for terms, session notes in HTML
   comments, nothing about what the entry used to say. A modal's explanation is written from a research
@@ -109,6 +115,8 @@ auto-loads when a session edits the record; the archive and the download list ar
   silent on a choice, take a knob or the algorithmically easier route and say which (GM 2026-10-25; `escalation-check` tests 4-5).
 - **A defect is a wrong outcome, not a difference** (`docs/process/feature-work/part-2.md`; GM 2026-11-19): a claim the code does not
   literally match where the behavior is fine is fixed by restating the claim, not the code.
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides -->
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean -->
 - **The claims switch is at `report`** (feature 445, the GM 2026-10-28): a claims finding refuses no landing and files no task while
   it is checked and listed by `make claims-report`; only an owed claim or a form problem refuses - except a feature-444 phase task (a Rust stage), refused while any finding is open in a file its delta changes (444 FR-021). `make claims-clean REASON=` throws
   it to the long-run rule - no landing while the report lists an open finding - when the claims feature after the rewrite closes.

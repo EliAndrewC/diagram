@@ -20,7 +20,8 @@
 // Not seen: a refusal whose words are none of [`REFUSES`]', a condition worked out in another function, and an exit of a file
 // citing no decision.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -28,8 +29,9 @@ use fancy_regex::Regex;
 
 use super::cite::{self, Citation};
 use super::settings::Setting;
-use super::{capture, history, review, rules, settings, DIR};
+use super::{capture, history, review, rules, settings, streamed, DIR};
 use crate::checks::{delta_base, delta_files, git_text};
+use l7r_gate_core::record::repo::cat_blobs;
 
 // A Rust line that refuses: a refusal built or returned, a guard's block, a check's problem, an exit's code.
 static REFUSES: LazyLock<Regex> = LazyLock::new(|| {
@@ -49,6 +51,10 @@ fn build(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+// How many of the delta's files are read of git at once, which bounds the texts held.
+// PROCESS: GUESS
+const AT_ONCE: usize = 50;
+
 // One changed exit or setting.
 pub(super) struct Exit {
     // `<file>:<line>` and what stands there.
@@ -66,76 +72,130 @@ type Lines = BTreeMap<String, Vec<usize>>;
 
 // The lines the delta adds and, numbered in the base's files, those it removes, by file, a line only moved in neither.
 fn moved_apart(root: &Path, base: &str, files: &[String]) -> (Lines, Lines) {
-    let (mut added, mut removed) = diffed(root, base);
-    for file in files.iter().filter(|f| tooling(f)) {
+    let mut diff = Diff::of(root, base);
+    let shown: HashSet<usize> = diff.added.iter().map(|l| l.file).collect();
+    let shown: HashSet<String> = shown.into_iter().map(|f| diff.files[f].clone()).collect();
+    for file in files.iter().filter(|f| tooling(f) && !shown.contains(*f)) {
         // an untracked file, which no diff shows, is new whole
-        if !added.iter().any(|(f, ..)| f == file)
-            && git_text(root, &["ls-files", "--", file]).is_empty()
-        {
-            let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+        let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+        if !text.is_empty() && git_text(root, &["ls-files", "--", file]).is_empty() {
+            diff.files.push(file.clone());
+            let file = diff.files.len() - 1;
             let all = text.lines().enumerate();
-            added.extend(all.map(|(n, l)| (file.clone(), n + 1, l.trim().to_owned())));
+            diff.added
+                .extend(all.map(|(n, l)| Line::at(file, n + 1, l)));
         }
     }
-    let mut gone: BTreeMap<String, Vec<(String, usize)>> = BTreeMap::new();
-    for (file, n, text) in removed.drain(..).rev() {
-        gone.entry(text).or_default().push((file, n));
-    }
+    let Diff {
+        files,
+        added,
+        mut removed,
+    } = diff;
+    // the removed lines of one text side by side, in the diff's order: each added line of that text takes the first not yet taken
+    removed.sort_by_key(|l| l.text);
+    let mut taken = vec![false; removed.len()];
+    let mut next: HashMap<u64, usize> = HashMap::new();
     let (mut new, mut old) = (Lines::new(), Lines::new());
-    for (file, n, text) in added {
-        if gone.get_mut(&text).and_then(Vec::pop).is_none() {
-            new.entry(file).or_default().push(n);
+    // asked once a file: a diff has over a million lines
+    let read: Vec<bool> = files.iter().map(|f| tooling(f)).collect();
+    let keep = |out: &mut Lines, l: &Line| {
+        if read[l.file] {
+            out.entry(files[l.file].clone()).or_default().push(l.n);
+        }
+    };
+    for l in &added {
+        let at = next
+            .entry(l.text)
+            .or_insert_with(|| removed.partition_point(|r| r.text < l.text));
+        if removed.get(*at).is_some_and(|r| r.text == l.text) {
+            taken[*at] = true;
+            *at += 1;
+        } else {
+            keep(&mut new, l);
         }
     }
-    for (file, n) in gone.into_values().flatten() {
-        old.entry(file).or_default().push(n);
+    for (l, _) in removed.iter().zip(&taken).filter(|(_, taken)| !**taken) {
+        keep(&mut old, l);
     }
     (new, old)
 }
 
-// A side's lines as the diff gives them: the file, the line's number there and its text, trimmed.
-type Side = Vec<(String, usize, String)>;
+// One line of a side of the diff: its file, its number there and its text's hash, trimmed.
+struct Line {
+    file: usize,
+    n: usize,
+    text: u64,
+}
 
-// The tracked files' added lines and removed ones.
-fn diffed(root: &Path, base: &str) -> (Side, Side) {
-    let (mut added, mut removed) = (Side::new(), Side::new());
-    // each side's file and next line
-    let (mut old, mut new) = ((String::new(), 0_usize), (String::new(), 0_usize));
-    let args = [
-        "diff",
-        "-U0",
-        "--no-color",
-        "--no-ext-diff",
-        "--no-renames",
-        "--src-prefix=a/",
-        "--dst-prefix=b/",
-        base,
-    ];
-    let start = |raw: &str, sign: char| {
-        raw.split_once(sign)
-            .and_then(|(_, r)| r.split([',', ' ']).next()?.parse().ok())
-            .unwrap_or(0)
-    };
-    for raw in git_text(root, &args).lines() {
-        if let Some(rest) = raw.strip_prefix("--- ") {
-            rest.strip_prefix("a/")
-                .unwrap_or(rest)
-                .clone_into(&mut old.0);
-        } else if let Some(rest) = raw.strip_prefix("+++ ") {
-            rest.strip_prefix("b/")
-                .unwrap_or(rest)
-                .clone_into(&mut new.0);
-        } else if raw.starts_with("@@") {
-            (old.1, new.1) = (start(raw, '-'), start(raw, '+'));
-        } else if let Some(text) = raw.strip_prefix('+') {
-            added.push((new.0.clone(), new.1, text.trim().to_owned()));
-            new.1 += 1;
-        } else if let Some(text) = raw.strip_prefix('-') {
-            removed.push((old.0.clone(), old.1, text.trim().to_owned()));
-            old.1 += 1;
+impl Line {
+    fn at(file: usize, n: usize, text: &str) -> Self {
+        let mut h = std::hash::DefaultHasher::new();
+        text.trim().hash(&mut h);
+        Self {
+            file,
+            n,
+            text: h.finish(),
         }
     }
-    (added, removed)
+}
+
+// The tracked files' added lines and removed ones.
+//
+// EACH LINE'S HASH ALONE IS HELD, and the diff read as git writes it: a long-lived branch stands thousands of commits from its base, and
+// the texts of its whole diff took over 300 MB in every builder's checks.
+#[derive(Default)]
+struct Diff {
+    files: Vec<String>,
+    added: Vec<Line>,
+    removed: Vec<Line>,
+}
+
+impl Diff {
+    fn of(root: &Path, base: &str) -> Self {
+        let mut out = Self::default();
+        // each side's file and next line
+        let (mut old, mut new) = ((0_usize, 0_usize), (0_usize, 0_usize));
+        let args = [
+            "diff",
+            "-U0",
+            "--no-color",
+            "--no-ext-diff",
+            "--no-renames",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            base,
+        ];
+        let start = |raw: &str, sign: char| {
+            raw.split_once(sign)
+                .and_then(|(_, r)| r.split([',', ' ']).next()?.parse().ok())
+                .unwrap_or(0)
+        };
+        let ended = streamed::git_each(root, &args, &mut |raw| {
+            if let Some(rest) = raw.strip_prefix("--- ") {
+                out.files
+                    .push(rest.strip_prefix("a/").unwrap_or(rest).to_owned());
+                old.0 = out.files.len() - 1;
+            } else if let Some(rest) = raw.strip_prefix("+++ ") {
+                out.files
+                    .push(rest.strip_prefix("b/").unwrap_or(rest).to_owned());
+                new.0 = out.files.len() - 1;
+            } else if raw.starts_with("@@") {
+                (old.1, new.1) = (start(raw, '-'), start(raw, '+'));
+            } else if let Some(text) = raw.strip_prefix('+') {
+                out.added.push(Line::at(new.0, new.1, text));
+                new.1 += 1;
+            } else if let Some(text) = raw.strip_prefix('-') {
+                out.removed.push(Line::at(old.0, old.1, text));
+                old.1 += 1;
+            }
+        });
+        // a diff git broke off is read as none
+        if ended {
+            out
+        } else {
+            Self::default()
+        }
+    }
 }
 
 // A file whose exits are read.
@@ -293,16 +353,14 @@ fn has_rs(file: &str) -> bool {
     Path::new(file).extension().is_some_and(|e| e == "rs")
 }
 
-// One side's changed exits, each file's text as `text` gives it, and the settings of every tooling file of the delta there.
-fn side(
+// One side's changed exits and settings, `gone` where it is the base's, `texts` giving each tooling file of the delta with its text there, one held at a time.
+fn side<'a>(
     root: &Path,
-    files: &[String],
-    lines: &Lines,
-    text: &dyn Fn(&str) -> String,
+    (lines, gone): (&Lines, bool),
+    texts: impl Iterator<Item = (&'a String, String)>,
 ) -> (Vec<Exit>, Vec<Setting>) {
     let (mut out, mut held) = (Vec::new(), Vec::new());
-    for file in files.iter().filter(|f| tooling(f)) {
-        let text = text(file);
+    for (file, text) in texts {
         settings::of_file(file, &text, &mut held);
         let Some(lines) = lines.get(file) else {
             continue;
@@ -313,10 +371,15 @@ fn side(
             lines: text.lines().collect(),
             cited: cite::of(file, &text),
         };
+        let mut lines = lines.clone();
+        if gone {
+            // the order they are said in: by their words, of two alike the later first
+            lines.sort_by_key(|&n| (source.lines[n - 1].trim(), std::cmp::Reverse(n)));
+        }
         if has_rs(file) {
-            source.functions(&text, lines, &mut out);
+            source.functions(&text, &lines, &mut out);
         } else {
-            source.shell(lines, &mut out);
+            source.shell(&lines, &mut out);
         }
     }
     (out, held)
@@ -344,10 +407,17 @@ fn set(root: &Path, these: &[Setting], keeps: impl Fn(&Setting) -> bool) -> Vec<
 pub(super) fn changed(root: &Path) -> Vec<Exit> {
     let (base, files) = (delta_base(root), delta_files(root));
     let (new, old) = moved_apart(root, &base, &files);
-    let now = |f: &str| std::fs::read_to_string(root.join(f)).unwrap_or_default();
-    let was = |f: &str| git_text(root, &["show", &format!("{base}:{f}")]);
-    let (mut out, set_now) = side(root, &files, &new, &now);
-    let (mut gone, set_was) = side(root, &files, &old, &was);
+    let read: Vec<String> = files.into_iter().filter(|f| tooling(f)).collect();
+    let now = read.iter().map(|f| {
+        let text = std::fs::read_to_string(root.join(f)).unwrap_or_default();
+        (f, text)
+    });
+    let was = read.chunks(AT_ONCE).flat_map(|part| {
+        let asks: Vec<String> = part.iter().map(|f| format!("{base}:{f}")).collect();
+        part.iter().zip(cat_blobs(root, &asks))
+    });
+    let (mut out, set_now) = side(root, (&new, false), now);
+    let (mut gone, set_was) = side(root, (&old, true), was);
     out.extend(set(root, &set_now, |s| {
         set_was.iter().any(|h| h.name == s.name && h.init == s.init)
     }));
@@ -487,6 +557,13 @@ pub(super) fn notice(root: &Path, exits: &[Exit]) -> String {
 
 #[cfg(test)]
 mod tests {
+    // Would catch the lines of a diff git broke off read as the whole of it.
+    #[test]
+    fn a_diff_git_could_not_make_holds_no_line() {
+        let none = super::Diff::of(std::path::Path::new("/"), "no-such-commit");
+        assert!(none.files.is_empty() && none.added.is_empty() && none.removed.is_empty());
+    }
+
     // An exit under no condition stands under none: the walk up ends at the function's first line.
     #[test]
     fn an_exit_under_no_condition_has_none() {

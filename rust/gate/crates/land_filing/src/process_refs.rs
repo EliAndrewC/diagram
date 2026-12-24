@@ -136,23 +136,10 @@ mod tests {
     // a change touching no ident writes nothing; a base git cannot read is the error.
     #[test]
     fn a_hand_in_touching_no_ident_writes_no_refs() {
-        use l7r_gate_core::ci::fixtures::{git, put};
+        use l7r_gate_core::ci::fixtures::{commit, put};
         let t = l7r_base::tempdir::TempDir::new("process-refs-written");
-        git(&t, &["init", "-q"]);
-        put(&t, "a.md", "a\n");
-        git(&t, &["add", "-A"]);
-        git(
-            &t,
-            &[
-                "-c",
-                "user.name=t",
-                "-c",
-                "user.email=t@t",
-                "commit",
-                "-qm",
-                "a",
-            ],
-        );
+        l7r_gate_land_base::testkit::held::init(&t);
+        commit(&t, "a.md", "a\n");
         put(&t, "a.md", "b\n");
         put(&t, "new.md", "n\n");
         assert_eq!(super::written(&t, "HEAD"), Ok(Vec::new()));

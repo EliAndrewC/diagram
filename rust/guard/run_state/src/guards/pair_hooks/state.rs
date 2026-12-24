@@ -65,6 +65,7 @@ pub fn now(clone: &Path) -> i64 {
 
 // The span, in seconds, under which the owed dispatches count as sent together. A definition, not a measurement: calls sent in one
 // message land within seconds, and one sent after another's answer is a model turn later.
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded
 const PARALLEL_SPAN_S: i64 = 60;
 
 // Record `map`'s dispatch at `key`; "parallel <span>" or "serialized <span>" when the last of the `owed` maps was just dispatched.
@@ -260,6 +261,7 @@ fn newer_py(dir: &Path, t: SystemTime) -> bool {
     })
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
 // The engine key of `unit`'s snapshot where the review tree took it (`.git/review-snapshot/<unit>/tree.json`, written by `l7r-gate
 // reviews snapshot --commit`), or None. Such a unit is keyed and gated by its snapshot, never by the clone's working tree, which every
 // builder's edit moves.
@@ -287,6 +289,7 @@ pub fn wall() -> i64 {
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes
 // Whether the clone's gate stamp says the gate is fresh (`l7r-gate stamp --fresh diagram`), asked by `ask_gate`, which shares one walk
 // of the sources among this process's gate calls. A gate not built (`tool::UNBUILT`) is read as fresh: the check is skipped.
 #[must_use]
@@ -296,6 +299,7 @@ pub fn stamp_fresh(clone: &Path) -> bool {
     said.ok() || said.unbuilt()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.green_first
 // Whether a green gate has seen exactly this content: by the clone's gate stamp where it holds the launcher, else by the engine key its
 // last verification recorded.
 #[must_use]

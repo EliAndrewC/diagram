@@ -5462,7 +5462,8 @@
   "def": "A ward of a Chinese city: one of the neighborhood units a town was divided into, each holding several posts of the night watch. In building accounts the same word is a measure of bulk for stone, brick or earth, and its size was not always the same: in the price list of Qing Beijing a fang of rubble was a heap 10 chi square and 2.5 chi high, and on the Yellow River in the 1830s a fang of brick was a thousand bricks.",
   "variants": [
    "fang"
-  ]
+  ],
+  "cased": true
  },
  "micro-high": {
   "def": "A patch of ground only slightly higher than the plain around it, dry enough that paddy water cannot reach it, so it takes dry fields or houses.",
@@ -13350,7 +13351,8 @@
   "def": "A hut or small house; at an intendant's office, one of the small official houses inside the compound where its tetsuki and tedai lived.",
   "variants": [
    "koya"
-  ]
+  ],
+  "cased": true
  },
  "haibutsu kishaku": {
   "def": "The purge of Buddhism that followed the 1868 order separating the kami from the Buddhas, in which temples of every kind were torn down - an estimated 30,000 Buddhist structures between 1868 and 1874.",
@@ -24481,7 +24483,8 @@
   "def": "A British silver coin worth two shillings and sixpence, an eighth of a pound.",
   "variants": [
    "half-crown",
-   "half-crowns"
+   "half-crowns",
+   "half a crown"
   ]
  },
  "Chancellor of the Exchequer": {
@@ -27051,6 +27054,316 @@
    "standing flower"
   ]
  },
+ "inkstone": {
+  "def": "A smooth slab, usually of stone, on which a stick of ink is rubbed with a little water to make ink for the brush. In the 700s an office at Nara bought pottery bowls to serve as inkstones.",
+  "variants": [
+   "inkstone",
+   "inkstones",
+   "suzuri"
+  ]
+ },
+ "ink stick": {
+  "def": "Ink dried hard into a small bar. The writer rubs it with water on an inkstone to make as much liquid ink as is needed.",
+  "variants": [
+   "ink stick",
+   "ink sticks",
+   "stick of ink",
+   "sticks of ink"
+  ]
+ },
+ "Shosoin": {
+  "def": "A storehouse at Nara where accounts and other papers of the 700s were kept. They record what offices of the time paid for goods and labor.",
+  "variants": [
+   "Shosoin"
+  ]
+ },
+ "redressing": {
+  "def": "Dressing a stone again: working its worn face afresh so that it can be used or cut once more.",
+  "variants": [
+   "redressing"
+  ]
+ },
+ "vermilion seal": {
+  "def": "A seal pressed on paper in red (vermilion) ink, or the impression it leaves.",
+  "variants": [
+   "vermilion seal",
+   "vermilion seals"
+  ]
+ },
+ "five-household register": {
+  "def": "A village's book of its five-household groups, headed by the rules the villagers were to keep, which were read out to them regularly.",
+  "variants": [
+   "five-household register",
+   "five-household registers"
+  ]
+ },
+ "Qingtian": {
+  "def": "A county in Zhejiang, on China's southeast coast, long known for its seal stone. The finest, clear as ice, was called \"frozen stone\".",
+  "variants": [
+   "Qingtian"
+  ]
+ },
+ "iron brush": {
+  "def": "A Chinese figure of speech for the seal cutter's knife, and so for the art of carving seals.",
+  "variants": [
+   "iron brush",
+   "iron brushes"
+  ]
+ },
+ "raised characters": {
+  "def": "On a seal, characters left standing while the ground around them is cut away, so that they print in color on a plain ground. Many Chinese cutters charged more for them than for sunk characters.",
+  "variants": [
+   "raised characters",
+   "raised character"
+  ]
+ },
+ "sunk characters": {
+  "def": "On a seal, characters cut down into the face, so that they print plain on a colored ground.",
+  "variants": [
+   "sunk characters",
+   "sunk character"
+  ]
+ },
+ "Duan stone": {
+  "def": "Stone from Duan in Lingnan, the far south of China, cut into inkstones. A writer of the later 1600s says it was of old ranked first of all.",
+  "variants": [
+   "Duan stone",
+   "Duan stones",
+   "Duan stream"
+  ]
+ },
+ "Green Unicorn Marrow": {
+  "def": "A costly ink of the early 1600s, made privately by Fang Chengyu, the magistrate of She county. It cost twice as much as the best ink of the famous makers Fang and Cheng.",
+  "variants": [
+   "Green Unicorn Marrow"
+  ]
+ },
+ "mat shed": {
+  "def": "A temporary shelter in China, made of matting hung on a frame of poles.",
+  "variants": [
+   "mat shed",
+   "mat sheds",
+   "mat-shed",
+   "mat-sheds"
+  ]
+ },
+ "Hu brush": {
+  "def": "A writing brush from Huzhou, near Lake Tai, the town that led China's brush trade.",
+  "variants": [
+   "Hu brush",
+   "Hu brushes",
+   "Huzhou brush",
+   "Huzhou brushes"
+  ]
+ },
+ "Wuxing": {
+  "def": "The old name of Huzhou, the town near Lake Tai known for its writing brushes.",
+  "variants": [
+   "Wuxing"
+  ]
+ },
+ "She stone": {
+  "def": "Stone for inkstones from She county in Huizhou, southern Anhui. A writer of the later 1600s ranks it second to Duan stone.",
+  "variants": [
+   "She stone",
+   "She stones"
+  ]
+ },
+ "magistrate of She": {
+  "def": "The official who governed She, a county of Huizhou in southern Anhui, the home of Hui ink.",
+  "variants": [
+   "magistrate of She"
+  ]
+ },
+ "Yoshino cherry": {
+  "def": "Cherry wood from Yoshino, a mountain district south of Nara. An Edo estimate of 1736 named the finest of it for the blocks of an official booklet.",
+  "variants": [
+   "Yoshino cherry"
+  ]
+ },
+ "Mino size": {
+  "def": "The size of a full sheet of Mino paper, used for larger books. A letter of 1826 sets it against the smaller half-size paper, whose leaves cost less to carve but were more in number.",
+  "variants": [
+   "Mino size"
+  ]
+ },
+ "hosho": {
+  "def": "A fine, thick white Japanese paper used for official documents and good printing. An Edo booklet of 1736 was to be printed on hosho from Echizen.",
+  "variants": [
+   "hosho",
+   "hosho paper"
+  ]
+ },
+ "Iwaki paper": {
+  "def": "A Japanese paper named for the district of Iwaki. An Edo estimate of 1730 priced it for the leaves of a scholarly book and the lining of its covers.",
+  "variants": [
+   "Iwaki paper"
+  ]
+ },
+ "Awakening of Faith": {
+  "def": "A short Buddhist treatise, known in Chinese and widely studied in East Asia. The monastery of Koyasan sold a printed copy of 29 leaves in 1311.",
+  "variants": [
+   "Awakening of Faith"
+  ]
+ },
+ "Mahavairocana Sutra": {
+  "def": "A chief scripture of esoteric Buddhism, the teaching followed at Koyasan. It is named for the cosmic Buddha who speaks in it.",
+  "variants": [
+   "Mahavairocana Sutra"
+  ]
+ },
+ "Wuying Hall": {
+  "def": "The hall in the palace at Beijing that housed the Qing court's printing house, where books were copied, carved on blocks and printed for the emperor.",
+  "variants": [
+   "Wuying Hall",
+   "Wuying dian"
+  ]
+ },
+ "Song style": {
+  "def": "The plain, squared style of Chinese character used for printing, named after the Song dynasty but in use long after it. It was the ordinary letter of carved printing blocks.",
+  "variants": [
+   "Song style",
+   "Song type"
+  ]
+ },
+ "Three Institutes": {
+  "def": "The three institutes of the Song court that kept its books and compiled its histories; together they served as the imperial library.",
+  "variants": [
+   "Three Institutes"
+  ]
+ },
+ "8vo": {
+  "def": "Short for octavo: a book size made by folding each printed sheet into eight leaves, about the size of an ordinary modern book.",
+  "variants": [
+   "8vo",
+   "octavo"
+  ]
+ },
+ "Shuzhou": {
+  "def": "A prefecture of Song China north of the lower Yangzi, in what is now Anhui province; not the same place as Suzhou.",
+  "variants": [
+   "Shuzhou"
+  ]
+ },
+ "regular script": {
+  "def": "The standard formal hand of Chinese writing, with each stroke made separately and clearly, as against the quicker running and cursive hands.",
+  "variants": [
+   "regular script"
+  ]
+ },
+ "woodblock": {
+  "def": "A wooden board with a page of text or a picture carved in reverse on its face, so that the characters stand up. It was inked, and paper was laid on it and rubbed to print a sheet.",
+  "variants": [
+   "woodblock",
+   "woodblocks"
+  ]
+ },
+ "fair copy": {
+  "def": "A clean final copy of a text, written out neatly. For a woodblock book a copyist wrote it on thin paper, which was pasted face down on the block for the carver to cut through.",
+  "variants": [
+   "fair copy",
+   "fair copies"
+  ]
+ },
+ "colophon": {
+  "def": "A note at the end of a book or of one of its parts, saying such things as who made or paid for it, when, and sometimes at what cost.",
+  "variants": [
+   "colophon",
+   "colophons"
+  ]
+ },
+ "Thirteen Classics": {
+  "def": "The thirteen ancient books at the center of Confucian learning in China, often printed together as a set.",
+  "variants": [
+   "Thirteen Classics"
+  ]
+ },
+ "Seventeen Histories": {
+  "def": "The set of seventeen official histories of China's dynasties, from the earliest times to the 900s, often printed together.",
+  "variants": [
+   "Seventeen Histories"
+  ]
+ },
+ "Shiji": {
+  "def": "The \"Records of the Grand Historian\", a history of China from its legendary beginnings to about 100 BC, written by Sima Qian. It was the model for the dynasties' official histories.",
+  "variants": [
+   "Shiji"
+  ]
+ },
+ "movable type": {
+  "def": "Separate pieces of type, each with one character, that are set together to print a page and then taken apart and used again for another. A carved woodblock can print only its own page.",
+  "variants": [
+   "movable type",
+   "movable wooden type",
+   "movable-type"
+  ]
+ },
+ "Spanish dollar": {
+  "def": "A large silver coin of the Spanish empire, used in foreign trade at Canton. In the early 1800s it was worth about 0.7 tael of silver there, or some 800 copper cash.",
+  "variants": [
+   "Spanish dollar",
+   "Spanish dollars"
+  ]
+ },
+ "Yinzhiwen": {
+  "def": "A short Chinese religious text urging good deeds done in secret, ascribed to the god Wenchang. Well-off households often paid to have it printed and given away as an act of merit.",
+  "variants": [
+   "Yinzhiwen"
+  ]
+ },
+ "Lengyan scripture press": {
+  "def": "A Buddhist press at Jiaxing in Zhejiang that printed scriptures and the sayings of monks, and kept the carved blocks.",
+  "variants": [
+   "Lengyan scripture press"
+  ]
+ },
+ "standing blocks": {
+  "def": "Printing blocks already carved and kept in store, from which more copies of a book could be printed at any time without paying for the carving again.",
+  "variants": [
+   "standing blocks",
+   "standing block"
+  ]
+ },
+ "Huangzhou": {
+  "def": "A prefecture on the Yangzi River in central China, in the east of today's Hubei province.",
+  "variants": [
+   "Huangzhou"
+  ]
+ },
+ "short count": {
+  "def": "A way of counting copper cash in which a nominal hundred held fewer than a hundred coins. The official hundred of the Song dynasty was 77 coins.",
+  "variants": [
+   "short count"
+  ]
+ },
+ "Xiaochu ji": {
+  "def": "The collected works of the Song dynasty poet Wang Yucheng, printed at Huangzhou in 1147 in eight volumes.",
+  "variants": [
+   "Xiaochu ji"
+  ]
+ },
+ "quire": {
+  "def": "A bundle of paper sheets sold together. The number of sheets varied with the paper: an Osaka account of the 1850s has 48 sheets of large Mino paper to the quire.",
+  "variants": [
+   "quire",
+   "quires"
+  ]
+ },
+ "Prajna sutra": {
+  "def": "A Buddhist scripture on the perfection of wisdom (\"prajna\" is Sanskrit for wisdom), very long in its full form. The state's copying office at Nara made whole sets of it.",
+  "variants": [
+   "Prajna sutra",
+   "Prajna sutras",
+   "Prajna"
+  ]
+ },
+ "sutra": {
+  "def": "A Buddhist scripture. Temples and the court had sutras copied out by hand, and in the 700s the state kept an office of paid copyists for it at Nara.",
+  "variants": [
+   "sutra",
+   "sutras"
+  ]
+ },
  "saya silk": {
   "def": "A figured silk: silk cloth with a pattern woven into it. In 1659 a prince's padded sleeping robe had an outside of white saya silk and a lining of habutae.",
   "variants": [
@@ -27140,6 +27453,19 @@
    "paper-mounters"
   ]
  },
+ "relief station": {
+  "def": "A set of huts the government put up in a famine to house and feed the destitute, as Edo's town government did from the end of 1836.",
+  "variants": [
+   "relief station",
+   "relief stations"
+  ]
+ },
+ "true silver": {
+  "def": "Silver itself, as against paper money that was only reckoned in silver. Paper could be worth less than the silver it named, so an estimate might say which was meant.",
+  "variants": [
+   "true silver"
+  ]
+ },
  "vermilion-seal ship": {
   "def": "A Japanese trading ship licensed for a voyage overseas by a pass bearing the ruler's vermilion seal, in the late 1500s and early 1600s.",
   "variants": [
@@ -27158,6 +27484,12 @@
   "def": "Rice paid as a regular stipend, the way a lord paid his retainers. A lending house could receive it too, and it was then counted with the house's income from its loans.",
   "variants": [
    "stipend rice"
+  ]
+ },
+ "soft style": {
+  "def": "In Chinese printing, characters carved to look like handwriting, with upright and level strokes of more even width. It took longer and needed more skill than the common Song style.",
+  "variants": [
+   "soft style"
   ]
  },
  "lime": {

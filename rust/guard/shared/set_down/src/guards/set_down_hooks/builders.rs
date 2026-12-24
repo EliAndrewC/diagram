@@ -11,6 +11,7 @@ use l7r_event_log::agents::{meta, prompt_text};
 // runner's launch record names a builder whose process lives ([`l7r_lane::lane_wake::launched::working`]; `SET_DOWN_PROC` is a
 // test's `/proc`). Such a builder is a process of its own, in no list of the session's, so without this the session would be told
 // that nothing runs while the runner's builders are at work.
+// PROCESS: SESSION_SET_DOWN_CHECKED.runner_counted
 pub(super) fn runner_builds(common: &Path) -> bool {
     let proc = l7r_base::env::opt("SET_DOWN_PROC").unwrap_or_else(|| "/proc".to_owned());
     let record = l7r_lane::lane_wake::launched::path(common);

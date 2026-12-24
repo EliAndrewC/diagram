@@ -35,6 +35,7 @@ fn index_set(root: &Path, key: &str, row: Value) {
 
 #[test]
 fn the_switch_and_the_record() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
     let root = fixture("claims-carry-switch");
     assert_eq!(claims_mode(&root), "report");
     for (text, mode) in [
@@ -131,6 +132,7 @@ fn filing_clean(tag: &str) -> l7r_base::tempdir::TempDir {
 
 #[test]
 fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = filing("claims-carry-file");
     assert!(carry(&root, &target, "405", "", &["k".into()], "")
         .unwrap_err()
@@ -185,6 +187,7 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
 
 #[test]
 fn a_delta_with_engine_code_files_into_the_active_feature() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = filing_clean("claims-carry-engine");
     put(&root, "rust/phases/src/new.rs", "pub fn x() {}\n");
     assert!(touches_engine(&root));
@@ -199,6 +202,7 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
 
 #[test]
 fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     // a Rust module in the merge base's first commit; a `.py` file is no engine code
     let root = crate::claims::tests::fixture_with("claims-carry-module", &|r| {
         put(r, "rust/phases/src/m.rs", "pub const GAP: u32 = 12;\n");
@@ -315,6 +319,8 @@ fn the_push_reads_carries_known_drifts_and_open_findings() {
 
 #[test]
 fn a_drift_the_change_names_is_known_and_one_outside_it_a_carry() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = drifted("claims-carry-gate-drifted");
     let got = claims(&root, &["gate"]);
     assert_eq!(got.code, 0, "{}", got.stdout);
@@ -324,6 +330,7 @@ fn a_drift_the_change_names_is_known_and_one_outside_it_a_carry() {
 
 #[test]
 fn at_report_a_known_drift_is_not_recorded_for_the_gm() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
     let root = drifted("claims-carry-gate-report");
     let got = claims(&root, &["known"]);
     assert_eq!(got.stdout, "claims-known: no known drift is unrecorded\n");
@@ -331,6 +338,7 @@ fn at_report_a_known_drift_is_not_recorded_for_the_gm() {
 
 #[test]
 fn at_clean_a_known_drift_unrecorded_is_refused() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = at_clean("claims-carry-gate-clean");
     let got = claims(&root, &["gate"]);
     assert!(got.stdout.contains("claims-gate: REFUSED known: DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code - a known drift (405 T01) to record for the GM"), "{}", got.stdout);
@@ -338,6 +346,7 @@ fn at_clean_a_known_drift_unrecorded_is_refused() {
 
 #[test]
 fn at_clean_the_known_drift_is_recorded_for_the_gm() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = at_clean("claims-carry-gate-known");
     // the row and the GM's box as the GM-review queue's one writer writes them
     let tasks =
@@ -377,6 +386,7 @@ fn an_unwritable_queue_fails_the_known() {
 
 #[test]
 fn a_known_drift_recorded_is_pre_existing() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = known_recorded("claims-carry-gate-pre");
     let got = claims(&root, &["gate"]);
     assert!(got
@@ -386,6 +396,7 @@ fn a_known_drift_recorded_is_pre_existing() {
 
 #[test]
 fn a_carry_is_filed_into_the_active_feature_only() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = known_recorded("claims-carry-gate-carry");
     let got = claims(&root, &["carry", "--feature", "405"]);
     assert!(got
@@ -409,6 +420,7 @@ fn active(root: &Path) {
 
 #[test]
 fn a_carry_files_the_finding_outside_the_change_into_a_task_of_its_own() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = known_recorded("claims-carry-gate-filed");
     active(&root);
     let got = claims(&root, &["carry", "--feature", "406"]);
@@ -428,6 +440,7 @@ const CARRIED_ROW: &str = "{\"task\": \"T04\", \"keys\": [\"rust/phases/src/lib.
 
 #[test]
 fn a_carried_finding_is_named_with_its_task_and_stays_open() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = known_recorded("claims-carry-gate-carried");
     active(&root);
     put(&root, "specs/406-other/tasks.md", CARRIED_TASKS);

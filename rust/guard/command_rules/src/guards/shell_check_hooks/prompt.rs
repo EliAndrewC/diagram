@@ -1,3 +1,4 @@
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt
 // A quoted heredoc's body holding `$$(` - a Makefile recipe's `$(`, as an edit script or a test's stand-in Makefile carries it - is
 // refused, naming the Write and Edit tools. Claude Code stops such a command for a permission prompt, even in bypass mode, whenever the
 // command also holds another construct its checker reads closely: a `#` comment, a variable, an `rm`, a `sed -i`. No one answers, and

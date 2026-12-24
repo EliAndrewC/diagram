@@ -1,6 +1,6 @@
 // The session clone's own rules: the cases only that shape reaches - a session's name routed to `.clones/<name>`, the forbidden names,
 // the unnamed-session notice, a claim naming the clone at the prompt, a clone's own objects and its sync-in against main alone - on the
-// template's clone with no registry. In the develop branch layout none of them is asked of the coordinator's tree, which the registry
+// checkout with no registry. In the develop branch layout none of them is asked of the coordinator's tree, which the registry
 // names. Do not add a case here for a rule the layout reaches (`tests.rs` holds that shape's cases): this file goes when the session
 // clones do.
 
@@ -143,7 +143,7 @@ fn a_clone_is_not_judged_against_develop() {
 #[test]
 fn a_clones_sync_in_that_stops_on_a_conflict_is_aborted_and_the_files_named() {
     let w = World::clones("unwind-clone");
-    conflicting(&w, &w.clone, "origin/main");
+    conflicting(&w, &w.clone, &["origin/main"]);
     let head = git(&w.clone, &["rev-parse", "HEAD"]).out;
     let got = w.edit("s", "", &w.clone.join("a.txt"));
     assert!(as_it_was(&w.clone), "{got:?}");

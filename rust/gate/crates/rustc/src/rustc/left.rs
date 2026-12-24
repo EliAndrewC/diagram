@@ -34,12 +34,19 @@ pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
         };
         let at = entry.path();
         let environ = std::fs::read(at.join("environ")).unwrap_or_default();
-        let holds = pid != me && environ.split(|b| *b == 0).any(|w| w == want.as_bytes());
+        // its state is asked of a run's own alone: the machine has hundreds of others
+        if pid == me
+            || !String::from_utf8_lossy(&environ)
+                .split('\0')
+                .any(|w| w == want)
+        {
+            continue;
+        }
         let state = std::fs::read_to_string(at.join("stat"))
             .ok()
             .and_then(|s| stat(&s))
             .map(|s| s.0);
-        if holds && state.is_some_and(|s| s != "Z") {
+        if state.is_some_and(|s| s != "Z") {
             let line = std::fs::read(at.join("cmdline")).unwrap_or_default();
             let words: Vec<String> = line
                 .split(|b| *b == 0)
@@ -57,6 +64,11 @@ pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
 // `grace` ([`GRACE`], or a test's own).
 // PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 pub(super) fn ended(tmp: &Path, grace: Duration) -> Vec<String> {
+    // where a test's run started no process, none is left; no other build asks
+    #[cfg(test)]
+    if !super::tests::fakes::started_in(tmp) {
+        return Vec::new();
+    }
     let proc = Path::new("/proc");
     let me = std::process::id();
     let first = marked(proc, tmp, me);

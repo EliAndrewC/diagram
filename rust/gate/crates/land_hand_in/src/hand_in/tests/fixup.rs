@@ -11,8 +11,8 @@ use l7r_queue::builder_queue::repairs;
 
 use super::phases::{named, steps};
 use super::{
-    at_hand_in, clear, commit, handed, has, held, holds, key, pass, pool, real_locks, tool, Asked,
-    DONE, SCRATCH,
+    at_hand_in, begun, clear, commit, handed, has, held, holds, key, pass, pool, real_locks, tool,
+    Asked, DONE, SCRATCH,
 };
 
 mod e2e;
@@ -454,14 +454,14 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
     let said = handed(&tree, "origin", &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
-    drop(lock);
+    l7r_base::tool::flock_released(&lock);
 }
 
 #[test]
 fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
     // a runner gone mid-gate appends nothing more: no wait for a gate no line will end
     let (_dir, root, tree, base, lock) = owed_early("fixup-early-dead", &[]);
-    drop(lock);
+    l7r_base::tool::flock_released(&lock);
     put(&tree, REACH, "fn reach() {}\n");
     let said = handed(&tree, "origin", &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -504,11 +504,8 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
 fn the_lanes_head_start_is_asked_the_first_pass() {
     let dir = TempDir::new("fixup-lane-pass");
     let tree = dir.path();
-    git(tree, &["init", "-q", "-b", "main"]);
+    begun(tree);
     let said = super::super::lane_pass(tree, "HEAD", "9001", "lane: the head start\n\nmore");
     assert_eq!(said.len(), 1);
-    has(
-        &said[0],
-        "no single specs/9001* directory with a tasks.md in",
-    );
+    has(&said[0], "no single feature 9001 with a tasks.md in");
 }

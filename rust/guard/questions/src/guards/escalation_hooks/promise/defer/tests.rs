@@ -262,3 +262,28 @@ fn a_deferral_is_held_where_its_feature_moved() {
     let got = stop(&d, "461 T58 should be fixed soon.").unwrap();
     assert!(got.contains("461 T58"), "{got}");
 }
+
+// Each branch of each pattern still matches through its word check.
+#[test]
+fn each_branch_of_a_deferral_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(
+        &super::DEFERS,
+        &[
+            "should be fixed soon",
+            "will land shortly",
+            "ought to be mended later",
+            "will be resolved soon",
+            "until 464 T5 lands",
+            "until T5's review is fixed",
+            "until T5 is  landed",
+            "until T5 is mended",
+            "is still  open",
+            "remains open",
+            "stays open",
+            "left to the queue",
+            "waits on the  queue",
+        ],
+    );
+    matched(&super::TASK, &["464 T58", "T58"]);
+}

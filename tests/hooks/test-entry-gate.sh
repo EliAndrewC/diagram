@@ -87,16 +87,20 @@ answer_all() {
 case_main() {  # cases 1-3 and 5-8, one clone; 3 record gates, about 8 s alone (2026-11-20, PARTS_MAX=1)
 fixture
 
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
 # 1. a tree with no record change is quiet - the guard must not fire on correct work
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "no record change is quiet"
 
 # Asserts MODAL_ENTRY_DRIFT_CHECKED.findings_compared.
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 # 2. a comment and a re-wrap change no words, so they owe nothing
 edit "<p>Where two powers" "<p><!-- probe -->Where  two powers"
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "a comment and a re-wrap owe nothing"
 cp "$BAK" "$PAGE"
 
 # Asserts MODAL_ENTRY_DRIFT_CHECKED.push_refuses.
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.change_owes.
 # 3. reworded findings owe checks, and the refusal names them with the command that answers each
 edit "a short way apart." "a short distance apart."
 out="$( cd "$ROOT" && "$GATE" 2>&1 )"; ok $? 1 "an owed unit with no answer refuses"
@@ -106,6 +110,7 @@ ok "$r" 0 "the refusal names the unit and its bundle command"
 # (case 4, the answers, is case_answers, in a clone of its own; the units case 3 left owed stand unanswered here, as case 4 leaves
 # them stale in its clone - owed either way, which is what 5-7 drive)
 
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
 # 5. the escapes must SAY WHY - a bare token is refused, not honored (feature 170's rule)
 ( cd "$ROOT" && RECORD_CHECKS_OK=x "$GATE" >/dev/null 2>&1 ); ok $? 1 "a bare RECORD_CHECKS_OK is refused"
 ( cd "$ROOT" && ENTRY_DRIFT_OK=x "$GATE" >/dev/null 2>&1 ); ok $? 1 "a bare ENTRY_DRIFT_OK is refused"
@@ -114,6 +119,7 @@ ok "$r" 0 "the refusal names the unit and its bundle command"
 # 6. ENTRY_DRIFT_OK discharges the entry-drift units only: the quote-check units still refuse
 ( cd "$ROOT" && ENTRY_DRIFT_OK="a probe moved no finding" "$GATE" >/dev/null 2>&1 ); ok $? 1 "ENTRY_DRIFT_OK leaves the other units owed"
 
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
 # 7. a real RECORD_CHECKS_OK reason discharges every unit AND lands in the clone's bypass records (.git/l7r-records)
 before=$(find "$BL" -name '*.json' 2>/dev/null | wc -l)   # none: a fresh clone's store is empty
 ( cd "$ROOT" && RECORD_CHECKS_OK="a probe sentence, no check owed" "$GATE" >/dev/null 2>&1 ); ok $? 0 "a reason discharges it"
@@ -132,6 +138,8 @@ fixture
 edit "a short way apart." "a short distance apart."
 
 # Asserts MODAL_ENTRY_DRIFT_CHECKED.push_refuses.
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 # 4. answered at this content: quiet; the words move again: the answer is stale and it refuses again
 answer_all
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "answered units ship"

@@ -5,8 +5,8 @@ Every hook event is a line of the feature's event log, so where a feature's time
 - `never_refuses`: the logging never refuses a call and never prints, so it has no escape.
 - `line_fields`: a line carries its time, session and event, and what applies of the call's category, make target, task, Edit digests,
   agent id, returned verdict and cost.
-- `session_tree_log`: the log is that of the session's own tree, found by its claim and never by its name; else of the tree the call's
-  working directory stands in.
+- `session_tree_log`: the log is that of the session's own tree, found by the builder pool's registry or its claim and never by its
+  name; else of the tree the call's working directory stands in.
 - `own_task_filed`: a line goes to the feature and task its own words name. `feature.json` is asked last, and the line is then marked
   `fallback`. A task start over 72 h old (`STALE_START_S`, a GUESS) names no feature.
 - `correction_followed`: a builder whom the main session's `SendMessage` tells `T<new>, not T<old>`, or whose own `make closing-checks`,

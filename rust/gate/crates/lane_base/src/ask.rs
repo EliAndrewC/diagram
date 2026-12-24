@@ -11,7 +11,7 @@ use crate::tripwire;
 // What `make` in the lane's tree never inherits from whoever started the runner. A runner is often started by a hand-in, so it
 // carries `make builder-done`'s own variables, and `MAKEFLAGS` would hand those given on that command line to every `make` below.
 // `L7R_FEATURE_DIRECTORY` would file the attempt's event lines under another feature, where the attribution never looks.
-pub const STRIPPED: [&str; 14] = [
+pub const STRIPPED: [&str; 16] = [
     "MSG",
     "GUARD",
     "T",
@@ -22,6 +22,9 @@ pub const STRIPPED: [&str; 14] = [
     "MFLAGS",
     "MAKELEVEL",
     "L7R_FEATURE_DIRECTORY",
+    // the caller's own goal and its ask for a fresh run, which [`needed`]'s `L7R_` would keep
+    "L7R_MAKE_GOAL",
+    "L7R_RUST_FRESH",
     crate::locks::LOCK_FD,
     // an attempt's own mark and its fix-up's: only the runner sets them
     ATTEMPT,
@@ -30,6 +33,90 @@ pub const STRIPPED: [&str; 14] = [
     // would give a builder's or a tool's build the same priority
     l7r_gate_rustc_base::BUILD_CRITICAL,
 ];
+
+// The names [`needed`] keeps whole: the shell's and the machine's own, the push's credentials, and the lane's one setting with no
+// prefix of its own.
+const NEEDED: [&str; 26] = [
+    "AI_AGENT",
+    "BASH_ENV",
+    "COLORTERM",
+    "COLUMNS",
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "HAND_IN_BASE",
+    "HOME",
+    "HOSTNAME",
+    "INVOCATION_ID",
+    "LANG",
+    "LANGUAGE",
+    "LD_LIBRARY_PATH",
+    "LINES",
+    "LOGNAME",
+    "NODE_EXTRA_CA_CERTS",
+    "OLDPWD",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "SHLVL",
+    "SSL_CERT_FILE",
+    "TERM",
+    "TMPDIR",
+    "TZ",
+    "USER",
+];
+
+// The openings and the endings it keeps: this project's settings, the programs a runner starts, and a knob in seconds or a
+// directory (`DELIBERATE_STOP_REMIND_S`, `GUARD_LOG_DIR`).
+const NEEDED_OPENINGS: [&str; 18] = [
+    "ANTHROPIC_",
+    "BUN_",
+    "CARGO_",
+    "CLAUDE",
+    "COREPACK_",
+    "DEBUGINFOD_",
+    "DIAGRAM_",
+    "GIT_",
+    "L7R_",
+    "LANE_",
+    "LC_",
+    "NPM_",
+    "RUSTC",
+    "RUSTFLAGS",
+    "RUSTUP_",
+    "RUST_BACKTRACE",
+    "SSH_",
+    "XDG_",
+];
+const NEEDED_ENDINGS: [&str; 3] = ["_S", "_DIR", "_PROXY"];
+
+// Whether a runner needs the variable `k` of its caller's. A `make` target of ours takes its words in capitals and hands them down
+// in the environment (`PROCEDURE`, `TASK_KIND`, `SPECIFY_FEATURE`, an escape's `COORDINATOR_EDIT_OK`), where a builder's own `make`
+// would take them for its own. So a name in capitals is kept only by the lists above, and a target's new variable needs no line
+// here; a new setting of a runner's does, unless it opens with `L7R_` or `LANE_`. A name with a small letter is no target's.
+fn needed(k: &str) -> bool {
+    !STRIPPED.contains(&k)
+        && (k.contains(|c: char| c.is_ascii_lowercase())
+            || NEEDED.contains(&k)
+            || NEEDED_OPENINGS.iter().any(|o| k.starts_with(o))
+            || NEEDED_ENDINGS.iter().any(|e| k.ends_with(e)))
+}
+
+// `c` with none of what its caller's `make` took: [`STRIPPED`], and what of this process's environment is not [`needed`]. Asked of
+// a runner's start and its own replacement, and of each `make`, brief and builder it starts. What the command sets for itself is
+// set after it.
+pub fn no_caller_words(c: &mut Command) {
+    no_words_of(c, std::env::vars_os().map(|(k, _)| k));
+}
+
+// [`no_caller_words`] of a caller whose environment holds `names`.
+pub fn no_words_of(c: &mut Command, names: impl Iterator<Item = std::ffi::OsString>) {
+    for k in STRIPPED {
+        c.env_remove(k);
+    }
+    for k in names.filter(|k| !needed(&k.to_string_lossy())) {
+        c.env_remove(k);
+    }
+}
 
 // `c` with none of its caller's builder settings (502 T28): a runner started from a builder's shell serves the
 // pool's default tokens. Asked at the runner's start and its own replacement, so nothing it runs inherits them.
@@ -40,7 +127,7 @@ pub fn no_builder_settings(c: &mut Command) {
 // The attempts' directory, in the lane's directory.
 pub const ATTEMPTS: &str = "attempts";
 
-// A `make` in the lane's tree, without the variables of [`STRIPPED`] and with those of `env`.
+// A `make` in the lane's tree, without its caller's words ([`no_caller_words`]) and with those of `env`.
 #[must_use]
 pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     program_in(tree, Path::new("make"), args, env)
@@ -51,9 +138,7 @@ pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
 pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     let mut c = Command::new(program);
     c.args(args).current_dir(tree).stdin(Stdio::null());
-    for k in STRIPPED {
-        c.env_remove(k);
-    }
+    no_caller_words(&mut c);
     // `make static` then lints only the crates changed since main, not the whole workspace
     c.env("LINT_OWN", branches::MAIN);
     // the lane waits on these builds, so they take the build slot and the job tokens kept for the critical path

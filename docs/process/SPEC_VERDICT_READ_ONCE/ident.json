@@ -1,7 +1,24 @@
 {
   "label": "CONVENTION",
+  "summary": "Whether a feature's spec carries its review verdict has one answer, whichever gate asks",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "scripts/gates/review-gate.sh cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {"kind": "event", "case": "a landing or a filing is refused for a spec's verdict that the review gate passed, or the reverse"},
+    {"kind": "event", "case": "a self-assessment run finds a gate reading a spec's verdict without spec_verdict"},
+    {"kind": "event", "case": "a reviewed spec is refused because its line names no review, or an unreviewed one passes on its prose"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/arbiter/src/arbiter.rs's spec_verdict is the one reading: the FAITHFUL line, else spec_ruled's standing ruling"},
+    {"kind": "tool", "what": "scripts/gates/review-gate.sh (by spec_owes), rust/gate/crates/ci/src/ci/features.rs and rust/gate/crates/land_filing/src/file_staged/held.rs (by spec_owes) ask it"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the code that names FAITHFUL, spec_verdict or spec_owes, listed and read for a gate with a reading of its own; every specs/ directory counted by what its verdict rests on; and the guard log's spec refusals, by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs", "why": "how the arbiter's rulings, asks and fixes are recorded and read, and which specs owe a verdict at all (SPEC_REVIEWED_BEFORE_BUILD's); the reading of the verdict is asserted there by verdicts_read_the_spec_and_its_rulings and the hash on a ruling by the_rulings_tools_are_asked_by_path"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/", "why": "how a ruling, an ask or a fix is filed, bundled and settled, and what the command's verbs answer: none reads a spec's verdict but as a verb's exit"},
+    {"tests": "rust/gate/crates/ci/src/ci/features/tests.rs", "why": "which feature a landing names and which open task holds it (PAID_CI_RUN_CONDITIONS's and LANDING_TAKES_FINISHED_WORK's); the shared reading is asserted there by the_merge_and_the_review_gate_read_one_verdict"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs", "why": "how a held directory is kept out of a filing and kept in the clone (LANDING_TAKES_FINISHED_WORK's); that the verdict decides it is asserted there by an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_filed"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs", "why": "the git calls and files a held filing makes, whatever holds the directory"}
+  ]
 }

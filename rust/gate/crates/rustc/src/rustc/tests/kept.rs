@@ -1,9 +1,10 @@
 // A crate's kept result: what moves each check's key, and what a run keeps.
 
 use std::collections::BTreeSet;
-use std::process::Command;
 
 use super::*;
+
+mod e2e;
 
 // A lint key moves with the lint's own passes: the inputs' ids held still, the crate made to name itself in its
 // `[dev-dependencies]` - so `lint::passes` gives it the third, `--lib` pass - moves its lint key and no other check's. Otherwise a
@@ -158,15 +159,8 @@ fn a_crate_built_from_another_by_path_moves_with_it() {
 
 #[test]
 fn an_unchanged_crate_keeps_its_green_result_and_a_failure_is_never_kept() {
-    let (root, ..) = two_crates();
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
-    let world = world_with(&root, "[ -f \"$(dirname \"$0\")/fail\" ] && exit 1\nexit 0");
+    let (root, ..) = kept_crates();
+    let world = fakes::world_of(&root, |c| fakes::says(i32::from(c.told("fail")), ""));
     let clippy = |w: &World| {
         calls(w)
             .iter()
@@ -244,7 +238,7 @@ pub(super) fn binary_world() -> (TempDir, Held<World>) {
         "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
     )
     .unwrap();
-    let world = world_with(&root, BINARY_CARGO);
+    let world = fakes::world_of(&root, binary_cargo);
     test_binary(&world.target.join("exe"), "binary one");
     (root, world)
 }
@@ -383,7 +377,7 @@ fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
         "fn main() {}\n#[test]\nfn t() {}\n",
     )
     .unwrap();
-    let world = world_with(&root, LCOV_CARGO);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     std::fs::write(world.target.join("lcov"), "").unwrap();
     assert_eq!(answer(&world, "cover", &[], false).code, 0);
     // a crate's tests run through `cargo test`, or from the binary the key's build named, which notes each run
@@ -432,7 +426,7 @@ fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for
         "//! the binary\nuse std::io;\nfn main() {}\n",
     )
     .unwrap();
-    let world = world_with(&root, LCOV_CARGO);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     std::fs::write(world.target.join("lcov"), "").unwrap();
     std::fs::write(world.target.join("failtest"), "").unwrap();
     let red = answer(&world, "cover", &["rust/b".to_owned()], false);

@@ -1,0 +1,92 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/audits/citation-trials/523-T84.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+    "docs/records/review-ledger/2026-12-120.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/CLAUDE.md",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "rust/gate/crates/tree/src/checks.rs"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "370 T02"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "370 T03"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "523 T84"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "524 T34"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+      "name": "524 T35"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/ident.json",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/ident.json",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/commands.txt",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/commands.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+      "name": "docs/guidance/engine/rust-tooling.md"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+      "name": "docs/process/TARGET_TIME_RATCHETED/history.md"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+      "name": "rust/gate/crates/tree/src/checks.rs"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+      "name": "rust/gate/crates/tree/src/checks/tests.rs"
+    }
+  ],
+  "rules": []
+}

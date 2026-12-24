@@ -11,6 +11,7 @@ cost: 65 to 88 MB of memory a light builder at work and one worktree each, no bu
 last-audited: never
 cadence-days: 30
 covers: LIGHT
+covers: make _doc-checks
 ---
 
 The GM, 2026-12-19, `specs/497-lane-builder-followups-6/request.md`, "builders set aside that cannot compile": "if we had a couple of
@@ -38,3 +39,8 @@ process-decision conversion is never turned back: its refusal says to take the c
 compiles there, in three layers: the guard refuses cargo, rustc and the make targets that build
 (`rust/guard/builders/src/guards/builder_confine_hooks/light.rs`, its list held to the Makefile by a test), `l7r-gate rust`'s compiling
 steps refuse, and the tool wrappers run a kept shared build, waiting for one where none is.
+
+What a light tree checks before its hand-in (500 T35, 2026-12-23): `make doc-checks`, every line of `make quick` but its engine build. The
+lines the two share are the target `_doc-checks`, which `_quick` runs too, so the gate gained no work by it. From 2026-12-24T00:33Z to
+18:14Z `make doc-checks` ran 84 times, 26 of them green, a median 34 s and 61 s at the 90th percentile, 52 minutes in all, read from the
+`doc-checks` Phase lines of the event logs (`<git common dir>/l7r-events/*.jsonl`).

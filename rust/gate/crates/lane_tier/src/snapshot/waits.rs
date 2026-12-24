@@ -30,8 +30,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_land_base::branches::STAGING;
+use l7r_gate_land_base::branches::{DEVELOP, STAGING};
 use l7r_lane::lane_log::promotion::WAITS;
+use l7r_lane::lane_log::tail::Rows;
 use l7r_lane::lane_log::{mooted, names, HandIn, Mentions};
 use serde_json::{json, Value};
 
@@ -91,15 +92,16 @@ pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
 // Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks, or one answering its repair ([`later`]), that `at`
 // holds and its revert does not; its repair answered moot; or `x` itself answered moot by change (`make repair-moot C=`): a change
 // held for the round arbiter has an ejection that names no repair, so there is none to moot, and without this only a later hand-in
-// of its tasks would answer it. A later hand-in ejected itself answers nothing, so the dependent goes on waiting until one stands.
+// of its tasks would answer it. A later hand-in ejected itself answers only where `develop` holds it still ([`Logs::stands`]); else
+// the dependent goes on waiting until one stands.
 fn answered(tree: &Path, t: &Logs, x: &str, revert: &str, repair: &str, at: &str) -> bool {
     if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
         return true;
     }
-    later(t, x, repair).any(|c| holds(tree, c, at) && !holds(tree, c, revert))
+    later(t, x, repair).any(|c| holds(tree, c, at) && !holds(tree, c, revert) && t.stands(tree, c))
 }
 
-// The later hand-ins that may repair `x`, none ejected: each sharing a task of `x`'s own hand-in, and each `done` line answering
+// The later hand-ins that may repair `x`, ejected ones with them: each sharing a task of `x`'s own hand-in, and each `done` line answering
 // `repair`, the eject's. The second is needed because a tier repair is handed in under its repair's id (`main r<n>`) and no task of
 // its own: it shares none with the change it repairs, and a change that was itself such a repair is no hand-in at all.
 fn later<'a>(t: &'a Logs, x: &'a str, repair: &'a str) -> impl Iterator<Item = &'a str> {
@@ -114,27 +116,33 @@ fn later<'a>(t: &'a Logs, x: &'a str, repair: &'a str) -> impl Iterator<Item = &
         .iter()
         .filter(move |l| !repair.is_empty() && l["event"] == "done" && l["repair_of"] == repair)
         .filter_map(|l| l["commit"].as_str());
-    shared
-        .chain(answering)
-        .filter(move |c| !names(c, x) && !t.index.ejected(c, t.lane))
+    shared.chain(answering).filter(move |c| !names(c, x))
 }
 
 // What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
 struct Logs<'a> {
     all: Vec<HandIn>,
-    pool: &'a [Value],
+    pool: &'a Rows,
     lane: &'a [Value],
     index: Mentions,
 }
 
 impl<'a> Logs<'a> {
-    fn new(pool: &'a [Value], lane: &'a [Value]) -> Self {
+    fn new(pool: &'a Rows, lane: &'a [Value]) -> Self {
         Self {
             all: log::hand_ins(pool),
             pool,
             lane,
             index: Mentions::new(lane),
         }
+    }
+
+    // Whether the hand-in `c` is still in: never ejected, or ejected with no revert on `staging` and held by `develop`. An eject never
+    // reverts what `develop` holds (`eject_revert/develop.rs`), so such a change's work is there for a dependent, its own red mended
+    // on top. One that `develop` lacks does not count: a prefix short of it lacks the work.
+    fn stands(&self, tree: &Path, c: &str) -> bool {
+        !self.index.ejected(c, self.lane)
+            || (revert_of(self.lane, c).is_none() && holds(tree, c, DEVELOP))
     }
 
     // What each change of `chain` was built on, and those of them all ejected since, each asked once.
@@ -177,7 +185,7 @@ pub(super) fn repaired(
     common: &Path,
     tree: &Path,
     chain: &[String],
-    pool: &[Value],
+    pool: &Rows,
     lane: &[Value],
 ) -> Vec<Repair> {
     let logs = Logs::new(pool, lane);
@@ -203,7 +211,7 @@ pub(super) fn repaired(
             };
             let repair = repair_of(lane, x);
             let found = later(&logs, x, &repair)
-                .filter(|c| !holds(tree, c, &revert))
+                .filter(|c| !logs.index.ejected(c, lane) && !holds(tree, c, &revert))
                 .filter_map(|c| at_of(c).filter(|j| *j > i))
                 .min();
             if let Some(j) = found {
@@ -223,22 +231,14 @@ pub(super) fn repaired(
 
 // The commits the `done` line of the hand-in `change` names its base held (`built_on`).
 #[must_use]
-pub fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
-    pool.iter()
-        .find(|l| {
-            l["event"] == "done"
-                && l["handed_in"] == true
-                && l["commit"].as_str().is_some_and(|c| names(change, c))
-        })
-        .map(|done| {
-            done["built_on"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_str)
-                .collect()
-        })
-        .unwrap_or_default()
+pub fn built_on<'a>(pool: &'a Rows, change: &str) -> Vec<&'a str> {
+    let hand_in = |l: &Value| {
+        l["event"] == "done"
+            && l["handed_in"] == true
+            && l["commit"].as_str().is_some_and(|c| names(change, c))
+    };
+    let row = pool.iter().position(hand_in);
+    row.map(|i| pool.built_on(i)).unwrap_or_default()
 }
 
 // The waits of the chain `develop`..`at`: each unreverted red change whose repair it lacks (`unreverted.rs`), waiting on itself,
@@ -248,7 +248,7 @@ pub(super) fn all(
     tree: &Path,
     at: &str,
     chain: &[String],
-    pool: &[Value],
+    pool: &Rows,
     lane: &[Value],
 ) -> Vec<Wait> {
     let logs = Logs::new(pool, lane);
@@ -304,7 +304,7 @@ pub(super) fn first(
     tree: &Path,
     at: &str,
     chain: &[String],
-    pool: &[Value],
+    pool: &Rows,
     lane: &[Value],
 ) -> Option<Wait> {
     let waits = all(common, tree, at, chain, pool, lane);

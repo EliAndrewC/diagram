@@ -72,13 +72,13 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
             return said;
         }
     }
-    let ran = Command::new(gate)
-        .args(["land", "--file-staged"])
+    let mut land = Command::new(gate);
+    land.args(["land", "--file-staged"])
         .env("COMMITTED", "1")
         .env_remove("MSG")
         .env_remove("FILES")
-        .current_dir(root)
-        .output();
+        .current_dir(root);
+    let ran = l7r_gate_core::spawn::output(&mut land);
     match ran {
         Ok(o) if o.status.success() => said.stdout.push_str(&String::from_utf8_lossy(&o.stdout)),
         ran => {

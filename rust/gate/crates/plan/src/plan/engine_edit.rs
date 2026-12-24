@@ -29,6 +29,7 @@ fn relative(path: &str, root: &str) -> Option<String> {
 }
 
 // `{"root", "path", "tool", "tool_input"}` on stdin: exit 0 for an engine edit that must wait, 1 otherwise.
+// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits
 pub(super) fn cli(stdin: &mut dyn Read) -> crate::Reply {
     let mut text = String::new();
     let _ = stdin.read_to_string(&mut text);

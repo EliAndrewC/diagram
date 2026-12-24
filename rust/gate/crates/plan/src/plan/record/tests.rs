@@ -9,6 +9,7 @@ use super::{
     arbiter_accept, derive_verdict, house_style, record, record_blocks, record_task, slim_record,
     Stop,
 };
+use crate::checks::scratch;
 
 fn read(dir: &std::path::Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap()).unwrap()
@@ -400,11 +401,16 @@ fn a_block_review_names_each_block_and_a_removal_leaves_the_record() {
 
 #[test]
 fn a_changed_decisions_block_owes_the_approach_answered_again() {
-    let dir = feature(
-        Some("# p\n\n### T05 Decisions\n\n**D1 - x.** first\n"),
-        None,
-    );
-    let root = dir.parent().unwrap().parent().unwrap().to_owned();
+    for home in ["243-x", "open/features/243-x"] {
+        owes_the_approach_again(home);
+    }
+}
+
+// The case above, its feature standing at `home` under `specs/`.
+fn owes_the_approach_again(home: &str) {
+    let root = scratch("plan-owes-again");
+    let first = "# p\n\n### T05 Decisions\n\n**D1 - x.** first\n";
+    let dir = super::super::tests::feature_at(&root, Some(first), None, home);
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(

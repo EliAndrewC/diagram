@@ -232,25 +232,22 @@ pub const PROCESS_RECORDS: [&str; 6] = [
     "docs/records/claims-triage-skips.jsonl",
 ];
 
-// Every own record of a conversion in feature directory `feature`, as paths from the tree's root under `specs/<feature>/`;
-// [`is_conversion_record`] knows them by the feature's name wherever its directory stands. The brief's opening check and the close-out's
-// diff check read this one list, so the two hold one scope. A directory of [`FEATURE_RECORD_DIRS`] ends in `/`.
+// Every own record of a conversion whose feature's directory is `dir`, that directory's path from the tree's root where it stands
+// ([`crate::features::spec_dir::rel`]), as paths from the root; [`is_conversion_record`] knows them by the feature's name in either
+// layout. The brief's opening check and the close-out's diff check read this one list, so the two hold one scope. A directory of
+// [`FEATURE_RECORD_DIRS`] ends in `/`.
 #[must_use]
-pub fn conversion_records(feature: &str) -> Vec<String> {
+pub fn conversion_records(dir: &str) -> Vec<String> {
     FEATURE_RECORDS
         .iter()
-        .map(|f| lookup::old_path(feature, f))
-        .chain(
-            FEATURE_RECORD_DIRS
-                .iter()
-                .map(|d| lookup::old_path(feature, &format!("{d}/"))),
-        )
+        .map(|f| format!("{dir}/{f}"))
+        .chain(FEATURE_RECORD_DIRS.iter().map(|d| format!("{dir}/{d}/")))
         .chain(PROCESS_RECORDS.iter().map(|p| (*p).to_owned()))
         .collect()
 }
 
-// Whether `path` (from the tree's root, a closing `/` ignored) is one of [`conversion_records`]`(feature)`: a record itself, a records
-// directory, or a file under one.
+// Whether `path` (from the tree's root, a closing `/` ignored) is one of the [`conversion_records`] of the feature named
+// `feature`, in either layout: a record itself, a records directory, or a file under one.
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');

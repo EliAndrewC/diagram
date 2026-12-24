@@ -4,7 +4,8 @@
   days: memory peaked at 59% of 10 GiB at four and 31% at three, and none ran out.
 - **Taken**: four as an interim default, `count_recorded`'s, a GUESS: the reading is of resources and says nothing of throughput, which
   integration bounded that night.
-- **Rejected**: staying at three until three, four and five are compared.
+- **Rejected**: staying at three until three, four and five are compared. Why the default moved before that comparison is unexplained:
+  the commit says only that four had fit the machine's memory and CPU, and calls it interim until 461 T35 sets the figure.
 - **Reopens**: 461 T35's comparison settles another figure.
 
 ## 2026-11-28: three, four or five builders (461 T35)
@@ -23,12 +24,50 @@
 - **Rejected**: the variables alone: at five trees the hooks kept to four and the sweep kept four trees' caches.
 - **Reopens**: a reader of the count is found that does not read the record.
 
-## 2026-12-07: which figure the decision states (481 T26)
+## 2026-11-30: the count kept filled is lowered to the sampler's step, the cap is not (461 T231, commit b384bac6d4)
 
-- **Weighed**: the decision's guard row, moved here word for word, said three; the code's default had been four since 2026-11-27.
-- **Taken**: four, the code's default and `count_recorded`'s.
-- **Rejected**: three, a figure the row had kept after the default moved.
-- **Reopens**: the default moves again.
+- **Weighed**: filling to the recorded count, which the session lowered by hand when another container was busy, against filling to a
+  count the sampler steps down and back up; and the pool's cap on the recorded count against the stepped one.
+- **Taken**: `filled_to_count` fills to the stepped count, read only while its sampler lives and never past the recorded count, and
+  `cap_follows_count` stays on the recorded count, for the reasons `why.md` gives.
+- **Rejected**: the sampler changing the recorded count itself: a commit in the clone at each step, and the ceiling lost. The cap on
+  the stepped count: a step would evict warm trees, whose first cold checks took 166 to 198 s, for a step of about ten minutes.
+- **Reopens**: of the last 50 landed tasks (a GUESS), those built while the count was stepped down are no smaller a share held up by
+  memory or a build wait than those built at the recorded count.
+
+## 2026-12-02: the stepped count bounds the trees held, at the handout (470 T66)
+
+- **Weighed**: where a stepped count is enforced: at the handout, at each build, or by the pool's cap. Nothing held a handout to it:
+  of 478 takes of 2026-12-01 and 12-02, 325 found the trees held at or past the count, and at a count of 2 the pool held 3.90.
+- **Taken**: `refused_at_count`, an owed repair passing. Replayed over those takes, the trees held at a count of 2 come to 2.13.
+- **Rejected**: a bound on builds running: the build slots bound them already, and a gate inside a run would hold a builder mid-task.
+  The cap lowered with the step: it refuses only trees not yet made. Briefs on `SCHED_OK` let past: they were 137 of the 325, and
+  that escape departs from the policy's pick, not from the count.
+- **Reopens**: of the last 50 landed tasks (a GUESS), a lane repair among them waited on the count.
+
+## 2026-12-02: each step down is owed back to the reading that took it (470 T61, T62)
+
+- **Weighed**: a step up only once every reading is calm, against one also where the reading that took the step has cleared.
+- **Taken**: both, in `stepped_by_sampler`, for the reason `why.md` gives.
+- **Rejected**: the all-calm step up alone: the readings are seldom calm together, and a step could stand for good.
+- **Reopens**: a step owed is still held an hour after its own reading cleared, no other reading holding the count down.
+
+## 2026-12-04: two readings may be reported and step nothing (470 T106, T119)
+
+- **Weighed**: whether the build-slot waits and the host's io go on stepping the count, for a trial of five builders judged on task
+  throughput alone, and after the host's io was measured against the builders' check and task times.
+- **Taken**: a knob for each, `slot-wait-report-only` and `host-io-report-only`, in `stepped_by_sampler`; both are off by default.
+- **Rejected**: the host's io line kept for all: over 43.5 hours the io was mostly this container's own, no builder was slower over the
+  line, and the step-downs sampled did not lower it.
+- **Reopens**: builders' checks or tasks are measured slower while the host's io is high, or a step down is measured to lower it.
+
+## 2026-12-16: memory steps the count only under a lowered limit (477 T631; 489 T76, 2026-12-18)
+
+- **Weighed**: a step down while the memory in use leaves no room for a compile, against none, and what a lowered memory limit asks.
+- **Taken**: none at the 10 GiB every count was measured at, and steps under a lower limit, in `stepped_by_sampler`.
+- **Rejected**: the step on memory in use at the whole limit: a builder held adds 0.10 GiB on the mean, while a reading's next five
+  minutes rose by up to 6.02 GiB, so no line on it bounds anything.
+- **Reopens**: the memory guard kills a process at the whole limit with the build slots within their number.
 
 ## 2026-12-17: the count no longer holds a Stop (477 T633)
 
@@ -41,8 +80,8 @@
 
 ## 2026-12-19: builders that compile nothing have their own count (497 T07, 497 T09)
 
-- **Weighed**: the GM's proposal in `specs/497-lane-builder-followups-6/request.md`, "builders set aside that cannot compile": the
-  builder count was held down by the memory and CPU of Rust builds, which a documents task never runs.
+- **Weighed**: the GM's proposal of 2026-12-19 (497 T07; `specs/497-lane-builder-followups-6/request.md`): the builder count was held
+  down by the memory and CPU of Rust builds, which a documents task never runs.
 - **Taken**: `light_counted_apart`, at none until nothing could build in such a tree (497 T07), then at two (497 T09).
 - **Rejected**: one count of 6 for every kind of task, where a full set of Rust builders holds a documents task back.
 - **Reopens**: Rust builds wait longer for a build slot with the light builders at work than before them.
@@ -55,12 +94,30 @@
   compiling each.
 - **Reopens**: the build caches no longer fit the disk.
 
+## 2026-12-21: a measurement takes a light tree (501 T23)
+
+- **Weighed**: a measurement told by its kind tag, as 497 T07 left it, against every measurement being light, as the GM ruled on
+  2026-12-21 (501 T23; `specs/501-lane-builder-followups-8/request/01-2026-12-19-a-feature-at-its-task-cap-is.md`), since neither a
+  measurement nor a documents task needs a compiler.
+- **Taken**: every measurement is light, in `light_counted_apart`, for the reason `why.md` gives.
+- **Rejected**: the kind tag deciding: a measurement filed `speed/` would be kept off the light trees and contend for the Rust builders.
+- **Reopens**: 501 T65 makes which tasks take a light tree a setting.
+
 ## 2026-12-23: no environment variable stands over the record (511 T23)
 
 - **Weighed**: the variables kept as an override, against the record alone; the light count had been a variable only.
 - **Taken**: `count_recorded` reads the record alone, and `light_counted_apart` has the setting `builders-light`.
 - **Rejected**: the override: a launcher raised both variables in its own shell and started builders past the recorded count.
 - **Reopens**: a program must run at a count the record cannot give it.
+
+## 2026-12-23: a step up goes the whole way (501 T67)
+
+- **Weighed**: one builder a gap, up as down, against the whole way once the cause has cleared. On 2026-12-22 the count took 51 minutes
+  from 3 to 8 after its memory limit was whole again.
+- **Taken**: the whole way, in `stepped_by_sampler`; the knob `step-up-builders` bounds one climb where it is not 0.
+- **Rejected**: one builder a gap, which held places empty until the count was overridden by hand.
+- **Reopens**: a climb of two or more is undone by a step down on the same reading within twenty minutes, twice over the last 50
+  landed tasks (a GUESS).
 
 ## 2026-12-24: the decision in the new layout (523 T08)
 
@@ -72,3 +129,13 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T12-41-55Z/`: 2026-12-23T01:03Z to 2026-12-24T12:41Z, the recorded count at 5 when it ended. Hand-ins an hour 14.16 at
     five trees held, 14.96 at six, 10.48 at seven and 7.78 at nine; memory peaked at 74%, 87%, 93% and 95% of the 10 GiB cap.
+
+## 2026-12-24: the sampler's steps and the handout's refusal are this decision's (523 T94)
+
+- **Weighed**: whose the two behaviors are: this decision's, `POOL_TREES_KEPT_BUSY`'s, `BUILDER_TREES_FROM_POOL`'s, or an ident of their own.
+- **Taken**: this decision, as `stepped_by_sampler` and `refused_at_count`. Both are weighed together with the count: a step is a
+  change of the count for what the machine carries now, and the refusal is what makes the count a limit.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it keeps a free tree from standing idle, reads the refusal so as to offer no pick the handout would
+  refuse, and would stand unchanged at another count or with no step. `BUILDER_TREES_FROM_POOL`: it says where a tree comes from and
+  which are dropped, by the recorded count. An ident of their own: one here fits.
+- **Reopens**: either behavior comes to rest on something other than what the machine carries.

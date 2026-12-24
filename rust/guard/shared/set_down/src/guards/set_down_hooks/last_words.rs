@@ -144,6 +144,7 @@ impl Kept for Read {
 }
 
 // [`Read`] of the transcript at `path`, a line at a time from its start.
+// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order
 pub(super) fn read_in_order(path: &Path, me: &str) -> std::io::Result<Read> {
     let mut reader = BufReader::new(File::open(path)?);
     let mut read = Read::default();

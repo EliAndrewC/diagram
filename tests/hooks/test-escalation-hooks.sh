@@ -3,7 +3,7 @@
 # Run: tests/hooks/test-escalation-hooks.sh   (exit 0 = all green)
 #
 # Every case drives the REAL hook with a REAL payload, because a grep proves a call site exists and
-# not that it fires - the rule `tests/tooling/test_guard_firing_log.py` was written to enforce.
+# not that it fires.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

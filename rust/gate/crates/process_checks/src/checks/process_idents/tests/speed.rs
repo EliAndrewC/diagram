@@ -8,7 +8,7 @@ use serde_json::json;
 use super::super::{judge, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, run, with};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 // The tree-wide calls asked since the last take, `what`'s counted, and the count cleared.
 fn taken(what: &str) -> usize {

@@ -64,6 +64,7 @@ mod rewrite;
 mod rules;
 mod settings;
 mod specs_alone;
+mod streamed;
 mod summary;
 mod tested;
 mod untested;
@@ -422,7 +423,7 @@ fn delta(root: &Path) -> Outcome {
         .unwrap_or_else(|| judge(root, &l7r_gate_core::record::bundle::today(), None));
     let exits = exits::changed(root);
     let bare = exits::bare(root, &exits);
-    let tests = l7r_gate_core::test_files::of(root, &files);
+    let tests = l7r_gate_comments::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
     let (mut mine, rest): (Vec<&String>, Vec<&String>) = verdict
         .problems

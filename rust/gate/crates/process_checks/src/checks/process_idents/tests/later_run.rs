@@ -9,7 +9,7 @@ use super::super::review::bundle_text;
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::run;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 // The previous run of `NEW_RULE` at `root`: its bundle written under the git directory's `l7r-process-format/OLD/`, and a verdict
 // naming it, whose path is returned.

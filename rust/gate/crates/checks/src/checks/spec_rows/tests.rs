@@ -24,6 +24,7 @@ fn said(now: &str, then: &str) -> Vec<String> {
     brought(now, then, DIR)
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main.
 #[test]
 fn each_row_s_new_finding_is_said_at_its_path_in_the_tree() {
     let clean = "# Plan\n\n### T01 (a)\n\nsee research/questions/0001-here.html\n";

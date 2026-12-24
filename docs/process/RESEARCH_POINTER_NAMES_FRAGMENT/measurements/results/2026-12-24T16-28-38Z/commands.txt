@@ -1,0 +1,9 @@
+# at d0bcd717ff, 2026-12-24T16:28Z
+scripts/gates/l7r-gate.sh check research-pointers .             # exit 1, one finding
+scripts/gates/l7r-gate.sh check research-pointers --selftest    # ok
+A=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/attempts    # 5,876 logs, 2026-12-02 to 2026-12-24
+grep -lE 'pointers to the research that do not resolve' $A/*    # whole batches check-<n>.log counted; -p<k>, -develop and lane-* logs left out
+# for each, the line refused, read by hand:
+grep -hoE '[A-Za-z0-9_./-]+:[0-9]+: `[^`]{3,90}` - [a-z ]{3,40}' <log>
+git grep -oE '(^|[^A-Za-z0-9_.-])research/questions/[0-9]{4}-[^ "`)]*\.html' -- . | wc -l
+git grep -oE 'research/contents\.json#[a-z0-9-]+' -- . | wc -l

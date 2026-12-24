@@ -16,7 +16,6 @@ use serde_json::Value;
 use super::super::super::tests::has;
 use super::super::staged::{BETWEEN, HAND_IN_TRIES};
 use super::super::{none as clear, run};
-use super::on_git;
 use super::phases::{named, steps_of};
 use super::{done, handed, holds, landed, nothing_done, pool, DONE, SCRATCH};
 
@@ -292,7 +291,6 @@ fn moved(root: &Path, path: &str) {
 // laid onto the first.
 #[test]
 fn a_filing_that_takes_the_swap_costs_the_swap_alone() {
-    on_git();
     let (_dir, root, t01, _t02) = two("staged-filing");
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let calls = Rc::new(Cell::new(0));
@@ -446,7 +444,6 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
 // asked; a tree started at `origin` keeps the knob's own base.
 #[test]
 fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
-    on_git();
     let (_dir, root, t01, t02) = two("staged-start-develop");
     let common = root.join(".git");
     let at = |tree: &Path, start: &str| {

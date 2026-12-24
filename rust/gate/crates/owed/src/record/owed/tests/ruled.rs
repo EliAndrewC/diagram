@@ -57,6 +57,7 @@ fn owed(root: &std::path::Path) -> Vec<String> {
         .collect()
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     let root = record("owed-ruled");
@@ -134,6 +135,7 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     assert!(logged.unwrap().next().is_some());
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn a_unit_edited_since_its_ruling_stays_owed() {
     let root = record("owed-ruled-edited");
@@ -176,6 +178,7 @@ fn a_unit_edited_since_its_ruling_stays_owed() {
         .contains("no commit stands at or before the ruling"));
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn no_ruling_of_the_queue_answers_nothing() {
     let root = record("owed-ruled-none");

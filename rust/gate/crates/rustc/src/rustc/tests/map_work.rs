@@ -14,7 +14,7 @@ fn clone(state: &str) -> l7r_base::tempdir::TempDir {
         std::fs::write(root.join(dir).join("Cargo.toml"), "[package]\n").unwrap();
         std::fs::write(root.join(dir).join("src/lib.rs"), "// x\n").unwrap();
     }
-    std::fs::create_dir_all(root.join(".git")).unwrap();
+    super::fakes::held(&root);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let body = format!("{{\"map-work\": {{\"state\": \"{state}\", \"why\": \"w\"}}}}");
     std::fs::write(root.join("docs/settings/switches.json"), body).unwrap();

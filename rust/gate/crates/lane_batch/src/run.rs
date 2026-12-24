@@ -155,7 +155,7 @@ pub fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
         .and_then(|d| Some(d.file_name()?.to_string_lossy().into_owned()))
         .ok_or_else(|| {
             format!(
-                "lane: batch {id}: no single specs/{feature}-* directory in the lane's tree {}",
+                "lane: batch {id}: no single feature {feature} in the lane's tree {}",
                 tree.display()
             )
         })

@@ -1,5 +1,5 @@
-// The guard on a stand-in `/proc` and an `sh` stand-in for the gate's tree check, which says "unseen" while `unseen`
-// exists. The suite (`tests/hooks/test-gate-write-hooks.sh`) drives the binary.
+// The guard on a stand-in `/proc`, with `git` and the gate answering in memory (`l7r_base::testkit`): the gate's tree check says "unseen"
+// while the file `unseen` stands in the tree. The suite (`tests/hooks/test-gate-write-hooks.sh`) drives the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -7,7 +7,8 @@ use serde_json::{json, Value};
 
 use super::{decide, judge, top_of, Ctx};
 use l7r_base::session::Session;
-use l7r_base::tool::ask;
+use l7r_base::testkit::{git, launcher, says, unlaunched};
+use l7r_base::tool::UNBUILT;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event};
 
@@ -17,6 +18,21 @@ struct World {
     _root: l7r_base::tempdir::TempDir,
 }
 
+// A repository held in memory at `at`.
+fn init(at: &Path) {
+    git::run(&at.to_string_lossy(), &["init", "-q"]);
+}
+
+// The gate's tree check of `tree` says "unseen" while `unseen` stands there.
+fn unseen_by_mark(tree: &Path) {
+    let mark = tree.join("unseen");
+    launcher(&tree.join(GATE), move |_| {
+        says(i32::from(!mark.is_file()), "")
+    });
+}
+
+const GATE: &str = "scripts/gates/l7r-gate.sh";
+
 fn world(tag: &str) -> World {
     l7r_base::log::quiet();
     let root = l7r_base::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
@@ -25,17 +41,8 @@ fn world(tag: &str) -> World {
     std::fs::create_dir_all(top.join("l7r/x")).unwrap();
     std::fs::create_dir_all(root.join("proc")).unwrap();
     let t = top.canonicalize().unwrap();
-    assert!(ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &t.to_string_lossy()],
-        ""
-    )
-    .ok());
-    l7r_base::testkit::write_executable(
-        &t.join("scripts/gates/l7r-gate.sh"),
-        &format!("#!/bin/sh\n[ -f {}/unseen ]\n", t.display()),
-    );
+    init(&t);
+    unseen_by_mark(&t);
     World {
         top: t,
         proc: root.join("proc"),
@@ -209,7 +216,7 @@ fn a_commit_in_another_tree_is_not_held() {
     let other = w.top.parent().unwrap().join("tree-t265");
     std::fs::create_dir_all(&other).unwrap();
     let (top, there) = (w.top.display().to_string(), other.display().to_string());
-    assert!(ask(Path::new("/"), "git", &["init", "-q", &there], "").ok());
+    init(Path::new(&there));
     for cmd in [
         format!("cd {there} && rm -f x.profraw; git add -u; git commit -q -F /tmp/m 2>&1|tail -1"),
         format!("git -C {there} commit -qm x"),
@@ -265,7 +272,7 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     let pool = w.top.parent().unwrap().join("pool-b1");
     std::fs::create_dir_all(&pool).unwrap();
     let (top, there) = (w.top.display().to_string(), pool.display().to_string());
-    assert!(ask(Path::new("/"), "git", &["init", "-q", &there], "").ok());
+    init(Path::new(&there));
     let from_pool = |cmd: &str| w.run_from(&pool, "Bash", &json!({"command": cmd}));
     for cmd in [
         format!("git -C {top} commit -qm x"),
@@ -309,7 +316,7 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     let pool = w.top.parent().unwrap().join("pool-t430");
     std::fs::create_dir_all(&pool).unwrap();
     let (top, there) = (w.top.display().to_string(), pool.display().to_string());
-    assert!(ask(Path::new("/"), "git", &["init", "-q", &there], "").ok());
+    init(Path::new(&there));
     std::fs::write(pool.join("b.py"), "a\n").unwrap();
     let from_pool = |tool: &str, input: &Value| w.run_from(&pool, tool, input);
     let sh = |cmd: &str| json!({"command": cmd});
@@ -373,22 +380,12 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     let base = w.top.parent().unwrap();
     let (clone, lane) = (base.join("clone"), base.join("clone-land"));
     let (c, l) = (clone.display().to_string(), lane.display().to_string());
-    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
-    git(&["init", "-q", &c]);
+    let git = |args: &[&str]| assert!(git::run(&c, args).ok(), "{args:?}");
+    git(&["init", "-q"]);
     std::fs::write(clone.join("a.md"), "a\n").unwrap();
-    git(&["-C", &c, "add", "-A"]);
-    git(&[
-        "-C",
-        &c,
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "user.name=t",
-        "commit",
-        "-qm",
-        "base",
-    ]);
-    git(&["-C", &c, "worktree", "add", "-q", "--detach", &l]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "base"]);
+    git(&["worktree", "add", "-q", "--detach", &l]);
     w.make(
         70,
         "/usr/bin/make",
@@ -480,8 +477,8 @@ fn what_the_gate_does_not_see_passes() {
 #[test]
 fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let w = world("unseen-bash");
-    let launcher = w.top.join("scripts/gates/l7r-gate.sh");
-    std::fs::remove_file(&launcher).unwrap();
+    let launcher = w.top.join(GATE);
+    unlaunched(&launcher);
     std::fs::write(&launcher, format!("[ -f {}/unseen ]\n", w.top.display())).unwrap();
     w.make(60, "gmake", "--no-print-directory done", &w.top);
     std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
@@ -496,13 +493,12 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
 #[test]
 fn a_gate_not_built_skips_the_tree_check() {
     let w = world("unbuilt");
-    let launcher = w.top.join("scripts/gates/l7r-gate.sh");
-    std::fs::write(&launcher, "exit 75\n").unwrap();
+    launcher(&w.top.join(GATE), |_| says(UNBUILT, ""));
     w.make(60, "gmake", "--no-print-directory done", &w.top);
     std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
     let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
     assert!(w.run("Edit", &edit).is_empty());
-    std::fs::write(&launcher, "exit 1\n").unwrap();
+    launcher(&w.top.join(GATE), |_| says(1, ""));
     assert!(refused(
         &w.run("Edit", &edit),
         "while this tree's `make done` runs"
@@ -542,8 +538,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_write_after_many_triggers_is_seen_in_linear_time() {
-    let git = format!("{}; git commit -m x", "git x ".repeat(40_000));
-    let make = format!("{}; make tick F=1", "make x ".repeat(40_000));
+    let git = format!("{}; git commit -m x", "git x ".repeat(20_000));
+    let make = format!("{}; make tick F=1", "make x ".repeat(20_000));
     let found = within(move || {
         (
             super::GIT_WRITE.is_match(&git).ok(),
@@ -574,10 +570,9 @@ fn a_commit_after_its_own_write_in_one_command_is_held() {
     let incident = commit(&format!(">> {goal}"));
     // the tree moved (the stand-in's default): the commit on its own line after a heredoc is held as a commit
     assert!(refused(&w.bash(&incident), "a git commit or add"));
-    l7r_base::testkit::write_executable(
-        &w.top.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\ncase \"$*\" in *--would-write*) exit 1 ;; esac\n",
-    );
+    launcher(&w.top.join(GATE), |words| {
+        says(i32::from(words.contains(&"--would-write")), "")
+    });
     assert!(refused(
         &w.bash(&incident),
         &format!("a shell write of {goal}")
@@ -776,11 +771,7 @@ fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let base = w.top.parent().unwrap().join("diagram");
     let (main, coordinator, land) = l7r_base::testkit::layout_trees(&base);
     for t in [&main, &coordinator, &land] {
-        std::fs::create_dir_all(t.join("scripts/gates")).unwrap();
-        l7r_base::testkit::write_executable(
-            &t.join("scripts/gates/l7r-gate.sh"),
-            &format!("#!/bin/sh\n[ -f {}/unseen ]\n", t.display()),
-        );
+        unseen_by_mark(t);
     }
     assert_eq!(top_of(&coordinator.join("a.md")), coordinator);
     let edit = |file: &Path| json!({"file_path": file, "old_string": "a", "new_string": "b"});

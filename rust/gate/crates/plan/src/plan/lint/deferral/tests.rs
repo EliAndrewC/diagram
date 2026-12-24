@@ -246,11 +246,23 @@ fn an_item_12_ends_at_an_html_comment() {
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
+    // the flat layout, the new one, and a tree with one half moved
+    for (own, next, shut) in [
+        ("", "", ""),
+        ("open/features", "open/features", "closed/features"),
+        ("", "open/features", "closed/features"),
+    ] {
+        read_from_its_tasks(own, next, shut);
+    }
+}
+
+// The case above, each feature standing in its folder under `specs/`.
+fn read_from_its_tasks(own: &str, next: &str, shut: &str) {
     let root = scratch("deferral-successor");
     let specs = root.join("specs");
-    let own = specs.join("477-capped");
-    let next = specs.join("489-followups");
-    let shut = specs.join("476-closed");
+    let own = specs.join(own).join("477-capped");
+    let next = specs.join(next).join("489-followups");
+    let shut = specs.join(shut).join("476-closed");
     for (dir, tasks) in [
         (&own, "- [ ] T750 the close\n- [x] T700 ticked\n"),
         (
@@ -328,4 +340,36 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
     ));
     let want = "489 T15 is not an open task";
     assert!(got.len() == 1 && got[0].contains(want), "{got:?}");
+}
+
+// A feature in the closed folder is closed whatever its Status line says, and a number two directories carry is refused as that.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
+#[test]
+fn a_deferral_to_the_closed_folder_or_a_shared_number_is_refused() {
+    let root = scratch("deferral-folders");
+    let own = root.join("specs/open/features/477-capped");
+    for d in [
+        "open/features/477-capped",
+        "closed/features/476-shut",
+        "196-a",
+        "open/features/196-b",
+    ] {
+        let dir = root.join("specs").join(d);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("tasks.md"), "- [ ] T5 a\n- [ ] T6 b\n").unwrap();
+    }
+    let b = boxes(&own);
+    for (id, says) in [
+        ("476 T5", "476 T5 is in a closed feature"),
+        (
+            "196 T5",
+            "196 T5 has a feature number that more than one directory carries",
+        ),
+    ] {
+        let s = sec(&format!(
+            "- The pause leaks. Not fixed here: outside the files. Filed as {id}; lands before T6."
+        ));
+        let got = words(&unformed(&s, &b));
+        assert!(got.len() == 1 && got[0].contains(says), "{id}: {got:?}");
+    }
 }

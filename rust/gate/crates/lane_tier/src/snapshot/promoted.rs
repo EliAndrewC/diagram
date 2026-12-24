@@ -21,7 +21,7 @@ pub const EVENT: &str = "promoted";
 
 // Whether `develop`'s move `from` -> `to` promoted a hand-in main does not hold that owns a task id (the module's doc).
 fn promoted(t: &Tier, tree: &Path, (from, to): (&str, &str)) -> Result<bool, String> {
-    let hand_ins = log::hand_ins(&log::lines_of(&t.common.join(l7r_base::names::POOL_LOG)));
+    let hand_ins = log::hand_ins(&log::pool(t.common));
     let on = direct::on_chain(t.common, &chain(tree, from, to), &hand_ins);
     let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
     let held = match branches::tip(tree, MAIN)? {

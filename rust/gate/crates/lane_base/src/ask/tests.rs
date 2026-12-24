@@ -33,6 +33,47 @@ fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
     }
 }
 
+// What a `make task-add` hands down and an escape are no runner's, whatever their names; its settings and the machine's are.
+#[test]
+fn a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept() {
+    let words = [
+        "PROCEDURE",
+        "KIND",
+        "TITLE",
+        "BLOCKING",
+        "PRIORITY",
+        "TASK_KIND",
+        "SPECIFY_FEATURE",
+        "COORDINATOR_EDIT_OK",
+        "TIER",
+        "A_TARGET_S_NEXT_WORD",
+        "MAKEFLAGS",
+        "L7R_MAKE_GOAL",
+    ];
+    let kept = [
+        "PATH",
+        "HOME",
+        "CLAUDE_CONFIG_DIR",
+        "GIT_CONFIG_COUNT",
+        "LANE_IDLE_S",
+        "L7R_BUILD_SLOT_DIR",
+        "HAND_IN_BASE",
+        "DELIBERATE_STOP_REMIND_S",
+        "GUARD_LOG_DIR",
+        "HTTPS_PROXY",
+        "no_proxy",
+    ];
+    let mut c = Command::new("make");
+    no_words_of(&mut c, words.iter().chain(&kept).map(Into::into));
+    let removed = |k: &str| c.get_envs().any(|(n, v)| n == k && v.is_none());
+    for k in words {
+        assert!(removed(k), "{k}");
+    }
+    for k in kept {
+        assert!(!removed(k), "{k}");
+    }
+}
+
 #[test]
 fn an_outcome_is_the_exit_and_both_streams_and_a_start_that_failed_its_error() {
     let ran = Command::new("sh")

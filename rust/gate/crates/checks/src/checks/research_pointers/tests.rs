@@ -21,6 +21,7 @@ fn run(dir: &std::path::Path) -> super::Outcome {
     cli(&[dir.display().to_string()])
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main.
 #[test]
 fn the_self_test_passes() {
     assert!(cli(&["--selftest".to_owned()])
@@ -33,6 +34,8 @@ fn a_tree_with_no_record_has_no_pointers_to_be_wrong_about() {
     assert_eq!(run(&repo("norec")).code, 0);
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.source_named.
 #[test]
 fn a_bad_pointer_is_named_with_its_file_and_line() {
     let dir = repo("bad");
@@ -50,6 +53,8 @@ fn a_bad_pointer_is_named_with_its_file_and_line() {
         .contains("docs/a.md:2: `research/questions/0499-gone.html` - no such question file"));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused.
 #[test]
 fn a_fixture_names_its_own_record_refusal_data_is_data_and_a_landed_spec_keeps_history() {
     let dir = repo("kinds");
@@ -64,6 +69,7 @@ fn a_fixture_names_its_own_record_refusal_data_is_data_and_a_landed_spec_keeps_h
     assert!(run(&dir).stderr.contains("tests/y.py:1:"));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked.
 #[test]
 fn quotations_source_blocks_and_exempt_files_are_not_read() {
     let dir = repo("quoted");
@@ -84,6 +90,7 @@ fn quotations_source_blocks_and_exempt_files_are_not_read() {
 
 // The records a feature's sessions write name a page still in its checks: on 2026-12-23 one line of 513's handoff turned a correctness
 // batch red. A feature's own documents, and a file of the same name elsewhere, are still asked.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked.
 #[test]
 fn a_features_briefs_and_arbiter_rows_may_name_a_page_not_landed() {
     let dir = repo("records");
@@ -131,6 +138,7 @@ fn a_long_list_is_cut_at_sixty() {
     assert!(run(&dir).stderr.ends_with("  ... and 1 more\n"));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused.
 #[test]
 fn a_line_with_no_pointer_but_an_old_number_is_still_asked() {
     let dir = repo("number");
@@ -144,6 +152,7 @@ fn a_line_with_no_pointer_but_an_old_number_is_still_asked() {
     assert_eq!(refused.stderr.matches("docs/a.md:1:").count(), 1);
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused.
 #[test]
 fn a_record_with_no_moved_files_has_no_old_names_to_refuse() {
     let dir = repo("nomap");
@@ -158,6 +167,7 @@ fn a_record_with_no_moved_files_has_no_old_names_to_refuse() {
     assert_eq!(run(&dir).code, 0);
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused.
 #[test]
 fn a_full_rendering_page_is_found_and_an_unknown_one_names_the_contents() {
     let dir = repo("rendering");
@@ -200,6 +210,7 @@ fn the_alternation_puts_a_longer_name_first() {
 
 // A crate's `research/` directory, a site's, is no pointer into the record; a path from the repository's root, absolute, relative, from a
 // worktree, through a variable or on its GitHub page, still is. The rows are the self-test's own, its last six.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.root_read.
 #[test]
 fn only_a_path_from_the_repository_root_is_a_pointer() {
     let (forms, mapping) = super::own_record();
@@ -212,6 +223,7 @@ fn only_a_path_from_the_repository_root_is_a_pointer() {
 }
 
 // The download list's parts folder is a current directory of the record, never a retired page directory.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused.
 #[test]
 fn the_download_lists_parts_folder_is_a_current_directory() {
     let dir = repo("todownload");

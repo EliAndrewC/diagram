@@ -7,12 +7,18 @@
     }
   ],
   "named_by": [
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/audits/citation-trials/523-T15.md",
+    "docs/process/claims-index.json",
     "docs/process/performance-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
+    "docs/records/review-ledger/2026-12-117.md",
+    "docs/records/review-ledger/2026-12-118.md"
   ],
   "names": [
     {
@@ -61,10 +67,18 @@
     },
     {
       "file": "docs/process/PERF_AB_QUICK_FIRST/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/why.md",
       "name": "docs/process/performance-checklist.md"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PERF_AB_QUICK_FIRST.quick_first"
+    },
     {
       "file": "docs/process/performance-checklist.md",
       "rule": "PERF_AB_QUICK_FIRST.quick_first"

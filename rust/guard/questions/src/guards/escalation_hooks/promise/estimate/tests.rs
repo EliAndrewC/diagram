@@ -93,3 +93,52 @@ fn a_bare_escape_is_held() {
     let got = stop(&d, "6 to 12 hours left.\nESTIMATE_OK:").unwrap();
     assert!(got.starts_with("ESTIMATE_OK WITH NO REASON"), "{got}");
 }
+
+// Each branch of each pattern still matches through its word check.
+#[test]
+fn each_branch_of_an_estimate_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(
+        &super::RANGE,
+        &[
+            "6 to 12 hours",
+            "6-12h",
+            "1.5 - 3 hrs",
+            "between 6 and 12 more hours",
+            "6 to 12 more  H",
+            "2 to 3 hr",
+        ],
+    );
+    matched(
+        &super::LEFT,
+        &[
+            "left",
+            "remaining",
+            "remains",
+            "until",
+            "done",
+            "to go",
+            "finished",
+            "complete",
+            "completion",
+            "rest of",
+            "outstanding",
+        ],
+    );
+    matched(
+        &super::SPENT,
+        &["took", "spent", "lasted", "ran for", "waited"],
+    );
+    matched(
+        &super::REMAINS,
+        &[
+            "left",
+            "remaining",
+            "to go",
+            "to do",
+            "outstanding",
+            "still open",
+            "not yet",
+        ],
+    );
+}

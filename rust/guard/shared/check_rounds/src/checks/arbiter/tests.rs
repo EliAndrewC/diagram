@@ -217,7 +217,7 @@ fn a_held_gate_and_a_batch_are_told_apart() {
             "round:e|q:5@3 (feature 000-other)"
         ]
     );
-    // a record check's round follows its unit: another feature's holds that unit's dispatch and joins the batch
+    // a record check's round follows its unit: another feature's holds that unit's dispatch, and is batched where it is named
     owe(
         &d,
         &json!({"round:record-format|q:7@3": {"kind": "round", "unit": "record-format|q:7", "feature": "000-other"}}),
@@ -227,7 +227,9 @@ fn a_held_gate_and_a_batch_are_told_apart() {
         blocking(&d, "record-format|q:7", false),
         ["round:record-format|q:7@3"]
     );
-    assert_eq!(batch_triggers(&d, &[]), ["round:record-format|q:7@3"]);
+    assert!(batch_triggers(&d, &[]).is_empty());
+    let named = ["round:record-format|q:7@3".to_owned()];
+    assert_eq!(batch_triggers(&d, &named), named);
     owe(
         &d,
         &json!({
@@ -263,6 +265,7 @@ fn a_held_gate_and_a_batch_are_told_apart() {
     );
     let many = refusal(&batch, Some(&d));
     assert!(many.starts_with("3 round triggers are owed together ("));
+    assert!(many.contains("make arbiter-bundle BATCH=1 TRIGGERS=\"round:c|q:1@3\", dispatch"));
     assert!(refusal(&batch, None).starts_with("a tripwire"));
     let lone = refusal(&["reversal:a".to_owned()], None);
     assert!(lone.starts_with("a tripwire"));

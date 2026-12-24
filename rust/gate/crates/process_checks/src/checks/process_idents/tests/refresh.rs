@@ -5,7 +5,7 @@
 use super::super::{refresh_refs, refresh_work, refs_stand, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, GOOD};
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, git, held as repo, put};
 
 fn refs(root: &std::path::Path, name: &str) -> String {
     std::fs::read_to_string(root.join(format!("{DIR}/{name}/refs.json"))).unwrap()
@@ -190,12 +190,7 @@ fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
     let stood = (refs(&root, "GONE_RULE"), refs(&root, "DRAFT_RULE"));
     // a committed path removed from the index (`git rm`; a file gone from the tree alone stays listed, as the scan lists it), and a
     // draft in DRAFT_RULE's own directory: both held
-    let rm = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&*root)
-        .args(["rm", "-q", "rust/a.rs"])
-        .status();
-    assert!(rm.unwrap().success());
+    git(&root, &["rm", "-q", "rust/a.rs"]);
     put(
         &root,
         &format!("{DIR}/DRAFT_RULE/draft.md"),

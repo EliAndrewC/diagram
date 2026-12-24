@@ -30,11 +30,13 @@ fn world(tag: &str) -> World {
         std::fs::create_dir_all(d).unwrap();
     }
     std::fs::write(root.join("yes"), "").unwrap();
-    std::fs::write(
-        root.join("tree/scripts/gates/l7r-gate.sh"),
-        format!("[ -f {}/yes ]\n", root.display()),
-    )
-    .unwrap();
+    // the gate's `plan engine-edit`: yes while the file `yes` stands
+    let yes = root.join("yes");
+    let script = root.join("tree/scripts/gates/l7r-gate.sh");
+    std::fs::write(&script, "").unwrap();
+    l7r_base::testkit::launcher(&script, move |_| {
+        l7r_base::testkit::says(i32::from(!yes.is_file()), "")
+    });
     World {
         clone: clone.canonicalize().unwrap(),
         sub,
@@ -123,6 +125,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn an_engine_edit_waits_for_a_running_review() {
     let w = world("review");
@@ -138,6 +141,7 @@ fn an_engine_edit_waits_for_a_running_review() {
     assert!(!refused(&got, "stalled"));
 }
 
+// Asserts REVIEWED_TREE_FROZEN.review_unfinished.
 #[test]
 fn a_finished_stopped_or_unrelated_agent_does_not_freeze_it() {
     let w = world("finished");
@@ -158,6 +162,7 @@ fn a_finished_stopped_or_unrelated_agent_does_not_freeze_it() {
     assert!(w.edit(&f).is_empty());
 }
 
+// Asserts REVIEWED_TREE_FROZEN.stalled_stopped_first.
 #[test]
 fn a_stalled_review_is_named_with_its_ack() {
     let w = world("stalled");
@@ -182,6 +187,7 @@ fn a_stalled_review_is_named_with_its_ack() {
     assert_eq!(live_reviews(Path::new("/no/such"), 300).len(), 0);
 }
 
+// Asserts REVIEWED_TREE_FROZEN.roll_freezes_tree.
 #[test]
 fn a_roll_in_this_clone_freezes_it_and_one_elsewhere_does_not() {
     let w = world("roll");
@@ -198,6 +204,7 @@ fn a_roll_in_this_clone_freezes_it_and_one_elsewhere_does_not() {
     assert_eq!(live_rolls(&w.ctx().procs, &w.clone).len(), 1);
 }
 
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn what_is_not_the_guards_business_passes() {
     let w = world("pass");
@@ -233,6 +240,7 @@ fn what_is_not_the_guards_business_passes() {
 }
 
 // A review that reads its own review tree holds only an edit inside that tree; one with no tree on record holds every tree.
+// Asserts REVIEWED_TREE_FROZEN.own_tree_alone.
 #[test]
 fn a_review_reading_its_own_tree_holds_that_tree_alone() {
     let w = world("tree");
@@ -250,6 +258,7 @@ fn a_review_reading_its_own_tree_holds_that_tree_alone() {
     assert!(held, "a review naming no tree holds the clone: {got:?}");
 }
 
+// Asserts REVIEWED_TREE_FROZEN.roll_freezes_tree.
 #[test]
 fn a_roll_in_the_clone_still_freezes_it_under_a_tree_reading_review() {
     let w = world("treeroll");
@@ -263,6 +272,7 @@ fn a_roll_in_the_clone_still_freezes_it_under_a_tree_reading_review() {
     assert!(held, "{got:?}");
 }
 
+// Asserts REVIEWED_TREE_FROZEN.own_tree_alone.
 #[test]
 fn a_prompt_naming_no_usable_tree_holds_every_tree() {
     let w = world("notree");
@@ -330,11 +340,13 @@ fn a_prompt_naming_no_usable_tree_holds_every_tree() {
 
 // The engine-edit question rides on an earlier gate call's proof of freshness in the same hook process, since an edit's other
 // guards ask the same launcher: after a call through it exited 0, the next is handed `L7R_GATE_FRESH`.
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     let w = world("fresh");
     l7r_base::env::set("L7R_GATE_TARGET", "/t504-target");
     let launcher = w.root.join("tree/scripts/gates/l7r-gate.sh");
+    l7r_base::testkit::unlaunched(&launcher);
     std::fs::write(
         &launcher,
         "[ \"$1\" = warm ] || [ \"${L7R_GATE_FRESH:-}\" = /t504-target/tool/l7r-gate ]\n",
@@ -350,6 +362,7 @@ fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
 // The develop branch layout: the main checkout holds the common directory, every tree stands under `.worktrees/`, and the registry
 // names the coordinator's. A review reading `.worktrees/review` holds that tree alone, and the coordinator's stays free. A `.git`
 // file that names no `gitdir:` resolves to no common directory, so its tree is no worktree and its review holds every tree.
+// Asserts REVIEWED_TREE_FROZEN.own_tree_alone.
 #[test]
 fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     let w = world("layout");
@@ -394,6 +407,7 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
 // An agent whose `meta.json` gives a type no map review has is read once and kept in the session's `engine-freeze-settled`, since a
 // meta's type never changes and a long session has thousands. A review's meta is read every time, finished or not: a finished
 // review may be resumed.
+// Asserts REVIEWED_TREE_FROZEN.review_unfinished.
 #[test]
 fn a_settled_agent_s_meta_is_read_once() {
     let w = world("settled");

@@ -4,7 +4,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_lane::owed_due;
 use serde_json::json;
@@ -67,7 +67,7 @@ fn item(note: &str, when: &str) -> serde_json::Value {
 // session has seen it and the Stop rule names it hourly, nor does one dated later.
 #[test]
 fn an_owed_item_coming_due_wakes_the_wait_once() {
-    let t = TempDir::new("lane-wake-owed-due");
+    let t = told::dir("lane-wake-owed-due");
     let c = t.path();
     // 1000 s is 00:16:40; the second item is due at 00:20, the 40th sleep (1200 s)
     let rows = [
@@ -91,7 +91,7 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
 #[test]
 fn the_wait_reads_the_coordinator_s_tree() {
     use l7r_base::builder_pool::{self, Tree, COORDINATOR};
-    let t = TempDir::new("lane-wake-pool-tree");
+    let t = told::dir("lane-wake-pool-tree");
     let common = t.path().join("repo").join(".git");
     std::fs::create_dir_all(&common).unwrap();
     assert_eq!(crate::git::pool_tree(&common), t.path().join("repo"));

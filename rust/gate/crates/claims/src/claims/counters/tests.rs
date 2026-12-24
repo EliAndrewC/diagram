@@ -35,6 +35,7 @@ fn with(line: &str) -> String {
 
 #[test]
 fn a_unit_that_only_gained_counters_is_its_base() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.counter_only_cleared.
     for added in [
         "    tally(counts, \"test@reach\", 2 * xs.len() as u64 + n as u64);",
         "    crate::counts::tally(\n        &mut out.counts,\n        \"write@reach\",\n        (n + 3) * 4 as usize,\n    ); // a comment",
@@ -55,6 +56,7 @@ fn a_unit_that_only_gained_counters_is_its_base() {
 
 #[test]
 fn anything_else_is_code() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.counter_only_cleared.
     for added in [
         "    tally(counts, \"read@reach\", n - 1);", // a `-` may underflow
         "    tally(counts, \"read@reach\", xs[0] as u64);", // indexing may panic
@@ -129,6 +131,7 @@ fn index(root: &std::path::Path) -> Value {
 // The rows are written as a check records them, their code the base's, so that no round of checks need be run.
 #[test]
 fn the_clear_records_a_rust_claim() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.counter_only_cleared.
     let root = fixture("claims-counters-rs");
     let path = "rust/phases/src/lib.rs";
     let lib = std::fs::read_to_string(root.join(path)).unwrap();
@@ -179,6 +182,7 @@ fn the_clear_records_a_rust_claim() {
 // values now, so it does not match the recorded code, taken at the old value, and the claim is owed.
 #[test]
 fn a_counter_beside_a_changed_constant_is_not_cleared() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.counter_only_cleared.
     let root = fixture("claims-counters-const");
     let path = "rust/phases/src/lib.rs";
     let lib = std::fs::read_to_string(root.join(path)).unwrap();
@@ -212,6 +216,7 @@ fn a_counter_beside_a_changed_constant_is_not_cleared() {
 // recorded at that code, so the version at the merge base is not the recorded one, and the work's added counter clears only from the base.
 #[test]
 fn at_a_hand_in_the_clear_reads_the_base_s_version() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.counter_only_cleared.
     let root = fixture("claims-counters-hand-in");
     let path = "rust/phases/src/lib.rs";
     let lib = std::fs::read_to_string(root.join(path)).unwrap();

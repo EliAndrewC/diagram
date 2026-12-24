@@ -246,6 +246,7 @@ pub struct Closing {
 
 // What the implementation check says of `dirs`; not asked when there are none. An error gets a last line that names the check, under the
 // check's own words.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked
 fn impl_missing(tools: &Tools, dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     if dirs.is_empty() {
         return Ok(Vec::new());

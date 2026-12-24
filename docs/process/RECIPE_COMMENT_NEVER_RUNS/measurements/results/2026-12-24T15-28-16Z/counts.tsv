@@ -1,0 +1,9 @@
+what	count
+first firing of the guard in the log read	2026-11-24T00:03:53
+firings of the guard, every rule	7726
+refusals, recipe-comment-substitution	0
+Makefiles tracked (*.mk with them)	1
+recipe comments in double quotes	43
+of them, not closed on their own line	0
+of them, holding an unescaped backtick, $$( or $${ in the string	0
+tasks named by the subjects of the commits on develop in the window	3547

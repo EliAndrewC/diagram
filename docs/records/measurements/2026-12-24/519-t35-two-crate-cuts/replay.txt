@@ -1,0 +1,27 @@
+## before: the tree at b7ebe40ae7
+today: 773 commits, 25964 crate builds, 283.15 M lines, 400932 modeled s
+  core: comment_form, ident_scope and test_files out: 1166 lines, 34 crates above, 9 of them naming it; saves 1886 s (0.47%), 1.89 M lines, 38 builds
+  queue: the idle handout out, above it: 1605 lines, 16 crates above, 4 of them naming it; saves 882 s (0.22%), 0.37 M lines, -197 builds
+  queue: the walk and the refusal alone, above it: 898 lines, 16 crates above, 2 of them naming it; saves 470 s (0.12%), 0.21 M lines, -209 builds
+  queue: the held-idle readings out, below it: 1677 lines, 28 crates above, 7 of them naming it; saves -118 s (-0.03%), 0.06 M lines, -190 builds
+today, code alone: 574 commits, 19276 crate builds, 211.34 M lines, 300993 modeled s
+  core: comment_form, ident_scope and test_files out: 1166 lines, 34 crates above, 9 of them naming it; saves 1894 s (0.63%), 1.86 M lines, 71 builds
+  queue: the idle handout out, above it: 1605 lines, 16 crates above, 4 of them naming it; saves 923 s (0.31%), 0.37 M lines, -153 builds
+  queue: the walk and the refusal alone, above it: 898 lines, 16 crates above, 2 of them naming it; saves 511 s (0.17%), 0.21 M lines, -165 builds
+  queue: the held-idle readings out, below it: 1677 lines, 28 crates above, 7 of them naming it; saves -87 s (-0.03%), 0.06 M lines, -150 builds
+crates above: {'l7r_gate_core': 63, 'l7r_queue': 27}
+commits editing a file of the handout's cut: 16; 3 of them edit no other library file of the queue
+
+## after: the core cut built
+today: 773 commits, 25953 crate builds, 281.33 M lines, 399143 modeled s
+  core: comment_form, ident_scope and test_files out: built
+  queue: the idle handout out, above it: 1605 lines, 16 crates above, 4 of them naming it; saves 882 s (0.22%), 0.37 M lines, -197 builds
+  queue: the walk and the refusal alone, above it: 898 lines, 16 crates above, 2 of them naming it; saves 470 s (0.12%), 0.21 M lines, -209 builds
+  queue: the held-idle readings out, below it: 1677 lines, 28 crates above, 7 of them naming it; saves -118 s (-0.03%), 0.06 M lines, -190 builds
+today, code alone: 574 commits, 19223 crate builds, 209.52 M lines, 299164 modeled s
+  core: comment_form, ident_scope and test_files out: built
+  queue: the idle handout out, above it: 1605 lines, 16 crates above, 4 of them naming it; saves 923 s (0.31%), 0.37 M lines, -153 builds
+  queue: the walk and the refusal alone, above it: 898 lines, 16 crates above, 2 of them naming it; saves 511 s (0.17%), 0.21 M lines, -165 builds
+  queue: the held-idle readings out, below it: 1677 lines, 28 crates above, 7 of them naming it; saves -87 s (-0.03%), 0.06 M lines, -150 builds
+crates above: {'l7r_gate_core': 64, 'l7r_queue': 27, 'l7r_gate_comments': 34}
+commits editing a file of the handout's cut: 16; 3 of them edit no other library file of the queue

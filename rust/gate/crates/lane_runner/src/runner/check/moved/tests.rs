@@ -213,6 +213,61 @@ fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
     assert_eq!(lines(&w.common).pop().unwrap()["why"], "moved under it");
 }
 
+// Catches a runner that every filing onto `develop` sent back to the start of its step (five times in 18 minutes, 2026-12-24): a
+// move whose build is the running program leaves it running, its step made, with no line that it moved; one of another program ends
+// the loop before the next step.
+#[test]
+fn a_move_of_documents_alone_leaves_the_runner_running_and_one_of_the_program_replaces_it() {
+    let w = world("check-moved-documents");
+    let clone = w.common.parent().unwrap();
+    let by = l7r_lane::tiers::By {
+        why: "t",
+        who: "test",
+        utc: "2026-12-24T12:00:00Z",
+    };
+    l7r_lane::tiers::set(clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    let own = r#"{"commit": "documents-alone", "dirty": {}}"#;
+    let tool = w.common.join("tool");
+    std::os::unix::fs::symlink(std::env::current_exe().unwrap(), &tool).unwrap();
+    let mut seen = None;
+    let mut asked = || outrun(&w.common, Some(&w.land), Some(own), &mut seen).map(|m| m.why);
+    let steps = std::cell::Cell::new(0);
+    // each step moves `develop`: the first a filing's, the second a tool's
+    let mut step = || {
+        steps.set(steps.get() + 1);
+        commit(&w.land, "note.md", &format!("{}\n", steps.get()));
+        git(&w.land, &["update-ref", "refs/heads/develop", "HEAD"]);
+        let head = git(&w.land, &["rev-parse", "HEAD"]);
+        let id = format!(r#"{{"commit": "{head}", "dirty": {{}}}}"#);
+        std::fs::write(w.common.join("tool.build.json"), id).unwrap();
+        if steps.get() == 2 {
+            std::fs::remove_file(&tool).unwrap();
+            std::fs::write(&tool, "another program").unwrap();
+        }
+        Ok(true)
+    };
+    let mut run = crate::runner::check::Run {
+        common: &w.common,
+        pid: 4242,
+        idle_s: 30.0,
+        poll_s: 5.0,
+        now: &|| 0.0,
+        sleep: &|_| (),
+        step: &mut step,
+        moved: &mut asked,
+    };
+    let why = crate::runner::check::work(&mut run).unwrap();
+    assert!(why.contains("tool moved under this runner"), "{why}");
+    assert_eq!(steps.get(), 2);
+    let own = lines(&w.common);
+    let events: Vec<&str> = own.iter().filter_map(|l| l["event"].as_str()).collect();
+    let ask = ["rebuild", "rebuilt"];
+    assert_eq!(
+        events,
+        [&["start"][..], &ask, &ask, &ask, &["stop"]].concat()
+    );
+}
+
 // It asks once for each HEAD of the lane's tree. It never asks with no lane's tree, under a hold or while another holds the tree,
 // and a build that fails leaves the runner on its own build.
 #[test]
@@ -297,8 +352,8 @@ fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
 }
 
-// Catches a runner that promotes and starts builders for days as the binary it was started from: a hold on validation, under which it goes
-// on, stops no ask of `develop`'s build, which is made apart from the lane's tree.
+// Catches a runner that promotes and starts builders for days as the binary it was started from: a hold on validation, under which
+// it goes on, stops no ask of `develop`'s build, which is made apart from the lane's tree.
 #[test]
 fn under_a_hold_at_staged_the_check_runner_still_follows_develop() {
     let w = world("check-outrun-held");

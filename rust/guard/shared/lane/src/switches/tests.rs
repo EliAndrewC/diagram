@@ -17,6 +17,7 @@ fn a_thrown_entry_reads_with_its_reason() {
     assert!(!research_of(Some(&json!({"research": {"state": "open"}}))).deferred());
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 #[test]
 fn missing_and_malformed_read_open() {
     let none = research_of(Some(&json!({"claims": {"state": "report"}})));
@@ -33,6 +34,7 @@ fn missing_and_malformed_read_open() {
     assert!(research_of(None).why.contains("MALFORMED"));
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 #[test]
 fn read_from_a_tree() {
     let dir = l7r_base::tempdir::TempDir::new("switches");
@@ -48,6 +50,7 @@ fn read_from_a_tree() {
     assert!(research(dir.path()).deferred());
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.missing_record_refused.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missing() {
     let dir = l7r_base::tempdir::TempDir::new("switches-missing");

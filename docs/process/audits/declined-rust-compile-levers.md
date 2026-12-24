@@ -118,13 +118,9 @@ the pool's guards to `l7r_guard_builders` (11.0k) and the questions to `l7r_guar
 another, where 501 T90's cut had the questions build on `session` (1.48M lines a week not recompiled, against 1.35M). Over 48 commits a
 commit's own crates recompile 13.7k lines against 29.2k. Compile memory and seconds were not measured.
 
-What to move out of the three shared crates under nearly every other, measured by 519 T23
-(`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`, 2026-12-23): the 541 commits to `rust/` since 2026-12-20
-replayed over candidate cuts, nothing compiled. Declined: a split of `shared/base`, `shared/lane` or `shared/queue` into modules. With
-every module of the three a crate, 5.0% of the lines recompiled are saved, since the crates in the middle name the modules edited most.
-Decided, 5.9% together: six crates stop naming `shared/queue`, so 27 stand above it, not 46 (4.99M lines, T26); the list of knobs in
-`tiers.rs` becomes a settings file (4.38M, T27); `coordinator`, `behind` and `guard_files` make one small crate (1.59M, T28; built 2026-12-23 as `l7r_paths`). What would
-reopen it: `modules.txt` rerun over a later week, showing a module edited often with few crates above it. Compile hours are modeled.
+The cuts of the shared crates and of `l7r_gate_core` by who uses which item (519 T23, T35) are in
+[`shared-crate-cuts.md`](shared-crate-cuts.md). 519 T35 built core's (`l7r_gate_comments`) and declined the queue's idle handout
+(`docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24).
 
 The `plan` cut is built (501 T96, 2026-12-22): `procedure-close`, `procedure-take` and `procedure-apply` are the crate
 `plan_procedure` (4.2k lines), above `plan` (24.2k). It answers `l7r-gate plan <verb>` for its three verbs and hands every other to

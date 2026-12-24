@@ -50,9 +50,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::mem_limit;
-use l7r_base::memuse::gib;
 use l7r_base::pids::{self, Slots};
+use l7r_gate_memory::mem_limit;
+use l7r_gate_memory::memuse::gib;
 use l7r_lane::builder_auto;
 
 // Another container's CPU, cores, past which it is busy. GUESS: a build uses many cores, a session at rest a fraction of one.
@@ -402,6 +402,7 @@ impl Last {
 }
 
 // The rule of the opening comment, under the knobs `deciding` holds.
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 #[must_use]
 pub fn decide_rule(
     hist: &[Seen],

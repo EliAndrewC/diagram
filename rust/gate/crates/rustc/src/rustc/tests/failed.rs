@@ -8,6 +8,15 @@ use super::*;
 // What libtest prints for a run with one failing test.
 const RED: &str = "\nrunning 2 tests\ntest tests::fine ... ok\ntest tests::broken ... FAILED\n\nfailures:\n\n---- tests::broken stdout ----\nthread 'tests::broken' panicked at src/lib.rs:5:9:\nassertion `left == right` failed\n  left: 1\n right: 2\n\nfailures:\n    tests::broken\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored\n";
 
+// The end of that run.
+fn red() -> Ran {
+    Ran {
+        code: 101,
+        stdout: RED.to_owned(),
+        stderr: "on stderr\n".to_owned(),
+    }
+}
+
 fn failed_dir(root: &Path) -> PathBuf {
     root.join(".git/l7r-events/rust-failed")
 }
@@ -49,13 +58,7 @@ fn phase_names(root: &Path, krate: &str) -> Vec<String> {
 #[test]
 fn a_red_side_by_side_run_keeps_its_failing_tests_and_panics_and_names_the_file() {
     let (root, world) = built("failed");
-    crate::write_executable(
-        &world.target.join("a-lib"),
-        &format!(
-            "#!/bin/sh\nprintf '%s' \"{}\"\necho on stderr >&2\nexit 101\n",
-            RED.replace('`', "\\`")
-        ),
-    );
+    fakes::binary(&world.target.join("a-lib"), "red", |_| red());
     let done = answer(&world, "test", &[], false);
     assert_eq!(done.code, 1, "{}", done.stdout);
     let (path, text) = the_record(&failed_dir(&root));
@@ -89,11 +92,13 @@ fn a_red_side_by_side_run_keeps_its_failing_tests_and_panics_and_names_the_file(
 #[test]
 fn a_red_cargo_test_run_keeps_its_output_and_the_directory_stays_bounded() {
     let (root, _, _) = kept_crates();
-    let body = format!(
-        "case \"$*\" in *--no-run*) exit 0;; esac\n[ \"$1\" = test ] && {{ printf '%s' \"{}\"; echo on stderr >&2; exit 101; }}\nexit 0",
-        RED.replace('`', "\\`")
-    );
-    let world = world_with(&root, &body).map(|w| World {
+    let cargo = |c: &fakes::Call| {
+        if c.opens("test ") && c.words[1] != "--no-run" {
+            return red();
+        }
+        fakes::says(0, "")
+    };
+    let world = fakes::world_of(&root, cargo).map(|w| World {
         no_reuse: true,
         ..w
     });
@@ -130,7 +135,7 @@ fn a_red_cargo_test_run_keeps_its_output_and_the_directory_stays_bounded() {
 
 #[test]
 fn a_record_past_its_cap_keeps_its_head_and_the_output_s_end() {
-    let long = format!("{}{}", "x\n".repeat(200_000), RED);
+    let long = format!("{}{}", ("x".repeat(999) + "\n").repeat(400), RED);
     let text = super::super::failed::record("rust/a", "static", 101, &long, "on stderr\n");
     assert!(text.len() < 300 * 1024, "{}", text.len());
     says_what_failed(&text);

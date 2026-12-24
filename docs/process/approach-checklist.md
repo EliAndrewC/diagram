@@ -10,6 +10,8 @@ The checklist is a way to ask the questions in time. It is not a license to drop
 loosened, excepted or retired carries its reason at the point of change and on the research record's drawing page, and a rule
 the research or the GM set is changed only by new research or the GM.
 
+A fix made by hand, with no plan section, answers `hand-edit-checklist.md` instead (RN-260).
+
 ## A. At task start (the Approach block)
 
 Answer each in writing in the task's plan section. One line each is enough where one line is true.
@@ -21,7 +23,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    lane law's rules, size bands, reaches, the cohort.
 3. **Where each comes from - checked, not remembered.** For each constraint: **R** (research: name the question file its
    `Research:` claim cites), **G** (a GM ruling: quote and date it), or **O** (ours: an implementation detail or a
-   convenience). Find it - grep the claim, `git log -S` the number - before answering. An **O** constraint is a knob to move,
+   convenience). Find it - grep the claim, `make word-origin WORD=` the number - before answering. An **O** constraint is a knob to move,
    never a target to defend (`docs/guidance/research/research-doctrine/part-4.md`, "Room before packing"; *the 700 ft reach was O, and hours went into meeting it* -
    audit #1, four cases). **A claim that cites a page is not R by that alone**: a `GUESS` (searched, the record silent), an
    `UNRESEARCHED` and a `CONVENTION` value is **O** - a goal, free to move when it makes placement easier or the map read

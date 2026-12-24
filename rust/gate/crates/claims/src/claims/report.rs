@@ -45,6 +45,7 @@ pub const BASE_PATHS: [&str; 8] = [
 ];
 
 // Every coverage failure: a unit with no claim own or inherited, a claim that does not parse, a pointer to no question file.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 pub fn coverage(units: &[Pair], questions: &HashSet<String>) -> Vec<String> {
     let mut problems = Vec::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
@@ -90,6 +91,7 @@ pub fn question_names(root: &Path) -> HashSet<String> {
 // Each form problem whose file the branch's commits change since the merge base with origin/main; a form is fixed, never carried. At a
 // hand-in, the changed files are those the working tree changes against the base it names: `origin/main...HEAD` would name every staged
 // batch's files and none of the builder's own uncommitted ones.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
     let diff = match l7r_gate_core::delta_base::named(root) {
         Some(_) => super::carry::delta_paths(root).join("\n"),
@@ -154,6 +156,7 @@ pub fn verdict_of(v: &Value) -> Result<&str, Fail> {
 
 // (verdict as shown, key, note), sorted by key, for every finding but the deferred and an UNCLAIMED whose decision a claim now covers;
 // the callers leave out those a relabel answered.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
 pub fn open_findings(
     rows: &Index,
     deferred: &HashSet<String>,
@@ -364,6 +367,8 @@ pub struct Base<'a> {
 pub type Judged = (Vec<String>, Vec<String>, Vec<(String, String)>);
 
 // (introduced, pre-existing, carried) findings.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.introduced_refused
+// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
 pub fn classify(cur: &Cur, index: &Index, base: &Base) -> Result<Judged, Fail> {
     let head_uids = cur.uids();
     let gone_cores: HashSet<&str> = base

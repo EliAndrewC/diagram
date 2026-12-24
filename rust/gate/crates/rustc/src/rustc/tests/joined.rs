@@ -1,5 +1,7 @@
 // Several crates' builds joined (`kept/joined.rs`): a run's test binaries, and the compiles of a builder's own crates.
 
+use std::time::Duration;
+
 use super::alone::lane;
 use super::phases::phases;
 use super::reach::part_of;
@@ -7,16 +9,35 @@ use super::slot::quick;
 use super::*;
 use crate::Reply;
 
-// A fake cargo: a joined build (`-p`) says it compiled, a crate's own names its library's test binary; `$RED` a word that fails a call.
-const CARGO: &str = r#"d="$(dirname "$0")"; [ -n "$CARGO_MAKEFLAGS" ] && echo "$CARGO_MAKEFLAGS" >> "$d/joins"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
-[ -f "$d/held" ] && case "$*" in *guard*) i=0; until grep -q '^exe land-lib' "$d/calls"; do i=$((i+1))
-  [ $i -gt 1000 ] && { echo 'the gate tests wait for this build' >&2; exit 101; }; sleep 0.01; done;; esac
-[ -f "$d/red" ] && case "$*" in *"$(cat "$d/red")"*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac
-case "$1 $2" in
-  "check --all-targets") echo '{"reason":"compiler-artifact","package_id":"x","fresh":false}';;
-  "test --no-run") echo '{"reason":"compiler-artifact","package_id":"x","fresh":false,"executable":"'"$d/$c"'-lib","target":{"kind":["lib"],"name":"x"}}';;
-esac
-exit 0"#;
+// A fake cargo: a joined build (`-p`) says it compiled, a crate's own names its library's test binary. A word in the file `red` fails each
+// call that holds it; with a file `held`, a build of the guard's waits until a gate crate's test has run.
+// The token pool each call joined is a line of `joins` beside it.
+fn cargo(c: &fakes::Call) -> Ran {
+    if !c.var("CARGO_MAKEFLAGS").is_empty() {
+        fakes::noted(c.beside, "joins", c.var("CARGO_MAKEFLAGS"));
+    }
+    let words = c.words.join(" ");
+    if c.told("held") && words.contains("guard") {
+        let calls = c.beside.join("calls");
+        let ran = || std::fs::read_to_string(&calls).is_ok_and(|t| t.contains("\nexe land-lib"));
+        let (most, look) = (Duration::from_secs(10), Duration::from_millis(1));
+        if !l7r_base::poll::until(most, look, ran) {
+            return fakes::errs(101, "the gate tests wait for this build\n");
+        }
+    }
+    if std::fs::read_to_string(c.beside.join("red")).is_ok_and(|red| words.contains(&red)) {
+        return fakes::errs(101, "error[E0308]: mismatched types\n");
+    }
+    let fresh = r#"{"reason":"compiler-artifact","package_id":"x","fresh":false"#;
+    if c.opens("check --all-targets") {
+        return fakes::says(0, &format!("{fresh}}}\n"));
+    }
+    if c.opens("test --no-run") {
+        let named = fakes::names(c, &format!("{}-lib", c.krate()), "lib");
+        return fakes::says(0, &named.replacen('{', &format!("{fresh},"), 1));
+    }
+    fakes::says(0, "")
+}
 
 const PLAN: &str = "pub fn held(x: u8) -> bool {\n    x > 1\n}\n";
 
@@ -41,18 +62,9 @@ pub(super) fn shape() -> (TempDir, Held<World>) {
     let plan = "plan = { path = \"../gate/crates/plan\" }\n";
     make("guard", plan, &tests("guards"));
     std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
-    for words in [
-        &["init", "-q"][..],
-        &["add", "-A"],
-        &["commit", "-qm", "shape"],
-    ] {
-        let mut git = Command::new("git");
-        git.arg("-C").arg(&*root);
-        git.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
-        git.args(["-c", "core.hooksPath=/dev/null"]).args(words);
-        assert!(git.status().unwrap().success());
-    }
-    let world = world_with(&root, CARGO);
+    fakes::held(&root);
+    fakes::commit(&root, "shape");
+    let world = fakes::world_of(&root, cargo);
     for c in ["land", "lane", "guard"] {
         test_binary(&world.target.join(format!("{c}-lib")), c);
     }
@@ -256,10 +268,12 @@ fn a_test_run_s_builds_are_one_call_a_family_whoever_asks() {
     assert_eq!(builds, ["pkg-land+pkg-lane", "land", "lane", "guard"]);
     // every crate's tests whole, by its own run
     assert_eq!(exes, ["guard-lib", "land-lib", "lane-lib"]);
-    // one take of the critical slot a build that compiles, none for a crate the joined build made
+    // one take of a slot a build that compiles, none for a crate the joined build made. The first is the critical one; the second may be
+    // a free wide one, since a child another test forks holds a copy of the first's lock until its exec
     let holds = std::fs::read_to_string(root.join(".git/slots/holds.jsonl")).unwrap();
-    let taken = holds.matches(r#""slot":"critical""#).count();
-    assert_eq!(taken, 2, "{holds}");
+    let taken: Vec<_> = holds.lines().filter(|l| l.contains(r#""slot":"#)).collect();
+    assert_eq!(taken.len(), 2, "{holds}");
+    assert!(taken[0].contains(r#""slot":"critical""#), "{holds}");
     // a critical run over one family has no second build to test beside: built, then tested
     let (root, world) = shape();
     let (land, lane) = ("rust/gate/crates/land", "rust/gate/crates/lane");
@@ -346,9 +360,9 @@ fn a_red_in_either_half_of_a_promotion_s_tests_is_the_run_s() {
     ] {
         let (root, world) = two_families();
         let exe = world.target.join(format!("{red}-lib"));
-        crate::write_executable(&exe, "#!/bin/sh\necho boom; exit 101\n");
+        fakes::binary(&exe, "red", |_| fakes::says(101, "boom\n"));
         let (done, _, exes) = promoted(&root, &world);
-        assert_eq!((done.code, exes.len()), (1, 3), "{red}: {exes:?}");
+        assert_eq!((done.code, exes.len()), (1, 4), "{red}: {exes:?}");
         let why = format!("test FAILED on rust/{crate_of}\nboom");
         assert!(done.stderr.contains(&why), "{}", done.stderr);
         assert!(done.stderr.contains("1 crate(s) failed test"));

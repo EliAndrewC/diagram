@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for readme-hooks.sh (docs/process/README_WRITTEN_BY_GM/decision.md).
+# Tests for readme-hooks.sh (docs/process/README_WRITTEN_BY_GM/).
 # Run: tests/hooks/test-readme-hooks.sh   (exit 0 = all green)
 #
 # TWO DIRECTIONS, as every guard in this repo must have. Section 2 matters most: the make-only hook
@@ -33,6 +33,7 @@ check() { # label expected payload
 }
 
 echo "1. IT FIRES on any attempt to WRITE a README"
+# Asserts README_WRITTEN_BY_GM.readme_refused.
 check "Write tool"                 blocked "$(tool_ev Write /repo/README.md)"
 check "Edit tool"                  blocked "$(tool_ev Edit /repo/dev/README.md)"
 # EVERY SPELLING, because the GM enumerated them and a case-insensitive flag is an assertion until
@@ -54,6 +55,7 @@ check "cp onto one"                blocked "$(bash_ev 'cp a.md dev/README.md')"
 
 echo
 echo "2. IT STAYS QUIET - reading, searching and versioning a README are all fine"
+# Asserts README_WRITTEN_BY_GM.destination_judged.
 check "reading one"                ok "$(bash_ev 'cat README.md')"
 check "grepping one"               ok "$(bash_ev 'grep -n rule dev/perf-log/README.md')"
 check "git log on one"             ok "$(bash_ev 'git log --oneline README.md')"
@@ -63,6 +65,7 @@ check "a filename merely starting readme-ish" ok "$(tool_ev Write /repo/readme-h
 
 echo
 echo "3. THE REFUSAL SAYS WHERE TO PUT IT INSTEAD"
+# Asserts README_WRITTEN_BY_GM.knowledge_home.
 printf '%s' "$(tool_ev Write /repo/README.md)" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR" || true
 if grep -q "CLAUDE.md in the directory it governs" "$HOOK_ERR"; then
   echo "  ok      names the alternative"; PASS=$((PASS+1))
@@ -75,6 +78,7 @@ else echo "  FAIL    the refusal does not say how the GM's delegation is given";
 
 echo
 echo "4. THE GM MAY DELEGATE ONE EDIT (2026-09-06): README_OK with a reason permits, a bare token does not"
+# Asserts README_WRITTEN_BY_GM.gm_delegated_escape.
 check "README_OK with a reason"    ok "$(bash_ev 'sed -i s/a/b/ research/README.md  # README_OK: the GM authorized this link-table update on 2026-09-06')"
 check "README_OK bare"             blocked "$(bash_ev 'sed -i s/a/b/ research/README.md  # README_OK')"
 check "README_OK merely grepped"   blocked "$(bash_ev 'grep README_OK scripts/hooks/readme-hooks.sh && cat > docs/README.md')"
@@ -82,6 +86,8 @@ check "README_OK on the Edit tool (no command to carry a reason)" blocked "$(too
 
 echo
 echo "5. THE DESTINATION A COMMAND WRITES, IN THE TREE - never a name it merely holds (451 T67)"
+# Asserts README_WRITTEN_BY_GM.destination_judged.
+# Asserts README_WRITTEN_BY_GM.unresolved_refused.
 C=/repo/.worktrees/coordinator
 # the refusal that filed T67 (2026-11-21, T58's builder), its first segments verbatim: the copy's destination /tmp/t58/readme.keep
 # is a README by name, outside the tree
@@ -116,6 +122,8 @@ check "a program's one-line string text names one" ok "$(bash_at "$(printf "pyth
 
 echo
 echo "6. A COPY OF THIS PROJECT ANYWHERE IS THE TREE, known by what the directory is, never by its path (451 T67)"
+# Asserts README_WRITTEN_BY_GM.tree_bounds.
+# Asserts README_WRITTEN_BY_GM.unresolved_refused.
 # the develop branch layout's world (layout-world.sh, 476 T61): the main checkout, the mirror, its origin set to a neutral URL (the
 # rule reads the mirror's own, never a written one), and its trees under .worktrees/; outside it: a builder's worktree of the
 # checkout (T58's and T11's /tmp/t58/wt), a clone of the coordinator's tree, a clone of that, a repository whose origin is the

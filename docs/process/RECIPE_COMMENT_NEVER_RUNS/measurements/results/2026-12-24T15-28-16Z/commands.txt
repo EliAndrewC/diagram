@@ -1,0 +1,1 @@
+count.sh 2026-11-24 2026-12-24 > counts.tsv   (run from the root of a project tree)

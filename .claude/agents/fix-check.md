@@ -10,7 +10,7 @@ omitClaudeMd: true
 ## When you are dispatched
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
-<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 
 Only when a feature closes a defect the GM reported by looking at a map (`- gm-fix: <map> - <the complaint>` in its
 `## Occasions`; feature 294). The dispatch names the map and quotes the complaint. Its question is the GM's, not an
@@ -22,7 +22,7 @@ already know you need in ONE message.
 
 ## First stage
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 Run `make review-paired-gate UNIT=<your unit>` from the root of the tree the dispatch names (never `/diagram`): it must print `green`; otherwise
 write NOT-REVIEWABLE and stop. Re-run it immediately before your verdict.

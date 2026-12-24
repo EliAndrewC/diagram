@@ -5,6 +5,7 @@
 (moved VERBATIM from research/CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the CLAUDE.md keeps one line per rule and an index; the
 sections from "A question has a size" on followed on 2026-12-23, 503 T79)
 
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 **Editing.** Edit the file, then `make record` (and `make glossary` for a term) at the repository root;
 `make record CHECK=1` builds in memory and names every refusal (a link that lands nowhere, an id used twice, a note
 nothing cites, a question with no tags or tags no section takes). **A new question**: `make reserve KIND=question
@@ -70,6 +71,8 @@ readable part, recorded in `research/partial-confirmations.jsonl` - the push and
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen -->
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone -->
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
+<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.outside_note_filed -->
 **A check round, as the tooling holds it (feature 375).** A pop-up owed only because a page it names moved is TRIAGED first
 (`make modal-triage`, one ad-hoc opus agent, `make modal-triaged`), as claims are (`make claims-triage`). While a check on a
 page or pop-up runs, the page is frozen; when the round returns, its EDIT blocks go in (`make apply-edits`) and nothing
@@ -124,6 +127,7 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
    historical record holds instead. It cites nothing and adds no claim the findings below do not carry. The rule and its
    form: `STYLE.md` section 2; the **`intro-check`** agent judges it.
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
 The **`record-format`** agent (after
 `make record-prepass`) holds these - VOCABULARY, SESSION NOTE, HISTORY - on the questions whose visible words
 `make record-owed` says changed. The registry is not under rules 2 and 3.

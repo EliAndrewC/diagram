@@ -10,9 +10,9 @@
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
-# `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
-# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. BUT A BUILDER'S TREE
-# RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
+# `L7R_*_FRESH`, the target and cargo seams - and a lane tree's own make where its tool sources differ from
+# every kept good build. A BUILDER'S TREE AND THE CHECK TREE
+# RUN A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
 # `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
 # cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
@@ -20,11 +20,11 @@
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
-# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that
-# passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it
-# was built from, 463 T147); `failed` the sha whose build did not pass, never retried until develop moves; `on` the clone the tools
-# come from, present while its record reads `staged`; `notice` the failed build's one line, said once by the next gate call; `lock`
-# one refresh at a time; `build.log`.
+# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that passed
+# (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it was built
+# from, 463 T147; and that commit's hook scripts, `main-checkout` naming the checkout they serve, `tools_shell`); `failed` the sha whose
+# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while its record reads `staged`;
+# `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
 #
 # NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there that
 # matches no kept build and is no builder's builds the one program it runs, and the store (`tool-store.sh`) hands that build to every
@@ -389,15 +389,17 @@ tools_own() {
 # WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
 # Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
 # rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
-# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests, and promotion runs a build of it (the check tree
-# is no builder's).
+# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
+# THE CHECK TREE'S TOO (the GM, 2026-12-24, asked whether promotion goes on building its own copy of l7r-rust, 60 builds and 156 minutes in
+# 36 hours: "we should just use Develop's copy"): a changed tool judges the batch after its own, and one that judges wrongly is mended on
+# develop. A suite's call there builds what it tests, as a builder's does.
 # THE ONE CASE THAT BUILDS: the command, its subcommand or a flag is named in the tool's OWN code (`tools_own`) and not in the kept
 # build's - a task that adds one and calls it - since the older program only answers a usage refusal.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
 # PROCESS: NONE
 tools_kept_any() {
   local tree=$1 name=$2 sha w n=0
-  tools_builder_tree "$tree" || return 1
+  tools_builder_tree "$tree" || tools_check_tree "$tree" || return 1
   tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
   [ -n "$TOOLS_BIN" ] || return 1
   tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
@@ -434,15 +436,15 @@ tools_beside_kept() {
 
 # tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the commit a BUILDER'S
 # tree stands on, where the tree edited only crates the command builds on (489 T66, T65; ruling `ask:t65-t66-kept-tool-build`,
-# 2026-12-19). Its <own path>s - for l7r-rust the rustc, rustc_base, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
+# 2026-12-19). Its <own path>s - for l7r-rust the rustc, rustc_base, memory, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
 # the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
 # (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE (`tools_builder_tree`),
 # and THE CHECK TREE FOR l7r-rust ALONE (516 T54, `docs/process/audits/build-slot/part-7.md`): 23 of 40 promotions that waited for tools or
 # built them, 90 min in two days, had changed none of its own crates. Its snapshot may stand off both branches (a change taken out), so
-# that is not asked of it: a kept build's own paths are held to HEAD's either way. Every other command there, and the lane's tree, run
-# the build of the tree that holds the hand-in. l7r-rust's
+# that is not asked of it: a kept build's own paths are held to HEAD's either way. What it does not serve there `tools_kept_any` does; the lane's
+# tree runs the build of the tree that holds the hand-in. l7r-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 # AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
 # a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds

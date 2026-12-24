@@ -22,6 +22,7 @@ Checks whether a map modal's explanation still says what the research section it
 
 **Earlier rounds (feature 393).** When your MANIFEST has an `## Earlier rounds (feature 393)` section, read it before the artifact: it opens with the rules of a later round, which bind this one.
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 ## Read the BUNDLE you are given, and nothing under the repository (features 258, 250)
 
 Your dispatch names a bundle: a directory outside the repository (made by `make check-bundle`, usually

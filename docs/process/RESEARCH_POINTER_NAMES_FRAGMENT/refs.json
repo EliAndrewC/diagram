@@ -1,0 +1,428 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/maps/modals/page-moved.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_rows.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/fragment_move.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/fragment_move.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/maps/modals/page-moved.md",
+    "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/guidance/research/research-record-rules/part-4.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
+    "docs/process/audits/citation-trials/524-T46.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
+    "l7r/diagram/interactive/CLAUDE.md",
+    "research/CLAUDE.md",
+    "research/editing-the-record.md",
+    "rust/gate/crates/checks/src/checks/research_pointers.rs",
+    "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+    "rust/gate/crates/checks/src/checks/spec_rows.rs",
+    "rust/gate/crates/checks/src/checks/spec_rows/tests.rs",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/measure/src/preflight.rs",
+    "rust/gate/crates/measure/src/preflight/tests.rs",
+    "rust/gate/crates/record/src/record/fragment_move.rs",
+    "rust/gate/crates/record/src/record/fragment_move/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/CLAUDE.md",
+      "name": "research/contents.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/CLAUDE.md",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "research/to-download"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "rust/gate/crates/research/src"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "463 T044"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "467 T28"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "477 T202"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "477 T294"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "524 T46"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "524 T71"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "524 T72"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "526 T08"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "526 T09"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "526 T10"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "526 T19"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "526 T21"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "526 T22"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/research_pointers.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_rows/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/cohort/src/push.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/measure/src/preflight.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/measure/src/preflight/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/record/src/record/fragment_move.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/gate/crates/record/src/record/fragment_move/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/measurements/results/2026-12-24T16-28-38Z/commands.txt",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/measurements/results/2026-12-24T16-28-38Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "docs/process/MODAL_ENTRY_DRIFT_CHECKED"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "research/contents.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "research/moved-303.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "research/sources"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
+      "name": "research/to-download"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/maps/modals/page-moved.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "l7r/diagram/interactive/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "research/editing-the-record.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_rows.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_rows/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/fragment_move.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/fragment_move/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    }
+  ]
+}

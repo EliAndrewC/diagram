@@ -17,14 +17,13 @@
 // no task to match it by. A payload with no list says nothing of what runs, and is not judged.
 
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{blank, gate, matches_any, owed, re, short, Gate, Hit, Turn};
+use super::{blank, gate, matches_any, owed, re, said, short, words, Gate, Hit, Turn};
 use super::{CODE, FENCE, GAP, ON_THE_GM, QUOTED, TRIGGER};
 use l7r_base::log;
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::state::field;
@@ -33,35 +32,56 @@ use l7r_hooks::protocol::Event;
 
 // `I'm <a verb of work>` said of the present, the word of time before the verb, after it or before the `I`; `still` only before it
 // (`I'm running the old lane-wait, which still wakes on every ...` says it of another thing).
-static WORKING: LazyLock<Regex> = LazyLock::new(|| {
-    let verb = r"(?:check|runn|investigat|look|work|do|measur|test|fix|build|writ|read|verify|review|digg|trac|compar|go)ing\b";
-    let now = r"\b(?:now|currently|still|at the moment)\b";
-    let am = r"\bI(?:'m| am)\s+";
-    re(&format!(
-        r"(?i)(?:{am}(?:right\s+)?{now}\s+{verb}|{am}(?:also\s+)?{verb}{GAP}\b(?:now|currently|at the moment)\b|{now}{GAP}{am}{verb})"
-    ))
-});
+static WORKING: Lazy = Lazy::new(
+    |t| {
+        said(t, &["i'm", "i am"])
+            && said(t, &["ing"])
+            && said(t, &["now", "currently", "still", "at the moment"])
+    },
+    || {
+        let verb = r"(?:check|runn|investigat|look|work|do|measur|test|fix|build|writ|read|verify|review|digg|trac|compar|go)ing\b";
+        let now = r"\b(?:now|currently|still|at the moment)\b";
+        let am = r"\bI(?:'m| am)\s+";
+        re(&format!(
+            r"(?i)(?:{am}(?:right\s+)?{now}\s+{verb}|{am}(?:also\s+)?{verb}{GAP}\b(?:now|currently|at the moment)\b|{now}{GAP}{am}{verb})"
+        ))
+    },
+);
 // `I'll report ... once <X>`, its trigger on either side, or `I ... and will report ... once <X>`.
-static REPORTS: LazyLock<Regex> = LazyLock::new(|| {
-    let says = r"(?:(?!not\b)\w+\s+){0,2}?(?:report|tell\s+you|let\s+you\s+know|update\s+you|(?:get|come)\s+back|follow\s+up)\b";
-    let will = r"\bI(?:'ll| will)\s+";
-    re(&format!(
-        r"(?i)(?:(?:{will}|\bI\b{GAP}\band\s+will\s+){says}{GAP}{TRIGGER}|{TRIGGER}{GAP}{will}{says})"
-    ))
-});
+static REPORTS: Lazy = Lazy::new(
+    |t| {
+        words::trigger(t)
+            && said(t, &["i'll", "will"])
+            && said(t, &["report", "tell", "let", "update", "back", "follow"])
+    },
+    || {
+        let says = r"(?:(?!not\b)\w+\s+){0,2}?(?:report|tell\s+you|let\s+you\s+know|update\s+you|(?:get|come)\s+back|follow\s+up)\b";
+        let will = r"\bI(?:'ll| will)\s+";
+        re(&format!(
+            r"(?i)(?:(?:{will}|\bI\b{GAP}\band\s+will\s+){says}{GAP}{TRIGGER}|{TRIGGER}{GAP}{will}{says})"
+        ))
+    },
+);
 // A clause that waits on the GM's return, which [`ON_THE_GM`]'s verbs do not hold (`When you're back, I'll report where things
 // stand`): its sentence is blanked.
-static GM_BACK: LazyLock<Regex> = LazyLock::new(|| {
-    let rest = r"(?:(?![.!?](?:\s|$)).)*";
-    re(&format!(
-        r"(?i){rest}?\b(?:when|once|after|as soon as)\s+you(?:'re|\s+are)?\s+(?:back|return|ready|here|awake|up)\b{rest}[.!?]?"
-    ))
-});
+static GM_BACK: Lazy = Lazy::new(
+    |t| said(t, &["you"]) && said(t, &["back", "return", "ready", "here", "awake", "up"]),
+    || {
+        let rest = r"(?:(?![.!?](?:\s|$)).)*";
+        re(&format!(
+            r"(?i){rest}?\b(?:when|once|after|as soon as)\s+you(?:'re|\s+are)?\s+(?:back|return|ready|here|awake|up)\b{rest}[.!?]?"
+        ))
+    },
+);
 
-static SENTENCE: LazyLock<Regex> = LazyLock::new(|| re(r"\S.*?(?:[.!?](?=\s)|$)"));
+static SENTENCE: Lazy = Lazy::new(|_| true, || re(r"\S.*?(?:[.!?](?=\s)|$)"));
 
 // Does `s` say the session's own work goes on past the turn?
 pub(crate) fn underway(s: &str) -> bool {
+    // a sentence blanked takes its words whole: a line neither pattern could match as written holds neither with it gone
+    if WORKING.on(s).is_none() && REPORTS.on(s).is_none() {
+        return false;
+    }
     let own = blank(&GM_BACK, &blank(&ON_THE_GM, s));
     matches_any(&WORKING, &own) || matches_any(&REPORTS, &own)
 }

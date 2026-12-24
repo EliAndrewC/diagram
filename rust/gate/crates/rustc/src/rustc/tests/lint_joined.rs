@@ -5,12 +5,16 @@
 use serde_json::json;
 
 use super::alone::lane;
+use super::fakes::{errs, passes, says, Call};
 use super::phases::phases;
 use super::slot::quick;
 use super::*;
 
-// `land` and `lane` of the gate's family and the guard of another, in a repository, run by a fake cargo of `body`.
-fn shape(body: &str) -> (TempDir, Held<World>, TempDir) {
+// `land` and `lane` of the gate's family and the guard of another, in a repository, run by the fake cargo `cargo`, which is told
+// the tree's root.
+fn shape(
+    cargo: impl Fn(&Path, &Call) -> Ran + Send + Sync + 'static,
+) -> (TempDir, Held<World>, TempDir) {
     let root = scratch("rustc-lint-joined");
     for dir in ["gate", "gate/crates/land", "gate/crates/lane", "guard"] {
         let at = root.join("rust").join(dir);
@@ -21,9 +25,12 @@ fn shape(body: &str) -> (TempDir, Held<World>, TempDir) {
         std::fs::write(at.join("src/lib.rs"), "// x\n").unwrap();
     }
     std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
-    l7r_gate_core::ci::fixtures::git(&root, &["init", "-q"]);
+    fakes::held(&root);
     let slots = scratch("rustc-lint-joined-slots");
-    let mut world = world_with(&root, &body.replace("ROOT", root.to_str().unwrap()));
+    let mut world = fakes::world_of(&root, {
+        let root = root.to_path_buf();
+        move |c| cargo(&root, c)
+    });
     world.slots = quick(&slots, 2);
     world.small = lane(&slots, 2);
     (root, world, slots)
@@ -76,7 +83,7 @@ fn lib(root: &Path, krate: &str) -> String {
 
 #[test]
 fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_compiles_nothing() {
-    let (root, world, _slots) = shape("exit 0");
+    let (root, world, _slots) = shape(|_, c| passes(c));
     let done = fix(&world, &[LAND, LANE, "rust/guard"]);
     assert_eq!(done.code, 0, "{}", done.stderr);
     let both = "pkg-land+pkg-lane";
@@ -138,9 +145,16 @@ fn a_family_is_fixed_and_linted_by_one_call_a_pass_and_each_crate_s_own_lint_com
 
 #[test]
 fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_names_itself() {
-    let body = "case \"$*\" in *--fix*pkg-land*) echo '// broken' > ROOT/rust/gate/crates/land/src/lib.rs; exit 101;; \
-        *--fix*/lane/Cargo.toml*) echo 'error[E0432]: lane' >&2; exit 101;; esac\nexit 0";
-    let (root, world, _slots) = shape(body);
+    let (root, world, _slots) = shape(|root, c| {
+        if c.is("", &["--fix", "pkg-land"]) {
+            std::fs::write(root.join(LAND).join("src/lib.rs"), "// broken\n").unwrap();
+            return says(101, "");
+        }
+        if c.is("", &["--fix", "/lane/Cargo.toml"]) {
+            return errs(101, "error[E0432]: lane\n");
+        }
+        says(0, "")
+    });
     let done = fix(&world, &[LAND, LANE]);
     assert_eq!(done.code, 1);
     assert_eq!(asked(&world)[..2], ["fix pkg-land+pkg-lane", "fix land"]);
@@ -161,8 +175,7 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
 
 #[test]
 fn a_joined_format_that_fails_leaves_each_crate_to_its_own_turn() {
-    let body = "case \"$*\" in fmt*/lane/*) exit 1;; esac\nexit 0";
-    let (_root, world, _slots) = shape(body);
+    let (_root, world, _slots) = shape(|_, c| says(i32::from(c.is("fmt", &["/lane/"])), ""));
     let done = fix(&world, &[LAND, LANE]);
     assert_eq!(done.code, 1);
     let made = asked(&world);
@@ -178,9 +191,15 @@ fn a_joined_format_that_fails_leaves_each_crate_to_its_own_turn() {
 // A lint no machine mends: the joined lint says nothing of its own, the red crate alone is named, and its fixes stay.
 #[test]
 fn a_red_joined_lint_names_the_red_crate_alone_and_keeps_its_fixes() {
-    let body = "case \"$*\" in *--fix*pkg-lane*) echo '// fixed' > ROOT/rust/gate/crates/lane/src/lib.rs;; \
-        *pkg-lane*'-D warnings'*|*/lane/Cargo.toml*'-D warnings'*) echo 'error: too many lines' >&2; exit 101;; esac\nexit 0";
-    let (root, world, _slots) = shape(body);
+    let (root, world, _slots) = shape(|root, c| {
+        let named = c.is("", &["pkg-lane"]);
+        if named && c.is("", &["--fix"]) {
+            std::fs::write(root.join(LANE).join("src/lib.rs"), "// fixed\n").unwrap();
+        } else if c.is("", &["-D warnings"]) && (named || c.is("", &["/lane/Cargo.toml"])) {
+            return errs(101, "error: too many lines\n");
+        }
+        says(0, "")
+    });
     let done = fix(&world, &[LAND, LANE]);
     assert_eq!(done.code, 1);
     let said =
@@ -203,7 +222,7 @@ fn a_red_joined_lint_names_the_red_crate_alone_and_keeps_its_fixes() {
 
 #[test]
 fn the_third_pass_is_asked_of_the_crate_that_names_itself_alone() {
-    let (root, world, _slots) = shape("exit 0");
+    let (root, world, _slots) = shape(|_, c| passes(c));
     let manifest =
         "[package]\nname = \"pkg-lane\"\n[dev-dependencies]\npkg-lane = { path = \".\" }\n";
     std::fs::write(root.join(LANE).join("Cargo.toml"), manifest).unwrap();
@@ -220,7 +239,7 @@ fn the_third_pass_is_asked_of_the_crate_that_names_itself_alone() {
 
 #[test]
 fn a_fresh_run_joins_nothing() {
-    let (_root, mut world, _slots) = shape("exit 0");
+    let (_root, mut world, _slots) = shape(|_, c| passes(c));
     world.no_reuse = true;
     assert_eq!(fix(&world, &[LAND, LANE]).code, 0);
     assert!(!asked(&world).iter().any(|c| c.contains('+')));
@@ -228,7 +247,7 @@ fn a_fresh_run_joins_nothing() {
 
 #[test]
 fn the_crates_the_held_repair_s_gate_found_red_in_lint_are_fixed_first() {
-    let (root, world, _slots) = shape("exit 0");
+    let (root, world, _slots) = shape(|_, c| passes(c));
     let (at, since) = (&*root, "2026-12-20T11:23:26Z");
     let put = |file: &str, v: serde_json::Value| {
         let file = root.join(".git").join(file);

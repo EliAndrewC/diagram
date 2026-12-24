@@ -16,6 +16,7 @@ fn first_write(cmd: &str, start: &str, main: &str) -> (Option<String>, &'static 
     (w.targets[0].path.clone(), w.targets[0].class)
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn a_cd_under_a_cdpath_goes_where_bash_takes_it() {
     let (dir, main, clone) = mirror("cdpath");
@@ -75,6 +76,7 @@ fn the_environments_cdpath_is_read_as_the_commands_is() {
     assert_eq!(got, (Some(format!("{q}/mine/f")), "elsewhere"));
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
 #[test]
 fn a_cd_the_walk_cannot_place_under_a_cdpath_is_unplaced_never_where_the_shell_stands() {
     let (dir, main, clone) = mirror("cdpath-unknown");

@@ -19,7 +19,6 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool;
 use l7r_base::layout::WORKTREES;
 use l7r_gate_core::Reply;
-use l7r_records::features::lookup;
 
 use super::{refused, Env, Pool};
 use crate::{git_out, reply};
@@ -131,17 +130,9 @@ impl World {
         git_in(&self.checkout, args)
     }
 
-    // The feature's directory at `origin/main`, from the root; its path in the old layout of `specs/` where the lookup finds it nowhere.
+    // The feature's directory at `origin/main`, from the root; its path in the old layout of `specs/` where it stands nowhere.
     fn feature_dir(&self) -> String {
-        let at = lookup::At::Rev(&self.checkout, MAIN);
-        lookup::feature(at, FEATURE).map_or_else(
-            |_| {
-                lookup::old_path(FEATURE, "")
-                    .trim_end_matches('/')
-                    .to_owned()
-            },
-            |f| f.path,
-        )
+        l7r_records::features::spec_dir::rel_at(&self.checkout, MAIN, FEATURE)
     }
 
     // A file's text at `origin/main` of the checkout; None where it is not there.

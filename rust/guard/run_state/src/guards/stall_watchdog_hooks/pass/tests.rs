@@ -1,4 +1,4 @@
-// One pass on fixtures: real git repositories, the registry's pid this process, tmux a recording `sh` script.
+// One pass on fixtures: git repositories in memory, the registry's pid this process, a recording stand-in for tmux.
 // `tests/hooks/test-stall-watchdog-hooks.sh` runs the guard as a hook.
 
 use std::path::{Path, PathBuf};
@@ -9,24 +9,10 @@ use super::{
     asking_gm, clone_of, host_pane, human, in_retry_wait, input_empty, judge, lane_works,
     live_sessions, now, resume_command, run_pass, unfinished, whole, Paths,
 };
-use l7r_base::tool::ask;
+use l7r_base::testkit::{git::run, held_clone, program, says};
 
 fn git(dir: &Path, args: &[&str]) {
-    let d = dir.to_string_lossy();
-    let all: Vec<&str> = [
-        "-C",
-        d.as_ref(),
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "commit.gpgsign=false",
-    ]
-    .into_iter()
-    .chain(args.iter().copied())
-    .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok());
+    assert!(run(&dir.to_string_lossy(), args).ok(), "{args:?}");
 }
 
 struct World {
@@ -50,11 +36,26 @@ fn world(tag: &str) -> World {
     }
     git(&mirror, &["init", "-q", "-b", "main"]);
     git(&mirror, &["commit", "-q", "--allow-empty", "-m", "one"]);
-    let (from, to) = (mirror.to_string_lossy(), clone.to_string_lossy());
-    assert!(ask(Path::new("/"), "git", &["clone", "-q", &from, &to], "").ok());
-    let base = root.display().to_string();
-    std::fs::write(root.join("tmux"), format!("case \"$1\" in display) touch {base}/tty-$4; echo {base}/tty-$4 ;; capture-pane) cat {base}/screen 2>/dev/null ;; send-keys) echo \"$*\" >> {base}/sent ;; esac\n")).unwrap();
+    held_clone(&mirror, &clone);
     let r = root.to_path_buf();
+    let base = r.clone();
+    program("tmux", move |_, words| match words {
+        ["display", "-p", "-t", pane, _] => {
+            let tty = base.join(format!("tty-{pane}"));
+            std::fs::write(&tty, "").unwrap();
+            says(0, &tty.to_string_lossy())
+        }
+        ["capture-pane", ..] => says(
+            0,
+            &std::fs::read_to_string(base.join("screen")).unwrap_or_default(),
+        ),
+        ["send-keys", ..] => {
+            let sent = std::fs::read_to_string(base.join("sent")).unwrap_or_default();
+            std::fs::write(base.join("sent"), format!("{sent}{}\n", words.join(" "))).unwrap();
+            says(0, "")
+        }
+        _ => panic!("a tmux call this stand-in does not know: {words:?}"),
+    });
     let mut p = Paths::from_env(&|_| None);
     // most passes here read the real `/proc`: no process of this machine is to be named as left behind
     p.leak_age = 1e15;
@@ -63,10 +64,6 @@ fn world(tag: &str) -> World {
     p.state = r.join("state");
     p.clones = r.join("map");
     p.mirror = r.join("mirror");
-    p.tmux = vec![
-        "sh".to_owned(),
-        r.join("tmux").to_string_lossy().into_owned(),
-    ];
     World { root, clone, p }
 }
 
@@ -452,16 +449,16 @@ fn a_paneless_stall_is_logged_and_a_dry_run_touches_nothing() {
 fn a_tab_that_cannot_be_found_and_a_host_tab() {
     let w = world("hosttab");
     w.dirty();
-    std::fs::write(w.root.join("tmux"), "exit 0\n").unwrap();
+    program("tmux", |_, _| says(0, ""));
     w.session("own", &json!({"tmux": "@1.%2"}), 7200);
     assert!(run_pass(&w.p, now())
         .iter()
         .any(|l| l.contains("stalled name-own (own)") && l.contains("no tab")));
-    std::fs::write(
-        w.root.join("tmux"),
-        format!("touch {0}/tty; echo {0}/tty\n", w.root.display()),
-    )
-    .unwrap();
+    let tty = w.root.join("tty");
+    program("tmux", move |_, _| {
+        std::fs::write(&tty, "").unwrap();
+        says(0, &tty.to_string_lossy())
+    });
     w.session("bg", &json!({"jobId": "j"}), 7200);
     w.session("parker", &json!({"tmux": "@1.%4", "parkedJobId": "j"}), 0);
     assert!(run_pass(&w.p, now())

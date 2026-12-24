@@ -61,6 +61,14 @@
 - **Reopens**: a wait timed out whose producer was still working toward its line, or a refused pattern that could not have
   found its own shell.
 
+## A clause added inside a quoted string: as written, or escaped for its quotes (2026-09-30, 295 FR-007)
+
+- **Weighed**: the clause added in one form wherever the loop stands, against its form fitted to the quote open where it lands.
+- **Rejected**: one form: in a `bash -c "..."` the clause's `"` closed the outer quote and the command failed with a syntax
+  error (295 R6, `specs/295-hook-misfires-and-silent-stalls/research.md`); the proof of life had the same defect.
+- **Taken**: `clause_escaped`, for both clauses, built as 295 T06.
+- **Reopens**: a command that parsed before the guard's clause was added and does not after.
+
 ## The census's watched file: the first path in the command, or a path that is watched (2026-10-02, commit cd7dc8da3e)
 
 - **Weighed**: the first existing path in a waiter's command line, against skipping the harness's shell snapshot and any
@@ -143,7 +151,7 @@
   the make-run scoping and the escape's corrections (`NO_POLLING.producer_elsewhere`), and a second home could drift
   from it (`docs/process/NO_POLLING/history.md` lines 134-136, 483 T33's split); 485 T35
   (`specs/485-task-procedures-by-kind/tasks/03-t56-to-t43.md` line 24) found this decision still recording those rules.
-- **Taken**: this card's five rules alone; the tooling waiters' ceilings beyond `wait_ceiling` (why.md), make wait-for's
+- **Taken**: this card's rules alone; the tooling waiters' ceilings beyond `wait_ceiling` (why.md), make wait-for's
   5400 s (477 T397) and make verify-wait's, are open in 485 T88 (`specs/485-task-procedures-by-kind/tasks.md`).
 - **Reopens**: a change to the guard one of the two decisions cannot hold alone.
 

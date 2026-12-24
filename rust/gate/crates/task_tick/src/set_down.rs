@@ -366,6 +366,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let common = git_dir(cwd).ok_or(std::io::Error::other(
         "subprocess.CalledProcessError: git rev-parse --git-common-dir failed",
     ));
+    // PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told
     let mut row = json!({"feature": hit, "why": why, "utc": utc_text(now_secs())});
     if parked {
         row["ruling"] =

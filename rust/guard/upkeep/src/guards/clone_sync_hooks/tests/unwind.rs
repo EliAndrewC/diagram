@@ -4,11 +4,11 @@
 
 use std::path::Path;
 
-use super::{git, refused, script, World};
+use super::{git, refused, sync_merges, World};
 
 // `tree` commits `f` as `ours` and the mirror commits it as `theirs`, `origin/main` following, so a merge of main into `tree` stops
 // on `f`; the tree's sync script is that merge.
-pub(super) fn conflicting(w: &World, tree: &Path, merge: &str) {
+pub(super) fn conflicting(w: &World, tree: &Path, merge: &'static [&'static str]) {
     std::fs::write(tree.join("f"), "ours\n").unwrap();
     git(tree, &["add", "f"]);
     git(tree, &["commit", "-q", "-m", "ours"]);
@@ -17,12 +17,7 @@ pub(super) fn conflicting(w: &World, tree: &Path, merge: &str) {
     git(&w.main, &["commit", "-q", "-m", "theirs"]);
     git(&w.main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     w.fetch();
-    let path = tree.join("scripts/sync-with-main.sh");
-    let _ = std::fs::remove_file(&path);
-    script(
-        &path,
-        &format!("git -c user.name=t -c user.email=t@t merge -q {merge}"),
-    );
+    sync_merges(merge);
 }
 
 // The tree as the hook found it: no merge in progress and nothing uncommitted.
@@ -35,7 +30,7 @@ pub(super) fn as_it_was(tree: &Path) -> bool {
 fn the_coordinators_sync_in_that_stops_on_a_conflict_is_aborted_and_left_to_the_repair() {
     let w = World::new("unwind-coordinator");
     let tree = w.clone.clone();
-    conflicting(&w, &tree, "main");
+    conflicting(&w, &tree, &["main"]);
     let why = "Its merge stopped on a conflict in f and was aborted. \
 Promotion's integrate repair owns that conflict: resolve nothing here.";
     // the edit's fast-forward: refused as stale, the merge aborted

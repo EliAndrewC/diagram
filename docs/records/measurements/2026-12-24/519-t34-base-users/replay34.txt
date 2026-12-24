@@ -1,0 +1,7 @@
+since 2026-12-20 00:00 at 895d7bd6e9: 774 commits to rust/, 575 that change code
+tool/apart into tree_rules: above l7r_guard_tree_rules 1; saved 2 crate builds, 0.02 M lines, -47 modeled s of 392454; 1 commits lighter
+mem_limit and memuse a crate, their settings' defaults left behind (names made public alone): above l7r_gate_memory 67; saved 26 crate builds, 0.32 M lines, 336 modeled s of 392454; 64 commits lighter
+mem_limit and memuse a crate, the defaults to l7r_lane: above l7r_gate_memory 14; saved 79 crate builds, 0.92 M lines, 1372 modeled s of 392454; 64 commits lighter
+both: above l7r_guard_tree_rules 1, l7r_gate_memory 14; saved 81 crate builds, 0.94 M lines, 1325 modeled s of 392454; 64 commits lighter
+before, as the manifests stand: l7r_base 82 above, l7r_lane 66 above, l7r_guard_tree_rules 1 above
+after, as the manifests stand: l7r_base 82 above, l7r_lane 66 above, l7r_gate_memory 14 above, l7r_guard_tree_rules 1 above

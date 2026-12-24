@@ -8,15 +8,20 @@ use l7r_lane::pool_hold;
 use super::super::git;
 use super::*;
 use crate::dispatch::builder::SHELL;
+use crate::dispatch::run::launch::BRIEFING_KNOB;
 
-// The sweep of `h`, its release answered by the script `release` and kept in `ran`; every other command run as it stands.
-fn swept_freeing(h: &Held, release: &str) -> String {
+// The sweep of `h`, its release answered by the script `release` and kept in `ran`; every other command run as it stands. It waits
+// `wait` seconds for a briefing lock (none: the runner's own wait).
+fn swept_freeing(h: &Held, release: &str, wait: Option<&str>) -> String {
     let (shell, ran) = (h.t.path().join("shell"), h.t.path().join("ran"));
     let script = format!("#!/bin/sh\ncase \"$2\" in make\\ builder-tree-release*) echo \"$2\" >> '{}'; {release};; esac\nexec sh -c \"$2\"\n", ran.display());
-    l7r_gate_core::write_executable(&shell, &script);
+    stand::script(&shell, &script);
+    let stub = h.t.path().join("stub");
+    stand::script(&stub, "#!/bin/sh\ncat\n");
     let env = |k: &str| match k {
-        PROGRAM => Some("/bin/cat".to_owned()),
+        PROGRAM => Some(stub.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
+        BRIEFING_KNOB => wait.map(str::to_owned),
         _ => None,
     };
     let proc = h.t.path().join("proc");
@@ -24,11 +29,27 @@ fn swept_freeing(h: &Held, release: &str) -> String {
     std::fs::read_to_string(ran).unwrap_or_default()
 }
 
+// Describes the briefing lock of `h`'s task held by another command as the sweep asks it, and let go once that command has done `did`.
+fn held_until(h: &Held, did: Did) {
+    let (common, tree) = (h.common.clone(), h.tree.clone());
+    h.t.held_lock(OTHERS, 1, move || did(&common, &tree));
+}
+
+// What a command does under the lock, given the common directory and the task's tree.
+type Did = fn(&Path, &Path);
+
+// The locks a sweep asks before the ended task's briefing lock.
+const OTHERS: usize = 0;
+
 const STATE: &str = "477 T16; NOT met: its context cap; nothing staged or committed";
 
 fn hold(h: &Held, name: &str) {
+    hold_in(&h.common, name);
+}
+
+fn hold_in(common: &Path, name: &str) {
     pool_hold::set(
-        &h.common,
+        common,
         &[name.to_owned()],
         "waits for the GM",
         "2026-12-14T08:30:00Z",
@@ -72,29 +93,22 @@ fn a_held_task_is_not_briefed_again_its_tree_kept_and_its_end_says_so() {
 #[test]
 fn a_tree_freed_or_a_task_held_under_the_briefing_lock_is_not_resumed() {
     // what the command holding the lock did meanwhile, and what the end then says
-    type Did = fn(&Held);
     let cases: [(&str, Did, &str); 2] = [
         (
             "t49-freed",
-            |h| pool(&h.common, &h.tree, &[]),
+            |common, tree| pool(common, tree, &[]),
             "is no longer its task's",
         ),
         (
             "t49-late-hold",
-            |h| hold(h, "477 T16"),
+            |common, _| hold_in(common, "477 T16"),
             "477 T16 is held (make pool-hold",
         ),
     ];
     for (tag, did, why) in cases {
         let h = held(tag, STATE);
-        let lock = briefing(&h.common, "477 T16", 4343);
-        std::thread::scope(|s| {
-            let sweep = s.spawn(|| swept(&h));
-            std::thread::sleep(std::time::Duration::from_millis(1500));
-            did(&h);
-            drop(lock);
-            let _ = sweep.join().unwrap();
-        });
+        held_until(&h, did);
+        let _ = swept(&h);
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1, "{tag}");
         let w = woke(&h.common);
         assert!(w.len() == 1 && w[0].contains(why), "{w:?}");
@@ -106,8 +120,9 @@ fn a_tree_freed_or_a_task_held_under_the_briefing_lock_is_not_resumed() {
 #[test]
 fn a_resume_that_cannot_take_the_briefing_lock_starts_no_builder() {
     let h = held("t49-locked", STATE);
+    h.t.real_locks();
     let _lock = briefing(&h.common, "477 T16", 4343);
-    let _ = swept(&h);
+    let _ = swept_freeing(&h, "exit 0", Some("0"));
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1);
     let w = woke(&h.common);
     assert!(
@@ -139,7 +154,7 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
         if gone {
             pool_hold::run::clear(&h.common).unwrap();
         }
-        assert_eq!(swept_freeing(&h, answer), release, "{tag}");
+        assert_eq!(swept_freeing(&h, answer, None), release, "{tag}");
         // the set-aside names itself in the lock it takes, not as a brief
         let stamp = std::fs::read_to_string(briefing_path(&h.common, "477", "T16")).unwrap();
         assert_eq!(stamp, format!("{} {SETS_ASIDE}", std::process::id()));
@@ -151,7 +166,7 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
     git(&h.tree, &["init", "-q"]);
     std::fs::write(h.tree.join("new.rs"), "fn f() {}\n").unwrap();
     hold(&h, "477 T16");
-    assert!(swept_freeing(&h, "exit 0").is_empty());
+    assert!(swept_freeing(&h, "exit 0", None).is_empty());
 }
 
 // What the command holding the briefing lock did before the held task's end had it: where it lifted the hold, the task is briefed
@@ -159,9 +174,8 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_held_task_s_end_reads_the_hold_and_the_tree_again_under_the_lock() {
-    type Did = fn(&Held);
-    let lift: Did = |h| drop(pool_hold::clear(&h.common, &[]));
-    let free: Did = |h| pool(&h.common, &h.tree, &[]);
+    let lift: Did = |common, _| drop(pool_hold::clear(common, &[]));
+    let free: Did = |common, tree| pool(common, tree, &[]);
     for (tag, did, briefed, said) in [
         ("t76-lifted", Some(lift), 2, None),
         (
@@ -180,16 +194,15 @@ fn a_held_task_s_end_reads_the_hold_and_the_tree_again_under_the_lock() {
         let h = held(tag, STATE);
         git(&h.tree, &["init", "-q"]);
         hold(&h, "477 T16");
-        let lock = briefing(&h.common, "477 T16", 4343);
-        let ran = std::thread::scope(|s| {
-            let sweep = s.spawn(|| swept_freeing(&h, "exit 0"));
-            if let Some(did) = did {
-                std::thread::sleep(std::time::Duration::from_millis(1500));
-                did(&h);
-                drop(lock);
-            }
-            sweep.join().unwrap()
+        let lock = did.is_none().then(|| {
+            h.t.real_locks();
+            briefing(&h.common, "477 T16", 4343)
         });
+        if let Some(did) = did {
+            held_until(&h, did);
+        }
+        let wait = lock.as_ref().map(|_| "0");
+        let ran = swept_freeing(&h, "exit 0", wait);
         assert!(ran.is_empty(), "{tag}: {ran}");
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), briefed, "{tag}");
         let w = woke(&h.common);

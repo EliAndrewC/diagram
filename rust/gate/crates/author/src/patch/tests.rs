@@ -106,20 +106,17 @@ fn what_the_python_refused_or_raised() {
     // a file that cannot be written
     std::fs::create_dir(dir.join("ro")).unwrap();
     std::fs::write(dir.join("ro/f.md"), "alpha\n").unwrap();
-    let mode = |m: &str| {
-        std::process::Command::new("chmod")
-            .arg(m)
-            .arg(dir.join("ro/f.md"))
-            .status()
-            .unwrap()
+    let mode = |m: u32| {
+        let bits = std::os::unix::fs::PermissionsExt::from_mode(m);
+        std::fs::set_permissions(dir.join("ro/f.md"), bits).unwrap();
     };
-    mode("444");
+    mode(0o444);
     let ro = run(
         &[dir.join("ro/f.md").to_str().unwrap()],
         r#"[["alpha", "b"]]"#,
         &dir,
     );
-    mode("644");
+    mode(0o644);
     assert_eq!(ro.code, 1);
     // the selftest's own failure is named: a directory where its file goes
     let blocked = scratch("patch-selftest-blocked");

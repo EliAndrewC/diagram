@@ -6,21 +6,25 @@ An entry is `docs/process/audits/<slug>.md`; its `covers:` lines name the mechan
 the thing belongs to.
 
 - `guard_module`: a new guard, `<name>_hooks.rs` or `<name>_gate.rs` in a guard crate's `guards/`.
-- `threshold_constant`: a new module-level number in the tooling's crates whose name reads as a cap, wait, count or budget.
+- `threshold_constant`: a new module-level integer, float or `Duration` in the tooling's crates whose name reads as a cap,
+  wait, count or budget.
 - `chain_target`: a make target newly reached from the gate and landing chain.
-- `landing_step`: a new push check, `make land` phase, landing gate or landing refusal, or a script newly called on a landing's way.
+- `landing_step`: a new push check, `make land` phase, landing gate or landing refusal, or a script newly called from a
+  landing recipe or the push's own scripts.
 - `agent_file`: a new `.claude/agents/<name>.md`.
 
 **Refused whatever the work adds:**
 
 - `entry_whole`: an entry with a field missing, or a date, kind or cadence that does not read. Instead: mend the line named.
 
-**Escape** for all six: `AUDIT_ENTRY_OK="<reason>"` before the command, two words and eight characters or more, for a thing the check
-misreads as a mechanism; recorded in the guard log.
+**Escape** for all six: `AUDIT_ENTRY_OK="<reason>"` before the command, two words and eight characters or more
+(`GUARD_ESCAPE_STATES_REASON.reason_floor`: a ruling, not a measured value; a shorter reason does not open the check), for a thing the
+check misreads as a mechanism; recorded in the guard log. It opens `entry_whole` too but is meant for no case there: mend the entry.
 
 - `delta_alone`: only what the work adds to its base is judged; a rename, or a constant or call moved, adds nothing.
 - `asked_at_landing`: `make static` and the push ask it. A builder's checks and the hand-in do not.
 - `filing_asked`: `make file-staged` asks it before `staging` moves, unless the filing stays under `specs/`.
-- `adder_named_last`: a refusal ends with each thing's name and the file adding it.
+- `adder_named_last`: a refusal ends with each thing's name and the file adding it (for a landing script, the script's own path alone,
+  not its caller).
 - `prose_by_hand`: a rule written in prose is not detected; its entry is written when the rule is, or when someone finds it missing.
 - `overdue_listed`: `make audits` lists every entry, the longest overdue first, then the mechanisms no entry names.

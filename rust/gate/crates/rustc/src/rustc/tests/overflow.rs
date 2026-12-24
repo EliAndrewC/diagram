@@ -81,7 +81,8 @@ fn with_the_lane_and_both_wide_slots_held_it_waits_and_takes_whichever_frees_fir
     let lane = lane_held(&dir);
     assert!(one.is_some() && two.is_some() && lane.is_some());
     // a wide slot frees first: it is the waiter's, and its wait a `slot-wait 0` line before the lane's `slot-small 2`
-    let (slots, waiting) = telling(&dir, 1);
+    let (mut slots, waiting) = telling(&dir, 1);
+    slots.poll = Duration::from_millis(1);
     let patient = world(&root, &dir, slots, 10);
     let (tell, done) = channel();
     std::thread::scope(|s| {
@@ -103,7 +104,8 @@ fn with_the_lane_and_both_wide_slots_held_it_waits_and_takes_whichever_frees_fir
     let one = take(&quick(&dir, 2), "one\n", &mut quiet).hold;
     assert!(one.is_some());
     let before = phases(&root).len();
-    let (slots, waiting) = telling(&dir, 1);
+    let (mut slots, waiting) = telling(&dir, 1);
+    slots.poll = Duration::from_millis(1);
     let patient = world(&root, &dir, slots, 10);
     let (tell, done) = channel();
     std::thread::scope(|s| {

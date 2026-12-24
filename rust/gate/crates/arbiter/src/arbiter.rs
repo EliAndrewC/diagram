@@ -30,6 +30,7 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+// PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review
 static FAITHFUL_NOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)NOT\s+\**FAITHFUL"));
 static FAITHFUL_REVIEW: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)status|verdict|round|spec-fidelity"));
@@ -168,6 +169,7 @@ fn gm_question(d: &Path, question: &str, source: &str, when: &str) -> Result<(),
 }
 
 // sha256 of what a review of feature `d`'s spec judged: spec.md above its Review history, title and body.
+// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
 #[must_use]
 pub fn spec_body_sha(d: &Path) -> String {
     let body = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
@@ -179,6 +181,7 @@ pub fn spec_body_sha(d: &Path) -> String {
 }
 
 // The trigger of the arbiter's accept or process-fault that stands for feature `d`'s spec verdict, or "".
+// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
 #[must_use]
 pub fn spec_ruled(d: &Path) -> String {
     let want = format!(
@@ -206,6 +209,9 @@ pub fn spec_ruled(d: &Path) -> String {
 }
 
 // What carries feature `d`'s spec fidelity verdict: `FAITHFUL`, or the trigger of the ruling that stands for it; "" for none.
+// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
+// PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review
+// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
 #[must_use]
 pub fn spec_verdict(d: &Path) -> String {
     let body = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
@@ -244,6 +250,7 @@ pub fn spec_owes(d: &Path) -> bool {
     if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
         return false;
     }
+    // PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
     spec_verdict(d).is_empty()
 }
 
@@ -436,6 +443,7 @@ fn build_row(
     if REVIEWS.contains(&review) || review.starts_with("claims:") {
         row.insert("review".to_owned(), json!(review));
     }
+    // PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
     if trigger.starts_with("round:spec-fidelity|") || review == "spec" {
         row.insert("spec_sha".to_owned(), json!(spec_body_sha(d)));
     }
@@ -497,13 +505,11 @@ fn ruling_at(
             return Err(Stop::Refused(format!("{trigger} is already ruled - one ruling per trigger, binding; the session neither re-asks nor overrules")));
         }
     }
-    let batched = core::batch_triggers_in(root, &[], root.reader());
-    let others: Vec<&String> = batched.iter().filter(|t| *t != trigger).collect();
-    let with_trigger = core::batch_triggers(root, &[trigger.to_owned()]);
-    if !batch && with_trigger.iter().any(|t| t == trigger) && !others.is_empty() {
+    let beside = core::batch_triggers_in(root, &[trigger.to_owned()], root.reader());
+    if !batch && beside.len() > 1 && beside.iter().any(|t| t == trigger) {
         return Err(Stop::Refused(format!(
-            "{} other round trigger(s) are owed with it - rule them together, ONE ruling: make arbiter-bundle BATCH=1, then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter (FR-017)",
-            others.len()
+            "{} other round trigger(s) of its feature and page queue are owed with it - rule them together, ONE ruling: make arbiter-bundle BATCH=1 TRIGGERS=\"{trigger}\", then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter (FR-017)",
+            beside.len() - 1
         )));
     }
     if let Some(why) = bundle::unowed_red_gate(root, trigger) {

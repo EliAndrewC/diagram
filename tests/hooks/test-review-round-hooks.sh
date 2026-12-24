@@ -4,7 +4,7 @@
 # GUARD_EDIT_OK: feature 249 - a NEW guard's companion suite.
 #
 # Every case drives the REAL hook with a REAL payload against a fixture clone, because a grep proves a
-# call site exists and not that it fires (`tests/tooling/test_guard_firing_log.py`'s rule).
+# call site exists and not that it fires.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

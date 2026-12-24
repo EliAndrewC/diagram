@@ -140,13 +140,17 @@ fn a_crate_s_test_run_goes_on_the_tmpfs_and_a_leak_there_fails_it() {
 // A process the tests left on the tmpfs is found from outside the namespace by its TMPDIR, named and ended.
 #[test]
 fn a_process_left_inside_the_namespace_is_named_and_ended() {
-    let t = real();
+    // the script ends only once its child runs as `sleep`, so the child needs no time given it
+    let mut t = real();
+    t.grace = std::time::Duration::ZERO;
     let work = scratch("tmpfs-proc");
     let manifest = work.join("rust/z/Cargo.toml");
     let done = leak_checked(&t, &manifest, |tests| {
         let mut env = BTreeMap::new();
         tests_tmp(&mut env, tests);
-        let script = "sleep 41.3 </dev/null >/dev/null 2>&1 & exit 0".to_owned();
+        let script = "sleep 41.3 </dev/null >/dev/null 2>&1 & \
+                      while read -r c < /proc/$!/comm && [ \"$c\" != sleep ]; do :; done; exit 0"
+            .to_owned();
         run_in(None, "sh", &["-c".to_owned(), script], &env)
     });
     assert_eq!(done.code, 1);

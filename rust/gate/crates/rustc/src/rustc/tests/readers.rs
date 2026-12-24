@@ -4,10 +4,12 @@
 use super::*;
 
 // A cargo whose test build names one executable, `exe` beside it; every other call passes.
-const ONE_BINARY: &str = r#"case "$1 $2" in
-  "test --no-run") echo '{"executable":"'"$(dirname "$0")"'/exe","target":{"kind":["lib"],"name":"a"}}';;
-esac
-exit 0"#;
+fn one_binary(c: &fakes::Call) -> Ran {
+    if c.opens("test --no-run") {
+        return fakes::says(0, &fakes::names(c, "exe", "lib"));
+    }
+    fakes::says(0, "")
+}
 
 // Crate `a` reads `scripts/` and names `tree::reads` its one reader; `b` reads nothing. `exe` is the fake build's binary.
 fn readers_world() -> (TempDir, Held<World>) {
@@ -19,7 +21,7 @@ fn readers_world() -> (TempDir, Held<World>) {
     .unwrap();
     std::fs::create_dir_all(root.join("scripts")).unwrap();
     std::fs::write(root.join("scripts/x.sh"), "one\n").unwrap();
-    let world = world_with(&root, ONE_BINARY);
+    let world = fakes::world_of(&root, one_binary);
     test_binary(&world.target.join("exe"), "binary one");
     (root, world)
 }
@@ -55,10 +57,12 @@ fn a_moved_read_over_a_binary_that_passed_whole_runs_the_named_readers_alone() {
         .contains("test unchanged on rust/a"));
     assert_eq!(exe_calls(&world).len(), 3);
     // a red readers' run is kept as no green: the next asks them again
-    crate::write_executable(
-        &world.target.join("exe"),
-        "#!/bin/sh\n# binary one\necho \"exe $(basename \"$0\") $*\" >> \"$(dirname \"$0\")/calls\"\n[ -f \"$(dirname \"$0\")/red\" ] && exit 101\necho 'test result: ok. 1 passed'\n",
-    );
+    fakes::binary(&world.target.join("exe"), "binary one, red", |c| {
+        if c.told("red") {
+            return fakes::says(101, "");
+        }
+        fakes::says(0, "test result: ok. 1 passed\n")
+    });
     std::fs::write(world.target.join("red"), "").unwrap();
     // the binary's bytes moved with its script: a whole run, red, keeps nothing
     std::fs::write(root.join("scripts/x.sh"), "three\n").unwrap();

@@ -2,6 +2,7 @@
 
 use super::{empty_address, short_flags, Next};
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
 #[test]
 fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
     for cmd in [
@@ -22,6 +23,7 @@ fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
     assert!(said.contains("the script `\"${n}s/a/b/\"`"), "{said}");
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
 #[test]
 fn an_address_that_cannot_be_empty_or_no_edit_in_place_passes() {
     for cmd in [
@@ -53,6 +55,7 @@ fn an_address_that_cannot_be_empty_or_no_edit_in_place_passes() {
     }
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
 #[test]
 fn a_short_option_word_reads_as_sed_reads_it() {
     assert_eq!(short_flags("i.bak"), (true, Next::Operand));

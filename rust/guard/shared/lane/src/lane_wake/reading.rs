@@ -16,7 +16,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::POOL_LOG;
-use crate::lane_log::kept::lines_kept;
+use crate::lane_log::kept::rows_kept;
 use crate::lane_log::{DoneLines, DONE_LINES_READ};
 use crate::repair_type::Repair;
 use l7r_base::kept_file::folded;
@@ -25,14 +25,15 @@ use l7r_base::names::{lane_dir, LANE_LOG};
 // The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
 // fold is folded afresh.
 const DONE_LINES_FOLD: &str = "done-lines-2";
+use crate::lane_log::tail::Rows;
 use crate::lane_log::{lines_of, Batch, HandIn};
 
 // The lane under one git common directory, read once: its log, the pool's log and its waiting hand-ins, each at its first use.
 #[derive(Debug)]
 pub struct Reading {
     common: PathBuf,
-    lane: OnceCell<Arc<Vec<Value>>>,
-    pool: OnceCell<Arc<Vec<Value>>>,
+    lane: OnceCell<Arc<Rows>>,
+    pool: OnceCell<Arc<Rows>>,
     waiting: OnceCell<Vec<HandIn>>,
     batches: Rc<OnceCell<Vec<Batch>>>,
     hand_ins: OnceCell<Vec<HandIn>>,
@@ -77,11 +78,8 @@ impl Reading {
     #[must_use]
     pub fn lane(&self) -> &[Value] {
         self.lane.get_or_init(|| {
-            Arc::new(lines_kept(
-                &lane_dir(&self.common).join(LANE_LOG),
-                &self.common,
-                &LANE_READ,
-            ))
+            let log = lane_dir(&self.common).join(LANE_LOG);
+            rows_kept(&log, &self.common, &LANE_READ)
         })
     }
 
@@ -90,20 +88,17 @@ impl Reading {
     #[must_use]
     pub fn pool(&self) -> &[Value] {
         self.pool.get_or_init(|| {
-            Arc::new(lines_kept(
-                &self.common.join(POOL_LOG),
-                &self.common,
-                &POOL_READ,
-            ))
+            let log = self.common.join(POOL_LOG);
+            rows_kept(&log, &self.common, &POOL_READ)
         })
     }
 
     // The lane's log and the pool's, parsed at the first ask, shared with the ranking's reads
     // ([`l7r_queue::builder_queue::Reads`]).
     #[must_use]
-    pub fn logs(&self) -> (Arc<Vec<Value>>, Arc<Vec<Value>>) {
+    pub fn logs(&self) -> (Arc<Rows>, Arc<Rows>) {
         let _ = (self.lane(), self.pool());
-        let shared = |c: &OnceCell<Arc<Vec<Value>>>| c.get().cloned().unwrap_or_default();
+        let shared = |c: &OnceCell<Arc<Rows>>| c.get().cloned().unwrap_or_default();
         (shared(&self.lane), shared(&self.pool))
     }
 

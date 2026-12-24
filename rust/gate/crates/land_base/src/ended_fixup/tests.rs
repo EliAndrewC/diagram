@@ -1,6 +1,6 @@
 // A fix-up whose batch the lane ended: read from the repairs, the lane's log and the pool's log.
 
-use l7r_gate_core::ci::fixtures::{put, repo};
+use l7r_gate_core::ci::fixtures::{put, scratch};
 use serde_json::{json, Value};
 
 use super::{batch_ended, commits, of_commit};
@@ -11,7 +11,7 @@ fn jsonl(lines: &[Value]) -> String {
 
 #[test]
 fn a_fix_up_is_ended_with_its_batch_landed_or_stopped_and_read_by_its_commits() {
-    let dir = repo("ended-fixup");
+    let dir = scratch("ended-fixup");
     let common = dir.join(".git");
     assert_eq!(batch_ended(&common, "r1"), None);
     put(

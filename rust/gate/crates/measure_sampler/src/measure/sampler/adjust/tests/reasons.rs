@@ -16,6 +16,7 @@ fn row(slot: f64) -> serde_json::Value {
         "slot_wait": {"per_tree_hour": slot}})
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_whatever_the_host_reads(
 ) {
@@ -64,6 +65,7 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
     (0..=secs / 10).map(|i| f(end - secs + i * 10)).collect()
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_reading_holds() {
     let h = hist(10_000, HOST_UP_S, between);
@@ -119,6 +121,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     );
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_down_is_owed_to_the_first_of_its_reasons() {
     // memory is first in Reason::ALL, but at the whole limit no memory reading steps the count: the process slots'
@@ -157,6 +160,7 @@ fn a_step_down_is_owed_to_the_first_of_its_reasons() {
     );
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_all_calm_up_gives_back_every_reason_owed() {
     let calm = hist(10_000, HOST_UP_S, |at| Seen {
@@ -171,6 +175,7 @@ fn the_all_calm_up_gives_back_every_reason_owed() {
     assert_eq!(decide(&calm, 2, 4, None, 10).unwrap().owed, Owed::default());
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_owed_steps_are_kept_to_the_room_under_the_ceiling_slot_waits_given_up_first() {
     let o = Owed([1, 0, 1, 0, 2]);
@@ -189,6 +194,7 @@ fn the_owed_steps_are_kept_to_the_room_under_the_ceiling_slot_waits_given_up_fir
     );
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_record_s_owed_is_read_from_its_owed_its_mem_owed_or_its_why() {
     let of = |v: serde_json::Value| owed_of(&v);
@@ -225,6 +231,7 @@ fn a_record_s_owed_is_read_from_its_owed_its_mem_owed_or_its_why() {
 // The floor's own reading is under the line. The slot reading's median was 3.9 min a tree-hour with 2 pool trees held and 5.2 with
 // 3, on waits that a step cannot remove, so a line under those would hold the count at the floor of two. At those readings no slot
 // step is taken, and a slot step owed is given back.
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_floor_s_own_slot_reading_takes_no_step_and_gives_a_slot_step_back() {
     for floor in [3.9, 5.2] {

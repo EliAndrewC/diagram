@@ -13,7 +13,6 @@ use l7r_gate_core::Reply;
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
 use super::super::waiting::run;
-use super::on_git;
 use super::{commit, held, holds, pool};
 
 const STAGING: &str = "refs/heads/staging";
@@ -31,7 +30,12 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 }
 
 fn ran(tree: &Path, on: &str, knob: Base) -> Reply {
-    run(&["T01".to_owned(), "9001".to_owned()], tree, on, &Ok(knob))
+    run(
+        &["T01".to_owned(), "9001".to_owned()],
+        tree,
+        (on, "claude-opus-5-5"),
+        &Ok(knob),
+    )
 }
 
 // Nothing done: the tree held at its HEAD with its work, no wait on `staging`, nothing kept.
@@ -70,7 +74,6 @@ fn moved(root: &Path, n: usize) {
 
 #[test]
 fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
-    on_git();
     let (_dir, root, tree) = world("waits-plain");
     let start = git(&tree, &["rev-parse", "HEAD"]);
     let (once, other) = (Rc::new(Cell::new(false)), root.clone());
@@ -102,6 +105,9 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
         text.lines().last(),
         Some("T01 fix crates=- files=- waits=T02")
     );
+    // it names the model the hand-in was given
+    let trailer = git(&root, &["show", "-s", "--format=%b", STAGING]);
+    has(&trailer, "Co-Authored-By: Claude Opus 5.5 <");
     // that file alone, on the other writer's commit
     let names = ["show", "--name-only", "--format=%s", STAGING];
     let commit = git(&root, &names);
@@ -150,10 +156,10 @@ fn a_wait_that_cannot_be_written_is_refused_with_the_tree_as_it_stood() {
         refused(&root, &tree, &ran(&tree, on, knob), why);
     }
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let unread = run(&args, &tree, "T02", &Err("no such base".to_owned()));
+    let unread = run(&args, &tree, ("T02", ""), &Err("no such base".to_owned()));
     refused(&root, &tree, &unread, "no such base");
     let other = ["T02".to_owned(), "9001".to_owned()];
-    let none = run(&other, &tree, "T01", &Ok(Base::Staged));
+    let none = run(&other, &tree, ("T01", ""), &Ok(Base::Staged));
     refused(&root, &tree, &none, "holds no pool tree");
     // a cherry-pick under way
     let pick = git(&tree, &["rev-parse", "--absolute-git-dir"]) + "/CHERRY_PICK_HEAD";
@@ -184,7 +190,6 @@ fn a_wait_that_cannot_be_written_is_refused_with_the_tree_as_it_stood() {
 
 #[test]
 fn a_swap_lost_every_time_leaves_the_tree_held_with_its_work() {
-    on_git();
     let (_dir, root, tree) = world("waits-lost");
     let (n, other) = (Cell::new(1), root.clone());
     between(move || {
@@ -205,7 +210,6 @@ fn a_swap_lost_every_time_leaves_the_tree_held_with_its_work() {
 // command run again goes on from the wait that stands.
 #[test]
 fn work_that_cannot_be_kept_keeps_the_tree_and_a_second_run_ends_it() {
-    on_git();
     let (_dir, root, tree) = world("waits-unkept");
     let lock = root.join(".git").join(format!("{KEPT}.lock"));
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();

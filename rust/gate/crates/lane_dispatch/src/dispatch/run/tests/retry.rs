@@ -6,6 +6,7 @@ use l7r_lane::lane_wake::take_unread;
 
 use super::super::{next, REFUSED};
 use super::{moves_named, repo, run_list, PROGRAM};
+use crate::dispatch::stand;
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
@@ -68,7 +69,7 @@ fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
     use super::super::{dispatch_all, heads, DISPATCHED};
     let (t, common) = repo("t453-all");
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexit 0\n");
+    stand::script(&stub, "#!/bin/sh\nexit 0\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let now = ("2026-12-13T05:00:00Z", 60.0);
@@ -132,7 +133,11 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     crate::log::append(&common, "2026-12-13T05:00:00Z", crate::moves::MOVE, &mv).unwrap();
     // its sweep reads the ended builder within a poll, while the work runs; the work's own end returned once the thread stops
     let read = super::super::with_beside(&common, crate::supervised::Which::Lane, 0.05, || {
-        super::within(|| !moves_named(&common, super::super::ENDED).is_empty())
+        use std::time::Duration;
+        let (bound, every) = (Duration::from_secs(60), Duration::from_millis(2));
+        l7r_base::poll::until(bound, every, || {
+            !moves_named(&common, super::super::ENDED).is_empty()
+        })
     });
     assert!(read);
     assert_eq!(moves_named(&common, super::super::ENDED).len(), 1);
@@ -160,12 +165,12 @@ fn the_sweep_beside_waits_a_poll_between_runs_and_ends_at_its_stop() {
     let (_t, common) = repo("t453-poll");
     let (stop, runs) = (AtomicBool::new(false), AtomicUsize::new(0));
     let began = std::time::Instant::now();
-    super::super::beside((&common, "ends"), 0.1, &stop, &|_| {
+    super::super::beside((&common, "ends"), 0.005, &stop, &|_| {
         let second = runs.fetch_add(1, SeqCst) == 1;
         stop.store(second, SeqCst);
     });
     assert_eq!(runs.load(SeqCst), 2);
-    assert!(began.elapsed() >= std::time::Duration::from_millis(100));
+    assert!(began.elapsed() >= std::time::Duration::from_millis(5));
 }
 
 // A lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by the

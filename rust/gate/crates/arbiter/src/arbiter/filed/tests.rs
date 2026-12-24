@@ -28,6 +28,21 @@ fn write(d: &Path, rel: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
+// A ruling's row of a feature of the new layout, asked with the feature directory alone, is committed in the feature's own tree.
+#[test]
+fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
+    let d = world("moved", "staged");
+    let row = "specs/open/features/492-y/arbiter.jsonl";
+    write(&d, row, "{}\n");
+    // no launcher stands under the tree, so the filing after the commit is what is said to fail
+    let got = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
+    assert!(got.contains("could not run"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--name-only", "--format=", "HEAD"]).trim(),
+        row
+    );
+}
+
 // A checkout whose coordinator's tree stands at `staging`, `hand-in-base` at `base`: that tree.
 fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
@@ -166,6 +181,20 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
     assert_eq!(
         out(&d, &["status", "--porcelain"]),
         format!("M  docs/a.md\n M {HEAD_MD}\n?? docs/process/reviewer-notes/\n")
+    );
+}
+
+// A feature that stands in the new layout has its ruling's row found, committed and filed where it stands, its tree told from there.
+#[test]
+fn a_ruling_s_row_is_filed_from_the_new_layout() {
+    const MOVED: &str = "specs/open/features/491-x/arbiter.jsonl";
+    let d = world("moved", "staged");
+    write(&d, MOVED, "{\"trigger\": \"ask:x\"}\n");
+    let got = row_filed(&d.join("specs/open/features/491-x"), "ask:x");
+    assert!(got.contains("could not run"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
+        format!("arbiter: the ruling on ask:x recorded (499 T82)\n\n{MOVED}\n")
     );
 }
 

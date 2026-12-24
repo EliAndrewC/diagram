@@ -241,6 +241,7 @@ pub fn citing(root: &Path) -> Result<Cites, String> {
 // # Errors
 //
 // Where a research feature's number is no number, or the claims cannot be read.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked
 pub fn report(
     root: &Path,
     d: &Path,

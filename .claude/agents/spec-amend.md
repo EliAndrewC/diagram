@@ -47,6 +47,7 @@ Everything you read, run and write is in the TREE the dispatch names (a worktree
 
 <!-- PROCESS: GUESS -->
 
+<!-- PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review -->
 The message carries `spec-fidelity`'s verdict verbatim, with its round and the commit it judged. Resumed (a later message to you, 477 T390), you already hold the GM's words and the files as you committed them: read again only what an item names that you have not read, never request.md, spec.md or plan.md whole. A fresh dispatch (the resume's fallback) carries the diff as well: read the spec as that commit left it, the parts the items name, before applying. For CHANGES REQUIRED: apply every item, each as the reviewer worded it; an item you believe is wrong is not applied silently or argued in the text - it goes in the report's FOR REVIEW line with your ground, for the next round's reviewer to rule (477 T508), and an item ruled against you is applied. Run the two checks again, add one line to the spec's `## Review history` (`- <date>, round <n>: CHANGES REQUIRED, <k> items (<five words each>), applied.`), commit, report. For FAITHFUL: add its Review history line (`- <date>, round <n>: FAITHFUL.`), commit, report - that line is yours, not the session's.
 
 ## The report - under 300 words, every time

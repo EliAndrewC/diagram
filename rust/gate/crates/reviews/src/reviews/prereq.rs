@@ -152,6 +152,7 @@ fn raised_findings(verdict: &Value) -> Vec<Value> {
     own.into_iter().filter(Value::is_object).collect()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered
 // The ids of the findings the map's last verdict raised that no record verifies and nobody accepted.
 fn unverified_findings(clone: &Path, name: &str, records: &[Value]) -> Vec<String> {
     let Some(verdict) = latest_verdict(clone, name) else {
@@ -214,6 +215,7 @@ fn same_bytes(a: &Path, b: &Path) -> bool {
     std::fs::read(a).ok() == std::fs::read(b).ok()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.map_current
 // Each map the generation cache would not serve as it stands, whose artifacts are not all where the reviewer will read them, or whose
 // snapshot is of an older drawing, with the reason.
 fn stale_maps(
@@ -293,6 +295,7 @@ pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
 
 // Each measured figure in the dispatch that no record backs: one that carries no one-shot label and does not match the value of a record
 // its paragraph cites (`m:<key>`).
+// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded
 fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<String> {
     let by_key: BTreeMap<String, &Value> = records
         .iter()
@@ -337,6 +340,7 @@ fn unlabeled<'a>(bare: &'a str, figure: &'a Regex) -> Vec<fancy_regex::Match<'a>
 }
 
 // The owed units a dispatch asks a review of: its `UNIT:` lines and snapshot folders, else the maps it names.
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.units_counted
 fn units_named(prompt: &str, pool: &[String]) -> Vec<String> {
     let mut units: BTreeSet<String> = BTreeSet::new();
     for re in [&*UNIT, &*UNIT_SNAPSHOT] {
@@ -546,6 +550,7 @@ fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
     })
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
 // The paired gate of `unit`: its snapshot's gate where the review tree took it (`tree.rs`), else the clone's.
 fn unit_gate_state(clone: &Path, unit: &str, by: &Readings) -> &'static str {
     tree::of_unit(clone, unit).map_or_else(|| (by.gate)(), |snap| tree::gate(clone, &snap))
@@ -562,6 +567,7 @@ pub const PROBE_FIX: &str = "the paired gate is unknown, not red: the finished-r
 `L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 scripts/hooks/l7r-guard.sh </dev/null` in the tree - or, in a fixture that copies \
 scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask again (474 T02)\n";
 
+// PROCESS: REVIEW_ON_GREEN_GATE.state_named
 // `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe of
 // live runs failed to run) or `red`.
 pub(super) fn gate_state(clone: &Path) -> &'static str {
@@ -711,6 +717,7 @@ fn write_verdict(
         // what the review read, kept: a later change-scoped round pairs it with the sheet as edited
         scoped::keep(clone, name, &folder, &on);
     }
+    // PROCESS: REVIEW_ON_GREEN_GATE.red_voids
     if verdict != NR && state == "red" {
         rec.insert("verdict".to_owned(), json!(NR));
         rec.insert("concluded".to_owned(), json!(verdict));

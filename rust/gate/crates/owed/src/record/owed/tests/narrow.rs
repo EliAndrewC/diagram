@@ -31,6 +31,7 @@ fn same(root: &Path, head: Option<&str>) -> Vec<String> {
     narrow.into_iter().map(|u| u.0).collect()
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 #[test]
 fn every_kind_of_edit_owes_what_the_whole_record_says() {
     let root = record("narrow-edits");
@@ -53,6 +54,7 @@ fn every_kind_of_edit_owes_what_the_whole_record_says() {
     assert_eq!(same(&root, Some(&head)), slugs);
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 #[test]
 fn a_renumbered_page_and_one_git_does_not_compare_owe_what_the_whole_record_says() {
     let root = record("narrow-renumbered");
@@ -89,6 +91,7 @@ fn a_renumbered_page_and_one_git_does_not_compare_owe_what_the_whole_record_says
     same(&root, None);
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 #[test]
 fn a_base_file_the_tree_cannot_stand_for_is_read_of_git_and_let_go() {
     let root = record("narrow-crlf");

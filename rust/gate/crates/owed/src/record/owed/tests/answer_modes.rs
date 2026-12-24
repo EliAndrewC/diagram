@@ -9,6 +9,7 @@ use crate::record::testkit::{edit_everything, put, record};
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn answers_are_recorded_and_refused_as_the_python_did() {
     let root = record("owed-answers");
@@ -81,6 +82,7 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
 }
 
 // A source-reader answer needs its reply, keeps what it read and quoted, and files what the reply found outside the change.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change() {
     let root = record("owed-answers-reader");
@@ -132,6 +134,7 @@ fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change()
 
 // An answer with a bundle answers the units its manifest names, given its directory or the manifest itself, and a bundle that is not
 // there is refused.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_bundle_answers_the_units_its_manifest_names() {
     let root = record("owed-answers-bundle");
@@ -189,6 +192,7 @@ fn a_bundle_answers_the_units_its_manifest_names() {
 }
 
 // A modal check's answer names its kinds, a write-up check's its key.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_kind_or_a_key_answers_its_own_units() {
     let root = record("owed-answers-kind");
@@ -226,6 +230,7 @@ fn a_kind_or_a_key_answers_its_own_units() {
 // A fix by another check's finding is a quote-check's alone, and on notes owed one.
 #[test]
 fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed");
     edit_everything(&root);
     assert_eq!(
@@ -265,6 +270,7 @@ fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
 // A fix by another check's finding is refused while the quotation's keys were never kept.
 #[test]
 fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed-refused");
     edit_everything(&root);
     let fixed = run(
@@ -286,6 +292,7 @@ fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
 // A fix by another check's finding answers its quote-check once the quotation's keys were kept.
 #[test]
 fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed-kept");
     edit_everything(&root);
     write_answer(&store(&root), "quote-check:0094#n", "old", "r", None).unwrap();
@@ -317,6 +324,7 @@ fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
 // A note owed no quote-check answers none and refuses none, and a source-reader's answer on notes needs no bundle.
 #[test]
 fn a_fix_on_a_note_owed_nothing_answers_none() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed-none");
     edit_everything(&root);
     assert!(bundle_less_refusal("source-reader", "n", "").is_empty());

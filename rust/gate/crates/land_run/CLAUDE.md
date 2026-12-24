@@ -19,5 +19,5 @@ changed landing extends the flow test's cases in `lane/src/flow/tests/`. Under `
 | `phase.rs` | the timing lines of a landing and of a hand-in |
 | `stop.rs` | `make land-stop` |
 | `inproc.rs` | the ledger, hold and claims questions, behind a trait that tests replace |
-| `testkit.rs` | the tests' repository with its stub tools |
-| `take_tip.rs` | tests alone, of `scripts/take-tip.sh` |
+| `testkit.rs` | the tests' repository with its stub tools; `testkit/held.rs` the same in memory, no process started (491 T60) |
+| `take_tip.rs` | tests alone, of `scripts/take-tip.sh`, in its `e2e.rs` |

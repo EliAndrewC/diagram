@@ -8,8 +8,10 @@ today. A builder's first run compiles what moved. The rules as they stood until 
 - `coverage_for_fixup`: a fix-up's tree had the moved crates' coverage builds made too, those the gate found red before all else, until
   its builder's first coverage run.
 - `spare_slot_only`: a crate was started only while one build slot was free and a second beside it; it never queued for one.
-- `build_never_cut`: a run of the checks in the tree, a moved HEAD or the 900 s ceiling ended it before its next crate, and no spare slot
-  made it wait there; the crate in flight was finished, its slot held. One exception: a critical-path build waiting for a slot had it killed, and asked again.
-- `hung_build_killed`: a crate's build still running at 900 s was read, then killed, and nothing more was started.
-- `fails_nothing`: it exited 0 whatever cargo said, ran one at a time in a tree, and its time was booked to no task.
+- `build_never_cut`: a run of the checks in the tree, a moved HEAD or 900 s since the pre-warm began ended it before its next crate, and no
+  spare slot made it wait there; the crate in flight was finished, its slot held. Two exceptions: `hung_build_killed`, and a critical-path
+  build waiting for a slot, which had it killed and asked again.
+- `hung_build_killed`: a crate's build that had itself run 900 s was read, then killed, and nothing more was started.
+- `fails_nothing`: it exited 0 whatever cargo said, ran one at a time in a tree, a handout's waiting on the tree's lock for the one before
+  it, and its time was booked to no task.
 - `warm_when_green`: a tree counted as warm at a commit only once every build asked for had ended green; each green build was kept.

@@ -161,17 +161,17 @@ fn the_gms_table_its_keys_and_a_copy_placed_once() {
     );
     assert_eq!(place_gm(&store, "missing", &json!({})).unwrap(), "");
     std::fs::write(w.gm.join("sealed.pdf"), PDF).unwrap();
-    std::process::Command::new("chmod")
-        .arg("000")
-        .arg(w.gm.join("sealed.pdf"))
-        .status()
-        .unwrap();
+    std::fs::set_permissions(
+        w.gm.join("sealed.pdf"),
+        std::os::unix::fs::PermissionsExt::from_mode(0o000),
+    )
+    .unwrap();
     assert!(place_gm(&store, "sealed.pdf", &json!({})).is_err());
-    std::process::Command::new("chmod")
-        .arg("644")
-        .arg(w.gm.join("sealed.pdf"))
-        .status()
-        .unwrap();
+    std::fs::set_permissions(
+        w.gm.join("sealed.pdf"),
+        std::os::unix::fs::PermissionsExt::from_mode(0o644),
+    )
+    .unwrap();
     assert_eq!(
         w.subjects()[..2],
         [

@@ -189,4 +189,16 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
             "0 / 8 builders (handing in: light6, b2; filing: light4; empty: b1)",
         ]
     );
+    // and by the pool-hold their tasks wait under, alone and beside the others
+    let mut held = Active {
+        waiting: vec!["b9".to_owned()],
+        ..Active::default()
+    };
+    assert_eq!(slots(&held, 8, 0), "0 / 8 builders (waiting: b9)");
+    held.empty = vec!["b1".to_owned()];
+    let both = "0 / 8 builders (waiting: b9; empty: b1)";
+    assert_eq!(slots(&held, 8, 0), both);
+    held.filing = vec!["light4".to_owned()];
+    let all = "0 / 8 builders (filing: light4; waiting: b9; empty: b1)";
+    assert_eq!(slots(&held, 8, 0), all);
 }

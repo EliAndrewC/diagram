@@ -550,9 +550,7 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
         .args(target.split_whitespace())
         .current_dir(tree)
         .stdin(std::process::Stdio::null());
-    for k in crate::ask::STRIPPED {
-        c.env_remove(k);
-    }
+    crate::ask::no_caller_words(&mut c);
     // promotion waits on the tier's builds, so they take the critical build slot (`l7r_gate_rustc`'s `slot/critical.rs`)
     c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
     c

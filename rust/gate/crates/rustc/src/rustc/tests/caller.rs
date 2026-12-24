@@ -1,8 +1,6 @@
 // The caller's files: a red crate whose key reads none of the files of the task running `make closing-checks` is
 // reported apart and not counted; a red crate the caller's files reach - its own, one that builds on it - still fails the check.
 
-use std::process::Command;
-
 use super::*;
 use crate::rustc::{caller_reads, CALLER};
 
@@ -16,17 +14,17 @@ fn clone_with(red: &str, linked: bool) -> (TempDir, Held<World>) {
         )
         .unwrap();
     }
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
-    let world = world_with(
-        &root,
-        &format!("case \"$*\" in *rust/{red}/Cargo.toml*) echo 'error: {red} is half-done' >&2; exit 1 ;; esac\nexit 0"),
-    );
+    fakes::held(&root);
+    let red = red.to_owned();
+    let world = fakes::world_of(&root, move |c| {
+        if c.words
+            .join(" ")
+            .contains(&format!("rust/{red}/Cargo.toml"))
+        {
+            return fakes::errs(1, &format!("error: {red} is half-done\n"));
+        }
+        fakes::says(0, "")
+    });
     (root, world)
 }
 
@@ -115,7 +113,10 @@ fn a_listing_it_cannot_judge_by_counts_every_crate() {
     ));
     // outside a repository the tree's ids are empty and no key can be read
     let (bare, ..) = two_crates();
-    let world = world_with(&bare, "case \"$*\" in *rust/b/*) exit 1 ;; esac\nexit 0");
+    let world = fakes::world_of(&bare, |c| {
+        let red = c.words.join(" ").contains("rust/b/");
+        fakes::says(i32::from(red), "")
+    });
     let outside = as_caller(&bare, world, &["rust/a/src/lib.rs"]);
     assert_eq!(
         answer(&outside, "lint", &[], false).code,

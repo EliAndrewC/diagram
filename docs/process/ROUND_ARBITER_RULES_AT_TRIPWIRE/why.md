@@ -46,7 +46,9 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
 - **`ruling_binds`: one ruling, or the arbiter is shopped.** The session can neither re-dispatch a trigger for another answer
   nor overrule an accept: `continue` lifts the cap one round, `accept` closes the unit with what is left filed, and
   `process-fault` stops the unit with its fault as a tooling fix. `AS=round-arbiter` is a declaration, recorded, not a proof.
-  Units at their cap together (15 pop-ups at once) get one ruling with exceptions, a spec review's own rounds ruled alone. A
+  Units at their cap together (15 pop-ups at once) get one ruling with exceptions, a spec review's own rounds ruled alone. The
+  batch is one feature's and one page queue's, because counted over every queue's rounds a finished ruling was refused for
+  units its session may not rule, once over 48 of them. A
   capped round's `accept` names the reviewer `upheld` or `overturned`, as reviewer calibration counts. The escape exists
   because Claude Code can miss an agent file added mid-session; it does not pass a ruling the agent could give.
 - **`asked_first`: the arbiter before the GM.** A session about to stop and ask the GM how the process should go asks the

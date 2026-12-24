@@ -398,7 +398,7 @@ fn main_evidence(
     found: &mut Vec<Value>,
     missing: &mut Vec<String>,
 ) {
-    let lane = l7r_lane::lane_log::lines_of(
+    let lane = l7r_lane::lane_log::tail::rows(
         &dir.join(l7r_base::names::LANE_DIR)
             .join(l7r_base::names::LANE_LOG),
     );
@@ -442,7 +442,7 @@ fn main_evidence(
 // The evidence that a `why` `develop` entry `r`, filed at `filed`, is answered: a green full correctness run after the filing, of a
 // snapshot holding the red one its batch names (the lane's `run` line of that id). Else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
-    let lane = l7r_lane::lane_log::lines_of(
+    let lane = l7r_lane::lane_log::tail::rows(
         &dir.join(l7r_base::names::LANE_DIR)
             .join(l7r_base::names::LANE_LOG),
     );
@@ -810,7 +810,7 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
         );
     };
     let full = full.trim().to_owned();
-    let lane_lines = l7r_lane::lane_log::lines_of(
+    let lane_lines = l7r_lane::lane_log::tail::rows(
         &common
             .join(l7r_base::names::LANE_DIR)
             .join(l7r_base::names::LANE_LOG),

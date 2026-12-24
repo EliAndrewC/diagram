@@ -144,6 +144,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T27 (498 T11's report, 2026-12-24: the lane's copy of a commit cut before the move has never been run)": {
+   "sha256": "b438bb446d75b5a8114a4e6c070e6b5be43a9f98b87c09e1d39f382d4c68bf7c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d776864720c6c8407ea63b5f83348bc4d4b02fee899374db221c5211dd96ce30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T19 (a feature's tree and its neighbors are the lookup's in the plan, checks, arbiter and task-tick crates)": {
+   "sha256": "c2daefb2916c6f03d7cbd8d61fe6eda8e60c4d223472520ba5787603822445f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "1857e757125ae1f749b471d8e1fc61b55bd2074b4a2a34448c955dec530771fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T17 (T02's plan review of 2026-12-20: a conversion's own records are listed in the flat layout wherever its feature stands)": {
+   "sha256": "fbe69a33e2a539059ea83cb1c9e341833bf7ef138380d987513c2c7f71c31c49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "c0b0905a04c0246767eab06bdde292271eb199732e9bb45a3a0d31809a90e29f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (messages that still named a feature by a path under `specs/`, left by T03 to reword in one pass after T04)": {
+   "sha256": "0b21fab2baa345617040bd7ca993e6e63597882c0d52a0db1e69d83c258e448b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "508c96f23f1e1b7f572352c59cd0d602c2bc6793725f5e0470a9807f9262abaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1705,6 +1753,268 @@
      "summary": "Exits: builder-checks and guard-messages green, the new wording reviewed by message-check; a claim that it cannot be done goes to the arbiter.",
      "class": "within",
      "why": "It carries the task line's 'its wordings reviewed again' and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (498 T11's report, 2026-12-24: the lane's copy of a commit cut before the move has never been run)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-tests-alone",
+     "summary": "Tests alone; code changes only if a test finds a fault, which is then recorded and mended here or the task set down",
+     "class": "within",
+     "why": "The task line asks for the lane's copy to be tested on a moved tip. A fault found is not left behind: it is mended here, or the task stays open, and the task line puts it before T13."
+    },
+    {
+     "id": "T27-tests-at-pick_copy",
+     "summary": "The tests stand at pick_copy, beside relaid's tests; none in the lane crates",
+     "class": "within",
+     "why": "The task line names pick_copy as what has never been run on a moved tip. The lane's callers only hand it a tree and a commit and read whether a copy was made; the author, time and subject they read a copy by are asserted on each clean copy. FR-010 and SC-006 name no crate for the test."
+    },
+    {
+     "id": "T27-cases",
+     "summary": "Cases: a chain editing, filing and ticking tasks; a merge; a task already on the tip; a conflict answered as none; a file added in a directory a held-out change made",
+     "class": "within",
+     "why": "They cover what pick_copy does beyond the already tested pick (-m 1, the followed directory, boxes filed again, the commit's message). SC-006's other edits go through the shared relaid::onto, and nothing here drops them from SC-006. A conflict answered as none with the tip unmoved loses nothing, as FR-010 asks."
+    },
+    {
+     "id": "T27-order",
+     "summary": "After T11, before T13",
+     "class": "within",
+     "why": "As the task line says; the path is tested before the real move relies on it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T19 (a feature's tree and its neighbors are the lookup's in the plan, checks, arbiter and task-tick crates)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-a",
+     "summary": "Every site takes the tree's root from lookup::place_of and another feature from lookup::feature, in both layouts",
+     "class": "within",
+     "why": "FR-006 and SC-003: features are found by number through the one lookup; FR-010 has both layouts read until the move is everywhere."
+    },
+    {
+     "id": "T19-b",
+     "summary": "Nine sites beyond the task line's three (six folded in, three in the arbiter and task-tick crates) are fixed here",
+     "class": "within",
+     "why": "Same cause; it widens the task toward SC-003, which allows no tool that looks in specs/ but through the lookup."
+    },
+    {
+     "id": "T19-c",
+     "summary": "The claims crate's, the review ledger's and the transcripts' grandparents are left as they are",
+     "class": "within",
+     "why": "By the plan they are not feature directories, so neither the move nor SC-003 reaches them."
+    },
+    {
+     "id": "T19-d",
+     "summary": "A deferral to a number two directories carry is refused, saying so, where it took whichever the disk listed first",
+     "class": "within",
+     "why": "SC-003 wants the same number to give the same answer before and after the move; an arbitrary pick cannot, and a stated refusal drops nothing the GM asked for."
+    },
+    {
+     "id": "T19-e",
+     "summary": "A feature in the closed folder is closed, for a deferral and a hold, whatever its Status line says",
+     "class": "within",
+     "why": "The GM's open/ and closed/ folders are the state (FR-008, FR-012, SC-008)."
+    },
+    {
+     "id": "T19-f",
+     "summary": "holder with two features of the number still holds nothing",
+     "class": "within",
+     "why": "Behavior kept as it is and stated; the request asks nothing about duplicate numbers in a hold."
+    },
+    {
+     "id": "T19-g",
+     "summary": "Each site is tested in the new layout, the flat case run in both where one stood",
+     "class": "within",
+     "why": "The task line asks each site for a test on the new layout; the tests listed cover the sites named."
+    },
+    {
+     "id": "T19-h",
+     "summary": "Done before T12, in one landing; a claim that it cannot be done is ruled through make arbiter-ask",
+     "class": "within",
+     "why": "The task line puts it before T12, and FR-011 leaves the order in the feature; no requirement is dropped on the red exit."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T17 (T02's plan review of 2026-12-20: a conversion's own records are listed in the flat layout wherever its feature stands)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "conversion_records takes the feature's directory in place of its name, and the brief's refusal passes the directory where the feature stands (home_in)",
+     "class": "within",
+     "why": "The task line asks for exactly this; it carries out FR-006 and SC-003, a feature found by number wherever it stands."
+    },
+    {
+     "id": "T17-2",
+     "summary": "The close-out's scope check keeps its code, since is_conversion_record already knows a record by name in either layout; a test runs the list in all three places a feature can stand",
+     "class": "within",
+     "why": "The task line names it as a reader, not as code that must change; the outcome (the same answer before the move, after it and after a close, SC-003) is held and tested."
+    },
+    {
+     "id": "T17-3",
+     "summary": "lookup::old_path goes; six callers that rewrote spec_dir's functions now call them",
+     "class": "within",
+     "why": "The task line asks for old_path to go; its callers have to be moved for that, and routing them through one place is SC-003's own direction."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The answer for a feature that stands nowhere stays as it was, in one private function of spec_dir",
+     "class": "within",
+     "why": "It covers only a feature with no directory to find, so no standing feature is missed; no requirement cited or indexed asks for another answer, and the block says no new line writes a path pattern out (SC-004)."
+    },
+    {
+     "id": "T17-5",
+     "summary": "measure_where's homes joins the name to spec_dir::root_of for where features stood at first in git's history",
+     "class": "within",
+     "why": "It asks about history, where the flat place is the true one; the lookup of a feature today is untouched."
+    },
+    {
+     "id": "T17-6",
+     "summary": "Lands before T13's move, in one landing; done is no lookup::old_path left and the list pinned by tests in the shared crate, the close-out's scope and the brief's refusal",
+     "class": "within",
+     "why": "The task line puts it before the move; the tests cover both readers and both layouts."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T18 (messages that still named a feature by a path under `specs/`, left by T03 to reword in one pass after T04)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T18-1",
+     "summary": "The replacement wordings: 'no single feature <n>', 'no feature <n>', 'feature <n>: task id ...' and '<n> T<n>'",
+     "class": "within",
+     "why": "FR-006 asks for features and tasks by number, never by path; '<n> T<n>' is the prose form FR-006 goes on reading ('495 T45')."
+    },
+    {
+     "id": "T18-2",
+     "summary": "13 messages left of the task line's 27 sites, the rest reworded with T04",
+     "class": "within",
+     "why": "The task line lists T04's crates among the 27; work done with T04 is not work dropped, and the count carries its date and method."
+    },
+    {
+     "id": "T18-3",
+     "summary": "gm_review.rs and declared.rs, not in the task line, are reworded too",
+     "class": "within",
+     "why": "It widens the task to the same fault, which FR-006 covers."
+    },
+    {
+     "id": "T18-4",
+     "summary": "Words alone change; no lookup, exit code or condition moves",
+     "class": "within",
+     "why": "The task line asks for what the messages print and their tests' words; the lookup is other tasks' work."
+    },
+    {
+     "id": "T18-5",
+     "summary": "A message that names a file to open keeps its path (the arbiter's specs/<name>/arbiter.jsonl)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006 settles this very case the other way: 'a file inside a feature by the feature's number and the file's name in it'. The GM's concern names it too: 'if we are referring to tasks and feature files by file path, then that would cause a problem when they move from open to closed ... we probably shouldn't be doing that'. Nothing makes the rule impossible here ('feature <n>'s arbiter.jsonl' says it), and the exception defeats the task's stated purpose: by the block's own item 12 a refusal must not send its reader to a path that T12 moves, and specs/<name>/arbiter.jsonl is such a path."
+    },
+    {
+     "id": "T18-6",
+     "summary": "A pattern over all of specs/ (research_boxes.rs's 'no specs/*/tasks.md found') is left as it is",
+     "class": "within",
+     "why": "Judged apart from T18-5: it refers to no feature, task or file inside a named feature, so FR-006 and the task line (print the feature's number) have no number to put there."
+    },
+    {
+     "id": "T18-7",
+     "summary": "One small function in taken_ids.rs cuts the number from the directory's name; record.rs uses it",
+     "class": "within",
+     "why": "How the number is got for printing; it narrows nothing asked."
+    },
+    {
+     "id": "T18-8",
+     "summary": "Order and done test: after T03 and T04, before T12; new words asserted by tests and the same search finds none left",
+     "class": "within",
+     "why": "It matches the task line's order. The search is the one that found the 13; what it leaves out is ruled on in T18-5."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T18 (messages that still named a feature by a path under `specs/`, left by T03 to reword in one pass after T04)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-1",
+     "summary": "The refusals and task-id messages print the feature's number ('no single feature <n>', 'no feature <n>', '<n> T<n>')",
+     "class": "within",
+     "why": "FR-006: by number, never by path; '<n> T<n>' is the prose form FR-006 goes on reading."
+    },
+    {
+     "id": "T18-2",
+     "summary": "gm_review.rs, declared.rs, the arbiter's two, restart.rs and show.rs, absent from the task line, are mended with the rest",
+     "class": "within",
+     "why": "The same fault under FR-006; it widens the task line toward the requirement and drops nothing."
+    },
+    {
+     "id": "T18-3",
+     "summary": "The arbiter's two messages now say \"feature <n>'s arbiter.jsonl\", and restart.rs \"feature <n>'s tasks files in the tree\"",
+     "class": "within",
+     "why": "FR-006's form for a file inside a feature: the number and the file's name. This removes the carve-out ruled NOT LEGITIMATE in round 1 (T18-5)."
+    },
+    {
+     "id": "T18-4",
+     "summary": "show.rs alone goes on printing a path, the one the lookup gives when it prints",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to FR-006's 'never by path'. The GM's stated reason is that a stored path breaks when a file moves from open to closed; this one is worked out by the one lookup at each printing, so it is right in either layout and nothing keeps it. The message tells its reader to open and edit the file, and Read and Edit take a path and cannot take a number, so the number alone would not do the message's job. It covers one message, unlike round 1's carve-out, which kept a hard-built specs/<name> path that the move would make wrong."
+    },
+    {
+     "id": "T18-5",
+     "summary": "arbiter/filed.rs finds a ruling's row and the tree through the lookup, not by a built specs/<name> path",
+     "class": "within",
+     "why": "FR-006: every tool finds features through one lookup that reads both layouts; a defect the move would expose is fixed as found."
+    },
+    {
+     "id": "T18-6",
+     "summary": "Elsewhere words alone change; no lookup, exit code or condition moves",
+     "class": "within",
+     "why": "The task is the messages' words; nothing asked for more in those places."
+    },
+    {
+     "id": "T18-7",
+     "summary": "research_boxes.rs's 'no specs/*/tasks.md found' stays",
+     "class": "within",
+     "why": "It names no feature or task, so FR-006 has no number to put there; the pattern form is FR-009's and SC-004's, owed with the move."
+    },
+    {
+     "id": "T18-8",
+     "summary": "One small function in taken_ids.rs cuts the number from the directory's name, and record.rs uses it",
+     "class": "within",
+     "why": "How it is built; no asked behavior is affected."
+    },
+    {
+     "id": "T18-9",
+     "summary": "Done is each changed message asserted in its new words, and the search finding no other message; the lookup's own and land_carry's built paths remain",
+     "class": "within",
+     "why": "T18 is about messages, and those that remain are said to build a path to use, not to print. The block claims no exception for land_carry from FR-006's one lookup or SC-003, which still bind it."
     }
    ]
   }

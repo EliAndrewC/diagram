@@ -10,6 +10,7 @@ use super::{conflict, research_pointers, spec_lint};
 // What the pointers' row reads of the record beside the names under `research/questions`: a copy holding these answers as the tree does.
 pub const RECORD_READ: [&str; 2] = ["research/contents.json", "research/moved-303.json"];
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
 // The findings of the three rows on feature directory `dir` (its path from the root) of the copy at `root`, paths as the tree has them.
 fn found(root: &Path, dir: &str) -> Vec<String> {
     let mut files = Vec::new();

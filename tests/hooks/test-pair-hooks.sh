@@ -119,6 +119,8 @@ note_says() { ( cd "$MIRROR" && printf '%s' "$1" | "$HOOK" "${2:-pretool}" 2>&1 
 
 case_01() {  # 9 s measured alone 2026-10-12
 # --- 1. neither half runs alone: the gate is CORRECTED into the pair, the review is refused --------
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
+# Asserts REVIEW_ON_GREEN_GATE.green_first.
 # GUARD_EDIT_OK: feature 375 amendment 9 - the case starts from a fresh fixture: dealt after the 06-08 chain (which leaves a green
 # gate stub behind) it found the gate green and "a settlement-review alone is refused" failed - an ordering the split's scan missed
 reset_prereq
@@ -140,6 +142,7 @@ check "a settlement-review alone is refused" '[ "$(rc_pretool "$REVIEW")" -eq 2 
 
 case_02() {  # 3 s measured alone 2026-10-12
 # --- 2. a MENTION is not an invocation ------------------------------------------------------------
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 # THE SHAPE THAT BLOCKED THIS FEATURE'S OWN TIME AUDIT, four times in one day: a guard that greps the
 # whole command string fires on a script that merely TALKS about the target - an analysis heredoc, a
 # grep over the docs, this very test file. A guard nobody can work beside gets worked around.
@@ -166,6 +169,7 @@ check "...while a real settlement-review is still refused" '[ "$(rc_pretool "$RE
 
 case_03() {  # 1 s measured alone 2026-10-12
 # --- 3. the pair: a pending review lets the gate through ------------------------------------------
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 TU='{"type":"assistant","message":{"role":"assistant","stop_reason":"tool_use","content":[{"type":"tool_use","name":"Read","input":{}}]}}'
 TR='{"type":"user","message":{"role":"user","content":[{"type":"tool_result","content":"..."}]}}'
 # the launch record names the agent; the tool_result must stay LAST, because that is exactly what
@@ -177,6 +181,7 @@ check "...and the gate records its key" 'grep -q "gate_key" "$G/pairing-state.js
 
 case_04() {  # 1 s measured alone 2026-10-12
 # --- 4. with a gate recorded, the review dispatch is allowed --------------------------------------
+# Asserts REVIEW_ON_GREEN_GATE.green_first.
 rm -f "$DIR/agent-rev.jsonl"
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; touch "$G/stub-gate-green"
 check "with a green record the review runs" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]'
@@ -184,6 +189,7 @@ check "with a green record the review runs" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]
 
 case_05() {  # 1 s measured alone 2026-10-12
 # --- 5. a gate's PAIR_OK escapes nothing since feature 383 (the gate runs as typed): no bypass is logged for it -------
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 rm -f "$G/pairing-state.json" "$O/verification-state.json" "$G/stub-gate-green"
 OVER=$(stdin_for Bash '{"command":"PAIR_OK=\"docs only, no map ink\" make done"}')
 check "the gate with PAIR_OK runs" '[ "$(rc_pretool "$OVER")" -eq 0 ]'
@@ -192,6 +198,7 @@ check "...and logs no bypass: there was nothing to escape" '! grep -rql "docs on
 
 case_06() {  # 3 s of its chain, measured as one 2026-10-12
 # --- 6. stop: RETIRED (feature 383 FR-003) - a turn ends on a green gate with a review owed --------------------------
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 # GUARD_EDIT_OK: feature 383 SC-004 - the stop verb is a no-op kept for a session whose settings predate the landing: quiet on a
 # green gate with the fixture's review owed and none dispatched, and it asks no review lookup
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; touch "$G/stub-gate-green"
@@ -203,6 +210,7 @@ check "...and asks no review lookup (SC-004)" '! grep -q "reviews owed" <<< "$(c
 
 case_07() {  # 2 s of its chain, measured as one 2026-10-12
 # --- 7. a gate with PAIR_OK still runs (feature 383: the waiver is retired with the stop branch, its only reader) -----
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 rm -f "$G/pairing-state.json"
 WAIVE=$(stdin_for Bash '{"command":"PAIR_OK=\"the review read these exact maps and nothing moved\" make done"}')
 check "a gate carrying PAIR_OK runs as typed" '[ "$(rc_pretool "$WAIVE")" -eq 0 ] && ! grep -q "updatedInput" <<< "$(run_pretool "$WAIVE")"'
@@ -211,6 +219,7 @@ check "a gate carrying PAIR_OK runs as typed" '[ "$(rc_pretool "$WAIVE")" -eq 0 
 
 case_08() {  # 5 s of its chain, measured as one 2026-10-12
 # --- 6. NO LAYOUT CHANGE, NO REVIEW - and since feature 383 none at a gate's start either way ---------------------------
+# Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 unmoved
 rm -f "$G/pairing-state.json" "$O/verification-state.json"
 check "with no manifest moved the gate runs as typed, silently" '[ "$(rc_pretool "$GATE")" -eq 0 ] && [ -z "$(run_pretool "$GATE")" ]'
@@ -238,6 +247,8 @@ check "...and never the main checkout's key" '[ ! -f "$G/pairing-key" ]'
 
 case_10() {  # 1 s measured alone 2026-10-12
 # --- 8. an ESCAPED review is still a review (feature 231) ------------------------------------------
+# Asserts REVIEW_ON_GREEN_GATE.one_sided_escape.
+# Asserts REVIEW_ON_GREEN_GATE.red_refused.
 # GUARD_EDIT_OK: feature 231 - the second half of feature 228's pairing incident: the escaped dispatch
 # logged a bypass and recorded nothing, so the stop branch fired half-open on a review that had run.
 rm -f "$G/pairing-state.json"
@@ -280,6 +291,7 @@ moved; reset_prereq
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; green
 check "a first review of a current, complete map runs" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]'
 
+# Asserts REVIEW_ON_GREEN_GATE.findings_answered.
 # FR-003: the motivating failure - the pass-13 dispatch, its figures removed, still owes pass 12's finding
 verdict NEEDS-WORK '[{"id":"F1","severity":"major","what":"canopy over the caption"}]'
 touch "$G/stub-gate-green"
@@ -303,6 +315,7 @@ reset_prereq  # the close case_11 had before its split (feature 383 amendment 4)
 case_11b() {  # split from case_11 at its own reset (feature 383 amendment 4, plan D28): it was the suite's long pole
 moved; reset_prereq
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; green
+# Asserts REVIEW_ON_GREEN_GATE.map_current.
 # FR-005: the map on disk must be what the engine draws now, and whole
 reset_prereq; green; printf '{"moved": 1}' > "$MAPDIR_F/testmap.spec.json"
 refused_for "a review of a map whose generation key moved is refused" "$REVIEW" "FR-005"
@@ -332,12 +345,14 @@ reset_prereq  # the close case_11 had before its split
 case_11c() {  # split from case_11 (plan D28); FR-005 above left the map current and whole, as this prelude does
 moved; reset_prereq
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; green
+# Asserts REVIEW_ON_GREEN_GATE.figures_recorded.
 # FR-006: a quoted figure needs a record
 FIGREV=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"the caption now clears the canopy by 14 ft"}')
 refused_for "a dispatch quoting a figure with no record is refused" "$FIGREV" "FR-006"
 FIGOK=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"the caption now clears the canopy by 14 ft, observed 2026-09-13, method: the crown ring measured by hand"}')
 check "...and runs with 239's dated one-shot label" '[ "$(rc_pretool "$FIGOK")" -eq 0 ]'
 
+# Asserts REVIEW_ON_GREEN_GATE.prereq_escape.
 # the escape: logged, and needing a reason
 BARE=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"REVIEW_PREREQ_OK=\"x\" the caption clears by 14 ft"}')
 refused_for "REVIEW_PREREQ_OK with no real reason is refused" "$BARE" "needs a REASON"
@@ -356,6 +371,8 @@ reset_prereq
 
 case_12() {  # 4 s of its chain, measured as one 2026-10-12
 # --- 10. ONE MAP PER REVIEW AGENT, refused before it starts (feature 248 FR-001, GM 2026-09-14) -----------
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each.
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.units_counted.
 # GUARD_EDIT_OK: feature 248 - "could we refuse a map review before it happens if the review asks for a review of
 # more than 1 map?" - yes: counted against every pool map (owed or not), no escape token. The fixture gains a second
 # map; both are untracked, so both are owed.
@@ -390,6 +407,7 @@ check "...and records the dispatch: the map, at this key" 'jq -e --arg k "$KEY" 
 
 case_13() {  # 10 s of its chain, measured as one 2026-10-12
 # --- 11. the span between two owed maps' dispatches is recorded (feature 248 FR-004) ----------------------------------
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded.
 # testmap is dispatched (section 10), othermap after it: the span between the two dispatch clocks is recorded as parallel
 # or serialized. (The stop branch's demand that every owed map be dispatched before the turn ends is retired, feature 383.)
 OTHER=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"UNIT: settlement-review--othermap\nreview /x/.git/review-snapshot/settlement-review--othermap/clone against main"}')
@@ -404,6 +422,7 @@ rm -f "$G/pairing-state.json"; rm -rf "$MAPDIR_G"; moved; reset_prereq
 
 case_14() {  # 9 s measured alone 2026-10-12
 # --- 12. EVERY CHECK, A GREEN GATE, TWO ROUNDS (feature 294) ------------------------------------------------
+# Asserts REVIEW_ON_GREEN_GATE.green_first.
 # GUARD_EDIT_OK: feature 294 - the five checks are one family (GM 2026-10-01: the glyph check is "a category of thing");
 # a review waits for a GREEN gate, never a running one (US6); and a unit gets two rounds per feature (FR-009).
 moved; reset_prereq; rm -f "$G/review-rounds.json"
@@ -476,6 +495,7 @@ rm -f "$G/review-rounds.json" "$G/pairing-state.json"; reset_prereq
 
 case_15() {  # 5 s measured alone 2026-10-12
 # --- 9. A FALLBACK ONTO MAIN'S TREE IS DISCLOSED, NEVER SILENT (feature 231's amendment, GM 2026-09-12) --
+# Asserts REVIEW_ON_GREEN_GATE.fallback_told.
 # GUARD_EDIT_OK: feature 231's amendment - the residual the resolver leaves. An unnamed session, or a clone
 # claimed but never created, resolves to nothing; the cwd's git root is still used (a guard that cannot
 # resolve a clone must not refuse everything), and when that lands on MAIN's tree every branch that speaks

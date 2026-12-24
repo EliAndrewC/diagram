@@ -11,7 +11,8 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use super::ROLES;
 use crate::builder_tree::run;
-use crate::world::{env, words, world};
+use crate::told::world;
+use crate::world::{env, words};
 
 // Every file and directory under `dir`, as relative paths, sorted: what "nothing written" is measured against.
 pub(super) fn files(dir: &Path) -> Vec<PathBuf> {

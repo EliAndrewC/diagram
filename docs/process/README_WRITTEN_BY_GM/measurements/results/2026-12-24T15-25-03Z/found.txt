@@ -1,0 +1,15 @@
+READMEs tracked in the tree: 0. Added since 2026-11-21: 0.
+Firings kept in the log (it begins 2026-11-24): 5 refused, 0 escaped. Read in full, each is a README of the tree:
+  2026-12-08T15:33:22  Bash   docs/records/review-ledger/README.md, by a redirect
+  2026-12-09T14:03:57  Write  docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/README.md
+  2026-12-22T18:18:13  Bash   specs/506-money-funerals-weddings-rites/passes/README.md, by a heredoc
+  2026-12-22T18:26:21  Bash   a README.md among the handoffs in the shared git directory, by a Python program
+  2026-12-22T18:26:31  Bash   the same README.md renamed to launch.md, a removal
+Sent to the built guard (2 refused, 0 let through):
+  2  rm docs/README.md
+  2  mv docs/README.md b.md
+  2  python3 -c "import os; os.remove('docs/README.md')"
+  0  git rm docs/README.md
+  0  git mv a.md docs/README.md
+  0  git mv docs/README.md b.md
+  0  NotebookEdit, notebook_path /repo/README.ipynb

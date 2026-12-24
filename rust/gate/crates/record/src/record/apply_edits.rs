@@ -1,4 +1,4 @@
-// PROCESS: `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles
 //
 // Apply the ready-made edits a check agent's report ends its findings with: `l7r-gate record apply-edits` (`make apply-edits`).
 //

@@ -13,7 +13,8 @@
 //   many work now ([`active`]). The light builders, which compile nothing, follow as `6 + 2doc / 6 builders`, and those the count
 //   does not bound (of a lane repair, a batch's fix-up or a correctness-tier repair) as one sum, `6 + 1fix / 6 builders`. Then
 //   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;
-//   filing: b2; empty: b3)`, and the tasks that wait for a builder, `, 17 queued`.
+//   filing: b2; waiting: b9; empty: b3)`, `waiting` those whose every task `make pool-hold` holds, and the tasks that wait for a
+//   builder, `, 17 queued`.
 // - Promotion, from `staging` to `develop` ([`promotion`]): the correctness runner's last snapshot, `<n> promoting since H:MM
 //   (<state>), <m> queued`. A stuck one names each cause and where its repair stands, `stuck - <cause>: <repair state>`
 //   ([`stuck`]). Once `develop` has moved, or before any snapshot, it reads `promotion queue empty`, or `promotion: <m> queued`.
@@ -195,6 +196,7 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
     crate::watchdog::line::Shown {
         builders: f.number("builders"),
         light: f.number("doc"),
+        waiting: f.list("waiting"),
         empty: f.list("empty"),
         queued: f.number("queued"),
         promoting,
@@ -287,6 +289,7 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
     f.count("max", n);
     f.set("handing_in", active.handing_in.clone());
     f.set("filing", active.filing.clone());
+    f.set("waiting", active.waiting.clone());
     f.set("empty", active.empty.clone());
     f.count("queued", queued);
 }

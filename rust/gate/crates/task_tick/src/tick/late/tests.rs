@@ -57,22 +57,12 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     let dir = l7r_base::tempdir::TempDir::new("task-late-handed");
     let root = dir.join("repo");
     let d = root.join("specs/9001-x");
-    git(&dir, &["init", "-q", &root.to_string_lossy()]);
+    std::fs::create_dir_all(&root).unwrap();
+    crate::tests::held_at(&root);
     let commit = |tasks: &str| {
         put(&d, "tasks.md", tasks);
         git(&root, &["add", "-A"]);
-        git(
-            &root,
-            &[
-                "-c",
-                "user.name=t",
-                "-c",
-                "user.email=t@t",
-                "commit",
-                "-qm",
-                "x",
-            ],
-        );
+        git(&root, &["commit", "-qm", "x"]);
         git(&root, &["rev-parse", "HEAD"])
     };
     let line = |detail: &str, sha: &str| {

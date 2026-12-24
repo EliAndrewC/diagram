@@ -84,7 +84,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
     of its minutes (17%).
 - Take every reason from the source it names - the feature and task's line, the ruling, the GM's words by feature and task -
   and write it from that text open beside you, never restated from memory (process-format.md's `reasons_sourced`); where no
-  source gives a boundary's reason, `why.md` says it is unexplained (`scope_and_reason`).
+  source gives a boundary's reason, `why.md` says it is unexplained (`scope_and_reason`). Which commit brought a rule or a value in:
+  `make word-origin WORD="<its words>"`, never `git log -S` over the tree.
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
 - List every SITE of the decision's rules in the source notes, each with its path and line, the rule it carries and whether it
@@ -120,8 +121,10 @@ of its own, which the hand-in files and points that line at (500 T62, `close-out
 ## Close-out
 
 Run after the hand-in by the conversion's close-out task (`close-out.md`, 500 T62), ONE run of the saved `close-out` workflow
-(`.claude/workflows/close-out.js`, 485 T133), a wave of idents one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
-the steps in this order; the task is ticked, pushed and passed by the
+(`.claude/workflows/close-out.js`, 485 T133), a wave of idents one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step.
+The first format run and the first claims pass judge the text as handed in at once, their fixes then applied one after another, the
+format's first; every verdict is recorded at its bundle's fingerprints, so the triage and the citations' judging run again after the
+format runs wherever a fix moved the text. The rest runs in this order; the task is ticked, pushed and passed by the
 landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->

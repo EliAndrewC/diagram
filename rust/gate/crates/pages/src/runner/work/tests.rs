@@ -266,6 +266,7 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
     assert!(calls.lines().nth(1).unwrap().contains("returned.md"));
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.failure_resumed.
 #[test]
 fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
     let w = world("work-retries");
@@ -303,6 +304,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
 
 // A usage limit whose reset is days away (the weekly limit) stops the queue at its first failure, naming the reset, and resumes nothing:
 // each resume would fail as the first did.
+// Asserts HEADLESS_SESSION_RESUMED.far_reset_stops.
 #[test]
 fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     let w = world("work-weekly");
@@ -525,6 +527,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
 // The queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last session has ended, before
 // `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree alone. A filing that fails, or a
 // gate that cannot start, is said and the queue still ends.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     let w = world("work-file-pages");

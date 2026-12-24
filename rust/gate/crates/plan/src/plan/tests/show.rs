@@ -353,6 +353,16 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
         "{rolled}"
     );
     assert!(rolled.ends_with(&numbered(3)), "{rolled}");
+    // the file to Read is named where it stands, in the new layout too
+    let moved = root.join("specs/open/features/451-x");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::rename(&dir, &moved).unwrap();
+    let there = run(&root, &["section", "451", "T12"]).stdout;
+    assert!(
+        there.contains("==> its stub, specs/open/features/451-x/plan/01-t12.md:3 ("),
+        "{there}"
+    );
+    std::fs::rename(&moved, &dir).unwrap();
     // a stub with one block filled is a section
     plan = plan.replacen(
         "<what changes, where, and how it was measured",

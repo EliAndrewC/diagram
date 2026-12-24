@@ -64,7 +64,7 @@ fn session(shell: bool) -> Child {
     };
     assert!(l7r_base::poll::until(
         Duration::from_secs(5),
-        Duration::from_millis(5),
+        Duration::from_millis(1),
         led
     ));
     child
@@ -126,11 +126,15 @@ fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
 // leader is no shell (the agent's own process, whose group holds the coordinating session); a group lowered back
 #[test]
 fn a_shell_led_sessions_group_is_made_nicer_and_no_other_is() {
-    // a new session's group starts at its creator's niceness, so each figure is read from where it starts
+    // a new session's group starts at its creator's niceness, so each figure is read from where it starts. This is the one test that writes a
+    // group: the kernel takes one such write a tenth of a second from the whole machine, so two of them would wait for each other
+    let held = pool_tree(true);
     let shell = session(true);
     let start = group_nice(shell.id()).unwrap();
     let n = (start + 2).min(19);
-    assert!(group(shell.id(), n));
+    let root = Rooted::with(held.path(), &[(KNOB, &n.to_string())]);
+    let reply = answer(&root, &words(&[&shell.id().to_string()]));
+    assert_eq!((reply.code, reply.stderr.as_str()), (0, ""));
     assert_eq!(group_nice(shell.id()), Some(n));
     assert!(group(shell.id(), n - 1));
     assert_eq!(group_nice(shell.id()), Some(n));
@@ -147,14 +151,13 @@ fn a_shell_led_sessions_group_is_made_nicer_and_no_other_is() {
 fn the_step_lowers_the_launcher_it_names() {
     let held = pool_tree(true);
     let root = Rooted::with(held.path(), &[]);
-    let shell = session(true);
-    let pid = shell.id().to_string();
-    let (was, group_was) = (nice_of(shell.id()), group_nice(shell.id()).unwrap());
+    let other = session(false);
+    let pid = other.id().to_string();
+    let was = nice_of(other.id());
     let reply = answer(&root, &words(&[&pid]));
     assert_eq!((reply.code, reply.stderr.as_str()), (0, ""));
-    let want = (was.max(DEFAULT), Some(group_was.max(DEFAULT)));
-    assert_eq!((nice_of(shell.id()), group_nice(shell.id())), want);
-    ended(shell);
+    assert_eq!(nice_of(other.id()), was.max(DEFAULT));
+    ended(other);
     for bad in [&[][..], &["1"], &["x"]] {
         assert_eq!(answer(&root, &words(bad)).code, 2);
     }

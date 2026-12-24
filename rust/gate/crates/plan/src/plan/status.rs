@@ -407,7 +407,7 @@ pub(super) fn tick_held(
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     let procedures =
-        super::procedure::replacing(super::procedure::root_of(spec_dir), &tasks, number);
+        super::procedure::replacing(&super::procedure::root_of(spec_dir), &tasks, number);
     let mut scope = cited_scope(&tasks, asked, text, sections, number);
     scope.procedures.clone_from(&procedures);
     let held = finish(base, Some(&history), Some(&scope));
@@ -585,7 +585,7 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     every.procedures = super::procedure::replacing_in(spec_dir);
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    every.deciding = scope::held_here(super::procedure::root_of(spec_dir), number);
+    every.deciding = scope::held_here(&super::procedure::root_of(spec_dir), number);
     let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
     for key in blocked {
         if !keys.contains(&key) {

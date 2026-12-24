@@ -166,7 +166,12 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
 // because `make builder-next` briefs an ejected task's repair as `make builder-brief T=<task> F=<feature> REPAIR=<r>`, the tree held as the
 // task, so the repair can only be handed in under `T=<task>`. A refusal names the commands that land the repair from the tree holding the
 // task.
-fn ejected_refusal(root: &Path, d: &Path, task: &str, repair_of_hand_in: Option<&str>) -> String {
+pub(crate) fn ejected_refusal(
+    root: &Path,
+    d: &Path,
+    task: &str,
+    repair_of_hand_in: Option<&str>,
+) -> String {
     let common = match crate::common_text(root) {
         Ok(c) => PathBuf::from(c),
         Err(why) => {

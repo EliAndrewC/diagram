@@ -13,12 +13,12 @@ is() { # label wanted got
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_KEPT L7R_GATE_KEPT_SAID L7R_GATE_OWN_BUILD
 
-M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/gate/crates/rustc_base" "$M/rust/guard" "$M/docs/settings" "$M/docs"
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/gate/crates/rustc_base" "$M/rust/gate/crates/memory" "$M/rust/gate/crates/comments" "$M/rust/guard" "$M/docs/settings" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/tool-refresh.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$ROOT/scripts/hooks/lib/tool-store.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
-for k in checks lane rustc rustc_base; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
+for k in checks lane rustc rustc_base memory comments; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
 # the manifests the switch home walks for a command's dependency closure (477 T74): checks builds on core, core on the guard's shared
 # crate (the table form too); lane is only a dev-dependency of checks, not in the binary
 mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M/rust/guard/shared/Cargo.toml"
@@ -81,7 +81,7 @@ until_there() { local _; for _ in $(seq 300); do [ -e "$1" ] && return 0; sleep 
 
 develop v11; refresh
 # A PROMOTION'S l7r-rust (516 T54): the check tree at a snapshot that leaves that program's own crates as develop has them runs develop's
-# kept one; at one that changes them it builds its own at once - rustc_base among them, whose edit no list named after 501 T98.
+# kept one, and so does one that changes them (the GM, 2026-12-24): no tool is built there but for a word only the snapshot's has.
 K="$M/.worktrees/check"
 snapshot() { staging "$@"; git -C "$C" worktree remove --force "$K" 2>/dev/null; rm -rf "$K" "$TMP/check-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$K" staging 2>/dev/null; }
@@ -90,12 +90,12 @@ waited() { grep -c "waiting for" "$TMP/k.err"; }
 snapshot c1 rust/guard/shared/lib.rs c1
 is "a snapshot of a crate l7r-rust only builds on: develop's kept one" "develop v11 l7r-rust y" "$(kgate rust y)"
 is "...no build of its own, no wait" "0 0" "$(owns) $(waited)"
-is "...and l7r-gate, of the same snapshot, is its own" "own x" "$(kgate x)"
+is "...and l7r-gate, of the same snapshot, is the kept one too" "develop v11 l7r-gate x 0" "$(kgate x) $(owns)"
 git -C "$K" commit -q --allow-empty -m "a change taken out"; rm -rf "$TMP/check-target" "$OWN_CALLS"
 is "a snapshot off both branches: the kept one still" "develop v11 l7r-rust y 0" "$(kgate rust y) $(owns)"
-for k in rustc rustc_base core; do
+for k in rustc rustc_base memory comments core; do
   snapshot "c-$k" "rust/gate/crates/$k/lib.rs" c2
-  is "a snapshot of the $k crate: its own, at once" "own y 0" "$(kgate rust y) $(waited)"
+  is "a snapshot of the $k crate: the kept one, no build and no wait" "develop v11 l7r-rust y 0 0" "$(kgate rust y) $(owns) $(waited)"
 done
 # A CHECK THAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): a builder's first call stood over three minutes behind a shared build
 slots9() { env -u L7R_BUILD_TOKENS -u L7R_BUILD_TOKENS_RESERVED -u L7R_BUILD_TOKENS_EXPRESS -u L7R_BUILD_SLOT_HELD -u CARGO_MAKEFLAGS -u L7R_BUILD_CRITICAL \

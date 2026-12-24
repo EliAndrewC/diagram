@@ -202,6 +202,7 @@ fn a_round_settles_what_its_blocks_alone_moved() {
 
 #[test]
 fn a_round_settles_another_check_s_quote_but_not_a_word_its_prepass_now_raises() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles.
     let (root, store) = settling("apply-edits-grounds");
     // The first owed quote-check unit, `0094#k`, is answered at a fingerprint read from the record as the round reads it.
     // Reading everything owed would give the same one, but takes nine git processes and would bring the test to its time
@@ -283,6 +284,7 @@ fn a_round_whose_answer_stands_at_the_words_before_its_blocks_settles_with_it() 
 
 #[test]
 fn a_quote_whose_quotation_moved_stays_owed() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim.
     let (root, _) = settling("apply-edits-inside");
     with_grounds(&root);
     let inside: String = std::fs::read_to_string(root.join(NOTES))

@@ -4,7 +4,7 @@
 
 use std::cell::Cell;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::json;
 
@@ -15,7 +15,7 @@ use crate::log;
 // A landed batch's line, written `info`, wakes nothing; the next owed line wakes the wait, the landed one summed up before it.
 #[test]
 fn an_informational_line_wakes_nothing_and_rides_with_the_next_owed_line() {
-    let t = TempDir::new("lane-wake-info");
+    let t = told::dir("lane-wake-info");
     let c = t.path();
     let landed = "lane: batch lane-130 landed - 468 T126 (1 change(s), 2 run(s), 3.5 minutes)";
     line(
@@ -57,7 +57,7 @@ fn an_informational_line_wakes_nothing_and_rides_with_the_next_owed_line() {
 // With nothing informational past the mark the owed lines are printed as ever, with no summary line.
 #[test]
 fn owed_lines_alone_have_no_summary() {
-    let t = TempDir::new("lane-wake-info-none");
+    let t = told::dir("lane-wake-info-none");
     owed(t.path(), "lane: one");
     let (got, sleeps) = run(t.path(), false, &nothing);
     assert_eq!(got.unwrap(), ["lane: one"]);
@@ -68,7 +68,7 @@ fn owed_lines_alone_have_no_summary() {
 // `event` on the lane's log a minute before the wait begins and no later line: the heartbeat lines written to the log, and the
 // wait's lines.
 fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<String>) {
-    let scratch = TempDir::new(name);
+    let scratch = told::dir(name);
     let repo = scratch.path();
     git(repo, &["init", "-q"]);
     git(repo, &["commit", "-q", "--allow-empty", "-m", "main"]);
@@ -166,7 +166,7 @@ fn a_heartbeat_over_lines_that_are_no_batch_s_still_wakes() {
 // free.
 #[test]
 fn an_owing_line_another_reader_holds_is_waited_for() {
-    let tmp = TempDir::new("lane-wake-info-locked");
+    let tmp = told::dir("lane-wake-info-locked");
     let common = tmp.path();
     owed(common, "lane: one");
     let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::MARK_LOCK);

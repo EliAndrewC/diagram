@@ -5,6 +5,8 @@ There are two runners, each an `l7r-gate lane --work` process: `TIER=lane` is va
 - `stopped_by_command`: `make lane-stop NOW=1 TIER=<lane|check>` ends that runner's whole process group at once, writes its `stop`
   line and leaves the other running. Without `NOW=1` a runner ends after its batch or check in flight; with no `TIER=`, both do.
 - `tier_named`: `NOW=1` with no `TIER=` stops neither while either runs: it says what each would lose, exit 2.
+- `outcome_said_last`: the last line `make lane-stop` prints says what became of each runner it acted on, and names the other where that
+  one is left running. A runner that was not running is given with when and why it last stopped.
 - `term_ends_group`: a TERM to a runner that leads its process group ends the whole group, its `make land` gate included.
 - `kill_refused`: a `kill`, `pkill` or `killall` reaching a live runner is refused. `kill -0`, another process's pid and a
   mention pass.

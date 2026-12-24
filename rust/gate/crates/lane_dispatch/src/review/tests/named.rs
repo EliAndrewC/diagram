@@ -1,7 +1,8 @@
 // What names a review's changes and its fix-up's commit: a tier snapshot's `owed` line, a batch's review-only changes and the
 // repairs they answer, and the fix-up that a batch's check waits on.
 
-use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_task_tree::told::repo;
 use serde_json::{json, Value};
 
 use super::super::{commits, fixup_commit, shown, text};

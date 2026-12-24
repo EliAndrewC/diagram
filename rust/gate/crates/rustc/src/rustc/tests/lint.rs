@@ -7,17 +7,22 @@
 use std::path::Path;
 
 use super::super::{check, names_itself};
-use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
+use super::alone::{fixture, lane_of, put, since, A_BUILDS_FROM_B};
+use super::fakes::{errs, passes as passes_all, says, world_of, Call};
 use super::phases::phases;
 use super::slot::{quick, quiet};
 use super::{answer, calls, kept_crates, two_crates, world_with};
 use crate::checks::scratch;
 use crate::rustc::kept::alone::DIR;
 use crate::rustc::slot::{take, Taken};
-use crate::rustc::World;
+use crate::rustc::{Ran, World};
 
 // A fake cargo whose clippy calls fail while a file `fail` lies beside it.
-const FAILS: &str = "[ \"$1\" = clippy ] && [ -f \"$(dirname \"$0\")/fail\" ] && exit 101\nexit 0";
+fn fails(c: &Call) -> Ran {
+    let red = c.opens("clippy ") && c.told("fail");
+    says(if red { 101 } else { 0 }, "")
+}
+
 pub(super) const SMALL: [&str; 2] = ["slot-tell 0", "slot-small 0"];
 // A pass told wide, which takes the lane all the same.
 pub(super) const TOLD_WIDE: [&str; 2] = ["slot-tell 1", "slot-small 0"];
@@ -96,7 +101,7 @@ fn a_crate_that_names_itself_is_linted_a_third_time_with_no_dev_dependency_read(
 fn a_lint_told_alone_takes_the_lane_at_each_pass_while_both_wide_slots_are_held() {
     let (root, a) = fixture();
     let dir = scratch("lint-lane");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes_all, &dir);
     let _held = both_held(&dir);
     // the first lint in a target directory: each pass is told wide, takes the lane all the same, and keeps its key where it passes
     assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
@@ -132,7 +137,7 @@ fn a_lint_told_wide_takes_the_lane_and_never_a_wide_slot() {
     // it writes no `slot-wait 1`, only its telling and its `slot-small 0`, and keeps its key
     let (root, _) = fixture();
     let dir = scratch("lint-told-wide");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes_all, &dir);
     let _held = both_held(&dir);
     assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
     assert!(world
@@ -155,7 +160,7 @@ fn a_lint_told_wide_takes_the_lane_and_never_a_wide_slot() {
 fn a_changed_dependency_tells_the_lint_wide_and_a_red_pass_told_alone_keeps_its_key() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide");
-    let world = lane_world(&root, FAILS, &dir);
+    let world = lane_of(&root, fails, &dir);
     let _held = both_held(&dir);
     assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
     assert_eq!(lint(&world, &root, "two"), (0, passes_of(2, SMALL)));
@@ -197,7 +202,7 @@ fn all_three_passes_of_a_crate_that_names_itself_take_the_lane_each_by_its_own_k
     );
     put(&root, "rust/a/Cargo.toml", &itself);
     let dir = scratch("lint-three");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes_all, &dir);
     let _held = both_held(&dir);
     assert_eq!(lint(&world, &root, "one"), (0, passes_of(3, TOLD_WIDE)));
     assert_eq!(lint(&world, &root, "two"), (0, passes_of(3, SMALL)));
@@ -223,7 +228,7 @@ fn all_three_passes_of_a_crate_that_names_itself_take_the_lane_each_by_its_own_k
 fn a_lint_outside_a_repository_is_told_nothing_and_takes_the_lane() {
     let (root, _, _) = two_crates();
     let dir = scratch("lint-no-repository");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes_all, &dir);
     let _held = both_held(&dir);
     // no content id is read there, so a key would hold no file and stand whatever moved
     let lane: Vec<String> = vec!["slot-small 0".to_owned(); 2];
@@ -233,8 +238,12 @@ fn a_lint_outside_a_repository_is_told_nothing_and_takes_the_lane() {
 }
 
 // A fake cargo whose clippy calls print the file `said` beside it on stderr and fail.
-const SAYS: &str =
-    "[ \"$1\" = clippy ] && { cat \"$(dirname \"$0\")/said\" >&2; exit 101; }\nexit 0";
+fn red_saying(c: &Call) -> Ran {
+    if c.opens("clippy ") {
+        return errs(101, &c.text("said"));
+    }
+    says(0, "")
+}
 
 // A red pass's stderr as clippy renders it under `--quiet --message-format=json-render-diagnostics`, cut to the lines that matter: five
 // clippy diagnostics of three lints, each with its link, and a lint of the compiler's own, which has none. Put in by hand: one link
@@ -278,7 +287,7 @@ error: could not compile `a` (lib) due to 6 previous errors
 #[test]
 fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
     let (root, ..) = kept_crates();
-    let world = world_with(&root, SAYS);
+    let world = world_of(&root, red_saying);
     let line = |text: &str| {
         let code = lint(&world, &root, text).0;
         let last = phases(&root).pop().unwrap();
@@ -324,18 +333,28 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
 
 // A fake clippy over crate `a` built on a red `b`. Asked for the dependencies' lints too (no `--no-deps` after `--`), it stops at `b`'s
 // own denials, as the real one does, and never reaches `a`'s lint; asked for the crate alone, it names `a`'s own.
-const BEHIND_A_RED_ROOT: &str = r#"[ "$1" = clippy ] || exit 0
-case " $* " in
-  *" -- "*" --no-deps "*) printf '%s\n' 'error: unneeded `return` statement' '  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_return' 'error: could not compile `a` (lib) due to 1 previous error' >&2 ;;
-  *) printf '%s\n' 'error: item in documentation is missing backticks' '  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown' 'error: could not compile `b` (lib) due to 1 previous error' >&2 ;;
-esac
-exit 101"#;
+fn behind_a_red_root(c: &Call) -> Ran {
+    if !c.opens("clippy ") {
+        return says(0, "");
+    }
+    let asked = c.words.iter().skip_while(|w| *w != "--");
+    let (what, lint, red) = if asked.skip(1).any(|w| w == "--no-deps") {
+        ("unneeded `return` statement", "needless_return", "a")
+    } else {
+        (
+            "item in documentation is missing backticks",
+            "doc_markdown",
+            "b",
+        )
+    };
+    errs(101, &format!("error: {what}\n  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#{lint}\nerror: could not compile `{red}` (lib) due to 1 previous error\n"))
+}
 
 #[test]
 fn a_crate_s_lint_names_its_own_lints_while_a_crate_it_builds_on_is_red() {
     // without `--no-deps` one red crate hides the lints of every crate built on it, each of which only says `could not compile`
     let (root, ..) = kept_crates();
-    let world = world_with(&root, BEHIND_A_RED_ROOT);
+    let world = world_of(&root, behind_a_red_root);
     assert_eq!(lint(&world, &root, "one").0, 1);
     let last = phases(&root).pop().unwrap();
     assert_eq!(last["lints"], serde_json::json!({"needless_return": 1}));

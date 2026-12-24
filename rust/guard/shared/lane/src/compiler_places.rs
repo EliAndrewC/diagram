@@ -5,14 +5,17 @@
 // WHY A FILE BESIDE THE TOKENS, NOT THE RECORD READ BY EACH BUILD: the tokens are the account's, shared by every tree, and a tool kept
 // from another tree knows its tokens' directory and no repository. The shell would have to find the coordinator's tree in the registry
 // and read its JSON in every hook that builds; and a suite, whose tokens stand in a directory of its own, would read the live count.
-// `L7R_BUILD_TOKENS` in a run's own environment stands over the file, and [`l7r_base::mem_limit::TOKENS`] under it.
+// `L7R_BUILD_TOKENS` in a run's own environment stands over the file, and [`TOKENS`] under it.
 
 use std::path::{Path, PathBuf};
 
 use crate::tiers;
 
-// The knob of the record. Its default is [`l7r_base::mem_limit::TOKENS`], which a test holds equal.
+// The knob of the record. Its default is [`TOKENS`], which a test holds equal.
 pub const KNOB: &str = "compiler-places";
+// PROCESS: GUESS
+// The compiler tokens at the full limit, where no count is set; `slot/pool.rs` says why eight; `build-slot.sh` holds the same.
+pub const TOKENS: usize = 8;
 // The file's name; `build-slot.sh` names the same.
 // PROCESS: NONE
 pub const FILE: &str = "compiler-places";
@@ -46,9 +49,7 @@ pub fn read(slots: &Path) -> Option<usize> {
 #[must_use]
 pub fn recorded(common: &Path) -> usize {
     let state = tiers::value(&tiers::clone_of(common), KNOB).ok();
-    state
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(l7r_base::mem_limit::TOKENS)
+    state.and_then(|v| v.parse().ok()).unwrap_or(TOKENS)
 }
 
 // `to` as a count the file takes, else why not.
@@ -85,7 +86,7 @@ fn by_hand(slots: &Path, to: &str) -> String {
 // record was changed by hand; none where they agree.
 #[must_use]
 pub fn differs(slots: &Path, recorded: usize) -> Option<String> {
-    let reads = read(slots).unwrap_or(l7r_base::mem_limit::TOKENS);
+    let reads = read(slots).unwrap_or(TOKENS);
     (reads != recorded).then(|| {
         format!(
             "compiler-places: the record says {recorded} and builds read {reads} - {}\n",

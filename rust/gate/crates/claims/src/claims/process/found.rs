@@ -63,6 +63,15 @@ pub fn decision_blocks(root: &Path, ident: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+// Whether a decision named exactly `ident` stands at `root`, cited or not: a directory of that name holding an `ident.json`. The name
+// is matched against the listing, so that a path (`<IDENT>/`) is no ident.
+pub fn stands(root: &Path, ident: &str) -> bool {
+    std::fs::read_dir(root.join(super::DIR)).is_ok_and(|dir| {
+        dir.flatten()
+            .any(|e| e.file_name() == ident && e.path().join("ident.json").is_file())
+    })
+}
+
 // An ident's `ident.json` at `root`, "" where it has none.
 pub fn ident_json(root: &Path, ident: &str) -> String {
     std::fs::read_to_string(root.join(super::DIR).join(ident).join("ident.json"))

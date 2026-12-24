@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land_base::testkit::repo;
+use l7r_gate_land_base::testkit::held::{self, repo};
 use l7r_gate_land_run::testkit::{fx, NOTE};
 
 fn asked(args: &[&str], cwd: &Path) -> l7r_gate_core::Reply {
@@ -54,10 +54,11 @@ fn each_verb_is_dispatched_to_its_own_piece() {
 // `--tiers-init` makes `staging` where it is missing.
 #[test]
 fn the_tiers_are_made_through_the_command_line() {
-    let fx = fx("land-tiers-init");
-    let r = asked(&["--tiers-init"], &fx.root);
+    let (_dir, root, _origin) = held::with_origin("land-tiers-init");
+    let r = asked(&["--tiers-init"], &root);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(git(&fx.root, &["branch", "--list", "staging"]).contains("staging"));
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&root, &["rev-parse", "refs/heads/staging"]), head);
 }
 
 // No `MSG` given, in a directory that is no builder's tree: refused as `make builder-done` is refused there, and nothing done.

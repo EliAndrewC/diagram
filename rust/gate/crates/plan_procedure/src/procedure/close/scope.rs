@@ -13,7 +13,7 @@
 // Any other file is refused unless it is the same file once its comments are taken out ([`commented`]), read as a light tree's hand-in
 // and `make builder-checks` read it (`comment_form::only`), so that no change is a comment to one and code to the other; and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
 // out is the conversion's work too), is a test file of one that does, states a rule of it in an `Asserts` line, or is declared in
-// the queue entry's `files=`. `l7r_gate_core::ident_scope` finds those files, as it does for the opening check. A binary change, or
+// the queue entry's `files=`. `l7r_gate_comments::ident_scope` finds those files, as it does for the opening check. A binary change, or
 // a change of a file whose kind has no comment form, is never comment-only.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
@@ -40,8 +40,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::comment_form::only::same_code;
-use l7r_gate_core::ident_scope::{self, asserts, cites};
+use l7r_gate_comments::comment_form::only::same_code;
+use l7r_gate_comments::ident_scope::{self, asserts, cites};
 use l7r_lane::queue_line;
 use l7r_records::ledger::{self, folder};
 

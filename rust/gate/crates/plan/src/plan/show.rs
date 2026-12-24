@@ -397,7 +397,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
 // tool fill it, its lines numbered as Read numbers them. A builder told only that a stub stands there would look for it in the
 // plan, which the builder's guard refuses.
 fn stub_lines(dir: &Path, task: &str) -> String {
-    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
+    let home = l7r_records::features::lookup::place_of(dir).1;
     let mut out = String::new();
     for file in l7r_records::features::archive::plan_parts::files(dir) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
@@ -418,7 +418,7 @@ fn stub_lines(dir: &Path, task: &str) -> String {
             let lines: Vec<&str> = text[run].trim_end().lines().collect();
             _ = writeln!(
                 out,
-                "==> its stub, specs/{feature}/{name}:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)",
+                "==> its stub, {home}/{name}:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)",
                 lines.len()
             );
             for (n, line) in lines.iter().enumerate() {

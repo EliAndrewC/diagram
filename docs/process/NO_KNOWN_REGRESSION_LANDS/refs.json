@@ -25,6 +25,7 @@
   "named_by": [
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md"
   ],

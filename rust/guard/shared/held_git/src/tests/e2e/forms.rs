@@ -27,11 +27,19 @@ const SCRIPT: &[Step] = &[
     Write("aside.md", "aside\n"),
     Git("status --porcelain -uall"),
     Git("symbolic-ref -q HEAD"),
+    Git("check-ignore -q -- built/out"),
+    Git("check-ignore -q -- docs/skipped"),
+    Git("check-ignore -q -- docs/built/in.md"),
+    Git("check-ignore -q -- docs/none.md"),
     Git("add -A"),
     Git("commit -q -F words"),
+    Git("check-ignore -q -- top.md"),
     Git("log -1 --format=%s HEAD"),
     Git("log -1 --format=%B HEAD"),
+    Git("log -1 --format=%b HEAD"),
     Git("show --name-only --format= HEAD"),
+    Git("-C docs ls-files --full-name -- a.md"),
+    Git("-C docs ls-files -- a.md"),
     Git("show --numstat --format= HEAD"),
     Git("show --name-only --format=%s HEAD"),
     Git("rev-parse --is-inside-work-tree"),
@@ -58,8 +66,11 @@ const SCRIPT: &[Step] = &[
     Git("grep -F -e RULE nowhere"),
     Git("grep -h RULE HEAD -- docs"),
     // a time given, each side of a year's end and of a leap day
+    Git("commit -q --allow-empty -m dated --date=@1600000000"),
+    Git("log -1 --format=%at"),
     Git("commit -q --allow-empty -m dated --date=2024-02-29T23:30:00Z"),
     Git("log -1 --format=%aI HEAD"),
+    Git("log -1 --format=%b HEAD"),
     Git("commit -q --allow-empty -m dated --date=2025-12-31T23:59:59Z"),
     Git("log -1 --format=%aI%x09%at%x09%an%x01%ae%n HEAD"),
     Git("commit -q --allow-empty -m dated --date=2026-03-01T00:00:00Z --author=o<o@o>"),
@@ -110,6 +121,12 @@ const SCRIPT: &[Step] = &[
     Write("top.md", "theirs\n"),
     Git("commit -qam theirs"),
     Git("checkout -q work"),
+    Git("diff --raw --no-abbrev --no-renames work side"),
+    Git("merge-tree --write-tree --no-messages work side"),
+    Git("merge-tree --write-tree --no-messages work work"),
+    Git("merge-tree --write-tree --no-messages --merge-base=side^ work side"),
+    Git("hash-object -w --no-filters top.md"),
+    Git("hash-object -w --no-filters none.md"),
     Git("merge -q --no-edit side"),
     Git("ls-files --unmerged --exclude-standard -- docs"),
     Git("diff --name-only HEAD"),
@@ -157,9 +174,16 @@ const SCRIPT: &[Step] = &[
     Git("init -q docs/inner"),
     Git("add -A"),
     Git("add -A -- docs"),
+    Git("status --porcelain -z --no-renames --untracked-files=normal"),
+    Git("status --porcelain -uall"),
+    Git("status --porcelain -- top.md"),
     Git("add -A -- docs/new.md"),
+    Git("init -q fresh/inner"),
+    Write("fresh/new.md", "new\n"),
+    Git("status --porcelain"),
     Git("diff --cached --name-only"),
     Write(".gitignore", "inner\n"),
+    Git("status --porcelain"),
     Git("add -A"),
     Git("diff --cached --name-only"),
 ];
@@ -167,6 +191,76 @@ const SCRIPT: &[Step] = &[
 #[test]
 fn it_answers_a_hand_in_as_the_real_git_does() {
     compared(SCRIPT);
+}
+
+// A work tree made by hand, as the hand-in's foresight makes one: three files, no entry in the repository's list. Its index is filled from a
+// tree and given the stages a merge left.
+#[test]
+fn a_tree_made_by_hand_answers_as_the_real_one_does() {
+    let answers = |held: bool| {
+        let (at, by) = (top("by-hand"), top("by-hand-tree"));
+        let (at, by) = (Path::new(at.as_str()), Path::new(by.as_str()));
+        let git = |dir: &Path, words: &[&str], input: &str| {
+            let mut cmd = Command::new("git");
+            cmd.arg("-C").arg(dir);
+            cmd.args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(words);
+            let done = match held {
+                true => output(&cmd, input).unwrap(),
+                false => l7r_base::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
+            };
+            let out = String::from_utf8(done.stdout).unwrap();
+            (done.status.code().unwrap(), out.trim_end().to_owned())
+        };
+        if held {
+            assert!(run(&at.to_string_lossy(), &["init", "-q", "-b", "main"]).ok());
+        } else {
+            assert_eq!(git(at, &["init", "-q", "-b", "main"], "").0, 0);
+        }
+        let commit = |text: &str| {
+            for (path, text) in [("a.md", text), ("d/b.md", "b\n"), ("none", "")] {
+                std::fs::create_dir_all(at.join("d")).unwrap();
+                std::fs::write(at.join(path), text).unwrap();
+            }
+            assert_eq!(git(at, &["add", "-A"], "").0, 0);
+            assert_eq!(git(at, &["commit", "-qm", "one"], "").0, 0);
+            git(at, &["rev-parse", "HEAD"], "").1
+        };
+        let (one, two) = (commit("1\n"), commit("2\n"));
+        let (tree, own) = (by.join("tree"), by.join("git"));
+        std::fs::create_dir_all(tree.join("d")).unwrap();
+        std::fs::create_dir_all(&own).unwrap();
+        let common = at.join(".git").canonicalize().unwrap();
+        std::fs::write(own.join("commondir"), format!("{}\n", common.display())).unwrap();
+        std::fs::write(own.join("HEAD"), format!("{one}\n")).unwrap();
+        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+        let id = |of: &str| git(at, &["hash-object", "-w", "--stdin"], of).1;
+        let (was, ours, theirs) = (id("1\n"), id("2\n"), id("3\n"));
+        let gone = "0".repeat(40);
+        let rows = format!("0 {gone}\ta.md\n100644 {was} 1\ta.md\n100644 {ours} 2\ta.md\n100644 {theirs} 3\ta.md\n100644 {theirs}\tnew.md\n");
+        let asks = [
+            (&["ls-files"][..], ""),
+            (&["read-tree", &two], ""),
+            (&["update-index", "--index-info"], &rows),
+            (&["ls-files", "-u"], ""),
+            (&["ls-files"], ""),
+            (&["show", ":3:a.md"], ""),
+            (&["show", ":new.md"], ""),
+            (&["checkout", "-q", "--", "d"], ""),
+            (&["log", "--format=%s", "HEAD"], ""),
+            (&["show", "HEAD:a.md"], ""),
+        ];
+        let mut told: Vec<_> = asks.iter().map(|(w, input)| git(&tree, w, input)).collect();
+        told.push((0, std::fs::read_to_string(tree.join("d/b.md")).unwrap()));
+        // the repository's list has no such tree, and it goes with its directory
+        std::fs::remove_dir_all(by).unwrap();
+        told.push((
+            git(at, &["worktree", "list"], "").1.lines().count() as i32,
+            String::new(),
+        ));
+        told
+    };
+    assert_eq!(answers(false), answers(true));
 }
 
 // An index of the command's own (`GIT_INDEX_FILE`): written, read back and committed from, the tree's own left as it stood.

@@ -49,7 +49,7 @@ fn reviewed_at(h: &Held, reply: &str, now: &str) -> Vec<Value> {
         "#!/bin/sh\ncase \"$*\" in *'--agent restart-review'*) cat '{}';; *) cat;; esac\n",
         h.t.path().join("reply").display()
     );
-    l7r_gate_core::write_executable(&stub, &script);
+    stand::script(&stub, &script);
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     sweep(&h.common, &env, now, &h.t.path().join("proc"))
@@ -61,9 +61,7 @@ fn verdict(h: &Held, reply: &str) -> Value {
     let asked = moves_named(&h.common, ASKED);
     assert_eq!(asked.len(), 1, "no review was asked");
     let out = PathBuf::from(asked[0]["agent_log"].as_str().unwrap());
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t == reply)
-    ));
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t == reply));
     let _ = reviewed_at(h, reply, "2026-12-14T09:01:00Z");
     asked[0].clone()
 }
@@ -112,8 +110,9 @@ fn a_third_stop_is_reviewed_on_every_attempt_and_continued_with_the_reviewer_s_n
     let d = moves_named(&h.common, DISPATCHED);
     assert_eq!(d.len(), RESUMES + 2, "{d:?}");
     let out = PathBuf::from(d[RESUMES + 1]["agent_log"].as_str().unwrap());
-    assert!(within(|| std::fs::read_to_string(&out)
-        .is_ok_and(|t| t.contains("the quoted form alone is left."))));
+    assert!(
+        std::fs::read_to_string(&out).is_ok_and(|t| t.contains("the quoted form alone is left."))
+    );
     assert!(woke(&h.common).is_empty());
     // its next stop (read by the same sweep, the fake `/proc` holding no process) is reviewed again: no fixed maximum, and no
     // restart unreviewed
@@ -149,26 +148,35 @@ fn a_split_or_a_stop_wakes_the_session_with_the_reasons_its_tree_held() {
     }
 }
 
+// The review replies `reply`, in which no verdict is read: the session woken, nothing restarted.
+fn unread(reply: &str) {
+    let h = spent("t98-none");
+    let _ = verdict(&h, reply);
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
+    assert_eq!(moves_named(&h.common, VERDICT)[0]["verdict"], "NONE");
+    let w = woke(&h.common);
+    let told = w.len() == 1 && w[0].contains("make restart-override");
+    assert!(told, "{w:?}");
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_review_with_no_verdict_or_no_start_wakes_the_session_and_never_restarts() {
-    for reply in [
-        "",
-        "I think it should go on.\n",
-        "VERDICT: CONTINUE\nVERDICT: STOP\nWHY: both\n",
-        "VERDICT: CONTINUE\n",
-        "VERDICT: PERHAPS\nWHY: unsure\n",
-    ] {
-        let h = spent("t98-none");
-        let _ = verdict(&h, reply);
-        assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
-        assert_eq!(moves_named(&h.common, VERDICT)[0]["verdict"], "NONE");
-        let w = woke(&h.common);
-        assert!(
-            w.len() == 1 && w[0].contains("make restart-override"),
-            "{w:?}"
-        );
-    }
+fn a_review_with_no_verdict_wakes_the_session_and_never_restarts() {
+    unread("");
+    unread("I think it should go on.\n");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_review_whose_verdict_cannot_be_read_wakes_the_session_and_never_restarts() {
+    unread("VERDICT: CONTINUE\nVERDICT: STOP\nWHY: both\n");
+    unread("VERDICT: CONTINUE\n");
+    unread("VERDICT: PERHAPS\nWHY: unsure\n");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_review_that_does_not_start_wakes_the_session_and_never_restarts() {
     // no program, or no bundle to read
     for blocked in [false, true] {
         let h = spent("t98-unstarted");
@@ -185,10 +193,8 @@ fn a_review_with_no_verdict_or_no_start_wakes_the_session_and_never_restarts() {
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
         assert_eq!(moves_named(&h.common, VERDICT)[0]["verdict"], "NONE");
         let w = woke(&h.common);
-        assert!(
-            w.len() == 1 && w[0].contains("make restart-override"),
-            "{w:?}"
-        );
+        let told = w.len() == 1 && w[0].contains("make restart-override");
+        assert!(told, "{w:?}");
     }
 }
 
@@ -210,9 +216,7 @@ fn the_session_overrides_a_stop_with_a_recorded_reason_and_make_counts_it() {
     let d = moves_named(&h.common, DISPATCHED);
     assert_eq!(d.len(), RESUMES + 2);
     let out = PathBuf::from(d[RESUMES + 1]["agent_log"].as_str().unwrap());
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t.contains(reason))
-    ));
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t.contains(reason)));
     let count = over::count(&h.common);
     assert!(
         count
@@ -234,46 +238,56 @@ fn asked(h: &Held) {
             .as_str()
             .unwrap(),
     );
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t == GO)
-    ));
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t == GO));
+}
+
+// A CONTINUE that `change`, made while it was reviewed, keeps from being carried out: the session woken with `why`.
+fn ungranted(change: &dyn Fn(&Held), why: &str) {
+    let h = spent("t98-ungranted");
+    asked(&h);
+    change(&h);
+    let _ = reviewed_at(&h, GO, "2026-12-14T09:01:00Z");
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
+    let w = woke(&h.common);
+    assert!(w.len() == 1 && w[0].contains(why), "{why}: {w:?}");
+    // said once, not at every sweep
+    let _ = reviewed(&h, GO);
+    assert!(woke(&h.common).is_empty());
+    let count = over::count(&h.common).stdout;
+    assert!(count.contains("1 granted but not started"), "{count}");
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_continue_that_cannot_be_carried_out_wakes_the_session_with_why() {
-    let set_again: &dyn Fn(&mut Held) =
-        &|h| run_list(&h.common, &["477 T16"], "2026-12-14T08:30:00Z");
-    let gone: &dyn Fn(&mut Held) =
-        &|h| std::fs::remove_file(l7r_lane::pool_hold::path(&h.common)).unwrap();
-    let freed: &dyn Fn(&mut Held) = &|h| pool(&h.common, &h.tree, &[]);
-    let by_hand: &dyn Fn(&mut Held) = &|h| {
+fn a_continue_whose_run_list_changed_wakes_the_session_with_why() {
+    ungranted(
+        &|h| run_list(&h.common, &["477 T16"], "2026-12-14T08:30:00Z"),
+        "the run list was set again while it was reviewed",
+    );
+    ungranted(
+        &|h| std::fs::remove_file(l7r_lane::pool_hold::path(&h.common)).unwrap(),
+        "no run list stands",
+    );
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_continue_whose_tree_was_taken_or_briefed_by_hand_wakes_the_session_with_why() {
+    ungranted(
+        &|h| pool(&h.common, &h.tree, &[]),
+        "is no longer its task's",
+    );
+    let by_hand = |h: &Held| {
         let l = json!({"utc": "2026-12-14T09:00:30Z", "event": "brief", "tree": h.tree});
         std::fs::write(h.common.join(l7r_base::names::POOL_LOG), format!("{l}\n")).unwrap();
     };
-    for (change, why) in [
-        (
-            set_again,
-            "the run list was set again while it was reviewed",
-        ),
-        (gone, "no run list stands"),
-        (freed, "is no longer its task's"),
-        (by_hand, "was briefed by hand since its builder ended"),
-    ] {
-        let mut h = spent("t98-ungranted");
-        asked(&h);
-        change(&mut h);
-        let _ = reviewed_at(&h, GO, "2026-12-14T09:01:00Z");
-        assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
-        let w = woke(&h.common);
-        assert!(w.len() == 1 && w[0].contains(why), "{why}: {w:?}");
-        // said once, not at every sweep
-        let _ = reviewed(&h, GO);
-        assert!(woke(&h.common).is_empty());
-        let count = over::count(&h.common).stdout;
-        assert!(count.contains("1 granted but not started"), "{count}");
-    }
-    // its brief refused: the same, the report put back
+    ungranted(&by_hand, "was briefed by hand since its builder ended");
+}
+
+// The same where its brief is refused, and the report is put back.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_continue_whose_brief_is_refused_wakes_the_session_with_why() {
     let mut h = held("t98-refused", "477 T16; NOT met: 2 tests still red");
     h.cmd = "echo 'builder-brief: refused - the memory line'; exit 2".to_owned();
     spend(&h);
@@ -388,46 +402,53 @@ fn an_override_is_refused_where_there_is_nothing_for_it_to_restart() {
     refused(&h, "restarted since");
 }
 
+// A reviewer that replies `reply` and stays: ended past its bound, its verdict read as `given`.
+fn hung(reply: &str, given: &str) {
+    let h = spent("t98-hung");
+    std::fs::write(h.t.path().join("reply"), reply).unwrap();
+    let stub = h.t.path().join("stub");
+    let script = format!(
+        "#!/bin/sh\ncase \"$*\" in *'--agent restart-review'*) cat '{}'; sleep 300;; *) cat;; esac\n",
+        h.t.path().join("reply").display()
+    );
+    stand::script(&stub, &script);
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        "LANE_RESTART_REVIEW_S" => Some("60".to_owned()),
+        _ => None,
+    };
+    let proc = &crate::dispatch::proc();
+    let _ = sweep(&h.common, &env, "2026-12-14T09:00:00Z", proc);
+    let asked = moves_named(&h.common, ASKED);
+    assert!(super::super::super::in_flight(&h.common, proc));
+    let out = PathBuf::from(asked[0]["agent_log"].as_str().unwrap());
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t == reply));
+    // under its bound nothing is sent, and nothing read
+    let _ = sweep(&h.common, &env, "2026-12-14T09:00:30Z", proc);
+    assert!(moves_named(&h.common, "reap").is_empty());
+    assert!(moves_named(&h.common, VERDICT).is_empty());
+    let _ = sweep(&h.common, &env, "2099-01-01T00:00:00Z", proc);
+    assert_eq!(moves_named(&h.common, "reap").len(), 1);
+    assert!(!super::super::super::in_flight(&h.common, proc));
+    // a CONTINUE's builder ends at once here and asks the next review: that reviewer ends by itself
+    stand::script(&stub, "#!/bin/sh\ncat\n");
+    let _ = sweep(&h.common, &env, "2099-01-01T00:00:05Z", proc);
+    assert_eq!(moves_named(&h.common, VERDICT)[0]["verdict"], given);
+}
+
 // A reviewer past its bound, or held alive after its final message, is ended by the runner: the first gives no verdict, the second
-// its own. The process is this test's own child, its signals sent through `l7r_base::signal`.
+// its own.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_reviewer_that_does_not_end_is_ended_and_its_reply_read() {
-    for (reply, given) in [("", "NONE"), (GO, "CONTINUE")] {
-        let h = spent("t98-hung");
-        std::fs::write(h.t.path().join("reply"), reply).unwrap();
-        let stub = h.t.path().join("stub");
-        let script = format!(
-            "#!/bin/sh\ncase \"$*\" in *'--agent restart-review'*) cat '{}'; sleep 300;; *) cat;; esac\n",
-            h.t.path().join("reply").display()
-        );
-        l7r_gate_core::write_executable(&stub, &script);
-        let program = stub.to_string_lossy().into_owned();
-        let env = |k: &str| match k {
-            PROGRAM => Some(program.clone()),
-            "LANE_RESTART_REVIEW_S" => Some("60".to_owned()),
-            _ => None,
-        };
-        let proc = Path::new("/proc");
-        let _ = sweep(&h.common, &env, "2026-12-14T09:00:00Z", proc);
-        let asked = moves_named(&h.common, ASKED);
-        assert!(super::super::super::in_flight(&h.common, proc));
-        let out = PathBuf::from(asked[0]["agent_log"].as_str().unwrap());
-        assert!(within(
-            || std::fs::read_to_string(&out).is_ok_and(|t| t == reply)
-        ));
-        // under its bound nothing is sent, and nothing read
-        let _ = sweep(&h.common, &env, "2026-12-14T09:00:30Z", proc);
-        assert!(moves_named(&h.common, "reap").is_empty());
-        assert!(moves_named(&h.common, VERDICT).is_empty());
-        let _ = sweep(&h.common, &env, "2099-01-01T00:00:00Z", proc);
-        assert_eq!(moves_named(&h.common, "reap").len(), 1);
-        assert!(within(|| !super::super::super::in_flight(&h.common, proc)));
-        // a CONTINUE's builder ends at once here and asks the next review: that reviewer ends by itself
-        l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
-        let _ = sweep(&h.common, &env, "2099-01-01T00:00:05Z", proc);
-        assert_eq!(moves_named(&h.common, VERDICT)[0]["verdict"], given);
-    }
+    hung(GO, "CONTINUE");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_reviewer_that_does_not_end_is_ended_and_wakes_the_session() {
+    hung("", "NONE");
 }
 
 // The bundle of a task whose line its tree does not hold says so, another feature's tasks never read for it, and an attempt the
@@ -445,7 +466,7 @@ fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
     let asked = verdict(&h, "VERDICT: STOP\nWHY: no line.\n");
     let bundle = std::fs::read_to_string(asked["bundle"].as_str().unwrap()).unwrap();
     for said in [
-        "477 T16: its line was not found in the tree's specs/477-* tasks files",
+        "477 T16: its line was not found in feature 477's tasks files in the tree",
         ", ended by the runner: its run ended",
     ] {
         assert!(bundle.contains(said), "{said} is not in:\n{bundle}");
@@ -458,6 +479,7 @@ fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
 fn an_override_under_a_live_runner_asks_no_start() {
     let h = spent("t98-live");
     let _ = verdict(&h, "VERDICT: STOP\nWHY: the same test is red.\n");
+    h.t.real_locks();
     let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&h.common), 5.0).unwrap();
     assert!(lock.is_some());
     let r = restart_override(&h, "T16", "the failure was the machine's");
@@ -486,9 +508,7 @@ fn a_held_task_is_neither_reviewed_nor_restarted_on_its_review() {
     let _ = reviewed(&h, reply);
     let asked = moves_named(&h.common, ASKED);
     let out = PathBuf::from(asked[0]["agent_log"].as_str().unwrap());
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t == reply)
-    ));
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t == reply));
     hold(&h);
     let _ = reviewed_at(&h, reply, "2026-12-14T09:01:00Z");
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);

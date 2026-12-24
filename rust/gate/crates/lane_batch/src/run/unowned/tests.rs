@@ -278,6 +278,7 @@ fn a_row_on_a_file_no_change_holds_stops_a_change_batch_naming_the_file_and_its_
 
 // Where `develop` answers every unit, nothing is left to the session; a unit owed anywhere, or another row beside it, keeps the
 // session's step.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named.
 #[test]
 fn a_record_row_answered_only_at_develop_s_content_is_the_session_s_only_beside_what_is_owed_anywhere(
 ) {

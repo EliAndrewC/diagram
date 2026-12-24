@@ -38,6 +38,7 @@ fn run(cmd: &str, dir: &Path, main: &Path, sid: &str) -> Vec<Answer> {
     )
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
 #[test]
 fn a_write_standing_in_the_mirror_is_moved_to_the_clone() {
     let (m, c) = tree("move");
@@ -49,6 +50,8 @@ fn a_write_standing_in_the_mirror_is_moved_to_the_clone() {
     assert!(run("", &m, &m, "sid").is_empty());
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
 #[test]
 fn naming_the_mirror_and_an_unresolvable_clone_are_refused() {
     let (m, _c) = tree("refuse");
@@ -61,6 +64,7 @@ fn naming_the_mirror_and_an_unresolvable_clone_are_refused() {
     assert!(matches!(&unclaimed[..], [Answer::Refuse(w)] if w.contains("cannot be resolved")));
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.escape_reasoned.
 #[test]
 fn main_tree_ok_stands_aside_with_a_reason_and_refuses_without() {
     let (m, _c) = tree("escape");
@@ -76,6 +80,7 @@ fn main_tree_ok_stands_aside_with_a_reason_and_refuses_without() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn the_mirror_is_the_main_checkout_from_any_tree() {
     let (m, c) = tree("mirror");
@@ -100,6 +105,7 @@ fn the_mirror_is_the_main_checkout_from_any_tree() {
 
 // A `python3 -c` that only reads is not a write where the shell stands, and refusing one would stop a session with no clone to move it
 // to; a program that writes, a redirect, a `tee`, and a program that runs the tree's own code are still writes.
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_is() {
     let (m, _c) = tree("pyread");
@@ -159,6 +165,7 @@ fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
 
 // A Python program run from stdin is judged by its body as a `-c` program is: the three corpus rows here, each a `-c` read beside a
 // heredoc that only reads, run as typed, and a heredoc that writes is refused by its own body.
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     let (m, _c) = tree("pystdin");
@@ -205,6 +212,8 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
 
 // The mirror is the main checkout the layout resolver names, never the tree the hook stands in, whose `.git` is a file. A write
 // standing in a builder's tree runs as typed; naming the mirror from there is still refused.
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
 #[test]
 fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
     let (d, coordinator) = tree("layout");
@@ -223,6 +232,7 @@ fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
 
 // The close-out's runner writes its replies under the common directory's `l7r-close-out/`, so a write or a `cd` there is neither refused
 // as naming the mirror nor moved to the session's tree. Git's own files there are the mirror's still.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
 #[test]
 fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
     let (m, _c) = tree("records");

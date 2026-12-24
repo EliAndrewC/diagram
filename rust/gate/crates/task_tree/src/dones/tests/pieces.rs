@@ -8,7 +8,8 @@ use serde_json::json;
 
 use crate::builder_tree::{self, Pool};
 use crate::dones::{lost, pool_log, rest, whole};
-use crate::world::{common_of, env, layout_world, words};
+use crate::told::{layout_world, Told};
+use crate::world::{common_of, env, words};
 
 fn pool(root: &Path) -> Pool {
     builder_tree::pool(root).ok().unwrap()
@@ -147,7 +148,7 @@ fn what_a_hand_in_was_built_on_is_its_base_s_chain_main_lacks() {
 }
 
 // A world whose 9001 T01 handed in as `kind` (its brief and done lines logged), its commit on no ref: the root and the commit.
-fn lost_half(tag: &str, kind: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+fn lost_half(tag: &str, kind: &str) -> (Told, std::path::PathBuf, String) {
     let (dir, root) = layout_world(tag);
     commit(&root, "scripts/n.py", "n = 1\n");
     let sha = git(&root, &["rev-parse", "HEAD"]);

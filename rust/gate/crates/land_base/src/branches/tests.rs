@@ -1,29 +1,11 @@
 // The two branches, on a scratch repository with a bare origin: made once, moved forward, a lost swap told.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{
-    advance, advance_within, init, init_cli, tip, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS, STAGING,
-};
-use crate::testkit::repo;
-
-// A clone whose `origin` is a bare repository holding its `main`.
-fn with_origin(tag: &str) -> (TempDir, PathBuf) {
-    let (dir, root) = repo(tag);
-    let origin = dir.join("origin.git");
-    git(
-        &root,
-        &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
-    );
-    git(
-        &root,
-        &["remote", "add", "origin", &origin.to_string_lossy()],
-    );
-    (dir, root)
-}
+use super::{advance, init, init_cli, tip, Swap, DEVELOP, MAIN, STAGING};
+use crate::testkit::held::{repo, with_origin};
 
 // A commit of one file on `root`'s checked-out `main`: its sha.
 fn commit(root: &Path, file: &str, text: &str) -> String {
@@ -35,7 +17,7 @@ fn commit(root: &Path, file: &str, text: &str) -> String {
 
 #[test]
 fn init_makes_both_refs_at_origin_main_after_a_fetch_and_a_second_init_is_a_no_op() {
-    let (_dir, root) = with_origin("tiers-init");
+    let (_dir, root, _origin) = with_origin("tiers-init");
     let main = git(&root, &["rev-parse", "HEAD"]);
     // origin/main is unknown until the init's own fetch
     assert_eq!(tip(&root, MAIN), Ok(None));
@@ -45,7 +27,7 @@ fn init_makes_both_refs_at_origin_main_after_a_fetch_and_a_second_init_is_a_no_o
     assert_eq!(tip(&root, DEVELOP), Ok(Some(main.clone())));
     // the clone's work goes on and is pushed; staging moves: a second init moves neither ref to the new main
     let next = commit(&root, "rust/next.rs", "fn next() {}\n");
-    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["push", "-q", "origin", "main:refs/heads/main"]);
     assert_eq!(advance(&root, STAGING, &next, &main), Ok(Swap::Moved));
     let again = init_cli(&root);
     assert_eq!(again.code, 0, "{}", again.stderr);
@@ -83,7 +65,7 @@ fn init_is_refused_where_the_fetch_fails_or_origin_holds_no_main() {
 
 #[test]
 fn a_ref_moves_forward_by_the_swap_and_a_lost_swap_or_a_move_back_is_refused() {
-    let (_dir, root) = with_origin("tiers-swap");
+    let (_dir, root, _origin) = with_origin("tiers-swap");
     let base = git(&root, &["rev-parse", "HEAD"]);
     init(&root).unwrap();
     let one = commit(&root, "rust/one.rs", "fn one() {}\n");
@@ -109,38 +91,21 @@ fn a_ref_moves_forward_by_the_swap_and_a_lost_swap_or_a_move_back_is_refused() {
     assert!(odd.starts_with("git update-ref refs/heads/bad..name "));
 }
 
+// Catches a swap that asks git for no longer wait than its own 0.1 s, too short for a lock another git holds a moment.
 #[test]
-fn a_ref_git_will_not_make_is_refused_with_its_words() {
-    // a ref under staging's name as a directory: git cannot make staging itself
-    let (_dir, root) = with_origin("tiers-init-blocked");
-    let main = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/heads/staging/old", &main]);
-    let why = init(&root).unwrap_err();
-    let said = why.starts_with("git update-ref refs/heads/staging failed: ");
-    assert!(said, "{why}");
-    assert_eq!(tip(&root, STAGING), Ok(None));
+fn a_swap_asks_git_to_wait_for_the_ref_s_lock_as_long_as_it_is_given() {
+    let (_dir, root, _origin) = with_origin("tiers-swap-wait");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &base]);
+    let one = commit(&root, "rust/one.rs", "fn one() {}\n");
+    let swap = || super::advance_within(&root, STAGING, &one, &base, 7_000);
+    let (moved, asked) = crate::unfinished::asked(swap);
+    assert_eq!(moved, Ok(Swap::Moved));
+    let swap = ["-c", "core.filesRefLockTimeout=7000", "update-ref"];
+    let waits = asked
+        .iter()
+        .filter(|a| a.starts_with(&swap.map(str::to_owned)));
+    assert_eq!(waits.count(), 1, "{asked:?}");
 }
 
-// Another git process holds the ref's lock for a moment: past git's own 0.1 s, within ours.
-#[test]
-fn a_lock_let_go_within_the_wait_is_waited_out_and_one_held_past_it_is_refused() {
-    let (_dir, root) = with_origin("tiers-swap-lock");
-    let base = git(&root, &["rev-parse", "HEAD"]);
-    init(&root).unwrap();
-    let one = commit(&root, "rust/one.rs", "fn one() {}\n");
-    let lock = root.join(".git/refs/heads/staging.lock");
-    std::fs::write(&lock, "").unwrap();
-    // held for good: refused in git's words, the ref where it stood
-    let why = advance(&root, STAGING, &one, &base).unwrap_err();
-    assert!(why.contains("staging.lock"), "{why}");
-    assert_eq!(tip(&root, STAGING), Ok(Some(base.clone())));
-    let held = lock.clone();
-    let holder = std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(600));
-        std::fs::remove_file(held).unwrap();
-    });
-    let moved = advance_within(&root, STAGING, &one, &base, REF_LOCK_WAIT_MS);
-    holder.join().unwrap();
-    assert_eq!(moved, Ok(Swap::Moved));
-    assert_eq!(tip(&root, STAGING), Ok(Some(one)));
-}
+mod e2e;

@@ -156,6 +156,36 @@ fn a_held_tree_handing_in_or_filing_is_not_empty() {
     assert_eq!(a.empty, ["b1"]);
 }
 
+// A held tree with no builder whose every task stands under `make pool-hold` waits, and is not empty. One with a task that is not held,
+// or whose hold's date has passed, is empty.
+#[test]
+fn a_held_tree_whose_every_task_is_on_hold_is_waiting_not_empty() {
+    let dir = repo("lane-segment-active-waiting");
+    let root = dir.path();
+    let common = root.join(".git");
+    let held = |name: &str, tasks: &[&str]| json!({"tree": format!("{}/{name}", root.display()), "feature": "491", "tasks": tasks, "since": stamp(9000)});
+    let registry =
+        json!({"trees": [held("b9", &["T50"]), held("b1", &["T51", "T52"]), held("b2", &["T53"])]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    let hold = |task: &str, until: Option<u64>| {
+        let name = [format!("491 {task}")];
+        l7r_lane::pool_hold::set_until(&common, &name, ("until T39 lands", "u"), until).unwrap();
+    };
+    assert_eq!(read(root).empty, ["b9", "b1", "b2"]);
+    hold("T50", None);
+    hold("T51", None);
+    hold("T53", Some(1));
+    let a = read(root);
+    assert_eq!((a.counted, a.waiting), (0, vec!["b9".to_owned()]));
+    assert_eq!(a.empty, ["b1", "b2"]);
+    // the second task held too, and a date still to come
+    hold("T52", None);
+    hold("T53", Some(u64::from(u32::MAX)));
+    let a = read(root);
+    assert_eq!(a.waiting, ["b9", "b1", "b2"]);
+    assert!(a.empty.is_empty());
+}
+
 // A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else
 // more builders would be shown than are at work.
 #[test]

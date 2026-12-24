@@ -13,6 +13,7 @@ use std::process::Command;
 use l7r_base::builder_pool::Base;
 use l7r_base::layout::Layout;
 use l7r_gate_reviews::reviews::clone_lock;
+use l7r_records::features::lookup::place_of;
 
 // Whether `tree` is the coordinator's tree of its layout, filings going to `staging`.
 fn at_staged(tree: &Path) -> bool {
@@ -26,14 +27,14 @@ fn at_staged(tree: &Path) -> bool {
 // The line said of the ruling on `trigger` recorded in the feature directory `d`: its row filed through the gate's launcher
 // under its tree, or none where `d`'s tree is no coordinator's at `staged` or the row stands committed.
 pub(super) fn row_filed(d: &Path, trigger: &str) -> String {
-    let tree = d.ancestors().nth(2).unwrap_or(d);
-    filed_by(d, tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
+    // in either layout of `specs/`
+    let tree = place_of(d).0;
+    filed_by(d, &tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
 }
 
 // [`row_filed`] with the gate's launcher `gate`.
 pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> String {
-    let name = d.file_name().map(|n| n.to_string_lossy().into_owned());
-    let rel = format!("specs/{}/arbiter.jsonl", name.unwrap_or_default());
+    let rel = format!("{}/arbiter.jsonl", place_of(d).1);
     let changed =
         l7r_check_rounds::checks::git_stdout(tree, &["status", "--porcelain", "--", &rel]);
     if changed.is_empty() || !at_staged(tree) {

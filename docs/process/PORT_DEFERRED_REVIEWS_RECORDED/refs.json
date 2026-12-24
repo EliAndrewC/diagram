@@ -74,15 +74,18 @@
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/why.md",
-    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
+    "docs/process/audits/citation-trials/523-T82.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -90,6 +93,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+    "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+    "docs/records/review-ledger/2026-12-120.md",
     "rust/gate/crates/reviews/src/reviews/owed.rs",
     "rust/gate/crates/reviews/src/reviews/owed/deferred.rs",
     "rust/gate/crates/reviews/src/reviews/owed/deferred/tests.rs",
@@ -115,6 +120,10 @@
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/018-T215-T237.md"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
       "name": "449 T231"
     },
     {
@@ -132,6 +141,10 @@
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
       "name": "523 T82"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+      "name": "524 T97"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
@@ -175,6 +188,34 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
+    },
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"

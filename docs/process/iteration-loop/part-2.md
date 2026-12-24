@@ -4,6 +4,8 @@ Part 2 of [iteration-loop.md](../iteration-loop.md), which lists every part; spl
 
 ## The test tree, since 2026-08-26 (feature 133 T29)
 
+HISTORY: these were the Python engine's tests, deleted with it (444 T39), and feature 185 retired the scope lock on 2026-09-05.
+
 `tests/` IS the quick suite. Everything that is not quick lives in a tree of its own and is not
 even collected by `make quick`:
 
@@ -26,8 +28,9 @@ tree's `conftest.py` (a parameter name is a use pytest sees and ruff does not). 
 tooling MARKERS stay on the moved tests as the exact filter; the trees are the collection scope.
 Measured: the zero-test floor on the quick tree 3.5 -> 3.1 s; `make quick ALL=1` (everything quick
 runs) 8.7 -> ~7.0 s wall for 1,971 tests; with testmon, an unchanged tree answers in ~3.5 s and a
-one-file edit in ~4-7 s. The type check in quick is one-shot **pyrefly** (feature 142, GM 2026-08-28): the whole engine
-cold in ~0.6 s with nothing resident. HISTORY, kept so the daemon is not re-added: mypy needed
+one-file edit in ~4-7 s. The type check in quick was one-shot **pyrefly** (feature 142, GM 2026-08-28; deleted with
+the Python checks, 449 T78, `ad8097a50b` - the Rust compiler checks the types now): the whole engine
+cold in ~0.6 s with nothing resident. Before it, mypy needed
 12.7 s cold, so from feature 135 it ran through `dmypy` (0.13 s warm) - which held 400-600 MB of
 RSS per clone for as long as it lived, could not be shared across clones, and nothing in mypy ever
 stopped (five daemons, ~2.3 GB, one for a session that had ended). A `SessionEnd` hook and a
@@ -73,18 +76,20 @@ large code edits.
 
 ## The idle hours are free (feature 136, GM 2026-08-27)
 
+**Switched off since 2026-09-06: no idle session runs tests now.** The GM's reason is in `docs/gm-rulings.md` ("Make the tests cheap,
+never hide their cost"), and only he raises turning them on again. `make idle-tests` still runs by hand. The rules, and which of
+them still act, are in [`IDLE_SESSION_RUNS_TESTS`](../IDLE_SESSION_RUNS_TESTS/CLAUDE.md) (`arming_off`); what follows is why the runs
+were built.
+
 The motivating incident: the reference-hamlet period (feature 133) locked the scope to one map for
 two days, exactly as designed, and the tripwire seeds went unrolled the whole time. At the unlock
 four regressions surfaced at once and cost a 20-minute bisect across eight milestone commits to
 attribute - T10, T41 + T32, two new checks - where a look at those seeds on each night would have
-named each culprit while it was still the last commit. The GM, `specs/136-idle-background-tests/gm-request.md`, "The GM's request - verbatim and unedited (2026-08-27, during the landing of feature 133)". So a session that finishes a turn and hears nothing for its staggered wait
-(60-120 min of awake time, restarted on a laptop resume, one runner at a time across sessions) runs
-`make idle-tests` - the whole `done` gate, never the AWS-reserved FULL sweep (the GM's ruling) - in
-its tree, and the next prompt opens with the verdict (the run records store's `idle-log/`, `rust/guard/shared/records/src/records.rs`). What it never does: run in
-`/diagram`, run twice per idle, run again on a tree unchanged since its last green idle run, or make the
-GM wait - a prompt aborts a run in progress. The scope lock is relaxed for that run and only for
-it: `switches.read` unlocks the scope solely for a process that descends from the idle timer, which
-a session's shell never does (the GM's ruling, D1b).
+named each culprit while it was still the last commit. The GM, `specs/136-idle-background-tests/gm-request.md`, "The GM's request - verbatim and unedited (2026-08-27, during the landing of feature 133)".
+
+So from 2026-08-27 a session left idle for a staggered wait ran the whole `done` gate in its tree, and the next prompt opened with
+the verdict. The scope lock was relaxed for that run alone (the GM's ruling, 136 D1b); feature 185 retired the lock on 2026-09-05,
+and that exception went with it.
 
 ## A hung agent is silent (feature 150, GM 2026-08-28)
 

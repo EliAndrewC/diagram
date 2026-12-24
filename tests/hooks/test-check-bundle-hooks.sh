@@ -29,6 +29,7 @@ printf '# Check bundle - question 0087\n\n## Owed (feature 311)\n\nowed-checks: 
 printf '# Check bundle - question 0087\n' > "$T/q-old/MANIFEST.md"
 
 echo "1. what is refused"
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 dispatch record-format "Check ONE entry: $Q and its notes."
 [ "$(rc)" -eq 2 ] && ok "a record-format dispatch naming a question fragment is refused" || no "it was allowed" "(rc=$(rc))"
 grep -q 'make check-bundle Q=0087' "$T/err" && ok "...and the refusal carries the command for THAT question" || no "no compliant command" "$(cat "$T/err")"
@@ -53,6 +54,7 @@ dispatch record-format "CHECK_BUNDLE_OK=\"x\" read $Q"
 [ "$(rc)" -eq 2 ] && logged CHECK_BUNDLE_OK-no-reason && ok "an escape with no real reason is refused and recorded" || no "a bare escape passed" "(rc=$(rc))"
 
 echo "2. what passes"
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 dispatch record-format "Read $T/q-0087/MANIFEST.md and the files it lists. Origin: $Q"
 [ "$(rc)" -eq 0 ] && [ ! -s "$T/err" ] && ok "a dispatch naming a bundle passes, silently, even beside an origin path" || no "a bundle dispatch was refused" "(rc=$(rc))"
 logged bundle-named && ok "...recorded permitted/bundle-named" || no "bundle-named not recorded"
@@ -70,6 +72,8 @@ out=$(printf 'not json' | ( cd "$T" && "$HOOK" pretool 2>/dev/null )); r=$?
 [ "$r" -eq 0 ] && ok "a payload that is not JSON never blocks" || no "a broken payload blocked" "(rc=$r)"
 
 echo "3. what is not owed (feature 311)"
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused.
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 dispatch quote-check "Read $T/q-0087/MANIFEST.md."
 [ "$(rc)" -eq 2 ] && grep -q "owes: record-format" "$T/err" && logged not-owed && ok "a check the MANIFEST does not owe is refused, naming what it owes" || no "an unowed check passed" "(rc=$(rc))"
 dispatch record-format "Read $T/q-old/MANIFEST.md."
@@ -123,6 +127,7 @@ own "source-reader on 0221" "Report per claim whether https://en.wikipedia.org/w
 unset L7R_PAGE_SESSION
 
 echo "4. the guard and the contracts agree"
+# Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 ROOT="$(cd "$HERE/../.." && pwd)"
 for a in quote-check record-format source-applicability source-reader entry-drift; do
   grep -q 'Read the BUNDLE you are given' "$ROOT/.claude/agents/$a.md" && ! grep -q '^tools: .*Write' "$ROOT/.claude/agents/$a.md" \

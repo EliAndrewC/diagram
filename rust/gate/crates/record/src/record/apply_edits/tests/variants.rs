@@ -26,6 +26,7 @@ fn answered_all(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
 
 #[test]
 fn a_punctuation_variant_edit_settles_every_unit_it_alone_moved() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles.
     let (root, store) = answered_all("apply-edits-variant");
     let fixed = COMMA.replace('\u{3001}', "\u{ff0c}");
     let said = run(
@@ -49,6 +50,7 @@ fn a_punctuation_variant_edit_settles_every_unit_it_alone_moved() {
 
 #[test]
 fn a_word_changed_beside_a_comma_is_still_a_fact() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles.
     let (root, store) = answered_all("apply-edits-not-variant");
     let fixed = COMMA
         .replace('\u{3001}', "\u{ff0c}")
@@ -76,6 +78,7 @@ fn a_word_changed_beside_a_comma_is_still_a_fact() {
 
 #[test]
 fn a_variant_is_a_mark_for_its_own_mark() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles.
     use super::super::round::punctuation_variant as variant;
     assert!(variant("a\u{3001}b\u{3002}", "a\u{ff0c}b\u{ff0e}"));
     assert!(variant("a\u{3000}b\u{ff1a}", "a b:"));

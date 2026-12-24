@@ -64,7 +64,7 @@
 // - `slot/ticket.rs`: the line for a first token, the longest waiter first.
 // - `slot/stay.rs`: the place a run keeps from one build it owes to the next, so that it waits once.
 //
-// A LOWERED MEMORY LIMIT (`l7r_base::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
+// A LOWERED MEMORY LIMIT (`l7r_gate_memory::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
 // is lowered under what two wide builds need the next take finds one, and no room slot; a build in flight keeps its place. The
 // token pool is cut the same way. `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
 
@@ -111,7 +111,7 @@ pub(super) const USE: &str = "slot-small";
 // token pool bounds the rustc whatever this count, and at the default policy so many room slots stand past it that it holds no
 // build back; it does at `places`. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes
 // beside them. Any wide place past these is a room slot (`slot/room.rs`), never this count's.
-pub(super) const DEFAULT: usize = l7r_base::mem_limit::WIDE;
+pub(super) const DEFAULT: usize = l7r_gate_memory::mem_limit::WIDE;
 // PROCESS: GUESS
 // THE LANE'S WIDTH (a knob: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two. At one, 18% of the lane's takers
 // found it held; a replay of their arrivals saved nine tenths of that wait at two places and little more at three. With two such
@@ -211,8 +211,8 @@ impl Slots {
     // The counted slots a take may use at this look: the count, or fewer under a lowered memory limit.
     fn counted(&self) -> usize {
         self.cgroup.as_ref().map_or(self.count, |cg| {
-            let limit = l7r_base::mem_limit::live(cg, &self.dir, SystemTime::now());
-            l7r_base::mem_limit::wide(limit, self.count)
+            let limit = l7r_gate_memory::mem_limit::live(cg, &self.dir, SystemTime::now());
+            l7r_gate_memory::mem_limit::wide(limit, self.count)
         })
     }
 
@@ -332,15 +332,7 @@ pub(super) fn try_lock(file: &File) -> Result<bool, String> {
 // `try_lock` in a mode: `LOCK_EX` a holder's exclusive lock, `LOCK_SH` a look's shared one, which another look passes and only an
 // exclusive holder refuses (`ahead.rs`'s `look`).
 pub(super) fn try_lock_as(file: &File, mode: i32) -> Result<bool, String> {
-    if pool::locked(file, mode | pool::LOCK_NB) {
-        return Ok(true);
-    }
-    let e = std::io::Error::last_os_error();
-    if e.kind() == std::io::ErrorKind::WouldBlock {
-        Ok(false)
-    } else {
-        Err(format!("cannot lock it: {e}"))
-    }
+    l7r_base::os_lock::asked(file, mode | pool::LOCK_NB).map_err(|e| format!("cannot lock it: {e}"))
 }
 
 fn slot_file(slots: &Slots, i: usize) -> PathBuf {

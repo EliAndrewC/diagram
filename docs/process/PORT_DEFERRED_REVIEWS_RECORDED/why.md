@@ -25,10 +25,22 @@ longer holds the new element, so a review set aside and written nowhere is owed 
     not. That is accepted while the switch only goes forward.
 - **`rename_carries_rows`: a row is keyed by its hamlet's name**, so a rename would drop it. A rename is git's own detection over the
   delta, the hamlet's spec moved with it from a folder that is gone. A hamlet renamed so that git does not see it loses its rows.
+  - At rust-only the row is written under the new name so that it stands once the rename has landed and left the delta. Why
+    integrated does not write it is unexplained.
 - **`owed_until_reviewed`: the review found is recorded on main**, so that no other tree owes it again.
   - A review is found as `REVIEW_OWED_ON_OCCASION.ships_on_verdict` finds one, NEEDS-WORK included.
+  - `REVIEW_OWED_ON_OCCASION.ruling_discharges` ends no row, a `glyph-check`'s included: that discharge is bound to an element's
+    marks, which are read by element on a sheet alone, and every row is a hamlet's. A round arbiter's accept on a round of the unit
+    itself counts as its review found, for either check, where `ships_on_verdict` takes it for a verdict.
   - It is recorded only by a push that ships: a review cleared by a refused push would stand for a hamlet edited again before it
     lands.
   - A review clears the rows set aside up to its time, never a later one: an element that came back is owed again.
+  - It holds a push that touches no hamlet, one of documents or specs alone too, because what is owed is read from the record and not
+    from the push's delta, which no longer holds the element once the push that set it aside has landed. The gate is asked at a
+    builder's hand-in, at the landing and at the push to main, and passes only a delta that changes no file. Why a push that touches
+    no hamlet is held, and not only one that touches the row's hamlet, is unexplained.
+  - `REVIEW_GATE_OK` opens this hold too. The cases it is given for are a spec superseded before it was built and a drawing change
+    another task declared (`REVIEW_OWED_ON_OCCASION.escape_skips_refusal`); none is given for an open row, and whether it is meant for
+    one is unexplained. Why such a push does not record a review it found is unexplained.
 - **`gone_owes_nothing`: there is nothing left to look at.** Where the map's drawing is not current, its elements are not known, and the
   row stays owed.

@@ -12,7 +12,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::comment_form;
+use l7r_gate_comments::comment_form;
 
 use super::cover::package_name;
 use super::kept::test_targets;

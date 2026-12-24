@@ -3,15 +3,14 @@
 // grace, one handing in, and one whose words are no final message are left.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::{sweep, DISPATCHED, ENDED};
-use super::{moves_named, repo, within, Lingering, BY, RUN_DISPATCH};
+use super::{lingering, moves_named, repo, Stand, BY, RUN_DISPATCH};
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::reap::REAP;
+use crate::dispatch::stand;
 use crate::{log, moves};
 
 const TREE: &str = "/pool/b1";
@@ -23,7 +22,7 @@ const LATER: &str = "2026-12-19T14:12:29Z";
 
 // A clone whose runner takes the run list, with a home for its builders' transcripts.
 pub(super) struct Clone {
-    _t: TempDir,
+    pub t: Stand,
     pub common: PathBuf,
     home: PathBuf,
 }
@@ -33,11 +32,7 @@ impl Clone {
         let (t, common) = repo(tag);
         l7r_lane::tiers::set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
         let home = t.path().join("home");
-        Self {
-            _t: t,
-            common,
-            home,
-        }
+        Self { t, common, home }
     }
 
     // The builder `pid` of the task dispatched into the tree at [`SENT`].
@@ -57,7 +52,7 @@ impl Clone {
 
     pub fn swept(&self, now: &str) -> Vec<Value> {
         let env = |k: &str| (k == "HOME").then(|| self.home.to_string_lossy().into_owned());
-        sweep(&self.common, &env, now, Path::new("/proc"))
+        sweep(&self.common, &env, now, &crate::dispatch::proc())
     }
 }
 
@@ -77,8 +72,8 @@ fn reaps(made: &[Value]) -> Vec<&Value> {
 #[test]
 fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
     let c = Clone::new("t90-final");
-    let b = Lingering::start("run-494-T83");
-    c.dispatched(b.0);
+    let b = lingering("run-494-T83");
+    c.dispatched(b);
     // what `claude -p` writes after its last turn while a hook's waiter holds it: no turn of its own
     c.transcript(
         &[
@@ -92,13 +87,13 @@ fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
     assert!(c.swept("2026-12-19T14:11:45Z").is_empty());
     let made = c.swept(LATER);
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
-    assert_eq!(reaps(&made)[0]["pid"], b.0);
+    assert_eq!(reaps(&made)[0]["pid"], b);
     assert_eq!(reaps(&made)[0]["signal"], "TERM");
-    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
-        Path::new("/proc"),
-        u64::from(b.0),
+    assert!(!l7r_lane::lane_wake::agent::lives(
+        &crate::dispatch::proc(),
+        u64::from(b),
         "run-494-T83"
-    )));
+    ));
     let _ = c.swept("2026-12-19T14:12:35Z");
     let ends = moves_named(&c.common, ENDED);
     assert_eq!(ends.len(), 1, "{ends:?}");
@@ -114,8 +109,8 @@ fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
 #[test]
 fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
     let c = Clone::new("t90-handoff");
-    let b = Lingering::start("run-494-T83");
-    c.dispatched(b.0);
+    let b = lingering("run-494-T83");
+    c.dispatched(b);
     c.transcript(
         &[closing(
             SAID,
@@ -129,7 +124,6 @@ fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
     std::fs::write(dir.join(format!("T83-{SESSION}.md")), "the rest\n").unwrap();
     let made = c.swept(LATER);
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
-    drop(b);
 }
 
 // What is no end: a Stop hook's words after the final message (the latest seen came 10.1 s after it), a turn not closed, a line
@@ -138,8 +132,8 @@ fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
 #[test]
 fn a_builder_still_at_work_is_left() {
     let c = Clone::new("t90-left");
-    let b = Lingering::start("run-494-T83");
-    c.dispatched(b.0);
+    let b = lingering("run-494-T83");
+    c.dispatched(b);
     // no transcript yet, a minute after its dispatch (past the silent bound it is the silent reap's)
     assert!(c.swept("2026-12-19T13:50:29Z").is_empty());
     let back = json!({"type": "user", "timestamp": "2026-12-19T14:11:39Z", "message": {"role": "user", "content": "Stop hook feedback"}});
@@ -157,7 +151,6 @@ fn a_builder_still_at_work_is_left() {
         let made = c.swept(LATER);
         assert!(made.is_empty(), "{lines:?} {rest}: {made:?}");
     }
-    drop(b);
 }
 
 // A builder's launch is timed by its prompt file's write, not by its dispatch line's earlier time: a final message that the
@@ -166,9 +159,9 @@ fn a_builder_still_at_work_is_left() {
 #[test]
 fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
     let c = Clone::new("t90-launch");
-    let b = Lingering::start("run-494-T83");
+    let b = lingering("run-494-T83");
     let out = c.common.join("83.log");
-    let mv = json!({"move": DISPATCHED, "task": "494 T83", "run": "u", "pid": b.0, "agent_log": out, FIELD: TREE, "marker": "run-494-T83"});
+    let mv = json!({"move": DISPATCHED, "task": "494 T83", "run": "u", "pid": b, "agent_log": out, FIELD: TREE, "marker": "run-494-T83"});
     log::append(&c.common, SENT, moves::MOVE, &mv).unwrap();
     c.transcript(&[closing(SAID, FINAL)], "");
     let fed = std::fs::File::create(crate::dispatch::prompt_of(&out)).unwrap();
@@ -182,37 +175,23 @@ fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
     launched("2026-12-19T13:49:40Z");
     let made = c.swept(LATER);
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
-    drop(b);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_builder_whose_hand_in_still_runs_under_it_is_left() {
-    use std::os::unix::process::CommandExt as _;
     let c = Clone::new("t90-hand-in");
-    let mut child = Command::new("bash")
-        .args(["-c", "(exec -a builder-done sleep 300) & wait"])
-        .env(l7r_lane::lane_wake::agent::ENV, "run-494-T83")
-        .stdin(std::process::Stdio::null())
-        .process_group(0)
-        .spawn()
-        .unwrap();
-    let pid = child.id();
-    let proc = Path::new("/proc");
+    let argv: [&[&str]; 2] = [&["claude", "-p"], &["make", "builder-done"]];
+    let pid = stand::standing(&argv, "run-494-T83", Path::new("/"));
+    let proc = &crate::dispatch::proc();
     let handing = || {
         let below = crate::dispatch::builder::descendants(proc, pid);
         crate::dispatch::builder::handing_in(proc, &below)
     };
-    let began = within(handing);
+    let began = handing();
     c.dispatched(pid);
     c.transcript(&[closing(SAID, FINAL)], "");
     let made = c.swept(LATER);
-    // the test's own child's group, ended whatever the asserts say
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
-    let _ = child.wait();
     assert!(began);
     assert!(made.is_empty(), "{made:?}");
 }
@@ -222,13 +201,13 @@ fn a_builder_whose_hand_in_still_runs_under_it_is_left() {
 #[test]
 fn a_fix_up_builder_whose_final_message_stands_is_ended_keyed_by_its_batch() {
     let c = Clone::new("t90-fixup");
-    let b = Lingering::start("lane-611");
+    let b = lingering("lane-611");
     for (event, f) in [
         ("batch", json!({"batch": "lane-611"})),
         ("fixup", json!({"batch": "lane-611", "repair": "r644"})),
         (
             "owed",
-            json!({"batch": "lane-611", "repair": "r644", "line": "x", "moved": true, "pid": b.0, "agent_log": "/a/611.log", FIELD: TREE}),
+            json!({"batch": "lane-611", "repair": "r644", "line": "x", "moved": true, "pid": b, "agent_log": "/a/611.log", FIELD: TREE}),
         ),
     ] {
         log::append(&c.common, SENT, event, &f).unwrap();
@@ -237,7 +216,6 @@ fn a_fix_up_builder_whose_final_message_stands_is_ended_keyed_by_its_batch() {
     let made = c.swept(LATER);
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
     assert_eq!(made[0]["batch"], "lane-611");
-    drop(b);
 }
 
 // The ends' thread says a builder's end while the batch's step may be restarting the same repair: a repair whose turn the step
@@ -247,7 +225,8 @@ fn a_fix_up_builder_whose_final_message_stands_is_ended_keyed_by_its_batch() {
 fn a_repair_the_step_is_restarting_is_left_to_it_and_a_second_restart_rides_the_first() {
     use crate::dispatch::builder::{owe_with, wake};
     let c = Clone::new("t90-turn");
-    let proc = Path::new("/proc");
+    c.t.real_locks();
+    let proc = &crate::dispatch::proc();
     let put = |event: &str, f: Value| log::append(&c.common, SENT, event, &f).unwrap();
     let owed = |pid: u32| json!({"batch": "lane-9", "repair": "r7", "line": "red", "moved": true, "pid": pid, "agent_log": "/a/9.log", FIELD: TREE});
     put("batch", json!({"batch": "lane-9"}));
@@ -262,8 +241,8 @@ fn a_repair_the_step_is_restarting_is_left_to_it_and_a_second_restart_rides_the_
     assert!(wake(&c.common, SAID, proc).is_empty());
     drop(held);
     // the step's restart: its builder lives
-    let b = Lingering::start("lane-9");
-    put("owed", owed(b.0));
+    let b = lingering("lane-9");
+    put("owed", owed(b));
     assert!(wake(&c.common, SAID, proc).is_empty());
     let again = json!({"batch": "lane-9", "repair": "r7", "line": "red again"});
     let env = crate::dispatch::tests::no_env;
@@ -272,10 +251,10 @@ fn a_repair_the_step_is_restarting_is_left_to_it_and_a_second_restart_rides_the_
     let last = log::read(&c.common).last().cloned().unwrap();
     assert_eq!(
         (&last["line"], &last["pid"], &last["moved"]),
-        (&json!("red again"), &json!(b.0), &json!(true))
+        (&json!("red again"), &json!(b), &json!(true))
     );
     // that builder gone in turn, the turn free: said once
-    drop(b);
-    assert!(within(|| !wake(&c.common, SAID, proc).is_empty()));
+    stand::end(b);
+    assert!(!wake(&c.common, SAID, proc).is_empty());
     assert!(wake(&c.common, SAID, proc).is_empty());
 }

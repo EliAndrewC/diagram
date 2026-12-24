@@ -121,20 +121,18 @@ fn scope_of<'a>(checks: &'a str, cmd: &str) -> Option<&'a str> {
 
 // The paths commit `sha` changes against its parent (both sides of a rename), none where git cannot read it.
 fn touched(root: &Path, sha: &str) -> Option<BTreeSet<String>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args([
-            "diff-tree",
-            "-r",
-            "--root",
-            "--no-commit-id",
-            "--name-only",
-            "--no-renames",
-            "-z",
-            sha,
-        ])
-        .output()
+    let mut git = Command::new("git");
+    git.arg("-C").arg(root).args([
+        "diff-tree",
+        "-r",
+        "--root",
+        "--no-commit-id",
+        "--name-only",
+        "--no-renames",
+        "-z",
+        sha,
+    ]);
+    let done = l7r_base::spawn::output(&mut git)
         .ok()
         .filter(|o| o.status.success())?;
     let text = String::from_utf8_lossy(&done.stdout);

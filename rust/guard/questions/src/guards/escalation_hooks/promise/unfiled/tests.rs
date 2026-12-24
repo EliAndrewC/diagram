@@ -331,3 +331,14 @@ fn a_tree_left_behind_names_the_files_that_hold_it_and_their_filing() {
     git(&d, &["update-ref", KEPT, "HEAD"]);
     assert_eq!(idle(&d), "");
 }
+
+// Each branch of each pattern still matches through its word check.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn each_branch_of_an_agent_s_feature_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(
+        &super::FEATURE,
+        &["496 T3", "FEATURE=496", "feature 496", "specs/496-x"],
+    );
+}

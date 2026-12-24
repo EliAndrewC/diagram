@@ -10,6 +10,12 @@ and loses everything since its snapshot. The command asks even where one runner 
 would lose this one's work. With neither live there is nothing to choose, and it says so. It has no escape: naming the runner is the
 way through.
 
+`outcome_said_last`: the command is often read through `tail -1`, which shows one line. With each runner's outcome on a line of its own,
+that one line is promotion's alone, and validation's runner reads as if it had been left running. A runner found not running has often
+ended on an error of its own, so the line quotes its last `stop` line, the reason cut at 80 characters (a GUESS, for a line that can be
+read at a glance). A runner that `TIER=` leaves out and that is not running is not named: nothing became of it. The refusal of
+`tier_named` stops nothing and prints no such line. This rule refuses nothing and so has no escape.
+
 `term_ends_group`: a plain `kill <pid>` sends TERM, and this makes even one that gets past the refusal end the gate too. It stops at
 a runner that leads no group, such as one run by hand from a shell, whose group is the shell's. Nothing can catch a `kill -9`, so that
 one still leaves the gate running. It refuses nothing and so has no escape.

@@ -31,6 +31,7 @@ pub fn lay(
     }
     let out = l7r_base::spawn::output(
         Command::new(super::unfinished::program("merge-file"))
+            .current_dir(scratch)
             .arg("merge-file")
             .arg("-p")
             .args(&files),

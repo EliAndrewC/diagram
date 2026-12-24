@@ -23,7 +23,9 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+    "docs/process/claims-blocks.json",
     "docs/process/performance-checklist.md",
+    "docs/records/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs"
   ],
   "names": [

@@ -79,6 +79,7 @@ pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
 
 // The trigger of the ruling that holds `feature`'s new work, or None. Kept for a ranking, each walk of which asks it of every
 // feature.
+// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed
 #[must_use]
 pub fn held(root: &Path, feature: &str) -> Option<String> {
     let at = root.join(feature);
@@ -94,6 +95,7 @@ fn read_held(root: &Path, feature: &str) -> Option<String> {
 }
 
 // The tasks `feature`'s newest set-down ruling holds by name ([`NAMED_HOLD`]), each range's every member; none where it holds none.
+// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed
 #[must_use]
 pub fn named(root: &Path, feature: &str) -> Vec<String> {
     let Some(newest) = newest(root, feature) else {

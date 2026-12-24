@@ -1,6 +1,6 @@
 {
   "label": "CONVENTION",
-  "summary": "A headless session gone quiet is ended and resumed",
+  "summary": "A headless session gone quiet or failed is resumed by its runner",
   "values": [
     {
       "name": "STALL_AFTER",
@@ -29,12 +29,33 @@
       "date": "2026-10-03",
       "measurement": null,
       "at": "rust/gate/crates/pages/src/runner/watch.rs:RETURNED_AFTER#1"
+    },
+    {
+      "name": "RETRIES",
+      "value": 44,
+      "date": "2026-09-29",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/retry.rs:RETRIES"
+    },
+    {
+      "name": "RETRY_EVERY",
+      "value": 15,
+      "date": "2026-09-29",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/retry.rs:RETRY_EVERY#1"
+    },
+    {
+      "name": "RESET_BOUND",
+      "value": 6,
+      "date": "2026-12-01",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/retry.rs:RESET_BOUND#1"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a page session given up at the cap of eight resumes, ended while a tool call of its own still ran, or dispatching again a check whose report it was handed"
+      "case": "a page session given up at the cap of eight resumes, ended while a tool call of its own still ran, or dispatching again a check whose report it was handed, or given up after its 44th resume from a failure; or a queue stopped at a reset that came inside 6 hours"
     }
   ],
   "enforcement": [
@@ -44,31 +65,31 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/pages/src/runner/work.rs resumes it, counts its resumes and stops at the cap"
+      "what": "rust/gate/crates/pages/src/runner/work.rs resumes it, counts its resumes and stops at the cap; a failed one it resumes after its wait, or stops the queue at a far reset"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/pages/src/runner/retry.rs writes the resumed command, naming the reports' file"
+      "what": "rust/gate/crates/pages/src/runner/retry.rs reads a failure and the reset it names, and writes the resumed command, naming the reports' file"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the runner's queue logs: sessions started, resumes at 15 and at 5 quiet minutes, the most for one session, those given up at the cap and how each resumed one ended, recorded under measurements/results/"
+      "what": "the runner's queue logs: sessions started, resumes at 15 and at 5 quiet minutes, the most for one session, those given up at the cap, the failures resumed and the queues stopped at a far reset, and how each resumed one ended, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [
-    {
-      "tests": "rust/gate/crates/pages/src/runner/retry/tests.rs",
-      "why": "how a session's failure and its limit's reset are read and waited for, which no rule of this card holds"
-    },
     {
       "tests": "rust/gate/crates/pages/src/runner/tests.rs",
       "why": "the queue's launch, its write cap and its command lines, not a session gone quiet"
     },
     {
       "tests": "rust/gate/crates/pages/src/runner/work/tests.rs",
-      "why": "the queue's other paths: its continuations, a failure's retries, its environment, its ledger rows and its end"
+      "why": "the queue's other paths: its continuations, its environment, its ledger rows and its end"
+    },
+    {
+      "tests": "rust/gate/crates/pages/src/runner/watch/tests.rs::a_check_s_wait_gives_back_what_was_freed",
+      "why": "the memory the watch gives back before it waits, and a halt ending the wait: plumbing no card rule states"
     }
   ]
 }

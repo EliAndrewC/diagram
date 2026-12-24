@@ -1,19 +1,41 @@
 {
   "label": "RULED",
+  "summary": "A Makefile recipe comment never runs what it names",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a recipe comment ran a command, whatever route it was written by"
+    },
+    {
+      "kind": "event",
+      "case": "the guard refused a comment that is one of the safe forms, as make guard-log GUARD=guard-file shows"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "rust/guard/command_rules/src/guards/guard_file_hooks.rs refuses a Makefile edit whose recipe comment would run, with no escape"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs scans the tracked Makefiles with the same detector"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's refusals of a recipe comment over a window, and the recipe comments of the tracked Makefiles counted with those that would run or close on a later line, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "why": "the guard-file edit's reason, permits and files, which are GUARD_EDIT_STATES_REASON's; the recipe-comment tests name their rules"
+    },
+    {
+      "tests": "tests/hooks/test-guard-file-hooks.sh",
+      "why": "the guard-file edit's reason, permits and files, which are GUARD_EDIT_STATES_REASON's; section 5 names its rules"
+    }
+  ]
 }

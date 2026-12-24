@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use super::{cli, latest, readers_of, stamp_form, step, Reader, Step, PILOT};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held, put};
 
 mod agents;
 mod blind;
@@ -145,7 +145,7 @@ fn quiz(root: &Path, name: &str) -> PathBuf {
 #[test]
 fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_history_with_its_reader_alone(
 ) {
-    let root = repo("hq-flow");
+    let root = held("hq-flow");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     let first = "2026-12-11T10-00-00Z";
@@ -363,7 +363,7 @@ fn recorded(root: &Path, out: &Path, first: &str, run: &Path) {
 
 #[test]
 fn an_open_run_refuses_changed_questions_and_a_second_start_in_one_second() {
-    let root = repo("hq-changed");
+    let root = held("hq-changed");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     // a refs.json no reader can parse is copied as it stands; a file that is no text is not copied
@@ -416,7 +416,7 @@ fn an_open_run_refuses_changed_questions_and_a_second_start_in_one_second() {
 
 #[test]
 fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs_written_again() {
-    let root = repo("hq-pilot");
+    let root = held("hq-pilot");
     let out = root.join("bundles");
     let dir = format!("{DIR}/{PILOT}");
     put(
@@ -498,7 +498,7 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
 
 #[test]
 fn an_ident_with_no_history_or_no_ident_name_is_refused() {
-    let root = repo("hq-refused");
+    let root = held("hq-refused");
     let out = root.join("bundles");
     let bad = step(&at(&root, "lower", &out, "s", None)).unwrap_err();
     assert!(bad.contains("is not an ident"), "{bad}");
@@ -514,7 +514,7 @@ fn the_helpers_read_run_names_and_records_as_written() {
             && !stamp_form("2026-12-11")
             && !stamp_form("2026-12-11X10-00-00Z")
     );
-    let root = repo("hq-helpers");
+    let root = held("hq-helpers");
     std::fs::create_dir_all(root.join("2026-12-11T10-00-00Z")).unwrap();
     std::fs::write(root.join("2026-12-12T10-00-00Z"), "a file, no run").unwrap();
     let (name, _, record) = latest(&root).unwrap();
@@ -529,7 +529,7 @@ fn the_helpers_read_run_names_and_records_as_written() {
 
 #[test]
 fn the_command_line_steps_the_quiz_and_names_its_usage() {
-    let root = repo("hq-cli");
+    let root = held("hq-cli");
     ident(&root, "SOME_RULE");
     let r = root.display().to_string();
     let out = root.join("b").display().to_string();
@@ -567,7 +567,7 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
 // A file whose directory cannot be made is refused with its path.
 #[test]
 fn a_file_that_cannot_be_written_is_named() {
-    let root = repo("hq-write");
+    let root = held("hq-write");
     put(&root, "plain", "a file\n");
     let said = super::write(&root.join("plain/under.md"), "x").unwrap_err();
     assert!(said.contains("plain/under.md cannot be written"), "{said}");

@@ -6,7 +6,7 @@ edition = "2021"
 publish = false
 
 [features]
-testkit = []
+testkit = ["dep:l7r_held_git"]
 
 [dependencies]
 fancy-regex = { workspace = true }
@@ -26,6 +26,8 @@ l7r_records = { path = "../../../guard/shared/records" }
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
+# the repository in memory the testkit's fixture makes: built for tests alone (491 T60)
+l7r_held_git = { path = "../../../guard/shared/held_git", optional = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

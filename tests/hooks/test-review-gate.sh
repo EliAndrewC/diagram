@@ -179,6 +179,7 @@ rm -rf .gencache; mkdir -p rust/phases/src; echo 'fn f() {}' > rust/phases/src/l
 check "a fresh tree's push that changes the hamlet engine: refused while its map is not current" b1e blocked
 has "...the map redrawn" b1e '[ -f "$G/redrawn" ]'
 
+# Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
 # The two shapes the bare `grep FAITHFUL` used to let through (feature 156, 2026-08-29). The first is
 # the dangerous one: a spec a reviewer REJECTED shipped as if it had passed.
 mkrepo b2; printf '# spec\n\n## Review history\n- **Round 1 (2026-08-29): NOT FAITHFUL.** FR-003 carved out a case.\n' > specs/900-x/spec.md
@@ -189,6 +190,7 @@ mkrepo b3; printf '# spec\n\nThe word FAITHFUL must never be written here by the
 echo work >> seed.txt; git add -A; git commit -qm s
 check "a spec that merely MENTIONS the word in prose" b3 blocked
 
+# Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
 # GUARD_EDIT_OK: feature 379 amendment 2 - the round arbiter's accept on the spec's review stands in for FAITHFUL
 # the ruling carries the spec's hash (hm_arbiter.spec_body_sha): it stands only while the spec reads as it was ruled on
 SHA=$(printf '# spec' | sha256sum | cut -d' ' -f1)   # the title and the sections; the header block is not hashed
@@ -291,6 +293,7 @@ mkrepo c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/900
 git add -A; git commit -qm s
 check "a spec carrying a FAITHFUL verdict" c ok
 
+# Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
 # The house's real shapes, taken verbatim from specs 127, 142 and 132 - a tightened check that fired
 # on any of these would stop a push at the end of a feature, which section 2 exists to prevent.
 mkrepo c2; printf '# spec\n\n**Status**: APPROVED by `spec-fidelity` (round 3, verdict FAITHFUL) - ready to implement\n' > specs/900-x/spec.md

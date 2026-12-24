@@ -2,6 +2,7 @@
 
 // A read cut to the listing's tail still meets its count and every pop-up it owes: a reader who sees only the last lines would
 // otherwise take a pop-up listed above them for one not owed.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
 #[test]
 fn a_cut_read_of_the_listing_still_meets_its_count_and_its_pop_ups() {
     let root = super::listed("owed-listing-tail");
