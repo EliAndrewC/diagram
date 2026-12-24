@@ -55,3 +55,31 @@ FOR THE MERGE: none.
 WAITS ON: Ch'u T'ung-tsu, *Local Government in China under the Ch'ing*, chapters IV and V, for the numbers and lodging of runners and personal servants. Already on the download list as entry 141 (`research/to-download/part-013.md`), not added again; that entry names only a population figure as resting on it.
 
 **Leads not followed:** the Nagasaki office's period drawings; the Hita, Nirayama and Kurashiki drawings; Wang Huizu's autobiography on the crowds at his hearings; Huang Liuhong's *Fuhui quanshu*; the Sano paper's Table 2; the Joge town history of 2003.
+## Session R2 (2026-12-24): T005 (0108), T016 (0093), T27 (0038, 0090)
+- SECTION=0108/stables-umaya (one new block, the matted room's depth)
+- SECTION=0108/how-our-maps-draw-stables-umaya (one new block, item `grooms-room-9-ft`, DEVIATION)
+- SECTION=0093/how-our-maps-draw-the-main-gate-and-gatehouse (the gatekeepers' block restated to the knob; one new block, item `gatehouse-behind-setback`, GUESS)
+- SECTION=0038/how-our-maps-keep-yards-and-gardens-in-the-sun (one new block, item `small-roofed-thing-6-ft`, GUESS; the six-hour block untouched)
+- SECTION=0090/how-our-maps-draw-a-magistrates-compound (the notice-board block and the checklist comment's item 4, both to about 40 ft, item `notice-board-within-40-ft`, GUESS)
+**Verdicts.**
+- T005. "It was 2 bays in cross section with a peripheral veranda" is said of the grooms' room (tozamurai), not of the stable: the sentence before names the suite and its mats, the next goes on with "these rooms", and stalls, passage and suite would not fit in two bays. The words name no subject beyond "It", so this is a reading, kept in a comment on 0108. ATTESTED ONLY FOR the classic warrior stable of the sixteenth and seventeenth centuries. The depth in feet, and the same room in a small stable: SILENT (note `stables-umaya-2`). About 12 ft is our arithmetic, a bay taken as one ken.
+- T005, as drawn: all five magistracy plans draw the stable 18 x 24 ft (room 9, passage 6, stalls 9), no veranda. DEVIATION.
+- T016. Beside the gate and behind it: ATTESTED ONLY FOR a temple gate's guardroom (Kita-in). The distance behind: SILENT (note `gatehouse-behind-distance-absence`). `kitain-bansho` already stood in the drawing notes, so nothing was copied. The page gives the 12 ft of clear ground the generator keeps inside a gate (APPROACH).
+- T27, 0038. The height of a privy, a small shrine or a covered way: SILENT. FOUND, a neighbor: an Edo ward-gate keeper's hut of 6 by 9 shaku had eaves 1 jo (~10 ft) high (`kidoban-jawiki`, standing in 0204), a roofed thing under 100 sq ft; it stands in the block as showing 6 ft to be low, not as a privy's height.
+- T27, 0090. How far a board stood from a gate: no distance on 0090, 0088 or 0190. Before the gates of village officials' houses: ATTESTED (`adachi-kosatsu`, copied from 0190).
+**Lead, not cited:** Sugitani's fig. 2 in the Nijo castle office's bulletin 3, p. 126 (archive 45/45e4dcc47254, PDF page 135, seen on the image): a redrawn elevation of the guards' lodgings with a servants' privy (下雪隠) under a lean-to roof. No height is written on the privy; the connecting rooms beside it are marked eaves 8 shaku, and its outer post is drawn to about that level. The same volume stands under `nijo-zaiban-tedome-1820`, which is another text in it. 0038's absence note says what the drawing shows and lacks.
+**Size.** 0038's drawing page stays under its cap; `make question-sizes` lists nothing, before and after.
+**New keys:** none. No registry entry was edited.
+**Searches run:** two web searches for 0038 (a measured outdoor privy; a small shrine's total height), nothing found, no page opened; the archive for 便所, 雪隠 and 小祠 with 高さ, 軒高 and 棟高. No archive search is owed.
+**Checks run:** none by an agent. This session read the JAANUS entry on its archived copy (0c/0c43d01fd1ad); the notes copied from 0190 and 0204 are word for word as they stand there.
+**Checks owed (C1):** quote-check and record-format on what `make record-owed` names of 0108 (both pages), 0093.drawing, 0038.drawing and 0090.drawing; source-reader on the note `jaanus-umaya` in both of 0108's notes files, whose quotation grew.
+HELD, FOR THE DRAWING:
+- T005: the stable on `ochiba-magistracy`, `ubame-magistracy`, `hayakawa-magistracy`, `county-magistracy-example` and `ochiba-roundtrip-test` (all under `pool/magistracies`): the grooms' room is 9 ft deep with no veranda; the page has two bays (~12 ft) with a veranda round it, for the classic stable alone. To decide: deepen it, add the veranda, or keep the deviation.
+FOR THE CASCADE:
+- T005: `rust/mode_a/src/compound/emit.rs`, STABLE_DEPTHS: calls the 9 ft a GUESS and says JAANUS's two bays are not yet on 0108. They are now, and 0108's drawing page labels the 9 ft a DEVIATION (`grooms-room-9-ft`). The passage's 6 ft stays a GUESS. The comments on the stable in the three hand sheets' SVGs call the room's 9 ft a GUESS too. Pop-up `sheet/stables` may want the depth and the deviation.
+- T016: `rust/mode_a/src/compound/layout.rs`: `behind_gate`'s GUESS and the "gatehouse beside the gate" claim can cite 0093's drawing page (`gatehouse-behind-setback`). Pop-ups `sheet/gatehouse` and `sheet/main-gate`: each Depiction gives a gatehouse beside the gate alone, and a generated plan may set it behind.
+- T27: `rust/mode_a/src/audit/sun.rs`, SMALL_BUILDING_FT and SMALL_BUILDING_SQFT: both say 0038's drawing page names no smaller class; it now does (`small-roofed-thing-6-ft`).
+- T27: `rust/mode_a/src/compound.rs`, NOTICE_BOARD_MAX_FT: quotes the page's 15 ft; the page now says about 40 ft, a GUESS (`notice-board-within-40-ft`). Pop-up `sheet/notice-board`: its Depiction puts the board "within a few paces of the gateway".
+IMPLEMENTATION-CHECK LINES: no new question.
+FOR A CORRECTION TASK: none. FOR THE MERGE: none. WAITS ON: none.
+**`make quote-verbatim`** on 0108, 0093, 0038 and 0090: every quotation this session added or lengthened is VERBATIM; what is left NOT-CHECKED stands in notes this session did not touch.
