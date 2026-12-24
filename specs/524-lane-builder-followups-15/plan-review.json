@@ -1,5 +1,14 @@
 {
  "tasks": {
+  "T03": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T14:29:47Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T10-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
   "T04": {
    "verdict": "CLEAR",
    "as": "procedure",
