@@ -142,3 +142,4 @@ FOR A CORRECTION TASK: S6's line on 0305 stands; 0560 now also gives a price for
 - **Owed, for C3**: quote-check, record-format, intro-check and translation-check on 0560 and 0563 where their words moved; source-applicability on the ten new entries and on `shen-bang-wanshu-zaji`.
 - **Lead left by a reader**: 大島正二, 『漢字伝来』 (2006), pp. 43-44, the likely source of the encyclopedia's 425 characters a sheet.
 - **Recorded**: `make record-checked` answered the three source-reader bundles (0560 in two, 0563 in one).
+- **Session S6c's section is in a third file, F520/briefs/qc-handoff-3.md** (0559, 0560, 0563 and the new 0571): C3 reads it with this one.
