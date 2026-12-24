@@ -26466,5 +26466,99 @@
   "variants": [
    "Heavenly Learning"
   ]
+ },
+ "Kogen Itto": {
+  "def": "A school, or handed-down tradition, of Japanese swordsmanship. At one of its village halls, in what is now Saitama, the harvest of the pupils' houses is said to have stood in for a monthly fee.",
+  "variants": [
+   "Kogen Itto",
+   "Kogen Itto school"
+  ]
+ },
+ "rear vassal": {
+  "def": "A retainer of a lord's retainer, who served the lord only at second hand. In the domain of Tsu's rule on thanks for martial-arts grades, rear vassals paid at the lowest of three rates, with the men on rice stipends.",
+  "variants": [
+   "rear vassal",
+   "rear vassals"
+  ]
+ },
+ "song list": {
+  "def": "The first of the four grades named in the accounts of the Kushibuchi sword hall in Edo, below the kirigami, the mokuroku and the menkyo. The pupil received a scroll and thanked the master with money.",
+  "variants": [
+   "song list",
+   "song lists",
+   "song-list"
+  ]
+ },
+ "kirigami": {
+  "def": "In a Japanese martial school, an early written grade, literally \"cut paper\". At the Kushibuchi sword hall in Edo it stood above the song list and below the mokuroku.",
+  "variants": [
+   "kirigami"
+  ]
+ },
+ "mokuroku": {
+  "def": "In a Japanese martial school, a written grade, literally \"catalog\". It stood below the menkyo, or license, and some schools divided it into first, middle and upper or great catalogs.",
+  "variants": [
+   "mokuroku"
+  ]
+ },
+ "menkyo": {
+  "def": "In a Japanese martial school, the grade of license, given in writing and standing above the mokuroku, or catalog. In some schools full transmission (kaiden) stood above it or was joined with it.",
+  "variants": [
+   "menkyo"
+  ]
+ },
+ "tachi": {
+  "def": "A long, curved Japanese sword worn slung from the belt with its edge down, where a katana is thrust through the belt with its edge up. A half-tachi mounting puts fittings in the tachi's style on a sword worn as a katana.",
+  "variants": [
+   "tachi",
+   "half-tachi"
+  ]
+ },
+ "rain dragon": {
+  "def": "A hornless dragon with a thin, curling tail, used as an ornament in Japanese metalwork and crests.",
+  "variants": [
+   "rain dragon",
+   "rain dragons"
+  ]
+ },
+ "scouring rush": {
+  "def": "A kind of horsetail, a plant with stiff, jointed green stems. The stems are gritty with silica, and were dried and used like sandpaper.",
+  "variants": [
+   "scouring rush",
+   "scouring rushes"
+  ]
+ },
+ "house elder": {
+  "def": "A senior retainer who ran a samurai house's affairs, called karo in Japanese. In a domain lord's house the elders were the lord's chief councillors.",
+  "variants": [
+   "house elder",
+   "house elders"
+  ]
+ },
+ "Uraga": {
+  "def": "A port at the mouth of Edo Bay, on the sea approach to Edo. Perry's American warships appeared off it in 1853.",
+  "variants": [
+   "Uraga"
+  ]
+ },
+ "Sekigahara": {
+  "def": "The battle of 1600, fought in central Japan, in which Tokugawa Ieyasu defeated his rivals. He became the first Tokugawa shogun in 1603.",
+  "variants": [
+   "Sekigahara",
+   "battle of Sekigahara"
+  ]
+ },
+ "inner sanctuary": {
+  "def": "The innermost precinct of a shrine or temple, set apart behind the main halls and with halls of its own. At Nikko it holds the tomb of the first Tokugawa shogun.",
+  "variants": [
+   "inner sanctuary"
+  ]
+ },
+ "three-shuttle cloth": {
+  "def": "A fine, closely woven Chinese cotton cloth, named for the three shuttles used in weaving it.",
+  "variants": [
+   "three-shuttle cloth",
+   "three-shuttle white cloth"
+  ]
  }
 }
