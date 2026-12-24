@@ -67,7 +67,7 @@ pub(super) fn keep(w: &World, task: &str, file: &str, own: &Value) -> String {
     for (k, v) in own.as_object().unwrap() {
         line[k] = v.clone();
     }
-    pool_line(w, &l7r_lane::lane_log::built::set_apart(&w.common, line));
+    pool_line(w, &line);
     sha
 }
 

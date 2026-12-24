@@ -198,30 +198,15 @@ pub fn carry_command(p: &Pool, sha: &str) -> String {
     format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
 }
 
-// What a hand-in was built on: the commits, merges left out and oldest first, of the first-parent chain of `tree`'s start base that
-// `origin/main` lacks. The hand-in's `done` line records them as `built_on`, by which the correctness tier holds the hand-in back
-// while a change its base held is ejected and unrepaired (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`). Read at the hand-in,
-// because the base's ref goes at the release. It asks `origin/main` and not `develop`, because a change ejected on the way from
-// `develop` to main is already on `develop`. Empty where the registry records no start, or the chain cannot be read.
-pub fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
-    let Some(at) = l7r_base::builder_pool::started(&p.common, tree) else {
-        return Vec::new();
-    };
-    let range = format!("refs/remotes/origin/main..{}", at.base);
-    let (ok, out, _) = super::git(
-        &p.clone,
-        &[
-            "rev-list",
-            "--first-parent",
-            "--no-merges",
-            "--reverse",
-            &range,
-        ],
-    );
-    if !ok {
-        return Vec::new();
-    }
-    out.lines().map(str::to_owned).collect()
+// The commit `tree`'s start base stood at, none where the registry records no start. The hand-in's `done` line names it (`base_at`), and
+// by it the correctness tier holds the hand-in back while a change its base held is ejected and unrepaired
+// (`rust/gate/crates/lane_tier/src/snapshot/waits.rs`). Read at the hand-in, because the base's ref goes at the release.
+//
+// The commit alone and no list of what it holds, since its history says that (`lane_log/built/bases.rs`): the list of what main lacked
+// was 2,080 commits and 80 KB a hand-in by 2026-12-24, main having stood still for three days.
+#[must_use]
+pub fn base_at(p: &Pool, tree: &Path) -> Option<String> {
+    l7r_base::builder_pool::started(&p.common, tree).map(|at| at.base)
 }
 
 // Whether `tree` is held by `holder` with no builder ever briefed in it: a tree the session took to keep it from a handout. The
