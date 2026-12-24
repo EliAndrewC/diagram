@@ -79,6 +79,8 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
   difference (`docs/process/feature-work/part-2.md`).
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
+- The coordinating session ends any agent or session it started, on its own judgment and without asking the GM: its work kept first, the
+  process known by its tree and command line (RN-263).
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion
   (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call.
