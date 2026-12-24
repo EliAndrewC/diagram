@@ -92,3 +92,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [bugfix] [kind: local/tooling] a script written and run from the shell that edits a guard's crate (rust/guard/shared/held_git, 491 T56, 2026-12-24) passes the guard-edit check with no GUARD_EDIT_OK: the check reads the command's words, not what the script it starts writes; it judges the tree's change after the command instead, or the script's text where it stands in the call
       research: rendering
+- [ ] T79 [bugfix] [kind: local/tooling] the staging-conflict check of make rust-test and make builder-checks gives up in a tree with uncommitted work: 'git update-index refused the stages' (rust/gate/crates/land_carry/src/carry/foresee.rs:114) and once exit 124, in b6 on 2026-12-24 (491 T52's report); the checks then go on with the conflict unasked
+      research: rendering
