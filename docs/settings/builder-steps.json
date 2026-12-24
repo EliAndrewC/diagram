@@ -73,7 +73,7 @@
     },
     {
       "step": "builder-checks: scripts/gates/meets-staging.sh",
-      "does": "asks whether the work would conflict with staging's tip, before anything compiles, and only where something would (CRATE= given, code changed); make rust-test and make crate-checks ask it too and only say so",
+      "does": "asks whether the work would conflict with staging's tip, before anything compiles, and only where something would (CRATE= given, code changed); make rust-test and make crate-checks ask it too, and refuse but in a tree that is resolving a conflict already",
       "catches": "a conflict met at the hand-in after the full checks, which then run again",
       "seen": "18 of 74 hand-ins refused for a conflict from 19:58Z on 2026-12-23 to 00:23Z, in 13 of 40 tasks; 7 of the 18 then compiled and tested again (the coordinating session's count)",
       "minutes_day": 55,

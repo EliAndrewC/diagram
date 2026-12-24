@@ -233,10 +233,13 @@ for red in 1 2 124; do
   echo "$red" > "$T/meets"; steps code ''
   ok "exit $red is no answer: one line, and the checks go on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ "$(grep -c "not asked whether" <<< "$OUT")" = 1 ]'
 done
-echo 0 > "$T/meets"
 for target in rust-test crate-checks; do
-  rm -f "$T/met"; run "$Q" "$target" CRATE=rust/gate
-  ok "make $target only tells" '[ "$RC" = 0 ] && told && [ "$(cat "$T/met")" = "meets-staging tell" ]'
+  echo 3 > "$T/meets"; rm -f "$T/met" "$T/steps"; run "$Q" "$target" CRATE=rust/gate
+  ok "make $target refuses it too, nothing compiled" '[ "$RC" != 0 ] && told && [ ! -e "$T/steps" ] && [ "$(cat "$T/met")" = "meets-staging compile" ]'
+  rm -f "$T/met"; run "$Q" "$target" CRATE=rust/gate STAGING_CONFLICT_OK="measuring it first"
+  ok "...and goes on for a stated reason" '[ "$RC" = 0 ] && ! told && [ ! -e "$T/met" ] && [ -s "$T/steps" ]'
+  echo 0 > "$T/meets"; rm -f "$T/steps"; run "$Q" "$target" CRATE=rust/gate
+  ok "...and past what is only told" '[ "$RC" = 0 ] && told && [ -s "$T/steps" ]'
 done
 rm -f "$T/meets"
 
