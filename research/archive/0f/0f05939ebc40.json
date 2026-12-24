@@ -1,0 +1,25 @@
+{
+ "captured": "2026-12-24T04:40:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/991467/1/107",
+ "first": "0f/0f05939ebc40/20261224T044019Z",
+ "gm_copies": [
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-001-060.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-061-120.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-121-180.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-181-240.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-241-300.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-301-333.pdf"
+ ],
+ "keys": [
+  "ruiju-kinsei-fuzokushi-ge"
+ ],
+ "notes": [
+  "0549-what-did-a-license-from-a-head-school-of-the-arts-cost.notes.html"
+ ],
+ "outcome": "archived",
+ "path": "0f/0f05939ebc40/20261224T044019Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/991467/1/107"
+}

@@ -5591,7 +5591,8 @@
  "Kinai": {
   "def": "The capital region of old Japan around Kyoto and Nara, including Osaka and the Yodo river basin; the home provinces.",
   "variants": [
-   "Kinai"
+   "Kinai",
+   "home provinces"
   ]
  },
  "Ieyasu": {
@@ -26610,6 +26611,192 @@
   "variants": [
    "Guizhou",
    "Kweichow"
+  ]
+ },
+ "Tomimoto": {
+  "def": "A style of song sung to the shamisen in Edo Japan. Women teachers taught it to girls in Edo.",
+  "variants": [
+   "Tomimoto",
+   "Tomimoto-bushi"
+  ]
+ },
+ "Xuantong": {
+  "def": "The last reign of the Qing dynasty in China, 1909 to 1912. Its second year was 1910.",
+  "variants": [
+   "Xuantong",
+   "Xuantong era"
+  ]
+ },
+ "Shikibu-shoyu": {
+  "def": "A Japanese court title, junior assistant in the ministry of ceremonies. In the Edo period lords and their heirs bore such titles as an honor and were called by them in place of a personal name, without doing the work.",
+  "variants": [
+   "Shikibu-shoyu"
+  ]
+ },
+ "Dragon Boat festival": {
+  "def": "A Chinese festival on the fifth day of the fifth lunar month, in early summer. It was one of the year's customary days for settling debts, and some teachers were paid their fees by the festival.",
+  "variants": [
+   "Dragon Boat festival",
+   "Dragon Boat",
+   "Dragon Boat festivals"
+  ]
+ },
+ "Mid-Autumn": {
+  "def": "A Chinese festival on the fifteenth day of the eighth lunar month, at the full moon of early autumn. Like the Dragon Boat festival it was a customary day for settling debts, and some teachers were paid their fees by the festival.",
+  "variants": [
+   "Mid-Autumn",
+   "Mid-Autumn festival",
+   "Mid-Autumn festivals"
+  ]
+ },
+ "standard trees": {
+  "def": "The four trees planted at the corners of a kickball court, which marked out the ground for play. A pupil needed a license from the head houses of kickball to set them up.",
+  "variants": [
+   "standard trees",
+   "standard tree",
+   "four standard trees",
+   "four-tree court"
+  ]
+ },
+ "horse money": {
+  "def": "A formal gift of silver or gold given in place of a horse, often together with a sword. In Edo Japan it was a set form of present between people of rank.",
+  "variants": [
+   "horse money",
+   "horse-money"
+  ]
+ },
+ "duck shoes": {
+  "def": "The leather shoes worn to play courtly kickball in Japan, named for their rounded toe, which was likened to a duck's bill.",
+  "variants": [
+   "duck shoes",
+   "duck shoe"
+  ]
+ },
+ "Sen houses": {
+  "def": "The families descended from the tea master Sen no Rikyu, who are the head houses of the best-known schools of tea in Japan. Their schools taught ordinary pupils in seven grades, with a license at the end of each.",
+  "variants": [
+   "Sen houses",
+   "Sen house",
+   "Sen houses'"
+  ]
+ },
+ "full transmission": {
+  "def": "The last grade in a Japanese school of an art, when a pupil had been handed everything the school taught by license. In the Ikenobo school of flowers it came with the last of the school's scrolls.",
+  "variants": [
+   "full transmission"
+  ]
+ },
+ "zato": {
+  "def": "A blind musician of the blind men's guild in Edo Japan, below its two highest classes, the kengyo and the kōtō. Some zato taught the shamisen for thanks-money.",
+  "variants": [
+   "zato"
+  ]
+ },
+ "kōtō": {
+  "def": "The second-highest class of rank in the blind musicians' guild of Edo Japan, next below the kengyo. Its holders shared in the money that members paid for their ranks. It is a rank, not the instrument called the koto.",
+  "variants": [
+   "kōtō"
+  ]
+ },
+ "demon-queller": {
+  "def": "Shoki, a bearded, sword-bearing figure of Chinese legend who drives off demons. His picture was painted on screens, flags and scrolls to keep sickness and evil away.",
+  "variants": [
+   "demon-queller",
+   "demon-quellers"
+  ]
+ },
+ "brush-money": {
+  "def": "The fee paid to a painter or a calligrapher for a piece of work, called after the wetting of the brush.",
+  "variants": [
+   "brush-money"
+  ]
+ },
+ "curtain-stand": {
+  "def": "A low wooden stand with a crossbar from which cloth panels hang (kicho), set up in the rooms of palaces, mansions and shrines as a movable screen.",
+  "variants": [
+   "curtain-stand",
+   "curtain-stands"
+  ]
+ },
+ "name-board": {
+  "def": "A framed board or sheet of large writing (hengaku), hung high on a gate, a hall or a room wall, often giving the building's name or a motto.",
+  "variants": [
+   "name-board",
+   "name-boards"
+  ]
+ },
+ "fan-paper": {
+  "def": "The curved sheet of paper made to cover a folding fan. It could be painted or written on and kept as a picture, without ever being put on ribs.",
+  "variants": [
+   "fan-paper",
+   "fan-papers"
+  ]
+ },
+ "poem slip": {
+  "def": "A tall, narrow strip of stiff paper (tanzaku) on which a single short poem is written.",
+  "variants": [
+   "poem slip",
+   "poem slips"
+  ]
+ },
+ "poem sheet": {
+  "def": "A sheet of paper (kaishi) on which verses are written out, as at a poetry gathering. It is larger than a poem slip.",
+  "variants": [
+   "poem sheet",
+   "poem sheets"
+  ]
+ },
+ "arhat": {
+  "def": "In Buddhism, a disciple of the Buddha who has reached enlightenment. Arhats were often painted, singly or in sets, for temples to hang.",
+  "variants": [
+   "arhat",
+   "arhats"
+  ]
+ },
+ "glossed silk": {
+  "def": "Silk that has been boiled or worked to take out its natural gum, which leaves it soft and shiny.",
+  "variants": [
+   "glossed silk"
+  ]
+ },
+ "handscroll": {
+  "def": "A long scroll of writing or pictures that is unrolled sideways, a stretch at a time, on a table or the floor. It is not hung on a wall as a hanging scroll is.",
+  "variants": [
+   "handscroll",
+   "handscrolls"
+  ]
+ },
+ "Three Treasures": {
+  "def": "The three things a Buddhist reveres: the Buddha, his teaching, and the community of monks and nuns.",
+  "variants": [
+   "Three Treasures"
+  ]
+ },
+ "torinoko": {
+  "def": "A fine, smooth Japanese paper of a pale cream color. The name means \"hen's egg\", after the color of the shell.",
+  "variants": [
+   "torinoko",
+   "torinoko paper"
+  ]
+ },
+ "hall scroll": {
+  "def": "In China, a large upright scroll made to hang in the middle of the wall of a house's main room.",
+  "variants": [
+   "hall scroll",
+   "hall scrolls"
+  ]
+ },
+ "Benzaiten": {
+  "def": "A Japanese goddess of music, eloquence and good fortune, also called Benten. She is often painted holding a lute.",
+  "variants": [
+   "Benzaiten"
+  ]
+ },
+ "standing flowers": {
+  "def": "A tall, formal style of Japanese flower arrangement, in which many branches and flowers are set upright in one vase. The Ikenobo school taught it by stages, from lesser permissions up to the handing on of its scrolls.",
+  "variants": [
+   "standing flowers",
+   "standing flower"
   ]
  }
 }

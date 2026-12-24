@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T05:21:17+00:00",
+ "final_url": "https://web.archive.org/web/20240216093944id_/https://shitennojiuniversity.repo.nii.ac.jp/record/212/files/Daigaku66-3.pdf",
+ "first": "03/030f6164035c/20261224T052115Z",
+ "gm_copies": [],
+ "keys": [
+  "minami-2018-togi-kyoto"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "03/030f6164035c/20261224T052115Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "a5f822eb5116caf011db333634ab71509e3e151f120a042bbbc4607e51bbe524",
+ "url": "https://shitennojiuniversity.repo.nii.ac.jp/record/212/files/Daigaku66-3.pdf"
+}

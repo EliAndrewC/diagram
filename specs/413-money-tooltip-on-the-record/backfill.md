@@ -42,6 +42,14 @@ money-candidates` reads every part.
 - `backfill/19-0495-to-0526.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
+- 0548-what-did-lessons-in-the-arts-cost | * | feature 520: a late editor's sums for the years before 1868, which he gives no date; day wages restated from 0250 and 0275; sums restated beside a marked figure and this project's arithmetic. The dated gifts are marked
+- 0548-what-did-lessons-in-the-arts-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the dated figures
+- 0549-what-did-a-license-from-a-head-school-of-the-arts-cost | * | feature 520: day wages and the official rate restated from 0250, this project's arithmetic, and the guild payments of 1863 to 1870, which run past every era; the license fees of 1790, 1825 and 1837-1853 are marked
+- 0549-what-did-a-license-from-a-head-school-of-the-arts-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost | * | feature 520: sums restated beside a marked figure, and day wages restated from 0250 and 0275; every fee is marked where it is first given
+- 0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic; the prose marks the figures
+- 0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost | * | feature 520: Nara's cash of 1589 and 1590, for which no era of ours has a rate, silver by weight, Shanghai's dollars of 1880 and wages restated from 0275; the Edo and Kyoto sums are marked
+- 0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic; the prose marks the Edo and Kyoto sums
 - 0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend | * | feature 518: further prices of the lists whose lowest and highest are marked, the ledger's totals, day wages priced on their own pages, a cautionary tale's 10 taels, and this project's arithmetic
 - 0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0534-what-did-ginseng-and-imported-drugs-cost-by-weight | * | feature 518: prices by the kin whose price by the momme is marked, further grades and drugs of a table whose first is marked, prices of 1550, 1584, 1642 and 1679 to 1701, outside every era or in coin of another fineness, and this project's arithmetic
