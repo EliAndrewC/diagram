@@ -34,12 +34,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::super::repairs::Aside;
-use super::super::{elsewhere, facts, gm, lined, states, Entry, Facts, Reads, State};
+use super::super::{elsewhere, facts, gm, lined, staged_waits, states, Entry, Facts, Reads, State};
 use super::on_main::{self, Left};
 use super::{blocked, boxes, dir_of, refusal, run};
 use crate::builder_queue::readings;
 use l7r_base::builder_pool::Tree;
-use l7r_base::names::QUEUE_FILE;
 use l7r_lane::pool_hold;
 
 // One feature as the count reads it.
@@ -152,7 +151,7 @@ impl Walk<'_> {
             .to_string_lossy()
             .into_owned();
         let mut facts = facts::facts_in(self.clone, dir, &self.trees, &self.reads);
-        let text = std::fs::read_to_string(dir.join(QUEUE_FILE)).unwrap_or_default();
+        let text = staged_waits::read(dir).unwrap_or_default();
         let entries = super::super::parse(&text).unwrap_or_default();
         facts.gm_asked = gm::all(self.clone, &facts.key, &entries);
         let entries = elsewhere::resolved(self.clone, &facts.key, lined::joined(&entries, &facts));
