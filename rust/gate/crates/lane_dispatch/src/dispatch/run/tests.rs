@@ -4,21 +4,20 @@
 // ever started: the program is a stand-in that exits by itself.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::time::Duration;
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::{owes as wakes, take_unread};
 use l7r_lane::pool_hold::run::Run;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
 use serde_json::{json, Value};
 
+use super::launch::BRIEFING_KNOB;
 use super::{
     ended, in_flight, landed, listed, marker, next, of_verdict, owes, pick, prompt, report_of,
     sweep, ticked_on, DISPATCHED, ENDED, LANDED, REFUSED,
 };
 use crate::dispatch::builder::FIELD;
+use crate::dispatch::stand::{self, git, lingering, lives, repo, Stand};
 use crate::dispatch::PROGRAM;
 use crate::{log, moves};
 
@@ -28,39 +27,10 @@ pub(super) const BY: By = By {
     utc: "2026-12-12T12:00:00Z",
 };
 
-// A git repository at a scratch directory, one commit made: the directory, its common directory and a git runner in it.
-pub(super) fn repo(tag: &str) -> (TempDir, PathBuf) {
-    let t = TempDir::new(tag);
-    git(t.path(), &["init", "-q"]);
-    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "base"]);
-    let common = t.path().join(".git");
-    (t, common)
-}
-
-fn git(dir: &Path, args: &[&str]) -> String {
-    let o = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
-}
-
 // The run list of `names` set under `common` at `utc`.
 pub(super) fn run_list(common: &Path, names: &[&str], utc: &str) {
     let names: Vec<(String, Option<u64>)> = names.iter().map(|n| ((*n).to_owned(), None)).collect();
     l7r_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
-}
-
-// Whether `done` holds within 15 s, asked every 20 ms. The stand-in builder lives 5 s, because on a loaded machine one that lived
-// 1 s ended before it was seen alive.
-fn within(done: impl Fn() -> bool) -> bool {
-    (0..750).any(|_| {
-        std::thread::sleep(Duration::from_millis(20));
-        done()
-    })
 }
 
 // The moves of `common`'s lane log named `m`.
@@ -195,7 +165,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     let tree = t.path().join("b3");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 5\n",
     );
@@ -236,16 +206,13 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
         "started run-477-T416 in {}: BUILDER-BRIEF 477 T416",
         tree.display()
     );
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t.contains(&want))
-    ));
-    assert!(std::fs::read_to_string(&out)
-        .unwrap()
-        .contains("THE TASK: 477 T416"));
+    let said = std::fs::read_to_string(&out).unwrap();
+    assert!(said.contains(&want) && said.contains("THE TASK: 477 T416"));
     // alive, it holds the runner's clock; ended, it no longer does
-    let proc = Path::new("/proc");
+    let proc = &t.proc();
     assert!(in_flight(&common, proc));
-    assert!(within(|| !in_flight(&common, proc)));
+    stand::end(u32::try_from(d["pid"].as_u64().unwrap()).unwrap());
+    assert!(!in_flight(&common, proc));
 }
 
 // The runner's brief of a task runs under the task's briefing lock, held until its dispatch line is written and then let go: a
@@ -254,10 +221,11 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
 #[test]
 fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dispatch() {
     let (t, common) = repo("t611-briefing");
+    t.real_locks();
     let tree = t.path().join("b2");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\n");
+    stand::script(&stub, "#!/bin/sh\ncat >/dev/null\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let lock = l7r_gate_task_base::run_held::briefing_path(&common, "485", "T126");
@@ -290,8 +258,14 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
 fn a_pick_whose_briefing_lock_a_hand_brief_holds_is_not_briefed() {
     use l7r_gate_task_base::run_held::{briefing_within, BRIEFED};
     let (t, common) = repo("t72-hand-brief");
+    t.real_locks();
     run_list(&common, &["495 T55"], "2026-12-20T08:00:00Z");
-    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    // the lock is asked for once, with no wait
+    let env = |k: &str| match k {
+        PROGRAM => Some("/no/such/claude".to_owned()),
+        BRIEFING_KNOB => Some("0".to_owned()),
+        _ => None,
+    };
     let ran = t.path().join("ran");
     let _hand = briefing_within(&common, "495 T55", (4343, BRIEFED), 0.0);
     let pick = Some(("495 T55".to_owned(), format!("touch {}", ran.display())));
@@ -591,70 +565,24 @@ mod withdrawn;
 // an account refused before the brief
 mod account;
 
-// A stand-in run-list builder the test started itself, so that every signal goes to its own child: `sleep 300 & wait` under `sh`
-// in a group of its own, with marker `mark` on it, as a `claude -p` that a Stop hook's waiter holds open after its report. Its
-// group is killed when dropped.
-struct Lingering(u32, Option<std::thread::JoinHandle<()>>);
-
-impl Lingering {
-    fn start(mark: &str) -> Self {
-        use std::os::unix::process::CommandExt as _;
-        let mut child = Command::new("sh")
-            .args(["-c", "sleep 300 & wait"])
-            .env(l7r_lane::lane_wake::agent::ENV, mark)
-            .stdin(std::process::Stdio::null())
-            .process_group(0)
-            .spawn()
-            .unwrap();
-        let pid = child.id();
-        let waiter = std::thread::spawn(move || {
-            let _ = child.wait();
-        });
-        let proc = Path::new("/proc");
-        assert!(within(|| l7r_lane::lane_wake::agent::lives(
-            proc,
-            u64::from(pid),
-            mark
-        )));
-        assert!(within(
-            || !crate::dispatch::builder::descendants(proc, pid).is_empty()
-        ));
-        Self(pid, Some(waiter))
-    }
-}
-
-impl Drop for Lingering {
-    fn drop(&mut self) {
-        // the test's own child's group, its pid above 1
-        l7r_base::signal::send(
-            l7r_base::signal::Target::Group(self.0),
-            l7r_base::signal::SIGKILL,
-        );
-        if let Some(w) = self.1.take() {
-            let _ = w.join();
-        }
-    }
-}
-
 // A run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its stderr file beside
 // it) is ended past the grace too, its move saying that its run ended.
 #[test]
 fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     let (t, common) = repo("t509-ran-out");
-    let proc = Path::new("/proc");
-    let c = Lingering::start("run-477-T3");
+    let proc = &t.proc();
+    let c = lingering("run-477-T3");
     let out = t.path().join("3.log");
     std::fs::write(&out, "{\"type\": \"result\"}\n").unwrap();
     std::fs::write(crate::dispatch::stderr_of(&out), "").unwrap();
     let report = common.join("l7r-reports/477-T3.md");
-    let mv = json!({"move": DISPATCHED, "task": "477 T3", "run": "u", "pid": c.0, "agent_log": out.to_string_lossy(), FIELD: "/pool/b1", "marker": "run-477-T3", "report": report.to_string_lossy()});
+    let mv = json!({"move": DISPATCHED, "task": "477 T3", "run": "u", "pid": c, "agent_log": out.to_string_lossy(), FIELD: "/pool/b1", "marker": "run-477-T3", "report": report.to_string_lossy()});
     log::append(&common, "2026-12-13T12:00:00Z", moves::MOVE, &mv).unwrap();
     let late = "2030-01-01T00:00:00Z";
     let made = super::outlived(&common, late, proc, crate::dispatch::reap::REAP_S);
     assert_eq!(made.len(), 1, "{made:?}");
-    assert_eq!(made[0]["pid"], c.0);
+    assert_eq!(made[0]["pid"], c);
     assert_eq!(made[0]["why"], crate::dispatch::reap::RAN_OUT);
-    drop(c);
 }
 
 // Would catch a builder that a Stop hook's waiter keeps alive after its report holding its tree, its end never read. A run-list
@@ -665,20 +593,20 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     let (t, common) = repo("t509-outlived");
     let reports = common.join("l7r-reports");
     std::fs::create_dir_all(&reports).unwrap();
-    let proc = Path::new("/proc");
-    let a = Lingering::start("run-477-T1");
-    let b = Lingering::start("run-477-T2");
+    let proc = &t.proc();
+    let a = lingering("run-477-T1");
+    let b = lingering("run-477-T2");
     let report = reports.join("477-T1.md");
     let out = t.path().join("1.log");
     let dispatched = |task: &str, pid: u32, out: &Path, mark: &str, report: &Path| {
         let mv = json!({"move": DISPATCHED, "task": task, "run": "u", "pid": pid, "agent_log": out.to_string_lossy(), FIELD: "/pool/b1", "marker": mark, "report": report.to_string_lossy()});
         log::append(&common, "2026-12-13T12:00:00Z", moves::MOVE, &mv).unwrap();
     };
-    dispatched("477 T1", a.0, &out, "run-477-T1", &report);
+    dispatched("477 T1", a, &out, "run-477-T1", &report);
     // its report not yet written: at work, left
     dispatched(
         "477 T2",
-        b.0,
+        b,
         &t.path().join("2.log"),
         "run-477-T2",
         &reports.join("477-T2.md"),
@@ -699,19 +627,10 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     let made = super::outlived(&common, late, proc, crate::dispatch::reap::REAP_S);
     assert_eq!(made.len(), 1, "{made:?}");
     assert_eq!(made[0]["move"], crate::dispatch::reap::REAP);
-    assert_eq!(made[0]["pid"], a.0);
+    assert_eq!(made[0]["pid"], a);
     assert_eq!(made[0]["why"], super::REPORTED);
     assert_eq!(made[0]["agent_log"], out.to_string_lossy().as_ref());
-    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
-        proc,
-        u64::from(a.0),
-        "run-477-T1"
-    )));
-    assert!(l7r_lane::lane_wake::agent::lives(
-        proc,
-        u64::from(b.0),
-        "run-477-T2"
-    ));
+    assert!(!lives(a, "run-477-T1") && lives(b, "run-477-T2"));
     // its end read once it is gone: the line says the runner ended it
     let ends = ended(&common, &crate::dispatch::tests::no_env, late, proc);
     assert_eq!(ends.len(), 2, "{ends:?}");
@@ -725,5 +644,4 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
                 .unwrap()
                 .contains("its process outlived its report and the runner ended it")
     );
-    drop(b);
 }

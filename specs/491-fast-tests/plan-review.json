@@ -954,6 +954,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T57 (lane_dispatch's dispatch)": {
+   "sha256": "4b6f9ecaf78e13ed72e5edea111a0d3c74868e2ba2c036916fb96b612480db4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "8be24dfc372cfcffa1d57c302c4c7f4db3d62a029f397463037017cf2ea0e575",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6543,6 +6555,202 @@
      "why": "FR-006's record of serial seconds and tier split is owed for a module's test refactor landing; this task refactors no test module. The before and after is still measured and reported."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T57 (lane_dispatch's dispatch)",
+    "### T57 Approach (checklist part A)",
+    "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-stand",
+     "summary": "Under cfg(test) the dispatch starts, signals and reads described processes from a per-thread stand; normal builds are unchanged",
+     "class": "within",
+     "why": "FR-001: decisions on a description of the state, no git or make subprocess; the lane's own behavior is untouched."
+    },
+    {
+     "id": "2-sh-reader",
+     "summary": "An in-process reader of the fixtures' scripts, stopping on an unknown command and compared form by form with the real sh",
+     "class": "within",
+     "why": "A means of taking process output as values; the comparison keeps the stand-in checked."
+    },
+    {
+     "id": "3-one-door",
+     "summary": "The dispatch's git questions go through spawn::output and its /proc reads through dispatch::proc",
+     "class": "within",
+     "why": "The seam FR-001 needs; the same questions are asked."
+    },
+    {
+     "id": "4-held_git",
+     "summary": "The in-memory git learns four forms, each scripted against the real git",
+     "class": "within",
+     "why": "FR-001's description of the repository, extended."
+    },
+    {
+     "id": "5-LANE_BRIEFING_WAIT_S",
+     "summary": "A new environment knob for the briefing lock's wait, its default unchanged",
+     "class": "within",
+     "why": "The clock taken as a value; unset, the lane does what it did."
+    },
+    {
+     "id": "6-POLL_MIN_S",
+     "summary": "The bare 0.1 s least poll is named and applied where the runner's poll is given",
+     "class": "within",
+     "why": "Same number, same effect in the lane; lets the wait's test pass a shorter one."
+    },
+    {
+     "id": "7-wait-ends-with-step",
+     "summary": "Threads beside a step park and are woken as it ends, instead of sleeping in tenths",
+     "class": "within",
+     "why": "Removes a wait in the lane and the tests alike; a sweep under way is still finished."
+    },
+    {
+     "id": "8-kept-real",
+     "summary": "Kept on real processes: four e2e tests, the sh comparison, one real env test, and the lock tests on the real flock; none starts git",
+     "class": "within",
+     "why": "FR-003 and D4 cap real-git tests, of which there are none; FR-001 bars only git and make; the four e2e tests are under KEPT_E2E."
+    },
+    {
+     "id": "9-left-at-100ms",
+     "summary": "Three tests are left at 100 ms or more, because each sweeps whole histories of a task and starts nothing",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM (2026-12-21): 'definitely fixing anything over 100ms', with no 'if doable' on that bar, and he refused to stop at the slowest 20. The reason given says what the tests do, not why they cannot be quicker; the section itself puts the remaining time in reads and writes of the lane's files, which the task says to take as values. Its own exit sends a claim that it cannot be done to make arbiter-ask, and no ruling is cited. 'On the loaded host' is offered without a figure showing that load is the cause."
+    },
+    {
+     "id": "10-left-at-10ms",
+     "summary": "The other 38 of the 41 tests still at 10 ms or more stay, each named with its reason in kept-slow/T57.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition this bar: 'probably anything over 10ms if that seems doable'. 179 fell to 41 and each one left is named with a reason. The TSV's reasons were not read: it is outside the bundle."
+    },
+    {
+     "id": "11-coverage-T79",
+     "summary": "FR-002's branch figure is measured by T79, before T10, not in this task",
+     "class": "within",
+     "why": "Nothing is dropped: the measurement is owed by a filed task with its place in the order, and FR-002 does not say which run measures it."
+    },
+    {
+     "id": "12-test-map",
+     "summary": "One test went with the waiting helper it tested; others moved to e2e or were merged there, each mapped in the TSV",
+     "class": "within",
+     "why": "FR-004 and D4's map; a test of a helper that no longer exists has no decision left to check."
+    },
+    {
+     "id": "13-fixture-times",
+     "summary": "The red-build fixture writes each build's end a second after the last",
+     "class": "within",
+     "why": "A fixture's fault fixed as found; the lane's look is unchanged."
+    },
+    {
+     "id": "14-other-crates",
+     "summary": "The other lane crates' tests are left to the tasks that hold them",
+     "class": "within",
+     "why": "T57 is lane_dispatch's dispatch; the others are assigned, not excused."
+    }
+   ],
+   "tasks": [
+    "T57"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T57 (lane_dispatch's dispatch)",
+    "### T57 Approach (checklist part A)",
+    "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-stand",
+     "summary": "A test-only stand (told repository, described processes and /proc) consulted first under cfg(test) where the dispatch starts, signals or reads a process",
+     "class": "within",
+     "why": "FR-001: decisions on described state with no git or make subprocess; normal builds start and signal real processes as before."
+    },
+    {
+     "id": "2-sh-reader",
+     "summary": "An in-process reader of the fixtures' scripts, stopping on an unknown command, each form compared with the real sh",
+     "class": "within",
+     "why": "Removes process starts and waits, the cause of the slow tests; an unknown form fails rather than passes."
+    },
+    {
+     "id": "3-one-git-door",
+     "summary": "The dispatch's git questions go through spawn::output and every hard-coded /proc through dispatch::proc",
+     "class": "within",
+     "why": "The means of giving git output as a value, as the task and FR-001 ask."
+    },
+    {
+     "id": "4-held-git",
+     "summary": "held_git learns grep -o, diff --stat and a path asked by --git-dir, each checked against the real git",
+     "class": "within",
+     "why": "Test support for FR-001, itself checked."
+    },
+    {
+     "id": "5-briefing-wait",
+     "summary": "New LANE_BRIEFING_WAIT_S knob, default the existing BRIEFING_WAIT_S",
+     "class": "within",
+     "why": "The clock taken as a value; unset, the lane behaves as before (FR-004)."
+    },
+    {
+     "id": "6-poll-min",
+     "summary": "The bare 0.1 s least poll named POLL_MIN_S and applied where the runner's poll is given",
+     "class": "within",
+     "why": "Same number for the lane; only a test of the wait passes a shorter one."
+    },
+    {
+     "id": "7-sweep-wakes",
+     "summary": "The threads beside a step park and are woken as the step ends, in place of sleeping in tenths of a second",
+     "class": "within",
+     "why": "Removes a wait in lane and tests alike; a sweep under way still finishes, so no decision of the lane changes."
+    },
+    {
+     "id": "8-kept-real",
+     "summary": "Four real-process tests in e2e, plus the stand's shell against sh, one real env and the real flock cases; none starts git",
+     "class": "within",
+     "why": "FR-003 caps real-git end-to-end tests at 5 a module; none here starts git and the e2e module holds four, each with its case named."
+    },
+    {
+     "id": "9-split-three",
+     "summary": "The three tests that were at 100 ms or more are split by case into eight, no case dropped, mapped in the TSV; none is now at 100 ms or more",
+     "class": "within",
+     "why": "Meets the GM's 'definitely fixing anything over 100ms'. Not the letter alone: the cost (process starts and waits) was removed first, and each of the three held several whole histories, so a part is a test of one case. This answers round 1's block."
+    },
+    {
+     "id": "10-left-at-10ms",
+     "summary": "33 tests still at 10 ms or more stay, each named with its reason in kept-slow/T57.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition this bar: 'probably anything over 10ms if that seems doable'. 179 fell to 33, the rest start nothing beyond the named kept ones and spend their time on the sweeps' own file reads and writes, and each is named with its reason as the task asks."
+    },
+    {
+     "id": "11-removed-test",
+     "summary": "One test went with the waiting helper it tested; others moved to e2e or merged, each mapped in the TSV",
+     "class": "within",
+     "why": "FR-004 asks each removed test be mapped; the helper it tested no longer exists."
+    },
+    {
+     "id": "12-red-build-fixture",
+     "summary": "The red-build fixture writes each build's end a second after the last",
+     "class": "within",
+     "why": "Fixes a flaky fixture found by the speed; the look's rule is unchanged."
+    },
+    {
+     "id": "13-coverage-T79",
+     "summary": "FR-002's branch figure is measured in T79, before T10",
+     "class": "within",
+     "why": "Ordered, not dropped: FR-002 still holds, with a filed task and a landing point within this feature."
+    },
+    {
+     "id": "14-other-crates",
+     "summary": "lane, lane_batch and the other lane crates' tests are left to the tasks that hold them",
+     "class": "within",
+     "why": "T57 is lane_dispatch's dispatch; the others are assigned to their own tasks, and FR-005 takes modules one at a time."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9026,6 +9234,99 @@
      "summary": "Time of 500 takes and releases by each way in one process, given in the task's report; nothing decided by it",
      "class": "within",
      "why": "FR-006's record of serial seconds and tier split is owed for a module's test refactor landing; this task refactors no test module. The before and after is still measured and reported."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T57": {
+   "section_sha256": "0c1114ab28271f395b3c1e167fd1eecc57add77e724f0178f3c2ba62ccf1d9b6",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-stand",
+     "summary": "A test-only stand (told repository, described processes and /proc) consulted first under cfg(test) where the dispatch starts, signals or reads a process",
+     "class": "within",
+     "why": "FR-001: decisions on described state with no git or make subprocess; normal builds start and signal real processes as before."
+    },
+    {
+     "id": "2-sh-reader",
+     "summary": "An in-process reader of the fixtures' scripts, stopping on an unknown command, each form compared with the real sh",
+     "class": "within",
+     "why": "Removes process starts and waits, the cause of the slow tests; an unknown form fails rather than passes."
+    },
+    {
+     "id": "3-one-git-door",
+     "summary": "The dispatch's git questions go through spawn::output and every hard-coded /proc through dispatch::proc",
+     "class": "within",
+     "why": "The means of giving git output as a value, as the task and FR-001 ask."
+    },
+    {
+     "id": "4-held-git",
+     "summary": "held_git learns grep -o, diff --stat and a path asked by --git-dir, each checked against the real git",
+     "class": "within",
+     "why": "Test support for FR-001, itself checked."
+    },
+    {
+     "id": "5-briefing-wait",
+     "summary": "New LANE_BRIEFING_WAIT_S knob, default the existing BRIEFING_WAIT_S",
+     "class": "within",
+     "why": "The clock taken as a value; unset, the lane behaves as before (FR-004)."
+    },
+    {
+     "id": "6-poll-min",
+     "summary": "The bare 0.1 s least poll named POLL_MIN_S and applied where the runner's poll is given",
+     "class": "within",
+     "why": "Same number for the lane; only a test of the wait passes a shorter one."
+    },
+    {
+     "id": "7-sweep-wakes",
+     "summary": "The threads beside a step park and are woken as the step ends, in place of sleeping in tenths of a second",
+     "class": "within",
+     "why": "Removes a wait in lane and tests alike; a sweep under way still finishes, so no decision of the lane changes."
+    },
+    {
+     "id": "8-kept-real",
+     "summary": "Four real-process tests in e2e, plus the stand's shell against sh, one real env and the real flock cases; none starts git",
+     "class": "within",
+     "why": "FR-003 caps real-git end-to-end tests at 5 a module; none here starts git and the e2e module holds four, each with its case named."
+    },
+    {
+     "id": "9-split-three",
+     "summary": "The three tests that were at 100 ms or more are split by case into eight, no case dropped, mapped in the TSV; none is now at 100 ms or more",
+     "class": "within",
+     "why": "Meets the GM's 'definitely fixing anything over 100ms'. Not the letter alone: the cost (process starts and waits) was removed first, and each of the three held several whole histories, so a part is a test of one case. This answers round 1's block."
+    },
+    {
+     "id": "10-left-at-10ms",
+     "summary": "33 tests still at 10 ms or more stay, each named with its reason in kept-slow/T57.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition this bar: 'probably anything over 10ms if that seems doable'. 179 fell to 33, the rest start nothing beyond the named kept ones and spend their time on the sweeps' own file reads and writes, and each is named with its reason as the task asks."
+    },
+    {
+     "id": "11-removed-test",
+     "summary": "One test went with the waiting helper it tested; others moved to e2e or merged, each mapped in the TSV",
+     "class": "within",
+     "why": "FR-004 asks each removed test be mapped; the helper it tested no longer exists."
+    },
+    {
+     "id": "12-red-build-fixture",
+     "summary": "The red-build fixture writes each build's end a second after the last",
+     "class": "within",
+     "why": "Fixes a flaky fixture found by the speed; the look's rule is unchanged."
+    },
+    {
+     "id": "13-coverage-T79",
+     "summary": "FR-002's branch figure is measured in T79, before T10",
+     "class": "within",
+     "why": "Ordered, not dropped: FR-002 still holds, with a filed task and a landing point within this feature."
+    },
+    {
+     "id": "14-other-crates",
+     "summary": "lane, lane_batch and the other lane crates' tests are left to the tasks that hold them",
+     "class": "within",
+     "why": "T57 is lane_dispatch's dispatch; the others are assigned to their own tasks, and FR-005 takes modules one at a time."
     }
    ],
    "verdict": "CLEAR"

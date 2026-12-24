@@ -11,8 +11,9 @@ use l7r_lane::tiers::{set, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::{sweep, DISPATCHED, ENDED, RESUMES};
-use super::{moves_named, repo, run_list, within, BY, PROGRAM};
+use super::{moves_named, repo, run_list, Stand, BY, PROGRAM};
 use crate::dispatch::builder::FIELD;
+use crate::dispatch::stand;
 use crate::{log, moves};
 
 // a task held, or its tree freed, as its builder ended
@@ -31,7 +32,7 @@ const RUN: &str = "2026-12-14T08:00:00Z";
 // The clone of a run whose 477 T16 was dispatched into b3, which it still holds: its scratch dir, common dir, tree, report and
 // the brief command its dispatch line keeps.
 struct Held {
-    t: l7r_base::tempdir::TempDir,
+    t: Stand,
     common: PathBuf,
     tree: PathBuf,
     report: PathBuf,
@@ -90,7 +91,7 @@ fn dispatch(h: &Held, out: &str, at: &str) {
 // The sweep at a late hour, a stand-in program writing its prompt to its output, a fake `/proc`, its scratch dir for a home.
 fn swept(h: &Held) -> Vec<Value> {
     let stub = h.t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
+    stand::script(&stub, "#!/bin/sh\ncat\n");
     let program = stub.to_string_lossy().into_owned();
     let home = h.t.path().to_string_lossy().into_owned();
     let env = |k: &str| match k {
@@ -151,9 +152,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     let kept = h.common.join("l7r-reports/477-T16-ended-1.md");
     assert!(kept.is_file() && !h.report.exists());
     let out = PathBuf::from(d[1]["agent_log"].as_str().unwrap());
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t.contains("THE TASK: 477 T16"))
-    ));
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t.contains("THE TASK: 477 T16")));
     let text = std::fs::read_to_string(&out).unwrap();
     let resume = text
         .lines()
@@ -243,9 +242,7 @@ fn a_builder_that_left_no_report_or_handoff_is_briefed_again_on_its_tree_s_chang
     let d = moves_named(&h.common, DISPATCHED);
     assert_eq!(d.len(), 2, "{d:?}");
     let out = PathBuf::from(d[1]["agent_log"].as_str().unwrap());
-    assert!(within(
-        || std::fs::read_to_string(&out).is_ok_and(|t| t.contains("RESUME:"))
-    ));
+    assert!(std::fs::read_to_string(&out).is_ok_and(|t| t.contains("RESUME:")));
     assert!(std::fs::read_to_string(&out).unwrap().contains(
         "it left no report or handoff: read the tree's changes (git status, git diff) first"
     ));
@@ -263,6 +260,7 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
         "477 T16 (repair r9)",
         "flock -n .git/l7r-lane/agents/briefing/repair-r9.lock true && exit 3; ",
     );
+    h.t.real_locks();
     let _ = swept(&h);
     let d = moves_named(&h.common, DISPATCHED);
     assert_eq!(d.len(), 2, "{d:?}");

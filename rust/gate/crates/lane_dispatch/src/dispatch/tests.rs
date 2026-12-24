@@ -2,16 +2,15 @@
 // marker and its end is read. A moved line whose agent ended with no reply is written again unmoved, once, which wakes the
 // session.
 
-use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
-use l7r_lane::lane_wake::agent::lives;
 use l7r_lane::lane_wake::take_unread;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
-use super::{cache_flags, command, logged, moved, program, send, start, wake, PROGRAM, TEST};
+use super::{
+    cache_flags, command, logged, moved, program, send, stand, start, wake, PROGRAM, TEST,
+};
 use crate::log;
 
 const BY: By = By {
@@ -23,32 +22,6 @@ const BY: By = By {
 // An environment that names no knob.
 pub(crate) fn no_env(_: &str) -> Option<String> {
     None
-}
-
-// A clone at `dir`, its common directory made.
-fn clone(tag: &str) -> (TempDir, PathBuf) {
-    let t = TempDir::new(tag);
-    let common = t.path().join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    (t, common)
-}
-
-// Whether `done` holds within `limit`, asked every 20 ms.
-fn within(limit: Duration, done: impl Fn() -> bool) -> bool {
-    let start = Instant::now();
-    let mut held = done();
-    while !held && start.elapsed() < limit {
-        std::thread::sleep(Duration::from_millis(20));
-        held = done();
-    }
-    held
-}
-
-const FIVE_S: Duration = Duration::from_secs(5);
-
-#[test]
-fn the_wait_gives_up_at_its_limit() {
-    assert!(!within(Duration::from_millis(30), || false));
 }
 
 #[test]
@@ -70,9 +43,9 @@ fn the_command_is_the_tier_cycle_agent_headless_on_the_prompt() {
 
 #[test]
 fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
-    let (t, common) = clone("t78-send");
+    let (t, common) = stand::repo("t78-send");
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\necho \"started $L7R_LANE_AGENT\"\nexec sleep 30\n",
     );
@@ -99,21 +72,15 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     assert_eq!(last["move"], "dispatch");
     assert_eq!(last["pid"], sent.pid);
     assert_eq!(last["bundle"], "/b.md");
-    // the program started with the batch's marker, as it says itself; whether it still lives is not asked, since a run under load
-    // once read it as gone, for a cause not found, and the shared crate's tests read that on a scratch `/proc`
-    assert!(within(FIVE_S, || std::fs::read_to_string(&sent.log)
-        .is_ok_and(|t| t.contains("started lane-9"))));
+    // the program started with the batch's marker, as it says itself, and lives
+    assert_eq!(
+        std::fs::read_to_string(&sent.log).unwrap(),
+        "started lane-9\n"
+    );
+    assert!(stand::lives(sent.pid, "lane-9"));
     let fields = sent.fields();
     assert_eq!(fields["moved"], true);
     assert_eq!(fields["pid"], sent.pid);
-    let _ = std::process::Command::new("kill")
-        .arg(sent.pid.to_string())
-        .status();
-    assert!(within(FIVE_S, || !lives(
-        Path::new("/proc"),
-        u64::from(sent.pid),
-        "lane-9"
-    )));
     // a program that cannot start: no agent, the line the session's
     let none = |k: &str| (k == PROGRAM).then(|| "/no/such/program".to_owned());
     assert_eq!(send(&common, &none, "lane-9", "p"), None);
@@ -122,7 +89,7 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
 
 #[test]
 fn an_agent_that_ended_with_no_reply_is_written_again_unmoved_once() {
-    let (t, common) = clone("t78-wake");
+    let (t, common) = stand::repo("t78-wake");
     let proc = t.path().join("proc");
     log::append(
         &common,
@@ -149,10 +116,8 @@ fn an_agent_that_ended_with_no_reply_is_written_again_unmoved_once() {
     assert!(wake(&common, "2026-12-02T10:31:00Z", &proc).is_empty());
 }
 
-// The argv a stand-in `claude` was started with, one argument a line, once its output holds `last`.
-fn argv_of(log: &Path, last: &str) -> Vec<String> {
-    assert!(within(FIVE_S, || std::fs::read_to_string(log)
-        .is_ok_and(|t| t.lines().any(|l| l == last))));
+// The argv a stand-in `claude` was started with, one argument a line.
+fn argv_of(log: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(log).unwrap();
     text.lines().map(str::to_owned).collect()
 }
@@ -160,14 +125,14 @@ fn argv_of(log: &Path, last: &str) -> Vec<String> {
 #[test]
 fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
     // the user's CLAUDE.md is moved into the cached system prompt, and the skills list and claude.ai connectors are dropped
-    let (t, common) = clone("t109-send");
+    let (t, common) = stand::repo("t109-send");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let home = t.path().join("home");
     let user = home.join(".claude/CLAUDE.md");
     std::fs::create_dir_all(user.parent().unwrap()).unwrap();
     std::fs::write(&user, "the user's rules\n").unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\nprintf '%s\\n' \"$@\" END\nexec sleep 30\n",
     );
@@ -181,10 +146,7 @@ fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
     // the launch reads no other variable here; the fixture's own answer for one
     assert_eq!(env("L7R_UNSET"), None);
     let sent = send(&common, &env, "lane-9", "MODE review: x").unwrap();
-    let argv = argv_of(&sent.log, "END");
-    let _ = std::process::Command::new("kill")
-        .arg(sent.pid.to_string())
-        .status();
+    let argv = argv_of(&sent.log);
     let user_s = user.to_string_lossy().into_owned();
     let has = |a: &str| argv.iter().any(|x| x == a);
     let trimmed = has("--disable-slash-commands") && has("--strict-mcp-config");
@@ -202,7 +164,7 @@ fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
 #[test]
 fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() {
     let trim = ["--disable-slash-commands", "--strict-mcp-config"];
-    let (t, _) = clone("t109-flags");
+    let (t, _) = stand::repo("t109-flags");
     let tree = t.path();
     assert_eq!(cache_flags(None, tree, true), trim);
     let home = t.path().join("home");
@@ -246,7 +208,7 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
 #[test]
 fn a_test_s_runner_dispatch_names_its_program_or_starts_none() {
     // without this a test at `runner` whose environment names no program would start the real `claude`
-    let (t, common) = clone("t158-send");
+    let (t, common) = stand::repo("t158-send");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let none = |_: &str| None;
     assert_eq!(send(&common, &none, "lane-9", "MODE review: x"), None);
@@ -265,61 +227,11 @@ fn the_program_is_the_named_one_else_claude_but_never_claude_under_a_test() {
     assert_eq!(program(&marked, false), None);
 }
 
-// The spawn returns before the kernel sets where the new program's environment lies, so an agent read at once can read as ended;
-// [`super::start_in`] waits for its marker.
-#[test]
-fn a_started_agent_reads_alive_at_once() {
-    let (t, common) = clone("lane-dispatch-settle");
-    let sleep = ["sleep".to_owned(), "5".to_owned()];
-    let missed = (0..100)
-        .filter(|_| {
-            let s = super::start_in(&common, t.path(), "lane-1", &sleep).unwrap();
-            let alive = lives(Path::new("/proc"), u64::from(s.pid), "lane-1");
-            super::builder::stop(&[s.pid]);
-            !alive
-        })
-        .count();
-    assert_eq!(missed, 0);
-}
-
-// An agent that ends at once is not waited on to [`super::SETTLE`]: its end reads as ended.
-#[test]
-fn an_agent_that_ends_at_once_is_not_waited_on() {
-    let (t, common) = clone("lane-dispatch-settle-ended");
-    let begun = Instant::now();
-    let s = super::start_in(&common, t.path(), "lane-1", &["true".to_owned()]).unwrap();
-    let took = begun.elapsed();
-    assert!(took < Duration::from_secs(1), "{took:?}");
-    assert!(within(FIVE_S, || !lives(
-        Path::new("/proc"),
-        u64::from(s.pid),
-        "lane-1"
-    )));
-}
-
-// An agent's stderr goes to `<output>.err` and its output file holds its stdout alone, so that the reap's `ran_out` never reads a
-// line `claude -p` writes to stderr as it starts as the end of its run.
-#[test]
-fn an_agents_stderr_is_kept_beside_its_output() {
-    let (t, common) = clone("lane-dispatch-stderr");
-    let sh = [
-        "sh".to_owned(),
-        "-c".to_owned(),
-        "echo started >&2; echo said".to_owned(),
-    ];
-    let s = super::start_in(&common, t.path(), "lane-1", &sh).unwrap();
-    let err = super::stderr_of(&s.log);
-    assert!(within(FIVE_S, || std::fs::read_to_string(&s.log)
-        .is_ok_and(|o| o == "said\n")
-        && std::fs::read_to_string(&err)
-            .is_ok_and(|e| e == "started\n")));
-}
-
 // A start that fails says why: an output file it cannot make (a name past the file system's 255 bytes), or a program that does
 // not start.
 #[test]
 fn a_failed_start_says_why() {
-    let (t, common) = clone("lane-dispatch-start-said");
+    let (t, common) = stand::repo("lane-dispatch-start-said");
     let long = "x".repeat(300);
     let made = super::start_said(&common, t.path(), &long, &["true".to_owned()]).unwrap_err();
     assert!(made.starts_with("its output file "), "{made}");
@@ -334,41 +246,11 @@ fn a_failed_start_says_why() {
     );
 }
 
-// A builder's prompt longer than the 128 KiB one argument may hold still starts it and reaches it whole, as when a brief carries
-// a long refusal.
-#[test]
-fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
-    let (t, common) = clone("lane-dispatch-long-prompt");
-    let got = t.path().join("got");
-    let stand_in = t.path().join("claude");
-    l7r_gate_core::write_executable(
-        &stand_in,
-        &format!("#!/bin/sh\nwc -c > {}\n", got.display()),
-    );
-    let prompt = "x".repeat(300_000);
-    let cmd = super::builder::command(&stand_in.to_string_lossy());
-    assert!(cmd.iter().all(|a| a.len() < 1_000), "{cmd:?}");
-    let s = super::alone::start(
-        &common,
-        t.path(),
-        "run-477-T586",
-        &cmd,
-        (&prompt, &super::account::Chosen::inherit()),
-    )
-    .unwrap();
-    assert!(within(FIVE_S, || std::fs::read_to_string(&got)
-        .is_ok_and(|n| n.trim() == "300000")));
-    assert_eq!(
-        std::fs::read_to_string(super::prompt_of(&s.log)).unwrap(),
-        prompt
-    );
-}
-
 // A prompt file that cannot be written starts nothing and says why. Here its name is past the file system's 255 bytes where the
 // output's and the stderr's fit (`<batch>-<stamp>.log`, its stamp 18 bytes: 227 + 23 = 250, `.err` 254, `.prompt` 257).
 #[test]
 fn a_prompt_file_that_cannot_be_written_says_why() {
-    let (t, common) = clone("lane-dispatch-prompt-unwritten");
+    let (t, common) = stand::repo("lane-dispatch-prompt-unwritten");
     let batch = "x".repeat(227);
     let said = super::start_fed(
         &common,
@@ -381,3 +263,6 @@ fn a_prompt_file_that_cannot_be_written_says_why() {
     assert!(said.starts_with("its prompt file "), "{said}");
     assert!(said.contains("could not be written: "), "{said}");
 }
+
+// the programs really started
+mod e2e;

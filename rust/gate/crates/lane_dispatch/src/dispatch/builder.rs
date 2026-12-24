@@ -357,7 +357,7 @@ pub fn owe_with(
     // one repair is dispatched by one path: its turn is held until its line is written, and a builder the run list started on it
     // is left alone
     let turn = one_path::turn(common, repair, one_path::WAIT_S);
-    if let Some(d) = one_path::at_work(common, Path::new("/proc"), repair) {
+    if let Some(d) = one_path::at_work(common, &super::proc(), repair) {
         one_path::yielded(&mut fields, &d);
         let now = l7r_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
@@ -366,7 +366,7 @@ pub fn owe_with(
     // the ends' thread and the batch's step may both find this builder ended and restart it: the second, its turn come, rides the
     // builder the first started, as reds appended beside a live one do
     let lives = started(&log::read(common), batch, repair)
-        .is_some_and(|l| agent::lives(Path::new("/proc"), l[PID].as_u64().unwrap_or(0), batch));
+        .is_some_and(|l| agent::lives(&super::proc(), l[PID].as_u64().unwrap_or(0), batch));
     if lives && ride(common, (batch, repair), &mut fields) {
         let now = l7r_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
@@ -592,6 +592,10 @@ fn stop_targets(pids: &[u32]) -> Vec<Target> {
 // pid 0, 1 or one past `i32`, which is refused and said once. The lane's other stops (`runner.rs`'s group, `stream.rs`'s gate)
 // send through it too. A target already gone (ESRCH) is ignored, since it is what the signal was for.
 pub fn signal(targets: &[Target], sig: i32) {
+    #[cfg(test)]
+    if super::stand::signalled(targets, sig) {
+        return;
+    }
     l7r_base::signal::send_all(targets, sig);
 }
 
@@ -629,11 +633,11 @@ fn nothing_arrived(common: &Path, lines: &[Value], id: &str) -> bool {
         return false;
     };
     let name = asked["ref"].as_str().unwrap_or_default();
-    let out = Command::new("git")
-        .arg("-C")
+    let mut ask = Command::new("git");
+    ask.arg("-C")
         .arg(common)
-        .args(["rev-parse", "--verify", "-q", name])
-        .output();
+        .args(["rev-parse", "--verify", "-q", name]);
+    let out = l7r_gate_core::spawn::output(&mut ask);
     let tip = out
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default();

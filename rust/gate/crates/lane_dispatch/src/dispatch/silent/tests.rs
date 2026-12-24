@@ -3,65 +3,15 @@
 // briefed again by the resume, as after any end that owes something.
 
 use std::path::Path;
-use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
 use super::{reap, restart_fixups, BRIEF, ENDED_SILENT, SILENT};
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::reap::REAP;
 use crate::dispatch::run::{ended, DISPATCHED};
+use crate::dispatch::stand::{self, lives};
 use crate::{log, moves};
-
-// A stand-in builder the test started itself, so that every signal goes to its own child: `sleep 300 & wait` under `sh` in a
-// group of its own, with marker `mark` on it, as a `claude -p` retrying an API it cannot reach. Its group is killed when dropped.
-struct Hung(u32, Option<std::thread::JoinHandle<()>>);
-
-impl Hung {
-    fn start(mark: &str) -> Self {
-        use std::os::unix::process::CommandExt as _;
-        let mut child = Command::new("sh")
-            .args(["-c", "sleep 300 & wait"])
-            .env(l7r_lane::lane_wake::agent::ENV, mark)
-            .stdin(std::process::Stdio::null())
-            .process_group(0)
-            .spawn()
-            .unwrap();
-        let pid = child.id();
-        let waiter = std::thread::spawn(move || {
-            let _ = child.wait();
-        });
-        assert!(within(|| alive(pid, mark)));
-        Self(pid, Some(waiter))
-    }
-}
-
-impl Drop for Hung {
-    fn drop(&mut self) {
-        // the test's own child's group, its pid above 1
-        l7r_base::signal::send(
-            l7r_base::signal::Target::Group(self.0),
-            l7r_base::signal::SIGKILL,
-        );
-        if let Some(w) = self.1.take() {
-            let _ = w.join();
-        }
-    }
-}
-
-fn alive(pid: u32, mark: &str) -> bool {
-    l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
-}
-
-fn within(done: impl Fn() -> bool) -> bool {
-    // up to 10 s, a look every 10 ms, with no branch of its own, so that every line runs (for the coverage) whether it holds at
-    // once or later
-    (0..1_000).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(10));
-        done()
-    })
-}
 
 // A run-list dispatch of `task` under run `u`, its output `out`, at 2026-12-14T04:00:00Z.
 fn dispatch(common: &Path, task: &str, pid: u32, out: &str) {
@@ -75,31 +25,30 @@ fn dispatch(common: &Path, task: &str, pid: u32, out: &str) {
 // transcript written since, it is left.
 #[test]
 fn a_run_list_builder_silent_past_its_bound_is_ended() {
-    let t = TempDir::new("t515-reap");
+    let t = stand::dir("t515-reap");
     let common = t.path().join("common");
     let home = t.path().join("home");
     std::fs::create_dir_all(&common).unwrap();
-    let a = Hung::start("run-477-T513");
-    dispatch(&common, "477 T513", a.0, "/a/1.log");
-    let proc = Path::new("/proc");
+    let a = stand::lingering("run-477-T513");
+    dispatch(&common, "477 T513", a, "/a/1.log");
+    let proc = &crate::dispatch::proc();
     assert!(reap(&common, "not a time", proc, &home, 600.0).is_empty());
     assert!(reap(&common, "2026-12-14T04:09:00Z", proc, &home, 600.0).is_empty());
     let made = reap(&common, "2026-12-14T09:30:00Z", proc, &home, 600.0);
     assert_eq!(made.len(), 1, "{made:?}");
     assert_eq!(made[0]["why"], SILENT);
     assert_eq!(made[0]["agent_log"], "/a/1.log");
-    assert!(within(|| !alive(a.0, "run-477-T513")));
-    drop(a);
+    assert!(!lives(a, "run-477-T513"));
 }
 
 // A fix-up builder silent past its bound is ended too, its moves keyed by its batch.
 #[test]
 fn a_fix_up_builder_silent_past_its_bound_is_ended_keyed_by_its_batch() {
-    let t = TempDir::new("t515-reap-fixup");
+    let t = stand::dir("t515-reap-fixup");
     let common = t.path().join("common");
     let home = t.path().join("home");
     std::fs::create_dir_all(&common).unwrap();
-    let b = Hung::start("lane-469");
+    let b = stand::lingering("lane-469");
     for (utc, event, f) in [
         (
             "2026-12-14T03:00:00Z",
@@ -114,7 +63,7 @@ fn a_fix_up_builder_silent_past_its_bound_is_ended_keyed_by_its_batch() {
         (
             "2026-12-14T04:00:00Z",
             "owed",
-            json!({"batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": b.0, "agent_log": "/a/2.log", FIELD: "/pool/b4"}),
+            json!({"batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": b, "agent_log": "/a/2.log", FIELD: "/pool/b4"}),
         ),
     ] {
         log::append(&common, utc, event, &f).unwrap();
@@ -122,21 +71,20 @@ fn a_fix_up_builder_silent_past_its_bound_is_ended_keyed_by_its_batch() {
     let made = reap(
         &common,
         "2026-12-14T09:30:00Z",
-        Path::new("/proc"),
+        &crate::dispatch::proc(),
         &home,
         600.0,
     );
     assert_eq!(made.len(), 1, "{made:?}");
     assert_eq!(made[0]["batch"], "lane-469");
     assert_eq!(made[0]["why"], SILENT);
-    drop(b);
 }
 
 // The end of a run-list builder the runner ended for its silence says so, and not that it outlived its report. With no report it
 // owes the session, so the resume briefs it again.
 #[test]
 fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
-    let t = TempDir::new("t515-ended");
+    let t = stand::dir("t515-ended");
     let common = t.path().join("common");
     std::fs::create_dir_all(&common).unwrap();
     // a pid no process holds with this marker: ended
@@ -148,7 +96,7 @@ fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
         &common,
         &crate::dispatch::tests::no_env,
         "2026-12-14T09:31:00Z",
-        Path::new("/proc"),
+        &crate::dispatch::proc(),
     );
     assert_eq!(ends.len(), 2, "{ends:?}");
     let line = ends[0]["line"].as_str().unwrap();
@@ -161,11 +109,11 @@ fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
 // otherwise, or with no brief recorded, is left to the wake.
 #[test]
 fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
-    let t = TempDir::new("t515-restart");
+    let t = stand::dir("t515-restart");
     let common = t.path().join("common");
     std::fs::create_dir_all(&common).unwrap();
     let env = crate::dispatch::tests::no_env;
-    let proc = Path::new("/proc");
+    let proc = &crate::dispatch::proc();
     for (utc, event, f) in [
         (
             "2026-12-14T03:00:00Z",
@@ -201,32 +149,17 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
 }
 
 // A hand-in under the builder adds [`super::HANDING_IN_S`] to the bound, never an exemption from it, another `make` adds
-// [`l7r_lane::lane_wake::silent::MAKING_S`], and nothing adds none; read from stand-ins the test started.
+// [`l7r_lane::lane_wake::silent::MAKING_S`], and nothing adds none; read from described processes.
 #[test]
 fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob() {
-    let proc = Path::new("/proc");
-    let start = |script: &str| {
-        Command::new("bash")
-            .args(["-c", script])
-            .stdin(std::process::Stdio::null())
-            .spawn()
-            .unwrap()
-    };
-    let mut hand = start("exec -a builder-done sleep 300");
-    let mut make = start("exec -a /usr/bin/make sleep 300");
-    let read = |pid: u32, word: &str| {
-        let cmd = std::fs::read(proc.join(pid.to_string()).join("cmdline")).unwrap_or_default();
-        String::from_utf8_lossy(&cmd).starts_with(word)
-    };
-    assert!(within(
-        || read(hand.id(), "builder-done") && read(make.id(), "/usr/bin/make")
-    ));
+    let t = stand::dir("t515-extra");
+    let proc = &t.proc();
+    let under = |cmd: &[&str]| [stand::standing(&[cmd], "lane-1", t.path())];
     let got = (
-        super::extra(proc, &[hand.id()]),
-        super::extra(proc, &[make.id()]),
+        super::extra(proc, &under(&["builder-done", "300"])),
+        super::extra(proc, &under(&["/usr/bin/make", "300"])),
         super::extra(proc, &[]),
     );
-    let _ = (hand.kill(), make.kill(), hand.wait(), make.wait());
     let want = (
         super::HANDING_IN_S,
         l7r_lane::lane_wake::silent::MAKING_S,

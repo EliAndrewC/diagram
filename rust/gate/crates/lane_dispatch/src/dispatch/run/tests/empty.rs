@@ -9,8 +9,9 @@ use l7r_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
 use super::super::{ended, outlived, DISPATCHED, ENDED};
-use super::{moves_named, repo, Lingering};
+use super::{lingering, moves_named, repo};
 use crate::dispatch::builder::FIELD;
+use crate::dispatch::stand;
 use crate::{log, moves};
 
 const NAME: &str = "486 T12 (repair r526)";
@@ -61,12 +62,12 @@ fn a_report_written_before_its_builder_started_is_none_of_its_own() {
     // started after the report was written (a later clock than any test's now)
     let start = "2099-01-01T00:00:00Z";
     let late = "2099-01-01T01:00:00Z";
-    let c = Lingering::start("run-486-r526");
+    let c = lingering("run-486-r526");
     let out = t.path().join("1.log");
     dispatched(
         &common,
         start,
-        (NAME, c.0, "run-486-r526"),
+        (NAME, c, "run-486-r526"),
         &out.to_string_lossy(),
         &report,
     );
@@ -74,23 +75,23 @@ fn a_report_written_before_its_builder_started_is_none_of_its_own() {
     let made = outlived(
         &common,
         late,
-        Path::new("/proc"),
+        &crate::dispatch::proc(),
         crate::dispatch::reap::REAP_S,
     );
     assert!(made.is_empty(), "{made:?}");
-    let pid = u64::from(c.0);
-    drop(c);
-    assert!(super::within(|| !l7r_lane::lane_wake::agent::lives(
-        Path::new("/proc"),
+    let pid = u64::from(c);
+    stand::end(c);
+    assert!(!l7r_lane::lane_wake::agent::lives(
+        &crate::dispatch::proc(),
         pid,
         "run-486-r526"
-    )));
+    ));
     // its end: read as no report of its own, and it wakes
     let ends = ended(
         &common,
         &crate::dispatch::tests::no_env,
         late,
-        Path::new("/proc"),
+        &crate::dispatch::proc(),
     );
     assert_eq!(ends.len(), 2, "{ends:?}");
     let line = ends[0]["line"].as_str().unwrap();

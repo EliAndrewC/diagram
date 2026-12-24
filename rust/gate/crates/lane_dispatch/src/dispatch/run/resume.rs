@@ -34,7 +34,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_task_base::run_held;
 use serde_json::Value;
 
-use super::{dispatched, one_path, restart, started, RESUMES};
+use super::{dispatched, launch, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::finished;
 
@@ -161,7 +161,7 @@ pub(super) fn brief(
     // a repair's turn is held too, so that the path that filed it does not brief it meanwhile
     let _turn = super::repair_of(name).map(|r| one_path::turn(common, r, one_path::WAIT_S));
     // the task's briefing lock is held until its dispatch line is written, as `super::next` holds it
-    let briefing = run_held::briefing(common, name, std::process::id());
+    let briefing = launch::briefing(common, env, name, run_held::BRIEFS);
     // asked under the lock: a release, a hold or a stop of the task may have come just before it was taken
     if briefing.missed() {
         return Err(MISSED.to_owned());
@@ -229,8 +229,7 @@ pub(super) const MISSED: &str =
 // tree. None where the hold was lifted before the lock was taken, so that the task is briefed again as any other.
 fn set_aside(common: &Path, env: &dyn Fn(&str) -> Option<String>, d: &Value) -> Option<String> {
     let name = d["task"].as_str().unwrap_or_default();
-    let by = (std::process::id(), run_held::SETS_ASIDE);
-    let briefing = run_held::briefing_within(common, name, by, run_held::BRIEFING_WAIT_S);
+    let briefing = launch::briefing(common, env, name, run_held::SETS_ASIDE);
     if briefing.missed() {
         return hold(common, d).map(|why| format!("{why}; its tree still held - {MISSED}"));
     }

@@ -2,11 +2,8 @@
 // clean, and its end read as the session's stop; each refusal writes nothing. The whole path is in the lane's flow test
 // (`rust/gate/crates/lane/src/flow/tests/run_stop.rs`).
 
-use std::os::unix::process::CommandExt as _;
-use std::process::{Child, Command};
-
 use l7r_gate_core::Reply;
-use l7r_gate_task_base::run_held::{briefing, briefing_path};
+use l7r_gate_task_base::run_held::briefing_path;
 use l7r_lane::pool_hold;
 
 use super::super::super::stop::{cli, STOPPED};
@@ -25,12 +22,12 @@ fn stop_on(h: &Held, (task, reason): (&str, &str), proc: &Path, release: &str) -
     let shell = h.t.path().join("shell");
     let ran = h.t.path().join("ran");
     let script = format!("#!/bin/sh\necho \"$2\" >> '{}'\n{release}\n", ran.display());
-    l7r_gate_core::write_executable(&shell, &script);
+    stand::script(&shell, &script);
     let env = |k: &str| match k {
         "T" => Some(task.to_owned()),
         "F" => Some("477".to_owned()),
         "REASON" => Some(reason.to_owned()),
-        "LANE_RUN_STOP_TERM_S" => Some("0.4".to_owned()),
+        "LANE_RUN_STOP_TERM_S" => Some("0".to_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
@@ -38,35 +35,38 @@ fn stop_on(h: &Held, (task, reason): (&str, &str), proc: &Path, release: &str) -
 }
 
 fn stop(h: &Held, task: &str) -> Reply {
-    stop_on(h, (task, WHY), Path::new("/proc"), "exit 0")
+    stop_on(h, (task, WHY), &crate::dispatch::proc(), "exit 0")
 }
 
 fn ran(h: &Held) -> String {
     std::fs::read_to_string(h.t.path().join("ran")).unwrap_or_default()
 }
 
-// `script` run in `h`'s tree under the builder's marker, leading a group of its own as the runner starts one, once its `READY` has
-// run (a file `ready-<n>` beside the tree).
-fn process(h: &Held, n: u8, script: &str) -> Child {
-    let ready = h.t.path().join(format!("ready-{n}"));
-    let script = script.replace("READY", &format!("touch '{}'", ready.display()));
-    let child = Command::new("sh")
-        .args(["-c", &script])
-        .current_dir(&h.tree)
-        .env("L7R_LANE_AGENT", MARKER)
-        .process_group(0)
-        .spawn()
-        .unwrap();
-    assert!(within(|| ready.exists()));
-    child
-}
-
 // `h`'s builder at work as `pid`: its dispatch the last, the one before it read ended.
 fn at_work(h: &Held, pid: u32) {
-    let end = json!({"move": ENDED, "task": h.name, "agent_log": "/a/1.log", "owes": true});
-    log::append(&h.common, "2026-12-14T08:02:00Z", moves::MOVE, &end).unwrap();
-    let mv = json!({"move": DISPATCHED, "task": h.name, "run": RUN, "pid": pid, "agent_log": "/a/2.log", FIELD: h.tree.to_string_lossy(), "marker": MARKER, "report": h.report.to_string_lossy(), "cmd": h.cmd});
-    log::append(&h.common, "2026-12-14T08:03:00Z", moves::MOVE, &mv).unwrap();
+    Resumed::of(h).at_work(pid);
+}
+
+// What the dispatch of a builder of a [`Held`]'s task is written from, for a lock's holder to write it.
+struct Resumed {
+    common: PathBuf,
+    dispatch: Value,
+}
+
+impl Resumed {
+    fn of(h: &Held) -> Self {
+        let dispatch = json!({"move": DISPATCHED, "task": h.name, "run": RUN, "agent_log": "/a/2.log", FIELD: h.tree.to_string_lossy(), "marker": MARKER, "report": h.report.to_string_lossy(), "cmd": h.cmd});
+        let common = h.common.clone();
+        Self { common, dispatch }
+    }
+
+    fn at_work(&self, pid: u32) {
+        let end = json!({"move": ENDED, "task": self.dispatch["task"], "agent_log": "/a/1.log", "owes": true});
+        log::append(&self.common, "2026-12-14T08:02:00Z", moves::MOVE, &end).unwrap();
+        let mut mv = self.dispatch.clone();
+        mv["pid"] = json!(pid);
+        log::append(&self.common, "2026-12-14T08:03:00Z", moves::MOVE, &mv).unwrap();
+    }
 }
 
 fn refused(r: &Reply, why: &str) {
@@ -79,19 +79,13 @@ fn refused(r: &Reply, why: &str) {
 fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended() {
     let h = held("t49-stop", STATE);
     git(&h.tree, &["init", "-q"]);
-    let stands = l7r_base::poll::stands(h.t.path());
-    let deaf = format!("trap '' TERM; READY; while {stands}; do sleep 0.1; done");
-    let (mut builder, mut check) = (process(&h, 1, &deaf), process(&h, 2, "READY; sleep 30"));
-    at_work(&h, builder.id());
+    let begun = |script: &str| stand::shell(script, MARKER, &h.tree);
+    let builder = begun("trap '' TERM; sleep 300");
+    let check = begun("sleep 30");
+    at_work(&h, builder);
     let r = stop(&h, "T16");
-    let ended = [&mut builder, &mut check].map(|c| c.try_wait().unwrap().is_some());
-    // the test's own processes, whatever the asserts say
-    for c in [&mut builder, &mut check] {
-        let _ = c.kill();
-        let _ = c.wait();
-    }
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert_eq!(ended, [true, true]);
+    assert!(!stand::lives(builder, MARKER) && !stand::lives(check, MARKER));
     let lift = " freed. To offer it again: make pool-hold CLEAR=1 TASKS=\"477 T16\"";
     assert!(r.stdout.contains(lift), "{}", r.stdout);
     assert_eq!(ran(&h), "make builder-tree-release T=T16 F=477\n");
@@ -132,7 +126,7 @@ fn a_tree_with_changes_or_whose_release_is_refused_stays_held() {
     let h = held("t49-stop-unfreed", STATE);
     git(&h.tree, &["init", "-q"]);
     let no = "echo 'no slot' >&2; exit 1";
-    let r = stop_on(&h, ("T16", WHY), Path::new("/proc"), no);
+    let r = stop_on(&h, ("T16", WHY), &crate::dispatch::proc(), no);
     let kept = "still held - its release refused: no slot";
     assert!(r.stdout.contains(kept), "{}", r.stdout);
 }
@@ -194,16 +188,13 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
 fn a_stop_waits_for_a_resume_under_way_and_ends_the_builder_it_started() {
     let h = held("t49-stop-resumed", STATE);
     git(&h.tree, &["init", "-q"]);
-    let lock = briefing(&h.common, "477 T16", 4343);
-    let r = std::thread::scope(|s| {
-        let r = s.spawn(|| stop(&h, "T16"));
-        std::thread::sleep(std::time::Duration::from_millis(400));
-        assert!(moves_named(&h.common, STOPPED).is_empty());
+    let resumed = Resumed::of(&h);
+    h.t.held_lock(0, 1, move || {
+        assert!(moves_named(&resumed.common, STOPPED).is_empty());
         // the resume's builder, gone by the time the stop reads it
-        at_work(&h, 2_000_000_000);
-        drop(lock);
-        r.join().unwrap()
+        resumed.at_work(2_000_000_000);
     });
+    let r = stop(&h, "T16");
     assert_eq!(r.code, 0, "{}", r.stderr);
     let s = moves_named(&h.common, STOPPED);
     assert_eq!(s[0]["agent_log"], "/a/2.log");

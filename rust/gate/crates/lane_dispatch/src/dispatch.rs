@@ -253,20 +253,34 @@ fn start_with(
     };
     let mut command = Command::new(program);
     account.apply(&mut command);
-    let mut child = command
+    command
         .args(args)
         .current_dir(tree)
         .env(ENV, batch)
         .stdin(stdin)
         .stdout(out)
         .stderr(err)
-        .process_group(0)
-        .spawn()
-        .map_err(|e| format!("{program} could not start: {e}"))?;
+        .process_group(0);
+    let unstarted = |e: std::io::Error| format!("{program} could not start: {e}");
+    #[cfg(test)]
+    if let Some(begun) = stand::launched(&command, &file) {
+        let pid = begun.map_err(unstarted)?;
+        return Ok(Sent { pid, log: file });
+    }
+    let mut child = command.spawn().map_err(unstarted)?;
     let pid = child.id();
     std::thread::spawn(move || child.wait());
-    settle(Path::new("/proc"), pid, batch);
+    settle(&proc(), pid, batch);
     Ok(Sent { pid, log: file })
+}
+
+// The `/proc` the agents' processes are read from: the kernel's, or in a test the described one in force on its thread (`stand`).
+pub(crate) fn proc() -> PathBuf {
+    #[cfg(test)]
+    if let Some(described) = stand::proc() {
+        return described;
+    }
+    PathBuf::from("/proc")
 }
 
 // The file beside output file `out` that an agent's stderr goes to (`<out>.err`). `claude -p` can write a warning to stderr
@@ -367,5 +381,7 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     made
 }
 
+#[cfg(test)]
+pub(crate) mod stand;
 #[cfg(test)]
 mod tests;

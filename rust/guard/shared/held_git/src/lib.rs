@@ -228,6 +228,13 @@ fn between(words: &[&str]) -> bool {
     )
 }
 
+// Where `at` lies under `repo`'s top. Asked in the git directory, or by it, a path is read from the top itself.
+fn from_top(repo: &Repo, at: &Path) -> String {
+    let from = at.strip_prefix(&repo.top).ok();
+    let from = from.filter(|_| !at.starts_with(&repo.common));
+    from.map_or(String::new(), |f| f.to_string_lossy().into_owned())
+}
+
 // The answer of `repos` to `words` asked in `at`, git's own `options` before them.
 fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> Said {
     let sub = words[0];
@@ -266,8 +273,7 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
     let ours = trees.into_iter().flatten();
     let ours = ours.filter(|(common, ..)| *common == repo.common);
     repo.trees = ours.map(|(_, top, head)| (top, head)).collect();
-    let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
-    let from = from.to_string_lossy().into_owned();
+    let from = from_top(repo, at);
     repo.failing = options
         .iter()
         .filter_map(|o| o.strip_prefix("merge.")?.strip_suffix(".driver=false"))
@@ -415,9 +421,7 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         let Some(repo) = innermost(repos, at) else {
             return outside();
         };
-        // a git directory asked from lies outside the files
-        let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
-        let from = from.to_string_lossy().into_owned();
+        let from = from_top(repo, at);
         match words[0] {
             "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
             "cat-file" => said(repo.batch_check(input)),

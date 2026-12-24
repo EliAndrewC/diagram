@@ -357,6 +357,8 @@ impl Repo {
         let w = Words::of(&rest);
         let names = w.has("-l") || w.has("-lF") || w.has("-q");
         let (h, about) = (w.has("-h"), w.has("-A1"));
+        // the matches alone (`-o`) are asked for one pattern, with no file's name
+        let alone = w.has("-o");
         let (mut words, mut paths) = (&w.free[..], &w.paths[..]);
         if patterns.is_empty() {
             if words.is_empty() {
@@ -379,8 +381,10 @@ impl Repo {
         let plain = |p: &&str| !p.contains(['.', '*', '[', ']', '^', '$', '\\']);
         let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
         let known = by != w.has("-E") && !(h && names) && (h || !about);
+        let known = known && (!alone || (h && !by && !about && patterns.len() == 1));
         assert!(known, "the test's git in memory greps so: {args:?}");
         let holds = holding(&w, by, &patterns);
+        let only = alone.then(|| extended::built(patterns[0]));
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
         for (path, text) in &*limited(&tree, &specs) {
@@ -389,6 +393,11 @@ impl Repo {
                 continue;
             }
             let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
+            if alone {
+                let found = lines.flat_map(|(l, _)| only.iter().flat_map(|re| re.find_iter(l)));
+                out.extend(found.map(|m| m.unwrap().as_str().to_owned()));
+                continue;
+            }
             if names {
                 out.extend(lines.next().map(|_| format!("{before}{path}")));
                 continue;

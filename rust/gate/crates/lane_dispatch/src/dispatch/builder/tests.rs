@@ -2,10 +2,7 @@
 // marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
 // gate's end; and a builder that ended with nothing handed in written again unmoved, once. No real `claude` is ever started.
 
-use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::time::Duration;
 
 use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::take_unread;
@@ -16,6 +13,7 @@ use super::{
     appended, brief, command, defer, deferred, descendants, ended_for, mend, owe, prompt, ride,
     send, stop, stranded, wake, Appended, CLAIMED, DEFERRED, FIELD, SHELL,
 };
+use crate::dispatch::stand::{self, git, Stand};
 use crate::dispatch::PROGRAM;
 use crate::log;
 
@@ -25,32 +23,11 @@ const BY: By = By {
     utc: "2026-12-03T12:00:00Z",
 };
 
-// A git repository at a scratch directory, one commit made: the directory, its common directory and that commit.
-fn repo(tag: &str) -> (TempDir, PathBuf, String) {
-    let t = TempDir::new(tag);
-    let git = |args: &[&str]| {
-        let o = Command::new("git")
-            .arg("-C")
-            .arg(t.path())
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
-        String::from_utf8_lossy(&o.stdout).trim().to_owned()
-    };
-    git(&["init", "-q"]);
-    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
-    let base = git(&["rev-parse", "HEAD"]);
-    let common = t.path().join(".git");
+// A described repository at a scratch directory, one commit made: the stand, its common directory and that commit.
+fn repo(tag: &str) -> (Stand, PathBuf, String) {
+    let (t, common) = stand::repo(tag);
+    let base = git(t.path(), &["rev-parse", "HEAD"]);
     (t, common, base)
-}
-
-// Whether `done` holds within five seconds, asked every 20 ms.
-fn within(done: impl Fn() -> bool) -> bool {
-    (0..250).any(|_| {
-        std::thread::sleep(Duration::from_millis(20));
-        done()
-    })
 }
 
 // The brief's command a test runs in `make builder-brief`'s place: a block whose marker names `tree`.
@@ -124,7 +101,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
     );
@@ -162,12 +139,8 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     // the moved line wakes nothing, and the builder runs in its pool tree with the batch's marker on the pinned prompt
     assert!(take_unread(&common).is_empty());
     let want = format!("started lane-9 in {}: BUILDER-BRIEF 468 T5", tree.display());
-    assert!(within(
-        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
-    ));
-    let _ = Command::new("kill")
-        .arg(built.sent.pid.to_string())
-        .status();
+    assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want)));
+    stand::end(built.sent.pid);
     assert!(ended_for(&log::read(&common).to_vec(), "lane-9", "r7"));
     assert!(!ended_for(&log::read(&common).to_vec(), "lane-9", "r8"));
     // a refused brief: the line unmoved, the session's, and the repair no longer held
@@ -177,11 +150,9 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     assert!(!deferred(&common, ("lane-9", "r8")));
     // a start that fails once the brief claimed its tree: the line unmoved, naming that tree and why; r7's builder is gone first,
     // so that no live builder works the tree
-    let proc = Path::new("/proc");
+    let proc = &crate::dispatch::proc();
     let pid = u64::from(built.sent.pid);
-    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
-        proc, pid, "lane-9"
-    )));
+    assert!(!l7r_lane::lane_wake::agent::lives(proc, pid, "lane-9"));
     let gone = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let failed = owe(&common, &gone, ("lane-9", "r9"), &cmd, "lane: r9").unwrap();
     assert_eq!(failed, None);
@@ -274,20 +245,11 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     let found = stranded(&common, &proc);
     assert_eq!(found.len(), 1);
     assert_eq!(found[0]["repair"], "r7");
-    let git = |args: &[&str]| {
-        Command::new("git")
-            .arg("-C")
-            .arg(t.path())
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap()
-    };
     // a commit at the ref: the builder handed in, nothing to wake
-    git(&["commit", "-q", "--allow-empty", "-m", "fix"]);
-    git(&["update-ref", "refs/l7r/batch/lane-9", "HEAD"]);
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "fix"]);
+    git(t.path(), &["update-ref", "refs/l7r/batch/lane-9", "HEAD"]);
     assert!(stranded(&common, &proc).is_empty());
-    git(&["update-ref", "refs/l7r/batch/lane-9", &base]);
+    git(t.path(), &["update-ref", "refs/l7r/batch/lane-9", &base]);
     let made = wake(&common, "2026-12-03T10:30:00Z", &proc);
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["move"], "woke");
@@ -418,7 +380,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     at(
         "2026-12-03T10:00:00Z",
         "fixup",
-        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/heads/master"}),
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/heads/main"}),
     );
     at(
         "2026-12-03T10:01:00Z",
@@ -456,16 +418,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     fake(&proc, 5001, 5000, marker, "make builder-done T=r7 F=468");
     assert_eq!(appended(&common, &proc, key), Appended::Rides);
     // its hand-in arrived at the batch's ref (the ref moved past the `fixup` line's base)
-    let git = |args: &[&str]| {
-        Command::new("git")
-            .arg("-C")
-            .arg(t.path())
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
-    };
-    git(&["commit", "-q", "--allow-empty", "-m", "fix"]);
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "fix"]);
     fake(&proc, 5001, 5000, marker, "make builder-checks");
     assert_eq!(appended(&common, &proc, key), Appended::Rides);
 }
@@ -485,40 +438,6 @@ fn the_processes_under_a_builder_are_read_by_their_parents() {
     under.sort_unstable();
     assert_eq!(under, [11, 12]);
     assert!(descendants(&t.path().join("none"), 10).is_empty());
-}
-
-// [`stop`] ends a process and its group; nothing named, nothing sent.
-#[test]
-fn a_stop_ends_the_builder_s_group() {
-    stop(&[]);
-    let mut child = Command::new("sleep")
-        .arg("30")
-        .process_group(0)
-        .spawn()
-        .unwrap();
-    stop(&[child.id()]);
-    let status = child.wait().unwrap();
-    assert!(!status.success());
-}
-
-// [`stop`] starts no process, since at the container's process limit none can start: the group's member that is not its leader is
-// ended too, and a pid no `i32` holds sends nothing.
-#[test]
-fn a_stop_starts_no_process_and_ends_the_group_s_members() {
-    let mut leader = Command::new("sleep")
-        .arg("30")
-        .process_group(0)
-        .spawn()
-        .unwrap();
-    let mut member = Command::new("sleep")
-        .arg("30")
-        .process_group(i32::try_from(leader.id()).unwrap())
-        .spawn()
-        .unwrap();
-    stop(&[u32::MAX]);
-    stop(&[leader.id()]);
-    assert!(!leader.wait().unwrap().success());
-    assert!(!member.wait().unwrap().success());
 }
 
 // A trivial finding folded by one batch's fix-up check is in the list to mend of the next fix-up, another batch's, with its text.
@@ -548,19 +467,15 @@ fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone(
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\nexec sleep 30\n");
+    stand::script(&stub, "#!/bin/sh\ncat\nexec sleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let built = owe(&common, &env, ("lane-130", "r9"), &block_of(&tree), line)
         .unwrap()
         .unwrap();
-    assert!(within(
-        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
-    ));
-    let _ = Command::new("kill")
-        .arg(built.sent.pid.to_string())
-        .status();
+    assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want)));
+    stand::end(built.sent.pid);
     let log = tier_review::read(&common);
     let handed: Vec<_> = log.iter().filter(|l| l["event"] == "folded-to").collect();
     assert_eq!(handed.len(), 1);
@@ -577,7 +492,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\nprintf '%s\\n' \"$@\" END\nexec sleep 30\n",
     );
@@ -590,19 +505,15 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
         _ => None,
     };
     let built = send(&common, &env, ("lane-9", "r7"), &block_of(&tree), &[]).unwrap();
-    assert!(within(
-        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.lines().any(|l| l == "END"))
-    ));
-    let _ = Command::new("kill")
-        .arg(built.sent.pid.to_string())
-        .status();
+    assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.lines().any(|l| l == "END")));
+    stand::end(built.sent.pid);
     // r7's stub gone before r8 is sent into the same tree, else the launch is refused as a second builder there
     let pid = u64::from(built.sent.pid);
-    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
-        Path::new("/proc"),
+    assert!(!l7r_lane::lane_wake::agent::lives(
+        &crate::dispatch::proc(),
         pid,
         "lane-9"
-    )));
+    ));
     let argv: Vec<String> = std::fs::read_to_string(&built.sent.log)
         .unwrap()
         .lines()
@@ -619,12 +530,8 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     std::fs::create_dir_all(user.parent().unwrap()).unwrap();
     std::fs::write(&user, "x\n").unwrap();
     let built = send(&common, &env, ("lane-9", "r8"), &block_of(&tree), &[]).unwrap();
-    assert!(within(
-        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.lines().any(|l| l == "END"))
-    ));
-    let _ = Command::new("kill")
-        .arg(built.sent.pid.to_string())
-        .status();
+    assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.lines().any(|l| l == "END")));
+    stand::end(built.sent.pid);
     let argv: Vec<String> = std::fs::read_to_string(&built.sent.log)
         .unwrap()
         .lines()
@@ -695,7 +602,7 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\nsleep 30\n");
+    stand::script(&stub, "#!/bin/sh\ncat >/dev/null\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let marker = t.path().join("briefed");

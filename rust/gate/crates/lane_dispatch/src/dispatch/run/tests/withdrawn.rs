@@ -2,12 +2,10 @@
 // frees the builder's tree, so a builder left its report's 900 s grace would live on in a tree the runner hands out again. The
 // pid is a stand-in this test started itself.
 
-use std::path::Path;
-
 use l7r_gate_core::record::repo::utc_now;
 use serde_json::json;
 
-use super::{repo, within, Lingering};
+use super::{lingering, repo};
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::reap::{REAP, REAP_S};
 use crate::dispatch::run::{outlived, DISPATCHED, WITHDRAWN};
@@ -17,13 +15,13 @@ use crate::{log, moves};
 #[test]
 fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() {
     let (t, common) = repo("t693-withdrawn");
-    let proc = Path::new("/proc");
-    let a = Lingering::start("run-477-T687");
+    let proc = &crate::dispatch::proc();
+    let a = lingering("run-477-T687");
     let out = t.path().join("687.log");
     let reports = common.join("l7r-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let report = reports.join("477-T687.md");
-    let mv = json!({"move": DISPATCHED, "task": "477 T687", "run": "u", "pid": a.0, "agent_log": out.to_string_lossy(), FIELD: "/pool/b2", "marker": "run-477-T687", "report": report.to_string_lossy()});
+    let mv = json!({"move": DISPATCHED, "task": "477 T687", "run": "u", "pid": a, "agent_log": out.to_string_lossy(), FIELD: "/pool/b2", "marker": "run-477-T687", "report": report.to_string_lossy()});
     log::append(&common, "2026-12-17T03:30:00Z", moves::MOVE, &mv).unwrap();
     let pool = common.join(l7r_base::names::POOL_LOG);
     let line = |utc: &str, tree: &str| {
@@ -43,30 +41,30 @@ fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() 
     text.push_str(&line(&now, "/pool/b2"));
     std::fs::write(&pool, text).unwrap();
     // the clock read in whole seconds: one past the report's write
-    std::thread::sleep(std::time::Duration::from_millis(1100));
-    let made = outlived(&common, &utc_now(), proc, REAP_S);
+    let after = l7r_base::iso::utc(l7r_base::iso::parse(&utc_now()).unwrap() as u64 + 2);
+    let made = outlived(&common, &after, proc, REAP_S);
     assert_eq!(made.len(), 1, "{made:?}");
     let got = (
         made[0]["move"].clone(),
         made[0]["pid"].clone(),
         made[0]["why"].clone(),
     );
-    assert_eq!(got, (json!(REAP), json!(a.0), json!(WITHDRAWN)));
-    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
+    assert_eq!(got, (json!(REAP), json!(a), json!(WITHDRAWN)));
+    assert!(!l7r_lane::lane_wake::agent::lives(
         proc,
-        u64::from(a.0),
+        u64::from(a),
         "run-477-T687"
-    )));
+    ));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_withdrawn_builder_whose_report_is_unwritten_keeps_its_grace() {
     let (t, common) = repo("t693-unreported");
-    let proc = Path::new("/proc");
-    let a = Lingering::start("run-477-T688");
+    let proc = &crate::dispatch::proc();
+    let a = lingering("run-477-T688");
     let report = common.join("l7r-reports/477-T688.md");
-    let mv = json!({"move": DISPATCHED, "task": "477 T688", "run": "u", "pid": a.0, "agent_log": t.path().join("o.log").to_string_lossy(), FIELD: "/pool/b3", "marker": "run-477-T688", "report": report.to_string_lossy()});
+    let mv = json!({"move": DISPATCHED, "task": "477 T688", "run": "u", "pid": a, "agent_log": t.path().join("o.log").to_string_lossy(), FIELD: "/pool/b3", "marker": "run-477-T688", "report": report.to_string_lossy()});
     log::append(&common, "2026-12-17T03:30:00Z", moves::MOVE, &mv).unwrap();
     let w = json!({"utc": utc_now(), "event": "withdrawn", "tree": "/pool/b3"});
     std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{w}\n")).unwrap();
@@ -74,8 +72,7 @@ fn a_withdrawn_builder_whose_report_is_unwritten_keeps_its_grace() {
     assert!(outlived(&common, &utc_now(), proc, REAP_S).is_empty());
     assert!(l7r_lane::lane_wake::agent::lives(
         proc,
-        u64::from(a.0),
+        u64::from(a),
         "run-477-T688"
     ));
-    drop(a);
 }

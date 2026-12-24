@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use super::{held, moves_named, pool, swept, within, Held, DISPATCHED, RUN};
+use super::{held, moves_named, pool, swept, Held, DISPATCHED, RUN};
 
 pub(super) const GREEN: &str = "builder-checks\\t0\\t2026-12-19T17:29:36Z\\t";
 pub(super) const WHERE: &str = "\\t/k/1.log\\tmake builder-checks '\\''CRATE=b a'\\''\\n";
@@ -24,7 +24,7 @@ fn told(h: &Held) -> String {
     assert_eq!(d.len(), 2, "{d:?}");
     let out = PathBuf::from(d[1]["agent_log"].as_str().unwrap());
     let read = || std::fs::read_to_string(&out).unwrap_or_default();
-    assert!(within(|| read().contains("RESUME:")));
+    assert!(read().contains("RESUME:"));
     let all = read();
     let line = all.lines().find(|l| l.starts_with("LAST CHECK:"));
     line.unwrap_or_default().to_owned()

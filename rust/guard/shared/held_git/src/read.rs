@@ -117,8 +117,8 @@ pub(super) fn about(w: &Words) -> usize {
     asked.map_or(3, |n| n.parse().unwrap())
 }
 
-// A change's row in `--numstat`. A rename's, which git words in a form of its own, is not known here.
-pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+// The lines that came and the lines that left in a change. A rename's row, which git words in a form of its own, is not known here.
+fn turned(c: &Change, a: &Tree, b: &Tree) -> (usize, usize) {
     assert!(c.how != 'R', "the test's git in memory counts no rename");
     let text = |t: Option<&String>| t.cloned().unwrap_or_default();
     let (was, now) = (text(a.get(&c.old)), text(b.get(&c.path)));
@@ -126,7 +126,47 @@ pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
     let runs = runs(&was, &now);
     let left: usize = runs.iter().map(|(left, _)| left.len()).sum();
     let came: usize = runs.iter().map(|(_, came)| came.len()).sum();
+    (came, left)
+}
+
+// A change's row in `--numstat`.
+pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+    let (came, left) = turned(c, a, b);
     format!("{came}\t{left}\t{}", c.path)
+}
+
+// `--stat` of the changes `found`: a row a file, then their sum. A change too long for git's 80 columns, which it draws to scale, is not
+// known here.
+fn stat(found: &[Change], a: &Tree, b: &Tree) -> String {
+    let rows: Vec<_> = found.iter().map(|c| (&c.path, turned(c, a, b))).collect();
+    let name = rows.iter().map(|(p, _)| p.len()).max().unwrap_or(0);
+    let most = rows.iter().map(|(_, (came, left))| came + left).max();
+    let most = most.unwrap_or(0);
+    let digits = most.to_string().len();
+    let fits = name + digits + most + 5 <= 80;
+    assert!(fits, "the test's git in memory draws no such --stat");
+    let mut out: Vec<String> = rows
+        .iter()
+        .map(|(path, (came, left))| {
+            let marks = "+".repeat(*came) + &"-".repeat(*left);
+            let row = format!(" {path:name$} | {:digits$} {marks}", came + left);
+            row.trim_end().to_owned()
+        })
+        .collect();
+    if !rows.is_empty() {
+        let came: usize = rows.iter().map(|(_, (came, _))| came).sum();
+        let left: usize = rows.iter().map(|(_, (_, left))| left).sum();
+        let many = |n: usize| if n == 1 { "" } else { "s" };
+        let mut sum = format!(" {} file{} changed", rows.len(), many(rows.len()));
+        if came > 0 || left == 0 {
+            sum += &format!(", {came} insertion{}(+)", many(came));
+        }
+        if left > 0 || came == 0 {
+            sum += &format!(", {left} deletion{}(-)", many(left));
+        }
+        out.push(sum);
+    }
+    out.join("\n")
 }
 
 // One file's part of a patch, `around` lines shown on each side of a change.
@@ -297,6 +337,9 @@ impl Repo {
         }
         if w.has("--quiet") {
             return fails(i32::from(!found.is_empty()));
+        }
+        if w.has("--stat") {
+            return said(stat(&found, &a, &b));
         }
         let gap = if w.has("-z") { '\0' } else { '\t' };
         let each: Vec<String> = found

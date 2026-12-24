@@ -10,6 +10,7 @@ use l7r_lane::lane_log::{lines_of, mooted};
 use serde_json::{json, Value};
 
 use super::sweep;
+use crate::dispatch::stand;
 
 const NOW: &str = "2026-12-02T12:00:00Z";
 const REFS: [&str; 2] = ["refs/l7r/done/463-T115", "refs/l7r/done/468-T55"];
@@ -179,55 +180,12 @@ fn an_ended_batch_s_carried_fix_up_kept_on_a_task_branch_is_closed_moot() {
     assert_eq!(w.lane().last().unwrap()["move"], "moot");
 }
 
-// A stand-in for a headless agent that will not exit, as when a Stop hook's waiter holds it open: `sh` with a child `sleep` under it,
-// in a process group of its own, the batch's marker on it, reaped by a thread so its end reads as ended. The test kills it itself at
-// its end, whatever the sweep did.
-fn lingering(batch: &str) -> std::process::Child {
-    use std::os::unix::process::CommandExt as _;
-    std::process::Command::new("sh")
-        .args(["-c", "sleep 300 & wait"])
-        .env(l7r_lane::lane_wake::agent::ENV, batch)
-        .stdin(std::process::Stdio::null())
-        .process_group(0)
-        .spawn()
-        .unwrap()
-}
-
-// Whether `done` holds within 5 s, asked every 20 ms. Each line is reached on the passing path too, so the batch gate's coverage never
-// reads a timeout's own line as unreached.
-fn within_5s(done: impl Fn() -> bool) -> bool {
-    let start = std::time::Instant::now();
-    let mut held = false;
-    let _ = (0..=250).any(|_| {
-        held = done();
-        let late = start.elapsed() >= std::time::Duration::from_secs(5);
-        let pause = if held || late { 0 } else { 20 };
-        std::thread::sleep(std::time::Duration::from_millis(pause));
-        held || late
-    });
-    held
-}
-
-// The lingering agent's group killed whether or not the sweep ended it (a no-op where it did), before its waiter is joined. It is one
-// line, so no arm of the test is left unreached while it passes.
-fn end_group(pid: u32) {
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
-}
-
 // The runner's tier-cycle agent whose reply was recorded hours ago, its process still alive: the sweep ends it and logs the reap.
 #[test]
 fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() {
-    let t = TempDir::new("t05-reap-red");
+    let t = stand::dir("t05-reap-red");
     let common = t.path().join(".git");
-    let child = lingering("lane-224");
-    let pid = child.id();
-    let mut child = child;
-    let waiter = std::thread::spawn(move || {
-        let _ = child.wait();
-    });
+    let pid = stand::lingering("lane-224");
     let lane = [
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-224", "changes": ["a"]}),
         json!({"utc": "2026-12-06T04:09:00Z", "event": "owed", "batch": "lane-224", "line": "lane: batch lane-224 waits - its tier review is owed", "review": "/r/lane-224.md", "moved": true, "pid": pid, "agent_log": "/no/such/lane-224.log"}),
@@ -235,16 +193,8 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
     put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
     let reply = json!({"utc": "2026-12-06T04:30:00Z", "event": "reviewed", "batch": "lane-224"});
     put(t.path(), ".git/l7r-lane/findings.jsonl", &lines(&[reply]));
-    let alive =
-        |p: u32| l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-224");
-    // Its marker is readable only once the exec is done; read at once, it races the spawn.
-    assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
-    let ended = within_5s(|| !alive(pid));
-    // Ended here by the test's own child's pid, for the case where the sweep left it alive.
-    end_group(pid);
-    let _ = waiter.join();
-    assert!(ended, "the agent still lives after the sweep: {made:?}");
+    assert!(!stand::lives(pid, "lane-224"), "{made:?}");
     let reap = made.iter().find(|l| l["move"] == "reap").unwrap();
     assert_eq!(reap["pid"], pid);
     assert_eq!(reap["batch"], "lane-224");
@@ -253,28 +203,17 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
 // A runner agent whose batch has ended (landed), its reply never recorded, lingers on: the sweep ends it too.
 #[test]
 fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
-    let t = TempDir::new("t05-reap-red-ended");
+    let t = stand::dir("t05-reap-red-ended");
     let common = t.path().join(".git");
-    let mut child = lingering("lane-225");
-    let pid = child.id();
-    let waiter = std::thread::spawn(move || {
-        let _ = child.wait();
-    });
+    let pid = stand::lingering("lane-225");
     let lane = [
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-225", "changes": ["a"]}),
         json!({"utc": "2026-12-06T04:09:00Z", "event": "owed", "batch": "lane-225", "line": "lane: batch lane-225 waits - its tier review is owed", "review": "/r/lane-225.md", "moved": true, "pid": pid, "agent_log": "/no/such/lane-225.log"}),
         json!({"utc": "2026-12-06T05:00:00Z", "event": "landed", "batch": "lane-225", "landed": ["a"]}),
     ];
     put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
-    let alive =
-        |p: u32| l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-225");
-    // Its marker is readable before the sweep asks for it: read before the exec, the sweep would pass it over.
-    assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
-    let ended = within_5s(|| !alive(pid));
-    end_group(pid);
-    let _ = waiter.join();
-    assert!(ended, "the agent still lives after the sweep: {made:?}");
+    assert!(!stand::lives(pid, "lane-225"), "{made:?}");
     let reaped = made.iter().any(|l| l["move"] == "reap" && l["pid"] == pid);
     assert!(reaped, "{made:?}");
 }

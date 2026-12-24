@@ -52,7 +52,7 @@ pub fn start(
 ) -> Result<Sent, Unstarted> {
     let _turn = l7r_gate_task_tree::builder_tree::lock(common, TRIES);
     let file = launched::path(common);
-    if let Some((w, at)) = working(&file, Path::new("/proc"), tree) {
+    if let Some((w, at)) = working(&file, &super::proc(), tree) {
         return Err(Unstarted::Worked(w, at));
     }
     let sent = super::start_fed(common, tree, marker, cmd, (prompt, account))
