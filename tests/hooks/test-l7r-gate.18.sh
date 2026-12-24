@@ -91,10 +91,10 @@ fresh() { [ $(($(date +%s) - $(stat -c %Y "$own"))) -lt 30 ]; }
 until_ fresh; is "a waiter keeps its ticket fresh" 0 $?
 
 # 6. a build that leaves the line takes its ticket with it
-leave() { [ -e "$TMP/leave" ] && BUILD_SLOT_OUT=left; }
-( BUILD_SLOT_LEAVE=leave L7R_BUILD_SLOT_POLL=0.02; _build_slot_join "$S" "" "" "$TMP" 2> /dev/null; echo "${BUILD_SLOT_OUT:-}" > "$TMP/left" ) 8>&- & left=$!
+tool_store_settled() { [ -e "$TMP/leave" ]; }
+( BUILD_SLOT_STORE=1 L7R_BUILD_SLOT_POLL=0.02; _build_slot_join "$S" "" "" "$TMP" 2> /dev/null; echo "${BUILD_SLOT_OUT:-}" > "$TMP/left" ) 8>&- & left=$!
 until_ stand 2; : > "$TMP/leave"; wait "$left"
-is "left with no ticket behind" "left 1" "$(cat "$TMP/left") $(tickets)"
+is "left with no ticket behind" "1 1" "$(cat "$TMP/left") $(tickets)"
 exec 8>&-; wait "$pid"
 
 # 7. a long build's ticket holds back no critical build and no builder's gate build

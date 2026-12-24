@@ -1,29 +1,8 @@
-// What a hand-in builds: it starts the shared build of the tip it made, and compiles nothing of its own work.
+// What a hand-in builds: nothing of its own work.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, STAGING};
-
-// A hand-in that moves `staging` starts the look that builds its tools into the store, once, at the tip it left, so that a repair's tree
-// made there finds them instead of building them itself.
-#[test]
-fn a_hand_in_starts_the_shared_build_of_staging_s_new_tip() {
-    let w = World::new("flow-hand-in-tools-look");
-    let looks = w.common.join("looks");
-    put(
-        &w.coordinator,
-        "scripts/hooks/lib/tool-source.sh",
-        &format!(
-            "echo \"$1 $(git -C \"$2\" rev-parse staging)\" >> '{}'\n",
-            looks.display()
-        ),
-    );
-    put(&w.common, l7r_gate_land_base::tools_look::STAND_IN, "");
-    put(&w.tree, "rust/a/src/new.rs", "fn new() {}\n");
-    handed(&w.hand_in());
-    let said = std::fs::read_to_string(&looks).unwrap();
-    assert_eq!(said, format!("check {}\n", w.tip(STAGING)));
-}
 
 // A hand-in compiles nothing of its work: `staging` renamed a function that the work's new code calls, and the hand-in goes on. Such a
 // pair is the promotion's to refuse.
