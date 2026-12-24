@@ -67,7 +67,7 @@ impl World {
         &self,
         repair: &str,
         units: &[String],
-        brought: Result<PathBuf, String>,
+        brought: &Result<PathBuf, String>,
         code: &dyn Fn(&str) -> i32,
     ) -> (Vec<String>, Value) {
         let ran = RefCell::new(Vec::new());
@@ -152,20 +152,20 @@ fn a_develop_repair_green_on_the_tip_is_closed_on_the_run_and_one_red_there_is_o
     let r = w.filed(&units);
     let here = || Ok(w.dir.path().to_path_buf());
     // red at the first: the builder's line stands
-    let (ran, line) = w.owed(&r, &units, here(), &|_| 2);
+    let (ran, line) = w.owed(&r, &units, &here(), &|_| 2);
     assert_eq!(ran, [RUN]);
     assert_eq!(
         (&line["line"], &line["info"]),
         (&json!("red"), &json!(null))
     );
-    let (ran, line) = w.owed(&r, &units, here(), &|_| 0);
+    let (ran, line) = w.owed(&r, &units, &here(), &|_| 0);
     assert_eq!(ran, [RUN]);
     assert_eq!(line["info"], true, "{line}");
     let pool = log::pool(&w.common());
     let moot = pool.iter().find(|l| l["event"] == "moot").unwrap();
     assert_eq!(moot["on_main"][0]["on"], "staging");
     // answered already, so the moot is refused and the line is written as it was given
-    let (_, line) = w.owed(&r, &units, here(), &|_| 0);
+    let (_, line) = w.owed(&r, &units, &here(), &|_| 0);
     assert_eq!(line["info"], json!(null));
 }
 
@@ -174,12 +174,12 @@ fn a_taken_turn_or_a_tree_that_cannot_be_read_runs_nothing() {
     let w = world("tip-turn", PANIC);
     let units = words(&[TEST]);
     let r = w.filed(&units);
-    let (ran, line) = w.owed(&r, &units, Err("no tree".to_owned()), &|_| 0);
+    let (ran, line) = w.owed(&r, &units, &Err("no tree".to_owned()), &|_| 0);
     assert_eq!((ran.len(), &line["info"]), (0, &json!(null)));
     let nowhere = l7r_base::tempdir::TempDir::new("tip-nowhere");
-    let (ran, _) = w.owed(&r, &units, Ok(nowhere.path().to_path_buf()), &|_| 0);
+    let (ran, _) = w.owed(&r, &units, &Ok(nowhere.path().to_path_buf()), &|_| 0);
     assert!(ran.is_empty());
-    let (ran, _) = w.owed(&r, &words(&["docs/a.md"]), Err(String::new()), &|_| 0);
+    let (ran, _) = w.owed(&r, &words(&["docs/a.md"]), &Err(String::new()), &|_| 0);
     assert!(ran.is_empty());
     // the run list briefs it now
     let turn = one_path::turn(&w.common(), &r, 0.0);
