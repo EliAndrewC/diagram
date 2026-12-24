@@ -44,3 +44,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T68 [kind: docs/tooling] audit entries or covers: lines owed for mechanisms on develop that no entry names, which the next develop-to-main landing's audit-register check refuses (523 T09's replay, 2026-12-24): .claude/agents/builder-step-check.md, make _doc-checks, CLOCK_SLACK_S (task_base/src/run_held.rs), FILING_WAIT_DAYS (land_filing/src/file_staged/own_passes.rs), SAMPLED_S (checks/src/checks/builder_steps/cost.rs), SYNC_BOUND_S (rust/guard/upkeep/src/guards/clone_sync_hooks.rs), and the measurement docs/records/measurements/2026-12-22/501-t91-hand-in-turns/
       research: rendering
+- [ ] T69 [bugfix] [kind: local/tooling] a script written and run from the shell that edits a guard's crate (rust/guard/shared/held_git, 491 T56, 2026-12-24) passes the guard-edit check with no GUARD_EDIT_OK: the check reads the command's words, not what the script it starts writes; it judges the tree's change after the command instead, or the script's text where it stands in the call
+      research: rendering
