@@ -54,3 +54,10 @@ The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: h
 
 A hand edit answers a checklist of its own, apart from the one a planned task answers. `docs/process/hand-edit-checklist.md` (v1, the same day) holds nine questions; the session's filing script for hand fixes refuses one that has no answers beside it.
 **The reviewer's look**: whether hand fixes filed since carry the answers and whether the answers are true; which question was answered by rote; which fault of a hand edit none of the nine would have caught.
+
+<!-- item: RN-261 -->
+The GM's words: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: the reviewer samples the coordinating session's own messages (RN-261)", from "A thing that the process reviewer should probably do".
+
+The reviewer reads a sample of what passes in the coordinating session, from time to time, and asks which messages should not have been there. About once a day, not each hour: one hour's messages, or a random sample. What is looked for is whatever wastes turns and tokens: notices of finished jobs, repeats of a hook, replies that say nothing changed.
+**What stood on 2026-12-24**: RN-253 (few turns, short) stood since that morning, and the GM found the session "still super-chatty" at 1:15 PM. Each background command the session starts puts a notice in it when it ends, and the notice starts a turn with a reply. A Stop line about a running make, the documentation launcher's own, sent it back four times in about half an hour. A task of 526 holds both.
+**The reviewer's look**: in the sample, each message by its cause (the GM, a job's end, a hook, a timer) and by what it led to (an act, words alone); the causes that lead to words alone, with their count and tokens a day; for each, whether the job could have run detached with its result in a file.

@@ -27,3 +27,13 @@ And on the coordinating session's own builds of the tools, dictated:
 The GM, in the same message:
 
 > As for hand edits, it sounds like we should have a checklist for hand edits that's separate from the checklist for kind of more considered things.
+
+## 2026-12-24: the reviewer samples the coordinating session's own messages (RN-261)
+
+The GM, about 1:15 PM ET, naming the notice of a background command's end as the example:
+
+> Our orchestrator session still seems super-chatty, e.g. is this really a message which belongs in the main session?
+
+And a few minutes later:
+
+> A thing that the process reviewer should probably do is periodically look at just all of the messages that are in the main orchestrator session over the last hour. I mean, I'm not saying it needs to do this literally every hour. That seems like it's probably wasteful. But from time to time I don't know, once a day or something, look at an hour worth of messages or a random sampling or whatever, and then say like, "Hey, are there a bunch of messages here that should not be in the main session because it wastes turns and tokens?"
