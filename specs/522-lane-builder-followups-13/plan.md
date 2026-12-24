@@ -6,16 +6,18 @@
 - `plan/05-t13-to-t16.md`
 - `plan/06-t24-to-t21.md`
 - `plan/07-t22-to-t25.md`
+- `plan/10-t42-to-t39.md`
+- `plan/11-t49-to-t48.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T42 (<why: the finding or measurement that files it>)
+### T58 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T42 Approach (checklist part A)
+### T58 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -36,14 +38,14 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T58 (<why: the finding or measurement that files it>)
+### T60 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T58 Approach (checklist part A)
+### T60 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
