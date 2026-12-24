@@ -44,14 +44,6 @@ fn a_search_of_the_whole_history_is_refused_with_its_own_word() {
         ),
         ("git log -G'a.*b' --all", "make word-origin WORD=\"a.*b\"`"),
         (
-            "git log --grep=T42",
-            "make word-origin WORD=\"T42\" MESSAGE=1`",
-        ),
-        (
-            "git log -i --grep 'T42' -5",
-            "make word-origin WORD=\"T42\" MESSAGE=1`",
-        ),
-        (
             "git log -S'say \"it'\\''s\"'",
             "make word-origin WORD='say \"it'\\''s\"'`",
         ),
@@ -104,6 +96,7 @@ fn a_search_of_a_path_another_repository_and_a_mention_pass() {
         "cd rust && git log -Sx -- .",
         "cd rust && git log -Sx -- '*'",
         "git log --oneline -5",
+        "git log --grep=T42",
         "git log --stat -- .",
         "git diff -Sx; git log -1",
         "git -C ../other log -Sx",

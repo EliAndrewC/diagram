@@ -1,8 +1,9 @@
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST
 //
-// A `git log` that searches the whole history is refused: `-S`, `-G` or `--grep` over no path, or over the whole tree. The first two
-// compare every file of every commit, minutes of reading that every session on the machine waits for. The refusal gives `make
-// word-origin` with the command's own word, which asks the files that hold the word alone, one search at a time.
+// A `git log` that searches the whole history's files is refused: `-S` or `-G` over no path, or over the whole tree. It compares
+// every file of every commit, minutes of reading that every session on the machine waits for. The refusal gives `make word-origin`
+// with the command's own word, which asks the files that hold the word alone, one search at a time. `--grep` passes: it reads the
+// commits' messages alone, 0.6 s over the whole history.
 //
 // It is asked only in a tree whose Makefile has that target, so another repository's log, and one in a tree behind it, passes.
 //
@@ -17,7 +18,7 @@ use l7r_tree_walk::tree::{steps, Step};
 const TARGET: &str = "\nword-origin:";
 
 // The options of `git log` that search.
-const SEARCHES: [&str; 3] = ["-S", "-G", "--grep"];
+const SEARCHES: [&str; 2] = ["-S", "-G"];
 
 // What the words of a `git log` ask of the history.
 #[derive(Default)]
@@ -36,10 +37,10 @@ fn asked(words: &[String], dir: &Path) -> Asked {
             out.paths.extend(words.by_ref().cloned());
         } else if let Some(option) = SEARCHES.into_iter().find(|o| w.starts_with(o)) {
             let glued = &w[option.len()..];
-            let value = match glued.strip_prefix('=').filter(|_| option == "--grep") {
-                Some(value) => value,
-                None if glued.is_empty() => words.next().map_or("", String::as_str),
-                None => glued,
+            let value = if glued.is_empty() {
+                words.next().map_or("", String::as_str)
+            } else {
+                glued
             };
             out.search.get_or_insert((option, value.to_owned()));
         } else if !w.starts_with('-') && dir.join(w).exists() {
@@ -101,18 +102,11 @@ fn judged(words: &[String], here: &Path) -> Option<String> {
         format!(" -C {}", tree.display())
     };
     let run = format!("make{at} word-origin WORD={}", quoted(&word));
-    Some(if option == "--grep" {
-        format!(
-            "BLOCKED: this `git log --grep` reads the whole history. Run `{run} MESSAGE=1`: the commits whose message holds WORD (plain \
-text, no pattern), newest first; `IN=\"<paths>\"` narrows it. Escape: `<your command>  # SHELL_CHECK_OK: <reason, 2+ words>`"
-        )
-    } else {
-        format!(
-            "BLOCKED: this `git log {option}` reads the whole history from disk, for minutes, and slows every session. Run `{run}`: the \
+    Some(format!(
+        "BLOCKED: this `git log {option}` reads the whole history from disk, for minutes, and slows every session. Run `{run}`: the \
 commit that brought WORD in (plain text, no pattern), its date and subject. A word no file holds now needs `IN=\"<paths it stood in>\"`. \
 Escape: `<your command>  # SHELL_CHECK_OK: <reason, 2+ words>`"
-        )
-    })
+    ))
 }
 
 // The rule's problem with `cmd`, run from `base`, or None.

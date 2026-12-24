@@ -70,7 +70,7 @@ pub(super) fn cases() -> Vec<Case> {
         // Asserts SHELL_COMMAND_CHECKED_FIRST: its ninth rule, `whole-history`.
         ("a word's origin over no path", cmd("git log --oneline -Sword"), "blocked"),
         ("...with a pattern", cmd("git log -G'wo.d' | tail -1"), "blocked"),
-        ("a message's words over no path", cmd("git log --grep=word"), "blocked"),
+        ("a message's words over no path", cmd("git log --grep=word"), "ok"),
         ("a word's origin in a folder", cmd("git log --oneline -Sword -- src"), "ok"),
         ("the command it names", cmd("make word-origin WORD=\"git log -Sword\""), "ok"),
         ("the escape on it too", cmd("git log -Sword  # SHELL_CHECK_OK: every commit is wanted"), "ok"),
