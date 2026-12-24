@@ -261,6 +261,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+    "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-blocks.json",

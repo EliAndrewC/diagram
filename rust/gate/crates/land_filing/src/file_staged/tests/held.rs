@@ -32,6 +32,7 @@ fn drafted(tag: &str) -> World {
 
 #[test]
 fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_filed() {
+    // Asserts SPEC_VERDICT_READ_ONCE.one_reader.
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = drafted("file-staged-held");
     let said = file(&w.root, "file it", &[], None);

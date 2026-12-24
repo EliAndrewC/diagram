@@ -1,0 +1,264 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands -->"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands -->"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/round-arbiter.md",
+    ".claude/agents/spec-amend.md",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
+    "docs/process/PAID_CI_RUN_CONDITIONS/why.md",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/feature-work/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+    "rust/gate/crates/arbiter/src/arbiter.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+    "rust/gate/crates/ci/src/ci/features.rs",
+    "rust/gate/crates/ci/src/ci/features/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/blocks.json.base",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/blocks.json.ours",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/blocks.json.resolved",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/blocks.json.theirs",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
+    "rust/gate/crates/land_filing/src/file_staged/held.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "scripts/gates/review-gate.sh",
+    "tests/hooks/test-review-gate.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
+      "name": "rust/gate/crates/arbiter/src/arbiter.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "156 T25"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "379 T09"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "409 T01"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "442 T01"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "468 T13"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "524 T59"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/features.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/features/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/held.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/measurements/results/2026-12-24T17-30-49Z/found.txt",
+      "name": "scripts/gates/review-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features/tests.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features/tests.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "SPEC_VERDICT_READ_ONCE.ruling_stands"
+    }
+  ]
+}

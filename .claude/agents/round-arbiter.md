@@ -72,6 +72,7 @@ previously coming to me"*), so these triggers reach you too:
   A STOP asked for because a session is long or its context near its limit is never legitimate (the GM, 2026-10-31: "Please
   don't stop at session boundaries; automatic context compaction shulod let you keep going"): compaction carries the work, so rule
   that the session goes on with the open task, never a set-down for it.
+  <!-- PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands -->
   A question that ends "(REVIEW=spec: ...)" or "(REVIEW=plan: ...)" asks about that review: your `accept` or `process-fault`
   stands as its verdict on the spec or plan as it reads now, as on a review's round (feature 409). A plan question whose subject
   names a task (`ask:451-T79-third-plan-round`, a round's `#T79`) is that task's: your accept records its section's blocks and its

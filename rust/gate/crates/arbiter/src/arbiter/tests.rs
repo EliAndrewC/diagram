@@ -307,6 +307,8 @@ fn a_batch_fix_lands_on_one_row() {
 }
 
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
+// Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
+// Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
 #[test]
 fn verdicts_read_the_spec_and_its_rulings() {
     let root = clone_at("verdict");
@@ -440,6 +442,7 @@ fn rule_file(root: &Path, name: &str, body: &Value) -> String {
 
 #[test]
 fn the_rulings_tools_are_asked_by_path() {
+    // Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
     let root = clone_at("tools");
     python_tools(&root);
     owe(
