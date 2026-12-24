@@ -100,7 +100,7 @@ fn a_hand_brief_is_refused_where_the_launch_record_names_a_living_builder() {
     let tree = t.path().join("b1");
     held(&common, &tree);
     logged(
-        &l7r_lane::lane_wake::launched::path(&common),
+        &l7r_lane_facts::launched::path(&common),
         &[json!({"tree": tree, "pid": 4242, "marker": "m1", "utc": "u1", "agent_log": "o1"})],
     );
     assert!(enter(&common, &proc, "9001", &t01()).is_ok());

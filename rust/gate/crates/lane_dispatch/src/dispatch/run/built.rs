@@ -34,7 +34,8 @@ pub fn said(common: &Path, now: &str) -> Vec<Value> {
         })
     };
     let tree = crate::git::pool_tree(common);
-    let staged = l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
+    let staged =
+        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
     let mut specs = BTreeMap::new();
     let mut made = Vec::new();
     for name in &run.tasks {

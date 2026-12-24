@@ -5,6 +5,7 @@ use super::super::bare::{bare, hand_in, sha, Bare, ID};
 use super::super::{kept, step as run_step};
 use super::*;
 use crate::log::HandInState;
+use l7r_lane_facts::knobs;
 use serde_json::Value;
 
 // The batch picked of `lane`, every hand-in of the pool on the lane, `on_main` landed: each commit's first letter, and the wait's.
@@ -210,7 +211,7 @@ fn validation_off_forms_no_batch_and_writes_no_line() {
         who: "t",
         utc: "2026-12-17T19:00:00Z",
     };
-    let clone = tiers::clone_of(&b.common);
+    let clone = knobs::clone_of(&b.common);
     tiers::set(&clone, tiers::VALIDATION, "off", by()).unwrap();
     assert_eq!(run_step(&b.lane()), Ok(false));
     assert_eq!(b.lines().len(), 2);

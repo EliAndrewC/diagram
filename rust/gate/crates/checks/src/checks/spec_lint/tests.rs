@@ -652,12 +652,12 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     );
 }
 
-// `--touched` refuses exactly what the push's checks would: the findings of a touched spec file less what main (`git merge-base HEAD
-// origin/main`) already holds in it. A figure main holds, in a file the work edits, is not the work's. A figure on the builder's base
-// (develop, staging) and not on main still is, and so is the work's own.
+// `--touched` refuses the findings of a touched spec file less what `develop` already
+// holds in it. A figure `develop` holds, in a file the work edits, is not the work's, whatever main lacks. A figure on the builder's
+// base (`staging`) and not on `develop` still is, and so is the work's own.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
 #[test]
-fn touched_subtracts_what_main_already_holds() {
+fn touched_subtracts_what_develop_already_holds() {
     let root = scratch("spec-lint-touched-main");
     put(
         &root,
@@ -665,18 +665,18 @@ fn touched_subtracts_what_main_already_holds() {
         "- [ ] T01 do the thing (FR-001)\n",
     );
     put(&root, "specs/200-ours/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
-    put(
-        &root,
-        "specs/200-ours/research.md",
-        "# R\n\nThe gate ran 40 s.\n",
-    );
+    put(&root, "specs/200-ours/research.md", "# R\n\nNothing.\n");
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "main, its figure unlabeled"]);
+    git(&root, &["commit", "-qm", "main, with no figure"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let figure = "# R\n\nThe gate ran 40 s.\n";
+    put(&root, "specs/200-ours/research.md", figure);
+    git(&root, &["commit", "-qam", "develop, its figure unlabeled"]);
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     let top = root.display().to_string();
     let touched = || cli(&owned(&["--touched", &top]));
-    // the work edits research.md and leaves main's figure alone: nothing is the work's
+    // the work edits research.md and leaves develop's figure alone: nothing is the work's
     put(
         &root,
         "specs/200-ours/research.md",
@@ -684,9 +684,9 @@ fn touched_subtracts_what_main_already_holds() {
     );
     let done = touched();
     assert_eq!(done.code, 0, "{}", done.stdout);
-    // the builder's base (develop) adds a figure main lacks: --touched still names it, and not main's
+    // the builder's base (staging) adds a figure develop lacks: --touched still names it, and not develop's
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "develop, another figure"]);
+    git(&root, &["commit", "-qm", "staging, another figure"]);
     let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     put(
         &root,
@@ -694,7 +694,7 @@ fn touched_subtracts_what_main_already_holds() {
         "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother.\n",
     );
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "develop, another figure"]);
+    git(&root, &["commit", "-qm", "staging, another figure"]);
     let base2 = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     assert_ne!(base.trim(), base2.trim());
     put(

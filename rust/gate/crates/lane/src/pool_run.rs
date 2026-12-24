@@ -32,7 +32,8 @@ fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
     let Ok(Some(common)) = asks.clone_dir() else {
         return done;
     };
-    let serves = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(&common));
+    let serves =
+        l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(&common));
     if !(serves
         && l7r_lane::tiers::run_dispatches(&common)
         && l7r_lane::pool_hold::run::read(&common).is_some())

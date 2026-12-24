@@ -190,7 +190,7 @@ enum Door {
 // door takes no other tree.
 fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
-    match l7r_lane::tiers::hand_in_base(&common) {
+    match l7r_lane_facts::knobs::hand_in_base(&common) {
         Ok(Base::Staged) => {}
         Ok(_) => return Ok(Some("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done (make tiers says the setting)".to_owned())),
         Err(why) => return Ok(Some(format!("the knob hand-in-base cannot be read ({why}) - make tiers"))),

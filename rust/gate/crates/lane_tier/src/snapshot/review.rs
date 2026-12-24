@@ -28,7 +28,7 @@ use std::path::Path;
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_reviews::reviews::tier_review::{self, State};
 use l7r_lane::lane_log::write;
-use l7r_lane::tiers::ReviewTier;
+use l7r_lane_facts::knobs::ReviewTier;
 use serde_json::{json, Value};
 
 use super::red::Snap;
@@ -48,7 +48,7 @@ pub const WHY: &str = "review";
 // Whether the clone of `common` asks the review at the correctness tier: `review-tier` `staged-to-develop`. A record that does not
 // read is `builder`, the review asked of each builder (and so not here).
 pub(super) fn asked_here(common: &Path) -> bool {
-    l7r_lane::tiers::review_tier(common).unwrap_or(ReviewTier::Builder)
+    l7r_lane_facts::knobs::review_tier(common).unwrap_or(ReviewTier::Builder)
         == ReviewTier::StagedToDevelop
 }
 

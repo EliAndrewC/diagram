@@ -37,6 +37,7 @@ fn a_detached_routine_job_lets_the_turn_close_and_its_pass_is_logged() {
     let w = world("quiet-job");
     w.detached(100, &["make", "-s", "task-add", "F=526"]);
     w.detached(101, &["make", "builder-brief", "T=T1"]);
+    w.detached(102, &["make"]); // no target named
     let said = w.quiet_stop(None);
     assert!(said.contains("`make task-add` (pid 100) is still going; it ends in no verdict"));
     let log = |pid: u32| w.root.join(format!("{pid}.log")).display().to_string();
@@ -45,6 +46,7 @@ fn a_detached_routine_job_lets_the_turn_close_and_its_pass_is_logged() {
         [
             format!("permitted no-verdict 100 task-add {}", log(100)),
             format!("permitted no-verdict 101 builder-brief {}", log(101)),
+            format!("permitted no-verdict 102 make {}", log(102)),
         ]
     );
 }

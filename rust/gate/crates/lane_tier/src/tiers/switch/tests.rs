@@ -9,7 +9,8 @@ use l7r_base::builder_pool::{self, Tree, CHECK, LANE};
 use l7r_gate_core::ci::fixtures::{commit, git};
 use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_hold::{self, Hold};
-use l7r_lane::tiers::{self, HAND_IN_BASE, START_BASE};
+use l7r_lane::{tiers, tiers::START_BASE};
+use l7r_lane_facts::knobs::HAND_IN_BASE;
 use serde_json::json;
 
 use crate::log;

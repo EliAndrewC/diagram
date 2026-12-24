@@ -29,7 +29,7 @@
 // the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it.
 //
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
-// [`l7r_base::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane::builder_brief::measurement`] reads as one, a queue entry
+// [`l7r_base::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one, a queue entry
 // briefed KIND=measurement ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
 // place is fixed, so the line must stand first among the class lines.
 //
@@ -557,10 +557,9 @@ fn entries(boards: &[Board]) -> Vec<Work> {
             }
             let title = |t: &String| b.facts.open.get(t).map_or("", String::as_str);
             // an entry whose every task only ticks others is the session's make tick
-            let ticks = e
-                .tasks
-                .iter()
-                .all(|t| l7r_lane::builder_brief::tick_only(&format!("- [ ] {t} {}", title(t))));
+            let ticks = e.tasks.iter().all(|t| {
+                l7r_lane_facts::builder_brief::tick_only(&format!("- [ ] {t} {}", title(t)))
+            });
             out.push(Work {
                 key: b.key.clone(),
                 tasks: e.tasks.clone(),
@@ -610,7 +609,7 @@ pub struct Ground<'a> {
     // blocking, detection and measurement boxes among them: a class ranks across every feature, so one no queue line names is named as
     // performance work is.
     pub bugfixes: BTreeSet<String>,
-    // The Makefile's targets, by which an unlisted task's kind is read ([`l7r_lane::builder_brief::mechanism`]).
+    // The Makefile's targets, by which an unlisted task's kind is read ([`l7r_lane_facts::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
     // The tasks handed in, `<key> <task>`, their box open ([`on_main`]): owed their tick, their hand-in on origin/main or develop, or
     // their promotion, on staging alone.
@@ -724,7 +723,7 @@ pub const TICK_NOTE: &str =
     "<the owed ticks it names, each made first by its make tick line make builder-next lists>";
 
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
-// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE ([`l7r_lane::builder_brief::tick_only`]): `make tick` of each of its `tasks` in feature
+// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE ([`l7r_lane_facts::builder_brief::tick_only`]): `make tick` of each of its `tasks` in feature
 // `key`, never a `make builder-brief` - a pool tree may not tick, and the lane's runner takes only a brief (`run::runners`, the lane
 // crate's `dispatch::run::listed`), so the session's offer names it.
 fn tick_command(key: &str, tasks: &[String]) -> String {
@@ -745,11 +744,11 @@ fn unlisted_work(
     let line = format!("- [ ] {id} {title}");
     // a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead of a mechanism: the measurement is
     // split off and comes first
-    let measures = l7r_lane::builder_brief::measurement(&line);
+    let measures = l7r_lane_facts::builder_brief::measurement(&line);
     let kind = match measures {
         Some(n) => format!("measurement MEASURES={n}"),
         // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
-        None if l7r_lane::builder_brief::mechanism(&line, &g.known).is_some() => {
+        None if l7r_lane_facts::builder_brief::mechanism(&line, &g.known).is_some() => {
             "build-half".to_owned()
         }
         None => "fix".to_owned(),
@@ -760,7 +759,7 @@ fn unlisted_work(
         source: Source::Unlisted(k),
         // the brief that hands it out, as a READY entry's command is: an unlisted task needs no queue line first. A tick-only task's is
         // the session's make tick, never a brief
-        command: if l7r_lane::builder_brief::tick_only(&line) {
+        command: if l7r_lane_facts::builder_brief::tick_only(&line) {
             tick_command(key, std::slice::from_ref(id))
         } else {
             format!("make builder-brief T={id} F={key} KIND={kind}")

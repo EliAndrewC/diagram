@@ -55,7 +55,11 @@ pub(super) fn repo() -> l7r_base::tempdir::TempDir {
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        root.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
     root
 }
 

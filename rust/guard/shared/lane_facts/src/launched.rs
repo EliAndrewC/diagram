@@ -1,7 +1,7 @@
 // The runner's launch record, read by every hand that hands out a tree: the lane's runner records each builder it launches into a
 // pool tree, one JSON line a launch in [`FILE`] of the lane's agents' directory (the `lane_dispatch` crate's `dispatch/alone.rs`
 // writes it under the pool's turn). Without it a hand brief can put a second builder into a tree where the runner's is still
-// starting, and the two edit the same files. Its reader is here, beside [`super::agent::lives`], because both the gate (the
+// starting, and the two edit the same files. Its reader is here, beside [`crate::agent::lives`], because both the gate (the
 // runner's own second launch, a hand `make builder-brief` in the `task_base` crate's `run_held.rs`) and the guard (the builder
 // dispatch, `builder-brief-hooks`, among others) ask it, and the guard reaches no gate crate.
 
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::agent;
+use crate::agent;
 use l7r_base::names::lane_dir;
 
 // The runner's record of the builders it launched into pool trees, one JSON line a launch.

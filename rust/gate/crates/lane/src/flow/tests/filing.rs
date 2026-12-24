@@ -90,7 +90,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     // its why.md names the spec file the filing adds, which moves its `names`; the line naming it moves nothing
@@ -138,7 +138,7 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     let rel = format!("{SPEC}/tasks.md");
     let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
@@ -183,7 +183,7 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
     let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
@@ -301,7 +301,7 @@ fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
         who: "t",
         utc: "2026-12-19T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     let out = w.root.with_file_name("tools");
     let at = |name: &str| out.join(name).to_string_lossy().into_owned();
@@ -368,9 +368,9 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
         who: "t",
         utc: "2026-12-23T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by()).unwrap();
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by()).unwrap();
+    l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by()).unwrap();
     let rel = format!("{SPEC}/tasks.md");
     let open = "- [ ] T02 [kind: mechanism/tooling] the flow's second task";
     let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();

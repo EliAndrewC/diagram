@@ -26,6 +26,7 @@ l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_wait_reply = { path = "../wait_reply" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 l7r_gate_land_base = { path = "../land_base" }

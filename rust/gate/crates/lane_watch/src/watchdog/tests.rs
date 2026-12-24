@@ -926,6 +926,10 @@ fn the_command_runs_a_stand_in_by_its_variable() {
     std::fs::create_dir_all(&common).unwrap();
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
     std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
+    // (a disk sweep on record, so its absence is no finding here)
+    let swept = l7r_base::names::lane_dir(&common).join(l7r_base::names::DISK_SWEEP);
+    std::fs::create_dir_all(swept.parent().unwrap()).unwrap();
+    std::fs::write(swept, "{\"utc\": \"2126-01-01T00:00:00Z\"}\n").unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0.05".to_owned()),
         "HOME" => Some(t.path().display().to_string()),

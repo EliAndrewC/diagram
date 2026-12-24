@@ -769,7 +769,7 @@ impl Drop for Unmark<'_, '_> {
 // Whether a filing writes nothing into plan.md: it has no SECTION= file and nothing to add after one (`extra`, PERF=1's questions or the
 // filing checklist), and past review-tier `builder` a builder writes no plan section, so a template would never be filled.
 fn stubless(d: &Path, section: &str, extra: &str) -> bool {
-    section.is_empty() && extra.is_empty() && !l7r_lane::tiers::review_tier_at(d).at_builder()
+    section.is_empty() && extra.is_empty() && !l7r_lane_facts::knobs::review_tier_at(d).at_builder()
 }
 
 // What a filing's section opens with: the SECTION= file's text, or the template where none is given.
@@ -798,7 +798,7 @@ fn file<'a>(
     extra: &str,
 ) -> Result<(String, String, Filing<'a>, Placed), (String, String)> {
     let mut err = String::new();
-    let tier = l7r_lane::tiers::review_tier_at(d);
+    let tier = l7r_lane_facts::knobs::review_tier_at(d);
     let stubless = stubless(d, section, extra);
     let base = base_text(stubless, section, section_path).map_err(|why| (String::new(), why))?;
     let text = format!("{base}{extra}");

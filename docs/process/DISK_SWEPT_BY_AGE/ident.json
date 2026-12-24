@@ -7,13 +7,24 @@
     {"name": "FREE_PCT", "value": 20, "date": "2026-12-07", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:FREE_PCT"},
     {"name": "SNAPSHOT_DAYS", "value": 7, "date": "2026-12-07", "measurement": 2, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:SNAPSHOT_DAYS"},
     {"name": "RETRY", "value": 600, "date": "2026-12-19", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:RETRY"},
-    {"name": "KEPT_COVER", "value": 4, "date": "2026-12-01", "measurement": 3, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs:KEPT_COVER"}
+    {"name": "KEPT_COVER", "value": 4, "date": "2026-12-01", "measurement": 3, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs:KEPT_COVER"},
+    {"name": "INCREMENTAL_HOURS", "value": 6, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:INCREMENTAL_HOURS"},
+    {"name": "OLD_HOURS", "value": 24, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:OLD_HOURS"},
+    {"name": "SCRATCH_HOURS", "value": 6, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:SCRATCH_HOURS"},
+    {"name": "KEPT_DAYS", "value": 3, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:KEPT_DAYS"},
+    {"name": "SECS", "value": 900, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:SECS"},
+    {"name": "PAUSE_MS", "value": 500, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:PAUSE_MS"},
+    {"name": "LOOSE", "value": 1000000, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:LOOSE"},
+    {"name": "EVERY_S", "value": 3600, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:EVERY_S"},
+    {"name": "LOW_GB", "value": 40, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:LOW_GB"},
+    {"name": "AGAIN_S", "value": 600, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:AGAIN_S"},
+    {"name": "STALE_S", "value": 10800, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk.rs:STALE_S"}
   ],
   "triggers": [
     {"kind": "event", "case": "a gate refused for want of disk space while the low-disk removals were on, or a live build rebuilt because a sweep took it"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "the hook scratch-sweep-hooks starts the sweeps at a prompt; make scratch-sweep, make cache-clean and make land run them by hand"}
+    {"kind": "tool", "what": "the hook scratch-sweep-hooks starts the sweeps at a prompt; the lane's runners start one each hour; make scratch-sweep, make cache-clean, make disk-sweep and make land run them by hand"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "measurements/results/<run>/count.sh sums what the sweeps removed by the reason logged, and reads the disk's free share"}

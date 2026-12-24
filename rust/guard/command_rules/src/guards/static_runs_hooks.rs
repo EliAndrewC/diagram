@@ -189,12 +189,12 @@ fn order_answer(
         let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
         let home = env("HOME").unwrap_or_default();
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
-        l7r_lane::tiers::review_tier_at(&tree).at_builder()
+        l7r_lane_facts::knobs::review_tier_at(&tree).at_builder()
     };
     // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
-        let lane = l7r_lane::lane_wake::agent::headless_by(env);
-        l7r_lane::context::builder_transcript(input, lane).is_some()
+        let lane = l7r_lane_facts::agent::headless_by(env);
+        l7r_lane_facts::context::builder_transcript(input, lane).is_some()
     };
     match order::told(input, &root, &read, &caller, &beside, &builder)? {
         order::Told::Decide(text) => {
@@ -418,10 +418,10 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
         .count()
 }
 
-// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `origin/main`'s merge base names, and the
+// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `develop`'s merge base names, and the
 // untracked ones, each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
 fn delta_crates(root: &Path) -> Vec<String> {
-    let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
+    let base = l7r_base::work_base::merge_base(root);
     let mut paths = String::new();
     if !base.is_empty() {
         // on a private index: a work-tree diff takes the tree's index lock where an entry is stale
@@ -456,7 +456,7 @@ pub fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<S
 #[must_use]
 pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {
     let checks = if crates.is_empty() {
-        "  make quick   (this tree has no Rust crate change against origin/main's merge base, uncommitted edits included)\n"
+        "  make quick   (this tree has no Rust crate change against its merge base with develop, uncommitted edits included)\n"
             .to_owned()
     } else {
         format!("  make crate-checks CRATE=\"{}\"\n", crates.join(" "))

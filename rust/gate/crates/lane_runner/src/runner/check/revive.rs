@@ -184,7 +184,7 @@ pub fn with<'a>(
     let exe = std::env::current_exe().unwrap_or_default();
     move || {
         let staged =
-            l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
+            l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
         let start = live_start(common, &exe);
         let ask = Ask {
             common,

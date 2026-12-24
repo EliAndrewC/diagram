@@ -52,10 +52,9 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
         &said.stderr,
         "Run: make builder-done T=T01 F=9001 ONTO_STAGING=1\n",
     );
-    // the notice is one line and stops nothing
-    let told = ask(&tree, "tell");
-    assert_eq!((told.code, told.stderr.lines().count()), (0, 1));
-    has(&told.stderr, " in rust/lib.rs;");
+    // any compile is one the resolution owes again, so `make rust-test` is refused as well
+    let compile = ask(&tree, "compile");
+    assert_eq!((compile.code, &compile.stderr), (CONFLICT, &said.stderr));
     // the command it names: the conflict left in the tree, resolved, added, and the question asked again
     let args = ["T01".to_owned(), "9001".to_owned()];
     let bring = || super::super::onto_staging::run(&args, &tree, Named::default());
@@ -66,6 +65,10 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
     // staging moves again before the hand-in: told again, and the route is still open
     on_staging(&root, "500 T71: again", &[(CODE, "fn others() {}\n")]);
     assert_eq!(ask(&tree, "refuse").code, CONFLICT);
+    // but the resolution in hand can still be tested: one line, and the compile goes on
+    let told = ask(&tree, "compile");
+    assert_eq!((told.code, told.stderr.lines().count()), (0, 1));
+    has(&told.stderr, " in rust/lib.rs;");
     let said = bring();
     has(
         &said.stderr,
@@ -192,6 +195,35 @@ fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
     assert_eq!(trees.lines().count(), 2, "{trees}");
 }
 
+// Only what both sides changed is read: a file the work moved is found under its new name, and one left unmerged beside the question
+// hides no conflict.
+#[test]
+fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
+    let (_dir, root, tree) = pool("foreseen-moved");
+    let text = |last: &str| format!("fn a() {{}}\nfn b() {{}}\nfn c() {{}}\nfn d() {{}}\n{last}");
+    on_staging(&root, "the base", &[("rust/old.rs", &text(""))]);
+    handed_out(&root, &tree);
+    on_staging(&root, "theirs", &[("rust/old.rs", &text("fn e() {}\n"))]);
+    std::fs::rename(tree.join("rust/old.rs"), tree.join("rust/moved.rs")).unwrap();
+    silent(&ask(&tree, "refuse"));
+    std::fs::rename(tree.join("rust/moved.rs"), tree.join("rust/old.rs")).unwrap();
+    put(&tree, "rust/old.rs", &text("fn mine() {}\n"));
+    let blob = git(&tree, &["rev-parse", &format!("HEAD:{CODE}")]);
+    let stage = |n: u8| format!("100644 {blob} {n}\t{CODE}\n");
+    let mut set = std::process::Command::new("git");
+    set.arg("-C")
+        .arg(&tree)
+        .args(["update-index", "--index-info"]);
+    let gone = format!("0 {}\t{CODE}\n", "0".repeat(blob.len()));
+    let rows = gone + &stage(1) + &stage(2) + &stage(3);
+    let done = l7r_base::spawn::fed_bytes(&mut set, rows.into_bytes()).unwrap();
+    assert!(done.status.success());
+    let said = ask(&tree, "refuse");
+    assert_eq!(said.code, CONFLICT);
+    has(&said.stderr, "  rust/old.rs (");
+    assert!(!said.stderr.contains(CODE), "{}", said.stderr);
+}
+
 // A commit made in the tree by hand is the hand-in's too, so its conflict is told; past a few files the rest are counted.
 #[test]
 fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
@@ -223,7 +255,7 @@ fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
     open(&ask(&tree, "refuse"), "does not exist");
     on_staging(&root, "theirs", &[(CODE, "fn theirs() {}\n")]);
     put(&tree, CODE, "fn mine() {}\n");
-    for sub in ["merge-base", "commit-tree", "-c", "read-tree"] {
+    for sub in ["merge-base", "diff", "commit-tree", "-c", "ls-tree"] {
         open(&unstartable(sub, || ask(&tree, "refuse")), "git: ");
     }
     // the base read as no commit's

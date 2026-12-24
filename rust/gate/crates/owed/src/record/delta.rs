@@ -128,7 +128,7 @@ impl Delta {
             .to_owned()
     }
 
-    // The merge base of HEAD with origin/main, "" where either is missing; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
+    // The merge base of HEAD with the branch work is compared with, "" where either is missing; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
     fn merge(&mut self) -> String {
         let root = &self.root;
         self.revs
@@ -144,11 +144,15 @@ impl Delta {
         self.revs.head.clone().unwrap_or_default()
     }
 
-    // The merge base of HEAD with origin/main, else HEAD where origin/main is missing, as `owed::merge_base` gives it. A merge base found
-    // says that both exist, so origin/main is asked for only where there is none.
+    // The merge base of HEAD with the branch work is compared with, else HEAD where that is missing, as `owed::merge_base` gives it. A merge base found
+    // says that both exist, so the branch is asked for only where there is none.
     pub fn merge_base(&mut self) -> String {
         let merge = self.merge();
-        if merge.is_empty() && self.verify("origin/main").is_empty() {
+        if merge.is_empty()
+            && self
+                .verify(l7r_gate_core::delta_base::against(&self.root))
+                .is_empty()
+        {
             return self.head();
         }
         merge

@@ -10,7 +10,7 @@ use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
 use l7r_base::soft_cap::object;
-use l7r_lane::builder_brief::{self, Marker};
+use l7r_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
 use super::super::events::ts;

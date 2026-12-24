@@ -197,7 +197,7 @@ impl Walk<'_> {
         if readings::until_waits(title).is_some() {
             return None;
         }
-        let mut step = l7r_lane::builder_brief::tick_only(&format!("- [ ] {id} {title}"));
+        let mut step = l7r_lane_facts::builder_brief::tick_only(&format!("- [ ] {id} {title}"));
         let entry = if f.named(id) {
             let e = f.current(id)?;
             step |= e.session;

@@ -11,6 +11,7 @@ threshold: zero firings in ninety days for a refusal, or the cheap phase past 10
 cost: the landings' side of make task-time: `landing` 1.8 min, `the lane's batch runs` 158.2 min, in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed)
 last-audited: never
 cadence-days: 60
+covers: landing script scripts/gates/work-range.sh
 covers: landing phase cheap
 covers: landing phase gate
 covers: landing phase claims
@@ -38,6 +39,9 @@ covers: landing script scripts/reviews/layout_carry.sh
 covers: landing script scripts/take-tip.sh
 covers: landing script scripts/hooks/lib/tool-source.sh
 covers: landing script scripts/hooks/lib/tool-refresh.sh
+covers: landing script scripts/hooks/l7r-kept.sh
+covers: landing script scripts/hooks/lib/build-slot.sh
+covers: landing script scripts/hooks/lib/tool-store.sh
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The refusals are counted by `stops.push(` in rust/gate/crates/land_run/src/cheap.rs (detect.rs's REFUSALS), so #1 to #6 are, in file order: the stale coverage-exempt and the push refusal of the early path, then the first pass's coverage-exempt, writer, ledger and held refusals (#7 to #9 are other entries'). A number moves when a refusal is added above it; the entry follows the count, not the line.

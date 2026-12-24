@@ -262,11 +262,11 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`"
     },
     {
-      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
-      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
@@ -368,7 +368,7 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
-    "rust/guard/shared/lane/src/lane_wake/agent.rs",
+    "rust/guard/shared/lane_facts/src/agent.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
     "tests/hooks/test-coordinator-hooks.sh"
@@ -684,7 +684,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/guard/shared/lane/src/lane_wake/agent/tests.rs"
+      "name": "rust/guard/shared/lane_facts/src/agent/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -2037,7 +2037,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
-      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {

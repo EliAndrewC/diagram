@@ -114,7 +114,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
         if !last.contains_key(r)
             && !linted.contains(r)
             && !out.iter().any(|(o, _)| o == r)
-            && *lane_lives.get_or_insert_with(|| l7r_lane::lane_wake::runner_lives(common))
+            && *lane_lives.get_or_insert_with(|| l7r_lane_facts::runner::runner_lives(common))
         {
             out.push((r.to_owned(), RUNNER_OWNS));
         }
@@ -132,7 +132,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
             continue;
         }
         if *lives.get_or_insert_with(|| {
-            l7r_lane::lane_wake::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
+            l7r_lane_facts::runner::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
         }) {
             out.push((r.to_owned(), RUNNER_DUE));
         }
@@ -243,7 +243,8 @@ fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) ->
         return Vec::new();
     }
     let common = read.common();
-    let mut ticks = l7r_records::features::tasks::TextsAt::new(common, "origin/main");
+    let mut ticks =
+        l7r_records::features::tasks::TextsAt::new(common, l7r_base::work_base::of(common));
     open_in(common, &mut ticks, entries, read.lane(), read.pool())
 }
 
@@ -256,7 +257,8 @@ pub(super) fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
         if entries.is_empty() {
             return Vec::new();
         }
-        let mut ticks = l7r_records::features::tasks::TextsAt::new(common, "origin/main");
+        let mut ticks =
+            l7r_records::features::tasks::TextsAt::new(common, l7r_base::work_base::of(common));
         open_in(common, &mut ticks, entries, read.lane(), read.pool())
     })
 }

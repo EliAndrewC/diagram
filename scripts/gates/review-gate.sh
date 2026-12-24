@@ -26,7 +26,8 @@ set -uo pipefail
 # GUARD_EDIT_OK: THREE DOTS, the merge base (2026-09-26). The gate runs BEFORE sync-with-main's locked pull, and a
 # two-dot `git diff origin/main..HEAD` compares TREES - so every map another session pushed since this clone last
 # synced read as this clone's change, and a tooling push was refused over five maps it never touched.
-RANGE="${1:-origin/main...HEAD}"
+RANGE="${1:-$("$(dirname "${BASH_SOURCE[0]}")/work-range.sh")}"
+[ -n "$RANGE" ] || { echo "review-gate: no range to read - scripts/gates/work-range.sh printed none" >&2; exit 1; }
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT" || exit 0
 

@@ -779,7 +779,7 @@ fn the_crates_are_those_of_the_tree_the_make_runs_in() {
     }
     // the refusal says what it measured where it found no crate
     let text = refusal(F, "T06", 2, &[]);
-    let want = "make quick   (this tree has no Rust crate change against origin/main's merge base, uncommitted edits included)";
+    let want = "make quick   (this tree has no Rust crate change against its merge base with develop, uncommitted edits included)";
     assert!(text.contains(want), "{text}");
 }
 

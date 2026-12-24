@@ -147,7 +147,7 @@ fn part(agent: &Agent, own: Tok, fix_round: bool) -> Value {
 // What `agent` was to the task.
 fn role(agent: &Agent, fix_round: bool) -> &str {
     match &agent.head {
-        Head::Builder(m) if m.kind == l7r_lane::builder_brief::FIXUP => "fix-up",
+        Head::Builder(m) if m.kind == l7r_lane_facts::builder_brief::FIXUP => "fix-up",
         Head::Builder(m) if m.feature == "main" => "repair",
         Head::Builder(_) if fix_round => "fix round",
         Head::Builder(_) => "builder",

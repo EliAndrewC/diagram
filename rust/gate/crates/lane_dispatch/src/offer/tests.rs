@@ -216,7 +216,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     assert_eq!(free_pick(&common), ["451 T3"]);
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
@@ -457,7 +457,8 @@ fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
 #[test]
 fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
+    use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let t = told::dir("lane-offer-light");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();

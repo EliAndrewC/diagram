@@ -186,6 +186,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T36 (RN-251's reading: an edit of the lane crate recompiles crates that name little or nothing of what it changed)": {
+   "sha256": "8119ef420f3ca541d1269863e11927165809859507f3e1062867f17916a3c362",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "d5776fb8a58580083f3c10d24126e74ba38b881f0f18448001a2bca7a3677149",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1177,6 +1189,70 @@
      "why": "Leaves the task open rather than relaxing it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (RN-251's reading: an edit of the lane crate recompiles crates that name little or nothing of what it changed)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The cut is by item, chosen by which crates name it: a file holding both is split, the used items move, the rest stays",
+     "class": "within",
+     "why": "RN-251 asks for a split by who uses the parts, not by lines; the task line says the same."
+    },
+    {
+     "id": "D2",
+     "summary": "A new crate l7r_lane_facts below the lane, not T28's l7r_paths",
+     "class": "within",
+     "why": "The task says to reuse T28's crate where it fits; the plan gives the measured reason it does not (27 crates above it against 67), which is RN-251's own disjoint-users reasoning."
+    },
+    {
+     "id": "D3",
+     "summary": "The list of what moves; stranded and its three field names, and the rest of the split files, stay in the lane",
+     "class": "within",
+     "why": "The task moves what the six crates need, and the list is drawn from what the six name; what stays is what they do not name."
+    },
+    {
+     "id": "D4",
+     "summary": "Every reader names the moved item in the new crate; the lane re-exports none",
+     "class": "within",
+     "why": "A re-export would keep dependents on the lane and defeat the split; nothing asked for is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "command_rules still stands above the lane through l7r_queue and l7r_guard_run_state, and is not one of the nine",
+     "class": "within",
+     "why": "The task asks that what command_rules needs of the lane move, which it does, its own lane line dropped, and that nine crates leave; the plan still delivers nine (66 to 57). Its other two dependencies are used for other things and no words ask for them to be cut."
+    },
+    {
+     "id": "D6",
+     "summary": "No hook's rule, message or setting changes; constants change crates, not values",
+     "class": "within",
+     "why": "The request is about where code sits, not what it does."
+    },
+    {
+     "id": "D7",
+     "summary": "Before and after are read from replay.py with the after modeled, and the built result is confirmed by counting the manifests again",
+     "class": "within",
+     "why": "The task asks for replay.py before and after; both are run and recorded, and the count on the built tree checks the graph the modeled after assumed. If that count is not 57, the modeled saving no longer describes what was built and the replay is owed again."
+    },
+    {
+     "id": "D8",
+     "summary": "Not treated as performance work: no [perf] tag",
+     "class": "within",
+     "why": "The task line carries no such tag, and the plan still measures the saving the task names."
+    },
+    {
+     "id": "D9",
+     "summary": "The order: after T28; items, then readers and manifests, then the lists naming shared crates, then notes; one landing; a red exit ruled through arbiter-ask",
+     "class": "within",
+     "why": "T28 first is the task's own wait; the rest orders the work and leaves out nothing asked for."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1637,6 +1713,68 @@
      "summary": "on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter",
      "class": "within",
      "why": "Leaves the task open rather than relaxing it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "902167edc7f82135a2a3b21582e801d03dab1b796fd305dfce2da110393e8589",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The cut is by item, chosen by which crates name it: a file holding both is split, the used items move, the rest stays",
+     "class": "within",
+     "why": "RN-251 asks for a split by who uses the parts, not by lines; the task line says the same."
+    },
+    {
+     "id": "D2",
+     "summary": "A new crate l7r_lane_facts below the lane, not T28's l7r_paths",
+     "class": "within",
+     "why": "The task says to reuse T28's crate where it fits; the plan gives the measured reason it does not (27 crates above it against 67), which is RN-251's own disjoint-users reasoning."
+    },
+    {
+     "id": "D3",
+     "summary": "The list of what moves; stranded and its three field names, and the rest of the split files, stay in the lane",
+     "class": "within",
+     "why": "The task moves what the six crates need, and the list is drawn from what the six name; what stays is what they do not name."
+    },
+    {
+     "id": "D4",
+     "summary": "Every reader names the moved item in the new crate; the lane re-exports none",
+     "class": "within",
+     "why": "A re-export would keep dependents on the lane and defeat the split; nothing asked for is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "command_rules still stands above the lane through l7r_queue and l7r_guard_run_state, and is not one of the nine",
+     "class": "within",
+     "why": "The task asks that what command_rules needs of the lane move, which it does, its own lane line dropped, and that nine crates leave; the plan still delivers nine (66 to 57). Its other two dependencies are used for other things and no words ask for them to be cut."
+    },
+    {
+     "id": "D6",
+     "summary": "No hook's rule, message or setting changes; constants change crates, not values",
+     "class": "within",
+     "why": "The request is about where code sits, not what it does."
+    },
+    {
+     "id": "D7",
+     "summary": "Before and after are read from replay.py with the after modeled, and the built result is confirmed by counting the manifests again",
+     "class": "within",
+     "why": "The task asks for replay.py before and after; both are run and recorded, and the count on the built tree checks the graph the modeled after assumed. If that count is not 57, the modeled saving no longer describes what was built and the replay is owed again."
+    },
+    {
+     "id": "D8",
+     "summary": "Not treated as performance work: no [perf] tag",
+     "class": "within",
+     "why": "The task line carries no such tag, and the plan still measures the saving the task names."
+    },
+    {
+     "id": "D9",
+     "summary": "The order: after T28; items, then readers and manifests, then the lists naming shared crates, then notes; one landing; a red exit ruled through arbiter-ask",
+     "class": "within",
+     "why": "T28 first is the task's own wait; the rest orders the work and leaves out nothing asked for."
     }
    ],
    "verdict": "CLEAR"

@@ -300,7 +300,7 @@ mod lane {
         let (_d, land) = lane_world("lane-again");
         log(&land, &[OPEN, r#"{"event":"stop","batch":"b1"}"#, OPEN]);
         assert!(!owed_after_two_reds(&land, "b1", 0));
-        // a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
+        // a stop marked open (`l7r_lane_facts::runner::OPEN_FIELD`) holds a change, not the batch, which runs on
         let (_d, land) = lane_world("lane-held");
         log(
             &land,

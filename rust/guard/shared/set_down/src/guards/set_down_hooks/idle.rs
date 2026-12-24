@@ -150,7 +150,7 @@ pub fn idle_check(input: &Value) -> Option<String> {
 #[must_use]
 pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
     // a subagent, or a session the lane's runner started, is no coordinator, so its Stop wakes nobody
-    if !field(input, "agent_id").is_empty() || l7r_lane::lane_wake::agent::headless_here() {
+    if !field(input, "agent_id").is_empty() || l7r_lane_facts::agent::headless_here() {
         return None;
     }
     // a headless `claude -p` ends with its turn, so nothing is left to wake, and its process would stay up for the whole wait
@@ -269,7 +269,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
         let head = format!("- {id} ");
         lines.iter().any(|l| l.starts_with(&head))
     };
-    let others: Vec<String> = l7r_lane::builder_brief::live::live(
+    let others: Vec<String> = l7r_lane_facts::builder_brief::live::live(
         &super::subagents(Path::new(field(input, "transcript_path"))),
         Duration::from_secs(bound),
         std::time::SystemTime::now(),

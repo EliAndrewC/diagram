@@ -23,7 +23,8 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_gate_task_base::run_held;
 use l7r_gate_task_tree::builder_tree::occupied;
-use l7r_lane::lane_wake::{agent, INFO};
+use l7r_lane::lane_wake::INFO;
+use l7r_lane_facts::agent;
 use serde_json::{json, Value};
 
 use super::{launch, open, repair_of, resume, ENDED, WHY};

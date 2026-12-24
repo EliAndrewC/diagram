@@ -33,8 +33,16 @@
 // starts the next on it.
 //
 // THE CRITICAL PATH'S TWO ARE NOT LENT: since a lent token comes back only when its cargo has no crate ready, a promotion's check
-// can stand for many minutes on one token beside a build that borrowed the rest. So 0 and 1 are no ordinary build's, at any time.
+// can stand for many minutes on one token beside a build that borrowed the rest. So no ordinary build GROWS by 0 or 1.
 // Back-outs: the policy's word `one` (0 alone kept back) or `all`.
+//
+// ONE IDLE PLACE IS LENT AS A FIRST ([`Pool::borrowed`]): over 40 minutes of 2026-12-24 a build waited while a place stood free in 289
+// of 476 looks. So the long build first in line starts on the critical path's LAST token (1) once it has seen it idle for a knob's
+// seconds (`policy.rs`' `lend`). ONE AT A TIME: it is only ever that token, and only while one below it stands free, so a critical
+// build that comes finds a place at once. None is lent while a critical build waits or is short of a token, under a count set by hand
+// or lowered with the limit, or with the memory in use past the ninth token's line. IT COMES BACK as soon as the build could grow by a
+// common token, which becomes its first in the lent one's stead ([`Broker::look`]); while other builds wait for those it keeps the
+// lent one to its end. Its back-out: `echo off > ~/.cache/l7r-build-slots/lend-idle` (`docs/process/audits/build-slot/part-8.md`).
 //
 // THE NINTH TOKEN: one more file, `token-quick`, past the count - a small-lane build's FIRST token alone, where every other it may
 // start on is held, since a short build often waited longer for a token than it ran. It has no number, so no look over the counted
@@ -169,6 +177,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) ninth: bool,
     // Whether its tree is held by a task that goes first (`first.rs`), which a long build alone reads ([`Pool::goes_first`]).
     pub(in crate::rustc) first: bool,
+    // How long the critical path's last token stands idle before a long build may start on it; none: never ([`Pool::borrowed`]).
+    pub(in crate::rustc) lend: Option<Duration>,
 }
 
 impl Pool {
@@ -199,6 +209,7 @@ impl Pool {
             },
             ninth: super::policy::ninth(env, dir),
             first: false,
+            lend: super::policy::lend(env, dir),
         })
     }
 
@@ -285,13 +296,47 @@ impl Pool {
         (self.from - own).min(end)..end
     }
 
-    // The ninth token, taken where it is free: a lane build's alone, at the full count, with the memory in use under its line.
+    // Whether one build more has room: at the full count, none set by hand, with the memory in use under the ninth token's line.
+    fn room(&self) -> bool {
+        self.cgroup.as_ref().is_some_and(|cg| {
+            self.counted() == self.count
+                && l7r_gate_memory::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now())
+        })
+    }
+
+    // The critical path's last token, for a long build's first: once each look since `stood` found it idle for `lend`, one below it
+    // free too, no critical build wanting one, no older waiter of the call's kind (its ticket `own`) and room in memory.
+    fn borrowed(&self, own: Option<&Ticket>, stood: &mut Option<Instant>) -> Option<File> {
+        let idle = self.lend.filter(|_| self.rank() == 0)?;
+        let last = self.lent?.0.checked_sub(1)?;
+        let refused = ticket::behind(&self.dir, &self.kind(), own)
+            || self.critical_wanted()
+            || self.waited_on(MORE)
+            || (!self.goes_first() && self.waited_on(GATE))
+            || !self.room();
+        let token = (!refused)
+            .then(|| self.free_in(last..last + 1))
+            .flatten()
+            .filter(|_| self.free_in(0..last).is_some());
+        if token.is_none() {
+            *stood = None;
+        }
+        token.filter(|_| stood.get_or_insert_with(Instant::now).elapsed() >= idle)
+    }
+
+    // Whether `first`, a call's first token, is one lent to it by `borrowed`.
+    fn is_lent(&self, first: &File) -> bool {
+        self.rank() == 0 && self.lent.zip(index(first)).is_some_and(|(l, i)| i < l.0)
+    }
+
+    // Whether `token` is a common one, which a long build's first may be for good.
+    fn is_common(&self, token: &File) -> bool {
+        self.lent.zip(index(token)).is_some_and(|(l, i)| i >= l.1)
+    }
+
+    // The ninth token, taken where it is free: a lane build's alone, where there is room.
     fn ninth_free(&self) -> Option<File> {
-        let cg = self.cgroup.as_ref()?;
-        let open = self.ninth
-            && self.rank() == LANE
-            && self.counted() == self.count
-            && l7r_gate_memory::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now());
+        let open = self.ninth && self.rank() == LANE && self.room();
         open.then(|| self.open(QUICK).filter(|f| locked(f, LOCK_EX | LOCK_NB)))
             .flatten()
     }
@@ -396,8 +441,10 @@ impl Pool {
         let began = Instant::now();
         let mut said = Duration::ZERO;
         let mut idle = Vec::new();
+        let mut stood = None;
         let got = loop {
-            if let Some(t) = self.first_free(own.as_ref()) {
+            let free = self.first_free(own.as_ref());
+            if let Some(t) = free.or_else(|| self.borrowed(own.as_ref(), &mut stood)) {
                 break Some(t);
             }
             let waited = began.elapsed();
@@ -428,6 +475,12 @@ pub(in crate::rustc) struct Wait<'a> {
     pub(in crate::rustc) notice: Duration,
     pub(in crate::rustc) poll: Duration,
     pub(in crate::rustc) say: &'a dyn Fn(&str),
+}
+
+// The number of the token `file` holds; none for the ninth, which has none.
+fn index(file: &File) -> Option<usize> {
+    let name = super::mark::token_name(file)?;
+    name.strip_prefix("token-")?.parse().ok()
 }
 
 pub(in crate::rustc) fn locked(file: &File, op: i32) -> bool {
@@ -509,7 +562,8 @@ pub(in crate::rustc) fn join(
     }
     env.remove(super::jobs::CARGO);
     let stop = Arc::new(AtomicBool::new(false));
-    let (on, s) = (Broker::new(pool.clone(), end, QUIET), Arc::clone(&stop));
+    let on = Broker::new(pool.clone(), end, QUIET).on(&first);
+    let s = Arc::clone(&stop);
     let broker = std::thread::spawn(move || broke(on, &s));
     Ok(Joined {
         first,
@@ -536,12 +590,17 @@ fn drain(end: &mut File) -> usize {
 // or one cargo returned; the bytes cargo holds are the tokens still held. A byte offered and gone is a reader's, so another is offered
 // at the next look; a byte back unread puts the next offer `quiet` away. An offer is a token free at that instant, taken only while no
 // call that may take it waits for its first (`Pool::grown`); a critical build's broker that finds none says so (`Pool::short`) until a
-// byte comes back, which is its cargo wanting no more. Dropped, it frees every token it holds.
+// byte comes back, which is its cargo wanting no more. While the call's first is a lent one, a common token it would offer is
+// kept as its first instead and the lent one let go. Dropped, it frees every token it holds.
 pub(in crate::rustc) struct Broker {
     pool: Pool,
     end: File,
     held: Vec<File>,
     short: Option<File>,
+    // The call's first token where it is lent, the same open file, so that its lock is let go here; and the one that took its place,
+    // none or one.
+    lent: Option<File>,
+    own: Vec<File>,
     quiet: Duration,
     next: Duration,
 }
@@ -554,9 +613,26 @@ impl Broker {
             end,
             held: Vec::new(),
             short: None,
+            lent: None,
+            own: Vec::new(),
             quiet,
             next: Duration::ZERO,
         }
+    }
+
+    // This broker for a call that started on `first`.
+    pub(in crate::rustc) fn on(mut self, first: &File) -> Self {
+        let lent = self.pool.is_lent(first);
+        self.lent = lent.then(|| first.try_clone().ok()).flatten();
+        self
+    }
+
+    // `token` kept as the call's first, the lent one let go: the lock is the open file's, whoever else holds it open.
+    fn give_back(&mut self, token: File) {
+        if let Some(lent) = self.lent.take() {
+            locked(&lent, LOCK_UN);
+        }
+        self.own.push(token);
     }
 
     // One look, `now` since the broker began.
@@ -569,7 +645,9 @@ impl Broker {
         }
         if now >= self.next {
             if let Some(t) = self.pool.grown() {
-                if (&self.end).write_all(&[TOKEN]).is_ok() {
+                if self.lent.is_some() && self.pool.is_common(&t) {
+                    self.give_back(t);
+                } else if (&self.end).write_all(&[TOKEN]).is_ok() {
                     self.held.push(t);
                 }
             } else if self.short.is_none() {

@@ -100,7 +100,7 @@ pub const WHY_HOLD: &str = "hold";
 // carries `develop` to main. A record that cannot be read stops the step. It is never read as `origin`, which would land staged
 // hand-ins one at a time.
 pub(super) fn staged(common: &Path) -> Result<bool, String> {
-    l7r_lane::tiers::hand_in_base(common).map(|b| b == Base::Staged)
+    l7r_lane_facts::knobs::hand_in_base(common).map(|b| b == Base::Staged)
 }
 
 // Each hand-in's base, by commit, as its `done` line names it; empty where the line names none.

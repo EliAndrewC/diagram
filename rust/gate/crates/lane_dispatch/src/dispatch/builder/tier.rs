@@ -38,7 +38,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_lane::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
+use l7r_lane_facts::agent;
 use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 

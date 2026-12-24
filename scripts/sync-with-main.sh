@@ -372,6 +372,8 @@ push_cmd() {
   # INCOMING files = what the pull moves HEAD across - NOT a diff against post-push origin/main,
   # which contains our own commits and false-flags every push (the script's own first dogfood run
   # caught exactly that bug: a no-op pull reported our just-pushed files as overlap).
+  # a push lands on main, so every check below reads its delta from main: an empty base says so (rust/gate/crates/core/src/delta_base.rs)
+  export L7R_DELTA_BASE=
   local base before ours theirs overlap
   git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"   # the delta and the route are judged against the LATEST main
   base=$(git rev-parse origin/main)

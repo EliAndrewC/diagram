@@ -339,7 +339,7 @@ fn line(common: &Path, tier: Option<&str>, event: &str, extra: &serde_json::Valu
 // reaches no runner there, because the launcher then runs `develop`'s build ([`TOOLS`]).
 #[must_use]
 pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
-    if l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
+    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
         return Some(l7r_base::layout::Layout::from_common(common).coordinator());
     }
     l7r_base::builder_pool::read_all(common)
@@ -352,7 +352,7 @@ pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
 // `origin/main`.
 #[must_use]
 pub fn tools_ref(common: &Path) -> (&'static str, &'static str) {
-    if l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
+    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
         ("develop", "refs/heads/develop")
     } else {
         ("origin/main", "origin/main")

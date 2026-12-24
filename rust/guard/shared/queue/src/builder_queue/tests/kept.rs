@@ -377,7 +377,7 @@ fn a_change_to_any_input_moves_the_print() {
     let print = policy::kept::Print::take(&clone, &common, t);
     // a supervisor's lock too: a runner it is restarting is read as one living
     for lock in [
-        l7r_lane::lane_wake::RUNNER_LOCK,
+        l7r_lane_facts::runner::RUNNER_LOCK,
         l7r_lane::lane_wake::CHECK_LOCK,
         "supervise-lane.lock",
         "supervise-check.lock",

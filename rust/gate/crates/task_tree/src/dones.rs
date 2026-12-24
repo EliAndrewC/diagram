@@ -41,7 +41,7 @@ pub fn dones(clone: &Path) -> Result<Vec<Done>, String> {
                 "for-each-ref",
                 format,
                 REFS,
-                l7r_lane::task_refs::TASK_BRANCHES,
+                l7r_lane_facts::ref_names::TASK_BRANCHES,
             ],
         ),
         clone,
@@ -57,7 +57,7 @@ pub fn dones_of(
     let o = read.map_err(|e| {
         format!(
             "the done commits ({REFS}, {}) could not be read in {}: git did not start ({e}) - run it again",
-            l7r_lane::task_refs::TASK_BRANCHES,
+            l7r_lane_facts::ref_names::TASK_BRANCHES,
             clone.display()
         )
     })?;
@@ -69,7 +69,7 @@ pub fn dones_of(
             (!l7r_lane::task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
         })
         .flat_map(|(refname, sha, key)| {
-            l7r_lane::task_refs::names(refname)
+            l7r_lane_facts::ref_names::names(refname)
                 .into_iter()
                 .map(|name| Done {
                     name,

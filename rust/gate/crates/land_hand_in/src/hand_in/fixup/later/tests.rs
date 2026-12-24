@@ -1,6 +1,6 @@
 // A fix-up's later reds, read since its brief, and a tree whose shown file cannot be written.
 
-use l7r_lane::lane_wake;
+use l7r_lane_facts::runner;
 use l7r_queue::builder_queue::repairs::Repair;
 
 use super::held;
@@ -61,13 +61,13 @@ fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
         lines.join("\n") + "\n",
     )
     .unwrap();
-    let lock = std::fs::File::create(lane.join(lane_wake::RUNNER_LOCK)).unwrap();
+    let lock = std::fs::File::create(lane.join(runner::RUNNER_LOCK)).unwrap();
     std::fs::write(
-        lane.join(lane_wake::RUNNER_LOCK),
+        lane.join(runner::RUNNER_LOCK),
         std::process::id().to_string(),
     )
     .unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x") && lane_wake::runner_lives(&common));
+    assert!(l7r_base::tool::flock(&lock, "-x") && runner::runner_lives(&common));
     let r = Repair {
         id: "r1".to_owned(),
         batch: "b1".to_owned(),
@@ -100,15 +100,15 @@ fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
     let early = r#"{"event": "fixup", "batch": "b1", "repair": "r1", "early": true, "attempt": "/a.log", "t0": "T2"}"#;
     let second = r#"{"event": "beside", "batch": "b1", "attempt": "/a.log", "t0": "T2"}"#;
     let run = r#"{"event": "run", "batch": "b1", "attempt": "/a.log"}"#;
-    let lock = std::fs::File::create(lane.join(lane_wake::RUNNER_LOCK)).unwrap();
+    let lock = std::fs::File::create(lane.join(runner::RUNNER_LOCK)).unwrap();
     std::fs::write(
-        lane.join(lane_wake::RUNNER_LOCK),
+        lane.join(runner::RUNNER_LOCK),
         std::process::id().to_string(),
     )
     .unwrap();
     let start = format!(r#"{{"event": "start", "pid": {}}}"#, std::process::id());
     let start = start.as_str();
-    assert!(l7r_base::tool::flock(&lock, "-x") && lane_wake::runner_lives(&common));
+    assert!(l7r_base::tool::flock(&lock, "-x") && runner::runner_lives(&common));
     let r = Repair {
         id: "r1".to_owned(),
         batch: "b1".to_owned(),
@@ -183,9 +183,9 @@ fn a_runner_restarted_mid_gate_does_not_hold_the_fix_up_of_the_gate_it_orphaned(
     let early = format!(
         r#"{{"event": "fixup", "batch": "b1", "repair": "r1", "early": true, "attempt": "{at}"}}"#
     );
-    let lock = std::fs::File::create(lane.join(lane_wake::RUNNER_LOCK)).unwrap();
-    std::fs::write(lane.join(lane_wake::RUNNER_LOCK), me.to_string()).unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x") && lane_wake::runner_lives(&common));
+    let lock = std::fs::File::create(lane.join(runner::RUNNER_LOCK)).unwrap();
+    std::fs::write(lane.join(runner::RUNNER_LOCK), me.to_string()).unwrap();
+    assert!(l7r_base::tool::flock(&lock, "-x") && runner::runner_lives(&common));
     let r = Repair {
         id: "r1".to_owned(),
         batch: "b1".to_owned(),

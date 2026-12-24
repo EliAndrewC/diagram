@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_lane::builder_brief::parse;
+use l7r_lane_facts::builder_brief::parse;
 
 // The feature (as the marker names it: its number, or a directory's whole name) and the task (`T59`, or a list as
 // `T12,T13`) a builder serves.

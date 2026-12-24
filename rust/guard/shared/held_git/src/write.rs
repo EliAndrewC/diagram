@@ -379,11 +379,12 @@ impl Repo {
         fails(0)
     }
 
-    // `update-index --index-info`, fed `<mode> <id>[ <stage>]\t<path>` a line: each path in the index or at its stage, or of mode 0 out of both.
+    // `update-index --index-info`, fed `<mode> <id>[ <stage>]\t<path>` a line, or `ls-tree`'s `<mode> blob <id>\t<path>`: each path in the
+    // index or at its stage, or of mode 0 out of both.
     pub fn index_info(&mut self, rows: &str) -> Said {
         for row in rows.lines() {
             let (what, path) = row.split_once('\t').unwrap();
-            let what: Vec<&str> = what.split(' ').collect();
+            let what: Vec<&str> = what.split(' ').filter(|w| *w != "blob").collect();
             if what[0] == "0" {
                 self.index.remove(path);
                 self.stages.remove(path);
