@@ -618,6 +618,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T64 (on 2026-12-21 five hand-ins were refused for a tooling fix whose task was filed and prioritized but did not cite the ruling)": {
+   "sha256": "1dd327a01c4e115986f075dc74cfc6b256439f2feb6669918b7f28f75f1c367b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "1589d98e5866a2bf32736112969aebdf0ae5465265c659035969993dc6560bf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4957,6 +4969,59 @@
      "why": "The line asks for one hand-in and points to T46's replay as the way to measure the saving."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T64 (on 2026-12-21 five hand-ins were refused for a tooling fix whose task was filed and prioritized but did not cite the ruling)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The tick's refusal says that no open task cites the held fix's ruling and names the citation to add, where it goes and what then lets the tick pass; one refusal is read by make tick, the hand-in and the landing.",
+     "class": "within",
+     "why": "It is what the task's line asks for, in the refusal the line names. An open task of any feature counts as citing, and a pending row naming an open task counts too, which matches the reading that sets the hold."
+    },
+    {
+     "id": "D1",
+     "summary": "The hold is unchanged: no near wording of a trigger is accepted as a citation.",
+     "class": "within",
+     "why": "The task's line asks for the refusal's words, not for a looser hold. Nothing in the request asks for near matches."
+    },
+    {
+     "id": "D2-held-anyway",
+     "summary": "The line is left out for the ruling's own task and the feature's closing, which are held whatever is cited.",
+     "class": "within",
+     "why": "The line's case is a tick held only because the citation is missing. Here a citation frees nothing, so the advice would be false."
+    },
+    {
+     "id": "D2-pending",
+     "summary": "The line is left out for a fix made and pending on another open task, which the refusal already names.",
+     "class": "within",
+     "why": "An open task is already named for the fix, so the silence the task reports is not present."
+    },
+    {
+     "id": "D2-other-trigger",
+     "summary": "The line is left out for a ruling whose trigger is not an ask: one (hour:, round:, reversal:).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line speaks of the ruling's trigger without limiting its form, so this leaves some held ticks without the new words. By the plan's account no line can cite such a trigger, so there is no citation to name, and naming one would send the session to add text that frees nothing, against the task's own purpose."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "That a trigger of another form cannot be cited at all is not fixed here; it is filed as 519 T74, to land before 519 T35.",
+     "class": "within",
+     "why": "Fixing it changes what counts as a citation for the tick, the builders' queue and the brief, where this task asks for the refusal's words. The defect is stated with its count and method, and filed with a landing order rather than dropped."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The builders' queue, which waits on the same reading, keeps its behavior.",
+     "class": "within",
+     "why": "The task's line asks for the tick's refusal only, and the queue prints no refusal to the hand-in."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6311,6 +6376,57 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "By the plan, that part's own line asks for a count first and the two-day count cannot be taken before 2026-12-25T20:30Z, so its condition cannot be met now. T81's line as bundled does not ask for it. The GM's T91 words are about protecting unsaved work, and a lost swap leaves the tree held with its work. It is filed with a landing point, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "082e6dd4fc8151c92c13c84faa8dad67f685d70d076b47ad8187fa585c31d91f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The tick's refusal says that no open task cites the held fix's ruling and names the citation to add, where it goes and what then lets the tick pass; one refusal is read by make tick, the hand-in and the landing.",
+     "class": "within",
+     "why": "It is what the task's line asks for, in the refusal the line names. An open task of any feature counts as citing, and a pending row naming an open task counts too, which matches the reading that sets the hold."
+    },
+    {
+     "id": "D1",
+     "summary": "The hold is unchanged: no near wording of a trigger is accepted as a citation.",
+     "class": "within",
+     "why": "The task's line asks for the refusal's words, not for a looser hold. Nothing in the request asks for near matches."
+    },
+    {
+     "id": "D2-held-anyway",
+     "summary": "The line is left out for the ruling's own task and the feature's closing, which are held whatever is cited.",
+     "class": "within",
+     "why": "The line's case is a tick held only because the citation is missing. Here a citation frees nothing, so the advice would be false."
+    },
+    {
+     "id": "D2-pending",
+     "summary": "The line is left out for a fix made and pending on another open task, which the refusal already names.",
+     "class": "within",
+     "why": "An open task is already named for the fix, so the silence the task reports is not present."
+    },
+    {
+     "id": "D2-other-trigger",
+     "summary": "The line is left out for a ruling whose trigger is not an ask: one (hour:, round:, reversal:).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line speaks of the ruling's trigger without limiting its form, so this leaves some held ticks without the new words. By the plan's account no line can cite such a trigger, so there is no citation to name, and naming one would send the session to add text that frees nothing, against the task's own purpose."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "That a trigger of another form cannot be cited at all is not fixed here; it is filed as 519 T74, to land before 519 T35.",
+     "class": "within",
+     "why": "Fixing it changes what counts as a citation for the tick, the builders' queue and the brief, where this task asks for the refusal's words. The defect is stated with its count and method, and filed with a landing order rather than dropped."
+    },
+    {
+     "id": "Other-sites",
+     "summary": "The builders' queue, which waits on the same reading, keeps its behavior.",
+     "class": "within",
+     "why": "The task's line asks for the tick's refusal only, and the queue prints no refusal to the hand-in."
     }
    ],
    "verdict": "CLEAR"

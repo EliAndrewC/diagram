@@ -186,6 +186,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {
+      "file": "rust/guard/shared/lane/src/fix_task.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     }

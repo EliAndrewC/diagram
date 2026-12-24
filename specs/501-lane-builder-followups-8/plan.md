@@ -10,7 +10,6 @@
 - `plan/18-t52-to-t59.md`
 - `plan/19-t60-to-t61.md`
 - `plan/20-t62-to-t65.md`
-- `plan/21-t56-to-t64.md`
 - `plan/22-t66-to-t68.md`
 - `plan/23-t69-to-t71.md`
 - `plan/25-t74-to-t75.md`
