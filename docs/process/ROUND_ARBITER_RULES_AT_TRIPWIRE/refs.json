@@ -210,6 +210,9 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-blocks.json",
@@ -693,6 +696,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

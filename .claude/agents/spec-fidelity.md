@@ -13,7 +13,7 @@ Independent adjudication of whether a specification implements what the GM actua
 
 <!-- One-sentence description: every session sees it each turn (250 R4); when to dispatch: here -->
 
-<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD -->
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
 
 # Spec Fidelity Review
 

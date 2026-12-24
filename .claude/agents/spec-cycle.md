@@ -30,7 +30,7 @@ carries:
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
-<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD -->
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
 
 # The spec cycle - one amendment, draft to FAITHFUL
 

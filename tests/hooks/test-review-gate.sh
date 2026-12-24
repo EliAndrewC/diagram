@@ -117,6 +117,7 @@ REDRAW='cp ../../.git/next-census pool/hamlets/m/m.driver.json && python3 ../../
 NEW='{"v":2,"ink_classes":{"farmhouse":1,"well":1}}'  # a constant the cases share, defined before them (383 amendment 4)
 case_1() {
 echo "1. IT FIRES on work that skipped a mandated review"
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 # GUARD_EDIT_OK: feature 165 - these three fixtures now ship the spec ALONGSIDE another file, which is
 # what shipping a spec means. Before the GM ruling they committed the spec ALONE, and that shape is
 # now the NUMBER CLAIM and is exempt - so as written they would have been testing the exemption while
@@ -231,6 +232,8 @@ echo
 
 case_1b() {
 echo "1b. THE NUMBER CLAIM passes, and only the number claim (feature 165, the GM ruling)"
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes.
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 # CLAUDE.md requires the number to be claimed by pushing the new specs/NNN-slug/ the moment spec.md
 # exists, because several sessions allocate numbers at once - and this gate refused exactly that push
 # for lacking a verdict a one-minute-old spec cannot carry. Measured cost on 2026-08-30: one session
@@ -282,6 +285,7 @@ has "a gate that cannot name the changed features: refused, saying so" nl \
 
 case_2() {
 echo "2. IT STAYS QUIET on work that did the reviews"
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 mkrepo c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/900-x/spec.md
 git add -A; git commit -qm s
 check "a spec carrying a FAITHFUL verdict" c ok

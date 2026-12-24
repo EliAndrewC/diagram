@@ -767,6 +767,8 @@ mod verbs;
 
 // Whether one spec owes its review verdict, which the review gate and `make file-staged` both ask for: each exemption, and the verdict.
 // The command form exits 1 where the spec owes.
+// Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
+// Asserts SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt.
 #[test]
 fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     let d = l7r_base::tempdir::TempDir::new("gate-arbiter-spec-owes");

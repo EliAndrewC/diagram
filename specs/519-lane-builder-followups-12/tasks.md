@@ -44,3 +44,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T70 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T54, the conversion of `UNCOMMITTED_WORK_NOT_DISCARDED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T66 [kind: local/tooling] SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused: scripts/gates/review-gate.sh does less than the decision, which has shipping refuse work whose spec review is missing, in two cases read from its code (519 T56, 2026-12-24): a push of a feature's code that changes no file of its specs/ directory names no feature (spec_dirs is empty), so no spec is asked for; and a range git cannot read gives an empty change list (git diff ... || true) and exits 0. Ask the features the pushed commits name in their subjects too, and refuse where the diff fails; a case each way in tests/hooks/test-review-gate.sh
+      research: rendering
+- [ ] T71 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T56, the conversion of `SPEC_REVIEWED_BEFORE_BUILD`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

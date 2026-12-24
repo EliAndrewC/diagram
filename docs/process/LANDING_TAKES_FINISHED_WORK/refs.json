@@ -73,6 +73,7 @@
   "named_by": [
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",

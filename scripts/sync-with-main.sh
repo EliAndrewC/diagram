@@ -442,6 +442,7 @@ push_cmd() {
   # A spec ships with a fidelity verdict; a re-rolled settlement map ships with its review logged. Both
   # were mandated and unenforced, and both had already been skipped in practice. Checked here
   # because this is the moment work becomes everyone else's problem.
+  # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
   "$(dirname "$0")/gates/review-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 243 - AND A PLAN'S DECISIONS ARE REVIEWED BEFORE ITS TASKS ARE TICKED. review-gate
   # holds the spec; a plan is written after that verdict and nothing read it, so a narrowing reached ticked
