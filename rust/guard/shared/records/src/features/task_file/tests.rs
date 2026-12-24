@@ -168,3 +168,13 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
     let unread = shown(listed(At::Tree(&d), None).unwrap());
     assert_eq!(unread[4], "S4 open: it cannot be read");
 }
+
+// Would catch: the task files of no feature asked of git, which lists the whole tree for no path and has every text of it read.
+#[test]
+fn no_feature_asks_git_nothing() {
+    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+        |_: &std::process::Command, _: &str| panic!("git was asked"),
+    )));
+    assert!(listed_at(std::path::Path::new("/"), "main", &[]).is_empty());
+    l7r_base::spawn::answering(was);
+}
