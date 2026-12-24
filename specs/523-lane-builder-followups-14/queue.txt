@@ -8,3 +8,4 @@ T07 fix crates=- files=docs/process/LATER_ROUND_READS_DIFF procedure=process-dec
 T08 fix crates=- files=docs/process/MEASURED_MAX_BUILDERS procedure=process-decision-conversion
 T09 fix crates=- files=docs/process/MECHANISM_ARRIVES_WITH_AUDIT procedure=process-decision-conversion
 T10 fix crates=- files=docs/process/MODAL_ENTRY_DRIFT_CHECKED procedure=process-decision-conversion
+T11 fix crates=- files=docs/process/NO_LOCAL_BRANCHES procedure=process-decision-conversion
