@@ -27,3 +27,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T06 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T58, the conversion of `GUARD_ESCAPE_STATES_REASON`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T04 [kind: local/tooling] GATE_TIME_ATTRIBUTED: the code disagrees with the decision's text, which stands (process-drift in 522 T04's close-out): rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs::Ran.worked#GATE_TIME_ATTRIBUTED - self.said.unwrap_or(self.t1 - self.t0 >= NOOP_BELOW_S) takes cargo's count first and the span only where a line has no count, where the card tells a no-op by a span under NOOP_BELOW_S; decided: a no-op check told from a real build by its span; fix: code; effect: the N that compiled count differs from the decided rule wherever count and span disagree (a sub-second real build counts as work, a no-op of 1 s or more does not), the minutes unchanged
+      research: rendering

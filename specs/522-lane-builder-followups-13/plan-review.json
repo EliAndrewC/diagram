@@ -93,6 +93,24 @@
     "ruled": "ask:EVERYTHING_RUNS_THROUGH_MAKE-format-close",
     "waived": []
    }
+  },
+  "T04": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T04-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T04-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
+   }
   }
  }
 }
