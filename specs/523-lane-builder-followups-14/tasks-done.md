@@ -10,6 +10,9 @@
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T26 [bugfix] [kind: local/tooling] make doc-checks is red on develop 0796aea8b1: check process-idents refuses the setting CONFLICT (3) at rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs line 27, which cites no process decision; staging's copy lacks the citation too (found 2026-12-24 by 522 T62's builder, whose own files are clean) Withdrawn 2026-12-24: done by hand in d07133c079, the successor's records taken by the feature's own list and CONFLICT cited
       research: rendering
+- [x] T27 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T60, the conversion of `GUARD_FIRINGS_LOGGED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T33 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T62, the conversion of `HISTORY_NEVER_REWRITTEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

@@ -216,6 +216,15 @@
     "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
     "waived": []
    }
+  },
+  "T60": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:53:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T60-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
   }
  }
 }

@@ -6457,6 +6457,49 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "docs/process/efficiency-tooling/part-1.md::0. The cost ladder everything else protects#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration -->",
+  "code": "ac9708aebcf570fb",
+  "note": "states the rule as decided; its own figures are dated records in a doc",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/efficiency-tooling/part-2.md::3. The command is refused, corrected, or answered before it runs#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once -->",
@@ -12299,6 +12342,49 @@
   "research": "f7f462a2faedc6de",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/core/src/logs/guard.rs::cli#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged",
+  "code": "a58c21e9b0e2ed2b",
+  "note": "the shell's door writes one entry through the one writer",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/downloads/src/record/downloads/add.rs::append#DOWNLOAD_COPY_MARKED_BY_GM": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
@@ -15086,6 +15172,262 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/audit.rs::guards#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.census_rates",
+  "code": "fa417bb1a3c92cae",
+  "note": "by event, four commonest rules and escape rate, as the corrected text says",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/audit/fixtures.rs::LeftOut.take#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.fixtures_left_out",
+  "code": "38b9b260ebb9635d",
+  "note": "test rows are left out and tallied, the told rows counted",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/audit/fixtures.rs::LeftOut.told_rate#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.told_rate",
+  "code": "d7ba39070caec853",
+  "note": "a rate from 20 told rows, else how many are missing",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/audit/fixtures.rs::TOLD_ENOUGH#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.told_rate",
+  "code": "3a8109ce9dfb8634",
+  "note": "20, labeled GUESS, as decided",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure/src/measure/gatecost.rs::(file)#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration",
+  "code": "65b9d4c6183e0c5b",
+  "note": "the median of the last 25 green runs, and nothing where the log cannot answer",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_session/src/measure/guard_log.rs::cli#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.census_rates",
+  "code": "565704cf1f1bb048",
+  "note": "the listing, its filters and the five events EVENT takes are as why.md now says",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/measure_time/src/measure/figures.rs::compare#SPEC_LINTED_BEFORE_REVIEW": {
@@ -39083,6 +39425,307 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/base/src/log.rs::dir#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.log_on_host",
+  "code": "c909e3ed70457e2c",
+  "note": "~/.claude/guard-log unless GUARD_LOG_DIR is set",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/log.rs::fire#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged",
+  "code": "cf00265fa45b6303",
+  "note": "records the guard, event and rule of a firing",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/log.rs::fire#GUARD_FIRINGS_LOGGED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed",
+  "code": "cf00265fa45b6303",
+  "note": "the write's failure is discarded",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/log.rs::place#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.one_file_each",
+  "code": "858d58c8bce627db",
+  "note": "one file an entry, a taken name moved to the next free microsecond",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/log.rs::quiet#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart",
+  "code": "308605a03bf4e635",
+  "note": "the tests' log is their own; an inherited live log is replaced",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/log.rs::write_entry#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.audit_fields",
+  "code": "da301dd36504ceb2",
+  "note": "why.md says a tool logging outside a hook \"has no session or directory to give, and its entry says `unknown`\", but only the session falls back to `unknown` (and only where the caller's `sid` names none); `field(\"cwd\")` writes an empty string; fix: claim - why.md's `audit_fields` should say \"its entry's session is `unknown` unless the environment names one, and its directory is empty\", from write_entry's own comment (`an empty or missing field is \"\"`); effect: none",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/shared/base/src/log.rs::write_entry#GUARD_FIRINGS_LOGGED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.rule_named",
+  "code": "da301dd36504ceb2",
+  "note": "`if e.rule.is_empty() { e.event }` records a branch that gives no rule under its event's name, so the entry names no rule; decided: \"writes an entry to the guard log naming the guard and the RULE that acted\"; fix: code; effect: the census cannot say which rule of such a guard carries the cost, and nothing tells the guard's author that the rule is missing; reopens: a tuning of a guard whose entries carry only the event's name finds the rule that acted from those entries alone, because each of its events has a single rule behind it",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/base/src/make.rs::combine#GATE_RUNS_WHOLE_SUITE": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded",
@@ -46845,6 +47488,49 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/guard/upkeep/src/guards/idle_tests_hooks.rs::(file)#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_FIRINGS_LOGGED.runner_exempt",
+  "code": "57f7659ebf5537c9",
+  "note": "writes no guard-log entry; its records go to idle-log/",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs::locked#DISK_SWEPT_BY_AGE": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt",
@@ -52681,6 +53367,135 @@
    }
   },
   "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/lib/failed-open-log.sh::failed_open_log() {#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_FIRINGS_LOGGED.act_logged",
+  "code": "4612322866d625a3",
+  "note": "writes the one `failed-open` entry without a binary, as why.md says",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/lib/guardlog.sh::# PROCESS: GUARD_FIRINGS_LOGGED.act_logged#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_FIRINGS_LOGGED.act_logged",
+  "code": "a2238605e4f8ff43",
+  "note": "the shell's log call for acting branches",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/lib/guardlog.sh::# PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed#GUARD_FIRINGS_LOGGED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed",
+  "code": "a2238605e4f8ff43",
+  "note": "the header states that every failure is swallowed, as decided",
+  "pages": {
+   "GUARD_FIRINGS_LOGGED": {
+    "blocks": [
+     "543243a21a8fa44e",
+     "b604fa2ad5647c37",
+     "aba8a04d93b3bf9c",
+     "0a6eb4d4642c770d",
+     "28103bb77a2eeb90",
+     "24d7c71017c7bf91",
+     "4a1b3b36407cec23",
+     "c9678e825d833772",
+     "3b31124e3573afdf",
+     "202920e4614aa39c",
+     "c36851369be436be",
+     "d0c46d43e3d6f974",
+     "f826c92c88d16964",
+     "e9aab3d09406ff8a",
+     "515c40dbad2a9465",
+     "c88eeba88fa72776",
+     "e0e483b348af1dd8",
+     "88e2c159b215c322",
+     "1cc651d0b7218731",
+     "eda8b3feb68f0268",
+     "9c4db8168f14dbeb",
+     "c58ddc5c4fb3f073",
+     "68bc59c22ec13b46",
+     "a0bd4e0d4ecca05d",
+     "a14bcd502af2e0f1",
+     "cc60350a596024f6",
+     "b7ade3a476f251a2"
+    ],
+    "ident": "3fa2a6d824a6482f"
+   }
+  },
+  "research": "4f9f64793d698169",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/lib/writer-alive.sh::set -uo pipefail#WAIT_BOUNDED_BY_PRODUCER": {
