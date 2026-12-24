@@ -9,6 +9,9 @@
 - [x] T05 [kind: docs/map] 0359: reconsider 'the people's response' for 諸民 in oishi-1966-tenpo13-bukka-kakiage-2 #5 (the house style keeps 'people' for samurai; 諸民 is the commoners at large) - a style point record-format passed on; translation-check found #5 faithful; filed as a row by the round arbiter's batch ruling on q:0359
       research: rendering
       verify: DONE. 0359's note reads the commoners' response for 諸民 on staging already; nothing left to edit
+- [x] T06 [kind: docs/map] 0359 Yixing section: Zhang Dai's price line says 'a pot ... fetched five or six gold, so that the clay or pewter and its price weighed the same' - pewter arrives unannounced; record-format's EDIT: 'a clay pot or a pewter ewer, just off the maker's hands, fetched five or six "gold"' (Zhang prices 'one pot or one ewer'); filed as a row, not applied, since applying re-owes every check (477 T123) and lane-280 waits
+      research: rendering
+      verify: DONE. 0359 gives Zhang Dai's price for a clay pot or a pewter ewer, on staging as 95296f5692; quote-check SUPPORTS
 - [x] T07 [kind: docs/map] 0359 leftovers from the round arbiter's accept of quote-check round 3 (2026-12-13): King's 1909 needs a quoted place or the year dropped; Takabe p. 161's circle character recorded unverified until a text layer is read; Oishi 2#5's fullwidth comma confirmed against the p. 70 text layer
       research: rendering
       verify: DONE. reached develop 9aadcc80b6 by the correctness tier's promotion (check-2618), its checks green - ticked there (477 T198, the GM 2026-12-08)
