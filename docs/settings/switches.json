@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "4",
-    "why": "the same: file cache 0.68 GB of 10",
+    "state": "2",
+    "why": "the disk stood 41% of a minute at 8:33 AM ET, file cache 0.94 GB; the hand-in's fix builds as critical, first",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T13:13:20Z"
+    "utc": "2026-12-24T13:33:40Z"
   }
 }
