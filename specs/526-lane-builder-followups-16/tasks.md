@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T44 [kind: structural/tooling] a builder whose only open point is a round arbiter's ruling gets it without the coordinating session: the runner starts the arbiter on the ask the builder's report names, as it starts restart-review, and resumes the builder with the ruling, which then hands in; 524 T90 stood 4 minutes until the session asked and 5 more on a hand-in run by hand (2:11 to 2:23 PM ET, 2026-12-24); 5 of 577 reports in two days asked for one
       research: rendering
+- [ ] T47 [bugfix] [kind: local/tooling] a research feature's reply on its GitHub issue is handed out as soon as its pages stand on staging: on 2026-12-24 the pages of features 514 and 520 reached staging between 9:40 and 10:07 AM ET and the replies on issues 50, 59 and 61 were written at 3:25 PM, after the session that waits for them asked; the reply tasks (514 T05, 520 T05, T09) stood open and nothing offered or named them. The reply's draft may be a documentation builder's; the posting stays with the coordinating session
+      research: rendering
