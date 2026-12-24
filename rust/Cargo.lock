@@ -1024,7 +1024,8 @@ dependencies = [
  "l7r_gate_land_carry",
  "l7r_gate_land_filing",
  "l7r_gate_land_run",
- "l7r_gate_measure_time",
+ "l7r_gate_measure_usage",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_plan",
  "l7r_gate_plan_procedure",
@@ -1306,8 +1307,11 @@ dependencies = [
  "l7r_gate_cohort",
  "l7r_gate_core",
  "l7r_gate_measure_lane",
+ "l7r_gate_measure_sampler",
  "l7r_gate_measure_session",
  "l7r_gate_measure_time",
+ "l7r_gate_measure_usage",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_pool",
  "l7r_gate_registry",
@@ -1329,6 +1333,7 @@ dependencies = [
  "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_measure_time",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1336,6 +1341,22 @@ dependencies = [
  "l7r_lane",
  "l7r_tree_walk",
  "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_measure_sampler"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_gate_core",
+ "l7r_gate_measure_usage",
+ "l7r_gate_measure_where",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_lane",
  "serde_json",
 ]
 
@@ -1349,7 +1370,7 @@ dependencies = [
  "l7r_event_log",
  "l7r_gate_cohort",
  "l7r_gate_core",
- "l7r_gate_measure_time",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1369,6 +1390,40 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_gate_core",
+ "l7r_gate_measure_where",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_gate_tree",
+ "l7r_gate_trials",
+ "l7r_lane",
+ "l7r_records",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_measure_usage"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
+ "l7r_event_log",
+ "l7r_gate_core",
+ "l7r_gate_measure_where",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_lane",
+ "l7r_records",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_measure_where"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
  "l7r_event_log",
  "l7r_gate_core",
  "l7r_gate_owed",
@@ -1376,7 +1431,6 @@ dependencies = [
  "l7r_gate_research",
  "l7r_gate_reviews",
  "l7r_gate_tree",
- "l7r_gate_trials",
  "l7r_lane",
  "l7r_records",
  "memchr",

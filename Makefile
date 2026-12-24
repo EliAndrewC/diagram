@@ -981,7 +981,7 @@ layout-restore:  ## [project] THE MOVE UNDONE (feature 463 T116, plan D6; step 7
 
 # THE MEMORY AND LOAD SAMPLER (feature 451 T274): the builder count is certified against the container's 10 GiB limit from samples,
 # and on 2026-11-26 those were a shell loop the session started by hand, so the three- and four-at-once batches ran unsampled. One
-# detached sampler a repository, started by every make builder-tree; `rust/gate/crates/measure_time/src/measure/sampler.rs`,
+# detached sampler a repository, started by every make builder-tree; `rust/gate/crates/measure_sampler/src/measure/sampler.rs`,
 # `docs/process/audits/memory-sampler.md`.
 .PHONY: sampler sampler-start sampler-stop sampler-report
 sampler:        ## [project] the repository's memory and load sampler: running or not, its samples file's lines and size, its log's last line (feature 451 T274)

@@ -612,6 +612,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "579565bd67aa2285d3cbeee4ce13dea7c1af8496dbd67834a1eff7bf30d04c5e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4890,6 +4896,65 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "By the plan, that part's own line asks for a count first and the two-day count cannot be taken before 2026-12-25T20:30Z, so its condition cannot be met now. T81's line as bundled does not ask for it. The GM's T91 words are about protecting unsaved work, and a lost swap leaves the tree held with its work. It is filed with a landing point, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T56 (497 T93's ranking of 2026-12-21: `l7r_gate_measure_time` stays over 20k lines, and its parts have different users)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Cut measure_time into four crates (measure_where, measure_usage, measure_time, measure_sampler) by who uses each part, along the module graph.",
+     "class": "within",
+     "why": "The task line asks for cohesive crates by the module graph; the GM's 2026-12-22 words (RN-233) name usage and frequency of modification beside size."
+    },
+    {
+     "id": "D2",
+     "summary": "measure_usage (5.0k) and measure_sampler (6.6k) stand under the task line's 'about 10-20k'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from the line's size, which is the session's number and not the GM's. His words in request.md (RN-233) say a split is judged 'not only based on [size] but also usage, frequency of being modified'. Joining the two to reach 11.6k would make every sampler edit rebuild the hand-in and landing crates, which defeats the split's purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "A fifth crate for the event lines is declined.",
+     "class": "within",
+     "why": "The line sets no number of crates; the whole crate is still split and every part is under 20k lines."
+    },
+    {
+     "id": "D4",
+     "summary": "Knots cut by moving the shared names into one module, shared, of measure_where, not by an interface.",
+     "class": "within",
+     "why": "How the split is made; removes nothing asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "No testkit feature; tests use core's fixtures (which gain a dated git call), the duplicate layout world goes, the sampler's usage tests write their own fixture.",
+     "class": "within",
+     "why": "Test arrangement under the existing one-feature-set rule; coverage is kept."
+    },
+    {
+     "id": "D6",
+     "summary": "Code that moves away from the tests that ran through the task-time report gets its own tests (ticks, marker, categories).",
+     "class": "within",
+     "why": "Keeps coverage; narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "Lists, module directories and live pointers follow the new crates; records, measurements and archived specs stay as they are.",
+     "class": "within",
+     "why": "Completes the split; historical records are not part of what was asked to change."
+    },
+    {
+     "id": "D8",
+     "summary": "One landing, after T46; done is builder-checks green and the week's commits replayed over the crates as built.",
+     "class": "within",
+     "why": "The line asks for one hand-in and points to T46's replay as the way to measure the saving."
     }
    ]
   }

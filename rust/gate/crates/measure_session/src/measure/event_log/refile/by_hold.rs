@@ -1,6 +1,6 @@
 // The re-file's BY THE POOL'S HOLD rule: a pool tree's `Phase` line moved to the log of the feature its tree was held for when the phase
 // began. The holds are read from the pool's log (`builder-pool.log`, written by `make builder-tree`) by the reader `make task-time` books
-// such a line with (`task_time::held`).
+// such a line with (`shared::held`).
 //
 // WHY. `held::retask` gives a pool tree's line its holder's task when the log is read, but only within the line's own log or
 // `_unassigned`. A line filed under a feature the tree was not held for would keep the wrong task there, and the re-file's other rules
@@ -16,7 +16,7 @@ use serde_json::{Map, Value};
 
 use super::{text_m, Facts};
 use crate::measure::events::ts;
-use crate::measure::task_time::held::{self, Hold};
+use crate::measure::shared::held::{self, Hold};
 
 // What the rule says of a line: nothing (`None`: it is no held pool tree's `Phase` line, or its holder's feature has no spec directory),
 // that it stays (`Home`), or that it moves to a feature with a task (`To`).
