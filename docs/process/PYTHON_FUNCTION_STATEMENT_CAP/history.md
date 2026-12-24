@@ -16,7 +16,8 @@
   gone (449 FR-001b, 449 T78's plan section).
 - **Taken**: those whose only subject is Python go at once, this one among them (commit ad8097a50b), by the GM's words in 449 FR-001b. All
   three rules stopped firing with it.
-- **Rejected**: keeping it until the last file was ported: the Python was no longer being changed, except to be deleted.
+- **Rejected**: keeping it until the last file was ported: a change should no longer wait on static checks whose only subject is Python
+  source. The cost, a regression in Python still being edited before its port, was told to the GM and accepted (449 T78's plan section).
 - **Reopens**: a Python file is added under one of the five trees.
 
 ## 2026-10-10: the reach of the cap and its one escape (370 T03)
@@ -25,8 +26,10 @@
 - **Taken**: it is held over all five trees, at the gate and at every push, by one script that prints both ways out
   (`statements_capped`), reading the root settings alone (`root_config_pinned`); a suppression passes only with its reason
   (`suppression_reasoned`).
-- **Rejected**: leaving `pool/` and `tests/hooks/` out, on the belief that they were frozen: only the old hand-drawn pool is. Turning on
-  the lint's general rule against bare suppressions (`PGH004`): it reaches past the function cap, which is all that was asked.
+- **Rejected**: leaving `pool/` and `tests/hooks/` out: that rested on a wrong premise, since only the old hand-drawn pool is frozen
+  (feature 370's `spec.md`, Review history, spec-fidelity round 1, item 2). Turning on the lint's general rule against bare suppressions
+  (`PGH004`): the plan review dropped it as scope creep, and the hole it closed, a bare `# noqa`, is closed by `suppression_reasoned` on
+  `def` lines only (feature 370's `plan.md`, D1 and Review history, plan review round 1, item 2).
 - **Reopens**: a kept-whole function has a sound reason that the escape cannot carry.
 
 ## 2026-10-10: 100 statements (370 T02)
@@ -36,4 +39,6 @@
   `request.md`. Twelve functions were over it.
 - **Rejected**: 50: 61 functions were over it, and as the default, written into every generated settings file, its 638 repositories are in
   many cases a template copied and not a choice. Expressions: the count is inflated by every attribute and name.
+  Lines: the constitution's Principle X clause 12 measures a function in logic units, not in raw
+  lines (370 research R3).
 - **Reopens**: the GM reconsiders the number; the survey's table stands in 370 research R1.

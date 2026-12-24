@@ -14,10 +14,12 @@
   formatting tweak must not re-run them all, and that the right thing be enforced (311's request).
 - **Rejected**: every check on every new or changed entry, the written rule until then: two registry sweeps that moved the words of 163
   and 911 write-ups would have owed 171 and 2,110 checks (311 research R2).
-- **Rejected**: `intro-check` whenever the opening paragraph changes (311's spec, Decisions Recorded).
-- **Rejected**: `record-format` alone for every unmarked block, as first proposed to the GM: kept for the marked intro only (311's spec,
-  Decisions Recorded).
-- **Rejected**: an answer committed beside the question (311's spec, Decisions Recorded).
+- **Rejected**: `intro-check` whenever the opening paragraph changes (311's spec, Decisions Recorded): it would be asked of most questions
+  in a sweep.
+- **Rejected**: `record-format` alone for every unmarked block, as first proposed to the GM: new uncited prose may carry a historical
+  claim, so it is kept for the marked intro only (311's spec, Decisions Recorded).
+- **Rejected**: an answer committed beside the question (311's spec, Decisions Recorded): it would change a file for each check and conflict
+  between trees.
 - **Rejected**: a `source-reader` bundle never refused, the plan's first form: a read declared `NEW` passes instead (311's plan, review 1).
 - **Taken**: `words_compared`, `change_owes`, `answer_at_words_read`, `push_refuses`, `unowed_bundle_refused`, `owed_notes_only` and
   `unowed_dispatch_refused`.
@@ -26,9 +28,9 @@
 ## An answer holds for what the check read (2026-10-11, 352; 2026-10-19, 395 and 397)
 
 - **Weighed**: whether a unit whose words moved, but not the words its check judged, is owed again. The round arbiter ruled each case.
-- **Rejected**: a full round on them: 43 notes answered SUPPORTS were owed `quote-check` again for another note's sentence in their block
-  (`ask:395-round3-all`), and two notes were owed a third read for passages their reader had itself quoted
-  (`round:source-reader|q:0263@3`).
+- **Rejected**: a full round on all 43 notes owed `quote-check` again: those owed it only because another sentence of their block had
+  changed, their own quotation and claim the same, stood as answered SUPPORTS (`ask:395-round3-all`). And two notes
+  were owed a third read for passages their reader had itself quoted (`round:source-reader|q:0263@3`).
 - **Taken**: `answer_stands`: first a `source-reader` note re-worded in English (352), then `quote-check`'s claim sentences (395) and the
   reader's own passages (397).
 - **Reopens**: a note that stood answered so and is later found not to support its claim.
@@ -38,10 +40,11 @@
 - **Weighed**: whether a check's fix, applied word for word, is a change the check must read. The arbiter ruled a further round would only
   confirm the check's own text (`ask:t05-lane-popup-round3`).
 - **Rejected**: an answer recorded later covering an earlier check's unit too: that check never read those words (375 D26).
+- **Rejected**: a pop-up's check after the round's settled too: it reads the edited words next (375 FR-019).
 - **Rejected**: every finding owing the other checks again: on the GM's words of 2026-11-23, only one that something is wrong may (451
   T188).
-- **Taken**: `own_edits_settle`: a round's own unit (335), an earlier check's (375 D26), an EDIT applied by hand (385 T21), a wording EDIT
-  (451 T188) and a punctuation variant, after three commas owed four units again (477 T123).
+- **Taken**: `own_edits_settle`: a round's own unit (335), in a pop-up's order, a check before the round's, whatever the EDIT (375 FR-019,
+  D26), an EDIT applied by hand (385 T21), a wording EDIT (451 T188) and a punctuation variant, after three commas owed four units again (477 T123).
 - **Reopens**: a settled unit whose applied EDIT is later found wrong.
 
 ## The listing says what is answered (2026-10-17, 385 D12; 2026-11-25, 451 T241; 2026-12-14, 477 T520)
@@ -61,7 +64,8 @@
 
 - **Weighed**: 27 notes re-pointed to their exact pages, which owed nothing.
 - **Rejected**: the link in every note's fingerprint: every recorded answer would go stale.
-- **Taken**: `moved_link_owes`.
+- **Taken**: `moved_link_owes`, carrying out 407's spec, approved by the GM on 2026-10-19: a re-pointed note passes `quote-check`,
+  READABLE on the page it links (User Story 1, scenario 4; FR-004).
 - **Reopens**: a re-pointed note whose passage is not on its new page.
 
 ## An answer from another builder's code (2026-11-23, 451 T197; 2026-11-24, 451 T224 and T225)
@@ -73,6 +77,9 @@
   (`ask:stamp-reads-committed-code-as-mixed`).
 - **Taken**: `foreign_build_reasked`, narrowed to the code that can run in an answer (T224) and to code no commit of the landing holds
   (T225).
+- **Taken**: with no source that weighs it, the `source-reader` exception. 397's rule, that a note holding only what its reader read or
+  quoted is not owed again once `quote-check` is answered (commit 92a59b3e2b), is asked after T197's and passes the units T197 asks
+  again too (commit 58d77915bf).
 - **Reopens**: an answer that stood and was judged by code never landed.
 
 ## A hand-in reads its own delta (2026-11-27, 461 T34)
@@ -81,6 +88,14 @@
 - **Rejected**: the merge base with `main` at the hand-in as at the push.
 - **Taken**: `words_compared` takes the base the hand-in names.
 - **Reopens**: a unit no hand-in was asked for that a landing then refuses.
+
+## A hand-in onto `staging` asks no record gate (2026-11-29, 462 T592)
+
+- **Weighed**: which of the first pass's checks a builder's hand-in onto `staging` should run, on the GM's ruling of 2026-11-29 that they
+  belong at the promotion of `develop` to `main` (462's request).
+- **Rejected**: the first pass kept at that hand-in, each check skipped where the delta cannot fail it, as the task was first filed.
+- **Taken**: `push_refuses` leaves that hand-in out; the promotion asks the gate once, for `main`.
+- **Reopens**: a unit found unanswered at the promotion that its builder could have answered at the hand-in.
 
 ## An answer that stands at other words (2026-12-07, 477 T127)
 
@@ -111,8 +126,10 @@
 - **Weighed**: which part of the shared row is this decision's, and what stands where the code does less than was decided.
 - **Rejected**: the modals' half stated here: it is `MODAL_ENTRY_DRIFT_CHECKED`'s. The same guard's wait on a task's decisions and its hold
   on a round are `CHECKS_DECIDE_THEN_FREEZE`'s and `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s.
-- **Rejected**: the text brought to the code in two places, no ruling having asked for either: an intro removed (`change_owes`), filed as
-  524 T52, and the reasons that reach no log (`unowed_bundle_refused`), filed as 524 T55.
+- **Rejected**: the text brought to the code where an escape's reason reaches no log (`unowed_bundle_refused`), no ruling having asked for
+  it: filed as 524 T55.
+- **Rejected**: `change_owes` left saying that an intro removed owes `record-format` too, as 311's FR-004 decided: the round arbiter ruled
+  that the text say what the code does (`ask:RECORD_CHECKS_OWED_BY_WORDS-drift`), the code's shortfall filed as 524 T52.
 - **Taken**: the row's rules as they were decided, with what later features added.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-24T15-33-56Z/` - in 30 days the push refused 28 times, no `RECORD_CHECKS_OK` since 2026-10-13; 36

@@ -16,6 +16,8 @@ readers = [
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+# the container's memory limit and its memory in use (519 T34)
+l7r_gate_memory = { path = "../memory" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_process_checks = { path = "../process_checks" }
 # a change whose every task runs a procedure replacing the plan review is left out of the tier review's bundle (490 T28, 485 plan D5)

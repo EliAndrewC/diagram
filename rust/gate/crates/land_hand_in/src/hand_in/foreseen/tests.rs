@@ -38,7 +38,6 @@ fn silent(said: &Reply) {
 
 #[test]
 fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-code");
     on_staging(&root, "500 T70: theirs", &[(CODE, "fn theirs() {}\n")]);
     put(&tree, CODE, "fn mine() {}\n");
@@ -84,7 +83,6 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
 // the generated page and an ident's list, which the apply writes again. Each is git's conflict alone, and the hand-in is asked too.
 #[test]
 fn what_a_rule_resolves_is_no_conflict() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-rule");
     let plan = |t: &str| format!("# Plan\n\n### {t} (its section)\n\nWhat {t} does.\n");
     let refs = |by: &str| format!("{{\"names\": [\"{by}\"]}}\n");
@@ -118,7 +116,11 @@ fn what_a_rule_resolves_is_no_conflict() {
         put(&tree, path, &text);
         silent(&ask(&tree, "refuse"));
         git(&tree, &["add", "-A"]);
-        let work = git(&tree, &["stash", "create"]);
+        let staged = git(&tree, &["write-tree"]);
+        let work = git(
+            &tree,
+            &["commit-tree", &staged, "-p", "HEAD", "-m", "the work"],
+        );
         let merge = [
             "merge-tree",
             "--write-tree",
@@ -148,7 +150,6 @@ fn hand_in(tree: &Path) -> Reply {
 // Two edits of one box are a choice no rule makes, so the rules are asked and not passed over.
 #[test]
 fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-choice");
     let edited = |to: &str| l7r_gate_land_base::testkit::TASKS.replace("T9 nine", to);
     let theirs = edited("T9 theirs");
@@ -172,7 +173,6 @@ fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
 
 #[test]
 fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-new");
     let at = git(&tree, &["rev-parse", "--absolute-git-dir"]);
     let index = || std::fs::read(Path::new(&at).join("index")).unwrap();
@@ -195,7 +195,6 @@ fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
 // A commit made in the tree by hand is the hand-in's too, so its conflict is told; past a few files the rest are counted.
 #[test]
 fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-since");
     let start = builder_pool::Started {
         start: "develop".to_owned(),
@@ -215,7 +214,6 @@ fn a_commit_since_the_handout_counts_and_many_files_are_counted() {
 
 #[test]
 fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-open");
     let open = |said: &Reply, why: &str| {
         assert_eq!((said.code, said.stderr.lines().count()), (0, 1));
@@ -235,7 +233,6 @@ fn a_git_that_fails_or_a_staging_that_is_not_there_is_one_line_and_goes_on() {
 
 #[test]
 fn a_tree_no_builder_hands_in_from_is_not_asked() {
-    super::super::tests::on_git();
     let (_dir, root, tree) = pool("foreseen-whose");
     on_staging(&root, "theirs", &[(CODE, "fn theirs() {}\n")]);
     put(&tree, CODE, "fn mine() {}\n");

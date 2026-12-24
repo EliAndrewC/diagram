@@ -36,7 +36,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("a plain one-line -m", cmd("git commit -m \"236: the walker fix\""), "ok"),
         ("a plain -am", cmd("git commit -am 'a plain message'"), "ok"),
         ("the heredoc form this names", cmd("git commit -F - <<'EOF'\n236: x\n\nbody\nEOF"), "ok"),
-        ("another git verb is not judged", cmd("git log --grep \"a \"b\" c\" --oneline"), "ok"),
+        ("another git verb is not judged", cmd("git log --grep \"a \"b\" c\" --oneline -- src"), "ok"),
         // (4) A CO-AUTHOR ADDRESS THAT IS NOT OURS - every route a trailer arrives by
         ("the placeholder that reached main", cmd("git commit -F - <<'EOF'\nx\n\nCo-Authored-By: Claude <duplicate@anthropic.com>\nEOF"), "blocked"),
         ("a lower-case key is the same key", cmd("git commit -F - <<'EOF'\nx\n\nco-authored-by: Someone <other@example.com>\nEOF"), "blocked"),
@@ -66,6 +66,14 @@ pub(super) fn cases() -> Vec<Case> {
         ("a shallow find", cmd("find / -maxdepth 2 -name x"), "ok"),
         ("a mention in a message", cmd("git commit -m \"no find / walks\""), "ok"),
         ("the escape on it", cmd("find / -name x  # SHELL_CHECK_OK: the file may be anywhere"), "ok"),
+        // (9) A SEARCH OF THE WHOLE HISTORY, minutes of reading from disk that every session waits for
+        // Asserts SHELL_COMMAND_CHECKED_FIRST: its ninth rule, `whole-history`.
+        ("a word's origin over no path", cmd("git log --oneline -Sword"), "blocked"),
+        ("...with a pattern", cmd("git log -G'wo.d' | tail -1"), "blocked"),
+        ("a message's words over no path", cmd("git log --grep=word"), "ok"),
+        ("a word's origin in a folder", cmd("git log --oneline -Sword -- src"), "ok"),
+        ("the command it names", cmd("make word-origin WORD=\"git log -Sword\""), "ok"),
+        ("the escape on it too", cmd("git log -Sword  # SHELL_CHECK_OK: every commit is wanted"), "ok"),
         // the escape, and the reason floor on it
         ("the documented escape", cmd("echo \"a `deliberate` span\"  # SHELL_CHECK_OK: quoting a transcript verbatim"), "ok"),
         ("a bare escape token", cmd("echo \"a `span`\"  # SHELL_CHECK_OK"), "blocked"),

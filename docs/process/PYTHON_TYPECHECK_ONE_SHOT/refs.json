@@ -2,10 +2,12 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    "docs/process/audits/citation-trials/523-T85.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PYTHON_TYPECHECK_ONE_SHOT.md",
     "docs/records/review-ledger/2026-12-120.md"
   ],
   "names": [
@@ -32,6 +34,10 @@
     {
       "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/measurements/results/2026-12-24T15-05-30Z/commands.txt",
       "name": "523 T85"
+    },
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/why.md",
+      "name": "l7r/diagram"
     }
   ],
   "rules": []

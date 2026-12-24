@@ -414,6 +414,86 @@
     "ruled": "ask:README_WRITTEN_BY_GM-drift",
     "waived": []
    }
+  },
+  "T85": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:19:13Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T85-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T84": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:22:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T84-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T90": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:25:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T90-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T90-triage2/reply.md"
+   }
+  },
+  "T94": {
+   "section_sha256": "9bb277df2909752e42a8d938ff0d1a2d6e1960dc118c57df3f182995d0a15cfd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The refusal at the count is ruled MEASURED_MAX_BUILDERS's, as its own rule refused_at_count: what is refused, what passes it, no escape",
+     "class": "within",
+     "why": "The task asks that each behavior be ruled MEASURED_MAX_BUILDERS's or another ident's; the rule carries every part the task line names"
+    },
+    {
+     "id": "D2",
+     "summary": "The sampler's stepping is ruled MEASURED_MAX_BUILDERS's, as its own rule stepped_by_sampler: down and back up, never under FLOOR 2 nor past the recorded count",
+     "class": "within",
+     "why": "The task leaves the owner to the ruling; the rule states the stepping and the floor as the task line does, and the upper bound restates its 'below the recorded one and back up'"
+    },
+    {
+     "id": "D3",
+     "summary": "POOL_TREES_KEPT_BUSY, BUILDER_TREES_FROM_POOL and a new ident weighed and not taken",
+     "class": "within",
+     "why": "The task asks for one owner per behavior; naming the owners passed over, with the reason, is that ruling and leaves neither behavior unowned"
+    },
+    {
+     "id": "D4",
+     "summary": "The card, why.md, history.md and ident.json change (FLOOR as a value, the enforcement, the untested_by_design rows that waited on this task), with Asserts lines on the tests that hold each rule",
+     "class": "within",
+     "why": "The task asks that the behaviors be named on the owner's card; the other files are that ident's own record of the same two rules"
+    },
+    {
+     "id": "D5",
+     "summary": "PROCESS citations at count.rs refusal, handout.rs counted, adjust.rs decide_rule and builder_auto.rs FLOOR",
+     "class": "within",
+     "why": "All four code sites the task line names are cited, none dropped"
+    },
+    {
+     "id": "D6",
+     "summary": "Comments alone in the Rust: no behavior, message or value moves",
+     "class": "within",
+     "why": "The task is to record and cite two existing behaviors and asks for no change of either; it names no defect in them"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T82": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:34:56Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T82-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T82-triage2/reply.md"
+   }
   }
  },
  "blocks": {
@@ -509,6 +589,18 @@
   },
   "### T55 Approach (checklist part A)": {
    "sha256": "5c3a5f875611bdb36b9a147b51a6a2e8ba4ae358e27a65bab04296ee08d65856",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T94 (523 T08's conversion found two behaviors of the builder count that no process ident records)": {
+   "sha256": "39c4b75fa6cb7679ec955e72e09f485316fc2dff2c255e31247ad39cb3254d4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "e29635ce0854804de5bc867459d2e59b2ef51cddccfe01a2fd9daa9b652a1c21",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -936,6 +1028,52 @@
      "summary": "The live trailer keeps its order: L7R_SESSION_MODEL, else the transcript, else Claude",
      "class": "within",
      "why": "Keeps the live hand-in's behavior; the task asks for no change to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T94 (523 T08's conversion found two behaviors of the builder count that no process ident records)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The refusal at the count is ruled MEASURED_MAX_BUILDERS's, as its own rule refused_at_count: what is refused, what passes it, no escape",
+     "class": "within",
+     "why": "The task asks that each behavior be ruled MEASURED_MAX_BUILDERS's or another ident's; the rule carries every part the task line names"
+    },
+    {
+     "id": "D2",
+     "summary": "The sampler's stepping is ruled MEASURED_MAX_BUILDERS's, as its own rule stepped_by_sampler: down and back up, never under FLOOR 2 nor past the recorded count",
+     "class": "within",
+     "why": "The task leaves the owner to the ruling; the rule states the stepping and the floor as the task line does, and the upper bound restates its 'below the recorded one and back up'"
+    },
+    {
+     "id": "D3",
+     "summary": "POOL_TREES_KEPT_BUSY, BUILDER_TREES_FROM_POOL and a new ident weighed and not taken",
+     "class": "within",
+     "why": "The task asks for one owner per behavior; naming the owners passed over, with the reason, is that ruling and leaves neither behavior unowned"
+    },
+    {
+     "id": "D4",
+     "summary": "The card, why.md, history.md and ident.json change (FLOOR as a value, the enforcement, the untested_by_design rows that waited on this task), with Asserts lines on the tests that hold each rule",
+     "class": "within",
+     "why": "The task asks that the behaviors be named on the owner's card; the other files are that ident's own record of the same two rules"
+    },
+    {
+     "id": "D5",
+     "summary": "PROCESS citations at count.rs refusal, handout.rs counted, adjust.rs decide_rule and builder_auto.rs FLOOR",
+     "class": "within",
+     "why": "All four code sites the task line names are cited, none dropped"
+    },
+    {
+     "id": "D6",
+     "summary": "Comments alone in the Rust: no behavior, message or value moves",
+     "class": "within",
+     "why": "The task is to record and cite two existing behaviors and asks for no change of either; it names no defect in them"
     }
    ]
   }

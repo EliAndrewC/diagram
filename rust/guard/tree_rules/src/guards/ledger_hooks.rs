@@ -16,10 +16,13 @@ use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_apart, ask_git_private};
+use l7r_base::tool::{ask, ask_git_private};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_records::ledger::cost::last_cells;
 use l7r_records::ledger::problems;
+
+mod apart;
+use apart::ask_gate_apart;
 
 // The guard.
 pub const GUARD: Guard = Guard {

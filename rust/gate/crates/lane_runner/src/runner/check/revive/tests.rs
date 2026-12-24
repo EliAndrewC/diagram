@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::memuse::RESERVE_BYTES;
 use l7r_gate_core::Reply;
+use l7r_gate_memory::memuse::RESERVE_BYTES;
 use serde_json::{json, Value};
 
 use super::{errored, killed, live_start, look, with, Ask, Watch, ERROR_WAIT_S, EVENT, GRACE_S};
@@ -148,12 +148,12 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     assert_eq!(line["from"], "own");
     assert_eq!(line["used"], 2_000_000_000_u64);
     // The line reserves the whole peak of both runners, since neither is found under the empty `/proc`.
-    let cap = l7r_base::memuse::Use {
+    let cap = l7r_gate_memory::memuse::Use {
         used: 0,
         max: MAX,
         from: "own",
     };
-    let want = cap.line(l7r_base::memuse::REFUSE_FRAC) - 2 * RESERVE_BYTES;
+    let want = cap.line(l7r_gate_memory::memuse::REFUSE_FRAC) - 2 * RESERVE_BYTES;
     assert_eq!(line["line"], want);
     assert!(line["why"]
         .as_str()

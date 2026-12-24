@@ -6,7 +6,6 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
-use super::on_git;
 use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
 const PLAN: &str = "specs/9001-x/plan.md";
@@ -106,7 +105,6 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
 // over, so that the commit holds it within the bar and the GM's words are read back whole.
 #[test]
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
-    on_git();
     const REQUEST: &str = "specs/9001-x/request.md";
     let (_dir, root, tree) = pool("hand-in-request-split");
     commit(
@@ -134,13 +132,9 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     // every dated section of the GM's words in the commit, the index or a part
     let held = git(
         &root,
-        &["grep", "-c", "the GM's words", DONE, "--", "specs/9001-x/"],
+        &["grep", "-F", "the GM's words", DONE, "--", "specs/9001-x/"],
     );
-    let n: usize = held
-        .lines()
-        .filter_map(|l| l.rsplit(':').next()?.parse::<usize>().ok())
-        .sum();
-    assert!(n >= 3, "{held}");
+    assert!(held.lines().count() >= 3, "{held}");
     assert!(git(
         &root,
         &["ls-tree", "--name-only", DONE, "specs/9001-x/request/"]

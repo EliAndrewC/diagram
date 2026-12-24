@@ -118,6 +118,42 @@
     "ruled": "ask:README_WRITTEN_BY_GM-drift",
     "waived": []
    }
+  },
+  "T38": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:19:13Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T85-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T37": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:22:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T84-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T65": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:25:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T90-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T90-triage2/reply.md"
+   }
+  },
+  "T30": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:34:56Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T82-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T82-triage2/reply.md"
+   }
   }
  }
 }

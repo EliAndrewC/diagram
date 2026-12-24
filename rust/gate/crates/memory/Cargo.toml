@@ -1,0 +1,19 @@
+# The container's memory: the limit work runs under with the counts that follow from it, and the memory in use against its cap (519 T34,
+# out of `l7r_base`).
+# WHY: only the build slots, the sampler and the lane's dispatch and runner read them, and a commit to either module recompiled every
+# crate above the base (docs/records/measurements/2026-12-24/519-t34-base-users/results.md). It names no crate of the project outside
+# its tests, so nothing below makes it stale.
+[package]
+name = "l7r_gate_memory"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_base = { path = "../../../guard/shared/base" }
+
+[lints]
+workspace = true

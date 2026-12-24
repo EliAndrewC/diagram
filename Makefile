@@ -1595,6 +1595,11 @@ canon: ## [project] search the GM's setting canon for EVERY term of a claim in o
 	@if [ -z "$$TERMS" ]; then printf 'make canon: TERMS="<a>|<b>|<c>" is required - every term of the claim at once\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record canon "$$TERMS"
 
+# PROCESS: SHELL_COMMAND_CHECKED_FIRST
+word-origin: ## [project] the commit that brought a word in, its date and subject, in place of `git log -S`, which reads the whole history from disk: the files that hold it at HEAD searched alone, a moved word followed back, one search at a time over the machine, ended at 60 seconds; a word since taken out needs IN=, the paths it stood in; MESSAGE=1 lists the commits whose message holds it, newest first   WORD="<text, no pattern>" [IN="<paths>"] [MESSAGE=1]
+	@test -n "$$WORD" || { echo 'usage: make word-origin WORD="<text>" [IN="<paths>"] [MESSAGE=1]' >&2; exit 2; }
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" word-origin $(if $(MESSAGE),--message) "$$WORD" $(IN)
+
 apply-edits: ## [project] apply a quote-check or record-format report's EDIT and GLOSSARY blocks in one command - each only where its old text occurs once in a record file; the rest are listed REFUSED for you (feature 250 D15)   FROM=<the agent's output_file or a saved reply> [SKIP=2,5: EDIT and GLOSSARY blocks counted together, in reply order] [DRY=1] [RERUN_OK="<reason>": apply a re-run's wording EDITs on a pop-up answered before at its text, else held and listed in noted.jsonl - 451 T232]
 	@if [ -z "$(FROM)" ]; then printf 'make apply-edits: FROM=<the output_file the agent dispatch named> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record apply-edits "$(FROM)" --root "$$(git rev-parse --show-toplevel)" $(if $(SKIP),--skip "$(SKIP)",) $(if $(DRY),--dry-run,) $(if $(RERUN_OK),--rerun-ok "$$RERUN_OK",)

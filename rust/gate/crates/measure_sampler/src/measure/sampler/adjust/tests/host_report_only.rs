@@ -43,6 +43,7 @@ fn run(common: &std::path::Path) -> Option<String> {
     said
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn with_the_knob_on_the_host_io_steps_nothing_down() {
     // with the knob unread, the host's io held over 5% for 10 min would step 5 to 4
@@ -84,6 +85,7 @@ const HOST_ONLY_REPORTED: Deciding = Deciding {
     ..Deciding::ALL
 };
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down() {
     let h = hist(10_000, HOST_UP_S, hot);

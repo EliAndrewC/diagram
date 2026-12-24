@@ -28,17 +28,18 @@ while IFS=: read -r _ _ uid _ _ home _; do [ "$uid" = "$UID" ] && { real=$home; 
 TARGET=${L7R_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}
 # THE TOOL PROFILE (T95): incremental release, `[profile.tool]` in rust/Cargo.toml, shared with l7r-rust and l7r-guard, into `tool/`
 BIN="$TARGET/tool/l7r-gate"
-# THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from crates/{core,tree,rustc,rustc_base} alone, so an
-# edit of claims (say) no longer rebuilds the release `l7r-gate` before `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s
-# of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
+# THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from
+# crates/{core,tree,rustc,rustc_base,memory} alone, so an edit of claims (say) no longer rebuilds the release `l7r-gate` before
+# `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
 PKG=(-p l7r_gate)
 SOURCES=("$TREE"/rust/gate)
 # the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
   shift; BIN="$TARGET/tool/l7r-rust"; PKG=(-p l7r_gate_rustc --bin l7r-rust)
-  # rustc_base beside rustc, which it was cut out of (501 T98): unnamed here, a tree that edited it alone ran a kept build without the edit
-  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base)
+  # rustc_base beside rustc, which it was cut out of (501 T98), and memory, cut out of the shared base (519 T34):
+  # unnamed here, a tree that edited one alone ran a kept build without the edit
+  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory)
 fi
 # THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
 # drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `l7r-gate` nor `l7r-guard` depends
@@ -110,7 +111,7 @@ gate_program() {
     stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
     coverage-exempt|content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;
     open-features|close-check|impl-check|claims|tunables|research-backlog|claim) GATE_AREA=rest ;;
-    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find) GATE_AREA=rest ;;
+    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find|word-origin) GATE_AREA=rest ;;
   esac
 }
 SHARED=${BIN##*/} GATE_AREA= TAG=

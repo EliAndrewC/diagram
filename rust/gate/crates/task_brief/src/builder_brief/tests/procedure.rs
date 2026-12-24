@@ -715,6 +715,21 @@ fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(" passed at this brief for `NO_POLLING`, its scope built now - docs/process/NO_POLLING/ and the comments of 2 files (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit; "), "{}", said.stdout);
     assert!(said.stderr.contains("builder-brief: 9001 T24's queue entry lists rust/x/src/was/tests.rs, in `NO_POLLING`'s scope when it was listed and no longer: a change there is not this conversion's\n"), "{}", said.stderr);
+    // a history search that gives no answer is said, never taken as a path the scope had not held
+    let common = l7r_base::layout::common_dir(&root).unwrap();
+    let lock = common.join(l7r_gate_core::word_origin::LOCK);
+    std::fs::remove_file(&lock).unwrap();
+    std::fs::create_dir(&lock).unwrap();
+    let said = ask("T24");
+    assert_ne!(said.code, 0);
+    assert!(
+        said.stderr.contains(
+            "rust/x/src/was/tests.rs was once in `NO_POLLING`'s scope is not known: the lock "
+        ),
+        "{}",
+        said.stderr
+    );
+    std::fs::remove_dir(&lock).unwrap();
     // its records and its citing file alone: nothing to say
     let said = ask("T20");
     assert_eq!(said.code, 0, "{}", said.stderr);

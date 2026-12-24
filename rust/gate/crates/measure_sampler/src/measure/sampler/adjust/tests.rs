@@ -32,6 +32,7 @@ fn busy(at: u64) -> Seen {
     }
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn another_busy_container_steps_down_at_once_but_never_under_two_nor_within_the_gap() {
     let h = hist(10_000, 30, busy);
@@ -52,6 +53,7 @@ fn another_busy_container_steps_down_at_once_but_never_under_two_nor_within_the_
     assert_eq!(decide(&[], 4, 4, None, 10), None);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_host_s_io_steps_down_only_once_it_has_stayed_over_for_its_window() {
     let hot = |at| Seen {
@@ -83,6 +85,7 @@ fn the_host_s_io_steps_down_only_once_it_has_stayed_over_for_its_window() {
         .contains("; host io full"));
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_ceiling() {
     let h = hist(10_000, HOST_UP_S, calm);
@@ -151,6 +154,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
     );
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-write");
@@ -215,6 +219,7 @@ fn slotted(at: u64, rate: Option<f64>) -> Seen {
     }
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn build_slot_waits_over_the_line_for_their_window_step_down_one() {
     let over = SLOT_LINE + 6.0;
@@ -249,6 +254,7 @@ fn build_slot_waits_over_the_line_for_their_window_step_down_one() {
     assert!(why.starts_with("host io full") && why.contains("; build-slot waits over"),);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_count_steps_back_up_only_once_the_slot_waits_have_stayed_under_the_line() {
     let h = hist(10_000, HOST_UP_S, calm);
@@ -407,6 +413,7 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
     assert_eq!(a.hist.last().unwrap().slot, None);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_on_slot_waits_records_their_figures() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-slot-step");
@@ -491,6 +498,7 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
 
 // Would catch a step on memory at the whole limit, with the shared cap nearly full or the handout's reading past its line: the
 // compiles that fill the cap wait on the build slots, and a builder held adds only about 0.1 GiB on the mean.
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn no_memory_reading_steps_the_count_down() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-mem");

@@ -13,12 +13,12 @@ is() { # label wanted got
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_KEPT L7R_GATE_KEPT_SAID L7R_GATE_OWN_BUILD
 
-M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/gate/crates/rustc_base" "$M/rust/guard" "$M/docs/settings" "$M/docs"
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/gate/crates/rustc_base" "$M/rust/gate/crates/memory" "$M/rust/guard" "$M/docs/settings" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/tool-refresh.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$ROOT/scripts/hooks/lib/tool-store.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
-for k in checks lane rustc rustc_base; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
+for k in checks lane rustc rustc_base memory; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
 # the manifests the switch home walks for a command's dependency closure (477 T74): checks builds on core, core on the guard's shared
 # crate (the table form too); lane is only a dev-dependency of checks, not in the binary
 mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M/rust/guard/shared/Cargo.toml"
@@ -93,7 +93,7 @@ is "...no build of its own, no wait" "0 0" "$(owns) $(waited)"
 is "...and l7r-gate, of the same snapshot, is its own" "own x" "$(kgate x)"
 git -C "$K" commit -q --allow-empty -m "a change taken out"; rm -rf "$TMP/check-target" "$OWN_CALLS"
 is "a snapshot off both branches: the kept one still" "develop v11 l7r-rust y 0" "$(kgate rust y) $(owns)"
-for k in rustc rustc_base core; do
+for k in rustc rustc_base memory core; do
   snapshot "c-$k" "rust/gate/crates/$k/lib.rs" c2
   is "a snapshot of the $k crate: its own, at once" "own y 0" "$(kgate rust y) $(waited)"
 done

@@ -50,7 +50,7 @@ took the containers to 9.3 GB in use against the 10 GB cap and memguard killed t
 set the builders to three by hand. The step down above (the shared room under a compile's peak plus margin) moves one builder in
 ten minutes and only while the sampler reads the slice; the handout read nothing of memory. `make builder-tree` now hands no NEW
 tree out while the memory in use - anon + kernel (never `memory.current`: the same night the session misread 10 GB of mostly page
-cache as pressure) - is past `l7r_base::memuse::REFUSE_FRAC`, 0.6 of its cap (6.0 GiB of 10: a wide compile's 2.54 GiB peak
+cache as pressure) - is past `l7r_gate_memory::memuse::REFUSE_FRAC`, 0.6 of its cap (6.0 GiB of 10: a wide compile's 2.54 GiB peak
 and the 0.5 GiB margin still land under the 9.3 GB of the kill, a GUESS; this container's anon read 2 to 4 GB with the gate quiet
 and peaked at 6.95 GB with four to five builders compiling, so a handout waits out a compile peak and goes ahead between them).
 470 T69 moved it to 0.7 (5.19 GiB with both runners idle): after 470 T48 no sample passed 7.82 GiB, and from every reading up to

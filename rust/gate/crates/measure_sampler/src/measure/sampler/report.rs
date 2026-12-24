@@ -95,7 +95,7 @@ impl Sample {
 // The margin the sample `s` is counted over, bytes: the knob's, else its own limit's (the lower of its `max` and its shared
 // slice's, else `max`, else the full one) less the headroom.
 fn margin_of(s: &Sample, env: &Env, max: Option<f64>) -> f64 {
-    use l7r_base::mem_limit;
+    use l7r_gate_memory::mem_limit;
     #[expect(
         clippy::cast_precision_loss,
         reason = "a memory limit is far under 2^52 bytes"

@@ -79,7 +79,7 @@ through `host-diag`, beside the container's own `memory.max`, and the lower of t
 the new one and what was stepped. Tell the GM what it says. Nothing else: stop no builder, set no count by hand, hold nothing. The same
 line comes when the limit is raised.
 
-**What steps by itself** (489 T76, `rust/guard/shared/base/src/mem_limit.rs`):
+**What steps by itself** (489 T76, `rust/gate/crates/memory/src/mem_limit.rs`):
 
 | | at 10 GiB | at 8 GiB |
 |---|---|---|

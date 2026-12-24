@@ -1044,6 +1044,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "64fc892955c1b1502540135f0474539ee771dc2464310f0bb8b929be9821813c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (land_hand_in, the rest)": {
+   "sha256": "e2d12e64479452284a33cd773f96eaea2d45578a9e248907b2b36d38387e830b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "a6783538919fdfe106b098305b4d012b9b24b104d32331832b5dd8e8407de66f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7430,6 +7448,174 @@
      "why": "FR-006; both figures carry date and method."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 (land_hand_in, the rest)",
+    "### T46 Approach (checklist part A)",
+    "### T46 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "2a-2b",
+     "summary": "Tests left on real git by on_git, and files with fixtures of their own, move to the repository held in memory",
+     "class": "within",
+     "why": "FR-001 and the GM's 2026-12-21 words: this is the rewrite asked for."
+    },
+    {
+     "id": "2c",
+     "summary": "A refused git command is named by the test (stepping, refusing) in place of a real hook or a moved remote directory",
+     "class": "within",
+     "why": "The hand-in's own undoing is still tested, git's running of a hook stays tested by T41's e2e tests, and no test is removed (FR-004)."
+    },
+    {
+     "id": "3",
+     "summary": "held_git learns the forms these tests ask, two wrong answers are corrected, an unknown form stops the test, each compared with real git in its e2e tests",
+     "class": "within",
+     "why": "Test-only means to FR-001; the two corrections fix wrong answers."
+    },
+    {
+     "id": "4",
+     "summary": "No code outside tests and held_git changes",
+     "class": "within",
+     "why": "FR-004: the module's behavior is unchanged."
+    },
+    {
+     "id": "5-confirmed",
+     "summary": "confirmed's tests stay on real git, outside an e2e module, because they run the live builder-green.sh, which starts a git of its own",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A repository held in the test's memory cannot answer a git started by a separate script, so the rule is impossible here, not awkward. FR-003 provides for kept tests named with a reason. This rules on the reason only: item 2 of the approach still holds them to KEPT_E2E a module."
+    },
+    {
+     "id": "5-staging",
+     "summary": "staging's tests stay on real git: their subject is that its staging equals the one real git add -A makes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Real git's answer is the thing compared; without it the test has no subject. FR-003 provides for it, within KEPT_E2E."
+    },
+    {
+     "id": "5-flock",
+     "summary": "Fix-up tests whose subject is whether a runner holds the lane's lock stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The subject is a lock held by another process. FR-001 bars git and make subprocesses, not flock, and the task's line allows a kept test named with its reason."
+    },
+    {
+     "id": "5-fx",
+     "summary": "The landing's fixture fx is still made once a process by the real git, and copied",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 has unit tests run no git subprocess and SC-001 has them pass with git absent from PATH; a unit test on fx fails both. The section gives no reason it cannot be made in memory, names no kept test it serves, and contradicts itself: the goal says a run waits on no git process, and 2(b) says those fixtures, fx named among them in 1(b), are made in memory. Once a process is cheaper, not absent. Cured by making fx in memory, by saying it serves only named kept e2e tests if that is so, or by stating what makes it impossible."
+    },
+    {
+     "id": "6",
+     "summary": "Every fixture of the crate was read; other crates' modules are left to their own tasks",
+     "class": "within",
+     "why": "FR-005 begins modules one at a time, and the task's line is this crate."
+    },
+    {
+     "id": "7",
+     "summary": "The fixup tests' lock race is mended by releasing the lock for every copy",
+     "class": "within",
+     "why": "A defect in these tests that failed runs under load, fixed as found."
+    },
+    {
+     "id": "perf",
+     "summary": "The tests' serial seconds before and after, with the load, by the census's scripts, at the head of kept-slow/T46.tsv",
+     "class": "within",
+     "why": "FR-006's test-side measure. The section does not say the landing's tier minutes and step split are dropped, so FR-006 still owes them."
+    }
+   ],
+   "tasks": [
+    "T46"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 (land_hand_in, the rest)",
+    "### T46 Approach (checklist part A)",
+    "### T46 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "2a",
+     "summary": "Every on_git outside an e2e module goes; confirmed's tests that need real git move into one",
+     "class": "within",
+     "why": "FR-001 and FR-003 as written; the earlier exemption of confirmed from the e2e module is gone."
+    },
+    {
+     "id": "2b",
+     "summary": "The fixtures of ci::fixtures::repo and the landing's fx are made in memory",
+     "class": "within",
+     "why": "The GM's rewrite of tests over 100 ms, and FR-001."
+    },
+    {
+     "id": "2c",
+     "summary": "A test names the git command refused and its words, in place of a real hook or a remote's directory moved away",
+     "class": "within",
+     "why": "FR-001's decisions on a description; the subject is the hand-in's own undoing, and T41's e2e tests still run a real hook."
+    },
+    {
+     "id": "3",
+     "summary": "held_git learns the forms asked, is corrected where it answered wrongly, and is compared with real git in its own e2e tests",
+     "class": "within",
+     "why": "A test-only means to FR-001; an unknown form stops the test instead of passing it."
+    },
+    {
+     "id": "4",
+     "summary": "Only tests, held_git and land_run's testkit change; no rule, message or exit",
+     "class": "within",
+     "why": "FR-004: the module's behavior is unchanged."
+    },
+    {
+     "id": "5-confirmed",
+     "summary": "confirmed's tests that run the live builder-green.sh stay on real git, in an e2e module within KEPT_E2E",
+     "class": "within",
+     "why": "FR-003 and D4 allow this: at most KEPT_E2E, in e2e, with the reason named (the script starts a git of its own)."
+    },
+    {
+     "id": "5-staging",
+     "summary": "staging's tests stay on real git, in an e2e module within KEPT_E2E",
+     "class": "within",
+     "why": "FR-003 and D4 allow this: the subject is equality with real git add -A, which only real git can answer."
+    },
+    {
+     "id": "5-flock",
+     "summary": "Fix-up tests whose subject is whether a runner holds the lane's lock ask the real flock, with no e2e module or cap stated",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for slow tests rewritten barring special circumstances; here the kernel's lock is the subject, so a held value would remove what is tested. FR-001 and SC-001 bar git and make, not flock, and the kept tests are named with their reason."
+    },
+    {
+     "id": "5-fx",
+     "summary": "fx gets a form that leaves its first commit to the test (testkit::fx_uncommitted), made in memory; every test not kept passes with no git on PATH",
+     "class": "within",
+     "why": "Answers round 1's block: this crate's unit tests no longer need the real git for the fixture, as FR-001 and SC-001 ask."
+    },
+    {
+     "id": "5-none-removed",
+     "summary": "No test is removed",
+     "class": "within",
+     "why": "FR-004 is met with nothing to map."
+    },
+    {
+     "id": "6",
+     "summary": "Every fixture of the crate was read; other crates' modules are left to T25 to T72",
+     "class": "within",
+     "why": "The task is this crate, FR-005 takes modules one at a time, and the rest are tasked."
+    },
+    {
+     "id": "7",
+     "summary": "The fixup tests' lock race is mended by releasing the lock for every copy",
+     "class": "within",
+     "why": "A known test defect fixed in the step that found it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -10369,6 +10555,87 @@
      "summary": "Before and after measured by the census's scripts, least of five passes, loads stated",
      "class": "within",
      "why": "FR-006; both figures carry date and method."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T46": {
+   "section_sha256": "47d50507fe95206714ac0e22c9dafca3302707f974f154cb17fb3f38cfbfcdc0",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "2a",
+     "summary": "Every on_git outside an e2e module goes; confirmed's tests that need real git move into one",
+     "class": "within",
+     "why": "FR-001 and FR-003 as written; the earlier exemption of confirmed from the e2e module is gone."
+    },
+    {
+     "id": "2b",
+     "summary": "The fixtures of ci::fixtures::repo and the landing's fx are made in memory",
+     "class": "within",
+     "why": "The GM's rewrite of tests over 100 ms, and FR-001."
+    },
+    {
+     "id": "2c",
+     "summary": "A test names the git command refused and its words, in place of a real hook or a remote's directory moved away",
+     "class": "within",
+     "why": "FR-001's decisions on a description; the subject is the hand-in's own undoing, and T41's e2e tests still run a real hook."
+    },
+    {
+     "id": "3",
+     "summary": "held_git learns the forms asked, is corrected where it answered wrongly, and is compared with real git in its own e2e tests",
+     "class": "within",
+     "why": "A test-only means to FR-001; an unknown form stops the test instead of passing it."
+    },
+    {
+     "id": "4",
+     "summary": "Only tests, held_git and land_run's testkit change; no rule, message or exit",
+     "class": "within",
+     "why": "FR-004: the module's behavior is unchanged."
+    },
+    {
+     "id": "5-confirmed",
+     "summary": "confirmed's tests that run the live builder-green.sh stay on real git, in an e2e module within KEPT_E2E",
+     "class": "within",
+     "why": "FR-003 and D4 allow this: at most KEPT_E2E, in e2e, with the reason named (the script starts a git of its own)."
+    },
+    {
+     "id": "5-staging",
+     "summary": "staging's tests stay on real git, in an e2e module within KEPT_E2E",
+     "class": "within",
+     "why": "FR-003 and D4 allow this: the subject is equality with real git add -A, which only real git can answer."
+    },
+    {
+     "id": "5-flock",
+     "summary": "Fix-up tests whose subject is whether a runner holds the lane's lock ask the real flock, with no e2e module or cap stated",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for slow tests rewritten barring special circumstances; here the kernel's lock is the subject, so a held value would remove what is tested. FR-001 and SC-001 bar git and make, not flock, and the kept tests are named with their reason."
+    },
+    {
+     "id": "5-fx",
+     "summary": "fx gets a form that leaves its first commit to the test (testkit::fx_uncommitted), made in memory; every test not kept passes with no git on PATH",
+     "class": "within",
+     "why": "Answers round 1's block: this crate's unit tests no longer need the real git for the fixture, as FR-001 and SC-001 ask."
+    },
+    {
+     "id": "5-none-removed",
+     "summary": "No test is removed",
+     "class": "within",
+     "why": "FR-004 is met with nothing to map."
+    },
+    {
+     "id": "6",
+     "summary": "Every fixture of the crate was read; other crates' modules are left to T25 to T72",
+     "class": "within",
+     "why": "The task is this crate, FR-005 takes modules one at a time, and the rest are tasked."
+    },
+    {
+     "id": "7",
+     "summary": "The fixup tests' lock race is mended by releasing the lock for every copy",
+     "class": "within",
+     "why": "A known test defect fixed in the step that found it."
     }
    ],
    "verdict": "CLEAR"

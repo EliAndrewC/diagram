@@ -11,10 +11,10 @@
 
 - **Weighed**: what is owed at the throw back worked out then from the drawings and the landing's base, or recorded as it is set aside.
 - **Rejected**: worked out then: in a scratch run, a hamlet edited and pushed at rust-only and then redrawn on main owed nothing once
-  the switch was thrown. Two reviews had been lost so already, Kuwabata's wet paddy and Sawada's field pond.
-- **Rejected**: the escape leaving the gate before the recording, as it did: an escaped push dropped its reviews for good.
-- **Taken**: `units_recorded`, `owed_until_reviewed` and `gone_owes_nothing`, each for why.md's reason; the two lost reviews were
-  written in as rows.
+  the switch was thrown.
+- **Rejected**: the escape leaving the gate before the recording, as it did until commit f3cca7d445 (449 T232): the reviews an escaped
+  push set aside were never recorded, so once it landed they were dropped for good.
+- **Taken**: `units_recorded`, `owed_until_reviewed` and `gone_owes_nothing`, each for why.md's reason.
 - **Reopens**: a hamlet's review found set aside with no row.
 
 ## A hamlet that is not drawn is redrawn at rust-only too (2026-11-19, 449 T231 and T232)
@@ -31,15 +31,15 @@
 - **Weighed**: the reviews 444 FR-019 owes for the hamlets the port moved left to the delta, or a row kept open for each.
 - **Rejected**: left to the delta: measured in scratch, none was owed at either state of the switch, since the hamlets were in the pool
   already.
-- **Taken**: `moved_hamlets_recorded`. The live hamlets were exactly the moved ones: 5 of the pool's 13, the other 8 hand-drawn
-  exhibits no engine draws.
-- **Reopens**: the switch set back to rust-only after a hamlet's review, which would owe every live hamlet again.
+- **Taken**: `moved_hamlets_recorded`. The live hamlets were exactly the moved ones, as 449 T233's plan section counted them on
+  2026-11-19 (`specs/449-rust-codebase/archive/plan-done/018-T215-T237.md`; commit f54ad7fc46): 5 of the pool's 13, the other 8 the
+  exhibits of `legacy-hand-authored-pool/`, which no engine draws.
+- **Reopens**: the switch set back to rust-only after a hamlet's review (why.md's limit).
 
 ## A renamed hamlet keeps its rows (2026-11-19, 449 T233)
 
 - **Weighed**: a row read by its hamlet's name as written, or followed across a rename.
-- **Rejected**: by the name as written: a hamlet renamed at rust-only dropped every open row it had, as a fixture on the old code
-  showed.
+- **Rejected**: by the name as written: a hamlet renamed at rust-only dropped every open row it had.
 - **Taken**: `rename_carries_rows`, by git's rename detection.
 - **Reopens**: a hamlet renamed, its rows left under the old name.
 
@@ -56,3 +56,10 @@
   - `measurements/results/2026-12-24T14-49-33Z/` - 33 rows, all open, 28 `glyph-check` and 5 `settlement-review`, one of these for each of the 5
     live hamlets; none for a hamlet not in the pool; no push refused for a row it could not write in the guard log's 30 days.
 - **Reopens**: a rule of the old row that neither this card nor one of the idents above holds.
+
+## Where the code and the text disagreed at the close-out (523 T82, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)` in `part-1.md` (524 T97): the glyph-check row says a push redraws each live hamlet not current "and refuses where that redraw fails", with no rust-only exception, and names the wait only for the settlement-review.
+- **Taken**: the text stands, decided before the conversion ("records each unit it sets aside - and a hamlet whose draw failed, with its elements at the base"), and the code is to follow, filed as 524 T97.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a builder at rust-only reads that a hamlet's glyph-check or failed redraw holds the push, and works on it before landing when the gate would let it go.
+- **Reopens**: a rust-only push is refused because a live hamlet's redraw failed, or because its glyph-check had no verdict (524 T97).

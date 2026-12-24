@@ -84,7 +84,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
     of its minutes (17%).
 - Take every reason from the source it names - the feature and task's line, the ruling, the GM's words by feature and task -
   and write it from that text open beside you, never restated from memory (process-format.md's `reasons_sourced`); where no
-  source gives a boundary's reason, `why.md` says it is unexplained (`scope_and_reason`).
+  source gives a boundary's reason, `why.md` says it is unexplained (`scope_and_reason`). Which commit brought a rule or a value in:
+  `make word-origin WORD="<its words>"`, never `git log -S` over the tree.
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
 - List every SITE of the decision's rules in the source notes, each with its path and line, the rule it carries and whether it

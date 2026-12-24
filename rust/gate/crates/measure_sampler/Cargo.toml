@@ -7,6 +7,8 @@ publish = false
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+# the container's memory limit and its memory in use (519 T34)
+l7r_gate_memory = { path = "../memory" }
 l7r_gate_measure_usage = { path = "../measure_usage" }
 l7r_gate_measure_where = { path = "../measure_where" }
 l7r_base = { path = "../../../guard/shared/base" }

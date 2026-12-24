@@ -32,6 +32,15 @@
 - [x] T29 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T79, the conversion of `POOL_TREE_PREWARMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T30 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T82, the conversion of `PORT_DEFERRED_REVIEWS_RECORDED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T84, the conversion of `PYTHON_FUNCTION_STATEMENT_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T38 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T85, the conversion of `PYTHON_TYPECHECK_ONE_SHOT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T47 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T86, the conversion of `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
@@ -41,3 +50,8 @@
 - [x] T57 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T88, the conversion of `RECIPE_COMMENT_NEVER_RUNS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T65 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T90, the conversion of `RECORD_CHECKS_OWED_BY_WORDS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T78 [kind: local/tooling] land_hand_in staging's e2e tests can fail under load (found by 491 T46): same_as_the_walk and what_is_staged_is_what_add_all_stages (rust/gate/crates/land_hand_in/src/hand_in/staging/tests/e2e.rs) copy the index by std::fs::copy, whose newer mtime hides from git a same-size edit made in the clock tick the index was written in; a_path_git_refuses_by_name_is_staged_by_the_walk failed so in 1 of 14 serial passes on 2026-12-24 (case staging-ignored-edit); copy the index with its mtime kept, as kept_work.rs snapshot_by does Withdrawn 2026-12-24: mended inside 491 T46, which found it: the index is copied with its time kept
+      research: rendering

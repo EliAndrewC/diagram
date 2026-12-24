@@ -28,7 +28,8 @@ pub const BUILDERS: usize = 4;
 pub const FILE: &str = "l7r-builders-auto.json";
 // The sampler's pid file, in the git common directory: `<pid> <start time>` (the measure crate's `sampler::PID`).
 pub const SAMPLER_PID: &str = "l7r-sampler.pid";
-// The fewest builders a step leaves.
+// The fewest builders a step leaves: a GUESS.
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 pub const FLOOR: usize = 2;
 
 // The stepped count's path under `common`.
@@ -154,6 +155,7 @@ mod tests {
         );
     }
 
+    // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
     #[test]
     fn a_stepped_count_holding_the_pool_under_the_recorded_one_is_said_with_its_reading_and_age() {
         let t = TempDir::new("builder-auto-holding");

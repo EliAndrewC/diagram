@@ -7,6 +7,7 @@ use crate::builder_tree::run;
 use crate::told::layout_world;
 use crate::world::{append, owe, runner_knob};
 
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_passes() {
     // a stepped count bounds every take, not only one that would make a new tree past the cap
@@ -83,6 +84,7 @@ fn a_ticked_task_s_tree_is_named_held_before_the_count_refuses() {
     assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 3);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     // a fix-up filed early is written `owed` as moved and deferred, for the runner to brief when its gate ends: the queue passes it
@@ -127,6 +129,7 @@ fn started(root: &std::path::Path, id: &str, tree: &str) {
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"{id}\", \"line\": \"lane: ...\", \"moved\": true, \"builder\": \"{tree}\"}}\n")).unwrap();
 }
 
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_count() {
     // a fix-up or repair builder that the lane's runner starts is outside the builder count: a full pool does not refuse its brief,
@@ -187,6 +190,7 @@ fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_c
     assert_eq!(pool_of(&root).len(), 5);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
 fn a_tree_held_idle_with_its_runner_builder_ended_counts_nothing_until_briefed_again() {
     // a tree that holds work but whose run-list builder has ended counts for no builder: the task it waits on could otherwise be

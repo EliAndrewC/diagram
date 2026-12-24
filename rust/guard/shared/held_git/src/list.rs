@@ -34,6 +34,7 @@ fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("ae", "t@t".to_owned()),
             ("an", who.to_owned()),
             ("B", format!("{}\n", c.message.trim_end())),
+            ("b", body(&c.message)),
             ("s", c.message.lines().next().unwrap_or_default().to_owned()),
         ];
         let named = known.iter().find(|(name, _)| after.starts_with(name));
@@ -47,8 +48,16 @@ fn formatted(format: &str, c: &Commit, who: &str) -> String {
     out + rest
 }
 
+// The words of `message` below its subject, ended by one newline; nothing where it has none.
+fn body(message: &str) -> String {
+    let below = message.trim().split_once("\n\n");
+    below.map_or_else(String::new, |(_, b)| {
+        format!("{}\n", b.trim_start_matches('\n'))
+    })
+}
+
 // The row of the change `c` from `a` to `b`, in the words of `w`: its path, its letter too, or its modes and ids in full.
-fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
+pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     let id = |text: Option<&String>| text.map_or_else(|| "0".repeat(40), |t| blob_id(t));
     let mode = |text: Option<&String>| if text.is_some() { "100644" } else { "000000" };
     let gap = if w.has("-z") { '\0' } else { '\t' };
