@@ -99,7 +99,6 @@ fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>
 
 // What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message.
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
-    let began = SystemTime::now();
     // a late note this tree held beside its section, and so built, is handed in unmarked, to be archived with its task at the tick
     let unmarked = late::seen(hand)?;
     // a conversion's close-out is filed as its own task, the conversion left open to it
@@ -108,16 +107,12 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let rolled = plan::rolled(hand)?;
     // a delta changing the Makefile carries its generated page, written again before the first pass reads it
     let page = page::regenerated(&hand.tree, staged);
-    hand.f.part("texts", began);
-    let began = SystemTime::now();
     // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
     // carry only those that `staging`'s move reaches
     let (generated, regenerated) = generated::written(&hand.tree, &hand.base, &hand.listed)?;
     hand.listed.clone_from(&hand.base);
     // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;
-    hand.f.part("lists", began);
-    let began = SystemTime::now();
     // its ledger rows are written into the tree before the first pass reads the ledger, and committed with the work
     let rows = rows::written(
         &hand.tree,
@@ -125,7 +120,6 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
         hand.f.tasks(),
         hand.named.home,
     );
-    hand.f.part("rows", began);
     // the commit is marked where every such write ran, so that the landing files none for it (`rows_filed.rs`)
     let message = rows::stamped(&message, rows.is_empty());
     Ok(Written {
