@@ -1,3 +1,4 @@
+<!-- page-load: kind=check -->
 # 515, queue B: finish `c2-check.md`, stopped part way
 
 An earlier session began `/diagram/.worktrees/pages7/specs/515-money-hardware-and-light/briefs/c2-check.md` and stopped when the GM paused the research on 2026-12-23 at 4:36 PM ET. The GM lifted the pause
