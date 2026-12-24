@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "6",
-    "why": "memguard killed a second process at 11:17 PM ET on 2026-12-23, 8.5 GB in use; six until the memory cap rises at 1 AM",
+    "state": "8",
+    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T04:18:27Z"
+    "utc": "2026-12-24T06:01:57Z"
   }
 }
