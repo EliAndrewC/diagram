@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T21:23:12+00:00",
+ "final_url": "https://web.archive.org/web/20250419144400id_/https://kansai-u.repo.nii.ac.jp/record/1654/files/KU-0400-19910330-02.pdf",
+ "first": "c2/c210deb2dfec/20261223T212306Z",
+ "gm_copies": [],
+ "keys": [
+  "miyashita-1991-licorice"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "c2/c210deb2dfec/20261223T212306Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "e014b1680fcf322fa6ae7013874b00fdce2baaab131fdf2dde9c765418428ff8",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/1654/files/KU-0400-19910330-02.pdf"
+}
