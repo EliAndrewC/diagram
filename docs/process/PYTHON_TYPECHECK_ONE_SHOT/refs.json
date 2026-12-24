@@ -1,0 +1,37 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/history.md",
+      "name": "specs/142-rust-type-checker/gm-request.md"
+    },
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/history.md",
+      "name": "specs/449-rust-codebase/spec.md"
+    },
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/history.md",
+      "name": "142 T09"
+    },
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/history.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/ident.json",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/PYTHON_TYPECHECK_ONE_SHOT/measurements/results/2026-12-24T15-05-30Z/commands.txt",
+      "name": "523 T85"
+    }
+  ],
+  "rules": []
+}

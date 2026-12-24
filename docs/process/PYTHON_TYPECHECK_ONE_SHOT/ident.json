@@ -1,12 +1,13 @@
 {
-  "label": "CONVENTION",
+  "summary": "Retired: the Python engine's type check ran once and exited, so no checker stayed resident.",
+  "label": "RULED",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": {"none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"},
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"},
+  "triggers": [{"kind": "event", "case": "a type check that stays resident, or Python code the project runs, is proposed again"}],
+  "enforcement": {"none": "retired: the type check and its test were deleted with no successor (449 T78; 481 plan D12, class (a))"},
+  "self_assessment": [{"kind": "tool", "what": "the recorded make done runs of its life counted for a failed type check and its seconds, and the tree searched for Python or a type checker in use, by the commands in a run's commands.txt; recorded under measurements/results/"}],
   "retired": {
     "date": "2026-11-10",
     "replaced_by": null,
-    "why": "the Python engine, its pyrefly type check and that check's test were deleted (feature 449 T78, ad8097a50b); no Python is left to type-check"
+    "why": "the pyrefly type check and its test were deleted with the Python-only checks (449 T78, ad8097a50b), and the Python engine is gone; the Rust compiler checks the types of what replaced it"
   }
 }

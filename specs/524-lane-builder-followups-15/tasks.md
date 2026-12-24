@@ -60,3 +60,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T84, the conversion of `PYTHON_FUNCTION_STATEMENT_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T36 [kind: docs/tooling] three docs state the deleted Python checks as run now: docs/process/iteration-loop/part-2.md line 29 (the type check in quick is one-shot pyrefly), docs/process/efficiency-tooling/part-3.md line 76 and part-4.md line 68 (ruff, ruff format, pyrefly, the coverage floor); all went with 449 T78 (ad8097a50b): say what holds for Rust or mark them history
+      research: rendering
+- [ ] T38 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T85, the conversion of `PYTHON_TYPECHECK_ONE_SHOT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
