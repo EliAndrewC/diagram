@@ -1,8 +1,8 @@
 A feature's report says where its time and its dispatches went, and a carried measurement is a success criterion that another
 feature promised to take. Both fall due at the close, when the work is over and nothing else would ask for them.
 
-`every_route_asks`: a feature closes in several ways, and a step that someone must remember is a step that is missed, so each way asks
-the check itself. All ask the same one, and so cannot disagree on what is owed. The push asks only the features its delta touches;
+`every_route_asks`: a feature closes in several ways, so each way asks the check itself; all ask the same one, and so cannot
+disagree on what is owed. The push asks only the features its delta touches;
 no source gives the reason for that bound. A feature whose one open box is the GM's review, with no row waiting for
 him, reads closed only where the check passes. Read closed while it owed something, it would have had every push that touched it
 refused, for work that is the feature's own; owing, it reads in progress, and its state says what it owes. A status line turned
@@ -21,7 +21,11 @@ and not as a range of numbers, because features close out of order. The list was
 check in; written again, it would exempt every feature closed since.
 
 `push_escape`: the escape is for the genuinely exempt, and no source names such a case, nor says why the push has an escape and the
-tick and the review have none. `make land` asks the push's rows before its gate, so it skips the same one.
+tick and the review have none. `make land` asks the push's rows before its gate, so it skips the same one. The reason's two words
+and eight characters are the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's escape, reasoned from
+examples and not measured: it shuts out a bare token and `GATE_OK: ok`, and admits `CI is down`. A reason below it skips nothing
+and is not recorded as an escape: the push and `make land` ask the check as if `CLOSE_OK` were not given, and do not say that
+the reason was too short.
 
 `large_report_cut`: a session that opens a large report whole spends its context on it. 20,000 bytes is the bar every Markdown
 file of the repository is held to, which the check `md-size` refuses past. A section is cut between its table's rows, never inside

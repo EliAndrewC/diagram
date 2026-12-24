@@ -209,6 +209,11 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/history.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/history.md",
+    "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
@@ -235,6 +240,7 @@
     "docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count-3days.txt",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
     "docs/records/review-ledger/2026-12-34.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/arbiter/src/arbiter.rs",
@@ -757,6 +763,10 @@
     {
       "file": "docs/process/process-format.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

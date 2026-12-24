@@ -1,3 +1,5 @@
+// PROCESS: GM_ESCALATIONS_FILTERED
+//
 // WORK SAID TO BE UNDER WAY WITH NOTHING DOING IT: a final message that says the session's own work goes on past the turn (`I'm
 // checking that now and will report the figures once it closes`) is held while nothing of the session runs and no open owed item the
 // line names would wake it. A session does nothing between its turns, so whoever read those words would wait for work no one is doing.

@@ -1,0 +1,9 @@
+# at 367ce0e13e, 2026-12-24
+git grep -h . -- 'specs/*/gm-review.jsonl' > rows.jsonl
+jq -r '[.kind//"ruling",(if .reviewed then "closed" else "open" end)]|@tsv' rows.jsonl | sort | uniq -c
+#   accepted 2 closed; arbiter 326 closed; arbiter-fix-declined 7 closed; arbiter-fix-done 171 closed; known-drift 6 open;
+#   question 58 closed, 18 open
+jq -r 'select(.kind=="question")|[.status,(if .reviewed then "closed" else "open" end),(if (.escalation//""|startswith("superseded")) then "superseded" else "-" end)]|@tsv' rows.jsonl | sort | uniq -c
+#   kept 46 closed, 18 open; cut 8; cut as superseded 4; owed 0
+make guard-log | grep -c kept-unnamed
+#   11 (2026-12-03 to 2026-12-21)

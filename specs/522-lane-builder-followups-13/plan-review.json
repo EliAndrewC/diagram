@@ -17,6 +17,82 @@
     "format": "/diagram/.git/l7r-close-out/519-T88-format3.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T11": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:06:08Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T86-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T86-triage3/reply.md"
+   }
+  },
+  "T20": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:14:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T85-AGENT_WAVE_THROUGH_WORKFLOW-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md",
+    "ruled": "ask:AGENT_WAVE_THROUGH_WORKFLOW-format-close",
+    "waived": []
+   }
+  },
+  "T51": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:43:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T95-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T95-triage1/reply.md"
+   }
+  },
+  "T01": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:56:19Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T01-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T01-triage3/reply.md"
+   }
+  },
+  "T47": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:56:19Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T01-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T01-triage3/reply.md"
+   }
+  },
+  "T40": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T08:04:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T90-format2.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T90-triage1/reply.md"
+   }
+  },
+  "T37": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T08:12:35Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T92-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T44": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T08:19:25Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T93-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T93-triage3/reply.md",
+    "ruled": "ask:EVERYTHING_RUNS_THROUGH_MAKE-format-close",
+    "waived": []
+   }
   }
  }
 }

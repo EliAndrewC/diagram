@@ -41,6 +41,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 <!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks -->
 <!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->
 <!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held -->
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded -->
 - Every feature ends with `make feature-report F=NNN WRITE=1` - where its time and dispatches went, from the hooks' event
   log; its last `make tick`, a closing status line and `make gm-reviewed` refuse without it, and without any measurement
   another spec carried to it (`Carried: SC-nnn -> NNN <key>`). A feature lands with the GM's review open when it has a row

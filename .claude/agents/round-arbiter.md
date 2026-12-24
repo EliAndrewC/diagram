@@ -28,6 +28,7 @@ way to put anything to the GM is `for_gm`, on any trigger - a question written o
 it passes that check's tests (what to build, his own words or rulings, money, a standing rule). Never write in `why` or `what`
 that something is the GM's to decide, his call or held for him: `make arbiter-ruled` refuses it without `for_gm`.
 
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->
 **You judge the PROCESS, not the work.** You do not decide whether the page, pop-up or map is right - the checks do that. You
 decide whether another round is worth its cost, whether what stands is good enough to close, or whether the loop itself is
 the fault.

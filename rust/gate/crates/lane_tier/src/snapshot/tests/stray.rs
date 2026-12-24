@@ -40,7 +40,7 @@ fn ended(
         code
     };
     let checks = checks();
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let tier = Tier {
         common: &w.common,
         now: &|| 100.0,

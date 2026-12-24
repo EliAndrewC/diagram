@@ -6,8 +6,8 @@
 // The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself.
 // A question this module has no answer for panics with its words, so that none is answered wrongly in silence; `told/tests.rs` asks
 // real `git` the same questions of the same repository and compares every answer. A change applied is described, and its conflict
-// too where the two sides of a file share no line, so that git's marks stand around the whole of each. A merge is described where
-// it is clean (`told/merge.rs`): a test of one that stops part way stands on real `git`.
+// too where git would part it into one; a merge that ends clean, and a remote beside the clone (`told/remote.rs`). Two texts of one file
+// merged by their lines are not, nor a merge that stops: a test of one stands on real `git`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
@@ -19,24 +19,29 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use l7r_base::spawn::{answering, Answers};
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
 
 use crate::tests::{root_of, written};
+use clash::{marked, parted, unlike};
 
 mod changed;
+mod clash;
 mod differ;
 mod merge;
 mod read;
+mod remote;
 mod walk;
 
 type Files = BTreeMap<String, String>;
 
-// One commit: its parents, its message, every file it holds and its time.
+// One commit: its parents, its message, every file it holds, its time and its author's, an older one where it is a copy.
 struct Commit {
     parents: Vec<String>,
     message: String,
     files: Files,
     at: u64,
+    // when its author wrote it, which `--date` sets
+    authored: u64,
 }
 
 // One worktree: its top, its own git directory, the branch its HEAD names (none: detached at `at`), and its index.
@@ -80,6 +85,8 @@ struct Repo {
     refs: BTreeMap<String, String>,
     config: BTreeMap<String, String>,
     trees: Vec<Tree>,
+    // the bare repositories beside it, each a tree of its own too
+    bares: Vec<remote::Bare>,
     // the indexes `write-tree` wrote, by the name it printed
     written: BTreeMap<String, Files>,
     // the change whose apply is refused ([`Told::refuse`])
@@ -207,6 +214,7 @@ pub fn empty(dir: TempDir, root: &Path) -> Told {
         locks: false,
         holder: None,
         real: BTreeMap::new(),
+        bares: Vec::new(),
         trees: vec![Tree {
             top: root.clone(),
             dir: common,
@@ -219,6 +227,18 @@ pub fn empty(dir: TempDir, root: &Path) -> Told {
     }));
     let was = answering(Some(answers(&repo)));
     Told { dir, repo, was }
+}
+
+// `ci::fixtures::repo` described: one engine file committed, `origin/main` at it.
+#[must_use]
+pub fn repo(tag: &str) -> Told {
+    let dir = scratch(tag);
+    let root = dir.path().to_path_buf();
+    let told = empty(dir, &root);
+    commit(&root, "l7r/diagram/m.py", "x = 1\n");
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&root, &["config", "user.name", "t"]);
+    told
 }
 
 // [`crate::world::layout_world`]'s clone, described: the coordinator's tree on `main`, one commit past `origin/main`. It holds no
@@ -263,18 +283,6 @@ fn id_of(text: &str) -> String {
     let mut id = part(0) + &part(1) + &part(2);
     id.truncate(40);
     id
-}
-
-// `path`'s text where the change's side `theirs` conflicts with the tree's `ours`, as git marks it with the change's name after it.
-fn marked(path: &str, ours: &str, theirs: &str, change: &str) -> String {
-    unlike(path, ours, theirs);
-    format!("<<<<<<< HEAD\n{ours}=======\n{theirs}>>>>>>> {change}\n")
-}
-
-// Refuses two sides of `path` that share a line: git would merge them by their lines, which is not described.
-fn unlike(path: &str, ours: &str, theirs: &str) {
-    let shared = ours.lines().any(|l| theirs.lines().any(|t| t == l));
-    assert!(!shared, "{path}: a side shares a line, not described");
 }
 
 // Every file under `dir`, by its path from `top`; no git directory and no pool tree, which the fixture keeps out of a status.
@@ -379,13 +387,24 @@ impl Repo {
                 "fatal: Unable to create 'index.lock': File exists.",
             );
         }
-        self.named(i, &args)
+        let bare = self.bare_at(i);
+        if let Some(b) = bare {
+            self.turned(b);
+        }
+        let answered = self
+            .named(i, &args)
             .or_else(|| self.changes_asked(i, &args))
             .or_else(|| self.read(i, &args, input))
+            .or_else(|| self.remote(i, &args))
             .or_else(|| self.joined(i, &args))
             .or_else(|| self.carried(i, &args))
             .or_else(|| self.wrote(i, &args))
-            .unwrap_or_else(|| {
+            .or_else(|| self.moved_tree(i, &args))
+            .or_else(|| self.trees_changed(i, &args));
+        if let Some(b) = bare {
+            self.turned(b);
+        }
+        answered.unwrap_or_else(|| {
                 panic!("the described repository has no answer for: git {args:?}: describe it in told.rs, or stand the test on real git")
             })
     }
@@ -431,6 +450,11 @@ impl Repo {
             }
             ["revert", "--no-commit", rev] => return self.changed_back(i, rev),
             ["revert", "--quit"] => {}
+            // one that stopped is put back; after one that applied is not described
+            ["revert", "--abort"] if !self.trees[i].unmerged.is_empty() => {
+                let at = self.head(i);
+                self.fill(i, at.as_deref());
+            }
             ["cherry-pick", "--abort"] => {
                 let why = "error: no cherry-pick or revert in progress\nfatal: cherry-pick failed";
                 return Some(ended(128, "", why));
@@ -566,12 +590,13 @@ impl Repo {
                 };
                 if let (Some(ours), Some(text)) = (&clash.ours, &clash.theirs) {
                     if theirs {
-                        unlike(path, ours, text);
+                        unlike(path, clash.base.as_ref(), [&parted(ours), &parted(text)]);
                         put(&tree.top, path, text);
                         tree.index.insert(path.clone(), text.clone());
                         continue;
                     }
-                    put(&tree.top, path, &marked(path, ours, text, change));
+                    let marks = marked(path, clash.base.as_ref(), [ours, text], change);
+                    put(&tree.top, path, &marks);
                 } else if let Some(text) = &clash.theirs {
                     put(&tree.top, path, text);
                 }
@@ -605,6 +630,20 @@ impl Repo {
                 tree.index.insert((*path).to_owned(), text);
                 tree.unmerged.remove(*path);
             }
+            // the message and the author's time of the commit it copies
+            ["commit", how @ .., "-C", rev] => {
+                let of = &self.commits[&self.commit(i, rev)?];
+                let (message, authored) = (of.message.clone(), of.authored);
+                self.committed(i, how, &message);
+                let made = self.head(i)?;
+                self.commits.get_mut(&made)?.authored = authored;
+            }
+            ["commit", "-qm", message, "--date", date] => {
+                self.committed(i, &[], message);
+                let id = self.head(i)?;
+                let (at, zone) = l7r_base::iso::moment(date)?;
+                self.commits.get_mut(&id)?.authored = ((at - zone?) / 1_000_000).unsigned_abs();
+            }
             ["commit", how @ .., message] => self.committed(i, how, message),
             ["mv", from, to] => {
                 let tree = &mut self.trees[i];
@@ -615,13 +654,15 @@ impl Repo {
             }
             // the repository is there from the first ([`empty`])
             ["init", "-q", "-b", "main"] => {}
-            ["rm", "-q", rest @ ..] => {
+            ["rm", how @ ("-q" | "-rq"), rest @ ..] => {
                 let tree = &mut self.trees[i];
-                let named: Vec<String> = rest
-                    .iter()
-                    .filter(|a| !a.starts_with('-'))
-                    .map(|a| (*a).to_owned())
-                    .collect();
+                let mut paths = rest.to_vec();
+                paths.retain(|a| !a.starts_with('-'));
+                let held = tree.index.keys().chain(tree.unmerged.keys());
+                let asked = held.filter(|n| {
+                    paths.contains(&n.as_str()) || *how == "-rq" && walk::asked_for(n, &paths)
+                });
+                let named: BTreeSet<String> = asked.cloned().collect();
                 gone(&tree.top, named.iter());
                 tree.index.retain(|n, _| !named.contains(n));
                 tree.unmerged.retain(|n, _| !named.contains(n));
@@ -652,6 +693,26 @@ impl Repo {
             ["config", "--local", key, value] | ["config", key, value] => {
                 self.config.insert((*key).to_owned(), (*value).to_owned());
             }
+            // no file is ignored here, so the form that takes ignored ones too removes the same
+            ["clean", "-fdq" | "-ffdxq"] => {
+                let tree = &self.trees[i];
+                let work = disk(&tree.top);
+                gone(
+                    &tree.top,
+                    work.keys().filter(|n| {
+                        !tree.index.contains_key(*n) && !tree.unmerged.contains_key(*n)
+                    }),
+                );
+            }
+            ["symbolic-ref", "HEAD", branch] => self.stand(i, Some((*branch).to_owned()), None),
+            _ => return None,
+        }
+        Some(said(""))
+    }
+
+    // A command that moves a tree, its HEAD and its files, to another commit; none where the command is another.
+    fn moved_tree(&mut self, i: usize, args: &[&str]) -> Option<Output> {
+        match args {
             ["checkout", "-q", "--detach"] => {
                 let at = self.head(i);
                 self.stand(i, None, at);
@@ -677,6 +738,11 @@ impl Repo {
             ["checkout", "-q", "--detach", rev] if self.settled(i) => {
                 let at = self.commit(i, rev);
                 self.fill(i, at.as_deref());
+                self.stand(i, None, at);
+            }
+            // to the commit it stands at: nothing moves
+            ["checkout", "-q", "--detach", rev] if self.commit(i, rev) == self.head(i) => {
+                let at = self.head(i);
                 self.stand(i, None, at);
             }
             ["checkout", "-q", "-f", "--detach", rev]
@@ -717,18 +783,14 @@ impl Repo {
                 }
                 self.moved_to(i, at);
             }
-            // no file is ignored here, so the form that takes ignored ones too removes the same
-            ["clean", "-fdq" | "-ffdxq"] => {
-                let tree = &self.trees[i];
-                let work = disk(&tree.top);
-                gone(
-                    &tree.top,
-                    work.keys().filter(|n| {
-                        !tree.index.contains_key(*n) && !tree.unmerged.contains_key(*n)
-                    }),
-                );
-            }
-            ["symbolic-ref", "HEAD", branch] => self.stand(i, Some((*branch).to_owned()), None),
+            _ => return None,
+        }
+        Some(said(""))
+    }
+
+    // A command that makes, holds or takes away a worktree; none where the command is another.
+    fn trees_changed(&mut self, i: usize, args: &[&str]) -> Option<Output> {
+        match args {
             ["worktree", "add", "-q", "--detach", path] => {
                 let at = self.head(i)?;
                 self.added(i, Path::new(path), &at, true);
@@ -849,11 +911,13 @@ impl Repo {
     // A commit of `files` on `parents`, no ref naming it: its name.
     fn kept(&mut self, parents: Vec<String>, message: &str, files: Files) -> String {
         let id = id_of(&format!("{}\0{parents:?}\0{message}", self.commits.len()));
+        let at = l7r_gate_task_base::now_secs();
         let commit = Commit {
             parents,
             message: message.to_owned(),
             files,
-            at: l7r_gate_task_base::now_secs(),
+            at,
+            authored: at,
         };
         self.commits.insert(id.clone(), commit);
         id

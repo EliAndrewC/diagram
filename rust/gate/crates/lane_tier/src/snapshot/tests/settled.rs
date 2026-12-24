@@ -60,7 +60,7 @@ fn settled(w: &World, sha: &str) -> (String, String) {
     git(&w.root, &["update-ref", STAGING, &revert]);
     let checks = checks();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let make = |_: &Path, _: &str, _: &Path| 0;
     let tier = Tier {
         common: &w.common,

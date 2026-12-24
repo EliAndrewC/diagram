@@ -164,6 +164,8 @@ pub struct Of<'a> {
     pub(super) task: &'a str,
     // The git common directory, where `l7r-process-format/<run>/` holds the process-format runs.
     pub(super) common: &'a Path,
+    // Where Claude Code keeps the sessions' transcripts, which say what bundles a process-format agent was sent on.
+    pub(super) projects: &'a Path,
     // The task's first brief: no lane repair, and no source notes written by an earlier one (a fix round's).
     pub(super) first: bool,
     // A lane repair's brief: the conversion's opening check is not run again.
@@ -409,7 +411,8 @@ fn closed_out(o: &Of, id: &str) -> bool {
 // merge keeps, so an earlier round's fix filed late is none. A commit is held to its file, never to the words found: a fix that
 // adds a missing bullet leaves them standing.
 fn new_ground_stands(o: &Of, text: &str, id: &str) -> bool {
-    let Some((run, files)) = l7r_gate_plan_procedure::procedure::new_ground_run(o.common, id, text)
+    let Some((run, files)) =
+        l7r_gate_plan_procedure::procedure::new_ground_run(o.common, o.projects, id, text)
     else {
         return false;
     };

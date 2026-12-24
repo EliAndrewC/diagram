@@ -18,6 +18,7 @@ fn at(hms: &str) -> String {
     format!("2026-11-01T{hms}Z")
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn categories_go_to_buckets_and_gaps_to_tasks() {
     for (cat, want) in [
@@ -62,6 +63,7 @@ fn categories_go_to_buckets_and_gaps_to_tasks() {
     }
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn the_tables_book_turns_windows_and_agents() {
     let e = evs(&[
@@ -147,6 +149,7 @@ fn ticks_make_windows() {
     assert_eq!(tick_windows(&ticks, wins[1].0 + 1.0).len(), 1);
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn a_transcript_names_each_calls_input() {
     let home = crate::checks::scratch("measure-where-inputs");
@@ -188,6 +191,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn the_command_line_books_by_start_or_by_tick() {
     let d = tree("measure-where-cli");
@@ -325,6 +329,7 @@ fn a_row_naming_no_event_is_no_session() {
 
 // The mark at an instant is the same with SINCE as without: were the task starts before SINCE cut, the stretch from SINCE to the first
 // start after it would go to `-`, though a task was at hand.
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn since_keeps_the_task_active_when_it_opens() {
     let d = tree("measure-where-since-mark");
@@ -396,6 +401,7 @@ fn a_date_only_since_cuts_the_starts_as_it_cuts_the_events() {
 
 // A night with the GM away is not a stall. The turn ended with its final report and no background agent pending; the `SubagentStop`
 // three minutes later is untyped with no `SubagentStart` - the harness's own away-summary agent - and the next prompt is the GM's.
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn the_seventeenth_was_the_gm_away() {
     let e = evs(&[
@@ -419,6 +425,7 @@ fn the_seventeenth_was_the_gm_away() {
 // rows and footnote here, in `make where-time` and in `make feature-report`, which reads through it. Read as events, a `Phase` line
 // inside a Bash call would split the call's gap and book its rest to whatever the gap after a `Phase` is, a `BgEnd` would split a wait
 // between turns, and a `Phase` line with no session would form a session of its own.
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
     let d = tree("measure-where-aside");
@@ -498,6 +505,7 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
 // background `land` with no enqueue row at its `BgEnd`; a builder's `hamlet` at the `TaskStop` that stopped it; one with none open to
 // `UNTIL=`; a goal-less make is the Makefile's default goal (`done`, gate); a past log's `quick test` is tests; a call running at
 // `UNTIL=` is clipped there; a refused call and a phase of no run counted.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -635,6 +643,7 @@ fn the_columns_book_make_runs_compile_and_until() {
 
 // On the critical path a foreground landing launched behind `make claims-owed` is booked land by its `makes`, and the gap it holds
 // splits into compile, the landing's gate (less that compile) and land, summing to the gap.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_landing_call_books_land_and_splits_its_gate() {
     let tool = json!({"tool": "Bash", "id": "toolu_l", "cat": "review", "makes": ["claims-owed", "land"], "make": "claims-owed"});
@@ -680,6 +689,7 @@ fn a_landing_call_books_land_and_splits_its_gate() {
 
 // A background builder's `SubagentStop` while the main session's own `make static` runs leaves the rest of the call booked to the
 // call, not to the model: the session is still in it.
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn a_builders_stop_inside_a_call_keeps_the_call() {
     let e = evs(&[
@@ -739,6 +749,7 @@ fn a_start_undone_opens_no_window() {
 // `make where-time` (and `make feature-report` through it) reads a pool tree's `Phase` line by the task the pool's log says held the
 // tree. Two builders are each inside a `make builder-checks`; the build line of T05's tree carries T07, a stale start's task, and by
 // that alone would tie to the run begun last, T06's.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     let d = crate::checks::scratch("measure-where-pool");

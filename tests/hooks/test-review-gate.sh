@@ -133,6 +133,7 @@ check "a map gaining an element with no review recorded" b blocked
 has "...and the refusal offers the escape for another task's declared change, not for a mechanical sweep" b 'o=$(said b); grep -q "a drawing change another task declared" <<<"$o" && ! grep -q "mechanical sweep" <<<"$o"'
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the push asks every owed unit (--landing), the glyph units' hour aside, and a glyph
 # unit with no answer marks the work LANDING, so the dispatch the refusal asks for is due and passes the pair guard
+# Asserts GLYPH_CHECK_HOURLY.landing_due.
 if [ -f "$T/b/.git/glyph-landing" ]; then echo "  ok      ...and marks the work landing, so its glyph dispatch is due (375 amendment 9)"; PASS=$((PASS+1))
 else echo "  FAIL    the refused push did not mark the work landing"; FAIL=$((FAIL+1)); fi
 

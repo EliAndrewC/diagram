@@ -81,6 +81,8 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/loop.md",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/STATIC_RUNS_PER_TASK/history.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",

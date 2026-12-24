@@ -255,6 +255,7 @@ fn reasoned(
 }
 
 // An owed glyph unit waits for the hour and goes out with the others, unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
+// PROCESS: GLYPH_CHECK_HOURLY.early_refused
 fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, Answer> {
     if atype != "glyph-check" || named.is_empty() {
         return Ok(false);
@@ -477,6 +478,7 @@ fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> 
 }
 
 // Each dispatched unit recorded: its glyph hour, its dispatch (and whether the owed units went out in parallel), its round.
+// PROCESS: GLYPH_CHECK_HOURLY.batch_together
 fn dispatched(cx: &Ctx, atype: &str, named: &[String], key: &str, glyph_escaped: bool) {
     if named.is_empty() || key.is_empty() {
         return;

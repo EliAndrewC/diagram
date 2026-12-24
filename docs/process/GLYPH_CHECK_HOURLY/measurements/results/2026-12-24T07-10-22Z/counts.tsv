@@ -1,0 +1,9 @@
+what	count
+escapes GLYPH_DUE_OK, 2026-10-12 and 13 (UTC)	10
+escapes GLYPH_DUE_OK, 2026-11-23	1
+escapes whose reason is a landing	11
+escapes in the span of the last 50 landed tasks	0
+early dispatches refused (glyph-not-due), 2026-11-23 to 2026-12-24	1
+ledger rows of glyph-check, 2026-10	186
+ledger rows of glyph-check, 2026-11	56
+ledger rows of glyph-check, 2026-12	1

@@ -22,7 +22,9 @@
 - **Rejected**: the script left alone: no `Agent` hook fires for a workflow's agents (383 research R20). The step built from a reply:
   its prompt would be made during the run, where nothing is documented as able to refuse a launch.
 - **Taken**: `units_guarded`, `defined_type_outside_refused` and `untyped_call_refused`; and a unit's dispatch counted as running for
-  30 minutes (`wave_dispatch_waits`).
+  30 minutes (`wave_dispatch_waits`). Plan D48 listed only the types the `Agent` guards cover; as built the same day,
+  `defined_type_outside_refused` took every agent with a file in `.claude/agents/` (commit `3fddff1d15`). Why it went past the
+  plan's list is unexplained.
 - **Reopens**: a hook that fires for a workflow's agent and can refuse it.
 - **Measurements**: 383 research R20.
 
@@ -42,22 +44,41 @@
 - **Taken**: `headless_wave_passes`, logged as an escape.
 - **Reopens**: a headless session given the Workflow tool.
 
+## What an untyped stage may do (2026-11-24, 451 T217)
+
+- **Weighed**: a stage passed by `GP_OK` free to judge or build on the session's model, by the `SESSION_MODEL:` line, against one
+  that may only read, on a named reading model.
+- **Rejected**: free to judge: the `SESSION_MODEL:` line passes only on a type measured to inherit the session's model, and an
+  untyped call was not among those probed.
+- **Taken**: the escape in `untyped_call_refused` for a stage that only reads. One that judges names `agentType: "general-purpose"`.
+- **Reopens**: a probe showing that an untyped call runs on the session's model.
+
 ## How long a wave's dispatch waits for its agent (2026-11-27, 451 T505)
 
 - **Weighed**: an age limit on the wait, against a save only where the booking changed a row (451 T505's line).
 - **Taken**: the limit, `WAVE_WAIT_S` at 6 hours, a GUESS (`wave_dispatch_waits`; `docs/process/audits/check-wave-wait.md`).
-- **Rejected**: a cheaper reading of the rows in the same work: it saved about 1 ms a hook, not the 5 to 8 expected (451 T506).
+- **Rejected**: a save only where the booking changed a row: it must parse the whole state to compare, the 55 ms clone and compare
+  that 451 T387 had replaced, where the age lets a stop that concerns nothing parse no row (451 T505's plan section).
 - **Reopens**: a wave's agent that returns more than 6 hours after its dispatch, its reply or edits lost.
 - **Measurements**: `measurements.jsonl` lines 1 and 2.
+
+## A script's own `builder` (2026-12-04, 470 T116)
+
+- **Weighed**: `builder` refused in a script as every defined agent was, against `builder` alone let through, or other defined types
+  too (`docs/process/AGENT_MODEL_BY_WORK_KIND/history.md`, its 470 T116 entry).
+- **Rejected**: `builder` refused: no script could send a builder the right way, since a marked one passed only on an ad-hoc type,
+  which loads the root `CLAUDE.md` (470 T116's line). Other defined types let through: a script would skip their check guards.
+- **Taken**: the `builder` exception in `defined_type_outside_refused` (commit `4ef30d6c92`'s Decisions); the reason stands under
+  that rule in `why.md`.
+- **Reopens**: another defined type that pins no model and is to be sent from a script.
 
 ## The saved close-out's own agents (2026-12-16, 485 T133, T156, T157)
 
 - **Weighed**: the close-out run through `check-wave`, against a saved workflow allowed its own list of types
   (`docs/process/audits/close-out.md`).
 - **Rejected**: `check-wave`: its units are known before the run, and a close-out's prompts are printed during it.
-- **Taken**: the exception in `defined_type_outside_refused`, for that file alone. `spec-fidelity` joined its list since a fix round's
-  builder has no `Agent` tool inside a workflow (485 T156), and a copy holding the file's exact text passes, since a run is
-  resumed from one (485 T157).
+- **Taken**: the exception in `defined_type_outside_refused`, for that file alone, with `spec-fidelity` on its list (485 T156) and
+  an exact copy let through (485 T157); the reasons stand under that rule in `why.md`.
 - **Reopens**: a check the close-out dispatched that a guard of a hand launch would have refused.
 
 ## What the conversion found (2026-12-24, 519 T85)
@@ -68,3 +89,10 @@
   alone, and the model a script's call names with `docs/process/AGENT_MODEL_BY_WORK_KIND/`. The text stands where the code passes a `WAVE_OK` with no reason of its own (`wave_ok_with_reason`). That
   fault is not filed again: the same one in `AGENT_PREFIX_OK`'s pattern was withdrawn on the GM's word (502 T60).
 - **Reopens**: a wave seen to pass on a bare `WAVE_OK`.
+
+## Where the code and the text disagreed at the close-out (519 T85, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `WAVE_ESCAPE` in `agent_prefix_hooks.rs` (522 T55): `wave_ok_with_reason`. `waved` in `agent_prefix_hooks.rs` (522 T55): `fourth_launch_refused`.
+- **Taken**: the text of `wave_ok_with_reason` and `fourth_launch_refused` stands, and the code is to follow (522 T55).
+- **Rejected**: the text brought to the code: it would accept what the faults do: a fourth hand launch that states no reason goes through; within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th.
+- **Reopens**: hand waves let through on a bare `WAVE_OK` prove as well justified on review as those whose prompt states a reason (522 T55); hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does (522 T55).

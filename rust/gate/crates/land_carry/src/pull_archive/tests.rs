@@ -2,12 +2,15 @@
 // finished and committed; a second conflict left; refused where no merge is stopped.
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::cli;
-use l7r_gate_land_base::testkit::repo;
+use crate::held::{asked, repo};
+
+mod e2e;
 
 const FEATURE: &str = "specs/461-x";
 
@@ -30,11 +33,12 @@ fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
 }
 
 // Main's ticks of T240 and T193 and the branch `ours`'s tick of T92 (with `ours_files`), `ours` checked out and main's merge stopped.
-fn stopped(
-    tag: &str,
-    ours_files: &[(&str, &str)],
-) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let (dir, root) = repo(tag);
+fn stopped(tag: &str, ours_files: &[(&str, &str)]) -> (TempDir, PathBuf) {
+    stopped_in(repo(tag), ours_files)
+}
+
+// The same in a repository given: the real git's (`e2e`) or one held in memory.
+fn stopped_in((dir, root): (TempDir, PathBuf), ours_files: &[(&str, &str)]) -> (TempDir, PathBuf) {
     tick(&root, &["T1"], &[]);
     git(&root, &["checkout", "-q", "-b", "ours"]);
     tick(&root, &["T92"], ours_files);
@@ -45,12 +49,7 @@ fn stopped(
         &[("rust/lib.rs", "fn main_side() {}\n")],
     );
     git(&root, &["checkout", "-q", "ours"]);
-    let stopped = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["merge", "-q", "--no-edit", "main"])
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["merge", "-q", "--no-edit", "main"]);
     assert!(!stopped.status.success());
     (dir, root)
 }
@@ -106,33 +105,6 @@ fn a_merge_stopped_on_another_file_too_is_left_with_that_file_named() {
     );
 }
 
-// The merge's own commit refused (a pre-commit hook fails): not finished, the hook's words named; and `land --merge-archive`
-// reaches the same finish from the binary's door.
-#[test]
-fn a_merge_whose_commit_fails_is_refused_with_the_commit_named() {
-    let (_dir, root) = stopped("merge-archive-hook", &[]);
-    let hooks = root.join("refusing-hooks");
-    put(
-        &hooks,
-        "pre-commit",
-        "#!/bin/sh\necho no commit here >&2\nexit 1\n",
-    );
-    let mut perms = std::fs::metadata(hooks.join("pre-commit"))
-        .unwrap()
-        .permissions();
-    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
-    std::fs::set_permissions(hooks.join("pre-commit"), perms).unwrap();
-    git(
-        &root,
-        &["config", "core.hooksPath", hooks.to_str().unwrap()],
-    );
-    let said = cli(&root);
-    assert_eq!(said.code, 1);
-    assert!(said
-        .stderr
-        .contains("the merge's commit failed: no commit here"));
-}
-
 // A feature with no archive yet, the stopped side's tick of T09 and main's of T04 in both flat done files, through the door that the
 // pulls, land-tooling's merge of main and the lane use: the merge is finished and committed, main's entries first.
 #[test]
@@ -168,12 +140,7 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     git(&root, &["checkout", "-q", "main"]);
     both(&root, &["T01", "T04"]);
     git(&root, &["checkout", "-q", "ours"]);
-    let stopped = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["merge", "-q", "--no-edit", "main"])
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["merge", "-q", "--no-edit", "main"]);
     assert!(!stopped.status.success());
     let said = cli(&root);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -216,12 +183,7 @@ fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section(
     let mains = format!("{}{marker}", head.trim_end_matches('\n').to_owned() + "\n");
     commit(&root, &mains);
     git(&root, &["checkout", "-q", "ours"]);
-    let stopped = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["merge", "-q", "--no-edit", "main"])
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["merge", "-q", "--no-edit", "main"]);
     assert!(!stopped.status.success());
     let said = cli(&root);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -254,12 +216,7 @@ fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
     git(&root, &["checkout", "-q", "main"]);
     commit(&root, "main's");
     git(&root, &["checkout", "-q", "ours"]);
-    let stopped = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["merge", "-q", "--no-edit", "main"])
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["merge", "-q", "--no-edit", "main"]);
     assert!(!stopped.status.success());
     let said = cli(&root);
     assert_eq!(said.code, 1);
@@ -289,12 +246,7 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
     put(&root, plan, "# plan\n\n### T1 (why)\n\n- main's\n");
     git(&root, &["commit", "-qam", "changed"]);
     git(&root, &["checkout", "-q", "ours"]);
-    let stopped = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["merge", "-q", "--no-edit", "main"])
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["merge", "-q", "--no-edit", "main"]);
     assert!(!stopped.status.success());
     let said = cli(&root);
     assert_eq!(said.code, 1);
@@ -325,12 +277,7 @@ fn a_plan_section_one_side_archived_and_main_edited_is_archived_with_mains_words
     put(&root, plan, &format!("{head}### T2 (b)\n\ntwo, main's\n"));
     git(&root, &["commit", "-qam", "T2 edited"]);
     git(&root, &["checkout", "-q", "ours"]);
-    let stopped = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["merge", "-q", "--no-edit", "main"])
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["merge", "-q", "--no-edit", "main"]);
     assert!(!stopped.status.success());
     let said = cli(&root);
     assert_eq!(said.code, 0, "{}", said.stderr);

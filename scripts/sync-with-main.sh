@@ -552,6 +552,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the work has landed: review-gate.sh's landing mark (glyph units due at once) ends
   # in the git COMMON directory, where `reviews::gitdir` writes it (476 T56: a tree's own git directory held none, so the mark outlived
   # the landing in the develop branch layout, where every tree's `.git` is a file)
+  # PROCESS: GLYPH_CHECK_HOURLY.landing_due
   rm -f "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/glyph-landing"
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then

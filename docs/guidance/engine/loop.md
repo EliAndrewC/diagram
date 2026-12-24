@@ -63,6 +63,8 @@ reported a red gate green. The log's tail is the authority; the notification is 
 
 ## Before the gate, run the WHOLE affected test file - not a `-k` subset
 
+<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->
+
 A `-k torii` pre-gate check once missed the existing test the change broke and paid a whole extra gate round trip.
 The whole files for the modules you touched reach every test the change can (the gate-hooks guard (`rust/guard/command_rules/src/guards/gate_hooks.rs`) refuses a `-k` subset
 as the only run before the gate):

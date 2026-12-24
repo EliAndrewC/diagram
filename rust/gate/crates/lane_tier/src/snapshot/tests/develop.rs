@@ -64,7 +64,7 @@ fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
 fn stepped_while(w: &World, step_name: &str, crates: &[&str], meanwhile: &dyn Fn()) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let probed = std::cell::Cell::new(false);
     let m = |tree: &Path, target: &str, attempt: &Path| {
         if target == PROBE && !probed.replace(true) {
@@ -348,7 +348,7 @@ fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
         2
     };
     let checks = vec!["rust-test".to_owned()];
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let tier = Tier {
         common: &w.common,
         now: &|| 100.0,
@@ -390,7 +390,7 @@ fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
         ) * 2
     };
     let checks = vec!["rust-test".to_owned()];
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let tier = Tier {
         common: &w.common,
         now: &|| 100.0,

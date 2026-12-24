@@ -57,7 +57,8 @@ impl Repo {
         let (files, clashes) = three_way(&base, &ours, &theirs);
         for (path, clash) in &clashes {
             if let (Some(o), Some(t)) = (&clash.ours, &clash.theirs) {
-                super::unlike(path, o, t);
+                let sides = [&*super::parted(o), &*super::parted(t)];
+                super::unlike(path, clash.base.as_ref(), sides);
             }
         }
         (files, clashes)

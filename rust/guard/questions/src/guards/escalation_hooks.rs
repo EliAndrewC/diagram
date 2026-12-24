@@ -42,6 +42,7 @@ pub const GUARD: Guard = Guard {
 };
 
 // The agents whose findings reach the GM: a short, stated roster, so a new reviewer is a deliberate addition.
+// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 const REVIEW_AGENTS: [&str; 3] = ["settlement-review", "building-review", "size-audit"];
 const FILTER: &str = "escalation-check";
 
@@ -57,6 +58,7 @@ static QUOTED: LazyLock<Regex> =
     LazyLock::new(|| re("\"[^\"\\n]*\"|\u{201c}[^\u{201d}\\n]*\u{201d}"));
 // An ask in a question's own words. `which` counts only as the interrogative: `which of them give wrong answers`, `which would
 // mean` and `which one clone holds` are statements.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
 static ASK: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(should I|shall I|do you want|would you (like|prefer|rather)|want me to|which (one |of (these|those|them|the two) )?(do you|would you|should I|shall I)|or should (I|we)|do you agree|is that (ok|okay|right|what you)|can you confirm|let me know (whether|which)|say (go|the word|yes)|approve or decline)\b",
@@ -169,6 +171,7 @@ fn finish_asked(s: &str, raw: &str) -> bool {
         && matches_any(&FINISH, s)
 }
 static OWN: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(you|your|I|my|me|we|our)\b"));
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 static OFFER: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\b(if you('d| would)? (want|like|prefer|rather)|if you agree|let me know if|happy to|say so and I'll|easy to (revert|reverse|undo)|I can (also |easily )?(revert|reverse|undo|switch|change|restore|raise|add|drop|re-?run|put (it|them) back))\b",
@@ -431,6 +434,8 @@ fn kept_rows(clone: &Path) -> Vec<(String, Value)> {
 }
 
 // The kept questions since the GM's last message that the final message, or anything said since his last, does not name.
+// PROCESS: GM_REVIEW_AFTER_LANDING.kept_named
+// PROCESS: GM_REVIEW_AFTER_LANDING
 pub(crate) fn unnamed(clone: &Path, input: &Value) -> Vec<String> {
     let path = field(input, "transcript_path");
     let since = gm_last_at(path);
@@ -464,6 +469,8 @@ fn names_id(line: &str, id: &str) -> bool {
 // `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
 // `escalation-check` kept (`<feature>#<row>`, open in a `gm-review.jsonl`) has been filtered: its restatement in a later turn
 // owes the filter nothing.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, String)> {
     let (asks, offers) = sorted(field(input, "last_assistant_message"));
     let cwd_given = field(input, "cwd");
@@ -548,6 +555,7 @@ fn ledger_count(clone: &Path) -> String {
 }
 
 // Whether the review's own rows written since it was dispatched dispose of every finding.
+// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 fn all_disposed(clone: &Path, agent: &str, rows: &str) -> bool {
     ledger_text(clone).is_some_and(|t| ledger::disposed_since(&t, agent, rows))
 }
@@ -582,6 +590,7 @@ fn message_key(input: &Value) -> String {
 }
 
 // A review the session dispatched has returned: no longer `out`.
+// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 fn returned(event: &Event, clone: &Path) {
     let input = &event.input;
     let state = read_state(clone);
@@ -603,6 +612,7 @@ fn returned(event: &Event, clone: &Path) {
     }
 }
 
+// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 fn pretool(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     // a sub-agent's own dispatch is its own to filter
     if event.tool() != "Agent" || !field(&event.input, "agent_id").is_empty() {
@@ -644,6 +654,8 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
 const KEPT_BEFORE: &str = "An escalation-check kept it earlier? Name its id (`<feature>#<row>`) on the line; one kept ad hoc takes an id from\n`make gm-question F= Q= SOURCE=`, then `make gm-escalated F= ROW= VERDICT=KEEP REASON=\"<the check's reason>\"`.";
 
 // A question with no review behind it is filtered too, refused once per message.
+// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
 fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let Some((what, line)) = judge_ask(&event.input, clone) else {
         return Vec::new();
@@ -659,6 +671,8 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
     refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps. A question the record or the\nresearch answers is not his (root CLAUDE.md, \"Research\"); his are taste and genuine forks.\n{KEPT_BEFORE}\nIf the line puts nothing to him, go on and say nothing of this to him."))
 }
 
+// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
+// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let missing = part("kept", || unnamed(clone, &event.input));
     if !missing.is_empty() {
@@ -695,6 +709,7 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     refuse_stop(event, session, "findings-unfiltered", format!("FINDINGS UNFILTERED: {armed} returned and no escalation-check has read what you are about to tell the GM.\nDispatch `escalation-check` with your draft as the prompt - it cuts the items that name no norm,\nthe ones the record already answers, and your own process narrative (\"a bug, then I fixed it\").\nRelaying nothing from this review? Write its ledger row with every finding disposed (fixed, verified, accepted,\nfiled as a row - feature 375), or re-dispatch with ESCALATION_OK=\"<reason>\"."))
 }
 
+// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
 pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer> {
     // a headless session, one the lane's runner started or another session's child, shares the clone's state but is not the
     // session that talks to the GM: it neither arms nor disarms, and its Stop neither is refused for the coordinator's returned

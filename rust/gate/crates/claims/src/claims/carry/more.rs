@@ -239,6 +239,7 @@ fn at_clean_an_introduced_finding_is_refused() {
         .contains("claims-gate: REFUSED introduced: DRIFTED"));
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.rows_by_tool.
 #[test]
 fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
     let (root, cur) = introduced("claims-carry-intro-known");

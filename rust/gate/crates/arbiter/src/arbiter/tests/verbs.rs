@@ -126,6 +126,7 @@ pub(super) fn committed(root: &Path, rel: &str) {
     ]);
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.for_gm_asked.
 #[test]
 #[expect(
     clippy::too_many_lines,

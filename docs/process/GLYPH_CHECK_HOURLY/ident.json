@@ -1,7 +1,41 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/pair_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "An owed glyph check waits for the feature's hour, then every owed one goes out together",
+  "values": [
+    {"name": "GLYPH_HOUR_S", "value": 3600, "date": "2026-10-12", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/glyph.rs:GLYPH_HOUR_S"},
+    {"name": "REOPEN_WALK", "value": 200, "date": "2026-10-12", "measurement": 1, "at": "rust/gate/crates/reviews/src/reviews/glyph.rs:REOPEN_WALK"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "`GLYPH_DUE_OK` escapes above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a glyph defect the GM finds by eye that a check on its occasion would have met first"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a glyph-check dispatch before its unit is due"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/glyph.rs keeps the feature's hour, its batch and the landing mark"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/gates/review-gate.sh asks every owed unit at the push and marks the work as landing"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the bypass log's GLYPH_DUE_OK escapes with their reasons, whole and in the span of the last 50 landed tasks, beside the guard log's early refusals and the ledger's glyph-check rows a month, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/reviews/src/reviews/glyph/tests.rs::the_start_reads_the_log_only_to_its_first_event", "why": "how far the event log is read and what an unreadable line gives, a reading's speed and corners"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/owed/tests.rs", "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not when one is due"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/owed/tests/", "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not when one is due"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not the glyph check's hour"},
+    {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not the glyph check's hour"}
+  ]
 }

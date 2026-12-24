@@ -23,18 +23,21 @@
 
 - **Weighed**: a check that read `.rs` files alone, while the `Makefile` stood at 1,892 lines and one shell suite at 1,273, against
   one that reads every language; and two rules that stood only in the constitution, which feature 496 was deleting.
-- **Taken**: `every_language_read` (496 T08's ruling); the suite split. The `Makefile` took `reason_in_file`, for the reason
-  `why.md` gives. The index of `split_into_directory` and the limit of `reason_in_file` to ordered data were written into this decision.
-- **Rejected**: splitting the `Makefile` by `include`, since each tool that reads its targets opens the one path; splitting
-  the suite into separate suites, since each would build the fixture again and the documents naming it would point at nothing.
+- **Taken**: `every_language_read` (496 T08's ruling); the suite split. The `Makefile` took `reason_in_file`, for the reason in
+  the Rejected bullet below. The index of `split_into_directory` and the limit of `reason_in_file` to ordered data were written
+  into this decision.
+- **Rejected**: splitting the `Makefile` by `include`, since each tool that reads its targets opens the one path and follows no
+  `include`, so a target moved to a part would drop out of each unseen; splitting the suite into shards, each a suite of its own,
+  since each would build the fixture's template again and the documents that cite the suite by name would point at nothing (496
+  T28's plan section, `specs/496-retire-spec-kit/archive/plan-done/006-T28-T28.md`).
 - **Reopens**: the tools that read the `Makefile` learn to follow an `include`.
 
 ## Where a builder meets it (2026-12-23, 516 T21)
 
 - **Weighed**: asking a builder's own checks for the files it changed, as 462 T586 had them do after two hand-ins (461 T110, T153)
   were refused, about 1.8 minutes each; against leaving the bar to promotion.
-- **Taken**: promotion alone, with `make static` refusing it: the bar is lint, which the GM had ruled out of the builder.
-  `over_bar_refused` keeps its places in the gate and at the push.
+- **Taken**: promotion alone, with `make static` refusing it, for `why.md`'s reason under `over_bar_refused`, which keeps its
+  places in the gate and at the push.
 - **Reopens**: hand-ins or promotions refused for a file's length in more than 5% of the last 200 landed tasks (a GUESS).
 
 ## The conversion (2026-12-24, 522 T01)
@@ -48,3 +51,10 @@
 - **Measurements**: the tree as it stands
   - `measurements/results/2026-12-24T06-16-21Z/`: of 4,745 source files counted by extension, 1 past the bar (the `Makefile`,
     2,066 lines, with its reason), 36 at 950 to 1,000 lines and 43 at 900 to 949
+
+## Where the code and the text disagreed at the close-out (522 T01, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `wanted` in `file_scale.rs` (522 T85): line 95 `!name.contains('.') && a_script(..)` reads the `#!` line only where the name has no extension, so a script with an unlisted extension is never read, and why.md itself says this "falls short of the rule".
+- **Taken**: the text stands, decided before the conversion ("code in any language the tree holds, by its extension or its `#!` line"), and the code is to follow, filed as 522 T85.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a script over 1,000 lines named with an unlisted extension clears `make quick`, the gate and the push unread.
+- **Reopens**: a file with an unlisted extension and a `#!` first line turns out to be data or a document, not code, and is refused for its length (522 T85).

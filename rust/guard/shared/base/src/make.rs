@@ -153,6 +153,8 @@ fn balanced(text: &str) -> bool {
 
 // `cmd` with its `make quick` work removed, where it runs both quick and done, since done does quick's work too. None leaves the
 // command alone: a shape that cannot be rebuilt exactly goes through unchanged rather than guessed at.
+// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
+// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone
 #[must_use]
 pub fn combine(cmd: &str) -> Option<String> {
     let has = |g: &BTreeSet<String>, k: &str| g.contains(k);

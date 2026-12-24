@@ -6287,7 +6287,8 @@
   "def": "Exchanged labor between farm households, lending one another hands at transplanting; it works because the households' planting dates differ.",
   "variants": [
    "yui"
-  ]
+  ],
+  "cased": true
  },
  "takakura": {
   "def": "A storehouse raised on posts, its floor built high to keep rats from the grain and to let air through against damp. In Japan it was still built on Amami Oshima, on Hachijojima and among the Ainu of Hokkaido into modern times.",
@@ -12137,7 +12138,8 @@
  "Amoy": {
   "def": "The older Western name of Xiamen, a port on the Fujian coast of southeast China.",
   "variants": [
-   "Amoy"
+   "Amoy",
+   "Xiamen"
   ]
  },
  "deep-water lotus": {
@@ -20731,7 +20733,8 @@
  "Tientsin": {
   "def": "The older European spelling of Tianjin, the port city near Beijing.",
   "variants": [
-   "Tientsin"
+   "Tientsin",
+   "Tien-tsin"
   ]
  },
  "Fuzhou": {
@@ -26238,6 +26241,140 @@
   "variants": [
    "Yuima rite",
    "Yuima"
+  ]
+ },
+ "Kanazawa": {
+  "def": "The castle town of the Kaga domain. In 1805 the domain allowed it sixteen licensed restaurants and limited a meal there to 2 monme of silver a person.",
+  "variants": [
+   "Kanazawa"
+  ]
+ },
+ "namasu": {
+  "def": "A dish of raw fish dressed with vinegar and served with a garnish.",
+  "variants": [
+   "namasu"
+  ]
+ },
+ "Yanagibashi": {
+  "def": "A riverside quarter of Edo known for its restaurants. A writer who knew it well ranked them in 1859, when a meal cost from 1 shu of gold a head.",
+  "variants": [
+   "Yanagibashi"
+  ]
+ },
+ "Asakusa": {
+  "def": "A quarter of Edo around the temple Sensoji, where teahouses served the temple's visitors.",
+  "variants": [
+   "Asakusa"
+  ]
+ },
+ "congee": {
+  "def": "Rice boiled in plenty of water to a thin porridge, a cheap everyday food in China. A Canton eating house of the 1870s sold a basin of it for 3 cash.",
+  "variants": [
+   "congee"
+  ]
+ },
+ "loach": {
+  "def": "A small, slender, eel-like freshwater fish of muddy streams and rice fields; in Edo it was eaten in soup or cooked in a pan.",
+  "variants": [
+   "loach",
+   "loaches"
+  ]
+ },
+ "shiitake": {
+  "def": "A brown-capped Japanese mushroom that grows on dead wood, eaten fresh or dried, often in simmered dishes and soups.",
+  "variants": [
+   "shiitake",
+   "shiitake mushroom",
+   "shiitake mushrooms"
+  ]
+ },
+ "chikuwa": {
+  "def": "A tube of fish paste, shaped around a stick and grilled.",
+  "variants": [
+   "chikuwa"
+  ]
+ },
+ "paper cash": {
+  "def": "Sums of cash reckoned in Beijing's paper notes, which by the 1860s were worth far less than their face: in 1861 a thousand paper cash passed for only 37 cash in the city's coin.",
+  "variants": [
+   "paper cash"
+  ]
+ },
+ "bird's nest": {
+  "def": "The nest of a small cave-dwelling swift, cooked as a costly Chinese delicacy. Under the Qing a feast with it as the chief dish ranked just below a roast feast, and at Lanzhou cost over 80 taels.",
+  "variants": [
+   "bird's nest",
+   "bird's-nest",
+   "bird's nests"
+  ]
+ },
+ "geisha": {
+  "def": "A woman hired to sing, play the shamisen and keep guests company at a party in Edo-period Japan, usually paid a fixed fee for each sitting. In the Yoshiwara her fee was separate from a courtesan's. Geiko is another form of the word.",
+  "variants": [
+   "geisha",
+   "geiko",
+   "geishas"
+  ]
+ },
+ "education intendant": {
+  "def": "In Ming and Qing China, the official who oversaw the schools of a province or capital region and the examining of their students.",
+  "variants": [
+   "education intendant",
+   "education intendants"
+  ]
+ },
+ "crown of flowers": {
+  "def": "A tall piece made up of flowers, set out for show on a guest's table at an official banquet in Beijing in 1591.",
+  "variants": [
+   "crown of flowers",
+   "crowns of flowers"
+  ]
+ },
+ "provincial examination": {
+  "def": "The Chinese state's examination held in the provinces and at Beijing, the first of its three levels; those who passed became provincial graduates and could go on to the metropolitan examination.",
+  "variants": [
+   "provincial examination",
+   "provincial examinations"
+  ]
+ },
+ "ten-cash piece": {
+  "def": "A Chinese copper coin with a face value of ten cash.",
+  "variants": [
+   "ten-cash piece",
+   "ten-cash pieces"
+  ]
+ },
+ "finger game": {
+  "def": "A Chinese drinking game for two: both throw out fingers at once while calling a guess at the total, and the loser drinks.",
+  "variants": [
+   "finger game",
+   "finger games"
+  ]
+ },
+ "Chengdu": {
+  "def": "The capital city of Sichuan in west China, and in Qing times the seat of its governor-general.",
+  "variants": [
+   "Chengdu"
+  ]
+ },
+ "Tan Xinpei": {
+  "def": "A Beijing actor, the star of the late Qing stage, who asked 50 taels for each piece he played at a private feast.",
+  "variants": [
+   "Tan Xinpei",
+   "Xinpei"
+  ]
+ },
+ "Ximen Qing": {
+  "def": "The rich householder of Shandong at the center of the Chinese novel Jin Ping Mei, of about 1600.",
+  "variants": [
+   "Ximen Qing"
+  ]
+ },
+ "peck-sugar": {
+  "def": "A sugar piece set out for show on a guest's table at an official banquet in Beijing, named in a county book of 1593 that does not describe it.",
+  "variants": [
+   "peck-sugar",
+   "peck-sugars"
   ]
  }
 }

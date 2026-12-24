@@ -28,6 +28,9 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.two_routes.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass.
 #[test]
 fn a_file_tool_is_refused_in_the_main_tree_and_nowhere_else() {
     let edit = |tool: &str, key: &str, path: &str| run(&event(tool, &json!({key: path}), "/tmp"));
@@ -47,6 +50,8 @@ fn a_file_tool_is_refused_in_the_main_tree_and_nowhere_else() {
     assert!(edit("Edit", "other", "gm-assistant").is_empty());
 }
 
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing.
 #[test]
 fn a_bash_write_lands_by_invocation_never_by_mention() {
     assert!(refused(
@@ -116,6 +121,7 @@ fn a_bash_write_lands_by_invocation_never_by_mention() {
     );
 }
 
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only.
 #[test]
 fn the_escape_serves_a_bash_call_with_a_reason() {
     let write = format!("echo x > {G}/a");
@@ -140,6 +146,7 @@ fn no_mention_of_the_tree_is_no_business_of_this_guard() {
 
 // A git command is left to the other guards however git is spelled: the walk reads `/usr/bin/git` as git, so the exemption must too, or
 // the path's spelling would be refused where the bare one passes. A program whose name only ends in git is no git.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left.
 #[test]
 fn a_git_command_is_exempt_however_git_is_spelled() {
     for s in [
@@ -161,6 +168,7 @@ fn a_git_command_is_exempt_however_git_is_spelled() {
 
 // A path under `.clones/` or `.worktrees/` belongs to the tree standing there, never to the main working tree (`tree::classify`'s
 // `TREE_DIRS`), so a write there passes; the main tree's own files beside those directories stay held.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass.
 #[test]
 fn a_write_in_a_tree_of_either_layout_is_no_main_tree_write() {
     let edit = |path: &str| run(&event("Edit", &json!({"file_path": path}), "/tmp"));
