@@ -12,6 +12,7 @@
 - `plan/12-t41-to-t36.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
+<!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
 ### T37 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

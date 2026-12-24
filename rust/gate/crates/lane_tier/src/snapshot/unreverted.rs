@@ -11,7 +11,8 @@
 //
 // The repair is the hand-in whose `done` line names the entry (`repair_of`); one ejected in its turn is answered by its own repair.
 // A hand-in that only shares the task is none, since a task may hand in two halves. An entry or a change answered moot stands no
-// longer.
+// longer, nor does one whose ejected repair, itself or by its own repair, was answered moot, however far along: the work is back and no
+// further repair comes, so the snapshot would be cut short of the change for ever (`waits.rs` reads a moot so too).
 
 use std::path::Path;
 
@@ -35,6 +36,16 @@ pub(super) struct Unreverted {
     pub repair: String,
     // The repair the chain holds: its index and commit.
     pub fixed: Option<(usize, String)>,
+    // Whether it was answered moot, so that it stands no longer.
+    pub moot: bool,
+}
+
+// What answers a red change: a repair that stands, by its index and commit, or a moot. A repair is the lesser, so that it is taken
+// before a moot beside it: the bisection and the carry need its commit.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Answer {
+    Fixed(usize, String),
+    Moot,
 }
 
 // The unreverted red changes of `chain` that stand, from the repair entries under `common` and both logs.
@@ -45,13 +56,8 @@ pub(super) fn standing(
     lane: &[Value],
 ) -> Vec<Unreverted> {
     let mut all = entries(common, chain, pool, lane);
-    all.retain(|u| !answered(pool, u));
+    all.retain(|u| !u.moot);
     all
-}
-
-// Whether `u`'s repair, or `u` itself, was answered moot.
-pub(super) fn answered(pool: &[Value], u: &Unreverted) -> bool {
-    mooted(pool, &u.repair).is_some() || crate::moot::change_mooted(pool, &u.change)
 }
 
 // Those changes, the ones answered moot with them.
@@ -74,41 +80,46 @@ pub(super) fn entries(
             let named = entry["ejected"][0].as_str()?;
             let at = chain.iter().position(|c| names(c, named))?;
             let change = chain[at].clone();
-            let fixed = answer(chain, pool, lane, &repair, at);
+            let (fixed, moot) = match answer(chain, pool, lane, &repair, at) {
+                Some(Answer::Fixed(j, commit)) => (Some((j, commit)), false),
+                other => (None, other.is_some()),
+            };
             Some(Unreverted {
                 at,
                 change,
                 entry,
                 repair,
                 fixed,
+                moot,
             })
         })
         .collect()
 }
 
-// The hand-in of `chain` after index `after` that answers `repair` and stands: one ejected since is followed to its own repair's,
-// always further along the chain.
+// What answers the red change at index `at` of `chain`, whose repair is `repair` (empty where its ejection filed none): a moot of
+// either, else a hand-in after it that answers `repair` and stands. One ejected since is asked the same of its own repair, always
+// further along the chain.
 fn answer(
     chain: &[String],
     pool: &[Value],
     lane: &[Value],
     repair: &str,
-    after: usize,
-) -> Option<(usize, String)> {
+    at: usize,
+) -> Option<Answer> {
+    if mooted(pool, repair).is_some() || crate::moot::change_mooted(pool, &chain[at]) {
+        return Some(Answer::Moot);
+    }
     pool.iter()
-        .filter(|l| l["event"] == "done" && l["repair_of"] == repair)
+        .filter(|l| !repair.is_empty() && l["event"] == "done" && l["repair_of"] == repair)
         .filter_map(|l| l["commit"].as_str())
         .filter_map(|c| chain.iter().position(|x| names(x, c)))
-        .filter(|j| *j > after)
+        .filter(|j| *j > at)
         .filter_map(|j| {
             let commit = &chain[j];
             if !ejected(commit, lane) {
-                return Some((j, commit.clone()));
+                return Some(Answer::Fixed(j, commit.clone()));
             }
-            let next = repair_of(lane, commit);
-            (!next.is_empty())
-                .then(|| answer(chain, pool, lane, &next, j))
-                .flatten()
+            answer(chain, pool, lane, &repair_of(lane, commit), j)
         })
         .min()
 }
