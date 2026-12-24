@@ -130,9 +130,10 @@ LREL="$D/lock-release"
 flock "$D/main/.worktrees/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 1200 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & HOLDER=$!
 lock_held "$D/main/.worktrees/.sync.lock"
 mirror_before=$(git -C "$D/main" rev-parse HEAD)
-OUT=$(cd "$D/main/.worktrees/c" && SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in --hook 2>&1); check "sync-in with the lock held" 0 $?
+# the hook's run takes its own wait, not the one a run by hand has: past its 25 s the edit hook ends the sync and refuses the edit (500 T70)
+OUT=$(cd "$D/main/.worktrees/c" && SYNC_HOOK_LOCK_WAIT=1 SYNC_LOCK_WAIT=600 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in --hook 2>&1); check "sync-in with the lock held" 0 $?
 kill -0 "$HOLDER" 2>/dev/null && PASS=$((PASS+1)) || { echo "FAIL  sync-in did not give up on the lock (it returned only once the holder let go)"; FAIL=$((FAIL+1)); }
-expect_out "mirror lock stayed busy"
+expect_out "mirror lock stayed busy for 1s"
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$mirror_before" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror moved without the lock"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge while the mirror was busy"; FAIL=$((FAIL+1)); }
 # GUARD_EDIT_OK: feature 449 T205 - the holder's `sleep` goes with it - killed alone, `flock` left its child holding the lock, and the case below

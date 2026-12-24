@@ -75,6 +75,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip"
     },
     {
@@ -235,12 +239,12 @@
       "name": "500 T50"
     },
     {
-      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
-      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements/results/2026-12-24T00-28-01Z/commands.txt",
+      "name": "500 T70"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
-      "name": "scripts/sync-with-main.sh"
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
     }
   ],
   "rules": [
@@ -335,6 +339,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
       "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
     },
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",

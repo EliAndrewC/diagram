@@ -338,6 +338,11 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
     )))
 }
 
+// The seconds an edit's automatic sync-in may take in all, a GUESS: past them it is ended and the edit refused as on a stale base. The
+// script's own waits under `--hook`, `SYNC_FETCH_SECS` and `SYNC_HOOK_LOCK_WAIT`, must end inside it with room for the merge.
+// PROCESS: GUESS
+const SYNC_BOUND_S: u64 = 25;
+
 // A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
 // can be, and refused where it cannot. The base is [`stale`]'s: main's HEAD, and for the registry's coordinator tree `develop`'s tip as
 // well, once it holds main - under the staged tiers `develop`'s tip alone ([`staged`]).
@@ -390,7 +395,7 @@ waits until it ends. Write nothing to the tree meanwhile."
             clone,
             "scripts/sync-with-main.sh",
             &["sync-in", "--hook"],
-            Duration::from_secs(25),
+            Duration::from_secs(SYNC_BOUND_S),
         )
         && holds(&tip)
     {

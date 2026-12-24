@@ -78,6 +78,12 @@ LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session loc
 # and hands render-sync to one detached runner that re-renders until main's tip holds still.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
 SYNC_LOCK_WAIT=${SYNC_LOCK_WAIT:-30}
+# THE EDIT HOOK'S RUN WAITS AT MOST SYNC_HOOK_LOCK_WAIT (500 T70; GUARD_EDIT_OK: a shorter bound on a step, nothing refused is loosened): a GUESS knob
+# (UNRESEARCHED). With SYNC_FETCH_SECS it must end inside the 25 s the hook gives the whole sync (`SYNC_BOUND_S`, clone_sync_hooks.rs): the 30 s
+# alone passed that, so a busy lock ended the sync and the edit was refused as on a stale base. A test beside that constant holds the sum.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
+SYNC_HOOK_LOCK_WAIT=${SYNC_HOOK_LOCK_WAIT:-5}
+[ -z "$HOOK_RUN" ] || SYNC_LOCK_WAIT=$SYNC_HOOK_LOCK_WAIT
 # THE EDIT HOOK'S FETCH OF GITHUB IS CUT AT SYNC_FETCH_SECS (494 T45; GUARD_EDIT_OK: a bound on a step, nothing refused is loosened): a GUESS knob
 # (UNRESEARCHED) - of 290 hook fetches since 2026-12-18 the median was 0.26 s and only the two that hung passed 10 s
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded

@@ -81,3 +81,16 @@
 - **Taken**: the text stands and the code is to follow, filed as 500 T70.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a good edit is refused as on a stale base while a push or render holds the lock, until sync-in is run by hand.
 - **Reopens**: the GM finds 30 s too long for an edit to wait on the lock, so that the hook's shorter bound becomes the rule.
+
+## 2026-12-23: the edit hook's own lock wait, inside its bound (feature 500 T70)
+
+- **Weighed**: the edit hook gave its whole sync 25 s while the lock wait inside it alone was 30 s, after a fetch of up to 10 s, so a
+  lock held long ended the sync and refused a good edit, against `lock_wait_bounded`.
+- **Taken**: `lock_wait_bounded` with `SYNC_HOOK_LOCK_WAIT`, 5 s, a GUESS, for the edit hook's sync; a run by hand keeps the 30 s. A test
+  holds the hook's two waits, and 10 s for its other steps, within the 25 s.
+- **Rejected**: the hook's bound raised past the waits' sum: an edit would wait up to 30 s for a refresh its tree does not need.
+- **Reopens**: the 5 s, where the hook's syncs give up on the lock often: past 2 of the last 50 landed tasks (4%, a GUESS), each hook
+  run whose mirror step reached it taken as a task of its own, so an upper bound.
+- **Measurements**:
+  - `measurements/results/2026-12-24T00-28-01Z/`: the step log of every `sync-in` since 2026-12-08. Of 1,117 hook lock steps 2 passed
+    5 s, at 13.3 s and 30.1 s; a hook run's other steps summed took 0.954 s at the median and passed 10 s in 25 of 1,118 runs.

@@ -456,6 +456,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T70 (an edit refused as on a stale base while a push or a render holds the main checkout's lock; read in the code by 500 T50)": {
+   "sha256": "380cd00348b4a55a48dbda5389a9d85cb56d466454635a1b3038bdc9c3b4a188",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "89bbc756737e3d8673614260782cb1a84d76eb3fafa7cae6b87d9d5f4680bb60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2798,6 +2810,58 @@
      "summary": "Both readers of the notice change through its one writer, and both parts land in one commit.",
      "class": "within",
      "why": "It applies the fix wherever the notice is printed and leaves nothing out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T70 (an edit refused as on a stale base while a push or a render holds the main checkout's lock; read in the code by 500 T50)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-D1",
+     "summary": "The edit hook's sync waits at most SYNC_HOOK_LOCK_WAIT (5 s, a GUESS) for the lock, in place of 30 s",
+     "class": "within",
+     "why": "It is the task's ask: a hook lock wait that fits the 25 s bound. With the task's up to 10 s for GitHub it leaves about 10 s for the other steps."
+    },
+    {
+     "id": "T70-D2",
+     "summary": "SYNC_LOCK_WAIT stays 30 s for a run by hand; a push and mirror are unchanged",
+     "class": "within",
+     "why": "The task names only the hook's run, and the plan says those runs have no bound around them, so the fault does not reach them."
+    },
+    {
+     "id": "T70-D3",
+     "summary": "The hook's 25 s bound is named SYNC_BOUND_S and keeps its value; raising it is weighed and left",
+     "class": "within",
+     "why": "The task asks for a wait that fits the bound, not a longer bound."
+    },
+    {
+     "id": "T70-D4",
+     "summary": "No other site of the cause is fixed, since behind is the only bounded caller and the only one passing --hook",
+     "class": "within",
+     "why": "The plan looked for the cause elsewhere and found none (its grep, 2026-12-23); nothing found is left out."
+    },
+    {
+     "id": "T70-D5",
+     "summary": "Tests: case_17 in the script's suite, shown red on the old script first, and a Rust test holding the waits' sum plus room within SYNC_BOUND_S",
+     "class": "within",
+     "why": "The task asks for a case of it; the Rust test guards the cause, two bounds set apart."
+    },
+    {
+     "id": "T70-D6",
+     "summary": "lock_wait_bounded's text stands and the code follows; the decision's card, why.md, values, trigger and history take the hook's wait, and why.md's fault paragraph goes",
+     "class": "within",
+     "why": "It records the new value and drops the account of a fault then fixed; no rule is loosened."
+    },
+    {
+     "id": "T70-D7",
+     "summary": "Whether the hook's bound belongs to a decision is left to 500 T74",
+     "class": "within",
+     "why": "A question of where the bound is recorded, held by its own task; the fault itself is fixed here."
     }
    ]
   }

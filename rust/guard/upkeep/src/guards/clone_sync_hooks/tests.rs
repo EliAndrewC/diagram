@@ -591,6 +591,26 @@ fn a_tree_behind_is_fast_forwarded() {
     assert_eq!(args, "sync-in --hook\n");
 }
 
+// The script's two waits under `--hook`, GitHub's and the lock's, and 10 s for its other steps end inside the time the hook gives the
+// whole sync, so a busy lock or a silent GitHub skips its step and never ends the sync. The 10 s is a GUESS: 25 of the 1,118 hook runs
+// of 2026-12-08 to 12-22 ran past it.
+// Asserts SYNC_IN_LOCK_BOUNDED.lock_wait_bounded.
+#[test]
+fn the_sync_s_own_waits_end_inside_the_hook_s_bound() {
+    let script = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../scripts/sync-with-main.sh"
+    );
+    let script = std::fs::read_to_string(script).unwrap();
+    let wait = |name: &str| -> u64 {
+        let set = format!("{name}=${{{name}:-");
+        let value = script.lines().find_map(|l| l.strip_prefix(&set)).unwrap();
+        value.trim_end_matches('}').parse().unwrap()
+    };
+    let waits = wait("SYNC_FETCH_SECS") + wait("SYNC_HOOK_LOCK_WAIT");
+    assert!(waits + 10 <= super::SYNC_BOUND_S, "{waits}");
+}
+
 #[test]
 fn a_mirror_with_no_head_judges_nothing() {
     let bare = World::new("bare");

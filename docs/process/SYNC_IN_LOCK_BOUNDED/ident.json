@@ -10,6 +10,13 @@
       "at": "scripts/sync-with-main.sh:SYNC_LOCK_WAIT"
     },
     {
+      "name": "SYNC_HOOK_LOCK_WAIT",
+      "value": 5,
+      "date": "2026-12-23",
+      "measurement": 3,
+      "at": "scripts/sync-with-main.sh:SYNC_HOOK_LOCK_WAIT"
+    },
+    {
       "name": "SYNC_FETCH_SECS",
       "value": 10,
       "date": "2026-12-18",
@@ -20,7 +27,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "in the span of the last 50 landed tasks, more than 2 sync-in runs whose step=mirror reached SYNC_LOCK_WAIT, or more than 2 hook fetches cut at SYNC_FETCH_SECS (each 4%, a GUESS), each run taken as a task of its own, an upper bound, as .sync-in.steps.log shows"
+      "case": "in the span of the last 50 landed tasks, more than 2 sync-in runs whose step=mirror reached its bound (SYNC_LOCK_WAIT by hand, SYNC_HOOK_LOCK_WAIT for a hook's), or more than 2 hook fetches cut at SYNC_FETCH_SECS (each 4%, a GUESS), each run taken as a task of its own, an upper bound, as .sync-in.steps.log shows"
     }
   ],
   "enforcement": [
@@ -40,7 +47,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "measurements/results/2026-12-22T05-24-01Z/steps.sh on /diagram/.worktrees/.sync-in.steps.log: each step's runs, median, ninetieth percentile and longest, and each lock wait or fetch at or past a bound"
+      "what": "measurements/results/2026-12-24T00-28-01Z/steps.sh on /diagram/.worktrees/.sync-in.steps.log: each step's runs, median, ninetieth percentile and longest, and each lock wait or fetch at or past a bound"
     }
   ],
   "untested_by_design": [
