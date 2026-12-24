@@ -54,6 +54,26 @@ fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, Config) {
     (root.hold(clone), c)
 }
 
+// Waits, at most 30 s, until the timer that the state file `sf` names has ended. An arming starts a real detached process, and one
+// still running at a test's end reads as a process the tests left. It is this process's own child and nobody reaps it, so its
+// pid stays its own: a zombie has ended. Asked before a prompt disarms, which removes the file.
+fn timer_ended(sf: &Path) {
+    let pid = state_of(sf, "timer_pid");
+    assert!(!pid.is_empty(), "{} names no timer", sf.display());
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    let runs = || {
+        std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|stat| {
+            let state = stat.rsplit(')').next().unwrap_or_default().trim_start();
+            !state.starts_with(['Z', 'X'])
+        })
+    };
+    while runs() {
+        let now = std::time::Instant::now();
+        assert!(now < until, "the timer {pid} still runs");
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+}
+
 fn armed(clone: &Path) {
     let state = json!({"session": "sess", "session_id": "", "armed_at": 1000, "wait_min": 60, "timer_pid": null});
     std::fs::write(clone.join(".git/idle-tests.json"), state.to_string()).unwrap();
@@ -193,7 +213,7 @@ fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
         (state_of(&sf, "session"), state_of(&sf, "armed_at")),
         ("sess".to_owned(), "1000".to_owned())
     );
-    assert!(!state_of(&sf, "timer_pid").is_empty());
+    timer_ended(&sf);
     let me = std::process::id();
     std::fs::write(&sf, json!({"timer_pid": me}).to_string()).unwrap();
     assert!(judge(&event("Stop", &clone), &c, "/").is_empty());
@@ -536,6 +556,7 @@ fn a_linked_worktree_is_located_at_its_clone() {
     assert!(judge(&event("Stop", &tree), &c, "/").is_empty());
     let sf = clone.join(".git/idle-tests.json");
     assert_eq!(state_of(&sf, "session"), "clone");
+    timer_ended(&sf);
     assert!(judge(&event("UserPromptSubmit", &clone), &c, "/").is_empty());
     assert!(!sf.exists());
     let (_, other) =
@@ -592,6 +613,7 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
     let sf = common.join("idle-tests.json");
     assert!(judge(&event("Stop", &b1), &c, "/").is_empty());
     assert_eq!(state_of(&sf, "session"), "coordinator");
+    timer_ended(&sf);
     assert!(common.join("idle-tests.log").is_file());
     assert!(judge(&event("UserPromptSubmit", &coordinator), &c, "/").is_empty());
     assert!(!sf.exists());
