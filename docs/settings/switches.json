@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "7",
-    "why": "the GM, 2026-12-23: back off from nine where it brings the OOM killer; memguard killed the promotion runner at 11:11 PM ET",
+    "state": "5",
+    "why": "memguard's third kill at 11:24 PM ET on 2026-12-23, 8.2 GB in use; five until the memory cap rises at 1 AM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T04:12:38Z"
+    "utc": "2026-12-24T04:25:00Z"
   },
   "builders-light": {
     "state": "9",
