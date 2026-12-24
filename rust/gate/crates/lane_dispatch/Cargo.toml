@@ -21,12 +21,15 @@ l7r_gate_memory = { path = "../memory" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_process_checks = { path = "../process_checks" }
 # a change whose every task runs a procedure replacing the plan review is left out of the tier review's bundle (490 T28, 485 plan D5)
+# the pages trees: which are made, and which hold work `staging` lacks
+l7r_gate_pages = { path = "../pages" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_wait_reply = { path = "../wait_reply" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
+l7r_records = { path = "../../../guard/shared/records" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 l7r_gate_land_base = { path = "../land_base" }

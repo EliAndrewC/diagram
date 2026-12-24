@@ -96,6 +96,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
             words: Some("I thought that was a high priority".to_owned()),
             ..waiting("502 T44", None)
         }],
+        ..Asked::default()
     };
     let (mut r, mut log) = (Record::default(), Vec::new());
     assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 540.0)), []);
@@ -318,4 +319,42 @@ fn a_bound_is_its_knob_s_or_its_default() {
     assert_eq!(Bounds::of(&|_| None), Ok(B));
     let env = |n: &str| (n == LINE_KNOB).then(|| "30".to_owned());
     assert_eq!(Bounds::of(&env).unwrap().line_s, 30.0);
+}
+
+// The four times the GM found research places empty by eye: said once past ten minutes watched, with the command, and again only after the
+// places were filled between.
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_research_place_empty_with_work_waiting_is_said_once_with_the_command_that_fills_it() {
+    use crate::research::{Look, Work};
+    let (shown, mut asked) = quiet();
+    let mut look = Look {
+        live: 4,
+        count: 9,
+        work: vec![
+            Work::Unfiled("/w/pages4".into()),
+            Work::Task("507 T09".to_owned()),
+        ],
+    };
+    asked.clone = "/w/coordinator".into();
+    asked.research = Some(look.clone());
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 540.0)), []);
+    let said = checks((&shown, &asked), &mut r, &mut log, (600.0, 7200.0));
+    assert_eq!(kinds(&said), [crate::watchdog::research::KIND]);
+    assert_eq!(
+        said[0].line,
+        "watchdog: 4 of 9 research places (make tiers, research-trees) are filled, and work has waited for the rest for 10 minutes: \
+         /w/pages4 holds finished work staging lacks, and nobody is in it (and 1 more) - start it: make page-session \
+         BRIEF=/w/coordinator/scripts/container/research-any.md TREE=pages4"
+    );
+    // filled, then empty again with a task alone
+    asked.research = None;
+    checks((&shown, &asked), &mut r, &mut log, (7260.0, 7260.0));
+    look.work.remove(0);
+    asked.research = Some(look);
+    let said = checks((&shown, &asked), &mut r, &mut log, (7320.0, 9000.0));
+    assert_eq!(said.len(), 1);
+    let end = "507 T09, an open research task, can start - start it: make page-session BRIEF=/w/coordinator/scripts/container/research-any.md";
+    assert!(said[0].line.ends_with(end), "{}", said[0].line);
 }

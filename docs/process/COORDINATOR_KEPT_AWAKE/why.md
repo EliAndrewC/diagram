@@ -109,6 +109,10 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   lives and the tier has not run since it was placed. The 3 minutes are past the ordinary: of 392 gaps between batches in the three days to 2026-12-24 the median was 28 s and
   the 95th percentile 130 s. Do instead of waiting it out: act on what the line names, the lock's holder, the dead runner or the
   repair nobody works. Its limit: a red whose search has stopped with no line reads as in test, and is `watchdog_idle_wake`'s.
+- **`research_idle`: an empty research place showed nowhere, so the GM saw it first.** Research was started by hand. The GM, 2026-12-24:
+  "It just ends up being treated like a thing that you have to remember to do, which, as per our project guidelines, is never how things
+  are supposed to work." This line says where the runner's hand-out (`POOL_TREES_KEPT_BUSY.runner_dispatches`) fails. Do instead: the
+  command it prints. Its limits: a wait in words it does not know reads as none, and an idle session counts as at work.
 - **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence must be seen by something else.** On
   2026-12-24 the session stopped it to take up new code, told the GM it would come back by itself, and it stood off until the GM
   asked: "if the watchdog is ever not running for any length of time, then there should be a background service or something that

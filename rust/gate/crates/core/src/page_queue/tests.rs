@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{hold, mark, marker, running, Running, MARKER};
+use super::{hold, mark, marker, occupied, running, Running, MARKER};
 
 #[test]
 fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
@@ -50,4 +50,27 @@ fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
     let err = hold(Path::new("/no/such/tree"), 42, "/r/run-1.log").unwrap_err();
     let said = err.starts_with("/no/such/tree/.git/page-queue.running: ");
     assert!(said, "{err}");
+}
+
+// A tree is worked by its queue, or by any session that stands in it; another program there, or a session elsewhere, works nothing.
+#[test]
+fn a_tree_is_occupied_by_its_queue_or_by_a_session_standing_in_it() {
+    let d = crate::ci::fixtures::scratch("page-queue-occupied");
+    let (tree, proc) = (d.join("tree"), d.join("proc"));
+    std::fs::create_dir_all(tree.join(".git")).unwrap();
+    let process = |pid: &str, comm: &str, cwd: &Path| {
+        std::fs::create_dir_all(proc.join(pid)).unwrap();
+        std::fs::write(proc.join(pid).join("comm"), comm).unwrap();
+        std::os::unix::fs::symlink(cwd, proc.join(pid).join("cwd")).unwrap();
+    };
+    assert!(!occupied(&tree, &proc));
+    process("1", "bash\n", &tree);
+    process("2", "claude\n", &d);
+    assert!(!occupied(&tree, &proc));
+    std::fs::write(proc.join("1/cmdline"), b"l7r-gate\0/r/run-1.log\0").unwrap();
+    let marked = hold(&tree, 1, "/r/run-1.log").unwrap();
+    assert!(occupied(&tree, &proc));
+    drop(marked);
+    process("3", "claude\n", &tree);
+    assert!(occupied(&tree, &proc));
 }

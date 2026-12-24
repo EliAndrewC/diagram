@@ -212,7 +212,7 @@
   "research-trees": {
     "takes": "count",
     "default": "3",
-    "sets": "the research queues (make page-session) that run at once, each in a pages tree of its own (pages, pages2, pages3), made as it is first taken; one past the count is refused"
+    "sets": "the research sessions (make page-session, and one started by hand in a pages tree) that run at once, each in a pages tree of its own (pages, pages2 and so on), made as it is first taken; one past the count is refused. With run-dispatch at runner the lane's runner keeps them full while work waits, and the watchdog says where they stand empty 10 minutes"
   },
   "coordinator-foreground-s": {
     "takes": "seconds",

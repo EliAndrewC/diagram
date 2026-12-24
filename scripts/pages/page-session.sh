@@ -33,7 +33,7 @@ ROOT=$(git rev-parse --show-toplevel)
 # ONE START AT A TIME: the lock stands from the choice of the tree until the queue is marked running in it, so two starts at once take two
 # trees. This shell alone holds it (`9>&-` on what it runs): a tool build left behind by a call would hold it for minutes.
 GATE="$ROOT/scripts/gates/l7r-gate.sh"
-BRIEFS=${1:-}; NAME=${2:-}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}
+BRIEFS=${1:-}; NAME=${2:-}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}; TREE=${6:-}
 [ -n "$BRIEFS" ] || { echo "page-session: BRIEF=<file> (or several, space-separated, run one after another) is required" >&2; exit 2; }
 for b in $BRIEFS; do f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac; [ -f "$f" ] || { echo "page-session: no brief or step at $f" >&2; exit 2; }; done
 command -v claude >/dev/null || { echo "page-session: no claude on PATH" >&2; exit 2; }
@@ -42,7 +42,7 @@ LOCK=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-pag
 # PROCESS: GUESS - ten minutes, past a start's own tool build
 { exec 9> "$LOCK" && flock -w 600 9; } || { echo "page-session: another start has held $LOCK for 10 minutes - run this again once it has ended" >&2; exit 2; }
 # shellcheck disable=SC2086 # BRIEFS is a space-separated list on purpose
-ROOT=$(cd "$ROOT" && "$GATE" page-session --take $BRIEFS 9>&-) && [ -n "$ROOT" ] || { echo "page-session: no tree was taken, so nothing started" >&2; exit 2; }
+ROOT=$(cd "$ROOT" && "$GATE" page-session --take ${TREE:+--tree "$TREE"} $BRIEFS 9>&-) && [ -n "$ROOT" ] || { echo "page-session: no tree was taken, so nothing started" >&2; exit 2; }
 NAME=${NAME:-$(basename "$ROOT")}
 # The appended system prompt - the standing authorization, then the slim rules file in place of the root CLAUDE.md
 # (feature 274 D6) - is added by the runner's floor_flags (rust/gate/crates/pages/src/runner.rs), where its test reads it.

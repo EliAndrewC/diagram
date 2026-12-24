@@ -14,6 +14,7 @@
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |
 |  | `watchdog/idle.rs`: promotion with work waiting and nothing in test; `idle/live.rs` its readers |  |
+|  | `watchdog/research.rs`: a research place empty with work waiting |  |
 |  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers |  |
 |  | `watchdog/still.rs`: a command that stands still; `disk.rs` no hourly disk sweep ended; `disk/filling.rs` one that frees nothing while the disk fills |  |
 |  | `watchdog/stray.rs`: old code still run from a tree behind `develop`; tools built into a folder nobody owns |  |

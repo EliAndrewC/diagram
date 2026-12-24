@@ -6,6 +6,7 @@ pub mod dispatch;
 pub mod moot;
 pub mod moves;
 pub mod offer;
+pub mod research;
 pub mod review;
 
 use l7r_gate_lane_base::{ask, gate, git, lines, locks, log, repairs, ruling, supervised, tier};

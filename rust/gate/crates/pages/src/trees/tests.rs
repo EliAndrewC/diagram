@@ -198,3 +198,30 @@ fn a_repository_with_no_staging_makes_its_tree_at_head_and_none_is_refused() {
     assert_eq!(take_cli(&nowhere, &[]).code, 2);
     assert_eq!(idle_cli(&nowhere).code, 2);
 }
+
+// A start that names its tree gets that one, unfiled work and all, or is refused; and a tree where a session stands that no queue started
+// is at work: never handed out, and counted.
+#[test]
+fn a_tree_named_is_the_one_taken_and_one_a_session_stands_in_is_at_work() {
+    let s = Site::new("trees-named");
+    s.record("2");
+    assert_eq!(
+        s.take(&["--tree", "pages2", "a.md"]).0.as_deref(),
+        Ok("pages2")
+    );
+    commit(&s.tree("pages2"), "a session's\n");
+    s.take(&["--tree", "pages"]);
+    let (got, said) = s.take(&["--tree", "pages2"]);
+    assert_eq!(got.as_deref(), Ok("pages2"));
+    assert!(said.contains("still holds work"), "{said}");
+    put(&s.dir, "7/comm", "claude\n");
+    std::os::unix::fs::symlink(s.tree("pages2"), s.dir.join("7/cwd")).unwrap();
+    let (got, said) = s.take(&["--tree", "pages2"]);
+    assert_eq!(got, Err(2));
+    assert!(said.contains("the pages tree it names"), "{said}");
+    assert_eq!(s.take(&[]).0.as_deref(), Ok("pages"));
+    s.runs("pages", 1);
+    let (got, said) = s.take(&[]);
+    assert_eq!(got, Err(2));
+    assert!(said.contains("pages2 (a session stands in it)"), "{said}");
+}
