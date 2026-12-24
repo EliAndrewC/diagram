@@ -4762,6 +4762,30 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_FITS_EXISTING_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->",
+  "code": "852881254f39b50b",
+  "note": "an unplaced behavior is filed as a task to be judged there, as old decision.md says: \"a judgment made on such a case is the session's, recorded in the case's own task or ruling\"",
+  "pages": {
+   "CONCERN_FITS_EXISTING_IDENT": {
+    "blocks": [
+     "2bb02028edcb7993",
+     "466160845295d8de",
+     "8930f524c533a80e",
+     "c98dddbd5d5baf4e",
+     "709e04f5fb42517b",
+     "9bfc75946ad45450",
+     "2ff92b7a7b0b850e",
+     "d4ee5272774b32fa",
+     "86d453cbfda14738"
+    ],
+    "ident": "f6f2fdcc3ac58ef0"
+   }
+  },
+  "research": "cd07d31f8478d55a",
+  "verdict": "IN-STEP"
+ },
  "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
@@ -6450,6 +6474,54 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-idents/part-1.md::The rule (plan D15, D5; the root `CLAUDE.md`'s \"Process idents\" points here)#CONCERN_FITS_EXISTING_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->",
+  "code": "1b9a7a107b059a0a",
+  "note": "tooling cites the ident it carries out, as decided: \"its tooling cites that ident\"",
+  "pages": {
+   "CONCERN_FITS_EXISTING_IDENT": {
+    "blocks": [
+     "2bb02028edcb7993",
+     "466160845295d8de",
+     "8930f524c533a80e",
+     "c98dddbd5d5baf4e",
+     "709e04f5fb42517b",
+     "9bfc75946ad45450",
+     "2ff92b7a7b0b850e",
+     "d4ee5272774b32fa",
+     "86d453cbfda14738"
+    ],
+    "ident": "f6f2fdcc3ac58ef0"
+   }
+  },
+  "research": "cd07d31f8478d55a",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-idents/part-1.md::`ident.json`#CONCERN_FITS_EXISTING_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->",
+  "code": "227c1a618ea05649",
+  "note": "the event trigger is never due by any tool and a meta-ident's trigger is \"the first case that arises\", as old decision.md and ident.json say",
+  "pages": {
+   "CONCERN_FITS_EXISTING_IDENT": {
+    "blocks": [
+     "2bb02028edcb7993",
+     "466160845295d8de",
+     "8930f524c533a80e",
+     "c98dddbd5d5baf4e",
+     "709e04f5fb42517b",
+     "9bfc75946ad45450",
+     "2ff92b7a7b0b850e",
+     "d4ee5272774b32fa",
+     "86d453cbfda14738"
+    ],
+    "ident": "f6f2fdcc3ac58ef0"
+   }
+  },
+  "research": "cd07d31f8478d55a",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#CHECK_PASS_OWES_LEDGER_ROW": {

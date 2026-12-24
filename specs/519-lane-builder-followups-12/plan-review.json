@@ -1202,6 +1202,15 @@
     "format": "/diagram/.git/l7r-close-out/519-T55-GUARD_EDIT_STATES_REASON-format-close-ruling.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
    }
+  },
+  "T87": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T05:57:20Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T87-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T87-triage1/reply.md"
+   }
   }
  }
 }
