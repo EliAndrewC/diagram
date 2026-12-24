@@ -52,3 +52,7 @@ money-candidates` reads every part.
 - 0537-what-did-a-party-with-entertainers-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0538-what-did-a-feast-with-entertainers-cost-in-china | * | feature 517: every other amount is a repeat of a marked one, a range, or outside the eras and places on the list (Beijing in 1842 and about 1890, Chengdu 1868, Shanghai, Chongqing, Xiamen), or a call or feast with no year
 - 0538-what-did-a-feast-with-entertainers-cost-in-china.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0566-how-did-the-courts-treat-a-money-suit-in-japan | * | feature 514: moved whole from 0479, the classes and installments of a historian's table and terms of repayment, each spanning decades, and this project's arithmetic; the headline debt, demand and fine are marked
+- 0566-how-did-the-courts-treat-a-money-suit-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0567-what-did-a-loan-cost-in-japan-before-1700 | * | feature 514: silver of 1613 and 1627, before every era's years, each with its date beside it
+- 0567-what-did-a-loan-cost-in-japan-before-1700.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment

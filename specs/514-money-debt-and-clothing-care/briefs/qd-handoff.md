@@ -24,7 +24,7 @@ Three pages were split for their size, nothing trimmed: 0566 (the courts and a m
 ### Verdicts, with the page
 
 - The brokers' loss of 1789: ATTESTED, 1,187,808 ryo 3 bu, interest on interest counted (Koda). Not a loss of principal alone. 0500.
-- The relief of 1789: ATTESTED, 20,000 ryo, a LOAN: half to the brokers, half to an office lending at 12 percent. Frame 43 prints 200,000; that frame's own halves of 10,000 and frame 44 twice have 20,000. *Ishinshi* f. 204 has 93 brokers and 120,000 ryo: conflict given, not settled. 0500.
+- The relief of 1789: ATTESTED, 20,000 ryo, a LOAN: half to the brokers, half to an office whose money went out to samurai houses at 12 percent. Frame 43 prints 200,000; that frame's own halves of 10,000 and frame 44 twice have 20,000. *Ishinshi* f. 204 has 93 brokers and 120,000 ryo: conflict given, not settled. 0500.
 - The brokers' answer in the winter of 1789: ATTESTED by the chief minister's memoir, through Koda. 0500.
 - Early 1844: ATTESTED. Koda differs from the papers by a day on one order; both given. 0500.
 - Interest after 1789, 12 then 10 (0500) against 6 for one house, the Aoike (0498): conflict named on both pages, NOT settled.
@@ -75,6 +75,25 @@ Three pages were split for their size, nothing trimmed: 0566 (the courts and a m
 - Koda (1061123): 43 = 8581dcfbb553, 44 = d6d0771431e3, 45 = 868175acbd3e, 50 = d665feb1c4c4, 51 = 52fbd980d9d0, 64 = d2fb97584980.
 - *Ishinshi* 1 (1262064): 204 = 1b88b4d33735. *Koken roku* (949623): frame 104, archived before.
 - `make quote-verbatim` leaves all of these NOT-CHECKED: they are images.
+
+### Archive searches
+
+- 514a-1, 514a-2, 514b-1, 514b-2 and 507c-4 all ran on 2026-12-24 (exit 0). Their hits were sorted by a filter on early dates and on the terms of each silence, not read whole. The silences of 0478, 0479, 0498, 0500, 0502, 0503, 0504, 0511, 0567 and 0568 stand and are no longer PROVISIONAL.
+- What they gave: 514a-1, Nagasaki's voyage bonds of 1626-38 (already 0353's, now named in 0567 and 0502); 514a-2, *Jin Ping Mei*, chapter 19 (0478, 0511); the other three, nothing the pages lack.
+- 0480, 0481, 0482 and 0505 rest on 514b-1, 514b-2 and 514a-2 too, and their comments still say PROVISIONAL: not in this brief, nothing found that breaks them.
+
+### Checks run
+
+- source-reader, four agents, on every new note but one: 0500 (7 notes), 0568 (5), 0502 (1), 0478 (4). Three clauses CONTRADICTED and two phrases NOT-FOUND, all mended with one `make apply-edits` (16 blocks, 0 refused). Bundles /tmp/l7r-check/514d-<NNNN>-notes, made by `Q=` and `NOTES=`.
+- By hand after it: note kasuya-2008-saiken-3 of 0568 gained the two passages its reader asked for.
+
+- `make record CHECK=1` and `make record` build (5,552 pages); `make glossary`, `make question-sizes` (0 over) and `make money-candidates CHECK=1` pass, the last with four lines added to 413's `backfill.md` for 0566 and 0567.
+
+### Checks owed
+
+- source-reader on 0479's new note `koda-1928-nihon-keizaishi-kenkyu` (frame 45): the round arbiter has closed source-reader on 0479 and the hook refuses the dispatch. The escape was not used. S5 read the frame itself, which is no independent check.
+- The moved notes of 0566, 0567 and 0568 kept their words; the tools may count them as new under their new numbers.
+- Everything else of the check session (quote-check, record-format, intro-check on 0566 to 0568, translation-check, source-applicability on the write-ups of Koda, Huang, Kasuya and *Ishinshi*): `make record-owed` was not run here.
 
 ### Leads
 
