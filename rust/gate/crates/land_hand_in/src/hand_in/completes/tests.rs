@@ -10,6 +10,11 @@ fn tasks(t: &[&str]) -> Vec<String> {
 
 const M: &str = "measurement";
 
+// No task is one a procedure closes out.
+fn none(_: &Task) -> bool {
+    false
+}
+
 #[test]
 fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     let open = |(_, t): &Task| t == "T206";
@@ -20,6 +25,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
         "461",
         &both,
         "461 T92, T148: read\n\nDecisions:\n- one",
+        &none,
         &open,
     )
     .unwrap();
@@ -27,7 +33,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     assert!(bare.contains("make builder-done again"), "{bare}");
     // one task completed, the other left open to its filed build
     let fine = "s\n\nCompletes: T92\nLeaves open: T148 (ARISEN) -> T206\n\nDecisions: none";
-    assert_eq!(refusal_of(M, "461", &both, fine, &open), None);
+    assert_eq!(refusal_of(M, "461", &both, fine, &none, &open), None);
     // left open to nothing filed, or to a task not open
     for line in ["Leaves open: T148", "Leaves open: T148 -> T207"] {
         let said = refusal_of(
@@ -35,6 +41,7 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
             "461",
             &both,
             &format!("s\n\nCompletes: T92\n{line}"),
+            &none,
             &open,
         )
         .unwrap();
@@ -48,18 +55,20 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
             "461",
             &tasks(&["461:T83"]),
             "s\n\nCompletes: 461:T83",
+            &none,
             &open
         ),
         None
     );
     // a fix's hand-in is not asked
-    assert_eq!(refusal_of("fix", "461", &both, "s", &open), None);
+    assert_eq!(refusal_of("fix", "461", &both, "s", &none, &open), None);
     // a `Leaves open:` with no id is passed over
     let said = refusal_of(
         M,
         "461",
         &tasks(&["T83"]),
         "s\n\nLeaves open: nothing",
+        &none,
         &open,
     )
     .unwrap();
@@ -112,24 +121,32 @@ fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
     let open = |(_, t): &Task| t == "T32" || t == "T39";
     let t05 = tasks(&["T05"]);
     let said = "484 T05: 18 over-bar .md split; the 15 whose readers need more filed as T32-T39\n\nDecisions:\n- one";
-    let why = refusal_of("fix", "461", &t05, said, &open).unwrap();
+    let why = refusal_of("fix", "461", &t05, said, &none, &open).unwrap();
     assert!(why.contains("says work was filed as T32"), "{why}");
     assert!(why.contains("accounts for no task of T05"), "{why}");
     // the account either way, a feature-prefixed or capitalized `Filed as` read too
     for line in ["Completes: T05", "Leaves open: T05 -> T32"] {
         assert_eq!(
-            refusal_of("fix", "461", &t05, &format!("{said}\n{line}"), &open),
+            refusal_of("fix", "461", &t05, &format!("{said}\n{line}"), &none, &open),
             None
         );
     }
-    assert!(refusal_of("fix", "461", &t05, "s\n\n- a bug Filed as 484 T39.", &open).is_some());
+    assert!(refusal_of(
+        "fix",
+        "461",
+        &t05,
+        "s\n\n- a bug Filed as 484 T39.",
+        &none,
+        &open
+    )
+    .is_some());
     // no `filed as` with a task, no account asked
     for plain in [
         "s\n\nDecisions: none",
         "s: the rest filed as noted",
         "s: filed as",
     ] {
-        let got = refusal_of("fix", "461", &t05, plain, &open);
+        let got = refusal_of("fix", "461", &t05, plain, &none, &open);
         assert_eq!(got, None, "{plain}");
     }
 }
@@ -145,6 +162,7 @@ fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
         "462",
         &tasks(&["T5", "464:T5"]),
         "s\n\nCompletes: T5",
+        &none,
         &unasked,
     )
     .unwrap();
@@ -188,4 +206,35 @@ fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
     for m in &refused {
         assert!(super::refusal(&asked(m)).is_some(), "{m}");
     }
+}
+
+// A conversion that says it filed a code fault it found: its close-out ticks it, so it owes no account, bare `Leaves open:` or none.
+// A fix handed in beside it still owes its own.
+#[test]
+fn a_task_its_procedure_closes_out_owes_no_account_of_what_it_filed() {
+    let t = l7r_base::tempdir::TempDir::new("completes-procedure");
+    let put = |rel: &str, text: &str| l7r_gate_core::ci::fixtures::put(&t, rel, text);
+    put("docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
+    put(
+        "specs/500-x/tasks.md",
+        "# Tasks\n\n- [ ] T50 [procedure: conv] a\n- [ ] T51 b\n",
+    );
+    let refusal = |ids: &[&str], message: &str| {
+        super::refusal(&super::super::Asked {
+            tree: &t,
+            base: "",
+            feature: "500",
+            tasks: &tasks(ids),
+            note: "",
+            message,
+            kind: "fix",
+            staged: false,
+        })
+    };
+    let said = "s\n\nDecisions:\n- a code fault, filed as T47";
+    assert_eq!(refusal(&["T50"], said), None);
+    let bare = format!("{said}\nLeaves open: T50");
+    assert_eq!(refusal(&["T50"], &bare), None);
+    let why = refusal(&["T50", "T51"], said).unwrap();
+    assert!(why.contains("accounts for no task of T51 -"), "{why}");
 }

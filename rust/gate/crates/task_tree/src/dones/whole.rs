@@ -16,6 +16,8 @@
 //    end; a carry of it by hand would duplicate the lane's own. Where that batch has ended ([`ended`]), nothing will carry it, and
 //    the `make repair-moot` that closes it is named. Any other is named as lost work where [`lost`] says so, with the carry that
 //    puts it on `staging`, and is left out where a builder's tree is still held for its task or where it adds nothing but merges.
+//    A commit on its task branch with no hand-in on record, its task still open on `staging`, is work kept for that task's next
+//    handout, which builds on it ([`kept_for`]): it is named so, since the carry would put unreviewed work on `staging`.
 //    Nothing is said where `staging` does not exist, since the lane then lands from the done refs themselves.
 //
 // A fix-up that the lane's end carried is a commit with a subject of its own there, so the rule for a carried commit (`held_by`)
@@ -198,11 +200,13 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
                 "  {name} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane"
             )
             }
-        } else if lost(clone, &all, d, &pool) {
-            writeln!(out, "  {name} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.sha)
-        } else {
+        } else if !lost(clone, &all, d, &pool) {
             shown -= 1;
             Ok(())
+        } else if let Some(task) = kept_for(clone, &all, d).filter(|_| last.is_none()) {
+            writeln!(out, "  {name} {short} - kept, not handed in: the next handout of {task}, still open, builds on it")
+        } else {
+            writeln!(out, "  {name} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.sha)
         };
     }
     if shown == 0 {
@@ -214,6 +218,24 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
 // The check's first line, for `n` refs.
 fn head(n: usize) -> String {
     format!("builder-done: {n} done commit(s) {STAGING} does not hold:\n")
+}
+
+// The first task the ref `d` stands for (`all`'s under its name) whose box is open on `staging`, as `<feature> <task>`; none where
+// each is ticked, or no tasks.md there holds one. An open box alone does not tell kept work from a lost hand-in, whose tick was lost
+// with it, so the caller asks too that the pool's log holds no `done` line of the commit.
+fn kept_for(clone: &Path, all: &[Done], d: &Done) -> Option<String> {
+    all.iter().filter(|o| o.refname == d.refname).find_map(|o| {
+        let (f, t) = o.name.rsplit_once('-')?;
+        let home = l7r_gate_task_base::feature_path_at(clone, STAGING, f)?;
+        let show = |rel: &str| {
+            let (ok, text, _) = super::git(clone, &["show", &format!("{STAGING}:{home}/{rel}")]);
+            ok.then_some(text)
+        };
+        let open = l7r_records::features::task_view::open_tasks_at(&show, clone, STAGING, &home);
+        open.lines()
+            .any(|l| l.starts_with(&format!("- [ ] {t} ")))
+            .then(|| format!("{f} {t}"))
+    })
 }
 
 // Whether the commit of the ref `d` is lost work: no tree of `pool` is held for a task the ref stands for (`all`'s under its name),

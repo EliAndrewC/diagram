@@ -444,6 +444,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T47 (kept work was called lost, and a conversion could not say what it filed)": {
+   "sha256": "3e6d13312af991cef127e84411fd8055e096e2b5ab95828d11eb1ebbd285a657",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "82308703fa29965fa2837c4ce21f742099082fc7ff84f56ffd7ec2a5f6df4a2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2745,6 +2757,47 @@
      "summary": "Done is the tests plus a real PLAN_REVIEWED_BEFORE_TICK bundle holding 243 R1 and R3, 375 amendment 11, its D60, 451 T84's plan section and the old history, its size reported before and after",
      "class": "within",
      "why": "Covers every source T36's line names except the brief, ruled on in 3."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T47 (kept work was called lost, and a conversion could not say what it filed)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-1",
+     "summary": "A commit with no done line whose task's box is open on staging is named kept for its task's next handout, with no carry command.",
+     "class": "within",
+     "why": "It is what the task line asks for, and it covers the three commits the line names."
+    },
+    {
+     "id": "T47-2",
+     "summary": "A commit that has a done line and never reached staging stays lost although its task's box is still open.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says lost only where no open task holds the work. A lost hand-in loses its tick too, so its box is open, and the plan states the ranking passes a handed-in task over: no next handout would build on it. Read by the box alone the line would hide the lost work the notice exists to report and would print a false kept message, defeating its own purpose. The line's three named cases have no done line, so none is excepted."
+    },
+    {
+     "id": "T47-3",
+     "summary": "A commit naming two tasks with one still open is tested as its own case; the prose does not state the outcome.",
+     "class": "within",
+     "why": "The task line settles it: lost only where no open task holds the work, so one open task is enough for kept."
+    },
+    {
+     "id": "T47-4",
+     "summary": "A task whose procedure replaces the plan review is left out of the hand-in's completion account, a bare Leaves open line included; a task handed in beside it is still asked.",
+     "class": "within",
+     "why": "No requirement or GM words in the bundle ask for the account of such a task, so nothing asked is narrowed; the plan says it is ticked on its recorded close-out, and other tasks keep the check. The folded item it is sourced to is not in the bundle's task line."
+    },
+    {
+     "id": "T47-5",
+     "summary": "Both readers of the notice change through its one writer, and both parts land in one commit.",
+     "class": "within",
+     "why": "It applies the fix wherever the notice is printed and leaves nothing out."
     }
    ]
   }
