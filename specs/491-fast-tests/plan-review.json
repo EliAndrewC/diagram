@@ -546,6 +546,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T90 (the tests T34 kept on real `git` stand where the `e2e::` filter selects them)": {
+   "sha256": "d7756d9efd694b9fa5d1bb6ef13b454e7dba2e45d1225cfa6e4b432d7e19d5e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "017c678b460f8ebd8b787600bb75e4755a80756b3588a9641cd11f03c40abed8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3850,6 +3862,58 @@
      "why": "Duplication and not a wrong outcome, so no defect is left, and it is filed with an order. The GM did not ask for one helper."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T90 (the tests T34 kept on real `git` stand where the `e2e::` filter selects them)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "the-move",
+     "summary": "The five tests T34 kept on real git move, bodies unchanged, into filed/e2e.rs, held_filing/e2e.rs and rehanded/e2e.rs, giving paths tests::<file>::e2e:: rather than D4's literal tests::e2e::",
+     "class": "within",
+     "why": "D4 puts kept tests in an e2e module so that the filter e2e:: selects them; a per-file e2e module meets that purpose and is what the task line names. No test is dropped, weakened or run somewhere else, so FR-003's 'run where its tests run today' holds."
+    },
+    {
+     "id": "helpers",
+     "summary": "A helper only a moved test uses moves with it; a shared one stays in the parent",
+     "class": "within",
+     "why": "Code placement only; nothing asked for is reduced."
+    },
+    {
+     "id": "opening-comment",
+     "summary": "The reason no description stands in is given in each file's opening comment, for its tests",
+     "class": "within",
+     "why": "D4 asks that each kept test have a comment naming why. Two files hold one test each, and the third's comment is to say it for its three tests; the comment's place is a detail so long as it covers each of them."
+    },
+    {
+     "id": "cap",
+     "summary": "KEPT_E2E is said not to be reached by any module here (3, 1 and 1 tests by file)",
+     "class": "within",
+     "why": "T34 decided how many tests are kept; this move adds none, so it changes nothing against FR-003's cap. Taken as one module, the five moved tests are at the cap of 5, not over it. Whether builder_tree keeps others is not in the bundle and was not checked."
+    },
+    {
+     "id": "rows",
+     "summary": "T34.tsv rows take the new paths, their figures unchanged",
+     "class": "within",
+     "why": "The task line asks for the rename, and unchanged bodies leave the recorded timings applicable."
+    },
+    {
+     "id": "process-ident",
+     "summary": "BUILDER_TREES_FROM_POOL's untested_by_design list takes the new directories with their parents' reasons",
+     "class": "within",
+     "why": "The list follows files that moved; no rule changes and no newly untested behavior is excused."
+    },
+    {
+     "id": "other-sites",
+     "summary": "No other kept real-git test stands outside an e2e module, so the task covers these five alone",
+     "class": "within",
+     "why": "The task line names exactly these five; the wider search is extra, and is recorded with its date and method. Its result was not re-run, the bundle being the whole reading."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4740,6 +4804,56 @@
      "summary": "task_tree's told and held_git stay two in-memory gits; merging them is filed as T92, landing before T73.",
      "class": "within",
      "why": "Duplication and not a wrong outcome, so no defect is left, and it is filed with an order. The GM did not ask for one helper."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T90": {
+   "section_sha256": "6d89f69f352914bd847fde7d712fa35d1c8d249cc836d4a0bc3e8850f94b6f78",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "the-move",
+     "summary": "The five tests T34 kept on real git move, bodies unchanged, into filed/e2e.rs, held_filing/e2e.rs and rehanded/e2e.rs, giving paths tests::<file>::e2e:: rather than D4's literal tests::e2e::",
+     "class": "within",
+     "why": "D4 puts kept tests in an e2e module so that the filter e2e:: selects them; a per-file e2e module meets that purpose and is what the task line names. No test is dropped, weakened or run somewhere else, so FR-003's 'run where its tests run today' holds."
+    },
+    {
+     "id": "helpers",
+     "summary": "A helper only a moved test uses moves with it; a shared one stays in the parent",
+     "class": "within",
+     "why": "Code placement only; nothing asked for is reduced."
+    },
+    {
+     "id": "opening-comment",
+     "summary": "The reason no description stands in is given in each file's opening comment, for its tests",
+     "class": "within",
+     "why": "D4 asks that each kept test have a comment naming why. Two files hold one test each, and the third's comment is to say it for its three tests; the comment's place is a detail so long as it covers each of them."
+    },
+    {
+     "id": "cap",
+     "summary": "KEPT_E2E is said not to be reached by any module here (3, 1 and 1 tests by file)",
+     "class": "within",
+     "why": "T34 decided how many tests are kept; this move adds none, so it changes nothing against FR-003's cap. Taken as one module, the five moved tests are at the cap of 5, not over it. Whether builder_tree keeps others is not in the bundle and was not checked."
+    },
+    {
+     "id": "rows",
+     "summary": "T34.tsv rows take the new paths, their figures unchanged",
+     "class": "within",
+     "why": "The task line asks for the rename, and unchanged bodies leave the recorded timings applicable."
+    },
+    {
+     "id": "process-ident",
+     "summary": "BUILDER_TREES_FROM_POOL's untested_by_design list takes the new directories with their parents' reasons",
+     "class": "within",
+     "why": "The list follows files that moved; no rule changes and no newly untested behavior is excused."
+    },
+    {
+     "id": "other-sites",
+     "summary": "No other kept real-git test stands outside an e2e module, so the task covers these five alone",
+     "class": "within",
+     "why": "The task line names exactly these five; the wider search is extra, and is recorded with its date and method. Its result was not re-run, the bundle being the whole reading."
     }
    ],
    "verdict": "CLEAR"
