@@ -4128,6 +4128,37 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "Makefile::hooks-test#CONTAINER_MISSING_PROGRAM_SUDO": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test",
+  "code": "fcae3a6efbe51a8e",
+  "note": "runs the user-level self-test where present, and its failure fails the run",
+  "pages": {
+   "CONTAINER_MISSING_PROGRAM_SUDO": {
+    "blocks": [
+     "1ab9751280fbb3fc",
+     "ef680aa8e2c45c37",
+     "468519fd654ac903",
+     "8519e8c3edb74926",
+     "e6a091f956e93e7d",
+     "9c058ddb29b27991",
+     "d2eb9d7e6332e87f",
+     "843023ad6a2a58f7",
+     "4739828768b1ebd5",
+     "c82627a897133df2",
+     "a61b9a71e26ef4dc",
+     "60c58ba3f7a7156f",
+     "c0c7026fee2a5322",
+     "282612b67f3dc794",
+     "c20dfabe51315029",
+     "c9640f90647b9549"
+    ],
+    "ident": "687ffb490a7f2497"
+   }
+  },
+  "research": "533a92ac52228510",
+  "verdict": "IN-STEP"
+ },
  "Makefile::hooks-test#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
@@ -5394,6 +5425,37 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/container.md::Container: launching, fresh-container init, dependencies#CONTAINER_MISSING_PROGRAM_SUDO": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder -->",
+  "code": "db0600208521f9e8",
+  "note": "passwordless sudo: install what is missing, never work around it",
+  "pages": {
+   "CONTAINER_MISSING_PROGRAM_SUDO": {
+    "blocks": [
+     "1ab9751280fbb3fc",
+     "ef680aa8e2c45c37",
+     "468519fd654ac903",
+     "8519e8c3edb74926",
+     "e6a091f956e93e7d",
+     "9c058ddb29b27991",
+     "d2eb9d7e6332e87f",
+     "843023ad6a2a58f7",
+     "4739828768b1ebd5",
+     "c82627a897133df2",
+     "a61b9a71e26ef4dc",
+     "60c58ba3f7a7156f",
+     "c0c7026fee2a5322",
+     "282612b67f3dc794",
+     "c20dfabe51315029",
+     "c9640f90647b9549"
+    ],
+    "ident": "687ffb490a7f2497"
+   }
+  },
+  "research": "533a92ac52228510",
   "verdict": "IN-STEP"
  },
  "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_FITS_EXISTING_IDENT": {

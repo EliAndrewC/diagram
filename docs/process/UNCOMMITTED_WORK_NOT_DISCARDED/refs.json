@@ -83,6 +83,7 @@
     }
   ],
   "named_by": [
+    "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/audits/citation-trials/519-T54.md",
     "docs/process/claims-index.json",
@@ -91,6 +92,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
     "docs/records/review-ledger/2026-12-100.md",
     "docs/records/review-ledger/2026-12-99.md",
