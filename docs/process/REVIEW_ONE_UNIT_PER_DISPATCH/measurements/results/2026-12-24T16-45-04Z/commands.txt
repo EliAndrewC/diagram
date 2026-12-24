@@ -1,0 +1,5 @@
+# at d0bcd717ff, 2026-12-24T16:45Z
+A=~/.claude/guard-log    # all 30 archives, 2026-11-24 to 2026-12-23, and the live days; no read failed
+F='select(.guard=="pair")|select(.rule|test("review-multi-map|reviews-parallel|reviews-serialized|review-dispatched"))|[.utc,.event,.rule,.detail]|@tsv'
+for f in $A/archive/*.tar.gz; do tar -xzOf "$f" | jq -r "$F" || echo "FAILED $f"; done
+find $A -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -r "$F" || echo "FAILED live"

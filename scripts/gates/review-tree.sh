@@ -216,6 +216,8 @@ else
   # A NITPICK FIXED ON THE SHEET OWES A ROUND OF ITS EDIT ALONE (451 T199): the builder names the fixed nitpicks; the tool refuses an
   # error or questionable one, and writes the change-scoped prompt (`reviews/prereq/scoped.rs`)
   printf 'a unit whose sheet edit fixed ONLY nitpicks of its last verdict: `make review-fixed UNIT=<unit> FINDING="<ids>"`, then dispatch the change-scoped prompt it writes in place of that unit'"'"'s full round (451 T199)\n'
+  # PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit
+  # PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together
   printf '\n\033[1mWHEN THE GATE IS GREEN, dispatch %s review agent(s), ONE PER UNIT\033[0m - each Agent call is the unit'"'"'s check (its slug begins with it) and takes the contents of its prompt file named above (.git/review-snapshot/<unit>/dispatch.md). Each unit is judged by the review tree'"'"'s gate at %s, not your tree'"'"'s: another builder'"'"'s edit to its tree neither blocks nor voids it (451 T164).\n' "$n" "${commit:0:10}"
 fi
 

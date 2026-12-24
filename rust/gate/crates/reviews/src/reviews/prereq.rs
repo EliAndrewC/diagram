@@ -337,6 +337,7 @@ fn unlabeled<'a>(bare: &'a str, figure: &'a Regex) -> Vec<fancy_regex::Match<'a>
 }
 
 // The owed units a dispatch asks a review of: its `UNIT:` lines and snapshot folders, else the maps it names.
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.units_counted
 fn units_named(prompt: &str, pool: &[String]) -> Vec<String> {
     let mut units: BTreeSet<String> = BTreeSet::new();
     for re in [&*UNIT, &*UNIT_SNAPSHOT] {

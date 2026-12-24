@@ -356,6 +356,8 @@ reset_prereq
 
 case_12() {  # 4 s of its chain, measured as one 2026-10-12
 # --- 10. ONE MAP PER REVIEW AGENT, refused before it starts (feature 248 FR-001, GM 2026-09-14) -----------
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each.
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.units_counted.
 # GUARD_EDIT_OK: feature 248 - "could we refuse a map review before it happens if the review asks for a review of
 # more than 1 map?" - yes: counted against every pool map (owed or not), no escape token. The fixture gains a second
 # map; both are untracked, so both are owed.
@@ -390,6 +392,7 @@ check "...and records the dispatch: the map, at this key" 'jq -e --arg k "$KEY" 
 
 case_13() {  # 10 s of its chain, measured as one 2026-10-12
 # --- 11. the span between two owed maps' dispatches is recorded (feature 248 FR-004) ----------------------------------
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded.
 # testmap is dispatched (section 10), othermap after it: the span between the two dispatch clocks is recorded as parallel
 # or serialized. (The stop branch's demand that every owed map be dispatched before the turn ends is retired, feature 383.)
 OTHER=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"UNIT: settlement-review--othermap\nreview /x/.git/review-snapshot/settlement-review--othermap/clone against main"}')

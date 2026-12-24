@@ -67,6 +67,7 @@ fn owed(cx: &Ctx) -> Vec<String> {
 }
 
 // One agent asked for several units: refused, naming each unit's own prompt file.
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each
 fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
     let mut text = format!(
         "\n\x1b[1mBLOCKED: this {atype} asks for {} units in ONE agent - one unit per agent, all in this same message.\x1b[0m\n\
@@ -481,6 +482,7 @@ fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> 
 
 // Each dispatched unit recorded: its glyph hour, its dispatch (and whether the owed units went out in parallel), its round.
 // PROCESS: GLYPH_CHECK_HOURLY.batch_together
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded
 fn dispatched(cx: &Ctx, atype: &str, named: &[String], key: &str, glyph_escaped: bool) {
     if named.is_empty() || key.is_empty() {
         return;

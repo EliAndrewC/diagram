@@ -65,6 +65,7 @@ pub fn now(clone: &Path) -> i64 {
 
 // The span, in seconds, under which the owed dispatches count as sent together. A definition, not a measurement: calls sent in one
 // message land within seconds, and one sent after another's answer is a model turn later.
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded
 const PARALLEL_SPAN_S: i64 = 60;
 
 // Record `map`'s dispatch at `key`; "parallel <span>" or "serialized <span>" when the last of the `owed` maps was just dispatched.

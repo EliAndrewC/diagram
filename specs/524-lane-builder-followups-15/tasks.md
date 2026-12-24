@@ -72,3 +72,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T85 [kind: docs/tooling] no card names the review prerequisites a dispatch is refused for (REVIEW_PREREQ_OK; prerequisites in rust/guard/run_state/src/guards/pair_hooks/review.rs, check in rust/gate/crates/reviews/src/reviews/prereq.rs; feature 240's: a finding with no record, a stale or partial map, a figure with no record): name its rule on REVIEW_ON_GREEN_GATE or rule it another ident's by docs/process/placement-checklist.md
       research: rendering
+- [ ] T80 [kind: local/tooling] make verify's printed line no longer says to send the review agents in one message (REVIEW_ONE_UNIT_PER_DISPATCH.sent_together): scripts/gates/review-tree.sh line 219 says 'dispatch <n> review agent(s), ONE PER UNIT' and not that all go in one message, or 4 or more as one check-wave workflow (docs/process/reviews/part-1.md); 0 dispatches of the 30 days to 2026-12-24 were logged serialized, 1 was dispatched
+      research: rendering
+- [ ] T81 [kind: local/tooling] the pair guard counts a review dispatch with no UNIT: line by its maps alone, so a glyph-check or size-audit asked in prose for two elements of one map passes as one unit (REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each): units_named and maps_named in rust/gate/crates/reviews/src/reviews/prereq.rs; the one dispatch logged in the 30 days to 2026-12-24 was such, glyph-check:kuwabata
+      research: rendering
+- [ ] T86 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T50, the conversion of `REVIEW_ONE_UNIT_PER_DISPATCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

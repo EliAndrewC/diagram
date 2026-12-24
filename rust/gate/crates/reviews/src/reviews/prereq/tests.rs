@@ -315,6 +315,7 @@ fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
     );
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.units_counted.
 #[test]
 fn a_dispatch_names_its_units_else_its_maps() {
     let r = bare("named");

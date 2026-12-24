@@ -391,7 +391,6 @@
 {"file":"rust/guard/src/guards/finished_run_hooks/runs.rs","name":"SCRIPT_BYTES","kind":"rust","init":"256 * 1024"}
 {"file":"rust/guard/src/guards/gate_write_hooks.rs","name":"STRING","kind":"rust","init":"1"}
 {"file":"rust/guard/src/guards/make_only_hooks/interp.rs","name":"DEPTH","kind":"rust","init":"3"}
-{"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
 {"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}

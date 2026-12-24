@@ -10,7 +10,7 @@ omitClaudeMd: true
 ## When you are dispatched
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
-<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 
 Only when a feature closes a defect the GM reported by looking at a map (`- gm-fix: <map> - <the complaint>` in its
 `## Occasions`; feature 294). The dispatch names the map and quotes the complaint. Its question is the GM's, not an

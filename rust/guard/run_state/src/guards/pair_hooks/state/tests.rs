@@ -53,6 +53,7 @@ fn the_clock_is_seamed_only_in_a_temporary_tree() {
     assert!(wall() > 1_700_000_000);
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded.
 #[test]
 fn the_last_owed_dispatch_says_whether_they_went_out_together() {
     let c = clone("dispatch");

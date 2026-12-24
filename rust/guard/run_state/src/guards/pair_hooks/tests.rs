@@ -194,6 +194,7 @@ fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     assert!(refusal(&short.judge()).contains("on its prompt"));
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each.
 #[test]
 fn one_unit_an_agent() {
     let f = Fixture::new("multi", "Agent", &review("two maps"));
@@ -425,6 +426,7 @@ fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
     assert!(refusal(&bare.judge()).contains("GATE_RED_OK needs a REASON"));
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded.
 #[test]
 fn owed_units_sent_together_are_logged_parallel_and_apart_serialized() {
     for (tag, gap, rule) in [("par", 5, "parallel"), ("ser", 500, "serialized")] {
