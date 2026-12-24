@@ -27500,5 +27500,34 @@
    "flag-bearer",
    "flag-bearers"
   ]
+ },
+ "foreshore": {
+  "def": "The strip of ground between the foot of a dike and the open water. On a gently sloping foreshore planted with willows and reeds, the waves spend themselves before they reach the dike.",
+  "variants": [
+   "foreshore",
+   "foreshores"
+  ]
+ },
+ "Three Wu": {
+  "def": "An old Chinese name for the low country around Lake Tai, south of the lower Yangtze, where the waters of the region gather.",
+  "variants": [
+   "Three Wu",
+   "the Three Wu"
+  ]
+ },
+ "gate-servant": {
+  "def": "In a Qing county office, a personal servant of the magistrate who kept the gate, as distinct from the office's own runners; such servants lived in rooms and courts beside the halls.",
+  "variants": [
+   "gate-servant",
+   "gate-servants"
+  ]
+ },
+ "pavilion of admonition": {
+  "def": "A pavilion (shenming ting) that the Ming ordered every department and county to build, where the head of each li first mediated quarrels over marriage, fields, house plots and brawls; at Pingyao it stood outside the county office's main gate.",
+  "variants": [
+   "pavilion of admonition",
+   "Shenming pavilion",
+   "Shenming pavilions"
+  ]
  }
 }
