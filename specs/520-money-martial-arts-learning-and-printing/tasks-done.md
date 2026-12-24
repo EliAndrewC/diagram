@@ -12,3 +12,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. nothing of diagram#61 waited: every WAITS ON and FOR THE MERGE line of queue C's three handoffs reads none; make record-owed names no unit of 0555, 0556, 0558, 0559, 0560, 0563 or 0571
+- [x] T09 [kind: docs/map] The reply on diagram#61, after T03 and T08: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a book of thirty leaves, a registered seal and a copyist's speed, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-014)
+      research: rendering
+      verify: DONE. the reply is on diagram#61: issuecomment-8045296822, 2026-12-24

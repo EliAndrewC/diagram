@@ -28,9 +28,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#60, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, each art by the month, the head's share of a license and an artist's standing, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: the reply is on diagram#60
-- [ ] T09 [kind: docs/map] The reply on diagram#61, after T03 and T08: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a book of thirty leaves, a registered seal and a copyist's speed, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-014)
-      research: rendering
-      verify: the reply is on diagram#61
 - [ ] T10 [kind: docs/map] The close, once the three queues, T04, T06 and T08 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=520 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=520` reports nothing missing
