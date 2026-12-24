@@ -113,3 +113,31 @@ fn the_tools_follow_develop_under_the_staged_setting_and_origin_main_otherwise()
     put(dir.path(), "docs/settings/switches.json", staged);
     assert_eq!(tools_ref(&common), ("develop", "refs/heads/develop"));
 }
+
+// Catches a runner started from the tree of a tier that is switched off, which stood three days back and went on running the
+// scripts of that day. The lane's tree starts the runners only where the tools are its own.
+#[test]
+fn the_runners_launcher_is_the_lane_s_tree_s_but_never_at_the_staged_base() {
+    let dir = scratch("lane-launcher-tree");
+    let clone = dir.path().join("repo");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(launcher_tree(&common), None);
+    let held = |role: &str, by: &str| l7r_base::builder_pool::Tree {
+        tree: clone.join(".worktrees").join(role),
+        feature: String::new(),
+        tasks: vec![by.to_owned()],
+        since: String::new(),
+    };
+    let land = held("land", l7r_base::builder_pool::LANE);
+    let home = held("coordinator", l7r_base::builder_pool::COORDINATOR);
+    l7r_base::builder_pool::write(&common, &[land.clone(), home.clone()]).unwrap();
+    assert_eq!(launcher_tree(&common), Some(land.tree));
+    let by = l7r_lane::tiers::By {
+        why: "t",
+        who: "t",
+        utc: "2026-12-24T00:00:00Z",
+    };
+    l7r_lane::tiers::set(&home.tree, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    assert_eq!(launcher_tree(&common), Some(home.tree));
+}

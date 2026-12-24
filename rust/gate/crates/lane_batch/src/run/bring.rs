@@ -94,7 +94,9 @@ pub fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
     if current {
         return Ok(false);
     }
-    let tree = reset(l, id)?;
+    let brought = reset(l, id)?;
+    // at the `staged` base the launcher asked is not this tree's, which stands at `origin/main`
+    let tree = crate::built::launcher_tree(l.common).unwrap_or(brought);
     let ask = |own: Option<&str>| crate::built::tool_moved_said(l.common, &tree, own, None);
     moved(l, &ask)
 }

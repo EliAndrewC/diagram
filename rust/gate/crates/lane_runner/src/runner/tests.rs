@@ -668,6 +668,38 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     assert!(log::batches(&lines).pop().unwrap().open());
 }
 
+// At the `staged` base the supervisor is given the coordinator's launcher, whatever the lane's tree holds, and the caller's binary
+// where that tree has none: never the lane's, which stands still while validation is off.
+#[test]
+fn at_the_staged_base_the_supervisor_s_launcher_is_the_coordinator_s_never_the_lane_tree_s() {
+    let dir = repo("lane-exe-staged");
+    let common = common_of(dir.path());
+    let land = dir.path().join("repo-land");
+    let held_by_lane = l7r_base::builder_pool::Tree {
+        tree: land.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
+        since: String::new(),
+    };
+    l7r_base::builder_pool::write(&common, &[held_by_lane]).unwrap();
+    let put = |tree: &Path| l7r_gate_core::ci::fixtures::put(tree, "scripts/gates/l7r-gate.sh", "");
+    put(&land);
+    let home = common.parent().unwrap();
+    let by = l7r_lane::tiers::By {
+        why: "t",
+        who: "t",
+        utc: "2026-12-24T00:00:00Z",
+    };
+    l7r_lane::tiers::set(home, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    let mine = Path::new("/pool/tree/l7r-gate");
+    assert_eq!(super::runner_exe(&common, mine), mine);
+    put(home);
+    let exe = super::runner_exe(&common, mine);
+    assert_eq!(exe, home.join("scripts/gates/l7r-gate.sh"));
+    let words = super::supervise::argv(mine, crate::supervised::Which::Check, &exe, &common);
+    assert_eq!(Path::new(&words[4]), exe);
+}
+
 #[test]
 fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_s_call() {
     let dir = repo("lane-exe");

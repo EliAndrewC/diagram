@@ -179,6 +179,23 @@ pub fn tool_moved_said(
     moved
 }
 
+// The tree whose launcher starts a runner and is asked for the runner's tool: the coordinator's where the tools come from
+// `develop`, since that tree takes every move of `develop`, else the lane's.
+//
+// Never the lane's at the `staged` base. Validation alone moves that tree, and validation can be off: one that stood three days
+// back went on starting a tool builder that `develop` had taken out, 160 binaries in 11 hours. The coordinator's uncommitted work
+// reaches no runner there, because the launcher then runs `develop`'s build ([`TOOLS`]).
+#[must_use]
+pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
+    if l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
+        return Some(l7r_base::layout::Layout::from_common(common).coordinator());
+    }
+    l7r_base::builder_pool::read_all(common)
+        .into_iter()
+        .find(l7r_base::builder_pool::Tree::lane)
+        .map(|t| t.tree)
+}
+
 // The ref that the runners' tools follow, as a name and a rev: `develop` where the clone's `hand-in-base` is `staged`, else
 // `origin/main`.
 #[must_use]
