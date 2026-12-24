@@ -18,7 +18,10 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_lane::lane_wake::agent::{self, ENV, LOG, MOVED, PID};
+use l7r_lane::{
+    lane_wake::agent, lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID,
+};
+use l7r_lane_facts::agent::ENV;
 use serde_json::{json, Map, Value};
 
 use crate::{log, moves};
@@ -164,7 +167,7 @@ pub fn moved(
 }
 
 // `cmd` started for batch `batch` in the clone of `common`, detached (its own process group, no input), the marker in its
-// environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`agent::lives`]).
+// environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`l7r_lane_facts::agent::lives`]).
 #[must_use]
 pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
     let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
@@ -309,7 +312,7 @@ pub fn outputs(out: &str) -> String {
 // The longest [`start_in`] waits for its agent to read as started ([`settle`]), a GUESS knob: far past the measured gap.
 const SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
 
-// Waits, at most [`SETTLE`], until the process `pid` just started for `batch` reads alive in `proc` ([`agent::lives`]) or ended
+// Waits, at most [`SETTLE`], until the process `pid` just started for `batch` reads alive in `proc` ([`l7r_lane_facts::agent::lives`]) or ended
 // (gone, or a zombie). The spawn returns once the kernel has swapped in the new program's memory, before it records where that
 // program's environment lies, so for a moment `environ` reads empty and a live agent would be taken for an ended one and
 // restarted.
@@ -323,7 +326,7 @@ fn settle(proc: &Path, pid: u32, batch: &str) {
             .and_then(|i| stat[i + 1..].split_whitespace().next());
         state.is_none_or(|s| matches!(s, "Z" | "X"))
     };
-    while !agent::lives(proc, u64::from(pid), batch)
+    while !l7r_lane_facts::agent::lives(proc, u64::from(pid), batch)
         && !ended()
         && std::time::Instant::now() < deadline
     {

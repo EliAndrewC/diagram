@@ -78,18 +78,18 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
 // ([`super::super::memo`]), since one ranking asks for each rev's Makefile several times.
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     super::super::memo::kept("makefile-targets", &clone.join(rev), || {
-        l7r_lane::builder_brief::targets(
+        l7r_lane_facts::builder_brief::targets(
             &git_ok(clone, &["show", &format!("{rev}:Makefile")]).unwrap_or_default(),
         )
     })
 }
 
-// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`l7r_lane::builder_brief::mechanism`]): the clone's
+// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`l7r_lane_facts::builder_brief::mechanism`]): the clone's
 // Makefile's and, where a tree starts at `develop` (`develop`, the knob `start-base`'s), `develop`'s and `staging`'s too. Read from
 // the clone's Makefile alone, a task that names a target already handed in would be sized as a new mechanism, two builders' work.
 #[must_use]
 pub fn known(clone: &Path, develop: bool) -> BTreeSet<String> {
-    let mut known = l7r_lane::builder_brief::targets(
+    let mut known = l7r_lane_facts::builder_brief::targets(
         &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
     );
     if develop {
@@ -148,7 +148,8 @@ impl Staged {
     // it waits for. None where it names no such target, or its tree starts at `staging`'s tip ([`staging_start`]).
     #[must_use]
     pub fn wait(&self, clone: &Path, key: &str, tasks: &[String], line: &str) -> Option<String> {
-        let t = l7r_lane::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
+        let t =
+            l7r_lane_facts::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
         if staging_start(clone, key, tasks).is_some() {
             return None;
         }

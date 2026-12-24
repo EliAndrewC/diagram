@@ -1,4 +1,4 @@
-// A `stop` line marked open (`lane_log::OPEN_FIELD`) holds one change for the round arbiter and not the batch, whose rest runs
+// A `stop` line marked open (`l7r_lane_facts::runner::OPEN_FIELD`) holds one change for the round arbiter and not the batch, whose rest runs
 // again. Read as the batch's end, it would make the line say `validation queue empty` while the batch ran on.
 
 use crate::asks::tests::repo;

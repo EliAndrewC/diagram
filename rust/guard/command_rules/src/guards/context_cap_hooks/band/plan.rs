@@ -22,7 +22,7 @@ pub(in super::super) struct Own {
 impl Own {
     // The brief's marker read as what it owns (`T12,T13` a task each); None where the brief holds no marker.
     pub(in super::super) fn of(brief: &str) -> Option<Self> {
-        let m = l7r_lane::builder_brief::parse(brief)?;
+        let m = l7r_lane_facts::builder_brief::parse(brief)?;
         Some(Self {
             tree: m.tree,
             feature: m.feature,

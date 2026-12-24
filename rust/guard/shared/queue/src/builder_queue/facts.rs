@@ -232,7 +232,7 @@ impl Reads {
             return;
         };
         let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-        if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
+        if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
             return;
         }
         let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
@@ -518,7 +518,7 @@ pub(super) fn promoted(
     ticked: &BTreeSet<String>,
     waits: bool,
 ) -> BTreeSet<String> {
-    if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
+    if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
         return ticked.clone();
     }
     if !waits {
@@ -674,7 +674,7 @@ pub const STAGING: &str = l7r_base::names::STAGING;
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     // a task that is a file of its own is read with the feature's lists and plan (498 T07)
     let filed = task_view::adds_to(name);
     if !staged {
@@ -707,7 +707,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 #[must_use]
 pub fn done_text(dir: &Path) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     if !staged {
         return l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     }
@@ -727,7 +727,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         return Vec::new();
     };
     let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     if !staged {
         return dirs
             .iter()

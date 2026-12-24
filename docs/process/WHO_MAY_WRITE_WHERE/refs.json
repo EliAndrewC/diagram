@@ -66,7 +66,7 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief/scratch.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
@@ -146,7 +146,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/session/src/guards/coordinator_hooks.rs",
-    "rust/guard/shared/lane/src/builder_brief/scratch.rs",
+    "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
     "rust/guard/shared/tree_walk/src/tree/git.rs",
     "rust/guard/shared/tree_walk/src/tree/unsure.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
@@ -453,7 +453,7 @@
       "rule": "WHO_MAY_WRITE_WHERE.coordinator"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief/scratch.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {

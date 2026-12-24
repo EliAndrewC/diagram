@@ -1,4 +1,4 @@
-// THE TIER REVIEW'S FINDINGS LOG. At the tier `review-tier` names (`l7r_lane::tiers::ReviewTier`) ONE plan-review dispatch reads the
+// THE TIER REVIEW'S FINDINGS LOG. At the tier `review-tier` names (`l7r_lane_facts::knobs::ReviewTier`) ONE plan-review dispatch reads the
 // `Decisions:` lists and the code of every change the tier lands (the lane's `review` writes its bundle), and its reply is recorded here,
 // in `l7r-lane/findings.jsonl` of the git common directory, one JSON line a transition:
 //

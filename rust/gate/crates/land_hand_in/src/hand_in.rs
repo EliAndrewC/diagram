@@ -68,6 +68,7 @@ use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick::Section;
 use l7r_lane::lane_log::ref_name;
 use l7r_lane::tiers;
+use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
@@ -271,7 +272,7 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
     if let Some(why) = tiers::env_refusal(var) {
         return Err(why);
     }
-    tiers::hand_in_base(&common_of(cwd)?)
+    knobs::hand_in_base(&common_of(cwd)?)
 }
 
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
@@ -688,7 +689,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::write(&message, f.message()))?;
     // a tree on its task branch is detached first, so that the branch moves only by the hand-in's own commit
     let (_, on) = git(&hand.tree, &["symbolic-ref", "-q", "HEAD"])?;
-    if on.trim().starts_with(l7r_lane::task_refs::TASK_BRANCHES) {
+    if on
+        .trim()
+        .starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES)
+    {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     staging::all(&hand.tree)?;

@@ -1,5 +1,5 @@
 // A TASK THAT IS A TICK OF OTHER TASKS IS THE SESSION'S, since `make tick` is refused in a pool tree. A tick-only task - a `[tick]`
-// tag, an opening verb `tick`, or `owed ticks` in its line ([`l7r_lane::builder_brief::tick_only`]) - is offered with the session's
+// tag, an opening verb `tick`, or `owed ticks` in its line ([`l7r_lane_facts::builder_brief::tick_only`]) - is offered with the session's
 // `make tick`, never a `make builder-brief`, so the lane's runner (which takes a `make builder-brief` alone) leaves it to the
 // session's offer.
 
@@ -80,7 +80,7 @@ fn a_queue_entry_of_tick_only_tasks_is_offered_with_the_session_s_make_tick() {
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_tick_only_reading_of_a_line() {
-    use l7r_lane::builder_brief::tick_only;
+    use l7r_lane_facts::builder_brief::tick_only;
     assert!(tick_only("- [ ] T1 [tick] 477 T421"));
     assert!(tick_only("- [ ] T1 [TICK] 477 T421"));
     assert!(tick_only(

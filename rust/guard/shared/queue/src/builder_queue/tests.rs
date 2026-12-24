@@ -330,7 +330,7 @@ fn the_counts_are_the_record_s_whatever_the_environment_says() {
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     std::fs::write(
-        t.path().join(l7r_lane::switches::FILE),
+        t.path().join(l7r_lane_facts::switches::FILE),
         r#"{"builders": {"state": "6"}}"#,
     )
     .unwrap();

@@ -136,7 +136,7 @@ pub fn written(root: &Path) {
 pub fn at_tier(root: &Path, tier: &str) {
     put(
         root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": tier}}).to_string(),
     );
 }

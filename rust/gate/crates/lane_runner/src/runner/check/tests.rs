@@ -455,7 +455,8 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
 // be there to wake the session if the builder ends with nothing handed in.
 #[test]
 fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
-    use l7r_lane::lane_wake::agent::{ENV, LOG, MOVED, PID};
+    use l7r_lane::{lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID};
+    use l7r_lane_facts::agent::ENV;
     let w = world("check-runner-builder", true);
     let builder = std::process::Command::new("sleep")
         .arg("60")
@@ -482,7 +483,8 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
 // Catches the pool left with no one to start its builders once `staging` has been quiet for an hour.
 #[test]
 fn the_check_runner_does_not_idle_out_while_it_dispatches() {
-    use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
+    use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
+    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let w = real_world("check-runner-dispatches");
     let by = By {
         why: "511 T23",

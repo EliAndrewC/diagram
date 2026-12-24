@@ -620,16 +620,16 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
         run(&mut event, &[GUARD]).stdout
     };
     assert!(stop(stop_in("Waiting.", &transcript)).contains("\"decision\":\"block\""));
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let out = stop(stop_in("Waiting.", &transcript));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = stop(stop_in("Waiting.", &transcript));
     drop(builder);
     // The main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` as a child's do though its own process does not, is judged
     // as the coordinator.
-    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let main = l7r_lane_facts::agent::testkit::hook(false);
     let own = stop(stop_in("Waiting.", &transcript));
     drop(main);
     l7r_base::env::unset("POOL_IDLE_PROC");

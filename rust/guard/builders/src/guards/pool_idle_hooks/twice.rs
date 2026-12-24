@@ -1,7 +1,7 @@
 // ONE TIER-CYCLE A BATCH. An `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
 // `PreToolUse` where the lane already has that batch's review or fix-up check in hand. It reads the batch's last `owed` line that
 // carries a bundle, or the line of the prompt's `BUNDLE=` where it names one, which tells a review from its fix-up's check. The
-// work is in hand where the lane's runner took that line and its agent still lives (`l7r_lane::lane_wake::agent::lives`), or
+// work is in hand where the lane's runner took that line and its agent still lives (`l7r_lane_facts::agent::lives`), or
 // where the reply is recorded (`owed::replied`). The refusal names the runner's agent (pid and output) or the record. A second
 // tier-cycle would review the batch again at full cost, and its reply would overwrite the first one's.
 //
@@ -75,7 +75,7 @@ fn held(
         return Some((Held::Recorded, work));
     }
     let pid = line[agent::PID].as_u64().unwrap_or(0);
-    (line[agent::MOVED] == true && agent::lives(proc, pid, batch)).then(|| {
+    (line[agent::MOVED] == true && l7r_lane_facts::agent::lives(proc, pid, batch)).then(|| {
         let log = line[agent::LOG].as_str().unwrap_or_default().to_owned();
         (Held::Running { pid, log }, work)
     })

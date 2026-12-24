@@ -10,7 +10,7 @@ fn clone(state: Option<&str>) -> TempDir {
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     if let Some(state) = state {
         let body = format!("{{\"map-work\": {{\"state\": \"{state}\", \"why\": \"w\"}}}}");
-        std::fs::write(root.join(crate::switches::FILE), body).unwrap();
+        std::fs::write(root.join(l7r_lane_facts::switches::FILE), body).unwrap();
     }
     root
 }

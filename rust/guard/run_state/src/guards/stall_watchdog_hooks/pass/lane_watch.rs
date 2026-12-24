@@ -14,13 +14,14 @@ use serde_json::json;
 
 use super::{whole, Paths};
 use l7r_base::layout::{common_dir, Layout};
-use l7r_lane::lane_wake::{lock_held, watchdog, WATCHDOG_LOCK};
+use l7r_lane::{lane_wake::watchdog, lane_wake::WATCHDOG_LOCK};
+use l7r_lane_facts::runner::lock_held;
 
 // The variables of the session whose prompt started this loop, taken off the stand-in: it is no session's.
 const SESSIONS: [&str; 3] = [
     "CLAUDE_CODE_SESSION_ID",
     "CLAUDE_CODE_CHILD_SESSION",
-    l7r_lane::lane_wake::agent::ENV,
+    l7r_lane_facts::agent::ENV,
 ];
 
 // The stand-in started in the coordinator's tree, detached; whether it could be.

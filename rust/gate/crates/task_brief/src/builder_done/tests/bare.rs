@@ -267,7 +267,7 @@ fn reply(out: &str, code: i32) -> Reply {
 
 // A ref's done commit under each name the ref stands for, as `dones` reads it.
 fn done_of((refname, sha, subject): &(String, String, String)) -> Vec<Done> {
-    l7r_lane::task_refs::names(refname)
+    l7r_lane_facts::ref_names::names(refname)
         .into_iter()
         .map(|name| Done {
             name,

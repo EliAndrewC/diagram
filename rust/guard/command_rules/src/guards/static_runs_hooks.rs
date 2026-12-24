@@ -189,12 +189,12 @@ fn order_answer(
         let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
         let home = env("HOME").unwrap_or_default();
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
-        l7r_lane::tiers::review_tier_at(&tree).at_builder()
+        l7r_lane_facts::knobs::review_tier_at(&tree).at_builder()
     };
     // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
-        let lane = l7r_lane::lane_wake::agent::headless_by(env);
-        l7r_lane::context::builder_transcript(input, lane).is_some()
+        let lane = l7r_lane_facts::agent::headless_by(env);
+        l7r_lane_facts::context::builder_transcript(input, lane).is_some()
     };
     match order::told(input, &root, &read, &caller, &beside, &builder)? {
         order::Told::Decide(text) => {

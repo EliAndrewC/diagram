@@ -27,7 +27,8 @@
 use std::path::Path;
 
 use l7r_lane::lane_log::{batches, Batch, REVIEW_FIELD};
-use l7r_lane::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
+use l7r_lane_facts::agent;
 use serde_json::{json, Value};
 
 use super::builder::{descendants, signal, Target, FIELD, SIGKILL, SIGTERM};

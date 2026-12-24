@@ -23,6 +23,7 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 fancy-regex = { workspace = true }
 serde_json = { workspace = true }
 

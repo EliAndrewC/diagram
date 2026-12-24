@@ -152,7 +152,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     // so that no live builder works the tree
     let proc = &crate::dispatch::proc();
     let pid = u64::from(built.sent.pid);
-    assert!(!l7r_lane::lane_wake::agent::lives(proc, pid, "lane-9"));
+    assert!(!l7r_lane_facts::agent::lives(proc, pid, "lane-9"));
     let gone = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let failed = owe(&common, &gone, ("lane-9", "r9"), &cmd, "lane: r9").unwrap();
     assert_eq!(failed, None);
@@ -509,7 +509,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     stand::end(built.sent.pid);
     // r7's stub gone before r8 is sent into the same tree, else the launch is refused as a second builder there
     let pid = u64::from(built.sent.pid);
-    assert!(!l7r_lane::lane_wake::agent::lives(
+    assert!(!l7r_lane_facts::agent::lives(
         &crate::dispatch::proc(),
         pid,
         "lane-9"

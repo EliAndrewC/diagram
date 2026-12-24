@@ -9,7 +9,8 @@ use super::{line, Paths};
 use l7r_base::names::{lane_dir, LANE_LOG};
 use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::watchdog::{record, seen};
-use l7r_lane::lane_wake::{take_unread, RUNNER_LOCK, WATCHDOG_LOCK};
+use l7r_lane::{lane_wake::take_unread, lane_wake::WATCHDOG_LOCK};
+use l7r_lane_facts::runner::RUNNER_LOCK;
 
 // 2026-12-22T18:25:00Z.
 const NOW: f64 = 1_797_963_900.0;

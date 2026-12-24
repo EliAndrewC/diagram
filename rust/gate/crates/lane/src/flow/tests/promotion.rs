@@ -73,7 +73,7 @@ fn a_green_hand_in_is_promoted_over_a_task_filed_with_its_queue_line_with_stagin
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
@@ -371,7 +371,7 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
         who: "t",
         utc: "2026-12-22T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let path = format!("{SPEC}/plan.md");
@@ -424,7 +424,7 @@ fn a_box_the_snapshot_holds_and_a_filing_archived_meanwhile_is_promoted_in_the_a
         who: "t",
         utc: "2026-12-24T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     assert!(w.promote());

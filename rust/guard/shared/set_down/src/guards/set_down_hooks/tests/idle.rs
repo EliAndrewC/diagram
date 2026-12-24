@@ -320,17 +320,17 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
     assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = idle_check_with(&input, &table(&[&[]], &[]));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     assert_eq!(said, None);
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = idle_check_with(&input, &table(&[&[]], &[]));
     drop(builder);
     assert_eq!(child, None);
     // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
-    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let _main = l7r_lane_facts::agent::testkit::hook(false);
     assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
 }
 

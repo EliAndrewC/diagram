@@ -24,7 +24,9 @@ use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
-use l7r_lane::wait_for::{self, Cond};
+use l7r_lane::wait_for;
+use l7r_lane_facts::wait_cond;
+use l7r_lane_facts::wait_cond::Cond;
 
 // A task as its feature and id (`490`, `T54`).
 type Task = (String, String);
@@ -153,7 +155,7 @@ pub(crate) fn worded(when: &str) -> Option<String> {
 
 // Whether `text` is a condition on the landing of `task`.
 fn reads(text: &str, task: &Task) -> bool {
-    matches!(wait_for::parse(text), Some(Ok(Cond::Landed { feature, tasks }))
+    matches!(wait_cond::parse(text), Some(Ok(Cond::Landed { feature, tasks }))
         if feature == task.0 && tasks.contains(&task.1))
 }
 

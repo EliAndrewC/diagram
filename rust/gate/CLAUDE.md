@@ -60,7 +60,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`land_filing`](crates/land_filing/CLAUDE.md) | `make file-staged`, `tick`, `file-pages` and the other filings onto `staging` and `develop` |
 | [`land_run`](crates/land_run/CLAUDE.md) | `make land`: its first pass, its long runs, its push |
 | [`cohort`](crates/cohort/CLAUDE.md) | the push's checks and gates, the landing cohort, `open-features` |
-| [`ci`](crates/ci/CLAUDE.md) | the push's route and conditions, the three switches (the tiers' knobs are `rust/guard/shared/lane/src/tiers.rs`), the push's credential |
+| [`ci`](crates/ci/CLAUDE.md) | the push's route and conditions, the three switches (the tiers' knobs are `rust/guard/shared/lane/src/tiers.rs`, their reading `rust/guard/shared/lane_facts/src/knobs.rs`), the push's credential |
 
 **The landing lane**
 

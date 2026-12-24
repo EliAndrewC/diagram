@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
-use l7r_lane::lane_wake::{lock_held, WATCHDOG_LOCK};
+use l7r_lane::lane_wake::WATCHDOG_LOCK;
+use l7r_lane_facts::runner::lock_held;
 use serde_json::json;
 
 use super::{reply, stamp, state};

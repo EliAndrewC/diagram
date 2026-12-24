@@ -604,7 +604,7 @@ pub fn live<R>(
     let pick = offer::pick(common);
     let idle_lane = || drained::idle(common, &pick);
     let unheld = promotion::unheld_of(common);
-    let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(common));
+    let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(common));
     let working = || quiet::alive(common, &real::proc());
     let w = Wait {
         common,

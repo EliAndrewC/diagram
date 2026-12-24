@@ -25,10 +25,10 @@ fn world(name: &str, knob: Option<&str>) -> (l7r_base::tempdir::TempDir, std::pa
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     if let Some(state) = knob {
-        let home = l7r_lane::tiers::clone_of(&common);
+        let home = l7r_lane_facts::knobs::clone_of(&common);
         std::fs::create_dir_all(home.join("docs/settings")).unwrap();
         std::fs::write(
-            home.join(l7r_lane::switches::FILE),
+            home.join(l7r_lane_facts::switches::FILE),
             json!({"slot-wait-report-only": {"state": state, "why": "the trial", "who": "E", "utc": "2026-12-04T13:00:00Z"}}).to_string(),
         )
         .unwrap();

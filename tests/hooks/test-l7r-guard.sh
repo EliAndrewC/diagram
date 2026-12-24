@@ -277,7 +277,7 @@ grep -Eq '^DISK_FLOOR = .*L7R_GUARD_COLD_SECS=' "$ROOT/Makefile" && ok || bad "t
 TD="$W/target/tool"
 seed_bad() {
   mkdir -p "$TD/deps" "$TD/.fingerprint/serde-0ok" "$TD/incremental/serde-0ok"
-  for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_paths l7r_event_log l7r_queue l7r_set_down; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
+  for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_lane_facts l7r_paths l7r_event_log l7r_queue l7r_set_down; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
   : > "$TD/deps/libserde-0ok.rlib"
 }
 left() { ( cd "$TD" && ls -d deps/* .fingerprint/* incremental/* 2>/dev/null | grep -v '^deps/l7r-guard' | tr '\n' ' ' ); }

@@ -5,7 +5,7 @@
 // - The lane's lint head start is made first (`fixup/head.rs`).
 // - The command the `owed` line names (`make builder-brief ... KIND=fixup [CRATE=] REPAIR=r<n>`) is run in the coordinator's
 //   tree. It takes a pool tree from the registry and prints the block, whose first line is the marker
-//   ([`l7r_lane::builder_brief::parse`]).
+//   ([`l7r_lane_facts::builder_brief::parse`]).
 // - A headless `claude -p` is started in that tree on the block and the task ([`prompt`]). Its environment marker
 //   `L7R_LANE_AGENT` (the batch's id) lets the hooks meant for the coordinator pass it, and [`agent::lives`] reads its end by it.
 // - Its `owed` line is written moved, the tree beside it ([`FIELD`]), which wakes no one.
@@ -24,7 +24,7 @@
 // whole or briefs the builder.
 //
 // After the start: the guards that know a subagent by `agent_id` (the context cap, its band and handoff, the claims split, the
-// confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_lane::context::headless`).
+// confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_lane_facts::context::headless`).
 // Reds appended to its repair ride its own line ([`ride`]) and wake no session, since a session cannot message it. A builder at
 // work is never stopped for them: its hand-in names them (`hand_in/fixup/later.rs` in the land crate). A lint red the head start
 // fixes whole starts no builder at all; the head start's commit is the fix-up.
@@ -39,7 +39,8 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_lane::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
+use l7r_lane_facts::agent;
 use serde_json::{json, Map, Value};
 
 use super::alone::Unstarted;
@@ -75,7 +76,7 @@ impl Built {
 }
 
 // The command the runner starts a builder by: `program` (`claude`) headless on the builder's defined agent
-// (`l7r_lane::builder_brief::AGENT`, whose file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md), its
+// (`l7r_lane_facts::builder_brief::AGENT`, whose file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md), its
 // permissions those every lane session runs under. [`send_as`] adds [`super::cache_flags`], which keep the user CLAUDE.md out.
 // The prompt is no argument but the program's input (`super::alone::start`).
 #[must_use]
@@ -84,7 +85,7 @@ pub fn command(program: &str) -> Vec<String> {
         program,
         "-p",
         "--agent",
-        l7r_lane::builder_brief::AGENT,
+        l7r_lane_facts::builder_brief::AGENT,
         "--permission-mode",
         "bypassPermissions",
     ]
@@ -236,7 +237,7 @@ pub fn brief_as(
             .unwrap_or("no output")
             .to_owned()
     };
-    match l7r_lane::builder_brief::parse(&block) {
+    match l7r_lane_facts::builder_brief::parse(&block) {
         Some(m) if out.status.success() => Ok((block, m.tree)),
         _ => Err(said()),
     }

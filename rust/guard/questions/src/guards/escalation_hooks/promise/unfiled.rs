@@ -33,8 +33,8 @@ use l7r_base::state::field;
 use l7r_base::tool;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::Event;
-use l7r_lane::builder_brief::live::prompt;
-use l7r_lane::tiers;
+use l7r_lane_facts::builder_brief::live::prompt;
+use l7r_lane_facts::knobs;
 use l7r_paths::behind;
 use l7r_paths::coordinator;
 
@@ -185,7 +185,7 @@ pub(crate) fn rule(
     clone: &Path,
 ) -> Option<String> {
     let layout = Layout::of(clone)?;
-    if layout.shape() != Shape::Layout || tiers::hand_in_base(layout.common()) != Ok(Base::Staged) {
+    if layout.shape() != Shape::Layout || knobs::hand_in_base(layout.common()) != Ok(Base::Staged) {
         return None;
     }
     let tree = layout.coordinator();

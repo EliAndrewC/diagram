@@ -9,23 +9,17 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# The list of the knobs, read from the tree at run time; the two tests that hold it (`rustc`'s `kept/readers.rs`).
-[package.metadata.l7r]
-reads = ["docs/settings/knobs.json"]
-readers = [
-  "tiers::tests::the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own",
-  "tiers::tests::staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review",
-]
-
 [lib]
 name = "l7r_lane"
 
 [features]
 # the base's and the records' (`test-env`), and this crate's own counters, for what a dependent's test build reads here
-test-env = ["l7r_base/test-env", "l7r_records/test-env"]
+test-env = ["l7r_base/test-env", "l7r_records/test-env", "l7r_lane_facts/test-env"]
 
 [dependencies]
 l7r_base = { path = "../base" }
+# what the crates below this one read too: the knobs and switches, a brief, a session, the runner's lock (519 T36)
+l7r_lane_facts = { path = "../lane_facts" }
 l7r_records = { path = "../records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../check_rounds" }
@@ -43,6 +37,7 @@ l7r_base = { path = "../base", features = ["test-env"] }
 l7r_records = { path = "../records", features = ["test-env"] }
 l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
+l7r_lane_facts = { path = "../lane_facts", features = ["test-env"] }
 l7r_lane = { path = ".", features = ["test-env"] }
 
 [lints.clippy]

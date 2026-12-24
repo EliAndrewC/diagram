@@ -170,7 +170,7 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
 
-// A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now: `477-T5` as `489-T7` where the map
+// A hand-in ref's name `<feature>-<task>` (`l7r_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
 // under `root` moved it, or as the id alone, `S123`, where it is now a standalone task; any other name as written.
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {

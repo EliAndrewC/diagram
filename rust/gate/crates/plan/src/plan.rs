@@ -270,7 +270,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         let named = missing.unwrap_or_else(|| words[2].clone());
         // At a review tier past the builder's, a builder's task owes no plan section and no `make decide`: its commit's Decisions list is
         // what the tier's batched review reads (`tier_review_owed`).
-        let tier = l7r_lane::tiers::review_tier_at(root);
+        let tier = l7r_lane_facts::knobs::review_tier_at(root);
         if verb == "decide" && !tier.at_builder() {
             return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
         }
@@ -606,7 +606,7 @@ pub use sections::wording_only as section_wording_only;
 // holds the gate never applied, and `make audit` would list the wrong ones.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
-    let tier = l7r_lane::tiers::review_tier_at(root);
+    let tier = l7r_lane_facts::knobs::review_tier_at(root);
     if tier.at_builder() {
         return task::push_held(root, range, "HEAD")
             .iter()
@@ -806,7 +806,7 @@ pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
 pub fn tier_review_owed(
     root: &Path,
     _range: &str,
-    tier: l7r_lane::tiers::ReviewTier,
+    tier: l7r_lane_facts::knobs::ReviewTier,
 ) -> Vec<(String, &'static str, String)> {
     tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
 }
@@ -822,18 +822,18 @@ pub fn tier_review_owed(
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
-    tier: l7r_lane::tiers::ReviewTier,
+    tier: l7r_lane_facts::knobs::ReviewTier,
     batch: Option<&str>,
 ) -> Vec<(String, &'static str, String)> {
     use l7r_gate_reviews::reviews::tier_review::{self, State};
-    if tier == l7r_lane::tiers::ReviewTier::Builder {
+    if tier == l7r_lane_facts::knobs::ReviewTier::Builder {
         return Vec::new();
     }
-    let (Some(batch), Some(common)) = (batch, l7r_lane::tiers::common_of(root)) else {
+    let (Some(batch), Some(common)) = (batch, l7r_lane_facts::knobs::common_of(root)) else {
         return Vec::new();
     };
     if !matches!(
-        l7r_lane::tiers::hand_in_base(&common),
+        l7r_lane_facts::knobs::hand_in_base(&common),
         Ok(l7r_base::builder_pool::Base::Staged)
     ) {
         return Vec::new();
@@ -849,7 +849,7 @@ pub fn tier_review_owed_for(
         return Vec::new();
     };
     let row = format!("lane batch {batch}");
-    if tier == l7r_lane::tiers::ReviewTier::StagedToDevelop {
+    if tier == l7r_lane_facts::knobs::ReviewTier::StagedToDevelop {
         return staged_review_owed(&common, &lane, &first["snapshot"], row);
     }
     match tier_review::standing(&common, batch) {

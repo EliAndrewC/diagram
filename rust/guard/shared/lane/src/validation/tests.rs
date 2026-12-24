@@ -12,7 +12,7 @@ fn clone(state: Option<&str>, utc: &str) -> TempDir {
         let body = format!(
             "{{\"validation\": {{\"state\": \"{state}\", \"why\": \"the GM: main can wait\", \"who\": \"E\", \"utc\": \"{utc}\"}}}}"
         );
-        std::fs::write(root.join(crate::switches::FILE), body).unwrap();
+        std::fs::write(root.join(l7r_lane_facts::switches::FILE), body).unwrap();
     }
     root
 }

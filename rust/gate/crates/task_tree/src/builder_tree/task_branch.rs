@@ -76,7 +76,7 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
     let on = head
         .trim()
         .strip_prefix("ref: ")
-        .filter(|r| r.starts_with(l7r_lane::task_refs::TASK_BRANCHES))?
+        .filter(|r| r.starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES))?
         .to_owned();
     git(tree, &["checkout", "-q", "--detach"]);
     Some(on)

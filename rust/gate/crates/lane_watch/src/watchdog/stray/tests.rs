@@ -103,7 +103,7 @@ impl World {
             who: "t",
             utc: "2026-12-24T00:00:00Z",
         };
-        let home = l7r_lane::tiers::clone_of(&self.common);
+        let home = l7r_lane_facts::knobs::clone_of(&self.common);
         l7r_lane::tiers::set(&home, l7r_lane::tiers::VALIDATION, to, by).unwrap();
     }
 

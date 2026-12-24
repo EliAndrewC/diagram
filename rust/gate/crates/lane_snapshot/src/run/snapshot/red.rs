@@ -36,7 +36,7 @@ use std::path::Path;
 
 use l7r_gate_land_base::branches::{short, STAGING};
 use l7r_gate_land_carry::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
-use l7r_lane::lane_log::OPEN_FIELD;
+use l7r_lane_facts::runner::OPEN_FIELD;
 use serde_json::{json, Value};
 
 use super::super::{git, spec_of, HandIn, Lane, Redden};

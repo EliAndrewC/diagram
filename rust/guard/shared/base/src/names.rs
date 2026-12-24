@@ -87,7 +87,7 @@ pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
 
 // The branch that a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`l7r_lane::task_refs` says why). Each
 // task is read by its own feature ([`own`]), which is named again where it is not the first task's. No task gives
-// `task/<feature>-`, which stands for none (`task_refs::names`).
+// `task/<feature>-`, which stands for none (`l7r_lane_facts::ref_names::names`).
 #[must_use]
 pub fn branch_of(feature: &str, tasks: &[&str]) -> String {
     let owned: Vec<(&str, &str)> = tasks.iter().map(|t| own(feature, t)).collect();

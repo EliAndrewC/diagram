@@ -65,7 +65,7 @@ fn named(r: &Released, root: &Path) -> String {
 
 // The refusal, before anything is written, where no branch would carry the filing.
 pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> {
-    let base = l7r_lane::tiers::hand_in_base(&r.common);
+    let base = l7r_lane_facts::knobs::hand_in_base(&r.common);
     (base != Ok(Base::Staged)).then(|| {
         reply(
             String::new(),

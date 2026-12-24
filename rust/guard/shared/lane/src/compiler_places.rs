@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::tiers;
+use l7r_lane_facts::knobs;
 
 // The knob of the record. Its default is [`TOKENS`], which a test holds equal.
 pub const KNOB: &str = "compiler-places";
@@ -48,7 +48,7 @@ pub fn read(slots: &Path) -> Option<usize> {
 // reads [`read`], never this.
 #[must_use]
 pub fn recorded(common: &Path) -> usize {
-    let state = tiers::value(&tiers::clone_of(common), KNOB).ok();
+    let state = knobs::value(&knobs::clone_of(common), KNOB).ok();
     state.and_then(|v| v.parse().ok()).unwrap_or(TOKENS)
 }
 

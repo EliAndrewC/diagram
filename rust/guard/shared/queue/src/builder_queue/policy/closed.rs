@@ -105,7 +105,7 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
     if features.is_empty() {
         return HashMap::new();
     }
-    let staged = super::super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    let staged = super::super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     if !staged {
         return closes(clone, "HEAD", features);
     }

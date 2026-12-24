@@ -92,7 +92,7 @@ fn stands(block: &str) -> &str {
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 #[must_use]
 pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
-    let builder = l7r_lane::tiers::review_tier_at(root).at_builder();
+    let builder = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
     let row = |at: &str, feature: &str| {
         let base = range_base(root, &format!("origin/main...{at}"))
             .or_else(|| range_base(root, &format!("{from}..{at}")));
@@ -118,7 +118,7 @@ pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
 // The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
 #[must_use]
 pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Option<String>)> {
-    if !l7r_lane::tiers::review_tier_at(root).at_builder() {
+    if !l7r_lane_facts::knobs::review_tier_at(root).at_builder() {
         return Vec::new();
     }
     let base = range_base(root, range);

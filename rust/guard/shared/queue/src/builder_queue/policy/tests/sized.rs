@@ -47,7 +47,7 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_p
 // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]
 fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
-    use l7r_lane::builder_brief::{oversize, Oversize};
+    use l7r_lane_facts::{builder_brief::oversize, builder_brief::Oversize};
     assert_eq!(oversize("fix", 1, ""), None);
     assert_eq!(oversize("fix", 3, ""), None);
     assert_eq!(oversize("fix", 0, ""), Some(Oversize::Jobs(0)));

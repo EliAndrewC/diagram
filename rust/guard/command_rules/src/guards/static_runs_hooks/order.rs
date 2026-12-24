@@ -31,7 +31,7 @@
 //   past it to the caller's last edit not landed. The landing is matched on the edit's task, not the decide's: the main session's
 //   decides are filed under the task it is deciding, not yet landed, so keyed on that it would be told of an edit landed long before.
 //   A landing line is the main session's, so it lands a builder's edits of its tasks too; an edit with no `task` is landed by none.
-// - A builder (`l7r_lane::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
+// - A builder (`l7r_lane_facts::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
 //   log lines its session's with no `by`) is told both tiers' runs, the first tier's `make builder-checks` first and in the
 //   foreground, since `builder_confine_hooks/background.rs` makes a backgrounded one so. A `builder-checks` it started since its last
 //   code edit is a start as `closing-checks` is.

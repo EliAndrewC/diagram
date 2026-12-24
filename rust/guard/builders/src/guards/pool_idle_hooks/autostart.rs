@@ -35,6 +35,8 @@ use l7r_base::builder_pool;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Reply;
 use l7r_lane::lane_wake::{self, watchdog};
+use l7r_lane_facts::agent;
+use l7r_lane_facts::runner;
 
 // The test seam: the program run in place of the tree's `scripts/gates/l7r-gate.sh`.
 pub(crate) const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
@@ -85,7 +87,7 @@ const STANDBY_POLL: std::time::Duration = std::time::Duration::from_millis(100);
 // (`starting.rs`).
 pub(super) fn stand_by(common: &Path, wait: f64, clock: Clock) -> bool {
     let until = (clock.now)() + std::time::Duration::from_secs_f64(wait.max(0.0));
-    while lane_wake::lock_held(common, lane_wake::WATCHDOG_LOCK) {
+    while runner::lock_held(common, lane_wake::WATCHDOG_LOCK) {
         if (clock.now)() >= until {
             return false;
         }
@@ -157,7 +159,7 @@ pub(super) fn cli_by(
     run: &dyn Fn(&mut Command) -> std::io::Result<std::process::Output>,
 ) -> Reply {
     let input: Value = serde_json::from_str(stdin).unwrap_or_default();
-    let runner = lane_wake::agent::headless_here();
+    let runner = agent::headless_here();
     // the restart is said before any watchdog is started: this exit starts the turn whose end starts one
     if let Some(said) = restarted(&input).filter(|_| !runner) {
         return answer(Some(0), &said);

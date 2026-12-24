@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_lane::context::{call_of, Call};
+use l7r_lane_facts::{context::call_of, context::Call};
 
 use super::{
     digest, first_group, heading_only, make_target, or_empty, re, text_of, truthy, EDIT_TOOLS,
@@ -59,7 +59,7 @@ fn blocks_env(command: &str) -> Option<String> {
 
 pattern!(T_ARGS, r#"\bT=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 // the first group is the name of a done ref, the second that of a task branch (`task/<feature>-<T1>[+<T2>...]`, bare or under
-// `refs/heads/`); a `task/` directory inside a path does not match. `task_refs::names` reads the tasks from each
+// `refs/heads/`); a `task/` directory inside a path does not match. `l7r_lane_facts::ref_names::names` reads the tasks from each
 pattern!(
     HAND_IN_REF,
     r"\brefs/l7r/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
@@ -74,10 +74,12 @@ fn hand_in_tasks(command: &str) -> Vec<String> {
         .captures_iter(command)
         .map_while(Result::ok)
         .flat_map(|c| match (c.get(1), c.get(2)) {
-            (Some(done), _) => l7r_lane::task_refs::names(&format!("{DONE_REFS}{}", done.as_str())),
-            (None, branch) => l7r_lane::task_refs::names(&format!(
+            (Some(done), _) => {
+                l7r_lane_facts::ref_names::names(&format!("{DONE_REFS}{}", done.as_str()))
+            }
+            (None, branch) => l7r_lane_facts::ref_names::names(&format!(
                 "{}{}",
-                l7r_lane::task_refs::TASK_BRANCHES,
+                l7r_lane_facts::ref_names::TASK_BRANCHES,
                 branch.map_or("", |m| m.as_str())
             )),
         })
@@ -365,7 +367,7 @@ pub(super) fn agent_cost(out: &mut Map<String, Value>, payload: &Value) {
 
 // [`agent_cost`], waiting at most `wait` for the reply.
 pub(super) fn agent_cost_within(out: &mut Map<String, Value>, payload: &Value, wait: Duration) {
-    use l7r_lane::context::{context, own_transcript};
+    use l7r_lane_facts::{context::context, context::own_transcript};
     use std::io::Read as _;
     let own = text_of(payload.get("agent_transcript_path"));
     let path = if own.is_empty() {

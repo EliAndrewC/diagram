@@ -120,7 +120,7 @@ fn process(proc: &Path, pid: u64, mark: &str) {
     std::fs::write(at.join("stat"), format!("{pid} (claude) S 1 0")).unwrap();
     std::fs::write(
         at.join("environ"),
-        format!("{}={mark}\0", l7r_lane::lane_wake::agent::ENV),
+        format!("{}={mark}\0", l7r_lane_facts::agent::ENV),
     )
     .unwrap();
 }
@@ -167,7 +167,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
         "b2 (477 T656, its builder ended 2026-12-17T12:25:04Z)"
     );
     // a builder the runner's launch record names alive in b2: counted
-    let record = l7r_lane::lane_wake::launched::path(&common);
+    let record = l7r_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     std::fs::write(
         &record,

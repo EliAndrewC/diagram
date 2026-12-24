@@ -22,7 +22,7 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
         who: "test",
         utc: "2026-12-19T19:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let names = [("900 T02".to_owned(), None)];
     let run = ("the run", "2026-12-19T19:00:00Z");
@@ -71,7 +71,7 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
 fn a_repair_owed_with_no_room_is_briefed_first_once_there_is() {
     let w = World::new("flow-repair-room");
     let repair = super::repair::ejected(&w);
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     for knob in [LANE_DISPATCH, l7r_lane::tiers::RUN_DISPATCH] {
         let by = By {
             why: "519 T20",

@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_base::builder_pool::Tree;
-use l7r_lane::lane_wake::session_proc::runs_claude;
+use l7r_lane_facts::session_proc::runs_claude;
 use serde_json::Value;
 
 // How recent, in seconds, an in-process builder's last event-log line must be for it to count as at work: past the 600 s a builder's

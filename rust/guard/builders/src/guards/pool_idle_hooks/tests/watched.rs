@@ -8,7 +8,8 @@ use super::{lane_world, stalled_world, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, Lane};
 use l7r_base::names::lane_dir;
 use l7r_base::tool::flock_within;
-use l7r_lane::lane_wake::{RUNNER_LOCK, WATCHDOG_LOCK};
+use l7r_lane::lane_wake::WATCHDOG_LOCK;
+use l7r_lane_facts::runner::RUNNER_LOCK;
 
 // The lock `name` of the clone's lane held for the returned file's life.
 fn hold(clone: &Path, name: &str) -> std::fs::File {
