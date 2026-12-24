@@ -180,8 +180,9 @@ fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
     merging(&root, &heads[0], &heads[1]);
     let scratch = dir.join("scratch");
     std::fs::create_dir_all(&scratch).unwrap();
+    let read = super::super::Unmerged::read(&root, &[&TASKS_MD.to_owned()]).unwrap();
     assert_eq!(
-        super::super::resolved(&root, &scratch, TASKS_MD, None, "HEAD"),
+        super::super::resolved(&root, &scratch, (TASKS_MD, &read), None, "HEAD"),
         Err(super::VIRTUAL.to_owned())
     );
 }
@@ -210,7 +211,9 @@ fn a_criss_cross_whose_real_bases_agree_is_taken_by_its_rule() {
     merging(&root, &heads[0], &heads[1]);
     let scratch = dir.join("scratch");
     std::fs::create_dir_all(&scratch).unwrap();
-    let (text, _) = super::super::resolved(&root, &scratch, TASKS_MD, None, "HEAD").unwrap();
+    let read = super::super::Unmerged::read(&root, &[&TASKS_MD.to_owned()]).unwrap();
+    let (text, _) =
+        super::super::resolved(&root, &scratch, (TASKS_MD, &read), None, "HEAD").unwrap();
     let both = text.contains("- [ ] T22 x\n") && text.contains("- [ ] T23 y\n");
     assert!(both, "{text}");
 }

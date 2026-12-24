@@ -186,6 +186,41 @@ pub fn git_apart(root: &Path, args: &[&str]) -> Result<(i32, String, String), St
     ))
 }
 
+// What `git merge-tree` made of two commits.
+pub struct Merge {
+    // 0 where nothing conflicted, 1 where something did, anything else where git failed.
+    pub rc: i32,
+    // The tree it wrote.
+    pub tree: String,
+    // Each conflicted path's stages, `<mode> <blob> <stage>\t<path>` a line.
+    pub stages: String,
+    // What git and the merge drivers said, which is no part of the answer.
+    pub said: String,
+}
+
+// `ours` and `theirs` merged over `base`, or over their own merge base, with the settings `config`. It touches no work tree, but a merge
+// driver's files stand in `at` while it runs.
+pub fn merge_tree(
+    at: &Path,
+    config: &[&str],
+    base: Option<&str>,
+    [ours, theirs]: [&str; 2],
+) -> Result<Merge, String> {
+    let base = base.map(|b| format!("--merge-base={b}"));
+    let mut args: Vec<&str> = config.iter().flat_map(|c| ["-c", c]).collect();
+    args.extend(["merge-tree", "--write-tree", "--no-messages"]);
+    args.extend(base.as_deref());
+    args.extend([ours, theirs]);
+    let (rc, out, said) = git_apart(at, &args)?;
+    let (tree, stages) = out.split_once('\n').unwrap_or((&out, ""));
+    Ok(Merge {
+        rc,
+        tree: tree.trim().to_owned(),
+        stages: stages.to_owned(),
+        said,
+    })
+}
+
 // The lines of what a git command printed, each trimmed, the empty ones dropped.
 pub fn lines(out: &str) -> Vec<String> {
     out.lines()

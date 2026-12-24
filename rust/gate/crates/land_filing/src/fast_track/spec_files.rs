@@ -29,7 +29,7 @@ use std::path::Path;
 use std::process::Command;
 
 use super::super::carry::{once, plan_file, rolled, sections, tasks_md, tasks_union};
-use super::super::unfinished::{git, lines};
+use super::super::unfinished::{git, lines, merge_tree};
 use super::additions;
 
 // `git -C tree args` against the scratch index `index`: its stdout, or why not.
@@ -148,22 +148,17 @@ pub(super) fn merged(
     ours: &str,
     theirs: &str,
 ) -> Result<Result<String, String>, String> {
-    let based = base.map(|b| format!("--merge-base={b}"));
-    let mut args = vec!["merge-tree", "--write-tree"];
-    args.extend(based.as_deref());
-    args.extend([ours, theirs]);
-    let (rc, out) = git(tree, &args)?;
-    let mut lines = out.lines();
-    let written = lines.next().unwrap_or_default().trim().to_owned();
-    if rc == 0 {
+    let merge = merge_tree(tree, &[], base, [ours, theirs])?;
+    let written = merge.tree;
+    if merge.rc == 0 {
         // a box one side rolled into a part and the other edited: git's text merge lays the edit under another box
         return Ok(rolled_parts::clean(tree, base, [ours, theirs], &written)
             .and_then(|of| laid_once(tree, [ours, theirs], &of))
             .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)));
     }
-    // the conflicted file info, up to the blank line before the messages: `<mode> <blob> <stage>\t<path>`, a path's stages together
+    // a path's stages stand together
     let mut paths: Vec<Conflicted> = Vec::new();
-    for (info, path) in lines.map_while(|l| l.split_once('\t')) {
+    for (info, path) in merge.stages.lines().filter_map(|l| l.split_once('\t')) {
         let f: Vec<&str> = info.splitn(3, ' ').collect();
         if paths.last().is_none_or(|p| p.path != path) {
             let blobs = [None, None, None];

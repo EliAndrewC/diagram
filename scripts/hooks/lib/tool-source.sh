@@ -808,10 +808,11 @@ tools_command_same() {
 # tools_nearest <tree> <name>: TOOLS_SHA, the commit of the kept build of <name> nearest <tree>'s HEAD among those it holds, whenever
 # each was made; false where it holds none
 tools_nearest() {
-  local d all kept=()
+  local d kept=()
   for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$2" ] && kept+=(-e "$d"); done
   [ "${#kept[@]}" -gt 0 ] || return 1
-  all=$(git -C "$1" rev-list HEAD 2>/dev/null); TOOLS_SHA=$(grep -m1 -xF "${kept[@]}" <<< "$all"); [ -n "$TOOLS_SHA" ]
+  # git stops at the first match, which is among the newest: the whole history, 39,000 commits, took most of a call that builds nothing
+  TOOLS_SHA=$(git -C "$1" rev-list HEAD 2>/dev/null | grep -m1 -xF "${kept[@]}") || :; [ -n "$TOOLS_SHA" ]
 }
 
 # tools_newest <tree> <name> <clone>: TOOLS_BIN, `tools_nearest`'s build while the tools are on for <clone>, for a call that waits for

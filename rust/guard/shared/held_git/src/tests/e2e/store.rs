@@ -61,7 +61,10 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     ask(&["ls-tree", "-r", "--name-only", tree.trim()], "");
     // one path put in it and one taken out, on the index apart
     ask(&["read-tree", tree.trim()], "");
-    let rows = format!("100644 {new}\tmoved/e/z.md\x000 {}\tn.md\0", "0".repeat(40));
+    let rows = format!(
+        "100644 {new}\tmoved/e/z.md\x00100644 blob {new}\tmoved/listed.md\x000 {}\tn.md\0",
+        "0".repeat(40)
+    );
     ask(&["update-index", "-z", "--index-info"], &rows);
     ask(&["ls-files"], "");
     let (_, tree) = asked(at, &["write-tree"], "");
