@@ -30,7 +30,7 @@ the session stops; and at a ceiling of about six tasks or ninety minutes staged 
 one session, waiting costs little that grows - the deferred checks name their file, repairs grow in step with the batch and do
 not interact, and the one real cost, work standing only on this machine, is met by the backup branch - but there is nothing to
 gain by waiting past a moment when the gate is free. With several sessions main moves under the staged work, and a gate that
-runs continuously on a snapshot may be the better form (trial 458 weighs it; feature 459 is the several-sessions arrangement).
+runs continuously on a snapshot may be the better form (trial 458, which was to weigh it, was withdrawn unmeasured, 502 T20; feature 459 is the several-sessions arrangement).
 
 **REVERSED the same night - coverage stays in the second tier only.** The paragraph below records an amendment the session
 made on its own reading and the GM then questioned, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder runs no coverage (451 T308)". The session

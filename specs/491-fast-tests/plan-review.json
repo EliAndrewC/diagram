@@ -366,6 +366,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "round-arbiter"
+  },
+  "### T75 (a repair's brief block over the prefix guard's 2,000 characters)": {
+   "sha256": "e7f16e7d8650813679ff58d7ea82c019c1a9f1533b8a7c78a15c28b491118636",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "69a43df5114e90219543c5077cf7263f975798532715797a5f62587ce210ce8b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (the lane's flow tests, first half: hand_in, filing, onto_staging and their like)": {
+   "sha256": "427fbff0acee942433a516aa7beb378dde7042c3834e96fff5b00baf24a089bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "1a42b46fa6f739b0a1ba2d099eeba8adb6d36531d3443c20194aaac628a75c44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "8dbd9e9794454878f134c3d399522e4e4a7a4d2a3269ecd2bf9acfe81362e4e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T75 repair r703 (check-3788 red: builder_brief.rs over the 1,000-line bar)": {
+   "sha256": "65ebd280bf0e8fb060a44cf718ca318ea4e571e9e8d0f4978827931a0b02103b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2760,6 +2796,228 @@
    "tasks": [
     "T58"
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 (a repair's brief block over the prefix guard's 2,000 characters)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-fit-where-built",
+     "summary": "The cap is met in the brief's own `block`, for a block with a REPAIR line alone; every other block is unchanged",
+     "class": "within",
+     "why": "The task asks for a repair's block to pass the cap; kinds with no REPAIR line are not its subject."
+    },
+    {
+     "id": "D2-task-list-once",
+     "summary": "Tree line says `held for r<n>`; past the stated counts the plan-section and hand-in lines name the first line's tasks; the marker keeps the whole list",
+     "class": "within",
+     "why": "Drops repeats of a list the block still prints whole once, which is the task's 'drop a standing line'."
+    },
+    {
+     "id": "D3-stop-point-words",
+     "summary": "The STOP POINT names the REPAIR line's work, and the changes-left clause loses spare words",
+     "class": "within",
+     "why": "A repair's block prints no SHAPE line, so nothing the builder can use is lost."
+    },
+    {
+     "id": "D4-cut-reading",
+     "summary": "A block still over has its reading cut at a word, never under 160 characters, says it is cut and gives the grep that prints the entry whole",
+     "class": "within",
+     "why": "The task says to shorten the REPAIR line; the whole entry stays one stated command away, and what to do and where the tree stands are never cut."
+    },
+    {
+     "id": "D5-queue-offer-left",
+     "summary": "`Repair::read` and the queue's offer are left alone",
+     "class": "within",
+     "why": "The cap holds the brief only."
+    },
+    {
+     "id": "D6-done-at-three-tasks",
+     "summary": "Done is measured only on recorded entries of three tasks or fewer (Approach item 9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task and the section's own goal cover any repair. 158 of the 702 recorded entries have more than three tasks and 150 of them are over the cap, more than half of the 273 (tallied from the section's /tmp/491-t75-probe.tsv, 2026-12-23). The Bound's reason speaks of dozens of tasks; 102 of the 158 have 4 to 12, 94 over, and no reason is given for leaving those out of the done measure."
+    },
+    {
+     "id": "D7-dozens-of-tasks-left-over",
+     "summary": "A block whose marker lists dozens of tasks may still pass the cap; the number left is only stated in the report",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Such a repair's second dispatch is still refused as a repeat, the defect this task exists to end. The reason given, that the guards read the marker's list, is a property of this project's own tooling and not an impossibility, and the section shows no reason the marker or its reader cannot change. It names no task for the rest and answers 'Found and left? none' while leaving it."
+    }
+   ],
+   "tasks": [
+    "T75"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 (a repair's brief block over the prefix guard's 2,000 characters)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-fit-where-built",
+     "summary": "The block is fitted to the cap in the brief's `block`, for blocks with a REPAIR line alone; Repair::read and every other kind of block are unchanged",
+     "class": "within",
+     "why": "The task is a repair's brief block; the queue's offer is under no cap and the other kinds are length-tested already."
+    },
+    {
+     "id": "D2-standing-words-dropped",
+     "summary": "A repair's block leaves out what common.md and its kind's file already say, and a fix-up's the file-what-you-find line its STOP POINT and fixup.md forbid",
+     "class": "within",
+     "why": "The task line names dropping a standing line for a repair as a means; the words stay where the builder reads them, and the fix-up line contradicted its own instructions."
+    },
+    {
+     "id": "D3-task-list-once",
+     "summary": "The tree line says held for r<n> with several tasks and the hand-in's T= points at the first line past three; the marker keeps the whole list",
+     "class": "within",
+     "why": "Shortening as the task asks; the whole list still stands in the same block, so nothing is lost."
+    },
+    {
+     "id": "D4-reading-cut-with-grep",
+     "summary": "A block still over has its growing part (the reading, or a fix-up's refused rows then reds) cut at a word, never under 120 characters, saying it is cut and giving the grep that prints the entry whole",
+     "class": "within",
+     "why": "The task asks for the REPAIR line to be shortened; the full text is one stated command away, and what to do and where the tree stands are never cut."
+    },
+    {
+     "id": "D5-second-line-for-long-lists",
+     "summary": "A block its task list alone takes past the cap stays over 2,000 characters whole and gets a line `Briefed at <time>.`, so the repeated run after the marker is under the cap (37 of 702 recorded entries)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the literal reading (the whole block under 2,000). The literal reading cannot be met for the long lists while the marker keeps the list its readers parse: 943 characters of list for 118 tasks beside a remainder of 1,734 with its growing part already cut. The purpose, a stopped repair briefed again and not refused, is met for these entries too, and the cap still holds on what is repeated after the marker: the longest remainder is 1,924 in the plan's own probe file. It rests on the plan's statement that the guard compares runs of whole lines, and on the time differing between two briefings; neither was checked in this review."
+    },
+    {
+     "id": "D6-marker-not-shortened",
+     "summary": "The task list is not shortened in the marker, since the hooks, usage reports and lane runner read the tasks from it",
+     "class": "within",
+     "why": "The means is left open by the task; the refusal ends without it."
+    },
+    {
+     "id": "D7-done-on-every-entry",
+     "summary": "Done is that no recorded entry, whatever its count of tasks, gives a second briefing 2,000 characters to repeat: 702 of 702",
+     "class": "within",
+     "why": "Replaces the bound of three tasks or fewer ruled NOT LEGITIMATE in round 1, and the dozens-of-tasks remainder is no longer left over; the probe file shows 0 of 702 at 2,000 or over."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (the lane's flow tests, first half: hand_in, filing, onto_staging and their like)",
+    "### T27 Approach (checklist part A)",
+    "### T27 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-real-git",
+     "summary": "The flow cases that remain keep running real git, so each stays over the 100 ms bar; each gets a T27.tsv row with its milliseconds and why no value stands in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', so this narrows. He also allowed for it: 'without extremely special circumstances' and 'not every test will be that quick'. The case for it is physical: one hand-in starts some 180 git processes, and running the real chain is what these cases ask. It is not a blanket carve-out: cut 2 removes cases a module test already decides, cut 3 takes off real git those that ask no git outcome, and only the rest stay, each with its own reason as FR-003 and the task line require. The purpose, less time spent in tests, is served by fewer walks and cheaper ones."
+    },
+    {
+     "id": "T27-cap",
+     "summary": "D4's cap of five kept tests is not applied to the flow cases",
+     "class": "within",
+     "why": "D4 already says the flow test is no module's and counts toward none; this section applies it and adds no new exemption."
+    },
+    {
+     "id": "T27-fold",
+     "summary": "Cases asking one walk different questions are folded into one walk, every assertion moved into a named function",
+     "class": "within",
+     "why": "It cuts the serial time the GM named as the bottleneck and asks nothing less. The cases left are still counted and named as slow, so the fold does not hide them from the bar."
+    },
+    {
+     "id": "T27-remove",
+     "summary": "A case whose decision its own module's test checks is removed, that test named in kept-slow/T27.tsv, any missing part added there on values",
+     "class": "within",
+     "why": "This is FR-004's rule; the map's file location differs from D4's plan/map file, which loses nothing."
+    },
+    {
+     "id": "T27-values",
+     "summary": "The light cases stand on task_tree's described repository, the second moved case asks the plan gate alone, the withdrawn case takes its clock as a value",
+     "class": "within",
+     "why": "It is the rewrite to values the task line and FR-001 ask for."
+    },
+    {
+     "id": "T27-world",
+     "summary": "The test world's repository is made once in a process and copied for each case",
+     "class": "within",
+     "why": "It lowers the cost of every case kept and changes nothing a case asks."
+    },
+    {
+     "id": "T27-gitfile",
+     "summary": "task_tree and land_base read a tree's git directories from its .git file, git asked where the file does not settle it",
+     "class": "within",
+     "why": "It changes shipped code only to save starts, and the section holds every refusal and reply unchanged, as FR-004 requires."
+    },
+    {
+     "id": "T27-split",
+     "summary": "The rest of the flow cases are left to T28 and land_hand_in's own suites to T41 and T46",
+     "class": "within",
+     "why": "The task line is the first half only; the remainder is named with the tasks that hold it."
+    },
+    {
+     "id": "T27-measure",
+     "summary": "Done is measured by these cases' serial seconds before and after on one host, each with its load, with no target",
+     "class": "within",
+     "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 Approach (checklist part A)",
+    "### T75 repair r703 (check-3788 red: builder_brief.rs over the 1,000-line bar)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-split-not-trim",
+     "summary": "builder_brief.rs is brought under the 1,000-line bar by moving take, staged_keep and staged_pick, with their comments, unchanged to builder_brief/taking.rs",
+     "class": "within",
+     "why": "Meets the bar by a move of code; no behavior, requirement or part of T75's reviewed work is given up, and nothing is cut to fit."
+    },
+    {
+     "id": "D2-staging-stays",
+     "summary": "STAGING stays in the parent file because other modules read it from there",
+     "class": "within",
+     "why": "Placement of a constant; no asked-for thing is reduced."
+    },
+    {
+     "id": "D3-bar-left-to-later-tiers",
+     "summary": "The builder's checks are left not asking the line bar, as 516 T21 set, so the snapshot stays the first to see it",
+     "class": "within",
+     "why": "The section states an existing arrangement as the cause and does not change it; the bar still refuses the file before main, and nothing in this request asks for it at the builder's tier."
+    },
+    {
+     "id": "D4-no-other-site-changed",
+     "summary": "No other .rs file is split; none is over 1,000 lines, the longest being 997",
+     "class": "within",
+     "why": "A file under the bar passes the check, so no defect is left."
+    },
+    {
+     "id": "D5-duplicate-section-removed",
+     "summary": "T75's own section, put back by the eject's revert, is removed from the plan and kept in archive/plan-done/021-T75-T75.md",
+     "class": "within",
+     "why": "By the section's account the two copies are the same text, so no decision or commitment of T75 is lost. That sameness was not checked here: the bundle does not hold the archived copy."
+    },
+    {
+     "id": "D6-done-and-exits",
+     "summary": "Done is the file under the bar and the tests of both crates green; one hand-in; a red is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Covers the red that ejected the task. T75's own measure of done, every recorded entry, is stated to stand as built and is not reopened or lowered."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3085,6 +3343,113 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T75": {
+   "section_sha256": "0b4236c00358ff0a219581dbdf0a3af82cb659b613363379ea92fcf2f5fdbdf9",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-split-not-trim",
+     "summary": "builder_brief.rs is brought under the 1,000-line bar by moving take, staged_keep and staged_pick, with their comments, unchanged to builder_brief/taking.rs",
+     "class": "within",
+     "why": "Meets the bar by a move of code; no behavior, requirement or part of T75's reviewed work is given up, and nothing is cut to fit."
+    },
+    {
+     "id": "D2-staging-stays",
+     "summary": "STAGING stays in the parent file because other modules read it from there",
+     "class": "within",
+     "why": "Placement of a constant; no asked-for thing is reduced."
+    },
+    {
+     "id": "D3-bar-left-to-later-tiers",
+     "summary": "The builder's checks are left not asking the line bar, as 516 T21 set, so the snapshot stays the first to see it",
+     "class": "within",
+     "why": "The section states an existing arrangement as the cause and does not change it; the bar still refuses the file before main, and nothing in this request asks for it at the builder's tier."
+    },
+    {
+     "id": "D4-no-other-site-changed",
+     "summary": "No other .rs file is split; none is over 1,000 lines, the longest being 997",
+     "class": "within",
+     "why": "A file under the bar passes the check, so no defect is left."
+    },
+    {
+     "id": "D5-duplicate-section-removed",
+     "summary": "T75's own section, put back by the eject's revert, is removed from the plan and kept in archive/plan-done/021-T75-T75.md",
+     "class": "within",
+     "why": "By the section's account the two copies are the same text, so no decision or commitment of T75 is lost. That sameness was not checked here: the bundle does not hold the archived copy."
+    },
+    {
+     "id": "D6-done-and-exits",
+     "summary": "Done is the file under the bar and the tests of both crates green; one hand-in; a red is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Covers the red that ejected the task. T75's own measure of done, every recorded entry, is stated to stand as built and is not reopened or lowered."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "146767dab21ee3966f82988576702fb9b19ad2a148d3aba3626e17499b1ba417",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T27-real-git",
+     "summary": "The flow cases that remain keep running real git, so each stays over the 100 ms bar; each gets a T27.tsv row with its milliseconds and why no value stands in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', so this narrows. He also allowed for it: 'without extremely special circumstances' and 'not every test will be that quick'. The case for it is physical: one hand-in starts some 180 git processes, and running the real chain is what these cases ask. It is not a blanket carve-out: cut 2 removes cases a module test already decides, cut 3 takes off real git those that ask no git outcome, and only the rest stay, each with its own reason as FR-003 and the task line require. The purpose, less time spent in tests, is served by fewer walks and cheaper ones."
+    },
+    {
+     "id": "T27-cap",
+     "summary": "D4's cap of five kept tests is not applied to the flow cases",
+     "class": "within",
+     "why": "D4 already says the flow test is no module's and counts toward none; this section applies it and adds no new exemption."
+    },
+    {
+     "id": "T27-fold",
+     "summary": "Cases asking one walk different questions are folded into one walk, every assertion moved into a named function",
+     "class": "within",
+     "why": "It cuts the serial time the GM named as the bottleneck and asks nothing less. The cases left are still counted and named as slow, so the fold does not hide them from the bar."
+    },
+    {
+     "id": "T27-remove",
+     "summary": "A case whose decision its own module's test checks is removed, that test named in kept-slow/T27.tsv, any missing part added there on values",
+     "class": "within",
+     "why": "This is FR-004's rule; the map's file location differs from D4's plan/map file, which loses nothing."
+    },
+    {
+     "id": "T27-values",
+     "summary": "The light cases stand on task_tree's described repository, the second moved case asks the plan gate alone, the withdrawn case takes its clock as a value",
+     "class": "within",
+     "why": "It is the rewrite to values the task line and FR-001 ask for."
+    },
+    {
+     "id": "T27-world",
+     "summary": "The test world's repository is made once in a process and copied for each case",
+     "class": "within",
+     "why": "It lowers the cost of every case kept and changes nothing a case asks."
+    },
+    {
+     "id": "T27-gitfile",
+     "summary": "task_tree and land_base read a tree's git directories from its .git file, git asked where the file does not settle it",
+     "class": "within",
+     "why": "It changes shipped code only to save starts, and the section holds every refusal and reply unchanged, as FR-004 requires."
+    },
+    {
+     "id": "T27-split",
+     "summary": "The rest of the flow cases are left to T28 and land_hand_in's own suites to T41 and T46",
+     "class": "within",
+     "why": "The task line is the first half only; the remainder is named with the tasks that hold it."
+    },
+    {
+     "id": "T27-measure",
+     "summary": "Done is measured by these cases' serial seconds before and after on one host, each with its load, with no target",
+     "class": "within",
+     "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

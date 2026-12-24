@@ -59,7 +59,7 @@ fn a_batch_whose_step_fails_is_parked_and_the_run_list_s_next_task_is_still_star
     );
     l7r_gate_core::write_executable(&shell, &format!("#!/bin/sh\nprintf '{block}\\n'\n"));
     let claude = w.root.join("claude");
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nsleep 30\n");
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),

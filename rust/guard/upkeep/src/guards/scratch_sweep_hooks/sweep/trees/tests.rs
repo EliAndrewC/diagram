@@ -45,6 +45,34 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     }
 }
 
+// A worktree goes with its ignored files and its administrative directory, where its credential file stands: one holding the file (a
+// dummy) in either place is kept, and one holding none goes.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+#[test]
+fn a_worktree_holding_the_credential_file_is_kept() {
+    let base = TempDir::new("guard-sweep-trees-credentials");
+    let mut c = Config::from_env(&|_| None, 4242);
+    c.clones = base.join("clones");
+    c.mirror = base.join("diagram");
+    let wt = |name: &str| worktree(&c.clones, &base.join("tmp").join(name));
+    let (clean, own, ignored) = (wt("clean"), wt("own"), wt("ignored"));
+    let git_dir = c.clones.join("git-clone/.git");
+    let admin = git_dir.join("worktrees");
+    std::fs::create_dir_all(git_dir.join("info")).unwrap();
+    std::fs::write(git_dir.join("info/exclude"), "scratch/\n").unwrap();
+    std::fs::create_dir_all(ignored.join("scratch/deep")).unwrap();
+    for dir in [admin.join("own"), ignored.join("scratch/deep")] {
+        std::fs::write(dir.join("github-credentials"), "dummy").unwrap();
+    }
+    for t in [&clean, &own, &ignored, &admin] {
+        age(t, 9);
+    }
+    let cutoff = SystemTime::now() - Duration::from_secs(86_400);
+    assert_eq!(remove_clean(&c, cutoff, &[]), [clean]);
+    assert!(admin.join("own/github-credentials").exists());
+    assert!(ignored.join("scratch/deep/github-credentials").exists());
+}
+
 // In the develop branch layout (the mirror's registry naming the coordinator's tree) the mirror's own trees under `.worktrees/` (the
 // coordinator's, a builder's) are the pool's, never scratch, however clean and idle; a worktree of the mirror elsewhere still goes.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.

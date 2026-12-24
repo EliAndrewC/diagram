@@ -1,23 +1,23 @@
-// A hand-in confirms that `make builder-checks` answered green for what it hands in, and tests and compiles nothing itself. Where no
-// such green stands it is refused before anything is done, with the command that makes one (the GM, 2026-12-23: "shouldn't we merely be
-// confirming that it did and quickly rejecting the hand-in if it wasn't run").
+// A hand-in confirms that `make builder-checks` answered green for what it hands in, and tests and compiles nothing itself, since that
+// would only repeat the builder's own run. Where no such green stands it is refused before anything is done, with the command that
+// makes one.
 //
 // Each green is a line `<git tree> <crate dir> ...` that `scripts/gates/builder-green.sh` writes: the whole tree the checks read, and the
 // crates they compiled and tested. Two things are asked of the tree as it stands ([`refused`]):
 //
 // - a green of exactly this tree, since the checks that compile nothing read every file, the plan section too;
-// - for each crate whose code the work changes, a green naming it over the same code. Documents, `specs/` and comments may have moved
-//   since, so a plan section written after the tests asks for the quick checks again and never for a build.
+// - for each crate whose code the work changes, a green naming it over the same code. Documents (but for `docs/settings/`), `specs/`
+//   and comments may have moved since, so a plan section written after the tests asks for the quick checks again and never for a build.
 //
 // A stop leaves the work applied on `staging`'s tip, where no green can be of the whole tree without compiling what `staging` gained. So
 // a resume is asked only for the crates whose code was edited since the stop, a conflict resolved by hand among them ([`edited`]). What
-// the two sides become together is promotion's to test: over the four days to 2026-12-23 the hand-in compiled such meetings 33 times,
-// for 178 minutes, and found none broken.
+// the two sides become together is promotion's to test: compiling each such meeting at the hand-in took some five minutes, and none of
+// 33 was found broken.
 //
 // A repair - a batch's fix-up, an integrate repair - is asked for its crates' green alone ([`repair_refused`]), which `make crate-checks`
 // keeps too: what reads the whole delta its own first pass asks, or the tiers.
 //
-// A tree without the script was started before it and keeps no greens, so it is asked for none: promotion tests its work whole.
+// A tree whose base is older than the script keeps no greens, so it is asked for none: promotion tests its work whole.
 
 use std::path::{Path, PathBuf};
 

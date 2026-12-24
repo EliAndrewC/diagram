@@ -54,10 +54,12 @@ fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once
         assert_eq!(go(10, None, 4), (None, Some(8 * GIB)));
     }
     assert_eq!(count(), 5);
-    // the limit whole again: said, and the step given back
-    assert!(go(10, Some(10), 4).0.unwrap().contains(
-        "8.00 to 10.00 GiB: builders 5 to 6; wide build slots 1 to 2, compiler tokens 4 to 8."
-    ));
+    // the limit whole again: said at once, and the step given back once it has been so for its window
+    assert!(go(10, Some(10), 4).0.unwrap().contains("8.00 to 10.00 GiB: builders at 5 of 6, stepped back up in one step once the limit has been whole for 10 min; wide build slots 1 to 2, compiler tokens 4 to 8."));
+    for _ in 0..MEM_UP_S / 10 - 1 {
+        assert_eq!(go(10, Some(10), 4).0, None);
+    }
+    assert!(go(10, Some(10), 4).0.unwrap().contains("builders 5 -> 6"));
     assert_eq!(count(), 6);
     let owed = owed_lines(&common);
     assert_eq!(owed.len(), 2);
@@ -84,7 +86,8 @@ fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading
     // the first step waits on no gap, never goes under the floor
     let one = decide_owed(&h(4), 6, 6, Some(9_990), 10, Owed::default()).unwrap();
     assert_eq!((one.to, one.owed), (5, mem(1)));
-    assert_eq!(decide_owed(&h(4), 2, 6, None, 10, Owed::default()), None);
+    let just = super::hist(10_000, 30, |at| tight(at, 4, 8));
+    assert_eq!(decide_owed(&just, 2, 6, None, 10, Owed::default()), None);
     // over the margin (5 GiB): a further one, its gap waited
     assert_eq!(decide_owed(&h(6), 5, 6, Some(9_990), 10, mem(1)), None);
     let two = decide_owed(&h(6), 5, 6, Some(10_000 - STEP_GAP_S), 10, mem(1)).unwrap();
@@ -92,7 +95,13 @@ fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading
     // under it for its window: the further one back, the first kept while the limit is lowered
     let up = decide_owed(&h(4), 4, 6, None, 10, mem(2)).unwrap();
     assert_eq!((up.to, up.owed), (5, mem(1)));
-    assert!(up.why.starts_with("a memory step given back (489 T76): memory in use within the lowered limit's margin for 10 min"), "{}", up.why);
+    assert!(
+        up.why.starts_with(
+            "a memory step given back: memory in use within the lowered limit's margin for 10 min"
+        ),
+        "{}",
+        up.why
+    );
     assert_eq!(decide_owed(&h(4), 5, 6, None, 10, mem(1)), None);
     let lately = super::hist(10_000, 2000, |at| {
         tight(at, if at < 10_000 - MEM_UP_S / 2 { 6 } else { 4 }, 8)
@@ -126,19 +135,24 @@ fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
 fn a_change_is_told_only_where_both_limits_are_known() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-limit-tell");
     let ten = Some(10 * GIB);
-    let told = |was, now, n| tell(dir.path(), AT, (was, now), n);
+    let told = |was, now, n| tell(dir.path(), AT, (was, now), n, 0);
     assert_eq!(told(None, ten, (6, 6, 6)), None);
     assert_eq!(told(ten, None, (6, 6, 6)), None);
     assert_eq!(told(ten, ten, (6, 6, 6)), None);
     // raised, the gap still running
     let said = told(Some(8 * GIB), ten, (4, 4, 6)).unwrap();
     assert!(
-        said.contains("builders at 4 of 6, stepped back up one at a time, 10 min apart;"),
+        said.contains("builders at 4 of 6, stepped back up in one step once the limit has been whole for 10 min;"),
+        "{said}"
+    );
+    let said = tell(dir.path(), AT, (Some(8 * GIB), ten), (4, 4, 6), 1).unwrap();
+    assert!(
+        said.contains("stepped back up 1 at a time, 10 min apart, once the limit has"),
         "{said}"
     );
     // a log that cannot be written is named
     std::fs::write(dir.join("file"), "").unwrap();
-    let lost = tell(&dir.join("file"), AT, (Some(8 * GIB), ten), (6, 6, 6)).unwrap();
+    let lost = tell(&dir.join("file"), AT, (Some(8 * GIB), ten), (6, 6, 6), 0).unwrap();
     assert!(
         lost.contains("builders stay at 6;") && lost.contains("(the lane's log: "),
         "{lost}"

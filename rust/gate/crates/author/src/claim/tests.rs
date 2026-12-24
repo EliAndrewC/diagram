@@ -68,6 +68,10 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
     assert!(a.join("specs/105-new-thing").is_dir());
     assert!(done.stderr.contains("export SPECIFY_FEATURE=105-new-thing\nexport SPECIFY_FEATURE_DIRECTORY=specs/105-new-thing\n"));
     assert!(done.stderr.contains("**Approved**: the GM, 20"));
+    // the guard is named as it is registered, not by a shell file that is gone
+    assert!(done
+        .stderr
+        .contains("no commit will take it (the hook feature-approval-hooks);"));
     assert!(done
         .stderr
         .contains("**Approved**: overflow of <predecessor's number>"));

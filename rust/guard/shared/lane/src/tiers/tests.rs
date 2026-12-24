@@ -7,18 +7,20 @@ use serde_json::{json, Value};
 
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
-    fixup_partial, hand_in_base, hand_in_branch, host_io_report_only, knob, review_tier,
-    review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets,
-    value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS,
-    CHECK_TIER_WAIT_S, HAND_IN_BASE, HAND_IN_REF, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS,
-    LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
+    fixup_partial, hand_in_base, hand_in_branch, host_io_report_only, review_tier, review_tier_at,
+    runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets, value, By, Reuse,
+    ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
+    HAND_IN_BASE, HAND_IN_REF, HOST_IO_REPORT_ONLY, LAND_TIER_CHECKS, LAND_TIER_WAIT_S,
+    LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
 // the pool's spare trees
+use super::{step_up_builders, STEP_UP_BUILDERS};
 use super::{tree_spare_at, TREE_SPARE};
 // the run list's dispatch knob
+use super::knobs::{Knob, Knobs, Takes, BUILT_IN, LIST};
 use super::{run_dispatches, RUN_DISPATCH};
 use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
 use crate::switches::FILE;
@@ -66,6 +68,25 @@ fn write(clone: &Path, body: &str) {
     std::fs::write(clone.join(FILE), body).unwrap();
 }
 
+// The knob `name` of a tree with no list of its own: the built-in row.
+fn built_in(name: &str) -> Knob {
+    super::knob(Path::new("/nowhere"), name).unwrap()
+}
+
+// The tracked list of this crate's own tree.
+fn tracked() -> Value {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../..")
+        .join(LIST);
+    serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap()
+}
+
+// The list of the repository `t` written as `body`.
+fn listed(t: &Repo, body: &str) {
+    std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+    std::fs::write(t.path().join(LIST), body).unwrap();
+}
+
 const BY: By = By {
     why: " the GM said so ",
     who: "E",
@@ -76,9 +97,10 @@ const BY: By = By {
 fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior() {
     let t = repo("tiers-none");
     let common = t.common.clone();
-    let read: Vec<String> = KNOBS
-        .iter()
-        .map(|k| value(t.path(), k.name).unwrap())
+    let read: Vec<String> = Knobs::of(t.path())
+        .unwrap()
+        .names()
+        .map(|k| value(t.path(), k).unwrap())
         .collect();
     assert_eq!(
         read,
@@ -98,6 +120,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "session",
             "off",
             "off",
+            // step-up-builders
+            "0",
             "done-ref",
             "2",
             "10",
@@ -119,9 +143,16 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "inherit",
             // embed-places
             "1",
+            // compiler-places
+            "8",
             // record-places, then research-trees
             "3",
             "3",
+            // coordinator-foreground-s
+            "5",
+            // start-room-mib, then start-stall-pct
+            "2560",
+            "10",
         ]
     );
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
@@ -129,7 +160,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     assert_eq!(seconds(&common, RESTART_S), Ok(300));
     assert_eq!(whole(&common, RESTART_MAX), Ok(3));
     assert_eq!(seconds(&common, RESTART_WINDOW_S), Ok(3600));
-    let depth = knob(RUN_FOLLOW_DEPTH).unwrap();
+    let depth = built_in(RUN_FOLLOW_DEPTH);
     assert!(depth.takes("0").is_ok());
     assert_eq!(
         depth.takes("-1").unwrap_err(),
@@ -216,11 +247,13 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     );
     // targets: none, and a word that is no target's name
     for bad in ["", "rust-test;rm"] {
-        assert!(knob(CHECK_TIER_CHECKS).unwrap().takes(bad).is_err());
+        assert!(built_in(CHECK_TIER_CHECKS).takes(bad).is_err());
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builders-light, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees");
+    let knobs = Knobs::of(t.path()).unwrap();
+    let names = knobs.names().collect::<Vec<_>>().join(", ");
+    assert_eq!(err, format!("no knob \"tier\": the knobs are {names}"));
 }
 
 #[test]
@@ -251,7 +284,7 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     let (t, common) = recorded("tiers-set", &json!({"research": research, "later": [1]}));
     let done = set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
     assert_eq!(
-        (done.knob, done.from.as_str(), done.to.as_str()),
+        (done.knob.as_str(), done.from.as_str(), done.to.as_str()),
         (HAND_IN_BASE, "origin", "staged")
     );
     assert_eq!(hand_in_base(&common), Ok(Base::Staged));
@@ -309,7 +342,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
-    assert_eq!(lines.len(), 59);
+    let knobs = Knobs::of(t.path()).unwrap().names().count();
+    assert_eq!(lines.len(), 1 + 2 * knobs);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -326,7 +360,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
         lines[1],
         "  hand-in-base       staged                 since t by E: the GM"
     );
-    assert!(lines[2].starts_with("                     takes clone, origin, staged; sets where make builder-done applies"), "{}", lines[2]);
+    assert_eq!(lines[2], "                     takes clone, origin, staged");
     assert_eq!(
         lines[3],
         "  start-base         develop                since ? by ?: ?"
@@ -375,7 +409,10 @@ fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
     set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap();
     assert_eq!(review_tier(&common), Ok(ReviewTier::StagedToDevelop));
     assert_eq!(review_tier_at(t.path()), ReviewTier::StagedToDevelop);
-    assert!(knob(REVIEW_TIER).unwrap().sets.contains("483 T55"));
+    assert!(tracked()[REVIEW_TIER]["sets"]
+        .as_str()
+        .unwrap()
+        .contains("483 T55"));
 }
 
 #[test]
@@ -437,8 +474,8 @@ fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
 // not take, or a tree with no git directory, reads none, so each reader keeps its own default.
 #[test]
 fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
-    let k = knob(BUILDER_COUNT).unwrap();
-    // `builder_queue::BUILDERS` is held to this default by the queue crate's own test, which this crate cannot reach
+    let k = built_in(BUILDER_COUNT);
+    // `builder_auto::BUILDERS` is held to this default by that module's own test
     assert_eq!(k.default.parse::<usize>(), Ok(l7r_base::builder_pool::CAP));
     for bad in ["0", "-1", "five", ""] {
         assert!(k.takes(bad).is_err(), "{bad}");
@@ -472,7 +509,7 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
 // clone, and are none where the record does not read, so the pool keeps its default.
 #[test]
 fn the_pools_spare_trees_are_a_knob_of_the_record() {
-    let k = knob(TREE_SPARE).unwrap();
+    let k = built_in(TREE_SPARE);
     assert_eq!(
         k.default.parse::<usize>(),
         Ok(l7r_base::builder_pool::SPARE)
@@ -490,12 +527,23 @@ fn the_pools_spare_trees_are_a_knob_of_the_record() {
     assert_eq!(tree_spare_at(TempDir::new("tiers-spare-none").path()), None);
 }
 
+// The size of the sampler's step up is a knob of the record, 0 (all the way) by default and where the record does not read.
+#[test]
+fn the_size_of_a_step_up_is_a_knob_of_the_record() {
+    let (t, common) = recorded("tiers-step-up", &json!({}));
+    assert_eq!(step_up_builders(&common), 0);
+    set(t.path(), STEP_UP_BUILDERS, "2", BY).unwrap();
+    assert_eq!(step_up_builders(&common), 2);
+    write(t.path(), "{");
+    assert_eq!(step_up_builders(&common), 0);
+}
+
 // The light builders' count is a knob of the record - 2 by default, the pool's own `LIGHT`, 0 taken - read from any tree of
 // the clone and whatever the environment says, its default where the record does not read or there is no clone.
 #[test]
 fn the_light_count_is_the_record_s() {
     let light = l7r_base::builder_pool::LIGHT;
-    let k = knob(BUILDERS_LIGHT).unwrap();
+    let k = built_in(BUILDERS_LIGHT);
     assert_eq!(k.default.parse::<usize>(), Ok(light));
     assert_eq!((k.takes("0"), k.takes("9")), (Ok(()), Ok(())));
     let (t, common) = recorded("tiers-light", &json!({}));
@@ -617,7 +665,7 @@ fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
 // A record still holding the retired knob `handover-at` leaves every other knob readable.
 #[test]
 fn the_retired_handover_threshold_is_no_knob() {
-    assert!(knob("handover-at").is_err());
+    assert!(super::knob(Path::new("/nowhere"), "handover-at").is_err());
     let (t, _common) = recorded(
         "tiers-handover-retired",
         &json!({"handover-at": {"state": "150000"}}),
@@ -666,7 +714,7 @@ fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
     let none = repo("tiers-hand-in-ref-none");
     assert!(!hand_in_branch(&none.common));
     assert_eq!(
-        knob(HAND_IN_REF).unwrap().takes("tag"),
+        built_in(HAND_IN_REF).takes("tag"),
         Err("hand-in-ref takes done-ref, branch, not \"tag\"".to_owned())
     );
 }
@@ -744,8 +792,134 @@ fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
         assert_eq!(super::research_trees(&common), trees, "{record}");
     }
     assert_eq!(super::embed_places_at(Path::new("/no/such/tree")), 1);
+    // the compiler places, their default the pool's
+    let (_repo, common) = recorded("tiers-compiler-places", &set("compiler-places", "10"));
+    assert_eq!(crate::compiler_places::recorded(&common), 10);
+    let (_repo, common) = recorded("tiers-compiler-places-none", &json!({}));
+    let default = l7r_base::mem_limit::TOKENS;
+    assert_eq!(crate::compiler_places::recorded(&common), default);
+    let row = built_in(crate::compiler_places::KNOB);
+    assert_eq!(row.default, default.to_string());
     // the record's heavy commands
     let (repo, _) = recorded("tiers-record-places", &set("record-places", "2"));
     assert_eq!(super::record_places_at(repo.path()), 2);
     assert_eq!(super::record_places_at(Path::new("/no/such/tree")), 3);
+}
+
+// The coordinating session's foreground cap is the record's seconds, 5 where it is unset or unread, and 0 is no cap.
+#[test]
+fn the_foreground_cap_is_the_record_s_seconds_and_0_is_none() {
+    for (record, cap) in [
+        (json!({}), Some(5)),
+        (
+            json!({"coordinator-foreground-s": {"state": "40"}}),
+            Some(40),
+        ),
+        (json!({"coordinator-foreground-s": {"state": "0"}}), None),
+        (
+            json!({"coordinator-foreground-s": {"state": "soon"}}),
+            Some(5),
+        ),
+    ] {
+        let (_repo, common) = recorded("tiers-foreground", &record);
+        assert_eq!(super::foreground_s(&common), cap, "{record}");
+    }
+}
+
+// What it would catch: a built-in row left behind by a changed default or a new value in the tracked list, so that a tree with no
+// list, or one standing behind the build, reads another default; and a row of the list no build can read.
+#[test]
+fn the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own() {
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let knobs = Knobs::of(&tree).unwrap();
+    let file = tracked();
+    for name in knobs.names() {
+        let k = knobs.knob(name).unwrap();
+        assert_eq!(k.takes(&k.default), Ok(()));
+        assert!(!k.sets.is_empty(), "{name} says nothing of what it sets");
+    }
+    let built: Value = serde_json::from_str(BUILT_IN).unwrap();
+    for (name, row) in built.as_object().unwrap() {
+        for part in ["takes", "default"] {
+            assert_eq!(row[part], file[name][part], "{name}'s {part}");
+        }
+    }
+}
+
+// What it would catch: a knob that needs a compile to be added or reworded.
+#[test]
+fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
+    let t = repo("tiers-listed");
+    let list = json!({
+        "later-knob": {"takes": ["low", "high"], "default": "low", "sets": "a later thing"},
+        "review-tier": {"takes": ["builder", "develop-to-main"], "default": "builder", "sets": "new words"},
+    });
+    listed(&t, &list.to_string());
+    assert_eq!(value(t.path(), "later-knob"), Ok("low".to_owned()));
+    let done = set(t.path(), "later-knob", "high", BY).unwrap();
+    assert_eq!(
+        (done.knob.as_str(), done.from.as_str(), done.to.as_str()),
+        ("later-knob", "low", "high")
+    );
+    assert_eq!(value(t.path(), "later-knob"), Ok("high".to_owned()));
+    assert_eq!(review_tier(&t.common), Ok(ReviewTier::Builder));
+    let shown = describe(t.path());
+    let lines: Vec<&str> = shown.lines().collect();
+    assert_eq!(
+        lines[2],
+        "                     takes low, high; sets a later thing"
+    );
+    assert!(lines[4].ends_with("; sets new words"));
+    // a knob the list lacks is the built-in one
+    assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
+    let knobs = Knobs::of(t.path()).unwrap();
+    assert!(knobs.has("later-knob") && knobs.has(HAND_IN_BASE) && !knobs.has("scope"));
+}
+
+#[test]
+fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused_alone() {
+    let t = repo("tiers-list-malformed");
+    listed(&t, "<<<<<<< ours");
+    let err = value(t.path(), HAND_IN_BASE).unwrap_err();
+    assert!(err.ends_with(
+        "docs/settings/knobs.json is MALFORMED (no JSON object), so no knob reads: mend it"
+    ));
+    assert_eq!(describe(t.path()).lines().count(), 2);
+    assert!(describe(t.path()).contains("\n  UNREADABLE - "));
+    for row in [
+        json!({"takes": "later-kind", "default": "0"}),
+        json!({"takes": 3, "default": "0"}),
+        json!({"takes": [], "default": "0"}),
+        json!({"takes": ["a", 1], "default": "a"}),
+        json!({"takes": "whole", "default": 0}),
+    ] {
+        listed(&t, &json!({"later-knob": row}).to_string());
+        assert_eq!(
+            value(t.path(), "later-knob").unwrap_err(),
+            "the later-knob row of docs/settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count or whole) and default (a string)"
+        );
+        assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
+        assert!(describe(t.path()).contains("mend its row of docs/settings/knobs.json"));
+    }
+    assert_eq!(
+        built_in(START_BASE).takes,
+        Takes::Words(vec!["origin".to_owned(), "develop".to_owned()])
+    );
+}
+
+// Catches a setting whose default is not the constant an unread record gives, or a start judged by other figures than the record's.
+#[test]
+fn a_start_s_memory_figures_are_the_record_s_and_else_the_constants() {
+    use super::{start_room, START_ROOM_MIB, START_STALL_PCT};
+    use l7r_base::mem_limit;
+    let constants = (mem_limit::START_ROOM_MIB, mem_limit::START_STALL_PCT);
+    let record = |room: &str, stall: &str| json!({START_ROOM_MIB: {"state": room}, START_STALL_PCT: {"state": stall}});
+    for (tag, given, want) in [
+        ("none", json!({}), constants),
+        ("set", record("3000", "4"), (3000, 4)),
+        ("bad", record("much", "-1"), constants),
+    ] {
+        let (_repo, common) = recorded(&format!("tiers-start-{tag}"), &given);
+        assert_eq!(start_room(&common), want, "{tag}");
+    }
 }

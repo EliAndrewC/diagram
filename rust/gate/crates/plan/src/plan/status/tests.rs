@@ -744,3 +744,47 @@ fn plan_delta_takes_staging_s_verdicts_on_blocks_whose_digests_match() {
             .unwrap();
     assert_eq!(kept, own);
 }
+
+// A CLEAR section rewritten and then archived matches no reviewed digest, so its recorded block reads as removed (511 T23's two, which
+// BLOCKED 511 T15's review on 2026-12-23). It is asked where its own task is decided - the task's tick, a plan-delta outside the builders'
+// trees or in one held for a repair - and never of a sibling's builder, whose section may cite the task.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
+    let plan = "# p\n\n### T15 the queue\n\n- as T23 has it\n";
+    let root = scratch("plan-archived-sibling");
+    git(&root, &["init", "-q"]);
+    let review = json!({"blocks": {
+        "preamble": {"sha256": block_digest("# p\n\n"), "verdict": "CLEAR"},
+        "### T23 the well": {"sha256": digest(b"as reviewed"), "verdict": "CLEAR", "text": "### T23 the well\n\n- one rope\n"},
+    }});
+    let dir = super::super::tests::feature_at(&root, Some(plan), Some(&review), "511-x");
+    std::fs::write(dir.join("tasks.md"), "- [ ] T15 a\n- [x] T23 b\n").unwrap();
+    let done = "### T23 the well\n\n- a bucket and a windlass over it\n";
+    std::fs::write(dir.join("plan-done.md"), done).unwrap();
+    let history = History::new(&dir.join("plan.md"), "HEAD");
+    let own = "### T15 the queue".to_owned();
+    let gone = format!("{REMOVED}### T23 the well");
+    let both = vec![own.clone(), gone.clone()];
+    let held = |feature: &str, tasks: &[&str]| {
+        let tree = l7r_base::builder_pool::Tree {
+            tree: root.to_path_buf(),
+            feature: feature.to_owned(),
+            tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+            since: String::new(),
+        };
+        l7r_base::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        super::delta_keys(&dir, &history)
+    };
+    assert_eq!(super::delta_keys(&dir, &history), both);
+    assert_eq!(held("511-x", &["T15"]), vec![own.clone()]);
+    assert_eq!(held("519-y", &["T21"]), vec![own.clone()]);
+    assert_eq!(held("519-y", &["511:T23"]), both);
+    assert_eq!(held("511-x", &["r12"]), both);
+    let asked = |t: &str| super::held_for(&dir, &[t]).unwrap().2;
+    assert_eq!(asked("T15"), vec![own]);
+    assert_eq!(asked("T23"), vec![gone]);
+    // a block that left the plan with nothing of its task archived is a removal, a sibling's builder asked it as before
+    std::fs::remove_file(dir.join("plan-done.md")).unwrap();
+    assert_eq!(held("511-x", &["T15"]), both);
+}

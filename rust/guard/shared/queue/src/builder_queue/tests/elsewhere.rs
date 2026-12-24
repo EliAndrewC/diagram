@@ -3,21 +3,6 @@
 
 use super::*;
 
-// A moved line's `waits=477:T5` is read, kept and written back as it was read.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-// Asserts TASK_TICK_BRANCH.waits_read_develop.
-#[test]
-fn a_qualified_wait_is_read_and_written_back() {
-    let q = parse("T3 fix files=a waits=477:T5,T1,GM\n").unwrap();
-    assert_eq!(q[0].waits, vec!["477:T5", "T1"]);
-    assert!(q[0].gm);
-    assert_eq!(q[0].text(), "T3 fix crates=- files=a waits=477:T5,T1,GM");
-    // a qualified word that names no task, or no feature number, is no wait
-    assert!(parse("T3 fix files=a waits=477:X5\n").is_err());
-    assert!(parse("T3 fix files=a waits=x:T5\n").is_err());
-    assert!(parse("T3 fix files=a waits=:T5\n").is_err());
-}
-
 // Through the map a qualified wait reaches where its task is now: the line's own feature's box read as a bare wait's is, another
 // feature's by its ticked box, a feature or a box that is not there named so and never met.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.

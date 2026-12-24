@@ -3,7 +3,7 @@
 // correct work teaches a session to escape every check:
 //
 // - a GUARD MODULE: a file `rust/guard/src/guards/<name>_hooks.rs` or `_gate.rs`, or the same in the guard's other crates
-//   (`l7r_base::guard_files::MODULE_DIRS`), that git lists as added against the base. A rename (`git diff -M`) is no addition, and a
+//   (`l7r_paths::guard_files::MODULE_DIRS`), that git lists as added against the base. A rename (`git diff -M`) is no addition, and a
 //   submodule of a guard (`<name>_hooks/x.rs`) belongs to its guard;
 // - a NUMERIC CONSTANT: a module-level `const NAME: <integer, float or Duration type> =` in the tooling (`CONST_SCOPE`) whose name reads as
 //   a threshold's or a knob's (`THRESHOLD_WORDS`, but not a unit's words alone) and is declared nowhere in that scope at the base. Only a
@@ -144,7 +144,7 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 // Is `path` a guard module, as the module doc says?
 pub(super) fn is_guard_module(path: &str) -> bool {
-    let dirs = l7r_base::guard_files::MODULE_DIRS;
+    let dirs = l7r_paths::guard_files::MODULE_DIRS;
     let Some(file) = dirs.iter().find_map(|dir| path.strip_prefix(dir)) else {
         return false;
     };

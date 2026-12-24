@@ -35,7 +35,7 @@ fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
 // A stand-in for `make` (exit 0, or 3 for the target named in `fail`).
 fn tools(root: &Path, fail: &str) -> Tools {
     let make = root.join("fake-make");
-    crate::write_executable(&make, &format!("#!/bin/sh\necho \"$@\" >> {}/make-ran\n[ \"$2\" = \"{fail}\" ] && {{ echo make-out; echo make-err >&2; exit 3; }}\nexit 0\n", root.display()));
+    crate::write_executable(&make, &format!("#!/bin/sh\necho \"$@ most=$L7R_RECORD_PLACES_MOST\" >> {}/make-ran\n[ \"$2\" = \"{fail}\" ] && {{ echo make-out; echo make-err >&2; exit 3; }}\nexit 0\n", root.display()));
     crate::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
         "#!/bin/sh\nexit 0\n",
@@ -519,7 +519,7 @@ fn the_phase_runs_its_steps_and_ends_clean() {
     assert!(
         ran.contains("docs")
             && ran.contains("glossary")
-            && ran.contains("record CHECK=1")
+            && ran.contains("record CHECK=1 most=900")
             && ran.contains("quick FROM_PREFLIGHT=1")
     );
 }

@@ -595,3 +595,24 @@ fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing
     );
     assert!(files.contains("g.txt") && !files.contains("n/"), "{files}");
 }
+
+// The base alone asked for a red of a feature whose first work is in the batch, so that main holds no spec directory of it: its run
+// is made and filed under the name the candidate's ref holds. End to end because that name is read from git's own listing.
+#[test]
+fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name() {
+    let w = world("lane-red-new-feature");
+    let l = lane(&w);
+    let made = at(&w.root, "specs/470-n/tasks.md", "- [ ] T01 one\n");
+    git(&w.root, &["update-ref", &ref_of("lane-9"), &made]);
+    reset(&w, &w.base);
+    assert!(!w.root.join("specs/470-n").exists());
+    assert!(spec_named(&w.root, "lane-9", "471").is_err());
+    let h = HandIn {
+        feature: "470".to_owned(),
+        ..hand_in(&made)
+    };
+    let red = super::red_of(&[]);
+    let (at, none) = ((0, 1), (&[][..], &red));
+    let green = gate(&l, "lane-9", &w.root, &[&h], &[], &w.base, at, none);
+    assert_eq!(green, Ok(true));
+}

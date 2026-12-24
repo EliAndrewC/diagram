@@ -56,40 +56,13 @@ fn what_is_left_names_the_coverage_builds_and_lint_passes_only_where_some_are_le
 }
 
 #[test]
-fn the_l7r_gate_build_is_named_among_what_is_left_and_goes_on_past_a_run_of_the_checks() {
+fn the_coverage_builds_go_on_past_a_test_run_and_end_at_a_coverage_run() {
     use super::{said::going, takes, Run};
-    let queue = |jobs: &[Job]| -> VecDeque<(PathBuf, Job)> {
-        jobs.iter()
-            .map(|j| (PathBuf::from("rust/a/Cargo.toml"), *j))
-            .collect()
-    };
-    // the tree's own `l7r-gate`, named apart from the lint passes
-    assert_eq!(
-        left(
-            &queue(&[Job::Cover, Job::Tool, Job::Lint(&[])]),
-            "not built",
-            "not run"
-        ),
-        "0 crate(s) not built, 1 coverage build(s) not run, 1 l7r-gate build not run, and 1 lint pass(es) not run"
-    );
-    assert_eq!(
-        left(&queue(&[Job::Test, Job::Tool]), "left to it", "with them"),
-        "1 crate(s) left to it, and 1 l7r-gate build with them"
-    );
-    assert_eq!(Job::Tool.what(&[]), "its l7r-gate build (the tool profile)");
-    // no run of the checks compiles it, so none takes it from the pre-warm
-    assert!([Run::Idle, Run::Other, Run::Cover]
-        .iter()
-        .all(|r| !takes(*r, Job::Tool)));
     assert!(takes(Run::Other, Job::Test) && !takes(Run::Other, Job::Cover));
-    // what goes on once a run took the test builds and lint passes
-    assert_eq!(going(&queue(&[Job::Tool])), "its l7r-gate build goes on");
+    assert!(takes(Run::Cover, Job::Cover) && !takes(Run::Idle, Job::Test));
+    let two = [Job::Cover, Job::Cover].map(|j| (PathBuf::from("rust/a/Cargo.toml"), j));
     assert_eq!(
-        going(&queue(&[Job::Cover, Job::Cover])),
+        going(&two.into()),
         "its 2 coverage build(s) go on until a coverage run starts"
-    );
-    assert_eq!(
-        going(&queue(&[Job::Tool, Job::Cover])),
-        "its l7r-gate build goes on, and its 1 coverage build(s) until a coverage run starts"
     );
 }

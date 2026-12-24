@@ -30,7 +30,7 @@ mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
 pub(super) use forget::after_red;
-pub(super) use reach::{changed_lines, own as own_reached, reached};
+pub(super) use reach::{changed_lines, own as own_reached};
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;
 pub(super) use readers::{
@@ -292,8 +292,8 @@ pub(super) type AllViews = (
     BTreeSet<String>,
 );
 
-// The checks a comment cannot change: clippy, the tests, coverage and a dependent's compile. rustfmt formats comments, and the dead
-// check counts a word in one as a use, so they read the whole text.
+// The checks a comment cannot change: clippy, the tests, coverage and a crate's compile alone (`reaching.rs`). rustfmt formats
+// comments, and the dead check counts a word in one as a use, so they read the whole text.
 const BY_CODE: [&str; 5] = ["lint", "test", "test-counters", "cover", "check"];
 
 // `verdict_key`, each Rust file of a check in `BY_CODE` keyed by its code (`code`, its text without its plain comments) where it is
@@ -645,6 +645,7 @@ pub(super) fn kept_path(dir: &str, cmd: &str, manifest: &Path) -> Option<PathBuf
 
 // What a kept check reads once a run: the tree's content ids, the compiler, and every crate (a named crate's key still follows the
 // crates it builds from, which a named run does not list).
+#[derive(Clone)]
 pub(super) struct Kept {
     pub(super) reads: Reads,
     // The tree's own git directory (a worktree's, not the shared one), empty outside a repository: where its crates' kept results live.
@@ -793,6 +794,11 @@ impl Verdict {
             return (verdict, true);
         }
         (verdict, false)
+    }
+
+    // Whether its test binary was asked and did not build.
+    pub(super) const fn red(&self) -> bool {
+        self.passed_at.is_some() && !self.built
     }
 
     // A coverage pass's word for the crate's tests: the coverage run ran every test `cargo test` runs, instrumented, where the crate

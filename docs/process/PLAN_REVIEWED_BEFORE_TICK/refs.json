@@ -146,26 +146,6 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
@@ -220,6 +200,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
@@ -239,7 +223,31 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task/pushed.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/pushed.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/checklist.rs",
@@ -336,6 +344,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/records/review-ledger/2026-12-34.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
@@ -359,11 +368,6 @@
     "rust/gate/crates/plan/src/plan/history/index.rs",
     "rust/gate/crates/plan/src/plan/lint.rs",
     "rust/gate/crates/plan/src/plan/procedure.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close/tests.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close/tests/runs.rs",
-    "rust/gate/crates/plan/src/plan/procedure/close/tests/waivers.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/record/tests.rs",
@@ -388,6 +392,11 @@
     "rust/gate/crates/plan/src/plan/tests/stub.rs",
     "rust/gate/crates/plan/src/plan/tests/tier.rs",
     "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/tests.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/tests/runs.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/tests/waivers.rs",
     "rust/gate/crates/task_add/src/task_add/checklist.rs",
     "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
     "rust/gate/crates/task_tick/src/tick/briefed.rs",
@@ -520,6 +529,22 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "500 T62"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "511 T15"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "519 T21"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -779,10 +804,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/plan/src/plan/record/tests.rs"
     },
     {
@@ -804,6 +825,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/plan/src/plan/tests/show.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1552,6 +1577,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
@@ -1680,22 +1709,6 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests/runs.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests/waivers.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/procedure/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
     },
@@ -1753,6 +1766,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
     },
     {
@@ -1781,6 +1798,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/pushed.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
@@ -1878,6 +1899,22 @@
     {
       "file": "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/tests/runs.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/tests/waivers.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/checklist.rs",

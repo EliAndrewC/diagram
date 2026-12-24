@@ -219,6 +219,10 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
         crate::dispatch::run::pick(&common, &["451 T9".to_owned()], false).map(|(n, _)| n),
         Some("451 T3".to_owned())
     );
+    // the runner's kept walk names the same picks
+    let kept = |back: &str| crate::dispatch::run::pick_kept(&common, &[back.to_owned()]);
+    assert_eq!(kept("451 T9").as_deref(), Some("451 T3"));
+    assert_eq!(kept("451 T3"), None);
     assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
 }
@@ -480,4 +484,68 @@ fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
     let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     assert_eq!(picked().unwrap().0, "451 T3");
+}
+
+// The runner's kept answer ends when the builder count moves: the sampler's stepped count, in a file no print holds, refuses the pick at a
+// busy machine's count, and the pick is named once it steps back up, or once its sampler is gone.
+// Would catch: trees left idle on an answer made at a count the sampler has since raised.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    use l7r_lane::builder_auto;
+    let t = TempDir::new("lane-wake-offer-stepped");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    let tasks = "- [ ] T3 open\n- [ ] T5 held\n";
+    put(&repo, "specs/451-x/tasks.md", tasks);
+    let queue = "T3 fix crates=rust/guard files=-\n";
+    put(&repo, "specs/451-x/queue.txt", queue);
+    let common = repo.join(".git");
+    let by = |why| l7r_lane::tiers::By {
+        why,
+        who: "test",
+        utc: "2026-12-23T12:00:00Z",
+    };
+    l7r_lane::tiers::set(&repo, "builders", "2", by("the count's test")).unwrap();
+    let runner = by("the runner's test");
+    l7r_lane::tiers::set(&repo, l7r_lane::tiers::RUN_DISPATCH, "runner", runner).unwrap();
+    git(&repo, &["add", "-A"]);
+    let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
+    let tree = |name: &str, tasks: &[&str], (feature, since): (&str, &str)| Tree {
+        tree: t.path().join(name),
+        feature: feature.to_owned(),
+        tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
+        since: since.to_owned(),
+    };
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    let held = tree("repo-b2", &["T5"], ("451-x", "2026-12-23T12:00:00Z"));
+    builder_pool::write(&common, &[tree("repo-b1", &[], ("", "")), held]).unwrap();
+    let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let pid = std::process::id();
+    let began = builder_auto::began(std::path::Path::new("/proc"), pid).unwrap();
+    let step = |count: &str| put(&common, builder_auto::FILE, count);
+    put(
+        &common,
+        builder_auto::SAMPLER_PID,
+        &format!("{pid} {began}"),
+    );
+    step("{\"count\": 1}");
+    // every file dated back, or the answer is never kept
+    let dated = std::process::Command::new("find")
+        .arg(&repo)
+        .args(["-exec", "touch", "-d", "1 hour ago", "{}", "+"])
+        .status();
+    assert!(dated.unwrap().success());
+    let kept = || crate::dispatch::run::pick_kept(&common, &[]);
+    assert_eq!((kept(), kept()), (None, None), "one builder at work of one");
+    step("{\"count\": 2}");
+    assert_eq!(kept().as_deref(), Some("451 T3"), "stepped up");
+    step("{\"count\": 1}");
+    assert_eq!(kept(), None, "stepped down");
+    std::fs::remove_file(common.join(builder_auto::SAMPLER_PID)).unwrap();
+    assert_eq!(kept().as_deref(), Some("451 T3"), "its sampler gone");
 }

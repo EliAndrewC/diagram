@@ -1,4 +1,4 @@
-// What leaves the check state, where it goes, and who still reads it (502 T44).
+// What leaves the check state, where it goes, and who still reads it.
 
 use std::path::Path;
 

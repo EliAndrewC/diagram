@@ -398,7 +398,7 @@ fn a_reviewer_that_does_not_end_is_ended_and_its_reply_read() {
         std::fs::write(h.t.path().join("reply"), reply).unwrap();
         let stub = h.t.path().join("stub");
         let script = format!(
-            "#!/bin/sh\ncase \"$*\" in *'--agent restart-review'*) cat '{}'; exec sleep 300;; *) cat;; esac\n",
+            "#!/bin/sh\ncase \"$*\" in *'--agent restart-review'*) cat '{}'; sleep 300;; *) cat;; esac\n",
             h.t.path().join("reply").display()
         );
         l7r_gate_core::write_executable(&stub, &script);

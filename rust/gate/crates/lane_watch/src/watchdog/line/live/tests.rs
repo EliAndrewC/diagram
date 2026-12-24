@@ -1,4 +1,4 @@
-// What the status line is compared with, read from a clone's files (511 T21): the counts, the empty trees' holds, the stages' processes
+// What the status line is compared with, read from a clone's files: the counts, the empty trees' holds, the stages' processes
 // and the priorities with their moves.
 
 use std::path::{Path, PathBuf};

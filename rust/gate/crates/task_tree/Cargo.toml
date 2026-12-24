@@ -15,6 +15,8 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_base = { path = "../../../guard/shared/base" }
+# which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
+l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 l7r_lane = { path = "../../../guard/shared/lane" }

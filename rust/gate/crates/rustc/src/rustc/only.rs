@@ -29,8 +29,7 @@ pub(super) fn words(value: &str) -> Option<Vec<String>> {
 }
 
 impl World {
-    // The filter words of `manifest`'s tests: its own in a run over the crates built on a changed one (`dependents.rs`), else the
-    // run's.
+    // The filter words of `manifest`'s tests: its own in a `test --reaching` run (`reaching.rs`), else the run's.
     pub(super) fn only_of(&self, manifest: &Path) -> &[String] {
         self.each.get(manifest).unwrap_or(&self.only)
     }
@@ -43,6 +42,17 @@ pub(super) fn of(args: &[String]) -> Vec<String> {
         .filter_map(|w| words(&w[1]))
         .flatten()
         .collect()
+}
+
+// Names on a run's line: the first three, and how many more.
+pub(super) fn first_three(names: &[String]) -> String {
+    let more = names.len().saturating_sub(3);
+    let first = names.iter().take(3).cloned().collect::<Vec<_>>().join(" ");
+    if more > 0 {
+        format!("{first} and {more} more")
+    } else {
+        first
+    }
 }
 
 // The tests a run's output says ran (passed, failed or ignored) and filtered out, over every binary's `test result:` line.
@@ -73,7 +83,7 @@ pub(super) fn judge(only: &[String], shown: &str, done: &mut Ran, stdout: &mut S
 // A green filtered run's line for a crate, or, where the filter ran none of its tests, the failure that says so.
 fn summary(only: &[String], shown: &str, stdout: &str) -> Result<String, String> {
     // a run's filters can be hundreds of names, so the line shows the first three
-    let filter = super::dependents::first_three(only);
+    let filter = first_three(only);
     match tally(stdout) {
         (0, _) => Err(format!(
             "rust-checks: test ONLY \"{filter}\" ran no test of {shown} - name a module path its tests hold (e.g. land::carry), or drop ONLY= to run the whole crate\n"
@@ -91,7 +101,7 @@ pub(super) fn noted(world: &World) -> String {
     }
     format!(
         "rust-checks: ONLY \"{}\" ran a part of each crate's tests, NOT kept as its green - the correctness tier runs each changed crate whole\n",
-        super::dependents::first_three(&world.only)
+        first_three(&world.only)
     )
 }
 

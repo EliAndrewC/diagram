@@ -28,6 +28,8 @@ pairs under one hold took 112.5 s joined, those own checks counted, against 134.
 Price: a joined call asks the common tokens, not the short lane's, and a step of nine crates or so compiles no faster. Falsifier: the
 step's minutes, waits counted, not lower over a day, over the checks with five or more dependents (`steps.py` of that record).
 
+Taken out 2026-12-23 with the step itself (516 T19, [builder-steps.md](../builder-steps.md)).
+
 ## A lane build gives up no token yet (497 T94)
 
 Measured 2026-12-20, nothing built; left for more data. The GM: "are we sure that our quick builds are no longer queued behind slow builds?" They
@@ -110,7 +112,7 @@ the standing trees. The night of 22:00Z to 08:00Z had 4 of 330, at 33 builds an 
 T90's falsifier read literally fires 23 times, but none of those builds is a launcher missing a kept build:
 
 - 17 builds (2,428 s) repeated a key `tool_store_prune` had removed under its keep of 12. A keep of 48 would have avoided 13 of them;
-  the lever is filed as 501 T19.
+  501 T19 took the lever: `part-7.md`, "The tool store keeps by last use".
 - 7 builds (727 s) repeated a key whose earlier build had failed. Nothing was kept to serve them.
 
 The store stands. Falsifier: a `built` line whose key's earlier `built` line was neither pruned nor failed, read the same way.
@@ -135,8 +137,8 @@ critical path now joins its test builds a family (`joins` in `rustc/kept/joined.
 promotion waits for. Each crate's own ask after it still names a crate that does not compile and keeps its own pass.
 
 Joining was taken over holding the place between calls: the join holds it for the length of a family's compile, and nothing holds a
-place while a crate's sources are only being read. A builder's plain `rust-test` over several crates is left as it was: its crates told
-alone take the short lane, which a joined call would lose.
+place while a crate's sources are only being read. A builder's plain `rust-test` over several crates was left as it was, for the short
+lane its crates told alone take, until 2026-12-23 ([part-7.md](part-7.md), "A request's builds in one wait").
 
 Price: a red compile costs the joined call's time before each crate is asked alone. Falsifier: `waits.py` of that record over a day with
 this in the tier's tree, still finding more than 600 s of waiting past a family's first build, or a crate's own build after a green

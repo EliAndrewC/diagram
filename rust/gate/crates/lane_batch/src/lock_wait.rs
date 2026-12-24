@@ -1,12 +1,12 @@
-// A LANE STEP'S WAIT ON A LOCK SAYS WHO HOLDS IT (502 T38). WHY: promotion's runner stood 981.9 s from 2026-12-22T18:31:38Z in a `flock` on
-// the shared tools' lock, 65 commits waiting, and the lane's log had its `rebuild` line alone: which lock, and whose, was found by hand
-// 11 minutes in.
+// A LANE STEP'S WAIT ON A LOCK SAYS WHO HOLDS IT. Without it a runner can stand for many minutes in a `flock`, every commit behind it
+// waiting, while the lane's log shows only the step it is at: which lock, and whose, would have to be found by hand.
 //
 // Every wait of the lane on a lock file is a `flock(1)` process under its runner: the shell's are, and so are the gate's own
-// (`l7r_base::tool::flock`, and `flock_within`, a second at a time). So each runner looks at the processes under it ([`watch`], a thread of its own, since its step is what
-// stands), and a file one of them has waited on for [`SAID_S`] is a `lock-wait` line on the lane's log naming the lock's holder, once a
-// wait; its end is a `lock-waited` line. `make lane` prints the wait while it stands ([`status_line`]). A build slot or a compiler token,
-// polled with no `flock` standing, is said each minute by its own wait (`build-slot.sh`, `rustc`'s `slot`).
+// (`l7r_base::tool::flock`, and `flock_within`, a second at a time). So each runner looks at the processes under it ([`watch`], a thread
+// of its own, since its step is what stands), and a file one of them has waited on for [`SAID_S`] is a `lock-wait` line on the lane's
+// log naming the lock's holder, once a wait; its end is a `lock-waited` line. `make lane` prints the wait while it stands
+// ([`status_line`]). A build slot or a compiler token, polled with no `flock` standing, is said each minute by its own wait
+// (`build-slot.sh`, `rustc`'s `slot`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ use crate::dispatch::builder::descendants;
 use crate::locks::holds;
 use crate::log;
 
-// How long a wait stands before it is said: the task line's own two minutes.
+// How long a wait stands before it is said, so that the short waits of ordinary work are not.
 // PROCESS: NONE
 const SAID_S: f64 = 120.0;
 // PROCESS: GUESS
@@ -74,7 +74,7 @@ fn asked(proc: &Path, pid: u32, words: &[String]) -> Option<PathBuf> {
     Some(PathBuf::from(file))
 }
 
-// Who holds `lock`: the pid and command line of the first of the processes that share it, started before the ones that got it from it.
+// Who holds `lock`: the pid and command line of the first started of the processes that hold it, the others having it from that one.
 fn holder(proc: &Path, lock: &Path) -> Option<(u32, String)> {
     let pids = std::fs::read_dir(proc).ok()?.flatten();
     let started = |pid: u32| -> Option<u64> {

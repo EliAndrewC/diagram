@@ -176,3 +176,11 @@
   hours hold its loop, so the threads run beside it. The list needed: someone must keep it filled, and it holds what is filed meanwhile.
 - **Taken**: `runner_dispatches` at the `staged` base on promotion's runner, which then neither idles out nor stays dead.
 - **Reopens**: promotion slowed or killed by the dispatch beside it, or a free tree empty past ten minutes with work ranked and memory free.
+
+## A red promotion's repair with no memory for its builder (2026-12-23, 519 T20)
+
+- **Weighed**: the repair started whatever the memory, against waiting as the runner's own, or handed to the session.
+- **Rejected**: started: every other builder's start asks the memory, and a stalled container slows all of them. The session: it would be
+  woken for a start that only time clears, and could brief a second builder beside the runner's.
+- **Taken**: `runner_dispatches`: it waits, marked the runner's, and is briefed before any new pick.
+- **Reopens**: a repair that waits past an hour while the pool's builders fill the memory.

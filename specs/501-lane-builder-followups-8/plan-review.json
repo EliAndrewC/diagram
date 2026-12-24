@@ -462,6 +462,144 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T30 (the GM 2026-12-21: a long foreground `make file-staged` held the coordinating session's turn)": {
+   "sha256": "822fdd9359cd8b2ddd4dce450e9805a1cdf9efe294fae05fb6861da9bca149d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "6be56c14bdbc005f7b2217c43a2aee7755e59b534fe7770c62b796e85cd7c814",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 (two tasks that could start only after a date were handed out, 2026-12-21)": {
+   "sha256": "092469eb988c204a9dffecc383b53fbc9086a911cb9b6cf218cd672bbdc10cf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "7deed7aec3951d327bd18496b0282af41fedd09008daf6ff41097b9a59d7d7ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T19 (499 T01 found the tool store removing builds asked for again the same day)": {
+   "sha256": "97f27180165844a289299f2c0572945e4ba20d4c10f346ce6abcc8f39e75dd52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "2049765d61352bb006efb8baab60caa054acf8bad336a37ec477a3606d629ec3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (repairs that ended with nothing to build: 16 of 102, 443 minutes, measured 2026-12-22 (501 T58, the logs and transcripts))": {
+   "sha256": "7c02b84d163109c97ec7dabd063237df978b1021615ddf517996dacf0eccbec8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "6bb498ddc20800eba93d5748a0e70bff7550eefb5cd9fececc93eafa9b3c089d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "5d4146e864dd563eeae1cab7a07ad1b3cb2c90f87d06f8d636456691709d047c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (the GM's hand override of 2026-12-21: the sampler climbed one builder a gap after the cause had gone)": {
+   "sha256": "8afdb9c9b1429bef01410137bffad74a966cc9330700a72a6850bfacfcdbb234",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "a4bcf9cdaa1394eb1bd86eaf0fd59df7ca6022ecebd9a5f11daf7199d2f30cbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "5d79f3bb9cbc6d578b762b27e41501487e67b0a64155df507512f5ee8e8180ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (501 T58's cure 1: seven repairs stood for hours with no builder at work)": {
+   "sha256": "6117a1ac2f87aa772e00fde509fff1c2ff50db45587ecfe89f93a61cbd7b9d30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "bdce6002d51ee5908449e54a75d598f11beef6c46201377ecd07ef5073360e40",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "8f3cb8fd1496f51b368c2a002917aeea65761f1ac96a91e1cc30400e1582b578",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T96 (the procedures' verbs out of the `plan` crate, 501 T90's third split)": {
+   "sha256": "68187614830cf657b90d6041d0d531dd122e0251f463132def56c27b98a32eee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T96 repair r701 (check-3772 red: the closure table still named the queue crate)": {
+   "sha256": "84a69fc5794fbec0a54728dff2744d8bb872ed38f45a6021c3991066c400e0d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T78 (the landing tier's base read green on kept greens: found by reading in 501 T60, never seen to happen)": {
+   "sha256": "cb629b32797c14cde8b95ca3fab6f6bb666909fb55f2691a6a5839fc4bf4e039",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "cd88243f7f1f52336196dfc01f9e160b825f7b3674d3eb136f909ef124a130be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (unit tests that read the live tree, found by 501 T26's grep)": {
+   "sha256": "17c64630f34d60dede1c44eaef700e5107edcbbb28889175fa682b9445f85bc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "2654642b900e44f6c9d2667b59b8767487fe09125fc469565f9a99489de31c6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)": {
+   "sha256": "915b946547dccb23785aa4b055a6afebb2049e60dbb1bafdc373a634ab465b1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "157f26c324e5eba113d77680d767465a9a2317774e719d6ef6330ebee6c48da7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3551,6 +3689,1126 @@
      "why": "The task line names this one case; the plan says openly that no search was made."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T30 (the GM 2026-12-21: a long foreground `make file-staged` held the coordinating session's turn)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every foreground Bash call of the coordinating session is capped by a guard that lowers its timeout, so a longer call is moved to the background",
+     "class": "within",
+     "why": "It is the automatic backgrounding by tooling the GM asked for. Bash is the case he described (shell commands), and he names dispatch to sub-agents as the other acceptable route."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinating session alone, never a builder",
+     "class": "within",
+     "why": "The GM's words are about keeping the orchestrator session clear."
+    },
+    {
+     "id": "D3",
+     "summary": "The targets of SLOW go to run_in_background at once, their timeout dropped",
+     "class": "within",
+     "why": "Backgrounds known-long calls sooner than the cap; dropping the timeout keeps the work from being stopped."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap starts at 15 s, not the GM's 'five seconds probably'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's one figure is 'even longer than, like, five seconds probably'; 15 s lets calls of 5 to 15 s hold his turn. His figure is hedged, but 15 s is itself marked a GUESS, and it comes from the task line, which is the session's build and not his words. 5 s is possible (one knob setting). The reason given, 1,456 calls past 5 s against 936 past 15 s and each move a wake, shows a cost, not that 5 s defeats the purpose of answering him quickly: nothing measures the wakes as holding the turn longer than the calls would. The report puts it to the session, not to the GM. Start the knob at 5 s; raise it on his word or on a measurement showing that 5 s delays his answers more."
+    },
+    {
+     "id": "D5",
+     "summary": "The cap is a knob in the tiers' record, set by make tiers SET=, 0 capping none",
+     "class": "within",
+     "why": "A setting changed without a task, as the GM asked of such numbers on 2026-12-21; 0 is a value to be set, not a default."
+    },
+    {
+     "id": "D6",
+     "summary": "The cap's notice once a session, a slow target's each time; a capped call logged only where it asked for longer",
+     "class": "within",
+     "why": "What is said and logged; the capping itself is unchanged."
+    },
+    {
+     "id": "D7",
+     "summary": "No escape token",
+     "class": "within",
+     "why": "Nothing is refused, and no way around the enforcement is opened."
+    },
+    {
+     "id": "D8",
+     "summary": "One function, coordinator_hooks::coordinating, says who the coordinating session is; wake-calls-hooks reads it in place of its copy",
+     "class": "within",
+     "why": "Needed to aim the guard at the orchestrator alone; the shared reading corrects a copy that lacked the briefed-builder exit."
+    }
+   ],
+   "tasks": [
+    "T30"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T30 (the GM 2026-12-21: a long foreground `make file-staged` held the coordinating session's turn)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The guard acts on the coordinating session's Bash calls alone, never a builder's",
+     "class": "within",
+     "why": "The GM's words are about the orchestrator session being kept clear to answer him; the long work he named was its shell commands."
+    },
+    {
+     "id": "D2",
+     "summary": "file-staged, task-add, prioritize, owe and wait-for are rewritten to run_in_background outright",
+     "class": "within",
+     "why": "'run by the orchestrator but backgrounded'; the list only saves the wait up to the cap, which covers every other call."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other foreground call has its timeout lowered to the cap, past which Claude Code moves it to the background",
+     "class": "within",
+     "why": "'long-running tasks that have run for longer than ... five seconds probably, kind of get automatically backgrounded'. The premise was probed again by this reviewer, 2026-12-21: one 9 s sleep-first call under a 5 s timeout was moved, not killed."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap starts at 5 s, raised only on the GM's word or on a measurement that the added wakes delay his answers more",
+     "class": "within",
+     "why": "It is the GM's own hedged figure, replacing the 15 s round 1 blocked. The measured ground for raising it is his own purpose, quick answers, and leaves the start at his number."
+    },
+    {
+     "id": "D5",
+     "summary": "The cap is a knob in the tiers' record, set by make tiers SET=, 0 capping none, until 499 T83's store lands",
+     "class": "within",
+     "why": "The GM asked for 'some kind of setting we can tweak' and for counts to be settings the orchestrator changes with no task (RN-222); the default is on."
+    },
+    {
+     "id": "D6",
+     "summary": "The rewrite to the background drops the call's timeout",
+     "class": "within",
+     "why": "In the background a timeout is the call's life, so keeping it would kill the work; the GM asked for backgrounding, not canceling."
+    },
+    {
+     "id": "D7",
+     "summary": "The cap's notice is said once a session (again after a compaction or a changed cap), a slow target's each time; a capped call is logged only where it asked for longer",
+     "class": "within",
+     "why": "Reporting only; every call is still capped."
+    },
+    {
+     "id": "D8",
+     "summary": "No escape token, since nothing is refused",
+     "class": "within",
+     "why": "Keeps the enforcement whole: 'enforced by tooling rather than just something that you remember to do'."
+    },
+    {
+     "id": "D9",
+     "summary": "wake-calls-hooks reads the one coordinator_hooks::coordinating in place of its copy, which lacked the exit for a briefed top-level builder session",
+     "class": "within",
+     "why": "One definition of the session the GM's rule covers; it takes nothing from the coordinating session's enforcement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T51 (two tasks that could start only after a date were handed out, 2026-12-21)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-hold takes UNTIL=<UTC time>; read returns no entry whose time has come, so the hold lifts with no command and the next write drops it",
+     "class": "within",
+     "why": "The task line's own ask: a hold until a time, lifting itself, the scheduler passing the task over until then."
+    },
+    {
+     "id": "D2",
+     "summary": "The ranking's reason names the time, and a hold until a time is not counted as waiting on the GM's go (gm_held)",
+     "class": "within",
+     "why": "Reporting only: a dated hold waits on the clock, not on the GM. The task is still passed over."
+    },
+    {
+     "id": "D3",
+     "summary": "The (waits: <time>) line form is read by task-start, the queue, the queued count and builder-brief, which refuses before a tree is taken; spec-lint check 10 reads it the same way",
+     "class": "within",
+     "why": "The task line asks for the form and for the scheduler to pass the task over; refusing before a tree is taken is the named incident."
+    },
+    {
+     "id": "D4",
+     "summary": "make task-add files the time form and refuses a time already past",
+     "class": "within",
+     "why": "The task line asks that task-add take the form; a past time holds nothing, so no working wait is lost."
+    },
+    {
+     "id": "D5",
+     "summary": "The kept ranking lapses at the earliest time any hold or line names",
+     "class": "within",
+     "why": "Needed for the hold to lift itself while no file changes."
+    },
+    {
+     "id": "D6",
+     "summary": "A [perf] or PERF=1 task's line takes no time; its date goes on the hold with a REASON, and the refusal names that command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the task line's (waits: <time>) form, which excepts no task kind. The purpose is untouched: such a task is still passed over until its time and offered then by itself, through UNTIL=, the first form the task line asks for. Only the place the date is written changes, and the refusal says where. A bare time on the line would pass the task out of a standing refusal with no reason recorded. The GM's words in request.md ask for nothing on dates, so none is contradicted. D7e and 461 FR-013 were NOT FOUND in the bundle: the ruling rests on the hold serving the purpose, not on their text."
+    },
+    {
+     "id": "D7",
+     "summary": "T24 and T40 can be held by the new form once it lands; the plan does not itself hold them",
+     "class": "within",
+     "why": "The task line asks for the tooling and gives the two as the incident, not as work to do here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T51 (two tasks that could start only after a date were handed out, 2026-12-21)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-hold takes UNTIL=<UTC time>; an entry whose time has come is returned to no reader, so the hold lifts with no command",
+     "class": "within",
+     "why": "T51's line asks for exactly this form and for the hold to lift itself"
+    },
+    {
+     "id": "D2",
+     "summary": "A hold until a time shows its lift time in the ranking and is not counted as waiting on the GM's go",
+     "class": "within",
+     "why": "It waits on the clock, not on the GM; the holds that wait on him are untouched"
+    },
+    {
+     "id": "D3",
+     "summary": "The line form (waits: <UTC time>) is read by task-start, the queue, the queued count, builder-brief and spec-lint's check 10; builder-brief refuses before a tree is taken",
+     "class": "within",
+     "why": "The line asks for the task-line form and for the task to be passed over until then; the refusal reaches only a task whose own date has not come, the handout T51 reports"
+    },
+    {
+     "id": "D4",
+     "summary": "make task-add files the time form and refuses a time already past",
+     "class": "within",
+     "why": "task-add taking the form is asked for; a past time holds nothing, so refusing it removes no use of the form"
+    },
+    {
+     "id": "D5",
+     "summary": "The kept ranking lapses at the earliest hold or line time (kept::lapses_at)",
+     "class": "within",
+     "why": "Without it a kept ranking would go on passing the task over after its time, so the hold would not lift itself"
+    },
+    {
+     "id": "D6",
+     "summary": "A [perf] or PERF=1 task's line takes no time; its date goes on the hold with a REASON, and the refusal names that command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for a task-line form with no carve-out, so this narrows it. FR-013 (the GM 2026-11-20, performance work first) lets work go ahead of an open performance task only by an escape with a reason; a bare time on the line would be a second escape with none. The purpose is kept: a performance task with a date is still passed over until then and lifted by the clock, through the hold. The ruling rests on FR-013 as the bundle quotes it, since the bundle could not find D7e's text"
+    },
+    {
+     "id": "D7",
+     "summary": "A hold until a time is refused without a REASON=",
+     "class": "within",
+     "why": "The time form keeps the hold's recorded reason; it refuses no task a date"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (499 T01 found the tool store removing builds asked for again the same day)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "Keep the store's builds by last use in place of a count of 12 alone",
+     "class": "within",
+     "why": "The task line offers this option (prune by age in place of a count), FR-001 has the task worked as its line says, and it serves the GM's 2026-12-22 words that performance comes before freed space."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The age is 8 hours, not the line's 'used within a day'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The day rule has no room: 17.5 GB against 3.5 now is 14 GB of growth, and 27 GB free over the 15 GB gate floor leaves 12. By the plan's replay 8 hours still avoids all 32 rebuilds, the longest gap being 6.9 hours, so the purpose is met whole."
+    },
+    {
+     "id": "T19-3",
+     "summary": "At most 64 builds a program, so a build used within 8 hours can still be removed on a busier day",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The disk is finite and an unbounded store would refuse gate runs, so some bound is physically needed. 64 is above the 62 the busiest replayed case needed, so it removes none of the builds the task is about."
+    },
+    {
+     "id": "T19-4",
+     "summary": "The floor kept whatever its age falls from 12 builds to the newest 6",
+     "class": "within",
+     "why": "The plan binds itself by its constraint 'No copy served today may be lost', so the lower floor may only drop builds nobody asks for again. The blocks do not state that the replay counted copies served at ranks 7 to 12 after more than 8 hours idle; reported to the session as a figure to confirm, not a ruling."
+    },
+    {
+     "id": "T19-5",
+     "summary": "tools_prune (8 builds by commit) is left as it is",
+     "class": "within",
+     "why": "The task line names the tool store only, and a build removed there is copied back from this store where its content is kept, so no compile is owed by leaving it."
+    },
+    {
+     "id": "T19-6",
+     "summary": "Done is the replay's 32 of 32, then no more than two such rebuilds a day on later days; the three values are labeled GUESS",
+     "class": "within",
+     "why": "A measure and a falsifier for the fix; neither removes anything asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (499 T01 found the tool store removing builds asked for again the same day)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "tool_store_prune keeps by last use in place of a count alone",
+     "class": "within",
+     "why": "The task line offers prune by age as one of its two options, and it serves the purpose: content already built is copied, not compiled again."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The age is 8 hours, not the line's 'used within a day'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By the plan's figures a day's keep is 17.5 GB against 3.5 now, which takes 27 GB free to about 13, under the 15 GB a gate run needs. It avoids the same 32 rebuilds, the latest asked again at 6.9 hours, so 8 hours gives up no measured rebuild. The hours can be changed in the keep file."
+    },
+    {
+     "id": "T19-3",
+     "summary": "At most 64 builds a program, so a build used within 8 hours can still be removed on a busier day",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An age rule with no ceiling has no bound on a finite disk. The most other builds used before a repeat was 61, so 64 removes none of the 32. The plan now says openly that 64 does not hold the 15 GB floor by itself with all 14 programs at it; that is a stated limit, not a further cut in what is kept, and the ceiling can be changed in the keep file."
+    },
+    {
+     "id": "T19-4",
+     "summary": "A program's newest 6 are kept whatever their age, where 12 were kept before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It keeps fewer idle builds of a quiet program than today. The GM's test (2026-12-22, 501 T89) is that freeing space is bad if it makes compiles take longer; of the 3,157 copies served under the old 12, none was idle over 8 hours and past the newest 6, so no measured compile is added. The floor can be changed in the keep file."
+    },
+    {
+     "id": "T19-5",
+     "summary": "The three values live in one line of ~/.cache/l7r-tools/store/keep, read by every tree at each prune, changed with no task or commit; 6, 8 and 64 stand with no file or an unreadable one",
+     "class": "within",
+     "why": "This is what the GM asked for on 2026-12-21 (RN-222): a number the orchestrator tweaks in a config file without filing a task. The fallback only supplies the defaults."
+    },
+    {
+     "id": "T19-6",
+     "summary": "tools_prune's own count of 8 builds by commit is left as it is",
+     "class": "within",
+     "why": "The task names tool_store_prune only, and a build removed by tools_prune is copied back from this store where its content is kept."
+    },
+    {
+     "id": "T19-7",
+     "summary": "Section 8 of shard 13 tests the age, floor, ceiling and keep file, with the floor set to 2 in the test",
+     "class": "within",
+     "why": "It tests the behavior described and narrows nothing."
+    },
+    {
+     "id": "T19-8",
+     "summary": "Done is 32 of 32 avoided in the replay, then no more than two such rebuilds a day on later days",
+     "class": "within",
+     "why": "The later-day figure is the falsifier for three values labeled GUESS, a trigger to revisit them, not a limit on what the store keeps."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T72 (repairs that ended with nothing to build: 16 of 102, 443 minutes, measured 2026-12-22 (501 T58, the logs and transcripts))",
+    "### T72 Approach (checklist part A)",
+    "### T72 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-run-on-tip",
+     "summary": "The correctness tier runs a repair's red tests afresh on staging's tip before the brief; all green closes it moot, any red briefs",
+     "class": "within",
+     "why": "This is the task line's own mechanism, which FR-001 has the task worked by."
+    },
+    {
+     "id": "T72-ejected-by-revert",
+     "summary": "A change ejected by its revert is never asked",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its code is out of staging, so its tests pass there without it; a moot would close the repair and lose the change. The literal rule would defeat the line's purpose, closing what is already mended."
+    },
+    {
+     "id": "T72-main-red",
+     "summary": "The repair of a red merge of main is left out",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As the plan states it, one entry stands for a merge and an answered one is never filed again, so a moot on a green tip would leave a red that came back with no repair at all. Adjudicated apart from the revert case: the harm is a lost repair, not a lost change."
+    },
+    {
+     "id": "T72-no-red-test",
+     "summary": "Conflicts and held reviews are left out",
+     "class": "within",
+     "why": "The line runs a repair's red tests; these have none."
+    },
+    {
+     "id": "T72-landing-tier",
+     "summary": "The landing tier gets no new step, since its recheck.rs already runs the red check on staging's tip before it files or ejects",
+     "class": "within",
+     "why": "The line asks for a run on the tip before the brief, and a run before the filing is one. The window from filing to brief stays unasked in that tier; the line does not fix how late the run must be."
+    },
+    {
+     "id": "T72-r685",
+     "summary": "r685's push-checks rows, which the landing recheck cannot run, stay as they are though the task line names r685",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's own terms limit the mechanism to a repair's red tests and the evidence to the red test's run on the tip; by the plan's account no test is red in r685, so there is nothing of that kind to run. The line names r685 as an instance of the fault measured."
+    },
+    {
+     "id": "T72-narrow-runs",
+     "summary": "The runs are narrow and fresh: rust-test per named crate with L7R_RUST_FRESH=1, hooks-test over the named suites on no stamp",
+     "class": "within",
+     "why": "The repair's red tests, never a reused green, as the line says."
+    },
+    {
+     "id": "T72-unreadable-briefs",
+     "summary": "A red no narrow run can ask, or a red target with no red read, means nothing is run and the builder is briefed",
+     "class": "within",
+     "why": "The line closes a repair only where its red tests pass; an incomplete list cannot show that."
+    },
+    {
+     "id": "T72-first-red-stops",
+     "summary": "The run stops at its first red",
+     "class": "within",
+     "why": "One red already decides that the builder is briefed."
+    },
+    {
+     "id": "T72-tip-is-snapshot",
+     "summary": "The tip may be the snapshot itself; a red that does not come back closes the repair, and the next snapshot judges the next tip whole",
+     "class": "within",
+     "why": "The line closes the repair where its red tests pass on the tip and makes no exception for an unmoved tip; develop does not move by it."
+    },
+    {
+     "id": "T72-moot-evidence",
+     "summary": "The answer goes through repair-moot's checks; an entry naming no change takes a green recheck line written after its filing; a refused moot briefs",
+     "class": "within",
+     "why": "The moot route the line shares with 501 T63, on the evidence the line names."
+    },
+    {
+     "id": "T72-turn-held",
+     "summary": "The repair's turn is held from the run to the moot; a builder already at work is left alone",
+     "class": "within",
+     "why": "The line acts before a builder is briefed; one at work is past that point."
+    },
+    {
+     "id": "T72-failure-briefs",
+     "summary": "A tree or tip that cannot be had briefs the builder",
+     "class": "within",
+     "why": "No run on the tip means no evidence to close on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T67 (the GM's hand override of 2026-12-21: the sampler climbed one builder a gap after the cause had gone)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "climb-to-ceiling-less-owed",
+     "summary": "The count goes in one step to the ceiling less the steps still owed to a reason not calm, each reason cleared on its own window",
+     "class": "within",
+     "why": "The task line asks for the count to go straight to the ceiling once the readings that caused the step-down are clear; steps whose own cause still stands are not cleared, so keeping them down is that condition applied per reason."
+    },
+    {
+     "id": "raised-ceiling",
+     "summary": "Room under a raised ceiling is taken in the same one climb, when all is calm or a reason owed has cleared",
+     "class": "within",
+     "why": "Covers the part of the 2026-12-22 climb that was a raised ceiling and no step owed. The wait while a reason still stands and none has cleared is outside the task's case of a cleared cause."
+    },
+    {
+     "id": "step-up-builders-knob",
+     "summary": "The climb's size is the knob step-up-builders, default 0 meaning all of it; above 0 bounds one climb, a gap between climbs",
+     "class": "within",
+     "why": "The task line asks for the climb's size as a setting; the default is the whole climb asked for, and a setting changed without a task is the GM's ruling of 2026-12-21 (RN-222)."
+    },
+    {
+     "id": "memory-window",
+     "summary": "A lifted memory cap is given back only after the limit has been whole for MEM_UP_S, where it was given back at the first sample",
+     "class": "within",
+     "why": "The task line says the readings must be clear for the quiet window; this is that window for memory, and the climb after it is the whole way."
+    },
+    {
+     "id": "lowered-limit-one-step",
+     "summary": "While the limit is lowered one step stands, the count going to the ceiling less one once use has stayed within the margin for the window",
+     "class": "within",
+     "why": "A limit still lowered is a cause not yet cleared, so the task's condition for the full ceiling is not met; the rest of the steps are given back at once."
+    },
+    {
+     "id": "climb-waits-gap-after-down",
+     "summary": "A climb needs the step gap passed since the last move as well as a calm window",
+     "class": "within",
+     "why": "The existing gap, kept once and not once per builder; the fault asked about is one builder a gap. Neither the GM's request nor the spec asks for the gap to go."
+    },
+    {
+     "id": "down-immediate-after-climb",
+     "summary": "The gap holds a step down only after a step down, so a down reading right after a climb steps down at once; host and slot readings keep their own holds; downs stay one at a time",
+     "class": "within",
+     "why": "The task line asks for a fresh step-down still immediate; this removes the wait after a climb and leaves the readings' own holds as they are."
+    },
+    {
+     "id": "thresholds-left-to-499-T83",
+     "summary": "QUIET_S, STEP_GAP_S, HOST_UP_S and their kin stay constants, left to 499 T83's open box",
+     "class": "within",
+     "why": "The task line asks for one setting, the climb's size, which is built here; the thresholds are filed work in an open box, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (501 T58's cure 1: seven repairs stood for hours with no builder at work)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "B1",
+     "summary": "`standing` made a function of its own ahead of the restart filters; the trees the runner briefs again do not change; a running hand-in and a task on make pool-hold stay out",
+     "class": "within",
+     "why": "The restart half is kept, and neither state left out is an abandoned repair: a running hand-in is work in progress, and a hold is set on purpose (the GM's holds of 2026-12-21)."
+    },
+    {
+     "id": "B2a",
+     "summary": "The wait also names held repairs with no builder in them, with the tree and how the builder ended",
+     "class": "within",
+     "why": "This is the 'or wakes the session' half of T71's line, for r690's and r672's state."
+    },
+    {
+     "id": "B2b",
+     "summary": "A repair whose dispatch's end the runner has not read yet is left out of the wait, with no time bound, because the runner acts on it within a poll",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T71's line (FR-001) has a repair with no live builder started again or said within minutes, and this section's own goal says within UNHELD_S. The reason given holds only while a runner is alive. If the runner is killed while its builder works and the builder then ends, no one reads the end, so the repair is neither briefed nor said for as long as the runner is down. A killed runner is this task's own incident (r690). Nothing in the section bounds the exclusion or says that a runner that is down is itself told to the session. Saying it is not impossible: cure by bounding the exclusion (an end unread for UNHELD_S is said like any other stall), or by leaving out only while a runner is alive, or by naming in the section the existing wake that tells the session within minutes that the runner is down."
+    },
+    {
+     "id": "B3",
+     "summary": "The clock is the stall's: latest of filing, last brief, builder's end, tree release and the runner's moves, a refused brief not counted; said once a stall",
+     "class": "within",
+     "why": "It widens what is said (r509 was said once ever). Refused briefs cannot hold it back, and the restart limit bounds the runner's repeated moves."
+    },
+    {
+     "id": "B4",
+     "summary": "UNHELD_S goes from 30 to 15 minutes and stays a GUESS knob",
+     "class": "within",
+     "why": "It tightens the bound toward the line's 'within minutes' and leaves the runner's restart at GRACE_S to act first; the figures carry a date and a method."
+    },
+    {
+     "id": "B5",
+     "summary": "Tests: a flow case of r690, the held states, the clock and the once-a-stall rule, and standing",
+     "class": "within",
+     "why": "The line asks for a test of a brief whose runner dies before the start, and the flow case is that test."
+    },
+    {
+     "id": "S1",
+     "summary": "lane_snapshot's stalled.rs still counts a held repair as held by a builder",
+     "class": "within",
+     "why": "The line asks for a restart or a wake; this site only words why promotion stands, and the wait now says the repair."
+    },
+    {
+     "id": "S2",
+     "summary": "The watchdog's orphan finding may name the same tree, a second wake at most",
+     "class": "within",
+     "why": "One wake more, no repair left unsaid."
+    },
+    {
+     "id": "D1",
+     "summary": "A passed restart limit and a refused hand-in stay the session's to answer, and are said",
+     "class": "within",
+     "why": "The line allows either a restart or a wake."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair set aside on purpose (SCHED_OK, off the run list) is said at the new bound, once",
+     "class": "within",
+     "why": "It is still said, and sooner than today."
+    }
+   ],
+   "tasks": [
+    "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (501 T58's cure 1: seven repairs stood for hours with no builder at work)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "B1",
+     "summary": "standing(): held trees with no builder, before the filters on whose restart it is; stopped filters it as before",
+     "class": "within",
+     "why": "Shapes the code so the wait can see every such tree; no restart is taken away."
+    },
+    {
+     "id": "B1b",
+     "summary": "A tree whose hand-in still runs and a task on make pool-hold stay out of both",
+     "class": "within",
+     "why": "A running hand-in is work going on, not a repair left alone; a hold is a deliberate stop that stands until lifted."
+    },
+    {
+     "id": "B2",
+     "summary": "The wait's open repairs also take each repair of standing, with its tree and how its builder ended",
+     "class": "within",
+     "why": "This is the task's 'or wakes the session' for a held repair."
+    },
+    {
+     "id": "B2b",
+     "summary": "A repair whose builder's end no runner has read is said like any other",
+     "class": "within",
+     "why": "Round 1's blocked exclusion is gone: a killed or waiting runner no longer keeps the repair silent, which is the r690 class the task names."
+    },
+    {
+     "id": "B3",
+     "summary": "The clock is the stall's: latest of filing, last brief, recorded end, release, runner's moves, last write of an unread builder's output; a refused brief not counted",
+     "class": "within",
+     "why": "It measures time with no builder at work. The added last-write term stops moving once the builder is gone, so it cannot defer the wake for good."
+    },
+    {
+     "id": "B3b",
+     "summary": "A repair is said once a stall, not once ever",
+     "class": "within",
+     "why": "Widens today's once-ever wake, so a repair left again is said again."
+    },
+    {
+     "id": "B4",
+     "summary": "UNHELD_S 30 to 15 minutes, a GUESS",
+     "class": "within",
+     "why": "Meets 'within minutes', comes sooner than today and leaves the runner's restart at 300 s time to act first."
+    },
+    {
+     "id": "B4b",
+     "summary": "UNHELD_S stays the environment knob LANE_REPAIR_UNHELD_S, changed without a build",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words ask that such a number be changed without a task; this keeps it so."
+    },
+    {
+     "id": "B5",
+     "summary": "Tests: the r690 flow case, held states, clock, once-a-stall, standing",
+     "class": "within",
+     "why": "Includes the test the task line names, a brief whose runner dies before the start."
+    },
+    {
+     "id": "S1",
+     "summary": "stalled.rs still words a held repair with no builder as held",
+     "class": "within",
+     "why": "It wakes no one for a repair and its tree is indeed held; the wait's own line now says there is no builder, so the asked outcome is unaffected."
+    },
+    {
+     "id": "S2",
+     "summary": "The watchdog's orphan finding may name the same tree a second time",
+     "class": "within",
+     "why": "At most an extra wake; nothing asked for is lost."
+    },
+    {
+     "id": "D1",
+     "summary": "The restart limit and a refused hand-in stay the session's to answer, and are said",
+     "class": "within",
+     "why": "The task asks for a restart or a wake; these get the wake."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair set aside on purpose is said as today, at the new bound, once",
+     "class": "within",
+     "why": "Still said, and sooner than today."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T96 (the procedures' verbs out of the `plan` crate, 501 T90's third split)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1 the cut",
+     "summary": "procedure-close, procedure-take and procedure-apply with their tests become the crate plan_procedure above plan",
+     "class": "within",
+     "why": "The GM asked for the other splits 'as per your recommendation'; the line says to build the cut T90 named, in one hand-in."
+    },
+    {
+     "id": "T96-2 weighing",
+     "summary": "T90's replay.py run again on the week's commits, its cut of reviews left out as T93 built it",
+     "class": "within",
+     "why": "The line asks for the cut to be weighed by the week's commits before it is built."
+    },
+    {
+     "id": "T96-3 off the size",
+     "summary": "plan stays at 24.2k lines and the new crate is 4.2k, both outside the line's 'about 10-20k'; parting the bundle, record and approach gate as well is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The exception is in the request's own words: the line splits only 'where T90's ranking says the split pays', and the 10-20k figure is the session's, not the GM's. His message of 2026-12-22 says when to split is 'not only based on' size but also usage and frequency of being modified, which is what the replay weighs. The purpose, fewer crates rebuilt a commit, is served by the cut that is built, and the remainder is stated with its measured gain rather than dropped silently."
+    },
+    {
+     "id": "T96-4 command line",
+     "summary": "Only the three verbs' arms move up; procedure::cli hands every other verb to plan::cli, where T90 had the whole command line go up",
+     "class": "within",
+     "why": "How the named cut is wired. All three verbs still leave plan, and no verb, message or exit is dropped."
+    },
+    {
+     "id": "T96-5 what plan opens",
+     "summary": "RECORD, PROCEDURE_ROW and procedure_of made public; what judges a task by the row stays in plan",
+     "class": "within",
+     "why": "Interface needed by the cut; the request does not name where the row's judgment lives."
+    },
+    {
+     "id": "T96-6 tests",
+     "summary": "The verbs' tests move whole; the scratch repository is written again in the new crate instead of a testkit feature on plan; one new test covers the hand-over and the usage line",
+     "class": "within",
+     "why": "The line asks for the tests to move with the code they cover, and they do."
+    },
+    {
+     "id": "T96-7 what moves with them",
+     "summary": "The take-tip.sh read and the l7r_queue dependency leave plan; ledger readers' list, ident list, audit command and crate notes name the new paths",
+     "class": "within",
+     "why": "Upkeep the move requires."
+    },
+    {
+     "id": "T96-8 order",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "The line's own waits: T90 lands, and the sweep knows a build whose crate gained a dependency."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T96 (the procedures' verbs out of the `plan` crate, 501 T90's third split)",
+    "### T96 repair r701 (check-3772 red: the closure table still named the queue crate)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1 the cut",
+     "summary": "procedure-close, procedure-take and procedure-apply with their tests become the crate plan_procedure above plan",
+     "class": "within",
+     "why": "It is the cut T90 named, which the GM approved filing ('the other splits as per your recommendation') and the task line asks for; the directory name is new and the tests move with their code."
+    },
+    {
+     "id": "T96-2 weighed first",
+     "summary": "T90's replay.py run again over the week's commits before building",
+     "class": "within",
+     "why": "The task line requires the cut weighed by the week's commits before it is built."
+    },
+    {
+     "id": "T96-3 off the size",
+     "summary": "plan stays at 24.2k lines and the new crate is 4.2k, both outside the line's 'about 10-20k'; parting the bundle, record and approach gate as well is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line splits only 'where T90's ranking says the split pays', and the GM's own words say a split is judged 'not only based on dize butalso usage, frequency of being modified'. The size is the session's figure, not his; the further cut adds 1.11M lines a week to 6.26M, so the purpose, less recompiled, is served by the cut taken."
+    },
+    {
+     "id": "T96-4 command line",
+     "summary": "Only the three verbs' arms go up; procedure::cli hands every other verb to plan::cli",
+     "class": "within",
+     "why": "How the split is wired; no verb, message or exit changes, and nothing asked for the whole command line to move."
+    },
+    {
+     "id": "T96-5 what plan opens",
+     "summary": "RECORD, PROCEDURE_ROW and procedure_of made public; procedure.rs, which judges a task by the row, stays in plan",
+     "class": "within",
+     "why": "The interface the cut needs, following the module graph as the line asks."
+    },
+    {
+     "id": "T96-6 tests",
+     "summary": "The verbs' tests move whole, the scratch repository is written again in the new crate rather than shared by a testkit feature, one new test for the hand-over",
+     "class": "within",
+     "why": "The line asks for each crate's own tests moved with the code they cover; the duplicated fixture is an implementation choice."
+    },
+    {
+     "id": "T96-7 reads and dependency",
+     "summary": "The take-tip.sh declared read and the l7r_queue dependency leave plan; lists and notes name the new paths",
+     "class": "within",
+     "why": "Housekeeping that follows from the move."
+    },
+    {
+     "id": "r701-1 the mend",
+     "summary": "The CLAIMS closure row for the queue crate goes in the same commit as the split; plan_procedure joins no table",
+     "class": "within",
+     "why": "Makes the table agree with the manifests after the split and keeps the line's 'one hand-in'; it removes nothing asked for."
+    },
+    {
+     "id": "r701-2 no new test",
+     "summary": "The existing test the_closure_tables_name_what_the_manifests_reach is the reproduction; it holds the second table too",
+     "class": "within",
+     "why": "The test that failed already covers both tables; nothing asked for another."
+    },
+    {
+     "id": "r701-3 archive copies left out",
+     "summary": "The ejected commit's archive copies of the task's box and section are not carried; the hand-in ticks and archives again",
+     "class": "within",
+     "why": "Record handling after an ejection; no effect on the split asked for."
+    },
+    {
+     "id": "r701-4 builder-checks gap filed",
+     "summary": "make builder-checks not running core's closure test for a dependency dropped elsewhere is filed as 519 T30, not fixed here",
+     "class": "within",
+     "why": "The task line asks for the split of one crate, and FR-001 holds each task to its own line. The gap is in another tool, is older than the split, and is filed rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T78 (the landing tier's base read green on kept greens: found by reading in 501 T60, never seen to happen)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "At prefix 0 the batch's red crates and suites run fresh on origin/main in the whole gate's place; the whole make done follows only where a red unit is of a kind no such run answers and the fresh runs were green",
+     "class": "within",
+     "why": "This is the remedy the task line names (red crates and suites alone on the base, L7R_RUST_FRESH=1, HOOKS_NAMED); the fallback keeps the old question for units it cannot reach, so nothing asked before goes unasked."
+    },
+    {
+     "id": "A2",
+     "summary": "The base is asked after a green cut too, where the fresh runs answer every red unit",
+     "class": "within",
+     "why": "Goes further than the task line, which names only the base's question, toward its stated purpose: a sound change not blamed for the host's red."
+    },
+    {
+     "id": "A3",
+     "summary": "The re-check of a test or cover red on staging's tip runs fresh; lint and format keep their greens",
+     "class": "within",
+     "why": "Same cause at a sibling site the task line does not name; lint and format read the tree alone by the plan's reading, so a kept green answers them rightly."
+    },
+    {
+     "id": "S1",
+     "summary": "The search's green prefixes keep their kept greens rather than each running a fresh whole gate",
+     "class": "within",
+     "why": "The task line asks about the base's question, not the prefixes; the wrong cut they can give is met by asking the base after a green cut (A2)."
+    },
+    {
+     "id": "D1",
+     "summary": "The red's runs come from Red::rerun, one reader shared with the correctness tier in lane_base",
+     "class": "within",
+     "why": "Implementation choice; the task line says 'as the correctness tier's probe does'."
+    },
+    {
+     "id": "D2",
+     "summary": "Every fresh run is made, none skipped after a red one",
+     "class": "within",
+     "why": "Asks more, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "A unit whose red was not read counts as unanswered, so at the first cut the whole gate still runs",
+     "class": "within",
+     "why": "Keeps the present question for what the fresh runs cannot answer."
+    },
+    {
+     "id": "D4",
+     "summary": "After a green cut the base is not asked where any unit is unanswered by the fresh runs",
+     "class": "within",
+     "why": "The base is not asked after a green cut at all today and the task line does not ask for it, so this bounds the plan's own extension (A2) and takes nothing from what was asked."
+    },
+    {
+     "id": "L1",
+     "summary": "A red placed on one change by its files is still ejected with origin/main never asked; left to 519 T31, before 501 T85",
+     "class": "within",
+     "why": "The task line's defect is a base question answered wrongly by kept greens; here no base question is asked, a different step. It is declared, filed as its own task and given an order, so not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (unit tests that read the live tree, found by 501 T26's grep)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "ledger-readers-moved",
+     "summary": "The ledger-reader lint leaves land_carry's unit tests and becomes `l7r-gate check ledger-readers`, a row of the push's table, judging only the files a change touches",
+     "class": "within",
+     "why": "The task line offers exactly this: a check the filing or landing runs on the files it touches. That an untouched unlisted reader is not refused follows from those words."
+    },
+    {
+     "id": "what-is-refused",
+     "summary": "Refused: an unlisted reader the change edits, a listed file gone or no longer reading, and in a changed list a stale row or one with no reason",
+     "class": "within",
+     "why": "Keeps the list true in both directions at the change that alters it; the rule that no reader takes a row as a task's state is stated unchanged."
+    },
+    {
+     "id": "list-as-file",
+     "summary": "The list of readers becomes docs/settings/ledger-readers.jsonl, one reader a line",
+     "class": "within",
+     "why": "How the moved check holds its data; nothing asked for is dropped, the test's rows are carried over."
+    },
+    {
+     "id": "not-a-builder-step",
+     "summary": "The check is not a step of make builder-checks; it runs where the push's table is asked today",
+     "class": "within",
+     "why": "The task line asks for the filing or the landing, not builder-checks, and RN-232's words in request.md warn against slowing builders for a later stage."
+    },
+    {
+     "id": "keep-appended",
+     "summary": "carry/tests/appended.rs keeps reading the live .gitattributes, with its reason at the code",
+     "class": "within",
+     "why": "The task line allows keeping with a reason. The line's worry, an edit there turning a promotion red, is answered: an added comment or rule leaves it green, and only a dropped union rule, a real fault, turns it red."
+    },
+    {
+     "id": "keep-script-tests",
+     "summary": "bundle.rs and take_tip.rs keep running the live scripts, with their reasons at the code",
+     "class": "within",
+     "why": "The task line names both as the code under test, likely kept, and allows keeping with a reason."
+    },
+    {
+     "id": "class-scope",
+     "summary": "The grep is repeated over the land_* crates; land_hand_in's confirmed/tests.rs is found and kept with its reason; tests in other crates are not judged here",
+     "class": "within",
+     "why": "The task is bounded by its line to the land_* crates' grep; the plan covers all of that and adds the fifth site. Other crates were never in this task's line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "A withdrawal is exempt from the plan gate, and a built task's unreviewed tick is held at the filing",
+     "class": "within",
+     "why": "The task line offers either; doing both covers a withdrawn tick and a built one."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "A finding that stood before the move holds nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line holds any tick of a feature with no CLEAR review. Where develop already carries the same finding the lane is already refusing, so a hold prevents nothing and could hold back the filing that cures it, defeating the task's purpose. It covers only the same finding, not a new one on the same feature."
+    },
+    {
+     "id": "D3-no-override",
+     "summary": "PLAN_REVIEW_OK does not open the hold",
+     "class": "within",
+     "why": "The line asks for a hold and names no override; the landing lane would refuse the filing anyway."
+    },
+    {
+     "id": "D4-checks-own-functions",
+     "summary": "Rows are asked by their checks' own functions over a copy of the directories touched, not by the push's table",
+     "class": "within",
+     "why": "A mechanism choice that serves the line's 'at the filing, in seconds'."
+    },
+    {
+     "id": "D5-wait-for-promotion",
+     "summary": "A held directory stays in the filing tree at staging; at develop the filing waits for the promotion",
+     "class": "within",
+     "why": "This is the hold the line asks for, on both branches."
+    },
+    {
+     "id": "D6-removal-rows-not-asked",
+     "summary": "Process idents, GM attributions, measurement doc and money are not asked at the filing, though the table says a spec-only filing can trip them by removing a file or row",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line (carried by FR-001) says every other row of the first pass that a spec-only filing can trip at develop is listed AND held the same way. The table lists these four as trippable and leaves them unheld because none has refused a batch in the log so far. That is an argument from frequency, not impossibility, and it leaves the same failure open: one filing that removes such a file or row refuses every later batch, contrary to the plan's own goal 1 and to its Approach, which says every remaining row is asked. Hold them the same way, or show that a spec-only filing cannot trip them."
+    },
+    {
+     "id": "D7-audit-register-staging-only",
+     "summary": "The audit register is asked at staging and not at develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Rests on the plan's stated premise, not checked here because the review is confined to the bundle: what trips the row at develop is a measurement or mechanism, which is not spec-only, so its filing never goes onto develop at once. If an entry filed alone can trip the row at develop, the premise fails and the row must be asked there too."
+    },
+    {
+     "id": "D8-rows-that-cannot-trip",
+     "summary": "Claims, record gate, file scale and the other rows that read code, research or generated pages are listed and not asked",
+     "class": "within",
+     "why": "The line covers only rows a spec-only filing can trip, and the plan states these cannot be."
+    }
+   ],
+   "tasks": [
+    "T32"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "A withdrawal owes no plan review, and a built task's unreviewed tick is held at the filing",
+     "class": "within",
+     "why": "The task line offers either remedy; the plan takes both, and the exemption is the line's own (a withdrawn task's tick changes no plan)."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "The same finding standing before the move holds nothing; a new one holds, compared by rule and blocks, by why, or by text without line numbers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is that no filing brings a refusal every later batch meets. A standing finding is refused by the lane already and the filing may be its cure, so holding it would defeat that purpose. A new finding on the same feature is still held, so nothing newly tripped escapes."
+    },
+    {
+     "id": "D3-directory-rows-by-own-functions",
+     "summary": "The directory rows are asked by the checks' own functions over a copy of the directories touched, not the push's table in a checkout",
+     "class": "within",
+     "why": "A means, not a limit: the line asks for the hold at the filing, in seconds, and the same readings are used."
+    },
+    {
+     "id": "D4-whole-tree-rows-asked",
+     "summary": "Process idents, GM attributions, money and, on develop, the audit register are asked at the filing in the standing scratch tree, on both branches as the table says",
+     "class": "within",
+     "why": "Answers the last round's NOT LEGITIMATE item (rows listed as trippable and not asked): each is now listed and held as the line asks."
+    },
+    {
+     "id": "D5-whole-tree-rows-only-where-diff-can-trip",
+     "summary": "Each whole-tree row is asked only of a filing whose diff can trip it",
+     "class": "within",
+     "why": "The line's own scope is the rows a spec-only filing can trip; a filing that cannot trip a row loses no hold, and the table states each row's trips."
+    },
+    {
+     "id": "D6-whole-tree-row-stops-filing",
+     "summary": "A whole-tree finding stops the whole filing at staging with staging unmoved; on develop the filing waits for the promotion",
+     "class": "within",
+     "why": "A hold at least as strict as the line's, in the audit register's existing way; the row names no one directory to hold."
+    },
+    {
+     "id": "D7-measurement-doc-not-asked",
+     "summary": "The measurement doc row is not asked: nothing it reads is spec-only",
+     "class": "within",
+     "why": "The line asks only for rows a spec-only filing can trip. The earlier text said this row could be tripped and left it; this one states the files it reads and that none is spec-only, with its date."
+    },
+    {
+     "id": "D8-stale-refs-names-held",
+     "summary": "A filing that moves a path an ident's own files name, leaving refs.json stale, is held from develop; the derived lists are not compared",
+     "class": "within",
+     "why": "It holds exactly what the check would refuse on develop, and leaves 490 T72's behavior as it stands."
+    },
+    {
+     "id": "D9-plan-review-ok-not-honored",
+     "summary": "PLAN_REVIEW_OK does not open this hold",
+     "class": "within",
+     "why": "Stricter than the line, and it keeps the purpose: the lane is given no such reason and would refuse the filing."
+    },
+    {
+     "id": "D10-audit-register-on-develop",
+     "summary": "The audit register is asked on develop too, a conversion's figures being spec-only",
+     "class": "within",
+     "why": "Widens the last round's staging-only arrangement to what the line asks for at develop."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T32@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T32's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T32"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "Both the hold and the withdrawal exemption are built, not one of the two",
+     "class": "within",
+     "why": "The line offers either; building both covers more of what it asks, and exempts only a withdrawal, which the line itself names as changing no plan."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "A finding that stood on the branch before the move holds nothing; a new one holds, told apart by rule and blocks, by why, or by text without line numbers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is that a filing brings no new refusal to develop. Where the finding stands already the lane refuses it with or without the filing, so a hold protects nothing, and it could hold the filing that cures it, which defeats the purpose."
+    },
+    {
+     "id": "D3-stale-refs-not-held",
+     "summary": "A filing that leaves an ident's refs.json stale on develop is not held; the cure (develop's own regenerated copy) is filed as 519 T38",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says every row a filing can trip at develop is held the same way, so this is an exception. That it keeps the 490 T72 behavior does not justify it. What does is the GM's own words in request.md (2026-12-21, RN-232): things only need to reach develop to unblock new work, and slowing builders by minutes to save validation time is almost never the right move. Holding here keeps a fix round's line off the branch its builder starts from, to spare a validation batch. Unlike T10's tick, which the promotion carried on, this red ends at the next promotion, and the remaining defect is stated and filed with an order, not dropped."
+    },
+    {
+     "id": "D4-asked-only-where-diff-can-trip",
+     "summary": "A whole-tree row is asked only of a filing whose diff can trip it, with an ident or rule name looked up first; money is asked through the launcher",
+     "class": "within",
+     "why": "The line asks for rows a filing can trip, held in seconds; a filing that cannot trip a row loses no check."
+    },
+    {
+     "id": "D5-plan-review-ok-does-not-open-hold",
+     "summary": "PLAN_REVIEW_OK opens a tick and a push but not this hold",
+     "class": "within",
+     "why": "Keeps the hold as strict as the lane that would refuse the tick; narrows nothing."
+    },
+    {
+     "id": "D6-own-functions-over-a-copy",
+     "summary": "Directory rows are asked by the checks' own functions over a copy of the directories touched, not by the push's whole table",
+     "class": "within",
+     "why": "A method choice that meets the line's 'in seconds' with the same readings."
+    },
+    {
+     "id": "D7-where-a-hold-lands",
+     "summary": "A held directory stays in the filing tree; a whole-tree row stops the whole filing at staging, and on develop the filing waits for the promotion",
+     "class": "within",
+     "why": "Each outcome keeps the refused content off the branch, which is the hold asked for."
+    },
+    {
+     "id": "D8-rows-listed-as-not-trippable",
+     "summary": "Measurement doc and the code, research and generated-page rows are listed as ones a spec-only filing cannot trip; ledger rows owed are written by the filing",
+     "class": "within",
+     "why": "The line asks only for rows a spec-only filing can trip, listed; each exclusion states what the row reads, none of it spec-only. The rows round 1 found unasked (process idents, GM attributions, money) are now asked on both branches, and the audit register on develop too."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4359,6 +5617,483 @@
      "summary": "Done is the suite green in a tree that edits the tools; the leak scan, the exact command line rule and the guard messages stand",
      "class": "within",
      "why": "The measure is the condition the red was seen in, and nothing asked is set aside."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "0017f98c88cdefdd8d536d7ea54638e1211a9ad39aed06356fd0a5712a229a20",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every foreground Bash call of the coordinating session is capped by a guard that lowers its timeout, so a longer call is moved to the background",
+     "class": "within",
+     "why": "It is the automatic backgrounding by tooling the GM asked for. Bash is the case he described (shell commands), and he names dispatch to sub-agents as the other acceptable route."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinating session alone, never a builder",
+     "class": "within",
+     "why": "The GM's words are about keeping the orchestrator session clear."
+    },
+    {
+     "id": "D3",
+     "summary": "The targets of SLOW go to run_in_background at once, their timeout dropped",
+     "class": "within",
+     "why": "Backgrounds known-long calls sooner than the cap; dropping the timeout keeps the work from being stopped."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap starts at 15 s, not the GM's 'five seconds probably'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's one figure is 'even longer than, like, five seconds probably'; 15 s lets calls of 5 to 15 s hold his turn. His figure is hedged, but 15 s is itself marked a GUESS, and it comes from the task line, which is the session's build and not his words. 5 s is possible (one knob setting). The reason given, 1,456 calls past 5 s against 936 past 15 s and each move a wake, shows a cost, not that 5 s defeats the purpose of answering him quickly: nothing measures the wakes as holding the turn longer than the calls would. The report puts it to the session, not to the GM. Start the knob at 5 s; raise it on his word or on a measurement showing that 5 s delays his answers more."
+    },
+    {
+     "id": "D5",
+     "summary": "The cap is a knob in the tiers' record, set by make tiers SET=, 0 capping none",
+     "class": "within",
+     "why": "A setting changed without a task, as the GM asked of such numbers on 2026-12-21; 0 is a value to be set, not a default."
+    },
+    {
+     "id": "D6",
+     "summary": "The cap's notice once a session, a slow target's each time; a capped call logged only where it asked for longer",
+     "class": "within",
+     "why": "What is said and logged; the capping itself is unchanged."
+    },
+    {
+     "id": "D7",
+     "summary": "No escape token",
+     "class": "within",
+     "why": "Nothing is refused, and no way around the enforcement is opened."
+    },
+    {
+     "id": "D8",
+     "summary": "One function, coordinator_hooks::coordinating, says who the coordinating session is; wake-calls-hooks reads it in place of its copy",
+     "class": "within",
+     "why": "Needed to aim the guard at the orchestrator alone; the shared reading corrects a copy that lacked the briefed-builder exit."
+    }
+   ],
+   "verdict": "BLOCKED"
+  },
+  "T51": {
+   "section_sha256": "7ef5159ed88df565ee435c33a4fdcb873a6d85c68256bb2a0745611c68ac8666",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-hold takes UNTIL=<UTC time>; an entry whose time has come is returned to no reader, so the hold lifts with no command",
+     "class": "within",
+     "why": "T51's line asks for exactly this form and for the hold to lift itself"
+    },
+    {
+     "id": "D2",
+     "summary": "A hold until a time shows its lift time in the ranking and is not counted as waiting on the GM's go",
+     "class": "within",
+     "why": "It waits on the clock, not on the GM; the holds that wait on him are untouched"
+    },
+    {
+     "id": "D3",
+     "summary": "The line form (waits: <UTC time>) is read by task-start, the queue, the queued count, builder-brief and spec-lint's check 10; builder-brief refuses before a tree is taken",
+     "class": "within",
+     "why": "The line asks for the task-line form and for the task to be passed over until then; the refusal reaches only a task whose own date has not come, the handout T51 reports"
+    },
+    {
+     "id": "D4",
+     "summary": "make task-add files the time form and refuses a time already past",
+     "class": "within",
+     "why": "task-add taking the form is asked for; a past time holds nothing, so refusing it removes no use of the form"
+    },
+    {
+     "id": "D5",
+     "summary": "The kept ranking lapses at the earliest hold or line time (kept::lapses_at)",
+     "class": "within",
+     "why": "Without it a kept ranking would go on passing the task over after its time, so the hold would not lift itself"
+    },
+    {
+     "id": "D6",
+     "summary": "A [perf] or PERF=1 task's line takes no time; its date goes on the hold with a REASON, and the refusal names that command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for a task-line form with no carve-out, so this narrows it. FR-013 (the GM 2026-11-20, performance work first) lets work go ahead of an open performance task only by an escape with a reason; a bare time on the line would be a second escape with none. The purpose is kept: a performance task with a date is still passed over until then and lifted by the clock, through the hold. The ruling rests on FR-013 as the bundle quotes it, since the bundle could not find D7e's text"
+    },
+    {
+     "id": "D7",
+     "summary": "A hold until a time is refused without a REASON=",
+     "class": "within",
+     "why": "The time form keeps the hold's recorded reason; it refuses no task a date"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "80d16dcf8cd8e497011ea1d2cf48c5eb7f6b77a8d252a80e27cdbb0858561f74",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "climb-to-ceiling-less-owed",
+     "summary": "The count goes in one step to the ceiling less the steps still owed to a reason not calm, each reason cleared on its own window",
+     "class": "within",
+     "why": "The task line asks for the count to go straight to the ceiling once the readings that caused the step-down are clear; steps whose own cause still stands are not cleared, so keeping them down is that condition applied per reason."
+    },
+    {
+     "id": "raised-ceiling",
+     "summary": "Room under a raised ceiling is taken in the same one climb, when all is calm or a reason owed has cleared",
+     "class": "within",
+     "why": "Covers the part of the 2026-12-22 climb that was a raised ceiling and no step owed. The wait while a reason still stands and none has cleared is outside the task's case of a cleared cause."
+    },
+    {
+     "id": "step-up-builders-knob",
+     "summary": "The climb's size is the knob step-up-builders, default 0 meaning all of it; above 0 bounds one climb, a gap between climbs",
+     "class": "within",
+     "why": "The task line asks for the climb's size as a setting; the default is the whole climb asked for, and a setting changed without a task is the GM's ruling of 2026-12-21 (RN-222)."
+    },
+    {
+     "id": "memory-window",
+     "summary": "A lifted memory cap is given back only after the limit has been whole for MEM_UP_S, where it was given back at the first sample",
+     "class": "within",
+     "why": "The task line says the readings must be clear for the quiet window; this is that window for memory, and the climb after it is the whole way."
+    },
+    {
+     "id": "lowered-limit-one-step",
+     "summary": "While the limit is lowered one step stands, the count going to the ceiling less one once use has stayed within the margin for the window",
+     "class": "within",
+     "why": "A limit still lowered is a cause not yet cleared, so the task's condition for the full ceiling is not met; the rest of the steps are given back at once."
+    },
+    {
+     "id": "climb-waits-gap-after-down",
+     "summary": "A climb needs the step gap passed since the last move as well as a calm window",
+     "class": "within",
+     "why": "The existing gap, kept once and not once per builder; the fault asked about is one builder a gap. Neither the GM's request nor the spec asks for the gap to go."
+    },
+    {
+     "id": "down-immediate-after-climb",
+     "summary": "The gap holds a step down only after a step down, so a down reading right after a climb steps down at once; host and slot readings keep their own holds; downs stay one at a time",
+     "class": "within",
+     "why": "The task line asks for a fresh step-down still immediate; this removes the wait after a climb and leaves the readings' own holds as they are."
+    },
+    {
+     "id": "thresholds-left-to-499-T83",
+     "summary": "QUIET_S, STEP_GAP_S, HOST_UP_S and their kin stay constants, left to 499 T83's open box",
+     "class": "within",
+     "why": "The task line asks for one setting, the climb's size, which is built here; the thresholds are filed work in an open box, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "a2c6a7caff3b05402a7e0a8f6954d2670b96e7414c0b562d81b7872e8981902b",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "B1",
+     "summary": "standing(): held trees with no builder, before the filters on whose restart it is; stopped filters it as before",
+     "class": "within",
+     "why": "Shapes the code so the wait can see every such tree; no restart is taken away."
+    },
+    {
+     "id": "B1b",
+     "summary": "A tree whose hand-in still runs and a task on make pool-hold stay out of both",
+     "class": "within",
+     "why": "A running hand-in is work going on, not a repair left alone; a hold is a deliberate stop that stands until lifted."
+    },
+    {
+     "id": "B2",
+     "summary": "The wait's open repairs also take each repair of standing, with its tree and how its builder ended",
+     "class": "within",
+     "why": "This is the task's 'or wakes the session' for a held repair."
+    },
+    {
+     "id": "B2b",
+     "summary": "A repair whose builder's end no runner has read is said like any other",
+     "class": "within",
+     "why": "Round 1's blocked exclusion is gone: a killed or waiting runner no longer keeps the repair silent, which is the r690 class the task names."
+    },
+    {
+     "id": "B3",
+     "summary": "The clock is the stall's: latest of filing, last brief, recorded end, release, runner's moves, last write of an unread builder's output; a refused brief not counted",
+     "class": "within",
+     "why": "It measures time with no builder at work. The added last-write term stops moving once the builder is gone, so it cannot defer the wake for good."
+    },
+    {
+     "id": "B3b",
+     "summary": "A repair is said once a stall, not once ever",
+     "class": "within",
+     "why": "Widens today's once-ever wake, so a repair left again is said again."
+    },
+    {
+     "id": "B4",
+     "summary": "UNHELD_S 30 to 15 minutes, a GUESS",
+     "class": "within",
+     "why": "Meets 'within minutes', comes sooner than today and leaves the runner's restart at 300 s time to act first."
+    },
+    {
+     "id": "B4b",
+     "summary": "UNHELD_S stays the environment knob LANE_REPAIR_UNHELD_S, changed without a build",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words ask that such a number be changed without a task; this keeps it so."
+    },
+    {
+     "id": "B5",
+     "summary": "Tests: the r690 flow case, held states, clock, once-a-stall, standing",
+     "class": "within",
+     "why": "Includes the test the task line names, a brief whose runner dies before the start."
+    },
+    {
+     "id": "S1",
+     "summary": "stalled.rs still words a held repair with no builder as held",
+     "class": "within",
+     "why": "It wakes no one for a repair and its tree is indeed held; the wait's own line now says there is no builder, so the asked outcome is unaffected."
+    },
+    {
+     "id": "S2",
+     "summary": "The watchdog's orphan finding may name the same tree a second time",
+     "class": "within",
+     "why": "At most an extra wake; nothing asked for is lost."
+    },
+    {
+     "id": "D1",
+     "summary": "The restart limit and a refused hand-in stay the session's to answer, and are said",
+     "class": "within",
+     "why": "The task asks for a restart or a wake; these get the wake."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair set aside on purpose is said as today, at the new bound, once",
+     "class": "within",
+     "why": "Still said, and sooner than today."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T96": {
+   "section_sha256": "9490692548f1a677e7850cdcbbda5ace4a459f7c9bc4ffed64eb6a329eda4662",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T96-1 the cut",
+     "summary": "procedure-close, procedure-take and procedure-apply with their tests become the crate plan_procedure above plan",
+     "class": "within",
+     "why": "The GM asked for the other splits 'as per your recommendation'; the line says to build the cut T90 named, in one hand-in."
+    },
+    {
+     "id": "T96-2 weighing",
+     "summary": "T90's replay.py run again on the week's commits, its cut of reviews left out as T93 built it",
+     "class": "within",
+     "why": "The line asks for the cut to be weighed by the week's commits before it is built."
+    },
+    {
+     "id": "T96-3 off the size",
+     "summary": "plan stays at 24.2k lines and the new crate is 4.2k, both outside the line's 'about 10-20k'; parting the bundle, record and approach gate as well is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The exception is in the request's own words: the line splits only 'where T90's ranking says the split pays', and the 10-20k figure is the session's, not the GM's. His message of 2026-12-22 says when to split is 'not only based on' size but also usage and frequency of being modified, which is what the replay weighs. The purpose, fewer crates rebuilt a commit, is served by the cut that is built, and the remainder is stated with its measured gain rather than dropped silently."
+    },
+    {
+     "id": "T96-4 command line",
+     "summary": "Only the three verbs' arms move up; procedure::cli hands every other verb to plan::cli, where T90 had the whole command line go up",
+     "class": "within",
+     "why": "How the named cut is wired. All three verbs still leave plan, and no verb, message or exit is dropped."
+    },
+    {
+     "id": "T96-5 what plan opens",
+     "summary": "RECORD, PROCEDURE_ROW and procedure_of made public; what judges a task by the row stays in plan",
+     "class": "within",
+     "why": "Interface needed by the cut; the request does not name where the row's judgment lives."
+    },
+    {
+     "id": "T96-6 tests",
+     "summary": "The verbs' tests move whole; the scratch repository is written again in the new crate instead of a testkit feature on plan; one new test covers the hand-over and the usage line",
+     "class": "within",
+     "why": "The line asks for the tests to move with the code they cover, and they do."
+    },
+    {
+     "id": "T96-7 what moves with them",
+     "summary": "The take-tip.sh read and the l7r_queue dependency leave plan; ledger readers' list, ident list, audit command and crate notes name the new paths",
+     "class": "within",
+     "why": "Upkeep the move requires."
+    },
+    {
+     "id": "T96-8 order",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "The line's own waits: T90 lands, and the sweep knows a build whose crate gained a dependency."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "c441350021a94f05a15dd56f7454e6a776638518df9b3973074038bf4a18d418",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "At prefix 0 the batch's red crates and suites run fresh on origin/main in the whole gate's place; the whole make done follows only where a red unit is of a kind no such run answers and the fresh runs were green",
+     "class": "within",
+     "why": "This is the remedy the task line names (red crates and suites alone on the base, L7R_RUST_FRESH=1, HOOKS_NAMED); the fallback keeps the old question for units it cannot reach, so nothing asked before goes unasked."
+    },
+    {
+     "id": "A2",
+     "summary": "The base is asked after a green cut too, where the fresh runs answer every red unit",
+     "class": "within",
+     "why": "Goes further than the task line, which names only the base's question, toward its stated purpose: a sound change not blamed for the host's red."
+    },
+    {
+     "id": "A3",
+     "summary": "The re-check of a test or cover red on staging's tip runs fresh; lint and format keep their greens",
+     "class": "within",
+     "why": "Same cause at a sibling site the task line does not name; lint and format read the tree alone by the plan's reading, so a kept green answers them rightly."
+    },
+    {
+     "id": "S1",
+     "summary": "The search's green prefixes keep their kept greens rather than each running a fresh whole gate",
+     "class": "within",
+     "why": "The task line asks about the base's question, not the prefixes; the wrong cut they can give is met by asking the base after a green cut (A2)."
+    },
+    {
+     "id": "D1",
+     "summary": "The red's runs come from Red::rerun, one reader shared with the correctness tier in lane_base",
+     "class": "within",
+     "why": "Implementation choice; the task line says 'as the correctness tier's probe does'."
+    },
+    {
+     "id": "D2",
+     "summary": "Every fresh run is made, none skipped after a red one",
+     "class": "within",
+     "why": "Asks more, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "A unit whose red was not read counts as unanswered, so at the first cut the whole gate still runs",
+     "class": "within",
+     "why": "Keeps the present question for what the fresh runs cannot answer."
+    },
+    {
+     "id": "D4",
+     "summary": "After a green cut the base is not asked where any unit is unanswered by the fresh runs",
+     "class": "within",
+     "why": "The base is not asked after a green cut at all today and the task line does not ask for it, so this bounds the plan's own extension (A2) and takes nothing from what was asked."
+    },
+    {
+     "id": "L1",
+     "summary": "A red placed on one change by its files is still ejected with origin/main never asked; left to 519 T31, before 501 T85",
+     "class": "within",
+     "why": "The task line's defect is a base question answered wrongly by kept greens; here no base question is asked, a different step. It is declared, filed as its own task and given an order, so not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "ff36c9a4d474d9692ba1f9287384817e2dafb492c9aa2214d20e60fc05786b3b",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "ledger-readers-moved",
+     "summary": "The ledger-reader lint leaves land_carry's unit tests and becomes `l7r-gate check ledger-readers`, a row of the push's table, judging only the files a change touches",
+     "class": "within",
+     "why": "The task line offers exactly this: a check the filing or landing runs on the files it touches. That an untouched unlisted reader is not refused follows from those words."
+    },
+    {
+     "id": "what-is-refused",
+     "summary": "Refused: an unlisted reader the change edits, a listed file gone or no longer reading, and in a changed list a stale row or one with no reason",
+     "class": "within",
+     "why": "Keeps the list true in both directions at the change that alters it; the rule that no reader takes a row as a task's state is stated unchanged."
+    },
+    {
+     "id": "list-as-file",
+     "summary": "The list of readers becomes docs/settings/ledger-readers.jsonl, one reader a line",
+     "class": "within",
+     "why": "How the moved check holds its data; nothing asked for is dropped, the test's rows are carried over."
+    },
+    {
+     "id": "not-a-builder-step",
+     "summary": "The check is not a step of make builder-checks; it runs where the push's table is asked today",
+     "class": "within",
+     "why": "The task line asks for the filing or the landing, not builder-checks, and RN-232's words in request.md warn against slowing builders for a later stage."
+    },
+    {
+     "id": "keep-appended",
+     "summary": "carry/tests/appended.rs keeps reading the live .gitattributes, with its reason at the code",
+     "class": "within",
+     "why": "The task line allows keeping with a reason. The line's worry, an edit there turning a promotion red, is answered: an added comment or rule leaves it green, and only a dropped union rule, a real fault, turns it red."
+    },
+    {
+     "id": "keep-script-tests",
+     "summary": "bundle.rs and take_tip.rs keep running the live scripts, with their reasons at the code",
+     "class": "within",
+     "why": "The task line names both as the code under test, likely kept, and allows keeping with a reason."
+    },
+    {
+     "id": "class-scope",
+     "summary": "The grep is repeated over the land_* crates; land_hand_in's confirmed/tests.rs is found and kept with its reason; tests in other crates are not judged here",
+     "class": "within",
+     "why": "The task is bounded by its line to the land_* crates' grep; the plan covers all of that and adds the fifth site. Other crates were never in this task's line."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T32": {
+   "section_sha256": "833ace4b187d14085d836131c284cfe22adec09e93dd9420203ab9c90c861d9a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "Both the hold and the withdrawal exemption are built, not one of the two",
+     "class": "within",
+     "why": "The line offers either; building both covers more of what it asks, and exempts only a withdrawal, which the line itself names as changing no plan."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "A finding that stood on the branch before the move holds nothing; a new one holds, told apart by rule and blocks, by why, or by text without line numbers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is that a filing brings no new refusal to develop. Where the finding stands already the lane refuses it with or without the filing, so a hold protects nothing, and it could hold the filing that cures it, which defeats the purpose."
+    },
+    {
+     "id": "D3-stale-refs-not-held",
+     "summary": "A filing that leaves an ident's refs.json stale on develop is not held; the cure (develop's own regenerated copy) is filed as 519 T38",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says every row a filing can trip at develop is held the same way, so this is an exception. That it keeps the 490 T72 behavior does not justify it. What does is the GM's own words in request.md (2026-12-21, RN-232): things only need to reach develop to unblock new work, and slowing builders by minutes to save validation time is almost never the right move. Holding here keeps a fix round's line off the branch its builder starts from, to spare a validation batch. Unlike T10's tick, which the promotion carried on, this red ends at the next promotion, and the remaining defect is stated and filed with an order, not dropped."
+    },
+    {
+     "id": "D4-asked-only-where-diff-can-trip",
+     "summary": "A whole-tree row is asked only of a filing whose diff can trip it, with an ident or rule name looked up first; money is asked through the launcher",
+     "class": "within",
+     "why": "The line asks for rows a filing can trip, held in seconds; a filing that cannot trip a row loses no check."
+    },
+    {
+     "id": "D5-plan-review-ok-does-not-open-hold",
+     "summary": "PLAN_REVIEW_OK opens a tick and a push but not this hold",
+     "class": "within",
+     "why": "Keeps the hold as strict as the lane that would refuse the tick; narrows nothing."
+    },
+    {
+     "id": "D6-own-functions-over-a-copy",
+     "summary": "Directory rows are asked by the checks' own functions over a copy of the directories touched, not by the push's whole table",
+     "class": "within",
+     "why": "A method choice that meets the line's 'in seconds' with the same readings."
+    },
+    {
+     "id": "D7-where-a-hold-lands",
+     "summary": "A held directory stays in the filing tree; a whole-tree row stops the whole filing at staging, and on develop the filing waits for the promotion",
+     "class": "within",
+     "why": "Each outcome keeps the refused content off the branch, which is the hold asked for."
+    },
+    {
+     "id": "D8-rows-listed-as-not-trippable",
+     "summary": "Measurement doc and the code, research and generated-page rows are listed as ones a spec-only filing cannot trip; ledger rows owed are written by the filing",
+     "class": "within",
+     "why": "The line asks only for rows a spec-only filing can trip, listed; each exclusion states what the row reads, none of it spec-only. The rows round 1 found unasked (process idents, GM attributions, money) are now asked on both branches, and the audit register on develop too."
     }
    ],
    "verdict": "CLEAR"

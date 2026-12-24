@@ -72,7 +72,7 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
     let _ = writeln!(text, "ran {target}");
     let mut code = 0;
-    if target == "hooks-test" && (has("t22.txt") && !has("fix.txt") || has("broke.txt")) {
+    if named(target) == "hooks-test" && (has("t22.txt") && !has("fix.txt") || has("broke.txt")) {
         text.push_str("\u{1b}[1mHOOK TESTS FAILED: x.sh.4 (whole log kept: /x)\u{1b}[0m\n  ok    one\n  FAIL  it waits\n        wanted [1]\n");
         code = 2;
     }
@@ -81,7 +81,7 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
         .into_iter()
         .filter(|f| has(f) && !(*f == RACE && has("race-fix.txt")))
         .collect();
-    if target == "hooks-test" && !races.is_empty() {
+    if named(target) == "hooks-test" && !races.is_empty() {
         for f in &races {
             let _ = writeln!(
                 text,
@@ -92,11 +92,11 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
         text.push_str("\u{1b}[1mhooks-test FAILED: pipe-race\u{1b}[0m\n");
         code = 2;
     }
-    if target == "rust-test" && has("z.txt") {
+    if named(target) == "rust-test" && has("z.txt") {
         text.push_str("thread 'z::holds' panicked at z/src/lib.rs:3:5:\n\n");
         code = 2;
     }
-    if target == "rust-test" && (has("quiet.txt") || has("uses.txt") && !has("mod.txt")) {
+    if named(target) == "rust-test" && (has("quiet.txt") || has("uses.txt") && !has("mod.txt")) {
         code = 2;
     }
     std::fs::write(attempt, text).unwrap();

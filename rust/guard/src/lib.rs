@@ -2,9 +2,9 @@
 // protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard.
 
 pub mod guards;
-// The hook protocol and what every guard reads live in the nine crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
-// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_queue`, `l7r_records`, `l7r_set_down`, `l7r_tree_walk`), so that the gate's crates
-// can build on them and not on this crate. A guard names the piece it reads; the protocol alone is re-exported here.
+// The hook protocol and what every guard reads live in the ten crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
+// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_paths`, `l7r_queue`, `l7r_records`, `l7r_set_down`, `l7r_tree_walk`), so that the
+// gate's crates can build on them and not on this crate. A guard names the piece it reads; the protocol alone is re-exported here.
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
 // PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
@@ -76,6 +76,7 @@ pub fn guards() -> Vec<Guard> {
         guards::builder_confine_hooks::GUARD,
         guards::last_run_hooks::GUARD,
         guards::wake_calls_hooks::GUARD,
+        guards::foreground_hooks::GUARD,
         // last, so that no guard reads its rewrite of a commit message: a new guard goes before it
         guards::shell_check_hooks::GUARD,
     ]
@@ -356,6 +357,7 @@ mod tests {
         "builder-confine-hooks",
         "last-run-hooks",
         "wake-calls-hooks",
+        "foreground-hooks",
         "shell-check-hooks",
     ];
 

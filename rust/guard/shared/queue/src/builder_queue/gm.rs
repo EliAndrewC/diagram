@@ -14,33 +14,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Entry, Facts};
 
-// A GM wait's word: `GM`, or `GM:<feature>#<row>`.
-pub(super) fn is_word(w: &str) -> bool {
-    let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
-    let id = |id: &str| {
-        id.split_once('#')
-            .is_some_and(|(f, r)| digits(f) && digits(r))
-    };
-    w == "GM" || w.strip_prefix("GM:").is_some_and(id)
-}
-
-// A line's GM wait from its `waits=` words: whether it has one, and the question id it names ("" for none).
-pub(super) fn of(waits: &[String]) -> (bool, String) {
-    let gm = waits.iter().find(|t| is_word(t));
-    let id = gm.and_then(|t| t.strip_prefix("GM:")).unwrap_or_default();
-    (gm.is_some(), id.to_owned())
-}
-
-// The entry's GM wait as its line writes it, none without one.
-pub(super) fn word(e: &Entry) -> Option<String> {
-    let id = if e.gm_row.is_empty() {
-        String::new()
-    } else {
-        format!(":{}", e.gm_row)
-    };
-    e.gm.then(|| format!("GM{id}"))
-}
-
 // The rows of the feature keyed `key` in `clone`, each line that parses (`make gm-review`'s numbering); none where it has none.
 fn rows(clone: &Path, key: &str) -> Vec<Value> {
     let file = l7r_records::features::spec_dir::matching(clone, key)

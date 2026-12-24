@@ -1,8 +1,7 @@
-// GUARD_EDIT_OK: feature 498 T05 - moved here whole from the gate's core crate, so the guard's callers ask it too (FR-006)
-// A feature's directory and a path under the spec root, asked of the one lookup (498 T03; spec FR-006): the callers name a
-// feature by its directory's name or number and read a changed path by its words, never building `specs/<name>` themselves, so both
-// layouts - today's and `open/`/`closed/` - are read alike. A feature that stands nowhere is given where today's layout puts it, so a
-// caller that tests `is_dir()` or writes there does as it did.
+// A feature's directory and a path under the spec root, asked of the one lookup (`lookup.rs`), by the guards and the gate alike. The
+// callers name a feature by its directory's name or number and read a changed path by its words, never building `specs/<name>`
+// themselves, so both layouts - today's, and the new one's `open/` and `closed/` - are read alike. A feature that stands nowhere is given
+// the place today's layout would put it, so a caller that tests `is_dir()` or writes there needs no case of its own.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -42,8 +41,8 @@ pub fn rel(root: &Path, name: &str) -> String {
     }
 }
 
-// The file `file` of the feature named `name` under `root`, either layout ([`dir`]): a constant naming one feature's file (312's
-// `kept.jsonl`, 328's `audit/`) is its feature's name and the file's.
+// The file `file` of the feature named `name` under `root`, either layout ([`dir`]): code that names one feature's file as a constant
+// gives the feature's name and the file's (`312-x`, `kept.jsonl`).
 #[must_use]
 pub fn file(root: &Path, name: &str, file: &str) -> PathBuf {
     dir(root, name).join(file)
@@ -56,7 +55,8 @@ pub fn file_rel(root: &Path, name: &str, file: &str) -> String {
 }
 
 // The file a path from the root names, written in today's layout (`specs/312-x/kept.jsonl`, a constant's): read by the feature's
-// name in it ([`read`]) wherever that feature stands now; any other path joined to `root` as it is.
+// name in it ([`read`]) wherever that feature stands now, or by its number (`F312/kept.jsonl`); any other path joined to `root` as
+// it is.
 #[must_use]
 pub fn resolve(root: &Path, rel: &str) -> PathBuf {
     root.join(found(root, rel))
@@ -65,6 +65,10 @@ pub fn resolve(root: &Path, rel: &str) -> PathBuf {
 // [`resolve`]'s path from `root`, `/`-joined.
 #[must_use]
 pub fn found(root: &Path, rel: &str) -> String {
+    if let Some((number, file)) = lookup::in_numbered(rel) {
+        return lookup::feature(At::Tree(root), number)
+            .map_or_else(|_| rel.to_owned(), |f| format!("{}/{file}", f.path));
+    }
     match feature_of(rel) {
         Some((name, file)) if !file.is_empty() && lookup::dir_named(root, name).is_some() => {
             file_rel(root, name, file)

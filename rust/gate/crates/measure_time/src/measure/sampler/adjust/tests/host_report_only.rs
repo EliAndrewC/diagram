@@ -80,8 +80,8 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
 }
 
 const HOST_ONLY_REPORTED: Deciding = Deciding {
-    slot: true,
     host: false,
+    ..Deciding::ALL
 };
 
 #[test]
@@ -107,7 +107,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         HOST_ONLY_REPORTED,
     )
     .unwrap();
-    assert_eq!((up.to, up.owed), (3, Owed::of(Reason::Host, 2)));
+    assert_eq!((up.to, up.owed), (5, Owed::default()));
     assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 only reported, host-io-report-only on (13.6% now), build-slot waits under 6 min a tree-hour for 10 min (none now) and process slots under"), "{}", up.why);
     // the own reading's give-back: another reason held calm short of its time, so the all-calm up does not hold
     let late = hist(10_000, HOST_UP_S, |at| Seen {
@@ -128,7 +128,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         HOST_ONLY_REPORTED,
     )
     .unwrap();
-    assert_eq!(up.why, "a host-io step given back (470 T62): host io full avg300 only reported, host-io-report-only on (13.6% now), no step-down reading held (1 owed)");
+    assert_eq!(up.why, "a host-io step given back: host io full avg300 only reported, host-io-report-only on (13.6% now), no step-down reading held (1 owed)");
     // the process slots and a busy container still step it down
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1500, 2048)),

@@ -54,3 +54,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T99 [bugfix] [kind: local/tooling] L7R_COVER_JOBS likely does nothing while the token pool is on: rust/gate/crates/rustc/src/rustc/cover.rs passes its -j in cargo's words, which a cargo with a jobserver ignores (slot/jobs.rs says so); unmeasured, seen by reading
       research: rendering
+- [ ] T23 [kind: docs/tooling] from 2026-12-27, compare the promotions turned red in the three days after 516 T19 reaches the coordinator's tool with the three before (25 of 327): docs/records/measurements/2026-12-23/516-t19-builder-steps/promotions.py, each red read for a crate that does not compile or a stale refs.json; write the verdict in docs/process/audits/builder-steps-taken-out.md
+      research: rendering

@@ -238,7 +238,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     std::fs::create_dir_all(&tree).unwrap();
     let sh = shell(t.path(), &t.path().join("asked"), &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = env_of(program.clone(), sh.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
@@ -544,11 +544,33 @@ fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
     assert!(p.contains(cut), "{p}");
 }
 
-// A stand-in builder that lives until killed.
+// A stand-in builder that lives until killed. Its `sleep` is a child, never exec'd: `/proc/<pid>/environ` reads empty while a process
+// execs, so one that did would read as ended for a moment after its start.
 fn living(dir: &Path) -> String {
     let stub = dir.join("living");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     stub.to_string_lossy().into_owned()
+}
+
+// A stand-in builder reads alive at every moment from its start's return. One that execs a second program reads as ended for the
+// moment that exec takes, which `super::start_in`'s wait, done at the first, does not cover.
+#[test]
+fn a_stand_in_builder_never_reads_ended_while_it_lives() {
+    let (t, common) = repo("t25-living");
+    let program = [living(t.path())];
+    let missed = (0..50)
+        .filter(|_| {
+            let s = crate::dispatch::start_in(&common, t.path(), "m", &program).unwrap();
+            let until = std::time::Instant::now() + Duration::from_millis(10);
+            let mut alive = true;
+            while alive && std::time::Instant::now() < until {
+                alive = l7r_lane::lane_wake::agent::lives(Path::new("/proc"), s.pid.into(), "m");
+            }
+            kill(s.pid);
+            !alive
+        })
+        .count();
+    assert_eq!(missed, 0);
 }
 
 // The run list of repair r1 set, and its pick: the name and the command the walk gives it.
@@ -655,4 +677,125 @@ fn a_refused_account_briefs_the_tier_s_repair_nothing() {
     assert_eq!(owe(&common, &env, &fields), Ok(None));
     assert!(!asked.exists());
     assert_eq!(take_unread(&common), ["lane: check-7 red"]);
+}
+
+// The cgroup of a container in `dir`: 10 GiB its limit, `mib` MiB of it in use, nothing stalled.
+fn in_use(dir: &Path, mib: u64) {
+    std::fs::create_dir_all(dir).unwrap();
+    std::fs::write(dir.join("memory.max"), format!("{}\n", 10_u64 << 30)).unwrap();
+    std::fs::write(dir.join("memory.stat"), format!("anon {}\n", mib << 20)).unwrap();
+}
+
+// A repair owed at `runner` in a container of `cg`: its clone, the brief's record of what it was asked, and the environment.
+struct Short {
+    t: TempDir,
+    common: PathBuf,
+    asked: PathBuf,
+    cg: PathBuf,
+}
+
+impl Short {
+    fn new(tag: &str) -> Self {
+        let (t, common) = repo(tag);
+        let (asked, cg) = (t.path().join("asked"), t.path().join("cg"));
+        std::fs::create_dir_all(t.path().join("b2")).unwrap();
+        set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+        in_use(&cg, 9000);
+        Self {
+            t,
+            common,
+            asked,
+            cg,
+        }
+    }
+
+    fn env(&self) -> impl Fn(&str) -> Option<String> {
+        let sh = shell(self.t.path(), &self.asked, &self.t.path().join("b2"));
+        let named = env_of(living(self.t.path()), sh);
+        let cg = self.cg.to_string_lossy().into_owned();
+        move |k: &str| {
+            let own = (k == crate::dispatch::run::CGROUP).then(|| cg.clone());
+            own.or_else(|| named(k))
+        }
+    }
+
+    fn owe(&self, line: &str) -> Option<super::super::Built> {
+        let fields = json!({"id": "check-7", "why": "red", "repair": "r1", "line": line});
+        owe(&self.common, &self.env(), &fields).unwrap()
+    }
+}
+
+// Catches a red promotion's repair builder started into a container short of memory, and one refused so that is lost, wakes the
+// session, is offered to it too, or is started twice.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_with_no_room_waits_as_the_runner_s_and_is_briefed_once_there_is() {
+    use super::{held, unheld, HELD};
+    let s = Short::new("t20-room");
+    assert!(s.owe("lane: check-7 red").is_none());
+    assert!(!s.asked.exists());
+    let waits = held(&s.common);
+    assert_eq!(waits.len(), 1);
+    assert_eq!(waits[0]["line"], "lane: check-7 red - no builder started: the container has no room in memory for one more (start-room-mib, start-stall-pct of make tiers); the runner briefs it once there is, ahead of any new pick");
+    assert!(take_unread(&s.common).is_empty());
+    let owned = l7r_queue::builder_queue::repairs::runner_owned(&s.common);
+    assert_eq!(owned, ["r1"]);
+    assert!(stranded(&s.common, Path::new("/proc")).is_empty());
+    // still no room, then another path at the repair: it waits on
+    assert!(unheld(&s.common, &s.env()).is_empty());
+    in_use(&s.cg, 1000);
+    let turn = crate::dispatch::run::one_path::turn(&s.common, "r1", 0.0).unwrap();
+    assert!(unheld(&s.common, &s.env()).is_empty());
+    drop(turn);
+    let made = unheld(&s.common, &s.env());
+    let again = unheld(&s.common, &s.env());
+    kill(u32::try_from(made[0]["pid"].as_u64().unwrap()).unwrap());
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["line"], "lane: check-7 red");
+    assert!(made[0].get(HELD).is_none() && s.asked.exists());
+    assert!(again.is_empty() && held(&s.common).is_empty());
+}
+
+// Catches a joined ejection that stops the repair's builder and, for want of memory, starts none in its place.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_builder_restarted_for_a_joined_ejection_asks_no_memory() {
+    let s = Short::new("t20-joined");
+    in_use(&s.cg, 1000);
+    let first = s.owe("lane: check-7 red").unwrap();
+    in_use(&s.cg, 9000);
+    let second = s.owe("lane: check-7 red again");
+    kill(first.sent.pid);
+    let second = second.unwrap();
+    kill(second.sent.pid);
+    assert_ne!(first.sent.pid, second.sent.pid);
+}
+
+// A repair that waits is briefed under no wind-down, is the session's once it dispatches the builders, and is owed no more once
+// its entry is answered.
+#[test]
+fn a_waiting_repair_follows_the_wind_down_the_knob_and_its_entry() {
+    use super::{held, unheld};
+    let s = Short::new("t20-knob");
+    let _ = s.owe("lane: check-7 red");
+    in_use(&s.cg, 1000);
+    let hold = l7r_lane::lane_hold::Hold {
+        utc: "2026-12-23T12:00:00Z".to_owned(),
+        reason: "winding".to_owned(),
+        who: "test".to_owned(),
+        wind_down: true,
+    };
+    l7r_lane::lane_hold::write(&s.common, &hold).unwrap();
+    assert!(unheld(&s.common, &s.env()).is_empty());
+    l7r_lane::lane_hold::remove(&s.common).unwrap();
+    in_use(&s.cg, 9000);
+    set(s.t.path(), LANE_DISPATCH, "session", BY).unwrap();
+    assert_eq!(unheld(&s.common, &s.env()).len(), 1);
+    assert_eq!(take_unread(&s.common), ["lane: check-7 red"]);
+    // answered while it waits
+    set(s.t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let _ = s.owe("lane: check-7 red");
+    assert_eq!(held(&s.common).len(), 1);
+    pool(&s.common, &[handed_in()]);
+    assert!(held(&s.common).is_empty());
 }

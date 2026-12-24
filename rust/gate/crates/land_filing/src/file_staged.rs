@@ -10,7 +10,7 @@
 //    tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
 //    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
-//    - changes to the files the coordinator keeps by hand (`l7r_lane::coordinator` lists them: a feature's `tasks.md`, `request.md` and
+//    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      `queue.txt`, the reviewer notes, the review ledger and a few more), and a new month file of the review ledger;
 //    - a plan.md whose only change is the sections `make task-add` wrote beside the boxes filed (`sections`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
@@ -42,7 +42,7 @@
 // Before the swap, the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip did not have
 // (`taken_ids`) and for the audit register's delta check against that tip ([`register`]), as a hand-in is. Either stops the filing,
 // `staging` unmoved and the clone untouched. So do the md-size bar, asked first ([`md_size`]), and the reviewer notes' coverage check,
-// asked after the hold-back ([`coverage`]). Each stop's words are [`stopped`]'s.
+// asked after the hold-back ([`coverage`]), and the checks of the whole tree the filing can trip ([`whole`]). Each stop's words are [`stopped`]'s.
 //
 // A replay the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand merge of `staging` in
 // the clone, or `make archive-split` for an archive path ([`archive_stop`]). The next run files a hand merge with `staging`'s tip as its
@@ -58,7 +58,7 @@ use std::path::Path;
 use l7r_base::builder_pool::Base;
 use l7r_gate_core::spec_dir;
 use l7r_gate_core::Reply;
-use l7r_lane::coordinator;
+use l7r_paths::coordinator;
 use l7r_records::features::archive;
 
 use super::branches::{self, short, Swap, STAGING};
@@ -77,13 +77,19 @@ enum Stop {
     Coverage(Vec<String>),
     // The audit register's delta check over what the filing would put on `staging`: its lines ([`register`]).
     Register(Vec<String>),
+    // A row of the landing's first pass that reads the whole tree, which the filing would turn red: its lines ([`whole`]).
+    Whole(Vec<String>),
 }
 
 impl Stop {
     // What stops the filing, a line each: a file no rule finishes, or a check's refusal.
     fn said(&self) -> &[String] {
         match self {
-            Self::Merge(v) | Self::Taken(v) | Self::Coverage(v) | Self::Register(v) => v,
+            Self::Merge(v)
+            | Self::Taken(v)
+            | Self::Coverage(v)
+            | Self::Register(v)
+            | Self::Whole(v) => v,
         }
     }
 }
@@ -596,6 +602,18 @@ fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Option<Stop>, String> {
     Ok((!unnamed.is_empty()).then_some(Stop::Register(unnamed)))
 }
 
+// What the landing's first pass would refuse of a move of `develop` from `from` to `to`, "" for nothing: the hold-back's own
+// reading ([`held::newly`]), the reviewer notes' check ([`coverage`]) and the checks of the whole tree ([`whole`]).
+pub(super) fn refused_on_develop(tree: &Path, from: &str, to: &str) -> Result<String, String> {
+    let mut why = coverage::refusals(tree, from, to)?;
+    why.extend(whole::brought_to_develop(tree, from, to)?);
+    let newly = held::newly(tree, from, to)?;
+    if !newly.is_empty() {
+        why.push(held::Held::said_all(&newly));
+    }
+    Ok(why.join("; "))
+}
+
 // Steps 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between the
 // commit and the swap. The tip `staging` now holds and how it got there, or what stops.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
@@ -654,6 +672,12 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 settled: String::new(),
             }));
         };
+        // asked of the commit `staging` takes, the held directories out of it
+        let refused = whole::brought(tree, &tip, &to)?;
+        if !refused.is_empty() {
+            onto(tree, &merged, head)?;
+            return Ok(Err(Stop::Whole(refused)));
+        }
         if let Some(seam) = between {
             seam();
         }
@@ -948,6 +972,7 @@ mod sections;
 mod settled;
 mod stopped;
 pub mod tick;
+mod whole;
 
 #[cfg(test)]
 mod tests;

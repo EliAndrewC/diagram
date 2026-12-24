@@ -3,7 +3,15 @@
   "citations": [
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.carried_kill"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
       "citation": "// PROCESS: CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.keep_alive"
     },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
@@ -21,6 +29,7 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "rust/guard/guide/03-guards.md",
     "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/whole/search/tests.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs",
     "tests/hooks/test-builder-pool-hooks.sh"
   ],
@@ -28,6 +37,10 @@
     {
       "file": "docs/process/CONTAINER_KILL_REFUSED/history.md",
       "name": "511 T37"
+    },
+    {
+      "file": "docs/process/CONTAINER_KILL_REFUSED/history.md",
+      "name": "511 T71"
     },
     {
       "file": "docs/process/CONTAINER_KILL_REFUSED/ident.json",
@@ -41,7 +54,15 @@
   "rules": [
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "rule": "CONTAINER_KILL_REFUSED.carried_kill"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
       "rule": "CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "rule": "CONTAINER_KILL_REFUSED.keep_alive"
     },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
@@ -50,6 +71,18 @@
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
       "rule": "CONTAINER_KILL_REFUSED.one_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/search/tests.rs",
+      "rule": "CONTAINER_KILL_REFUSED.carried_kill"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/search/tests.rs",
+      "rule": "CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/search/tests.rs",
+      "rule": "CONTAINER_KILL_REFUSED.keep_alive"
     },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs",
@@ -66,6 +99,10 @@
     {
       "file": "tests/hooks/test-builder-pool-hooks.sh",
       "rule": "CONTAINER_KILL_REFUSED.fallback_target"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
+      "rule": "CONTAINER_KILL_REFUSED.keep_alive"
     }
   ]
 }

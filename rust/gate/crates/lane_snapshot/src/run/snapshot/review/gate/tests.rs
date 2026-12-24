@@ -197,6 +197,7 @@ fn a_red_review_s_units_go_out_by_change() {
         n: 1,
         attempt: String::new(),
         units: Vec::new(),
+        reds: Vec::new(),
         one_pass: Vec::new(),
         verdict: Verdict::Unplaced,
         review: vec![

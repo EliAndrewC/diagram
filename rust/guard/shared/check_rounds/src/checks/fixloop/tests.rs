@@ -134,6 +134,42 @@ fn a_footnote_whose_fix_keeps_failing_is_held() {
     assert!(m.contains("@7"));
 }
 
+// A page whose count began under one feature is held and ruled there while another is active. Read in the active feature alone, the
+// ruled round is refused again, and the next hold takes a number already ruled.
+#[test]
+fn a_continue_in_the_unit_s_home_feature_lifts_the_hold_whatever_feature_is_active() {
+    let root = clone_at("fixloop-home");
+    let home = root.join("specs/451-home");
+    std::fs::create_dir_all(&home).unwrap();
+    let manifest = "unit: quote-check:0105#bath newfp\n";
+    let mut state = flagged(2);
+    state["round_home"] = json!({"quote-check|q:0105": "451-home"});
+    let msg = hold(&mut state, &root, "quote-check", manifest, 1.0);
+    assert!(msg.contains("round:quote-check|q:0105@3"));
+    let owed = super::arbiter::owed(&root);
+    assert_eq!(
+        owed["round:quote-check|q:0105@3"]["feature"],
+        json!("451-home")
+    );
+    std::fs::write(
+        home.join("arbiter.jsonl"),
+        "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"continue\"}\n{\"trigger\": \"round:quote-check|q:0105@7\", \"ruling\": \"accept\"}\n",
+    )
+    .unwrap();
+    assert_eq!(hold(&mut state, &root, "quote-check", manifest, 1.0), "");
+    assert_eq!(state["flags"]["0105#bath"]["n"], json!(1));
+    state["flags"]["0105#bath"]["n"] = json!(2);
+    let next = hold(&mut state, &root, "quote-check", manifest, 1.0);
+    assert!(next.contains("round:quote-check|q:0105@8"));
+    // a ruling filed under the active feature before the hold was filed at home still counts
+    std::fs::write(
+        root.join("specs/999-x/arbiter.jsonl"),
+        "{\"trigger\": \"round:quote-check|q:0105@8\", \"ruling\": \"continue\"}\n",
+    )
+    .unwrap();
+    assert_eq!(hold(&mut state, &root, "quote-check", manifest, 1.0), "");
+}
+
 // `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
 // hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {

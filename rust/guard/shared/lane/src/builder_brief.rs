@@ -21,7 +21,7 @@ pub const MARKER: &str = "BUILDER-BRIEF";
 pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", FIXUP];
 // The kind of the one builder that mends a red batch. It is briefed only for the lane's `fixup` repair entry (`make builder-brief ...
 // KIND=fixup REPAIR=r<n>`). Its tree is handed out at the batch as carried (`refs/l7r/batch/<id>`), and its hand-in is one commit moved
-// onto that ref. No line of a queue names this kind (`builder_queue::KINDS`).
+// onto that ref. No line of a queue names this kind (`queue_line::KINDS`).
 pub const FIXUP: &str = "fixup";
 // The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
 // off unfinished steps up, 52% at four or more jobs against 16 to 22% at one to three.

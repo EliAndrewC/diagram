@@ -50,7 +50,7 @@ pub(super) fn left(hand: &Hand, message: String) -> Result<(String, String), Str
         let text = open_text(&dir).unwrap_or_default();
         let line = line_of(&text, id).unwrap_or_default();
         let converts = procedure::of(line) == Some(Ok(CONVERSION.to_owned()));
-        let ident = l7r_gate_plan::plan::ident_of(line).filter(|_| converts);
+        let ident = l7r_gate_plan_procedure::procedure::ident_of(line).filter(|_| converts);
         let Some(ident) = ident else { continue };
         if l7r_gate_plan::plan::procedure_gate_in(&dir, &hand.tree, None, id).0 {
             continue;

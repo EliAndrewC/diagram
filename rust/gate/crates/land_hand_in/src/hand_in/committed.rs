@@ -37,6 +37,8 @@ struct Made {
     sha: String,
     ticked: String,
     tick_only: Vec<String>,
+    // The tasks its tick closed, each its feature and id; none for a build half.
+    done: Vec<(String, String)>,
 }
 
 // Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept. `began` is when
@@ -183,6 +185,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
         sha,
         ticked,
         tick_only,
+        done: own_tick::closed(hand.f, message),
     }))
 }
 
@@ -209,6 +212,10 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     let mut kept = hand.f.kept(sha, Some(staged::word(hand.f, hand.knob)));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();
+    // a task done gives up its place among the first of the priority
+    let off = common
+        .filter(|_| kept.code == 0)
+        .map_or_else(String::new, |c| own_tick::off_the_list(&c, &made.done));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
     let direct = landed_direct(hand, sha, &made.tick_only, onto && kept.code == 0)?;
@@ -223,7 +230,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{off}{}{}",
         made.ticked,
         direct.unwrap_or_default(),
         kept.stdout

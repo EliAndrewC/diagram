@@ -174,6 +174,10 @@ pub fn cli(stdin: &str) -> Reply {
         Command::new(&gate)
             .args(["lane", "watchdog"])
             .current_dir(&tree)
+            // develop's shared tools, no build: from 3:52 PM ET on 2026-12-23 each turn's start stood in line for a compile of the
+            // tree's own tools, and the GM's status line read "watchdog down"
+            .env("L7R_GATE_TOOLS", "1")
+            .env("L7R_GATE_STALE_OK", "1")
             .env("CLAUDE_CODE_SESSION_ID", field(&input, "session_id"))
             .stdin(Stdio::null())
             .stderr(Stdio::null())

@@ -405,6 +405,16 @@ const MARK: &str = "derived_unchecked";
 // What `MARK` says.
 pub(super) const MARKED: &str = "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all";
 
+// The ident whose `refs.json` a problem of [`stale`] says to write, none for any other problem.
+pub(super) fn rewritten(problem: &str) -> Option<&str> {
+    let (_, name) = problem.split_once(REWRITE)?;
+    name.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .next()
+}
+
+// The command a problem of [`stale`] names, the ident after it.
+const REWRITE: &str = " it with make process-refs IDENT=";
+
 // A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. The contents of a `DERIVED`
 // list are not compared. Each is read from files outside the ident's directory, so any change touching one of those moves it: two
 // changes that are each correct alone would leave it stale once laid together in a batch, and correct work would be refused.
@@ -416,7 +426,7 @@ pub(super) const MARKED: &str = "citations, named_by and rules are derived from 
 pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
     let own = place(name);
     let Ok(stored) = std::fs::read_to_string(root.join(&own).join(FILE)) else {
-        problems.push(format!("{own} has no {FILE} - write it with make process-refs IDENT={name}: generated from the files, never by hand (483 plan D10)"));
+        problems.push(format!("{own} has no {FILE} - write{REWRITE}{name}: generated from the files, never by hand (483 plan D10)"));
         return;
     };
     let mut now = assemble(root, name, scan);
@@ -446,5 +456,5 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         [one] => format!("its {one}"),
         [head @ .., last] => format!("its {} and {last}", head.join(", ")),
     };
-    problems.push(format!("{own}{FILE} is stale, {lists} differing from what the files say now - rewrite it with make process-refs IDENT={name}, never by hand (483 plan D10)"));
+    problems.push(format!("{own}{FILE} is stale, {lists} differing from what the files say now - rewrite{REWRITE}{name}, never by hand (483 plan D10)"));
 }

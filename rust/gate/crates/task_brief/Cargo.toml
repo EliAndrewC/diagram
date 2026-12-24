@@ -9,22 +9,26 @@ publish = false
 # change there runs them again. No `specs/`: the research boxes' test over every `specs/*/tasks.md` moved to `checks` (477 T121), so a
 # tick or `make task-add` leaves this crate's kept result standing.
 [package.metadata.l7r]
-reads = ["Makefile"]
+reads = ["Makefile", "docs/process/procedures/", "scripts/container/builder/common.md"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only the Makefile moved, it alone
 # runs - 1 of 537 tests, 0.08 s against 54.7 s whole (2026-12-09). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
 # outside it is refused by `make rust-test` until it is named here.
 readers = [
   "builder_brief::tests::crate_checks::",
+  "builder_brief::tests::light::what_a_light_tree_is_sent_to_run_is_never_refused_there",
 ]
 
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
+l7r_gate_plan_procedure = { path = "../plan_procedure" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_tree = { path = "../task_tree" }
 l7r_base = { path = "../../../guard/shared/base" }
+# which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
+l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }

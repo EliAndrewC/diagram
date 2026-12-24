@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:39:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548856/R0000173/full/2400,/0/default.jpg",
+ "first": "b2/b25c4a143fa6/20261223T173944Z",
+ "gm_copies": [],
+ "keys": [
+  "shoshiki-shirabe-16-ndl-2548856"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "b2/b25c4a143fa6/20261223T173944Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "cd581b2cdf033f457837b974f60746cbf5d5431643896c9338c099d13ba282c3",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548856/R0000173/full/2400,/0/default.jpg"
+}

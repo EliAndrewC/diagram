@@ -23,6 +23,9 @@ use l7r_base::tool::ask_git_private;
 use crate::cohort::git as git_said;
 use crate::Reply;
 
+// The longest wait for one of the record's places, in seconds: 15 minutes, as `scripts/gates/entry-gate.sh`'s.
+// PROCESS: GUESS
+const RECORD_WAIT_S: &str = "900";
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
@@ -392,6 +395,8 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
         .arg(root)
         .current_dir(root);
     let mut record = make(tools, root, &["record", "CHECK=1"]);
+    // the wait for one of the record's places ends (511 T93): a landing's preflight waits with the lane held
+    record.env("L7R_RECORD_PLACES_MOST", RECORD_WAIT_S);
     for (cmd, what) in [
         (&mut record, "the record does not build"),
         (&mut pointers, "a research pointer does not resolve"),

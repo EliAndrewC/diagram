@@ -614,6 +614,18 @@ is "gate first: a long build takes no first token while a builder's gate build w
 kill "$wanting"; wait "$longw"
 is "gate first: and goes on once none does" done "$(cat "$TMP/long-ended" 2>/dev/null)"
 release
+# ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `l7r-rust first` answers for the tree, asked in
+# no pre-warm. Catches a prioritized builder's tool build waiting behind the others
+ASK="$TMP/ask"; mkdir -p "$ASK/good"
+printf '#!/bin/sh\necho "$1 $L7R_GATE_TREE" >> "%s/asked"\n[ "$1" = first ]\n' "$ASK" > "$ASK/good/l7r-rust"; chmod +x "$ASK/good/l7r-rust"
+goes_first() { ( . "$C/scripts/hooks/lib/build-slot.sh"; L7R_TOOLS_DIR=$ASK build_slot_critical_of "$1" "$2"; _build_slot_gate "$SLOTS" "$1" "$3" tool-build && echo first || echo no ); }
+is "first: a prioritized tree's guard build goes first" first "$(goes_first "$C" x l7r-guard)"
+is "first: it is asked of the tree" "first $C" "$(grep first "$ASK/asked")"
+is "first: a pre-warm's does not" no "$(goes_first "$C" prewarm l7r-guard)"
+echo off > "$SLOTS/gate-first"
+is "first: backed out with the gate build's" no "$(goes_first "$C" x l7r-guard)"; rm -f "$SLOTS/gate-first"
+printf '#!/bin/sh\nexit 1\n' > "$ASK/good/l7r-rust"
+is "first: a tree of no prioritized task's guard build does not" no "$(goes_first "$C" x l7r-guard)"
 release; fresh; hold token-4 token-5 token-6 token-7
 out=$(L7R_BUILD_SLOT_NOTICE=100000 timeout 2 env -u L7R_BUILD_TOKENS_EXPRESS "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null)
 has "tokens: a waiter's line says which tokens it means" "all 4 of the 8 that it may start on held (477 T707): tree (pid " "$out"
@@ -777,7 +789,7 @@ held_build 0 x
 is "an awaited repair: critical-0 taken with both wide slots held" critical "$(taken)"
 is "an awaited repair: asked of this tree" "critical $C" "$(last "$ASKED")"
 held_build 1 x
-is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(last "$ASKED")"
+is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(head -n 1 "$ASKED")"
 held_build 2 x
 is "a build too old to know the word: critical-0 never taken" none "$(taken)"
 held_build 0 rust prewarm --since x

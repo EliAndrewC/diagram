@@ -17,7 +17,6 @@ l7r_gate_task_base = { path = "../task_base" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_queue = { path = "../../../guard/shared/queue" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 
@@ -39,10 +38,5 @@ workspace = true
 # the append-only rows' merge rules are read of the tree's .gitattributes (477 T565); the notes are no longer read (501 T26, RN-225)
 [package.metadata.l7r]
 reads = [".gitattributes"]
-# The tests that read the tree, run by `make builder-checks` whatever the change reaches (`rustc/reaching.rs`): the ledger's readers are
-# pinned over every source under `rust/`, which no call leads to, so a reader added went red at the correctness tier alone (check-3124,
-# check-3579; 500 T97 repair r693). `rust/` is no declared read: it would move this crate's coverage on every Rust change.
-readers = [
-  "carry::tests::appended::",
-  "eject_revert::tests::ledger_readers::",
-]
+# the tests that read the tree, run by `make builder-checks` whatever the change reaches (`rustc/reaching.rs`)
+readers = ["carry::tests::appended::"]

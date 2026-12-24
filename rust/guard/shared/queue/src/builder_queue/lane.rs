@@ -16,28 +16,6 @@ use super::{Entry, Facts};
 // What a lane wait's id resolves to: the batch, and its state; none where the log names no such batch.
 pub type Resolved = Option<(String, BatchState)>;
 
-// A lane wait's word: `lane:<id>`, the id of ASCII letters, digits and `-`.
-pub(super) fn is_word(w: &str) -> bool {
-    w.strip_prefix("lane:").is_some_and(|id| {
-        !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-    })
-}
-
-// A line's lane waits' ids, from its `waits=` words.
-pub(super) fn of(waits: &[String]) -> Vec<String> {
-    waits
-        .iter()
-        .filter(|w| is_word(w))
-        .filter_map(|w| w.strip_prefix("lane:"))
-        .map(str::to_owned)
-        .collect()
-}
-
-// The entry's lane waits as its line writes them.
-pub(super) fn words(e: &Entry) -> impl Iterator<Item = String> + '_ {
-    e.lane.iter().map(|id| format!("lane:{id}"))
-}
-
 // The batch `id` names - one of `batches` (the lane's log's, [`l7r_lane::lane_log::batches`]) by its own id, or a repair entry of
 // `repairs` by its `batch` - and that batch's state; none where the log forms no such batch.
 #[must_use]

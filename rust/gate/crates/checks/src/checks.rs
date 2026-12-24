@@ -20,6 +20,7 @@ mod file_scale;
 mod gm_attributions;
 mod guard_deps;
 mod house_style_delta;
+mod ledger_readers;
 mod md_size;
 mod measurement_doc;
 mod partial_citations;
@@ -31,8 +32,12 @@ mod run_plausible;
 mod rust_tooling;
 mod spec_figures;
 mod spec_lint;
+mod spec_rows;
 mod stale_dirs;
 mod tool_signals;
+
+pub use spec_lint::introduced;
+pub use spec_rows::{brought as spec_rows_brought, RECORD_READ as SPEC_ROWS_RECORD};
 
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
@@ -84,6 +89,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("research-pointers") => (research_pointers::USAGE_LOG_TOOL, research_pointers::cli(rest)),
         Some("house-style-delta") => (house_style_delta::USAGE_LOG_TOOL, house_style_delta::cli(rest)),
         Some("comment-form") => (comment_form::USAGE_LOG_TOOL, comment_form::cli(rest)),
+        Some("ledger-readers") => (ledger_readers::USAGE_LOG_TOOL, ledger_readers::cli(rest, root)),
         Some("measurement-doc") => (measurement_doc::USAGE_LOG_TOOL, measurement_doc::cli(rest, &measurement_doc::NAMED)),
         Some("conflict") => (conflict::USAGE_LOG_TOOL, conflict::cli(rest)),
         Some("spec-lint") => (spec_lint::USAGE_LOG_TOOL, spec_lint::cli(rest)),
@@ -114,7 +120,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
     };
     timed(
         root,

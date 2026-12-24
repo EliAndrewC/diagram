@@ -471,6 +471,23 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let held: Vec<_> = r.passed.iter().filter(|p| p.name == "451 T3").collect();
     assert_eq!(held.len(), 1);
     assert!(held[0].why.contains("a round-two pick"), "{}", held[0].why);
+    assert_eq!(policy::passed::gm_held(&r.passed), 1);
+    // Held until a time ahead, it is passed over with that time and waits on no go; once the time has come it is offered again
+    let until = |t: Option<u64>| {
+        let names = ["451 T3".to_owned()];
+        l7r_lane::pool_hold::set_until(&common, &names, ("the samples' days", "t"), t).unwrap();
+        policy::ranked(&clone, "")
+    };
+    let r = until(Some(32_472_144_000));
+    let why = r.passed.iter().find(|p| p.name == "451 T3");
+    assert_eq!(
+        why.map(|p| p.why.as_str()),
+        Some("held until 2999-01-01T00:00:00Z, make pool-hold (the samples' days; it lifts itself then, make pool-hold CLEAR=1 before)")
+    );
+    assert_eq!(policy::passed::gm_held(&r.passed), 0);
+    let r = until(Some(1));
+    assert!(r.passed.iter().all(|p| p.name != "451 T3"));
+    assert_eq!(tasks(&idle(&clone, 3)).0, "451 T3");
     let _ = dir;
 }
 

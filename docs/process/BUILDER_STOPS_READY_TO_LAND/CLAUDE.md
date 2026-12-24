@@ -7,10 +7,11 @@ Judged at an agent's `SubagentStop`; a held agent keeps working.
 - `not_ready_held`: a builder briefed for a started, open task is held while its plan section has no current CLEAR verdict, or
   a found-and-left deferral in it names no filed open task. Instead: `make decide F= T=`, the review it prints, `make task-add`.
 
-**`not_ready_held` stands aside**, asking nothing:
+**`not_ready_held` stands aside**:
 
 - `builder_tier_only`: past review-tier `builder`;
-- `review_replaced`: for a task whose procedure, or whose answered filing checklist, takes the plan review's place;
+- `review_replaced`: asking nothing, for a task whose procedure takes the plan review's place; an answered filing checklist
+  lifts the review alone, its deferrals held until filed;
 - `review_awaited`: while a plan review the builder launched is out; its notification wakes the builder, judged again then;
 - `gate_unanswered`: when the gate gives no answer within `ASK_LIMIT`, 40 s (a GUESS).
 

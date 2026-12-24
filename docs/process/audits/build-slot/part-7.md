@@ -72,3 +72,89 @@ trees there was room and little to gain: 5.3 minutes against 6.7. Nine hours a r
 Price: the waits stay, 18.1 minutes a tree-hour on 2026-12-23. What reopens it: a containers' cap over 10 GiB that stays, a cap on what one tree may
 take (501 T24; the 99th percentile of the trees' peaks is 3.52 GiB), or fewer than 7.5 trees held with waits over 11 minutes a tree-hour (GUESS). The
 count is a setting (`L7R_BUILD_TOKENS` where the builders are started), so a trial needs no build. Judge it by `read.py` there.
+
+## No cap on the linkers at once (502 T29)
+
+Declined 2026-12-23, on `docs/records/measurements/2026-12-23/502-t29-linker-cap/results.md`. On 2026-12-22 one build had six or seven linkers
+open, waiting on the disk. A cap of 2, 3 or 4 was tried through a stand-in `cc` before any was built, to be kept only if builds were no slower.
+
+- Nineteen links replayed, eight wanted at once, ran no faster at the median under any cap, and with a cold cache at 2 took 16.0 s against 6.7.
+- In nine real builds of twelve crates' tests no two links ran together, so the cap never acted. Over 17 minutes of every tree's builds, two or
+  more linkers were open in 10 of 970 looks.
+- It would save about a third of a GiB of the linkers' own memory at 2, while eight want to link; the rest they hold is file pages.
+- A rustc keeps its token while it links, so the tokens bound the linkers already, and a link held back leaves its token idle.
+
+The runs were few and the machine loaded, and no build with overlapping links was timed: this says no gain was seen, not what a cap costs.
+Reopen it if a day's looks by that record's `sample.sh` show five or more linkers open in one look of a hundred (GUESS).
+
+`BASE_MIB` was fitted again and left at 3.83 GiB. The samples since the waiting tools gave their memory back (502 T26) give 7.31, mostly
+extrapolated, and it moves by 5 GiB between days. At that figure one token would fit where eight stand, and the count is not lowered to meet it.
+
+## The tool store keeps by last use (501 T19)
+
+Adopted 2026-12-23, on `docs/records/measurements/2026-12-23/501-t19-tool-keep/results.md`. `tool_store_prune` kept a program's 12 most
+recently used builds, so on a busy day it removed builds that were asked for again the same day: 32 rebuilds in 3.44 days, 4,073 s. It now
+keeps every build used in the last 8 hours, up to 64 a program, and a program's newest 6 whatever their age. Replayed on the same log, that
+avoids all 32. A count that does the same is 73, at 14.1 GB.
+
+Price: 7.8 GB at the busiest, against 3.5. All three values are guesses, fitted to those 32 rebuilds. One line sets them for every
+tree at once, with no commit: `echo '6 8 64' > ~/.cache/l7r-tools/store/keep` (the newest, the hours, the most). A tree prunes by its own copy of the script, so the rule holds in full only once
+every tree has this commit. Falsifier, read by that record's `keep.py` over the days after: more than two rebuilds a day of a key kept
+before, or the store past 12 GB.
+
+## A prioritized task's build, on the gate-first mark (511 T22)
+
+A long build of a tree held by one of the first 8 names of `make prioritize`'s list takes its first token ahead of every other long build:
+it marks its wait on `token-want-gate`, as a builder's gate build does, does not give way to that mark, and stands in a line of tickets of
+its own (`slot/first.rs`). So does each tool build of such a tree (`build-slot.sh`, asked of `l7r-rust first`). It takes none kept for
+promotion, gives way to critical and short builds, marks no wait for a further token, and the pre-warm never does it.
+
+**No class of its own.** While `let-first.py` paused other builds for prioritized ones, 494 waits of prioritized trees ran 10,750 s, and only
+30 of them (3,965 s) found another builder's build in line to hold back; the rest waited on builds already running
+(`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`). One mark more would have moved nothing else.
+
+**Back-out**: `echo off > ~/.cache/l7r-build-slots/gate-first`, which turns the gate build's off with it.
+
+## A request's builds in one wait (the GM's expedited route, 2026-12-23)
+
+Adopted 2026-12-23; it replaces 494 T92's decline ([part-4.md](part-4.md)) for every `test` run. `make builder-checks CRATE="a b c"` built the
+test programs of its changed crates one cargo call each, and each call stood in line for a compiler again. 516 T19's request of 19:09Z made
+12 calls in 62.5 minutes, 46 of them waiting. Over the builder tasks of 19:00Z to 22:10Z, waits after a request's first came to at most 146
+of 253 minutes. The join of 497 T67 served dependents and promotions alone (`joins` in `rustc/kept/joined.rs`): a builder's own crates were
+left out so that those told alone kept the short lane.
+
+T92's reason holds for few of these builds. From 12:00Z to 22:10Z that day, builders' and `rust-test`'s one-crate builds were 241 told wide,
+846 minutes waiting, and 192 told alone, 147 minutes: 211 s and 46 s each. A joined one waited 198 s. So:
+
+- What a run owes is joined, one call a family, whoever asks. The crates that run whole, those with a part and those only compiled are one run
+  now, where `--reaching` made up to three.
+- **The place is kept from one build of the run to the next** (`rustc/slot/stay.rs`, `rustc/once.rs`): the second family's call, the compile
+  beside the tests, a crate alone in its family, and each crate's own build after a joined one was red. It is let go before any test runs and
+  before the asks that compile nothing.
+- **It is given up where a critical build waits** for a slot or a token, as it was at every build before, and the run stands in line again.
+- Up to eight crates, all told alone, are not joined (`SHORT` in `once.rs`, a GUESS): they build in turn on one place in the short lane.
+  The first build of this had three. Its run over four such crates was joined, waited 134 s in the common line and took 170 s, where
+  develop's tool took 11 s.
+
+Measured the same evening on a busy machine, a small edit each time, develop's tool and then this one (compiling cargo calls, waits):
+
+| request | before | after |
+|---|---|---|
+| four crates over three changed ones, two tested and two only compiled | 3 calls, 3 waits, 348 s of 415 | 2 calls, 1 wait, 68 s of 150 |
+| a changed crate and three built on it | 4 calls, 1 wait, 160 s of 185 | 1 call, 1 wait, 37 s |
+| four crates told alone, of both families | 4 calls, 4 lane places | 4 calls, 1 lane place, 1 wait of 26 s |
+
+A first run of the last in a new build directory, all told wide, made 4 calls and 4 waits with develop's tool, 456 s of 629. With a type
+error in one of the second's crates the run named that crate alone; it waited twice, since a critical build took the kept place.
+
+A red joined build still names no crate; each crate's own build after it does, now with no wait unless a critical build is given the
+place. 516 T03's request of 20:50Z made 21 calls that way in 31.3 minutes, 27.2 of them waiting. Critical builds take their own slot and
+tokens as before, and a promotion still tests its first family while the second builds, so it waits once a family.
+
+Not taken: joining the two families in one call, since the guard's dev-dependencies turn on features of the shared crates (T67), and
+`tests/joined.rs` holds that no call names both; a fresh run (`FRESH=1`), which reads no kept key and still builds crate by crate; and
+going on past a red crate, which was not tried for test builds.
+
+Price: a run holds its place for all its builds together, so another tree's wait can be longer at one time, and up to eight short builds
+follow each other on a lane place. Falsifier: over a day with this in the trees' tools, a run's second `slot-wait` for a token, not on the
+critical path, not after a place told short and with no critical build then waiting, or the waits of builds told alone more than half up on 46 s.

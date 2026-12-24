@@ -6,15 +6,16 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog.rs cites it: the watchdog wakes an idle session naming a free tree's pick"},
     {"kind": "tool", "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"},
-    {"kind": "tool", "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: the queue file, each entry's state and the idle rule"},
+    {"kind": "tool", "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: each entry's state and the idle rule"},
+    {"kind": "tool", "what": "rust/guard/shared/lane/src/queue_line.rs cites it: the queue file's one format"},
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"}
   ],
   "self_assessment": [{"kind": "tool", "what": "make watchdog-report judges the watchdog's pick wakes (the share the session acted on), and the held Stops and what followed each, 2026-12-10 to 2026-12-17, are recorded under measurements/results/2026-12-17T02-45-00Z/"}],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs", "why": "the one repair opened where develop's shared tools do not build (the GM, 2026-12-23), docs/process/worktrees/part-4.md's; the run list hands it out as any owed repair, and no rule of this card is asserted"},
     {"tests": "tests/hooks/test-pool-idle-hooks.sh::a second make watchdog is not refused, got rc=$RC: $OUT", "why": "a hand start of make watchdog beside a running one refused (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
     {"tests": "tests/hooks/test-pool-idle-hooks.sh::make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT", "why": "make watchdog-stop passing beside a running watchdog (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs::the_session_is_restarted_only_where_the_record_says_on", "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"},
-    {"tests": "rust/guard/shared/queue/src/builder_queue/tests.rs::the_settled_count_is_the_knob_s_default_and_the_pool_s_cap", "why": "the settled builder count, its knob's default and the pool's cap held equal (461 T161), which is MEASURED_MAX_BUILDERS's; no rule of this card"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs", "why": "the correctness tier's repair builder started, joined, restarted and reaped, the lane's own dispatch and no run list; the two that assert runner_dispatches say so in their comments"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_environment_names_nothing_but_the_program_and_the_shell", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs::the_prompt_marker_and_brief_are_the_tier_s_own", "why": "the correctness tier's own repair builder started (468 T98), not the run list's that runner_dispatches states; no rule of this card"},

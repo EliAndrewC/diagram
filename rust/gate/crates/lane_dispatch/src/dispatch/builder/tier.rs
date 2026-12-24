@@ -26,6 +26,11 @@
 // joined line rides its line (moved, its pid, tree, brief and [`AGENT`]). The entry is answered task by task, so it stays open
 // for the joined task once that builder hands in its own, and [`wake`] then says so.
 //
+// Memory is asked before a repair's builder is started, as before any other's (`crate::dispatch::run::room`). With no room the line
+// is written moved, saying why, with no tree and its words as they stood under [`HELD`]: the runner still owns the repair, so no
+// session is woken and no pick offers it. The handouts' sweep briefs it once there is room, ahead of any new pick ([`unheld`]). A
+// builder restarted for a joined ejection asks none, since it takes the place of the one just stopped.
+//
 // DECISION: three lines start no builder here. An ejection attached to a develop red's repair already filed stays the session's,
 // since that repair's builder may be running on a brief that did not name this change. A change the tripwire holds has no repair;
 // it is the round arbiter's. A red the tier cannot eject has none either (`red/stuck.rs`).
@@ -39,7 +44,7 @@ use serde_json::{json, Value};
 
 use super::{send_as, Built, CLAIMED, FIELD};
 use crate::dispatch::reap::{answered, ran_out, Sweep, RAN_OUT, REAP};
-use crate::dispatch::run::one_path;
+use crate::dispatch::run::{self, one_path};
 use crate::dispatch::{DISPATCH, WOKE};
 use crate::log;
 use crate::moves;
@@ -58,6 +63,9 @@ pub fn brief_of(common: &Path, repair: &str) -> Option<String> {
         .find(|r| r.id == repair)
         .map(|r| r.command())
 }
+
+// The field of an `owed` line whose repair waits for memory: the line's words as they stood before the wait was said.
+pub const HELD: &str = "held_line";
 
 // The environment marker of repair `repair`'s builder, snapshot `id`'s: one snapshot may eject (and file) more than one, and the
 // marker names its output file too.
@@ -89,6 +97,20 @@ pub fn owe(
     env: &dyn Fn(&str) -> Option<String>,
     fields: &Value,
 ) -> Result<Option<Built>, String> {
+    // one repair is dispatched by one path: its turn is held until its line is written, and a builder the run list started on it
+    // is left alone
+    let repair = fields["repair"].as_str().unwrap_or_default();
+    let turn = one_path::turn(common, repair, one_path::WAIT_S);
+    owe_in(common, env, fields, turn.as_ref())
+}
+
+// [`owe`] under the repair's `turn`, none where another path held it past its wait.
+fn owe_in(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    fields: &Value,
+    turn: Option<&one_path::Turn>,
+) -> Result<Option<Built>, String> {
     let mut v = json!({ "tier": TIER });
     for (k, x) in fields.as_object().into_iter().flatten() {
         v[k] = x.clone();
@@ -96,15 +118,13 @@ pub fn owe(
     let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
     let (id, repair, mut line) = (text("id"), text("repair"), text("line"));
     let proc = Path::new("/proc");
-    // one repair is dispatched by one path: its turn is held until its line is written, and a builder the run list started on it
-    // is left alone
-    let turn = one_path::turn(common, &repair, one_path::WAIT_S);
     if let Some(d) = one_path::at_work(common, proc, &repair) {
         one_path::yielded(&mut v, &d);
         let now = l7r_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &v)?;
         return Ok(None);
     }
+    let mut fresh = false;
     match joined(common, proc, &repair) {
         // a joined repair whose builder hands in starts no second one: its line rides that builder's, waking no session
         Join::Rides(running) => {
@@ -129,14 +149,20 @@ pub fn owe(
             );
             v["line"] = json!(line);
         }
-        Join::Fresh => {}
+        Join::Fresh => fresh = true,
     }
     let cmd = (!repair.is_empty() && l7r_lane::tiers::runner_dispatches(common))
         .then(|| brief_of(common, &repair))
         .flatten();
+    if fresh && cmd.is_some() && !run::room(common, env) {
+        hold(&mut v, &line);
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &v)?;
+        return Ok(None);
+    }
     let sent = cmd.as_deref().map_or(Err(None), |c| {
         // while its brief is under way, the tree it makes ready stays outside the builder count until this line is written
-        if let Some(t) = &turn {
+        if let Some(t) = turn {
             t.briefs();
         }
         send_as(common, env, &marker(&id, &repair), c, |block| {
@@ -169,8 +195,61 @@ pub fn owe(
     Ok(built)
 }
 
-// The last `owed` line of each repair of the tier's under `common` whose builder the runner started (moved, its [`FIELD`]).
-fn started(common: &Path) -> Vec<Value> {
+// Marks the `owed` line `v`, its words `line`, as a repair that waits for memory (see the module's comment).
+fn hold(v: &mut Value, line: &str) {
+    v[HELD] = json!(line);
+    v[MOVED] = json!(true);
+    v["line"] = json!(format!(
+        "{line} - no builder started: the container has no room in memory for one more (start-room-mib, start-stall-pct of make tiers); the runner briefs it once there is, ahead of any new pick"
+    ));
+}
+
+// The last `owed` line of each repair of the tier's under `common` that waits for memory ([`HELD`]) and is still open.
+#[must_use]
+pub fn held(common: &Path) -> Vec<Value> {
+    let mut lines = last_owed(common);
+    lines.retain(|l| l[HELD].is_string());
+    // the entries read only where a repair waits
+    if lines.is_empty() {
+        return lines;
+    }
+    let open = repairs::open(common);
+    lines.retain(|l| open.iter().any(|r| l["repair"] == r.id.as_str()));
+    lines
+}
+
+// Briefs each repair that waits for memory ([`held`]) while there is room, on its line as it stood and under its repair's turn
+// ([`super::claimed`]), so that a joined ejection the tier's step owes meanwhile starts no second builder. Where the session has
+// come to dispatch the builders, the line is written again as the session's, whatever the room. None is briefed under a wind-down;
+// the first sweep after its release goes on. Returns the `owed` lines written.
+#[must_use]
+pub fn unheld(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value> {
+    let mut made = Vec::new();
+    if l7r_lane::lane_hold::winding(common).is_some() {
+        return made;
+    }
+    for l in held(common) {
+        if l7r_lane::tiers::runner_dispatches(common) && !run::room(common, env) {
+            break;
+        }
+        let Some(turn) = super::claimed(common, &l, &|| held(common)) else {
+            continue;
+        };
+        let mut m = l.as_object().cloned().unwrap_or_default();
+        for k in ["utc", "event", MOVED, HELD] {
+            m.remove(k);
+        }
+        m.insert("line".to_owned(), l[HELD].clone());
+        if owe_in(common, env, &Value::Object(m), Some(&turn)).is_ok() {
+            let now = last_owed(common);
+            made.extend(now.into_iter().find(|x| x["repair"] == l["repair"]));
+        }
+    }
+    made
+}
+
+// The last `owed` line of each repair of the tier's under `common`.
+fn last_owed(common: &Path) -> Vec<Value> {
     let mut last: BTreeMap<String, Value> = BTreeMap::new();
     for l in log::read(common)
         .iter()
@@ -180,9 +259,14 @@ fn started(common: &Path) -> Vec<Value> {
             last.insert(r.to_owned(), l.clone());
         }
     }
-    last.into_values()
-        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
-        .collect()
+    last.into_values().collect()
+}
+
+// Those of [`last_owed`] whose builder the runner started (moved, its [`FIELD`]).
+fn started(common: &Path) -> Vec<Value> {
+    let mut lines = last_owed(common);
+    lines.retain(|l| l[MOVED] == true && l[FIELD].is_string());
+    lines
 }
 
 // The last `owed` line of repair `repair` whose builder the runner started and which still lives (`proc`), which a later ejection

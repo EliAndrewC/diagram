@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# test-l7r-gate.7.sh - the seventh shard of l7r-gate.sh's suite: A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656;
-# `rust/gate/crates/task_base/src/paperwork_tree.rs`). A scratch checkout in the new shape - the coordinator's tree under its `.worktrees/`,
+# test-l7r-gate.7.sh - the seventh shard of l7r-gate.sh's suite: A PAPERWORK DISPATCH'S TREE RUNS THE KEPT SHARED BUILD
+# (`rust/gate/crates/task_base/src/paperwork_tree.rs`). A scratch checkout in the new shape - the coordinator's tree under its `.worktrees/`,
 # the registry naming it - with a paperwork tree beside it (its own git directory holding the mark `l7r-paperwork`) and a hand tree
-# with no mark: the marked tree's `l7r-gate` is the coordinator's build, run unbuilt with the tree as its own; the unmarked tree, and
-# the marked one once the coordinator's build is gone, run their own.
+# with no mark: the marked tree's `l7r-gate` is the kept shared build though the coordinator's stands beside it, run unbuilt with the
+# tree as its own; with none kept, the coordinator's, which the run says; the unmarked tree, and the marked one with neither, their own.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -34,9 +34,28 @@ built() { # <target> <whose>
 export L7R_GATE_TARGETS="$TMP/targets"
 built "$TMP/targets/coordinator" coordinator
 
-is "a paperwork tree runs the coordinator's build, the tree its own" "coordinator $P --version" \
-  "$("$P/scripts/gates/l7r-gate.sh" --version 2>&1)"
-is "and its l7r-rust too" "coordinator $P test" "$("$P/scripts/gates/l7r-gate.sh" rust test 2>&1)"
+# no shared build kept: the coordinator's, and one line says whose build it is and its age
+is "a paperwork tree with no kept build runs the coordinator's, the tree its own" "coordinator $P --version" \
+  "$("$P/scripts/gates/l7r-gate.sh" --version 2>/dev/null)"
+is "and its l7r-rust too" "coordinator $P test" "$("$P/scripts/gates/l7r-gate.sh" rust test 2>/dev/null)"
+built_at=$(date -u -r "$TMP/targets/coordinator/tool/l7r-gate" +%FT%TZ)
+is "and it says so" "l7r-gate: no shared l7r-gate is kept: paperwork-spec-cycle-481 runs the coordinator's, built $built_at, which may lack what landed since" \
+  "$("$P/scripts/gates/l7r-gate.sh" --version 2>&1 >/dev/null)"
+is "a hook's query says nothing" "" "$(L7R_GATE_HOOK=1 "$P/scripts/gates/l7r-gate.sh" --version 2>&1 >/dev/null)"
+# a shared build kept, the coordinator's still there
+T="$TMP/tools"; sha=$(git -C "$M" rev-parse HEAD); mkdir -p "$T/good.$sha"
+for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "kept $L7R_GATE_TREE $*"\n' > "$T/good.$sha/$b"; chmod +x "$T/good.$sha/$b"; done
+echo "$sha" > "$T/good.$sha/commit"; echo "$C" > "$T/good.$sha/clone"; ln -s "good.$sha" "$T/good"; echo "$C" > "$T/on"
+mkdir -p "$C/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$C/docs/settings/switches.json"
+git -C "$M" branch -q develop
+kept() { L7R_TOOLS_DIR="$T" "$P/scripts/gates/l7r-gate.sh" "$@" 2>&1; }
+is "a paperwork tree runs the kept shared build, not the coordinator's" "kept $P --version" "$(kept --version)"
+is "and its l7r-rust, and nothing said" "kept $P test" "$(kept rust test)"
+is "the match is kept in the tree's own git directory" 1 "$(ls -d "$(git -C "$P" rev-parse --absolute-git-dir)"/.tools-same.l7r-gate | wc -l)"
+is "named where the fresh one is asked" "$T/good.$sha/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 kept)"
+echo b >> "$P/rust/gate/lib.rs"
+is "its sources match no kept build: develop's good one" "kept $P --version" "$(kept --version)"
+git -C "$P" checkout -q -- rust
 # the unmarked tree, its own target a built binary: its own
 built "$TMP/own-u" own
 is "a hand tree with no mark runs its own build" "own $U --version" \
@@ -44,6 +63,6 @@ is "a hand tree with no mark runs its own build" "own $U --version" \
 # the coordinator's build gone: the marked tree's own
 rm -rf "$TMP/targets/coordinator"
 built "$TMP/own-p" own
-is "a paperwork tree with no coordinator's build runs its own" "own $P --version" \
+is "a paperwork tree with neither runs its own" "own $P --version" \
   "$(L7R_GATE_TARGET="$TMP/own-p" "$P/scripts/gates/l7r-gate.sh" --version 2>&1)"
 exit "$FAILED"

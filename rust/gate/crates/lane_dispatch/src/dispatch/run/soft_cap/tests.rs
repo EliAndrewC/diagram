@@ -154,7 +154,12 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     let dir = t.path().join("caps");
     std::fs::create_dir_all(&dir).unwrap();
     let caps = dir.to_string_lossy().into_owned();
-    let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
+    let home = t.path().to_string_lossy().into_owned();
+    let env = move |k: &str| match k {
+        "USAGE_CAP_DIR" => Some(caps.clone()),
+        "HOME" => Some(home.clone()),
+        _ => None,
+    };
     let now = "2026-12-20T12:00:00Z";
     let resets = l7r_base::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
@@ -167,7 +172,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
         crate::dispatch::run::tests::BY,
     )
     .unwrap();
-    let secrets = crate::dispatch::account::path(&common);
+    let secrets = crate::dispatch::account::path(&env).unwrap();
     std::fs::create_dir_all(secrets.parent().unwrap()).unwrap();
     let keys = |budget: u32| {
         format!(

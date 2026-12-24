@@ -60,13 +60,14 @@ fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
     stepped_while(w, step_name, crates, &|| {})
 }
 
-// [`stepped_over`], `meanwhile` run as `develop` is probed: after the snapshot is cut, before its red is owed.
+// [`stepped_over`], `meanwhile` run once, as `develop` is probed: after the snapshot is cut, before its red is owed.
 fn stepped_while(w: &World, step_name: &str, crates: &[&str], meanwhile: &dyn Fn()) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
     let t = |c: &str| tree(&w.common, c);
+    let probed = std::cell::Cell::new(false);
     let m = |tree: &Path, target: &str, attempt: &Path| {
-        if target == PROBE {
+        if target == PROBE && !probed.replace(true) {
             meanwhile();
         }
         make(w, (step_name, crates), tree, target, attempt)

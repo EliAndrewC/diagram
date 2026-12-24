@@ -63,10 +63,12 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
 }
 
 // Each directory of `docs/process/`: an ident where its name is of an ident's form, refused where another name holds an `ident.json`.
-// `cited` is the tree's citations, read once a run and handed in, since each new-layout ident's references need them.
+// `cited` is the tree's citations, read once a run and handed in, since each new-layout ident's references need them. With `only`
+// that ident alone is judged, the others read for what a citation of them is held to.
 pub(super) fn read(
     root: &Path,
     cited: &[super::cite::Citation],
+    only: Option<&str>,
     problems: &mut Vec<String>,
 ) -> BTreeMap<String, Ident> {
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
@@ -102,12 +104,20 @@ pub(super) fn read(
     // every new-layout ident's references read in one pass of the tree: a pass for each would grow with the number of idents
     let fresh: Vec<&str> = parsed
         .iter()
-        .filter(|(.., new)| *new)
+        .filter(|(n, .., new)| *new && only.is_none_or(|o| o == n))
         .map(|(n, ..)| n.as_str())
         .collect();
     let scan = super::refs::Scan::read(root, cited, &fresh);
     let judged = each(&parsed, |(name, v, dir, new)| {
         let mut problems = Vec::new();
+        if only.is_some_and(|o| o != name) {
+            let ident = Ident {
+                triggers: Vec::new(),
+                retired: retired(name, v, &known, &mut problems),
+                summary: super::summary::field(name, v, &mut problems),
+            };
+            return (name.clone(), ident, Vec::new());
+        }
         let ident = judged(root, (name, v, dir, *new), &known, &scan, &mut problems);
         (name.clone(), ident, problems)
     });

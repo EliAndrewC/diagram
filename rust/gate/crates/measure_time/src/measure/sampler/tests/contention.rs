@@ -50,7 +50,7 @@ fn the_loop_reads_the_others_steps_the_count_down_and_takes_its_step_away_at_its
     // the ceiling read from the tiers where no test names it: the coordinator's tree holds no record, so the default
     crate::layout_world::name_coordinator(&env.common, &dir.join("coordinator"));
     env.ceiling = None;
-    assert_eq!(env.ceiling(), l7r_queue::builder_queue::BUILDERS);
+    assert_eq!(env.ceiling(), l7r_lane::builder_auto::BUILDERS);
 }
 
 #[test]

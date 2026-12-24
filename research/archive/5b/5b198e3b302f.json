@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:52:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980476/R0000479/full/2400,/0/default.jpg",
+ "first": "5b/5b198e3b302f/20261223T175242Z",
+ "gm_copies": [],
+ "keys": [
+  "osaka-shi-shi-2-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "5b/5b198e3b302f/20261223T175242Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e742e7d86cc5b5442d8849cac91e647d2264169cb933b1754378059107d5a155",
+ "url": "https://dl.ndl.go.jp/api/iiif/980476/R0000479/full/2400,/0/default.jpg"
+}

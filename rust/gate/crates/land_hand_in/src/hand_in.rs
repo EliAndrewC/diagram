@@ -71,7 +71,7 @@ use l7r_lane::tiers;
 use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
-use super::carry::{resolve_all, Form};
+use super::carry::{relaid, resolve_all, Form};
 use super::unfinished::{git, git_dir, lines};
 use super::{Land, Pass};
 use crate::{must, REFS};
@@ -743,26 +743,23 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
         return Ok(Resumed::Refused(said(format!("hand-in: refused - nothing done: {scratch} stands (a hand-in's scratch commit, {}), but this tree did not leave it or is no longer on its base - its work is kept there: take what you need of it (`git show {scratch}`), then `git update-ref -d {scratch}` and run this again\n", Hand::short(&hand.sha)), 2)));
     }
     hand.base = base;
+    // the work as it was applied, in the features' new layout where the base has it; `hand.sha` stays the builder's
+    let laid = relaid::onto(&hand.tree, &hand.sha, "HEAD")?;
     let unmerged = lines(&git(&hand.tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
     let mut kept = lines(&std::fs::read_to_string(hand.file("resolved")).unwrap_or_default());
     if !unmerged.is_empty() {
-        match resolve_all(&hand.tree, &unmerged, &hand.sha, Form::NoCommit)? {
+        match resolve_all(&hand.tree, &unmerged, &laid, Form::NoCommit)? {
             Err(stops) => return Ok(Resumed::Ended(Applied::Conflict(stops))),
             Ok(paths) => kept.extend(paths),
         }
     }
     // each file whose change its resolver moved into another and named, held as a rule-resolved one
-    kept.extend(relocated::named(&hand.tree, &hand.sha, hand.named.moved)?);
+    kept.extend(relocated::named(&hand.tree, &laid, hand.named.moved)?);
     // each file of the work the round arbiter's ruling names as dropped, its change being the base's already
     let homes = waived::homes(hand.f);
-    kept.extend(waived::named(
-        &hand.tree,
-        &hand.sha,
-        &homes,
-        hand.named.ruled,
-    )?);
-    kept.extend(reverted::named(&hand.tree, &hand.sha, hand.named.reverted)?);
-    let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
+    kept.extend(waived::named(&hand.tree, &laid, &homes, hand.named.ruled)?);
+    kept.extend(reverted::named(&hand.tree, &laid, hand.named.reverted)?);
+    let end = ended(verified(&hand.tree, &laid, &kept)?, kept);
     Ok(Resumed::Ended(end))
 }
 

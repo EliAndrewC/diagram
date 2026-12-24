@@ -39,7 +39,7 @@ fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_
     // the host's io is never under 3% here, so the all-calm up never holds: the step comes back on its own reading
     let said = said.unwrap();
     assert!(
-        said.contains("builders 3 -> 4 (ceiling 4): a build-slot step given back (470 T62)"),
+        said.contains("builders 3 -> 4 (ceiling 4): a build-slot step given back"),
         "{said}"
     );
     let rec = builder_auto::record(&common).unwrap();
@@ -70,12 +70,12 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     // the all-calm up does not hold (the host's io at 4%): nothing owed, nothing given back
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     for (r, said) in [
-        (Reason::Slot, "a build-slot step given back (470 T62): build-slot waits under 6 min a tree-hour for 10 min (0.5 now), no step-down reading held (1 owed)"),
-        (Reason::Busy, "a busy-container step given back (470 T62): no other container busy for 10 min, no step-down reading held (1 owed)"),
-        (Reason::Pids, "a process-slot step given back (470 T62): process slots under 0.7 of pids.max for 10 min (100 of 2048 now), no step-down reading held (1 owed)"),
+        (Reason::Slot, "a build-slot step given back: build-slot waits under 6 min a tree-hour for 10 min (0.5 now), no step-down reading held (1 owed)"),
+        (Reason::Busy, "a busy-container step given back: no other container busy for 10 min, no step-down reading held (1 owed)"),
+        (Reason::Pids, "a process-slot step given back: process slots under 0.7 of pids.max for 10 min (100 of 2048 now), no step-down reading held (1 owed)"),
     ] {
         let up = decide_owed(&h, 2, 4, None, 10, Owed::of(r, 1)).unwrap();
-        assert_eq!((up.to, up.why.as_str(), up.owed), (3, said, Owed::default()));
+        assert_eq!((up.to, up.why.as_str(), up.owed), (4, said, Owed::default()));
     }
     // the host's own step waits on the host's own reading
     assert_eq!(
@@ -91,7 +91,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     let up = decide_owed(&cool, 2, 4, None, 10, Owed::of(Reason::Host, 2)).unwrap();
     assert_eq!(
         (up.why.as_str(), up.owed),
-        ("a host-io step given back (470 T62): host io full avg300 under 3% for 20 min (1.0% now), no step-down reading held (2 owed)", Owed::of(Reason::Host, 1))
+        ("a host-io step given back: host io full avg300 under 3% for 20 min (1.0% now), no step-down reading held (2 owed)", Owed::default())
     );
     // a slot step owed while the slot waits are over their line inside the window: none
     assert_eq!(
@@ -107,10 +107,16 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
         decide_owed(&hot, 2, 4, None, 10, Owed::of(Reason::Pids, 1)),
         None
     );
-    // two owed: the first of Reason::ALL whose reading is calm is given back
+    // two owed, both readings calm: both given back, each named
     let two = Owed([0, 0, 0, 1, 1]);
     let up = decide_owed(&h, 2, 4, None, 10, two).unwrap();
-    assert_eq!(up.owed, Owed::of(Reason::Slot, 1));
+    assert_eq!((up.to, up.owed), (4, Owed::default()));
+    assert!(
+        up.why.contains("a busy-container step given back: ")
+            && up.why.contains("; a build-slot step given back: "),
+        "{}",
+        up.why
+    );
 }
 
 #[test]
@@ -152,7 +158,7 @@ fn a_step_down_is_owed_to_the_first_of_its_reasons() {
 }
 
 #[test]
-fn the_all_calm_up_gives_back_the_first_reason_owed() {
+fn the_all_calm_up_gives_back_every_reason_owed() {
     let calm = hist(10_000, HOST_UP_S, |at| Seen {
         host300: Some(1.0),
         ..between(at)
@@ -160,7 +166,7 @@ fn the_all_calm_up_gives_back_the_first_reason_owed() {
     let owed = Owed([0, 0, 1, 0, 1]);
     let up = decide_owed(&calm, 2, 4, None, 10, owed).unwrap();
     assert!(up.why.starts_with("no other container busy"), "{}", up.why);
-    assert_eq!(up.owed, Owed::of(Reason::Slot, 1));
+    assert_eq!((up.to, up.owed), (4, Owed::default()));
     // nothing owed: the up gives back nothing
     assert_eq!(decide(&calm, 2, 4, None, 10).unwrap().owed, Owed::default());
 }
@@ -230,6 +236,6 @@ fn the_floor_s_own_slot_reading_takes_no_step_and_gives_a_slot_step_back() {
         // at a line of 3.0 the slot down would hold here, and no up
         assert_eq!(decide(&calm, 4, 4, None, 10).map(|s| s.to), None, "{floor}");
         let back = decide_owed(&calm, 2, 4, None, 10, Owed::of(Reason::Slot, 1)).unwrap();
-        assert_eq!(back.to, 3, "{floor}");
+        assert_eq!(back.to, 4, "{floor}");
     }
 }

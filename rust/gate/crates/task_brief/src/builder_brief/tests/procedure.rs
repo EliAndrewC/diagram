@@ -16,7 +16,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [
 const QUEUE: &str = "T20 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/tasks.md,specs/9001-x/plan.md,specs/9001-x/plan/01-t20.md,specs/9001-x/tasks/,specs/9001-x/plan-done.md,specs/9001-x/tasks-done.md,specs/9001-x/archive/plan/01-t1.md,specs/9001-x/plan-review.json,docs/process/claims-index.json,docs/process/claims-blocks.json,rust/x/src/cites.rs\nT24 fix crates=- files=docs/process/NO_POLLING/why.md,rust/x/src/guard.rs\nT27 fix crates=- files=docs/process/NO_POLLING,specs/9001-x/spec.md\nT28 fix crates=- files=specs/9001-x\n";
 
 // The opening check's refusal of a `files=` path past the conversion's scope, after the path.
-const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/arbiter.jsonl, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json)";
+const OUT: &str = "is outside docs/process/NO_POLLING/, cites no `PROCESS: NO_POLLING` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records (specs/9001-x/tasks.md, specs/9001-x/plan.md, specs/9001-x/plan-review.json, specs/9001-x/plan-done.md, specs/9001-x/tasks-done.md, specs/9001-x/arbiter.jsonl, specs/9001-x/plan/, specs/9001-x/tasks/, specs/9001-x/archive/, docs/process/claims-index.json, docs/process/claims-blocks.json, docs/generated/claims-index.json, docs/generated/claims-pages.json, docs/records/claims-section-words.jsonl, docs/records/claims-triage-skips.jsonl)";
 
 // The world's 9001 with the procedure, the decision's directory, a citing file and an uncited one, and the queue.
 fn filed(root: &Path) {
@@ -88,7 +88,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
         out.contains("Read plan sections by `make plan-section T=T01` only"),
         "{out}"
     );
-    assert!(out.contains("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`"), "{out}");
+    assert!(out.contains("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step"), "{out}");
     assert!(out.contains(HAND_IN), "{out}");
     // (the fixture's own path names "procedure")
     assert!(

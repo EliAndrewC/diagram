@@ -15,14 +15,14 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   cap's pause silences the Stop's lane rules too.
 - `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held, a
   close-out's fix round for its own brief, but the session's other tooling or bug filings and `FOLLOW`'s joins.
-- `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs stopped tasks,
-  then the run list, else the ranking less documents, while memory has room; it restarts one twice, then
+- `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory has
+  room, promotion's red repairs, stopped tasks, then the run list, else the ranking less documents; it restarts one twice, then
   only on the `restart-review` agent's CONTINUE or `make restart-override`; never one held or stopped by `make run-stop`.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.
 
 **Escape**: none - no turn is held. Instead: brief the pick, or record a decision of `decision_clears` or `pause_silences`;
 `make watchdog-stop REASON=` where the session is rightly idle.
 
-Owners: builder count `MEASURED_MAX_BUILDERS`; ranking, `SCHED_OK` `BUILDER_SCHEDULING_POLICY`; lane hold
+Owners: builder count `MEASURED_MAX_BUILDERS`; ranking, `SCHED_OK`, a priority's reach past the ranking `BUILDER_SCHEDULING_POLICY`; lane hold
 `LANE_HOLD_RELEASED`; the Stop's lane wait, stall, owed dispatch and the watchdog `COORDINATOR_KEPT_AWAKE`; its handover note
 none yet (485 T98).

@@ -573,7 +573,6 @@ fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
         root,
         &root.join("bundles"),
         &mut "".as_bytes(),
-        &super::super::tests::no_claims,
         &move |k| (k == "APPROACH_WHY").then(|| why.clone()),
     )
 }

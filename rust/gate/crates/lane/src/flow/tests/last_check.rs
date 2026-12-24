@@ -1,6 +1,6 @@
 // A builder's green check, asked again with its crates in another order, runs nothing; and the builder the runner briefs after it in the
-// same held tree is told of that green and to hand in, instead of running the whole check again. It is not told to hand in where the
-// builder before it left a handoff and said its stop point was not met.
+// same held tree is told of that green and to hand in, instead of running the whole check again. Where the one before left a
+// handoff, that is read first: `lane_dispatch`'s `resume/last_words.rs` tests hold it.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,25 +20,6 @@ fn a_green_check_outlives_its_builder_and_the_next_one_is_told_to_hand_in() {
     let w = World::new("flow-last-check");
     let told = briefed_after(&w, "/l/1.log");
     assert!(told.contains("hand in next"), "{told}");
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
-#[test]
-fn a_builder_s_handoff_is_read_by_the_next_one_before_any_hand_in() {
-    let w = World::new("flow-last-words");
-    let handoff = w.common.join("l7r-handoffs/877e6b34-2338.md");
-    std::fs::create_dir_all(handoff.parent().unwrap()).unwrap();
-    std::fs::write(&handoff, "# Owed, in order\n").unwrap();
-    let out = w.root.join("1.log");
-    let said = format!(
-        "STATE: 900 T01; STOP POINT NOT met: one call site is owed\nREPORT: {}\n",
-        handoff.display()
-    );
-    std::fs::write(&out, said).unwrap();
-    let told = briefed_after(&w, &out.to_string_lossy());
-    let want = format!("read its handoff {} first", handoff.display());
-    assert!(told.contains(&want), "{told}");
-    assert!(!told.contains("hand in next"), "{told}");
 }
 
 // What the builder briefed again in `w`'s tree is told, the one before it green there and its final message at `last`.

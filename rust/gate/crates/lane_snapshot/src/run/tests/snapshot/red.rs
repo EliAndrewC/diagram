@@ -25,12 +25,17 @@ const BUSY: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-di
 // The re-check's stand-in: green where the tree holds `lib/two/fixed.rs`, the fix a later hand-in carries.
 const RECHECK: &str = "rust-recheck:\n\t@test -f lib/two/fixed.rs\n";
 
+// A crate's tests run alone, as a base is asked: red while the common directory holds `host`, whatever the tree, as a test of the
+// machine's state is.
+const HOST: &str =
+    "rust-test:\n\t@test ! -f $$(git rev-parse --path-format=absolute --git-common-dir)/host\n";
+
 // A staged world whose landing and gate read the stand-ins above, on `origin/main` before `staging` and `develop` are made there.
 fn bad_world(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
     let makefile = makefile.replace("land:\n", &format!("land:\n{BAD}{GAP}{OWN}"));
-    let makefile = format!("{makefile}done:\n{BUSY}{BAD}{OWN}{RECHECK}");
+    let makefile = format!("{makefile}done:\n{BUSY}{BAD}{OWN}{RECHECK}{HOST}");
     put(&w.clone, "Makefile", &makefile);
     git(&w.clone, &["commit", "-qam", "the bad paths' stand-in"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
@@ -223,6 +228,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(&w, &l);
     the_batch_s_other_ends(&w, &l);
     a_main_in_conflict_is_waited_on_or_filed_once(&w, &l);
+    a_placed_red_is_asked_of_main_before_its_change_is_ejected(&w, &l);
 }
 
 // `develop` and `staging` put back at `origin/main` as fetched.
@@ -376,6 +382,53 @@ fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     assert_eq!(step(l), Ok(false));
     assert!(stands());
     assert_eq!(repairs::read(&w.common).len(), filed + 1);
+}
+
+// A red placed on the one change that touched its crate, a crate main holds too. With main green in it the change is ejected; while
+// main alone is red in it, as where the machine is, no change is: the batch ends with main's repair, and no batch forms over that
+// tip while it is open. Main then holds no spec directory of the feature, whose first work is the batch's: it is asked all the same.
+fn a_placed_red_is_asked_of_main_before_its_change_is_ejected(w: &World, l: &Lane) {
+    let on_main = |sha: &str| {
+        let to = format!("{sha}:refs/heads/main");
+        git(&w.clone, &["push", "-q", "origin", &to]);
+        level(w);
+    };
+    let red = |task: &str, file: &str| {
+        let made = [(file, "z\n"), ("specs/461-x/tasks.md", "- [ ] T03 three\n")];
+        let change = w.on_develop_all(task, &made);
+        let phase = w.common.join(format!("phase-{task}"));
+        std::fs::write(&phase, super::super::PHASE).unwrap();
+        assert_eq!(step(l), Ok(true));
+        std::fs::remove_file(phase).unwrap();
+        let runs = of(w, "run");
+        let asked = runs.iter().rfind(|x| x["gate"] == "done").unwrap();
+        let probe = json!(["rust-test CRATE=lib/two L7R_RUST_FRESH=1"]);
+        assert_eq!((&asked["k"], &asked["targets"]), (&json!(0), &probe));
+        change
+    };
+    level(w);
+    on_main(&w.filing("lib/two/held.rs", "held\n"));
+    let two = red("T02", "lib/two/z.rs");
+    let ejects = of(w, "eject");
+    assert_eq!(ejects.last().unwrap()["change"], json!(two));
+    level(w);
+    let tree = w.dir.path().join("no-spec");
+    let at = tree.to_string_lossy().into_owned();
+    let add = ["worktree", "add", "-q", "--detach", &at, "origin/main"];
+    git(&w.clone, &add);
+    git(&tree, &["rm", "-rq", "specs/461-x"]);
+    git(&tree, &["commit", "-qm", "no spec directory"]);
+    let bare = git(&tree, &["rev-parse", "HEAD"]);
+    on_main(&bare);
+    std::fs::write(w.common.join("host"), "").unwrap();
+    red("T03", "lib/two/w.rs");
+    assert_eq!(of(w, "eject").len(), ejects.len());
+    let filed = repairs::read(&w.common).pop().unwrap();
+    let (why, key) = (json!("main"), json!(format!("main-{bare}")));
+    assert_eq!((&filed["why"], &filed["batch"]), (&why, &key));
+    assert_eq!(filed["feature"], "461-x");
+    assert_eq!(filed["units"], json!(["lib/two test"]));
+    assert_eq!(step(l), Ok(false));
 }
 
 // `develop` ahead of main with no hand-in: a filing the tier ran is fast-forwarded onto main, then engine code is gated and lands

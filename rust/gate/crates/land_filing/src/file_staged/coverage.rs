@@ -12,8 +12,11 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_process_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
+use l7r_gate_process_checks::checks::process_coverage::{
+    judge, Tree, LEDGER, NOTES, PARTS, RULINGS,
+};
 
+use l7r_gate_checks::checks::introduced;
 use l7r_gate_land_carry::carry::{is_notes_part, notes_hold_themselves};
 
 use super::super::unfinished::git;
@@ -26,15 +29,15 @@ fn show(tree: &Path, at: &str, path: &str) -> Option<String> {
         .map(|(_, text)| text)
 }
 
-// The refusals of the commit `to` that `staging`, at `tip`, would move to - none where `tip..to` changes neither the notes (head
-// or part) nor the ledger.
+// The refusals of the commit `to` that `staging`, at `tip`, would move to - where `tip..to` changes neither the notes (head
+// or part) nor the ledger, [`pointed_at`]'s alone.
 pub fn refusals(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     let changed = super::must(
         tree,
         &["diff", "--name-only", tip, to, "--", NOTES, PARTS, LEDGER],
     )?;
     if changed.is_empty() {
-        return Ok(Vec::new());
+        return pointed_at(tree, tip, to);
     }
     let mut refused = judged(tree, tip, to)?;
     refused.extend(
@@ -43,6 +46,24 @@ pub fn refusals(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String>
             .filter_map(|p| carried(p, &show(tree, to, p)?)),
     );
     Ok(refused)
+}
+
+// The refusals `tip..to` brings by changing the ledger's rulings, or a file the notes or the ledger points at, neither of those two
+// changed: the check reads the quoted words there. What it refuses at `tip` already is left out.
+fn pointed_at(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
+    let args = ["diff", "--no-renames", "--name-only", "-z", tip, to];
+    let names = super::must_raw(tree, &args)?;
+    let paths = names.split('\0').filter(|p| !p.is_empty());
+    let paths: Vec<String> = paths.map(str::to_owned).collect();
+    let ruled = paths.iter().any(|p| p == RULINGS);
+    if !ruled && !super::whole::named(tree, to, &paths, &[NOTES, PARTS, LEDGER])? {
+        return Ok(Vec::new());
+    }
+    let found = judged(tree, tip, to)?;
+    if found.is_empty() {
+        return Ok(found);
+    }
+    Ok(introduced(found, &judged(tree, tip, tip)?))
 }
 
 // The refusal of a notes part `to` changes that the carry's merge by item (`land_carry`'s `carry/notes.rs`) would not carry as it

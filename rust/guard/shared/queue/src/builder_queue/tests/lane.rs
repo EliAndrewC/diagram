@@ -23,23 +23,6 @@ fn lane(clone: &Path, text: &str) {
 
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
-fn a_lane_wait_names_a_batch_or_a_repair() {
-    let q = parse("T3 fix files=a waits=lane:r164,T1\nT4 fix files=b waits=lane:lane-9,lane:r2\n")
-        .unwrap();
-    assert_eq!(q[0].text(), "T3 fix crates=- files=a waits=T1,lane:r164");
-    assert_eq!(q[0].lane, ["r164"]);
-    assert_eq!(
-        q[1].text(),
-        "T4 fix crates=- files=b waits=lane:lane-9,lane:r2"
-    );
-    for bad in ["lane:", "lane:a/b", "lane:a.b", "lane"] {
-        let why = parse(&format!("T3 fix files=a waits={bad}\n")).unwrap_err();
-        assert!(why.contains("is no field of an entry"), "{bad}: {why}");
-    }
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
-#[test]
 fn a_lane_wait_on_a_batch_holds_until_the_batch_lands() {
     let (_d, clone) = world("lane-batch", "T3 fix files=a waits=lane:lane-9\n", POOL);
     // no such batch: it holds nothing, flagged

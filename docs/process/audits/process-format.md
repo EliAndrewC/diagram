@@ -29,3 +29,13 @@ weighed, US7 scenario 5's judged rule). The `check-wave` Workflow is not yet aut
 against themselves and their sources, never against the text they replaced, so 500 T58 passed with a rule narrowed. Weighed and not taken:
 a program comparing the two texts (a rule reworded and a rule narrowed differ in meaning alone); the old text on a first run alone (a
 fix round can change a rule too, and a later run must judge the fix of a CHANGED one against the old words).
+
+511 T12 (the GM, 2026-12-22: no new conversion starts until this is in): two of the conversion trials of 2026-12-22 (502 T57, T58, T59)
+had format reviews that ruled `old_rules_kept` HOLDS on a bundle with no old decision, since the paperwork tree ran a build of the
+day before and the bundle was silent. A paperwork tree now runs the kept shared build (`scripts/gates/l7r-gate.sh`), a bundle says where
+there was no old decision and is refused where git cannot tell, and the agent rules a bundle that says neither BROKEN. Weighed and not
+taken: rebuilding the coordinator's tools for each close-out (minutes a run, for a build the machine already keeps).
+
+500 T36 (2026-12-23): the bundle also gives the research sections, amendments, plan sections, briefs and reviewer notes a history entry
+names, and the `history.md` a conversion replaced. Before it, true reasons were ruled unsourced and cut in three conversions (500 T50,
+T60, T61). A brief the lane did not keep (its oldest is of 2026-12-16) is said to be not kept.

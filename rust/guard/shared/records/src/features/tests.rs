@@ -302,6 +302,9 @@ fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     put(&d, "tasks.md", "- [x] T9001 a\n- [ ] T9002 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     put(&d, "gm-review.jsonl", "{\"reviewed\": 1}\n\n{\"row\": 1}\n");
+    // a row waits for the GM, but the one open box is a work task: only with his box as the one open is his review what is left
+    assert_eq!(state(&d).unwrap(), "in progress");
+    put(&d, "tasks.md", "- [x] T9001 a\n- [ ] GM review\n");
     let f = feature(&d, &vocab()).unwrap();
     assert_eq!(
         (f.state.as_str(), f.why.as_str()),

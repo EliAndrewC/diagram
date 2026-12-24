@@ -124,7 +124,7 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
 #[test]
 fn two_queues_trees_are_each_filed_by_their_own_end() {
     let w = World::new("file-pages-two", STAGED);
-    let (one, two) = (pages_tree(&w), pages_named(&w, "pages2"));
+    let (one, two) = (pages_tree(&w), pages_named(&w, "pages11"));
     page_commit(&one, "<p>one</p>\n");
     put(&two, "research/questions/0002-y.html", "<p>two</p>\n");
     git(&two, &["add", "-A"]);

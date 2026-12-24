@@ -1,0 +1,6 @@
+08:30:21 priorities waiting {'197661': 'b15'}
+08:30:52 no priority waits {}
+08:30:54 priorities waiting {'197661': 'b15'}
+08:30:57 no priority waits {}
+
+[killed]

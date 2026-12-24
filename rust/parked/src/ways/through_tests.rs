@@ -1,4 +1,4 @@
-// The connector's thread's unit tests (feature 444 T30).
+// The unit tests of the connector as drawn: its bend round the field and its thread through the steadings.
 //
 // Research:
 //     the thread's tests - NONE: fixtures and assertions, deciding nothing about the place

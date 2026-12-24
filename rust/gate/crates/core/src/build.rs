@@ -185,7 +185,6 @@ pub const CLAIMS: &[&str] = &[
     "rust/guard/shared/event_log",
     "rust/guard/shared/hooks",
     "rust/guard/shared/lane",
-    "rust/guard/shared/queue",
     "rust/guard/shared/records",
     "rust/guard/shared/tree_walk",
 ];

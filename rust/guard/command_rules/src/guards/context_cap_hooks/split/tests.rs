@@ -164,8 +164,7 @@ fn the_verdict_and_its_escape() {
     for part in [
         "does not dispatch claims-triage",
         "STOP POINT",
-        "make claims-triage",
-        "make claims-owed",
+        "no claims command",
         "paths to commit",
         "SPLIT_OK=",
     ] {

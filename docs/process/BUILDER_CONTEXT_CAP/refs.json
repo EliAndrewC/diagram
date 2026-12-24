@@ -112,7 +112,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/review-ledger/2026-12-48.md",
-    "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs",
@@ -133,6 +132,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
       "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "docs/process/audits/builder-steps-taken-out.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -261,6 +264,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "500 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "516 T19"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -953,10 +960,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
       "name": "rust/gate/crates/measure_time/src/measure/task_time.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
-      "name": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
@@ -2730,6 +2733,14 @@
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+      "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "BUILDER_CONTEXT_CAP.builders_only"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {

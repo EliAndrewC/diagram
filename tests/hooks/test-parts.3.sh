@@ -29,8 +29,9 @@ stub "$A/tests/hooks/parts.sh"; stub "$A/scripts/hooks/fx-hooks.sh"
 BIN=$(L7R_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/l7r-guard.sh" < /dev/null 2> "$D/guard-fresh")
 # no fresh binary, no fixture (451 T449): a wrapper exec'ing an empty path failed 14 cases for a cause none named
 [ -n "$BIN" ] || { echo "hooks-test: the guard does not build - $(head -1 "$D/guard-fresh")" >&2; exit 1; }
-printf '#!/bin/sh\n[ -z "$L7R_GUARD_PRINT_FRESH" ] || exec "%s/scripts/hooks/l7r-guard.sh"\nL7R_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/l7r-guard.sh"
+printf '#!/bin/sh\n[ -z "$L7R_GUARD_PRINT_FRESH" ] || exec env -u L7R_SUITE_OTHER "%s/scripts/hooks/l7r-guard.sh" "$@"\nL7R_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/l7r-guard.sh"
 chmod +x "$A/scripts/hooks/l7r-guard.sh"
+# (L7R_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
 cp "$HERE/hookrun.sh" "$A/tests/hooks/"
 # a stub guard's suite: it counts its run in its tree and renders one refusal, the wording its own
 suite() { # <tree> <guard, as its messages name it> <wording>

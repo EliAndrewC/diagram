@@ -1,0 +1,38 @@
+{"file": "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs", "reads": "the arbiter's bundle: the rows of a review's rounds, as history"}
+{"file": "rust/gate/crates/checks/src/checks/ledger_readers.rs", "reads": "no row read: the check of this list, which looks for the ledger's name in the source"}
+{"file": "rust/gate/crates/cohort/src/push.rs", "reads": "the push table's ledger-owed row: a check's pass with no row"}
+{"file": "rust/gate/crates/land_carry/src/carry.rs", "reads": "the carry: the file merged by its rows"}
+{"file": "rust/gate/crates/land_carry/src/carry/ledger.rs", "reads": "the carry's row merge and its roll-over past the bar (500 T97): rows as lines"}
+{"file": "rust/gate/crates/land_carry/src/carry/overlap.rs", "reads": "a conflicted path's class (468 T42): its name only, no row read"}
+{"file": "rust/gate/crates/land_carry/src/eject_revert.rs", "reads": "the record kept by a revert: the file put back, never read"}
+{"file": "rust/gate/crates/land_filing/src/file_staged.rs", "reads": "no row read: a month file a write started filed with the coordinator's own files (484 T04)"}
+{"file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs", "reads": "the session's plan reviews' rows written into its filing: passes, not tasks (486 T09)"}
+{"file": "rust/gate/crates/land_filing/src/file_staged/replay.rs", "reads": "no row read: a part a merge rule wrote left out of the replay's dropped-change check by its name (500 T97)"}
+{"file": "rust/gate/crates/land_filing/src/file_staged/settled.rs", "reads": "no row read: a part a filing brings past the size bar, found by its name and bytes and handed to the roll-over (500 T97)"}
+{"file": "rust/gate/crates/land_hand_in/src/hand_in/rows.rs", "reads": "a hand-in's passes' rows written into its tree: passes, not tasks (486 T09)"}
+{"file": "rust/gate/crates/land_run/src/cheap.rs", "reads": "the first pass's ledger refusal: a check's pass with no row, and the file dirty"}
+{"file": "rust/gate/crates/land_run/src/inproc.rs", "reads": "the landing's in-process fixture: a file written"}
+{"file": "rust/gate/crates/land_run/src/rows_filed.rs", "reads": "a landing's owed rows written and filed onto staging: passes, not tasks (486 T09)"}
+{"file": "rust/gate/crates/land_run/src/take_tip.rs", "reads": "take-tip.sh's tests: a fixture's ledger, merged by its rows"}
+{"file": "rust/gate/crates/land_run/src/testkit.rs", "reads": "no row read: the landing's test clone is given a ledger file to carry (497 T92 moved it out of `tests.rs`)"}
+{"file": "rust/gate/crates/measure/src/preflight.rs", "reads": "the preflight's list of files a run reads"}
+{"file": "rust/gate/crates/measure_session/src/measure/review_yield.rs", "reads": "the review yield: rows counted for what passes found"}
+{"file": "rust/gate/crates/measure_session/src/measure/tool_yield/records.rs", "reads": "the tool yield: rows counted"}
+{"file": "rust/gate/crates/pages/src/coord.rs", "reads": "a row linted before it is appended"}
+{"file": "rust/gate/crates/pages/src/runner/work.rs", "reads": "a page session's passes, each given its row"}
+{"file": "rust/gate/crates/reviews/src/reviews/calibration.rs", "reads": "each reviewer's calibration: its runs' rows counted by class and acted-on line - runs, not tasks (479 T13)"}
+{"file": "rust/gate/crates/reviews/src/reviews/census.rs", "reads": "the review census: rows counted by class"}
+{"file": "rust/gate/crates/reviews/src/reviews/ledger.rs", "reads": "the ledger's lint, its rows written and read as rows"}
+{"file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs", "reads": "each pass's row owed or written: passes, not tasks"}
+{"file": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs", "reads": "staging's rows read beside a landing's own, answering its passes: passes, not tasks (486 T09)"}
+{"file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs", "reads": "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)"}
+{"file": "rust/gate/crates/task_add/src/task_withdraw.rs", "reads": "no row read: a commit changing only the ledger (with specs/ and docs/process/audits/) is a record, never a task's code (464 T156)"}
+{"file": "rust/gate/crates/task_tick/src/tick/refusal.rs", "reads": "the tick's riders: the file never compared with main"}
+{"file": "rust/guard/questions/src/guards/escalation_hooks.rs", "reads": "an escalation-check pass recorded: the pass's own row"}
+{"file": "rust/guard/session/src/guards/coordinator_hooks.rs", "reads": "no row read: the ledger named as one of the files the coordinator may write (461 T255)"}
+{"file": "rust/guard/shared/paths/src/coordinator.rs", "reads": "no row read: the ledger named in the coordinator's kept files, which make file-staged commits alone (462 T626)"}
+{"file": "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs", "reads": "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)"}
+{"file": "rust/guard/shared/records/src/features/touch.rs", "reads": "the started tasks whose edits a delta carries: the ledger a rider no task owns"}
+{"file": "rust/guard/shared/records/src/ledger/folder.rs", "reads": "the folder itself (484 T04): a row appended to its month's file, the month files joined and linted as rows, the newest moved to the next part past the bar (500 T97) - passes, not tasks"}
+{"file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs", "reads": "a commit's row short of a cell refused: the row's form"}
+{"file": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs", "reads": "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)"}

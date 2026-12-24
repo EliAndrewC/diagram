@@ -10,11 +10,12 @@ publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
 [package.metadata.l7r]
-reads = ["Makefile"]
+reads = ["Makefile", "scripts/sync-with-main.sh"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [
   "guards::clone_sync_hooks::tests::every_test_target_named_is_a_target_of_the_makefile",
+  "guards::clone_sync_hooks::tests::the_sync_s_own_waits_end_inside_the_hook_s_bound",
 ]
 
 [lib]

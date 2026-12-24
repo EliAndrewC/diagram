@@ -509,6 +509,7 @@ fn no_memory_reading_steps_the_count_down() {
     assert!(builder_auto::record(&common).is_none());
 }
 
+mod climb;
 mod host_report_only;
 mod idle_io;
 mod limit;

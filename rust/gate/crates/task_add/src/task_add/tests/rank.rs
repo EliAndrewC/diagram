@@ -27,7 +27,7 @@ fn world(
     landed(&root);
     let at = root.clone();
     let add = move |w: &[&str], title: &str, env: &[(&str, &str)]| {
-        super::super::cli_kind_with(&words(w), &at, title, &env_of(env))
+        super::cli_no_priority(&words(w), &at, title, &env_of(env))
     };
     let tasks = move || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     (dir, add, tasks)

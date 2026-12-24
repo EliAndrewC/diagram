@@ -1,4 +1,4 @@
-use super::{tasks_of, ticked, waiting, waiting_said};
+use super::{off_the_list, tasks_of, ticked, waiting, waiting_said};
 
 fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
     list.iter()
@@ -158,4 +158,26 @@ fn what_a_hand_in_leaving_its_tasks_open_builds_waits_for_its_host() {
         ),
         pairs(&[])
     );
+}
+
+// The tasks done leave the priority; a list that cannot be written is said, and no more.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn a_hand_in_that_ticks_a_task_takes_it_off_the_list() {
+    use l7r_lane::pool_hold::{first, run};
+    let dir = l7r_base::tempdir::TempDir::new("off-the-list");
+    let list = ["495 T05", "495 T06"].map(str::to_owned);
+    run::write_priority(dir.path(), &list, "u").unwrap();
+    assert_eq!(off_the_list(dir.path(), &pairs(&[("495", "T05")])), "");
+    assert_eq!(first::names(dir.path()), ["495 T06"]);
+    let scratch = format!("{}.{}.tmp", run::PRIORITY_FILE, std::process::id());
+    std::fs::create_dir(dir.path().join(scratch)).unwrap();
+    std::fs::write(
+        dir.path().join(run::PRIORITY_FILE),
+        "{\"tasks\": [\"495 T05\", \"495 T06\"]}",
+    )
+    .unwrap();
+    let said = off_the_list(dir.path(), &pairs(&[("495", "T05")]));
+    let told = said.starts_with("hand-in: its tasks still stand on the priority's list");
+    assert!(told, "{said}");
 }

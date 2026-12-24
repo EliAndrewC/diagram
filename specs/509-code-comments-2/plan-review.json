@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T58 (T34's search for files no record names found more than one builder could hold)": {
+   "sha256": "4a484b54321d0e19b14d36b73b5a92c65719c19eb74917fb1fedc4b5c037ee23",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "53c7975a9e0de652f77544a4521c3f04321a0842137b07985ddff481a6a75463",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -207,6 +219,98 @@
      "why": "Neither the request, the spec's requirements as indexed nor the task line asks for a check; the cause is stated openly and the asked correction is made whole."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T58 (T34's search for files no record names found more than one builder could hold)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: which files",
+     "summary": "The batch is its row's 36 files plus every .rs file T34's script still prints at take-up that no record names by another path",
+     "class": "within",
+     "why": "FR-002 of 509 has the last batch take its own files and every one no record names as done; the 15 beyond the row are taken in, not left."
+    },
+    {
+     "id": "Approach: comments alone",
+     "summary": "Every comment read, then kept, rewritten or removed to 505's standard, with no code changed",
+     "class": "within",
+     "why": "It is 505's FR-001 as written, under the standard 509's FR-001 adopts without loosening."
+    },
+    {
+     "id": "A3/A5: test files and order",
+     "summary": "Test files are read as 505's D2 step 4 says; the batch follows D2 and comes after T34",
+     "class": "within",
+     "why": "D2 is the accepted plan 509's FR-001 names, and it still has every comment read."
+    },
+    {
+     "id": "A6: exits",
+     "summary": "Red: the failure is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Nothing is dropped or declared done unread; the overflow of a batch too large stays governed by D2 step 7 and FR-002."
+    },
+    {
+     "id": "A9: files T54 records by shorter paths",
+     "summary": "The done measure allows the script to go on printing files 505's T54 already names by shorter paths",
+     "class": "within",
+     "why": "Those files are named as read by one batch, which is what SC-006 asks; the script's match on full paths is what misses them."
+    },
+    {
+     "id": "A9: cut-off at take-up",
+     "summary": "FR-001 and SC-006 are closed for the files that stood at take-up; a comment written since is not the batch's",
+     "class": "within",
+     "why": "The block cites 505's spec, Edge Cases, for it (text not in the bundle), and the task line sets the same point, 'by then'. No file standing at take-up is left out."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T58": {
+   "section_sha256": "b7aa843a37043e4f59eb2ce73987e7a518c86547419836d073f1ed88413d95d5",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: which files",
+     "summary": "The batch is its row's 36 files plus every .rs file T34's script still prints at take-up that no record names by another path",
+     "class": "within",
+     "why": "FR-002 of 509 has the last batch take its own files and every one no record names as done; the 15 beyond the row are taken in, not left."
+    },
+    {
+     "id": "Approach: comments alone",
+     "summary": "Every comment read, then kept, rewritten or removed to 505's standard, with no code changed",
+     "class": "within",
+     "why": "It is 505's FR-001 as written, under the standard 509's FR-001 adopts without loosening."
+    },
+    {
+     "id": "A3/A5: test files and order",
+     "summary": "Test files are read as 505's D2 step 4 says; the batch follows D2 and comes after T34",
+     "class": "within",
+     "why": "D2 is the accepted plan 509's FR-001 names, and it still has every comment read."
+    },
+    {
+     "id": "A6: exits",
+     "summary": "Red: the failure is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Nothing is dropped or declared done unread; the overflow of a batch too large stays governed by D2 step 7 and FR-002."
+    },
+    {
+     "id": "A9: files T54 records by shorter paths",
+     "summary": "The done measure allows the script to go on printing files 505's T54 already names by shorter paths",
+     "class": "within",
+     "why": "Those files are named as read by one batch, which is what SC-006 asks; the script's match on full paths is what misses them."
+    },
+    {
+     "id": "A9: cut-off at take-up",
+     "summary": "FR-001 and SC-006 are closed for the files that stood at take-up; a comment written since is not the batch's",
+     "class": "within",
+     "why": "The block cites 505's spec, Edge Cases, for it (text not in the bundle), and the task line sets the same point, 'by then'. No file standing at take-up is left out."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

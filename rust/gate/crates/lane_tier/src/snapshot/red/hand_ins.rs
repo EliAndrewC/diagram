@@ -202,10 +202,10 @@ fn owe(t: &Tier, snap: &Snap, units: &[String], head: &str, d: &str) -> Result<(
         short(d),
         snap.attempt.display()
     );
-    crate::dispatch::builder::tier::owe(
-        t.common,
-        t.env,
+    super::tip::owe(
+        t,
+        snap,
+        units,
         &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
     )
-    .map(|_| ())
 }

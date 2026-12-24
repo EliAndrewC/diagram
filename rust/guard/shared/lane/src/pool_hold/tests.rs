@@ -94,6 +94,7 @@ fn a_damaged_file_holds_nothing() {
             name: "468 T1".to_owned(),
             reason: String::new(),
             utc: String::new(),
+            until: None,
         }]
     );
     // a write that fails lifts nothing
@@ -379,5 +380,38 @@ fn a_session_s_usage_reading_is_read_as_the_hook_reads_it() {
     assert_eq!(
         (soft_cap::pct(60.0), soft_cap::pct(61.5)),
         ("60".to_owned(), "61.5".to_owned())
+    );
+}
+
+// A hold until a time stands till then, says when it lifts itself, and holds nothing past it, the next write dropping it; a
+// task held again with no time stands until it is lifted.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_hold_until_a_time_lifts_itself() {
+    let common = TempDir::new("pool-hold-until");
+    let names = |t: &str| parse(t).unwrap();
+    let far = l7r_records::features::waits::time("2999-01-01T00:00Z");
+    set_until(&common, &names("501 T24"), ("days of samples", "t"), far).unwrap();
+    set_until(
+        &common,
+        &names("501 T40"),
+        ("a day each side", "t"),
+        Some(1),
+    )
+    .unwrap();
+    let held = read(&common);
+    assert_eq!(held.len(), 1, "{held:?}");
+    assert_eq!((held[0].name.as_str(), held[0].until), ("501 T24", far));
+    assert_eq!(
+        held[0].said("held", " TASKS=\"501 T24\""),
+        "held until 2999-01-01T00:00:00Z, make pool-hold (days of samples; it lifts itself then, make pool-hold CLEAR=1 TASKS=\"501 T24\" before)"
+    );
+    let text = || std::fs::read_to_string(path(&common)).unwrap();
+    assert!(text().contains("501 T40"), "{}", text());
+    set(&common, &names("501 T24"), "the GM's go", "t").unwrap();
+    assert!(!text().contains("501 T40") && !text().contains("until"));
+    assert_eq!(
+        read(&common)[0].said("held", ""),
+        "held, make pool-hold (the GM's go; make pool-hold CLEAR=1 lifts it)"
     );
 }

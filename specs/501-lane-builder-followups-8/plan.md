@@ -7,7 +7,6 @@
 - `plan/10-t31-to-t19.md`
 - `plan/11-t35-to-t33.md`
 - `plan/12-t37-to-t36.md`
-- `plan/13-t38.md`
 - `plan/15-t43-to-t40.md`
 - `plan/16-t46-to-t48.md`
 - `plan/17-t49-to-t50.md`
@@ -17,7 +16,6 @@
 - `plan/21-t56-to-t64.md`
 - `plan/22-t66-to-t68.md`
 - `plan/23-t69-to-t71.md`
-- `plan/24-t72-to-t73.md`
 - `plan/25-t74-to-t75.md`
 - `plan/26-t76-to-t84.md`
 - `plan/27-t85-to-t78.md`
@@ -27,4 +25,4 @@
 - `plan/32-t96-to-t95.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T91 to T45 moved to plan-done.md, 2026-12-23 (feature 375 FR-044) -->
+<!-- plan-archive: T91 to T96 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->

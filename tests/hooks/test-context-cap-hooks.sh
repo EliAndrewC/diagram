@@ -151,10 +151,10 @@ brief() {  # brief <prompt text> <tokens>: the builder's own transcript, its bri
   printf '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":%s,"cache_creation_input_tokens":0}}}\n' "$(($2 - 2))" >> "$OWN"
 }
 agent_in() { jq -nc --arg t "$1" --arg p "${2:-Triage the claims bundle}" '{subagent_type: $t, prompt: $p, description: "x"}'; }
-CODE=$'Build feature 451 task T05 in its tree.\n\nSTOP POINT. Your work ends when ALL of these hold:\n - make claims-triage has run'
+CODE=$'Build feature 451 task T05 in its tree.\n\nSTOP POINT. Your work ends when ALL of these hold:\n - the plan review is CLEAR'
 brief "$CODE" 120000
 run builder Agent "$(agent_in claims-triage)"
-[ "$RC" -eq 2 ] && seen OUT -q 'STOP POINT' && seen OUT -q 'make claims-owed' && ok "a code builder's claims-triage dispatch is refused, naming the stop point and what to report" || no "the claims-triage dispatch passed" "(rc=$RC: $OUT)"
+[ "$RC" -eq 2 ] && seen OUT -q 'STOP POINT' && seen OUT -q 'no claims command' && ok "a code builder's claims-triage dispatch is refused, naming the stop point and what to report" || no "the claims-triage dispatch passed" "(rc=$RC: $OUT)"
 grep -lq 'builder-split' "$GUARD_LOG_DIR"/* && ok "...recorded" || no "no record of the split's refusal"
 run builder Agent "$(agent_in impl-drift)"
 [ "$RC" -eq 2 ] && ok "...and its impl-drift dispatch" || no "the impl-drift dispatch passed" "(rc=$RC: $OUT)"
@@ -198,8 +198,8 @@ HB="$N/.git/l7r-handoffs/T05-build.md"
 BRIEFED="$CODE"$'\nEND at a handoff, '"$HB"$', by about 200k.'
 for tokens in 300001 340000; do
   brief "$BRIEFED" "$tokens"
-  for cmd in "cd $C && export SPECIFY_FEATURE=451-x && make decide F=451 T=T05" 'make plan-delta F=451' 'make claims-triage' \
-      'make claims-owed' 'make task-add F=451 TITLE="found: a gap; see T05"' 'make task-withdraw F=451 T=T9 WHY="a duplicate"' \
+  for cmd in "cd $C && export SPECIFY_FEATURE=451-x && make decide F=451 T=T05" 'make plan-delta F=451' \
+      'make task-add F=451 TITLE="found: a gap; see T05"' 'make task-withdraw F=451 T=T9 WHY="a duplicate"' \
       'make plan-verdict F=451 FILE=/tmp/v.json' 'make builder-checks CRATE="rust/guard" 2>&1 | tail -20' 'git -C /t status --short' 'git diff' \
       'timeout 170 make wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md' \
       "cut -d' ' -f1 /tmp/a.log | sort -u | wc -l" 'cat /t/a; echo done; ls /t' "sed -n '1,5p' /t/a" "awk '{print \$1}' /t/a"; do
@@ -212,7 +212,8 @@ for tokens in 300001 340000; do
   done
   run builder Agent "$(agent_in spec-fidelity 'MODE 4: PLAN REVIEW of 2 changed block(s) of feature 451')"
   [ "$RC" -eq 0 ] && ok "at $tokens: the plan review's dispatch passes" || no "at $tokens: the plan review refused" "(rc=$RC: $OUT)"
-  for cmd in 'make quick' 'make land F=451 T=T05' 'cargo build' 'make decide F=451 T=T05 && rm -rf x' 'xargs "make decide"' 'git commit -m x' \
+  # a builder runs no claims command (516 T19)
+  for cmd in 'make quick' 'make claims-triage' 'make claims-owed' 'make land F=451 T=T05' 'cargo build' 'make decide F=451 T=T05 && rm -rf x' 'xargs "make decide"' 'git commit -m x' \
       "sed -i 's/a/b/' $C/x.rs" "awk '{ print > \"$C/x.rs\" }' /t/a" 'sort -o /t/a.rs /t/a.rs'; do
     run builder Bash "$(bash_in "$cmd")"
     [ "$RC" -eq 2 ] && seen OUT -q "in its wrap-up band, up to 340000" && seen OUT -q 'Still allowed: make decide, plan-delta' && seen OUT -qF "$HB" \
@@ -253,7 +254,7 @@ for cmd in 'tail -n 0 x > /diagram/.worktrees/t427-x/rust/guard/src/a.rs' "grep 
   [ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /diagram/.worktrees/t427-x/' && seen OUT -q 'only under /tmp or in the handoff' \
     && ok "$cmd refused, naming where it writes" || no "$cmd" "(rc=$RC: $OUT)"
 done
-for cmd in 'make decide F=451 T=T05 > /tmp/t427-decide.log 2>&1' 'make claims-triage >/dev/null 2>&1' 'make plan-delta F=451 2>&1 | tail -5' \
+for cmd in 'make decide F=451 T=T05 > /tmp/t427-decide.log 2>&1' 'make builder-checks >/dev/null 2>&1' 'make plan-delta F=451 2>&1 | tail -5' \
     'grep -c x a > /tmp/claude-1000/-diagram/s/scratchpad/t427-hits.txt' 'tail -n 0 x >& /tmp/t460-x.log' \
     'cd /tmp > /tmp/t460-cd.log && make decide F=451 T=T05' 'pushd /tmp >> /tmp/t460-pushd.log'; do
   run builder Bash "$(bash_in "$cmd")"

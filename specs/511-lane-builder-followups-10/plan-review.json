@@ -80,25 +80,13 @@
    "declared": "spec-fidelity"
   },
   "### T22 a task on the priority list goes ahead at every wait": {
-   "sha256": "bc9aabec66ddf7e95fe532eab66ab3abc630f4b1c36b0fd72a5fc2891b1e5647",
+   "sha256": "8774c9877bc4349954c36988e8608bc2d21cb9643734674601d5a3613aa98bfb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T22 Approach (checklist part A)": {
-   "sha256": "dc833577c646d32a1dc4dac9480dfef6fe9723c194006720de8c40580aeff081",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-23",
-   "declared": "spec-fidelity"
-  },
-  "### T23 the scheduler's own order is the only way a builder starts": {
-   "sha256": "314c13ddbbdad1c62db287ff8365c6f88d3380a1bd72962ad2965dba1c3f9172",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-23",
-   "declared": "spec-fidelity"
-  },
-  "### T23 Approach (checklist part A)": {
-   "sha256": "5c5f45cddcba1a7198e0d236817b4b43b0c757b9dd7f85df88a13f29d37f69d0",
+   "sha256": "af5121b9e4fe9c96591766342876b3e4efb5b2439833e78fec6d2b139e009306",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -173,6 +161,132 @@
    "sha256": "950856b7d5bf0e9a7c27b438daceaaf3d3f7e843fc0b58d761bd292435ef4ee4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (511 T09's finding on a filing's checks, met again in a close-out's)": {
+   "sha256": "4262f19ba03a0c110b7464cdff7b3fc5f7b00a4120f33bc2be5abff7bd379c35",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "1f362d6b3bb63369459f7ef20179a654f667336519ac7bd86b5930123fb2a1a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "e2d0b8a5af77e46825fc2c376db5922ebda354454ff92c8551a08411b08f2e74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T12 (three conversion trials of 2026-12-22 ran tools of the day before: the task line, 502 T57, T58 and T59)": {
+   "sha256": "5c9c35689291f832f9e009d0ba64fc28d031dce6064e1f6cd59a1bee714aff8a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "240f8e08040409a6c2c9df9fa772ef63fb9f1b3ac815121de0f1c7b500ccc72f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (a session's record may name a research page not yet landed: check-3671, 2026-12-23)": {
+   "sha256": "fe98c427a3e0287424f1ddb7d59a51710f922e83b42093c3d66f3056cf3ead78",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "6ce6410fe9b86e67715150d11b6325b89e8c0ec6171d8f31bb7cbb9711f65e84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T13 (conversion trials 22 and 23, 502 T58 and T59: the record step refused the triage's reply as the workflow saved it)": {
+   "sha256": "26664e3ad2d12a4280463e14eebfaf6c0219a5f3068e83fb64132f5aa46109da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "1224650aaf22019b215fe93157708918fad6f0c3a431f895402c61fc91b242f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (filed by 502 T86; its line corrected by the audit of 2026-12-23)": {
+   "sha256": "4330a7cb3341a51e2eabf98d7c3f504aa2bf69f017e69b7fa732dc15c0aa4434",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "bf33bf44bbd4d25132e22d0d20bc9452079739fda545ce8f75a3fc6f71b7c172",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T81 (waiters for a compiler token are served in arrival order; from 502 T47's measurement)": {
+   "sha256": "b5b81a81ff03f40d5811371010a2a718bbe4eba39b0bf08b0a72a2e5a3560eb1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "62fe0296ea0cb7534bea6a0a2ce280fe0522f9f58e24a7f17e4bfcd641a82884",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T15 (a finished page queue's own filing fails and its log says only ALL DONE)": {
+   "sha256": "80c04cd98dafcba7b17ee676a7ffa9cebe2a190ce505af85965239924a678b54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "d2edd14c4586585948c4a8172314ae22814f7382324dc6136d93f53bd5d9d8b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T17 (the round arbiter's tooling fix on `ask:508-0402-ruled-round-held`, 2026-12-23)": {
+   "sha256": "31c86d69df6362906924fcef44584914fda449d82e3b27a7c016d207a6df2b29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "89741e547fe96c198aab2bb88ae6cd9f28c23433f8cf6e2ca888ba9757cfe40f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (a kill by name or pid still stops the container: found and left by T37, 2026-12-23)": {
+   "sha256": "8cdc3cc81695d1e1cf9dd22654c1a1aab551da732cfc00b41ecdff8d961b7c6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "1136202ff6f27030148926c2b754fc5aacbd2e9c64756ac11dce92180c388de6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T84 (501 T45, 2026-12-23: a followed check ended as moved code while no file had moved)": {
+   "sha256": "e87c3914b8667f7984fcfb77da5cb56baafe5a8b3731fb33bf1b466cd377f587",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "bb39322bbdc70b8a91e6a7efb6f967269dfe4dc94c95d8cade584f16ce3ad938",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   }
  },
@@ -1642,6 +1756,991 @@
      "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T27 (511 T09's finding on a filing's checks, met again in a close-out's)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The three text checks are told L7R_DELTA_BASE = HEAD's merge base with staging, in CHECKED of close-out.js and step 4 of verdict-apply.md, with the procedure document saying the same",
+     "class": "within",
+     "why": "It is what the task line asks, at the two sites it names; the procedure document is kept in step with the agent file."
+    },
+    {
+     "id": "D2",
+     "summary": "The base is set in a subshell for those checks alone, so a commit or hand-in after them does not read it",
+     "class": "within",
+     "why": "It keeps the change to the three checks the task names and leaves every later check judging what it did."
+    },
+    {
+     "id": "D3",
+     "summary": "With no staging the value is empty and the checks fall back to main's merge base",
+     "class": "within",
+     "why": "The fallback is the present, wider delta; nothing goes unjudged by it."
+    },
+    {
+     "id": "D4",
+     "summary": "A close-out no longer judges what staging already holds, nor process-idents' landings triggers, which stay with make process-owed, make quick and validation",
+     "class": "within",
+     "why": "It is the direct effect of naming the base the task line orders, by the rule it cites (511 T09, delta_base::unchecked). The plan states it openly and names where each is still judged; no words in the request ask a close-out to judge them."
+    },
+    {
+     "id": "D5",
+     "summary": "make quick by hand keeps its whole-branch delta, and make builder-checks is unchanged as it already names its base",
+     "class": "within",
+     "why": "The task line names a close-out's checks only; make quick by hand is the check of the whole branch, so leaving it drops nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "No process decision's refusal or setting moves",
+     "class": "within",
+     "why": "The checks refuse the same faults, over the delta the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "Shown done by a test running both commands in a scratch repository: staging's commit told to each check, none left in the shell, empty with no staging",
+     "class": "within",
+     "why": "It covers both named sites and the fallback; it sets how the work is proved and narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T93 (runs of record site stood outside the places, and memguard killed a builder's test run)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every record command measured past 150 MB is named in HEAVY: site-stale, check record, agent-census, beside those already on develop",
+     "class": "within",
+     "why": "The task line's first branch: measure each subcommand's peak and name the ones past about 150 MB."
+    },
+    {
+     "id": "D2",
+     "summary": "arbiter bundle (397 MB) takes a place too, though it is no record subcommand",
+     "class": "within",
+     "why": "It narrows nothing: a heavy command the session's wrapper bounded, which this task replaces, stays bounded."
+    },
+    {
+     "id": "D3",
+     "summary": "record check <name> -- <command> holds no place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The wrapper only runs another command; were it to hold a place, a heavy command inside would wait on its own caller's place. The literal rule would hang the work it is meant to protect, and the heavy command inside still takes its own place."
+    },
+    {
+     "id": "D4",
+     "summary": "The preflight's record build waits at most 15 minutes for a place, then runs with none, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It runs with the landing lane held, so a wait without end would stop every landing, against the GM's words of 2026-12-23 that throughput is the goal. It takes a place in the ordinary case, and the way out is bounded and said aloud. site-stale, run with no lane held, gets no such way out."
+    },
+    {
+     "id": "D5",
+     "summary": "Every verb stands in HEAVY or the tests' LIGHT; one in neither fails the suite",
+     "class": "within",
+     "why": "It enforces the task's 'every heavy record subcommand' for verbs added later."
+    },
+    {
+     "id": "D6",
+     "summary": "Commands measured under the bar hold no place, archive find (149 and 133 MB) included",
+     "class": "within",
+     "why": "The task's bar is 'past about 150 MB'; each was measured and none is past it."
+    },
+    {
+     "id": "D7",
+     "summary": "source-pages and an archive fetch are left unmeasured and hold no place, because each writes to the shared archive",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task gives two ways: measure each and name the heavy ones, or hold a place for all but the ones shown small. These two are neither measured nor shown small, and the plan does not claim they are small. Writing to the shared archive makes a measurement awkward, not impossible, and is no obstacle to holding a place. Once the session's wrapper goes, nothing the plan names bounds them. Either measure them (for example against a scratch archive) and list by the result, or put them in HEAVY."
+    },
+    {
+     "id": "D8",
+     "summary": "semantic is left unmeasured and out of HEAVY, its model having the archive searches' own places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its heavy part already waits on a place, so the purpose, bounding how many heavy runs stand at once, is met; a second place would add nothing the task asks for."
+    },
+    {
+     "id": "D9",
+     "summary": "Verbs that read one edit or one small file are left unmeasured and hold no place; LIGHT says what each reads",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's second branch exempts 'the ones shown small' and does not say how they are shown; a verb whose whole input is one small file is shown small by that input. This covers only verbs that load nothing more of the record; one that does is owed a measurement."
+    },
+    {
+     "id": "D10",
+     "summary": "The push checks' in-process site build holds no place here; filed as 519 T07, to land before 511 T81",
+     "class": "within",
+     "why": "The task is about record subcommands and this is not one; it is filed with an order, not dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "The session takes its own make wrapper off the research sessions' PATH once this is on develop",
+     "class": "within",
+     "why": "The task line says this replaces the wrapper."
+    }
+   ],
+   "tasks": [
+    "T93"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T93 (runs of record site stood outside the places, and memguard killed a builder's test run)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "HEAVY gains site-stale, check record, agent-census and arbiter bundle, beside the verbs landed by hand; bar 150 MB",
+     "class": "within",
+     "why": "The task line asks for each subcommand past about 150 MB to be named; arbiter bundle is an addition past the same bar, not a cut."
+    },
+    {
+     "id": "D2",
+     "summary": "511 T04's place count and waits are kept unchanged",
+     "class": "within",
+     "why": "The task line asks for more verbs to take a place, not for a different count."
+    },
+    {
+     "id": "D3",
+     "summary": "record check <name> -- <command> holds no place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wrapper holding a place while its child waits for one can wait on itself; a heavy child takes its own place, so the memory is still bounded and the purpose is met."
+    },
+    {
+     "id": "D4",
+     "summary": "The preflight's record build waits at most 15 minutes for a place, then runs with none, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It runs with the lane held, where an endless wait would stop every landing; the exception is one caller, bounded and announced, and that caller still takes a place whenever one frees in time."
+    },
+    {
+     "id": "D5",
+     "summary": "Every record verb stands in HEAVY or LIGHT and a new verb in neither fails the suite",
+     "class": "within",
+     "why": "Keeps the list whole, which is what every heavy subcommand taking a place needs."
+    },
+    {
+     "id": "D6",
+     "summary": "Verbs measured under the bar hold no place, archive find at 149 MB included",
+     "class": "within",
+     "why": "The task line names the ones past about 150 MB; each of these has a measured peak not past it."
+    },
+    {
+     "id": "D7",
+     "summary": "Archiving a PDF and source-pages are now measured, against a scratch archive (91 and 43 MB), and hold no place",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: both are measured as the task line asks and shown under the bar."
+    },
+    {
+     "id": "D8",
+     "summary": "semantic is left unmeasured and out of HEAVY, its model having the archive searches' own places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already waits on a place of its own kind, so its memory is bounded; a second place would add nothing the task is for."
+    },
+    {
+     "id": "D9",
+     "summary": "americanize, edit-route, moved-only, reserve and stale-terms are left unmeasured and hold no place; LIGHT says so of each",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Now named one by one: each loads one edit, one key or git's answer and not the record, which is what makes a verb heavy, so none can defeat the purpose; round 1 ruled the same class so, and the list is now narrower."
+    },
+    {
+     "id": "D10",
+     "summary": "The push checks' in-process site build is not fixed here, filed as 519 T07 to land before 511 T81",
+     "class": "within",
+     "why": "The task line covers record subcommands; this is another caller, and it is filed with an order, not dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "The session's make wrapper is taken off the research sessions' PATH once this is on develop",
+     "class": "within",
+     "why": "The task line says this replaces the wrapper."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T12 (three conversion trials of 2026-12-22 ran tools of the day before: the task line, 502 T57, T58 and T59)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A paperwork tree's l7r-gate and l7r-rust run the kept shared build by the light tree's rule: the one its sources match, else develop's good build",
+     "class": "within",
+     "why": "The task line asks for exactly this: the shared kept build the light trees run."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinator's build runs only where there is no kept build, with one stderr line naming it and its build time",
+     "class": "within",
+     "why": "The task line gives the coordinator's build only where there is none; the line adds visibility and removes nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "With neither build, the tree's own make builds, as today; a paperwork tree never waits for a shared build",
+     "class": "within",
+     "why": "The task line does not settle the case of neither build and asks for no wait; its stated order of kept then coordinator's is kept."
+    },
+    {
+     "id": "D4",
+     "summary": "A bundle for an ident with no decision.md in any commit is written with a section stating that; it is refused where git fails or cannot give the text before a named removing commit",
+     "class": "within",
+     "why": "The task line refuses a bundle for a rule that needs the old text and holds none. An ident that replaced no decision has no old text to need, so that case is outside the condition; every case where old text exists or may exist and is not in hand is refused."
+    },
+    {
+     "id": "D5",
+     "summary": "process-format.md rules a bundle with neither section old_rules_kept BROKEN, where it was HOLDS",
+     "class": "within",
+     "why": "It covers bundles written by an older build, which the refusal in the program cannot reach; it tightens the check against the failure the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The other launcher arms and the hand-in's launcher (make builder-done) are left as they are, the latter because it already runs the shared build (511 T76)",
+     "class": "within",
+     "why": "The task line's remedy is for the paperwork tree's choice of build. The old l7r-gate-land it names is answered, on the plan's statement, by the hand-in already running the shared build; no part is left on the old one."
+    },
+    {
+     "id": "D7",
+     "summary": "Lands before any further conversion trial",
+     "class": "within",
+     "why": "The task line's own order: no new conversion starts until this is in."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T63 (a session's record may name a research page not yet landed: check-3671, 2026-12-23)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-exempt-records",
+     "summary": "research-pointers leaves out specs/<feature>/briefs/** and specs/<feature>/arbiter.jsonl",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T63's line names exactly these two kinds. Nothing in request.md asks for links in these records to be checked. The check refused a true line, so this mends a check that refuses good work."
+    },
+    {
+     "id": "D2-both-layouts",
+     "summary": "The two kinds are found through the feature lookup, in the flat layout and in specs/open|closed/features/ alike",
+     "class": "within",
+     "why": "The same two kinds of record wherever a feature's directory stands; no further kind of file is left out."
+    },
+    {
+     "id": "D3-no-filing-refused",
+     "summary": "The first cure, refusing a filing onto staging that links a page not held there, is dropped",
+     "class": "within",
+     "why": "The task line itself records the changed cure (audit of 2026-12-23). The refusal was the session's idea; no words in request.md ask for it."
+    },
+    {
+     "id": "D4-other-documents-stay-asked",
+     "summary": "A feature's spec, plan, tasks and research notes stay checked; fragment-move still rewrites pointers in the left-out records",
+     "class": "within",
+     "why": "Keeps the exemption to the task line's two kinds. The plan says no red from the other documents is on record, so no known defect is left."
+    },
+    {
+     "id": "D5-price",
+     "summary": "A dead or retired link inside the two kinds of record is no longer reported",
+     "class": "within",
+     "why": "The direct result of the task line's cure, stated openly; request.md and the spec ask for no such report. The 2026-10-01 words behind the check are not in the bundle and were not weighed."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "One test holds both kinds in both layouts and seven near misses refused; no red-first run",
+     "class": "within",
+     "why": "How the task is shown to work; it keeps the check catching what it is meant to catch, and nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T13 (conversion trials 22 and 23, 502 T58 and T59: the record step refused the triage's reply as the workflow saved it)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The record step saves the triage reply as reply.md in its own folder and copies the bundle's triage.json beside it before claims-triaged runs",
+     "class": "within",
+     "why": "The task line asks that the workflow save the triage.json with the reply; the folder and the order are how."
+    },
+    {
+     "id": "2a",
+     "summary": "procedure-close accepts a reply naming only other decisions' claims when this decision's claims were among those shown and every named claim is one of that bundle's units",
+     "class": "within",
+     "why": "The task is that the record step take the project-wide triage as the workflow saved it; this removes the refusal of sound evidence one step on, and a reply of another bundle is still refused."
+    },
+    {
+     "id": "2b",
+     "summary": "A reply with no triage.json beside it stays refused, in words naming the missing file",
+     "class": "within",
+     "why": "The task line's own condition is that the file stand beside the reply; the wording serves its ask that a stop give its reason."
+    },
+    {
+     "id": "3a",
+     "summary": "The claims steps run once more after the closing run, only where its verdict-apply made edits",
+     "class": "within",
+     "why": "The task line asks for the triage again where the closing run's own edits make one owed; with no edits none is owed."
+    },
+    {
+     "id": "3b",
+     "summary": "That third pass is the last: a code fault is filed and named in history.md, a claim whose fix is the text goes to the arbiter",
+     "class": "within",
+     "why": "Every claim still gets an outcome and none is dropped; the task line asks for the triage to be asked again and sets no further rounds. The plan gives the text route as the second pass's own."
+    },
+    {
+     "id": "4",
+     "summary": "The runner's contract and result schema ask for every line printed after the first on any failure, at every step",
+     "class": "within",
+     "why": "Covers the asked-for reason on the stop line and applies it to all steps, wider than asked and not narrower."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The reply claims-triage writes itself, and the drift and format replies, are left as they are",
+     "class": "within",
+     "why": "The plan says the first already has its triage.json and no command wants a file beside the others, so the fault does not reach them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T18 (filed by 502 T86; its line corrected by the audit of 2026-12-23)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-1",
+     "summary": "The line's named suite, test-l7r-gate.5.sh, is left as it is: it already clears L7R_GATE_STALE_OK since 502 T38",
+     "class": "within",
+     "why": "The task line asks that this suite clear the variable; the plan states it does and that it ran with 0 FAIL with the variable set. The asked outcome holds; nothing is dropped."
+    },
+    {
+     "id": "T18-2",
+     "summary": "Two more suites with the same fault, shard 4 and test-sync-with-main.sh, are mended",
+     "class": "within",
+     "why": "Same fault, same purpose (a builder's checks red only for the code they test); wider than the line, not narrower."
+    },
+    {
+     "id": "T18-3",
+     "summary": "Those two suites also clear other L7R_GATE_* switches",
+     "class": "within",
+     "why": "Extends the same mend to the same cause in the suites being mended; no case loses a switch it sets on its own call."
+    },
+    {
+     "id": "T18-4",
+     "summary": "No new test case; the proof is the suites run with the variables set, red before and green after",
+     "class": "within",
+     "why": "The line asks for no case, and the suites themselves are the check."
+    },
+    {
+     "id": "T18-5",
+     "summary": "The lane runner and last_check are not touched",
+     "class": "within",
+     "why": "The corrected task line itself says both already drop or clear the variable."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T81 (waiters for a compiler token are served in arrival order; from 502 T47's measurement)",
+    "### T81 Approach (checklist part A)",
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T81-1",
+     "summary": "The shell's tool builds stand in the same ticket line as the Rust checks; the already landed Rust half is not rebuilt",
+     "class": "within",
+     "why": "The task line names both programs' first-token takers and asks for arrival order among builds of one rank; one shared line is that."
+    },
+    {
+     "id": "T81-2",
+     "summary": "The kind is spelled as Pool::kind spells it, so both programs' builds of one rank share one line, pinned by a test on each side",
+     "class": "within",
+     "why": "It is what 'among builds of one rank' needs when two programs take the tokens."
+    },
+    {
+     "id": "T81-3",
+     "summary": "A dead waiter's ticket is removed; a living one untouched for 30 s (STALE, GUESS) is passed over and left in place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to strict arrival order, but a waiter that has stopped looking cannot take a token, so holding the line for it would leave the token idle and serve nobody. The ticket is left, so a waiter that resumes has its place again."
+    },
+    {
+     "id": "T81-4",
+     "summary": "A builder's gate build has a line of its own and may pass an older long build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In one line the rule cannot work: long builds give way to the gate build's mark while it would wait on their older ticket, so neither would take a token. That precedence already exists and the task does not ask for its removal; gate builds are in arrival order among themselves, as are long builds."
+    },
+    {
+     "id": "T81-5",
+     "summary": "Precedence between ranks is unchanged: critical, short, long, the gate build before long, the ninth token",
+     "class": "within",
+     "why": "The task line keeps the precedence of the critical path and the short builds, and asks for order within a rank only."
+    },
+    {
+     "id": "T81-6",
+     "summary": "The task is done on its tests; the spread.py reading after it is filed as 519 T19",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to judge it by spread.py before and after. The after reading needs two days of builds past the landing, so it cannot exist before it; the before is recorded and the after is given a named task, not dropped. The bundle does not hold 519 T19's line, so its text was not read."
+    },
+    {
+     "id": "T81-7",
+     "summary": "No saving is claimed: it moves waiting between builders",
+     "class": "within",
+     "why": "The task line says so in the same words."
+    },
+    {
+     "id": "T23-removed",
+     "summary": "T23's two plan sections are deleted",
+     "class": "within",
+     "why": "Judged as a removal of plan text only. It puts no narrower approach in place, and the GM's words it answered (RN-239, RN-247) still stand in request.md. The bundle does not say whether T23 landed, moved or was withdrawn: this verdict does not find T23 done and approves no withdrawal of it; if T23 is still open its approach is owed a plan and a review again."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T15 (a finished page queue's own filing fails and its log says only ALL DONE)",
+    "### T15 Approach (checklist part A)",
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T15-launcher",
+     "summary": "Both end steps (ruled, filed) run the pages tree's own launcher with L7R_GATE_TOOLS=1 and without L7R_GATE_FRESH, in place of the binary the queue started on; a non-gate binary runs as it is",
+     "class": "within",
+     "why": "The task line asks that the steps take the tools' build that stands when they run; this is that, for both steps."
+    },
+    {
+     "id": "T15-any-tree",
+     "summary": "No new code for the 'not the pages tree' refusals: they are put down to an older build's answer, the filing having taken pages and pages<n> since 376e0cd428; a two-digit pages tree is tested",
+     "class": "within",
+     "why": "The outcome asked for, any tree pages or pages<n> files, is kept and tested. The plan marks the cause as inferred."
+    },
+    {
+     "id": "T15-last-line",
+     "summary": "A filing refused or unable to start makes the last line 'ALL DONE - NOT FILED: <line, cut at 200 characters>'; paged.rs reads the opening",
+     "class": "within",
+     "why": "The task line asks that a refused filing be named in the log's last line, not ALL DONE alone. The 200 is labeled a GUESS."
+    },
+    {
+     "id": "T15-ruled-unnamed",
+     "summary": "A failing ruled step is not named in the last line",
+     "class": "within",
+     "why": "The task line asks for a filing refused to be named, and nothing of ruled; the plan says where a failed ruled shows."
+    },
+    {
+     "id": "T15-running-queues",
+     "summary": "A queue already running keeps the old runner's code to its end; make file-pages files its tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process already running cannot take new code, so the rule is impossible there, and the tree still has a way to be filed."
+    },
+    {
+     "id": "T15-true-refusals",
+     "summary": "Filings that stop on a merge or on md-size are named in the last line and not mended here",
+     "class": "within",
+     "why": "The task line asks that a refusal be named, not that these refusals be lifted."
+    },
+    {
+     "id": "T23-removed",
+     "summary": "T23's section and its Approach are deleted from the plan",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T23 was the plan for the GM's words of 2026-12-22 (RN-239): 'we just need to eliminate the bugged way to do things and make the correct way to do things the only possible way'. The request still carries them. The MANIFEST names the blocks as removed, and nothing in the bundle shows T23 ticked, archived to plan-done.md (the one generated line names T16 alone), withdrawn, or planned elsewhere. Judged on the bundle alone: this is an absence of any shown ground, not a finding that the work was dropped. It clears on the section restored, or on evidence that T23 is finished or where its plan now stands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T15 (a finished page queue's own filing fails and its log says only ALL DONE)",
+    "### T15 Approach (checklist part A)",
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-launcher",
+     "summary": "Both end steps (ruled, filed) run the pages tree's own launcher with L7R_GATE_TOOLS=1 and without L7R_GATE_FRESH, in place of the binary the queue started on; a non-gate binary runs as it is",
+     "class": "within",
+     "why": "The task line asks that the steps take the tools' build that stands when they run; this is that, for both steps."
+    },
+    {
+     "id": "T15-any-tree",
+     "summary": "No new code for the 'not the pages tree' refusals: they are put down to an older build's answer, the filing having taken pages and pages<n> since 376e0cd428; a two-digit pages tree is tested",
+     "class": "within",
+     "why": "The outcome asked for, any tree pages or pages<n> files, is kept and tested. The plan marks the cause as inferred."
+    },
+    {
+     "id": "T15-last-line",
+     "summary": "A filing refused or unable to start makes the last line 'ALL DONE - NOT FILED: <line, cut at 200 characters>'; paged.rs reads the opening",
+     "class": "within",
+     "why": "The task line asks that a refused filing be named in the log's last line, not ALL DONE alone. The 200 is labeled a GUESS."
+    },
+    {
+     "id": "T15-ruled-unnamed",
+     "summary": "A failing ruled step is not named in the last line",
+     "class": "within",
+     "why": "The task line asks for a filing refused to be named, and nothing of ruled; the plan says where a failed ruled shows."
+    },
+    {
+     "id": "T15-running-queues",
+     "summary": "A queue already running keeps the old runner's code to its end; make file-pages files its tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process already running cannot take new code, so the rule is impossible there, and the tree still has a way to be filed."
+    },
+    {
+     "id": "T15-true-refusals",
+     "summary": "Filings that stop on a merge or on md-size are named in the last line and not mended here",
+     "class": "within",
+     "why": "The task line asks that a refusal be named, not that these refusals be lifted."
+    },
+    {
+     "id": "T23-removed",
+     "summary": "T23's section and its Approach have left the open plan for archive/plan-done/012-T23-T23.md and 013-T23-T23.md",
+     "class": "within",
+     "why": "FR-044 moves a ticked task's CLEAR sections out of the plan. Checked: 7df0a1e489 ticks T23, plan-review.json at e7a5f77e47 holds both blocks CLEAR, that commit renames both plan parts into the archive with their text kept, both commits are ancestors of HEAD, and T15's own change touches neither. Whether T23 was ticked too early is not decided by this removal or by T15."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T17 (the round arbiter's tooling fix on `ask:508-0402-ruled-round-held`, 2026-12-23)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "One shared helper joins the active feature's rulings with the unit's home feature's; hold() and next_round() read through it",
+     "class": "within",
+     "why": "The ruling's tooling_fix asks for exactly this lookup and join."
+    },
+    {
+     "id": "T17-2",
+     "summary": "The home's row wins a trigger both features hold",
+     "class": "within",
+     "why": "The tooling_fix leaves precedence open; home is where the cap reads, and active-feature rulings still count."
+    },
+    {
+     "id": "T17-3",
+     "summary": "hold() files its trigger with trip_under the home; with no home directory found it files as before",
+     "class": "within",
+     "why": "The first half is the tooling_fix's own words; without a home there is nothing to file under, so nothing asked is dropped."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The bundle's Earlier rounds section and make arbiter-nit are fixed by the same helper",
+     "class": "within",
+     "why": "Same cause at two more readers; adds to the named fix and removes nothing from it."
+    },
+    {
+     "id": "T17-5",
+     "summary": "The cap still reads the home alone; its count, HOLD_AT and message wording stay; other call sites are left",
+     "class": "within",
+     "why": "The tooling_fix asks for no change to the cap, the threshold or wording; the plan states the other sites have no home feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T22 Approach (checklist part A)",
+    "### T22 a task on the priority list goes ahead at every wait"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-split",
+     "summary": "Part (5) and the first half of part (1), the kept place, are T23's; T22 lands after it",
+     "class": "within",
+     "why": "The parts are assigned to a named task and none is dropped; T23's own section is judged on its own record."
+    },
+    {
+     "id": "T22-1a",
+     "summary": "No place is held empty for a prioritized task that cannot start yet; make builder-next names it with why",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A task that cannot start gains nothing from an empty place, so the rule has nothing to act on, and his words of 2026-12-23 (RN-241) make throughput the goal. It is named with its reason, so it is not passed over silently."
+    },
+    {
+     "id": "T22-reader",
+     "summary": "Only the first 8 open names of the list go ahead at the compile places, not all of a list of over 100",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied to the whole list the rule defeats its purpose: when over 100 names are first, none is. A task his words name enters at the head, inside the 8, and landed names leave the list so the later ones move up."
+    },
+    {
+     "id": "T22-reader-tick",
+     "summary": "A hand-in that ticks a task takes its name off the list",
+     "class": "within",
+     "why": "Keeps landed names from filling the 8; no open task loses its place."
+    },
+    {
+     "id": "T22-1b",
+     "summary": "(1), a tree that only waits to hand in: nothing to build, as no hand-in waits any more and an ended builder's tree counts nothing",
+     "class": "within",
+     "why": "The outcome asked for, that such a tree does not count against the place, is stated to hold already since 516 T01 and 501 T09. Nothing asked for is left undone."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The filing is not promoted at once where a promotion is needed; a listed task is offered from its filing and its tree starts at staging's tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose of promoting at once was that the start not wait. This removes the wait itself, also where the promotion cannot be merged, which was the 502 T44 case and which promoting at once could not have served."
+    },
+    {
+     "id": "T22-3-line",
+     "summary": "(3), the hand-in line: nothing to build, no order put back among the hand-ins, and a page filing does not wait for a prioritized one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no line left to be at the front of, so the literal rule has no object. What remains is a lost swap, now retried without a fresh check and compile, and item 9 does not count the task done if a prioritized hand-in loses one to another hand-in or a page filing."
+    },
+    {
+     "id": "T22-3-builds",
+     "summary": "No compile class of its own: the gate-first mark and a ticket of its own kind, for the first token only, behind critical builds and promotion's kept tokens",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A listed tree's long build goes ahead of every other waiting long build, which is the front of the line. A further token only widens a build already running, and critical builds and promotion are what every task, a prioritized one included, needs in order to go live."
+    },
+    {
+     "id": "T22-3-running",
+     "summary": "A build already running is not paused or stopped for a prioritized one",
+     "class": "within",
+     "why": "What was asked is the front of the compile places, an order among those waiting, not preemption."
+    },
+    {
+     "id": "T22-3-small",
+     "summary": "A small-lane build of a listed tree gets no new precedence over other small-lane builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already goes ahead of every long build, so all that can precede it is another short one. That wait cannot leave a named task unworked, the failure he described, and item 9 reads each listed task's wait for a token."
+    },
+    {
+     "id": "T22-3-prewarm",
+     "summary": "The precedence is never given to a pre-warm",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pre-warm is no wait of the task's own work; ranking it first could hold back the real build of another listed task, against the rule's purpose."
+    },
+    {
+     "id": "T22-3-backout",
+     "summary": "The standing gate-first off switch turns this off too",
+     "class": "within",
+     "why": "A back-out that already stands for the class; on by default and it excepts no task."
+    },
+    {
+     "id": "T22-4",
+     "summary": "Every filing must answer PRIORITY=first, last or no, or is refused; no is refused where the title quotes the GM calling it a priority",
+     "class": "within",
+     "why": "What (4) asks, a place on the list or a refusal, and wider, since a filing that says nothing is refused too."
+    },
+    {
+     "id": "T22-4-undetected",
+     "summary": "PRIORITY=no is taken on the filer's word where the title does not quote the GM",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing tool holds only the text it is given and cannot know of words not quoted there. The filer must still state that his words do not call it a priority, so the silent omission of 502 T26 is refused."
+    },
+    {
+     "id": "T22-4-last",
+     "summary": "last is taken only with a reason, that the word is said of something else, and the output repeats it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By its own condition it covers only a task his words do not call a priority; without a reason it is refused, and the reason is shown."
+    },
+    {
+     "id": "T22-4-fold",
+     "summary": "A note folded under another box is asked too, and its answer places that box, never moving it down",
+     "class": "within",
+     "why": "The rule reaches the fold as well; round 1's finding stays answered."
+    },
+    {
+     "id": "T22-4-file",
+     "summary": "A task filed as a file of its own is asked too, but first and last are refused there, nothing written, naming the line form",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "(4) itself gives the two outcomes, a place or a refusal, and this is the refusal: a priority is never filed without its place, and the message names the form that gives it one. No list can hold a task of the file form yet."
+    },
+    {
+     "id": "T22-4-fixround",
+     "summary": "A close-out's fix round is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed by the tool from a review's findings, so (4)'s condition, a task filed from the GM's words, does not hold."
+    },
+    {
+     "id": "T22-4-carry",
+     "summary": "The lane's own carry is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the fix round: the lane files it by itself from its own state, with no words of his and no filer to ask, so (4)'s condition does not hold here either."
+    },
+    {
+     "id": "T22-9",
+     "summary": "Done is read over two working days per listed task, promotion measured but given no order",
+     "class": "within",
+     "why": "Measures the outcome he asked about, named work done ahead of the rest. A promotion takes what is on staging together, and the five parts asked for no order in it."
+    },
+    {
+     "id": "T22-retire",
+     "summary": "The six stopgap scripts are retired once this is live, their outputs saved first",
+     "class": "within",
+     "why": "His own words ask that the correct way be the only way; they go only after the replacement is live."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-removed",
+     "summary": "T23's two sections left the open plan for archive/plan-done/012-T23-T23.md and 013-T23-T23.md",
+     "class": "within",
+     "why": "Filed away, not dropped: T23 is ticked (7df0a1e489), e7a5f77e47 archived its sections, and its commits are in HEAD - 73bf44aee1 (counts from the record alone, SCHED_OK for one named start with T22 (5) in it, make prioritize named by the refusals, 502 T53) and 1d1b48ef5c (promotion's runner starts the ranking's pick, RN-247). The lane's log shows it starting builders. What the plan left waiting stands in open tasks: 519 T20 (keys, memory settings, a repair's memory, the quiet wait) and 516 T50 (documents' builders). This rules on the removal alone. It does not approve the tick coming before those items, which the archived plan put first, nor the text archived: the CLEAR digests on record (314c13dd, 5c5f45cd) are of T23's text before e60bb3458f rewrote step 4, and this record holds no review of the rewrite."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (a kill by name or pid still stops the container: found and left by T37, 2026-12-23)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "T37's guard also reads process 1 and its keep-alive from /proc and refuses, with no escape, a kill, pkill or killall that reaches either",
+     "class": "within",
+     "why": "This is the task line's ask, by the means the line names."
+    },
+    {
+     "id": "Keep-alive",
+     "summary": "The keep-alive is the lowest-pid child of process 1 whose command line ends process 1's own; its pid is read, never written as 2",
+     "class": "within",
+     "why": "The line asks for the child of process 1 read from /proc; this says which child when an orphan was reparented to 1."
+    },
+    {
+     "id": "Every site",
+     "summary": "Patterns as pkill matches, names as killall matches, a pid or its group given to kill, a value through a name, and $(pgrep ...) or $(pidof ...)",
+     "class": "within",
+     "why": "Covers the line's four commands and further forms of a kill by name or pid."
+    },
+    {
+     "id": "Over-refusal",
+     "summary": "A match narrowed by user, age or -n is refused though it might miss the sleep; the way out is one's own pid",
+     "class": "within",
+     "why": "Refuses more, not less, than the line asks, and a kill of one's own process by pid still passes."
+    },
+    {
+     "id": "Not read: xargs",
+     "summary": "A search piped to xargs kill (pgrep sleep | xargs kill) is not refused",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It is a kill that reaches the keep-alive by name, which the line says is refused, and it breaks the section's own goal (no session's kill ends the container, whether it names a pid, a program or a pattern). It is not impossible: the search stands in the command, and the section already evaluates the same search inside $(pgrep ...). The reason given is rarity, which is no ground, and its own count shows the form in use. T37's limit does not carry over: nobody pipes a literal 1 to xargs, but piping a pgrep to it is an ordinary way to kill by name."
+    },
+    {
+     "id": "Not read: shell string",
+     "summary": "A kill inside a string another shell runs (bash -c 'pkill sleep') is not refused",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Where the string is written out in the command, the kill and its name are there to read, so it is not impossible, and it stops the container as the bare command does. The only reason given is that T37 states the same limit of 1, which keeps existing behavior and is no ground against a line that says a kill by name or pid is refused. A string or script whose text is not in the command cannot be read from it, and leaving that unread would be legitimate."
+    },
+    {
+     "id": "Not read: ps | grep",
+     "summary": "A pid found by ps | grep is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What an arbitrary text pipeline prints is known only by running it, so the guard cannot tell whether the sleep is reached; refusing every such kill would refuse ordinary kills of other processes, which the line does not ask."
+    },
+    {
+     "id": "Passes",
+     "summary": "A pattern that misses both, a search held to another parent, a probe (-0), a mention and a pgrep that kills nothing all pass",
+     "class": "within",
+     "why": "None of these is a kill that reaches the keep-alive."
+    },
+    {
+     "id": "The decision",
+     "summary": "A rule keep_alive in docs/process/CONTAINER_KILL_REFUSED",
+     "class": "within",
+     "why": "The line puts the work under CONTAINER_KILL_REFUSED."
+    },
+    {
+     "id": "Tests",
+     "summary": "Module tests over a made /proc and cases in the guard's suite; no test sends a signal",
+     "class": "within",
+     "why": "How the ask is shown to work, narrowing nothing."
+    }
+   ],
+   "tasks": [
+    "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T71 (a kill by name or pid still stops the container: found and left by T37, 2026-12-23)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "T37's guard also reads process 1 and its keep-alive from /proc and refuses, with no escape, a kill, pkill or killall that reaches either",
+     "class": "within",
+     "why": "The task line asks for this refusal, by this reading, under this decision."
+    },
+    {
+     "id": "The keep-alive",
+     "summary": "The keep-alive is the lowest-pid child of process 1 whose command line ends process 1's own; its pid is never hard-coded",
+     "class": "within",
+     "why": "The task line says to read the child of process 1 from /proc; this says which child."
+    },
+    {
+     "id": "Every site of the cause",
+     "summary": "Patterns as pkill matches them, names as killall does, pids and groups given to kill, values through a name, and pgrep/pidof substitutions",
+     "class": "within",
+     "why": "Covers the task line's four commands and their variants."
+    },
+    {
+     "id": "Through a pipe",
+     "summary": "What pgrep, pidof or echo prints is followed to xargs kill, xargs pkill and while read, past filtering programs",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on xargs: a search piped to a kill is now refused."
+    },
+    {
+     "id": "Through another shell",
+     "summary": "A string given to bash -c, sh -c or eval, a heredoc or an echo on a shell's input is read as a command; both also hold for T37's 1 and -1",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on shell strings; reaching T37's targets is the same cause in the same guard."
+    },
+    {
+     "id": "Refused though it might miss",
+     "summary": "A match narrowed by user, age or -n is refused without judging the narrowing",
+     "class": "within",
+     "why": "It errs toward the refusal asked for, and a kill by one's own pid still passes."
+    },
+    {
+     "id": "Not read: script file",
+     "summary": "The contents of a script's file the command runs are not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task extends a guard that judges the command it is given. What a program on disk will signal is settled by its run (arguments, branches, programs it calls, a file the same command writes first), so the guard cannot know it in general. The four commands and every form the command itself holds stay refused."
+    },
+    {
+     "id": "Not read: computed string",
+     "summary": "A string computed as the command runs is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The text does not exist before the command runs, so a guard that acts before it cannot read it."
+    },
+    {
+     "id": "Not read: other pipelines",
+     "summary": "A pid from the output of any other pipeline (ps | grep) is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pid is known only by running an arbitrary pipeline; ruled the same in round 1. The search tools whose match the guard can reproduce, pgrep and pidof, are now followed."
+    },
+    {
+     "id": "Passes",
+     "summary": "A pattern that misses both processes, a search under another parent, a -0 probe, a mention, and a pgrep that kills nothing pass",
+     "class": "within",
+     "why": "None of these stops the container, so none is a kill the task line asks to refuse."
+    },
+    {
+     "id": "The decision and tests",
+     "summary": "A keep_alive rule in CONTAINER_KILL_REFUSED; tests over a made /proc and the hook suite, no signal sent",
+     "class": "within",
+     "why": "The task line names CONTAINER_KILL_REFUSED; the tests cover its four commands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T84 (501 T45, 2026-12-23: a followed check ended as moved code while no file had moved)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key's diff is read with --full-index, so git's changing name length no longer alters it",
+     "class": "within",
+     "why": "The task asks what the key read at 07:23 and that it stop ending runs; the plan names a cause that fits the times and the there-and-back key, though not one of the line's guesses, and removes it. The repack is stated as inferred."
+    },
+    {
+     "id": "D2",
+     "summary": "'A key that differs once end no run' is met by the existing second look plus the cause's removal; no longer wait is added",
+     "class": "within",
+     "why": "The line's clause still holds as written: one differing look ends no run, and the false reading that outlasted both looks can no longer come from the names. A run on code that did move still ends soon."
+    },
+    {
+     "id": "D3",
+     "summary": "Kept answers, which use the same key, are mended by the same flag",
+     "class": "within",
+     "why": "Same cause and same line of code; nothing asked for is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "Other places that hash a patch were searched for and none found, so only last-run.sh changes",
+     "class": "within",
+     "why": "The task names last-run.sh alone; the search goes beyond it and leaves no known defect."
+    },
+    {
+     "id": "D5",
+     "summary": "Tests cover a live run and a kept answer, with core.abbrev standing in for the repack",
+     "class": "within",
+     "why": "It exercises the effect that ended the runs, a changed name length under unchanged files."
+    },
+    {
+     "id": "D6",
+     "summary": "Recorded in the last-run audit document with its falsifier; no refusal or message changes",
+     "class": "within",
+     "why": "The task asks for no message change."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2176,6 +3275,556 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "dfeda12b0344f07cb7eec1809a8773852532013369646276d8969b23fa0546bc",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The three text checks are told L7R_DELTA_BASE = HEAD's merge base with staging, in CHECKED of close-out.js and step 4 of verdict-apply.md, with the procedure document saying the same",
+     "class": "within",
+     "why": "It is what the task line asks, at the two sites it names; the procedure document is kept in step with the agent file."
+    },
+    {
+     "id": "D2",
+     "summary": "The base is set in a subshell for those checks alone, so a commit or hand-in after them does not read it",
+     "class": "within",
+     "why": "It keeps the change to the three checks the task names and leaves every later check judging what it did."
+    },
+    {
+     "id": "D3",
+     "summary": "With no staging the value is empty and the checks fall back to main's merge base",
+     "class": "within",
+     "why": "The fallback is the present, wider delta; nothing goes unjudged by it."
+    },
+    {
+     "id": "D4",
+     "summary": "A close-out no longer judges what staging already holds, nor process-idents' landings triggers, which stay with make process-owed, make quick and validation",
+     "class": "within",
+     "why": "It is the direct effect of naming the base the task line orders, by the rule it cites (511 T09, delta_base::unchecked). The plan states it openly and names where each is still judged; no words in the request ask a close-out to judge them."
+    },
+    {
+     "id": "D5",
+     "summary": "make quick by hand keeps its whole-branch delta, and make builder-checks is unchanged as it already names its base",
+     "class": "within",
+     "why": "The task line names a close-out's checks only; make quick by hand is the check of the whole branch, so leaving it drops nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "No process decision's refusal or setting moves",
+     "class": "within",
+     "why": "The checks refuse the same faults, over the delta the task line names."
+    },
+    {
+     "id": "D7",
+     "summary": "Shown done by a test running both commands in a scratch repository: staging's commit told to each check, none left in the shell, empty with no staging",
+     "class": "within",
+     "why": "It covers both named sites and the fallback; it sets how the work is proved and narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "e77857dc8a6fb73950091bd7145432587bc58523f860100f5f43da73e3c6f9e5",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "HEAVY gains site-stale, check record, agent-census and arbiter bundle, beside the verbs landed by hand; bar 150 MB",
+     "class": "within",
+     "why": "The task line asks for each subcommand past about 150 MB to be named; arbiter bundle is an addition past the same bar, not a cut."
+    },
+    {
+     "id": "D2",
+     "summary": "511 T04's place count and waits are kept unchanged",
+     "class": "within",
+     "why": "The task line asks for more verbs to take a place, not for a different count."
+    },
+    {
+     "id": "D3",
+     "summary": "record check <name> -- <command> holds no place",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wrapper holding a place while its child waits for one can wait on itself; a heavy child takes its own place, so the memory is still bounded and the purpose is met."
+    },
+    {
+     "id": "D4",
+     "summary": "The preflight's record build waits at most 15 minutes for a place, then runs with none, saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It runs with the lane held, where an endless wait would stop every landing; the exception is one caller, bounded and announced, and that caller still takes a place whenever one frees in time."
+    },
+    {
+     "id": "D5",
+     "summary": "Every record verb stands in HEAVY or LIGHT and a new verb in neither fails the suite",
+     "class": "within",
+     "why": "Keeps the list whole, which is what every heavy subcommand taking a place needs."
+    },
+    {
+     "id": "D6",
+     "summary": "Verbs measured under the bar hold no place, archive find at 149 MB included",
+     "class": "within",
+     "why": "The task line names the ones past about 150 MB; each of these has a measured peak not past it."
+    },
+    {
+     "id": "D7",
+     "summary": "Archiving a PDF and source-pages are now measured, against a scratch archive (91 and 43 MB), and hold no place",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: both are measured as the task line asks and shown under the bar."
+    },
+    {
+     "id": "D8",
+     "summary": "semantic is left unmeasured and out of HEAVY, its model having the archive searches' own places",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already waits on a place of its own kind, so its memory is bounded; a second place would add nothing the task is for."
+    },
+    {
+     "id": "D9",
+     "summary": "americanize, edit-route, moved-only, reserve and stale-terms are left unmeasured and hold no place; LIGHT says so of each",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Now named one by one: each loads one edit, one key or git's answer and not the record, which is what makes a verb heavy, so none can defeat the purpose; round 1 ruled the same class so, and the list is now narrower."
+    },
+    {
+     "id": "D10",
+     "summary": "The push checks' in-process site build is not fixed here, filed as 519 T07 to land before 511 T81",
+     "class": "within",
+     "why": "The task line covers record subcommands; this is another caller, and it is filed with an order, not dropped."
+    },
+    {
+     "id": "D11",
+     "summary": "The session's make wrapper is taken off the research sessions' PATH once this is on develop",
+     "class": "within",
+     "why": "The task line says this replaces the wrapper."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T12": {
+   "section_sha256": "0409d082754a7948e136aef9b1f35635afba69104320ee4dce4024e04f393cc8",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A paperwork tree's l7r-gate and l7r-rust run the kept shared build by the light tree's rule: the one its sources match, else develop's good build",
+     "class": "within",
+     "why": "The task line asks for exactly this: the shared kept build the light trees run."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinator's build runs only where there is no kept build, with one stderr line naming it and its build time",
+     "class": "within",
+     "why": "The task line gives the coordinator's build only where there is none; the line adds visibility and removes nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "With neither build, the tree's own make builds, as today; a paperwork tree never waits for a shared build",
+     "class": "within",
+     "why": "The task line does not settle the case of neither build and asks for no wait; its stated order of kept then coordinator's is kept."
+    },
+    {
+     "id": "D4",
+     "summary": "A bundle for an ident with no decision.md in any commit is written with a section stating that; it is refused where git fails or cannot give the text before a named removing commit",
+     "class": "within",
+     "why": "The task line refuses a bundle for a rule that needs the old text and holds none. An ident that replaced no decision has no old text to need, so that case is outside the condition; every case where old text exists or may exist and is not in hand is refused."
+    },
+    {
+     "id": "D5",
+     "summary": "process-format.md rules a bundle with neither section old_rules_kept BROKEN, where it was HOLDS",
+     "class": "within",
+     "why": "It covers bundles written by an older build, which the refusal in the program cannot reach; it tightens the check against the failure the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The other launcher arms and the hand-in's launcher (make builder-done) are left as they are, the latter because it already runs the shared build (511 T76)",
+     "class": "within",
+     "why": "The task line's remedy is for the paperwork tree's choice of build. The old l7r-gate-land it names is answered, on the plan's statement, by the hand-in already running the shared build; no part is left on the old one."
+    },
+    {
+     "id": "D7",
+     "summary": "Lands before any further conversion trial",
+     "class": "within",
+     "why": "The task line's own order: no new conversion starts until this is in."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "44c16e5a53b696bfcb1cb4545b33e727f3252e158cadd7685f1c5c881f3a0980",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-exempt-records",
+     "summary": "research-pointers leaves out specs/<feature>/briefs/** and specs/<feature>/arbiter.jsonl",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T63's line names exactly these two kinds. Nothing in request.md asks for links in these records to be checked. The check refused a true line, so this mends a check that refuses good work."
+    },
+    {
+     "id": "D2-both-layouts",
+     "summary": "The two kinds are found through the feature lookup, in the flat layout and in specs/open|closed/features/ alike",
+     "class": "within",
+     "why": "The same two kinds of record wherever a feature's directory stands; no further kind of file is left out."
+    },
+    {
+     "id": "D3-no-filing-refused",
+     "summary": "The first cure, refusing a filing onto staging that links a page not held there, is dropped",
+     "class": "within",
+     "why": "The task line itself records the changed cure (audit of 2026-12-23). The refusal was the session's idea; no words in request.md ask for it."
+    },
+    {
+     "id": "D4-other-documents-stay-asked",
+     "summary": "A feature's spec, plan, tasks and research notes stay checked; fragment-move still rewrites pointers in the left-out records",
+     "class": "within",
+     "why": "Keeps the exemption to the task line's two kinds. The plan says no red from the other documents is on record, so no known defect is left."
+    },
+    {
+     "id": "D5-price",
+     "summary": "A dead or retired link inside the two kinds of record is no longer reported",
+     "class": "within",
+     "why": "The direct result of the task line's cure, stated openly; request.md and the spec ask for no such report. The 2026-10-01 words behind the check are not in the bundle and were not weighed."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "One test holds both kinds in both layouts and seven near misses refused; no red-first run",
+     "class": "within",
+     "why": "How the task is shown to work; it keeps the check catching what it is meant to catch, and nothing asked is narrowed."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "b6dba2e043a0bece4153af6b38e4eca1d43bd2cce29accd29608e52549a4e311",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The record step saves the triage reply as reply.md in its own folder and copies the bundle's triage.json beside it before claims-triaged runs",
+     "class": "within",
+     "why": "The task line asks that the workflow save the triage.json with the reply; the folder and the order are how."
+    },
+    {
+     "id": "2a",
+     "summary": "procedure-close accepts a reply naming only other decisions' claims when this decision's claims were among those shown and every named claim is one of that bundle's units",
+     "class": "within",
+     "why": "The task is that the record step take the project-wide triage as the workflow saved it; this removes the refusal of sound evidence one step on, and a reply of another bundle is still refused."
+    },
+    {
+     "id": "2b",
+     "summary": "A reply with no triage.json beside it stays refused, in words naming the missing file",
+     "class": "within",
+     "why": "The task line's own condition is that the file stand beside the reply; the wording serves its ask that a stop give its reason."
+    },
+    {
+     "id": "3a",
+     "summary": "The claims steps run once more after the closing run, only where its verdict-apply made edits",
+     "class": "within",
+     "why": "The task line asks for the triage again where the closing run's own edits make one owed; with no edits none is owed."
+    },
+    {
+     "id": "3b",
+     "summary": "That third pass is the last: a code fault is filed and named in history.md, a claim whose fix is the text goes to the arbiter",
+     "class": "within",
+     "why": "Every claim still gets an outcome and none is dropped; the task line asks for the triage to be asked again and sets no further rounds. The plan gives the text route as the second pass's own."
+    },
+    {
+     "id": "4",
+     "summary": "The runner's contract and result schema ask for every line printed after the first on any failure, at every step",
+     "class": "within",
+     "why": "Covers the asked-for reason on the stop line and applies it to all steps, wider than asked and not narrower."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The reply claims-triage writes itself, and the drift and format replies, are left as they are",
+     "class": "within",
+     "why": "The plan says the first already has its triage.json and no command wants a file beside the others, so the fault does not reach them."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "2966c1bdae2e34d40d98fc477b4de5be226a8ba058fd9f57ded930b250142d12",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-split",
+     "summary": "Part (5) and the first half of part (1), the kept place, are T23's; T22 lands after it",
+     "class": "within",
+     "why": "The parts are assigned to a named task and none is dropped; T23's own section is judged on its own record."
+    },
+    {
+     "id": "T22-1a",
+     "summary": "No place is held empty for a prioritized task that cannot start yet; make builder-next names it with why",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A task that cannot start gains nothing from an empty place, so the rule has nothing to act on, and his words of 2026-12-23 (RN-241) make throughput the goal. It is named with its reason, so it is not passed over silently."
+    },
+    {
+     "id": "T22-reader",
+     "summary": "Only the first 8 open names of the list go ahead at the compile places, not all of a list of over 100",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied to the whole list the rule defeats its purpose: when over 100 names are first, none is. A task his words name enters at the head, inside the 8, and landed names leave the list so the later ones move up."
+    },
+    {
+     "id": "T22-reader-tick",
+     "summary": "A hand-in that ticks a task takes its name off the list",
+     "class": "within",
+     "why": "Keeps landed names from filling the 8; no open task loses its place."
+    },
+    {
+     "id": "T22-1b",
+     "summary": "(1), a tree that only waits to hand in: nothing to build, as no hand-in waits any more and an ended builder's tree counts nothing",
+     "class": "within",
+     "why": "The outcome asked for, that such a tree does not count against the place, is stated to hold already since 516 T01 and 501 T09. Nothing asked for is left undone."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The filing is not promoted at once where a promotion is needed; a listed task is offered from its filing and its tree starts at staging's tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose of promoting at once was that the start not wait. This removes the wait itself, also where the promotion cannot be merged, which was the 502 T44 case and which promoting at once could not have served."
+    },
+    {
+     "id": "T22-3-line",
+     "summary": "(3), the hand-in line: nothing to build, no order put back among the hand-ins, and a page filing does not wait for a prioritized one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no line left to be at the front of, so the literal rule has no object. What remains is a lost swap, now retried without a fresh check and compile, and item 9 does not count the task done if a prioritized hand-in loses one to another hand-in or a page filing."
+    },
+    {
+     "id": "T22-3-builds",
+     "summary": "No compile class of its own: the gate-first mark and a ticket of its own kind, for the first token only, behind critical builds and promotion's kept tokens",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A listed tree's long build goes ahead of every other waiting long build, which is the front of the line. A further token only widens a build already running, and critical builds and promotion are what every task, a prioritized one included, needs in order to go live."
+    },
+    {
+     "id": "T22-3-running",
+     "summary": "A build already running is not paused or stopped for a prioritized one",
+     "class": "within",
+     "why": "What was asked is the front of the compile places, an order among those waiting, not preemption."
+    },
+    {
+     "id": "T22-3-small",
+     "summary": "A small-lane build of a listed tree gets no new precedence over other small-lane builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It already goes ahead of every long build, so all that can precede it is another short one. That wait cannot leave a named task unworked, the failure he described, and item 9 reads each listed task's wait for a token."
+    },
+    {
+     "id": "T22-3-prewarm",
+     "summary": "The precedence is never given to a pre-warm",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pre-warm is no wait of the task's own work; ranking it first could hold back the real build of another listed task, against the rule's purpose."
+    },
+    {
+     "id": "T22-3-backout",
+     "summary": "The standing gate-first off switch turns this off too",
+     "class": "within",
+     "why": "A back-out that already stands for the class; on by default and it excepts no task."
+    },
+    {
+     "id": "T22-4",
+     "summary": "Every filing must answer PRIORITY=first, last or no, or is refused; no is refused where the title quotes the GM calling it a priority",
+     "class": "within",
+     "why": "What (4) asks, a place on the list or a refusal, and wider, since a filing that says nothing is refused too."
+    },
+    {
+     "id": "T22-4-undetected",
+     "summary": "PRIORITY=no is taken on the filer's word where the title does not quote the GM",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing tool holds only the text it is given and cannot know of words not quoted there. The filer must still state that his words do not call it a priority, so the silent omission of 502 T26 is refused."
+    },
+    {
+     "id": "T22-4-last",
+     "summary": "last is taken only with a reason, that the word is said of something else, and the output repeats it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By its own condition it covers only a task his words do not call a priority; without a reason it is refused, and the reason is shown."
+    },
+    {
+     "id": "T22-4-fold",
+     "summary": "A note folded under another box is asked too, and its answer places that box, never moving it down",
+     "class": "within",
+     "why": "The rule reaches the fold as well; round 1's finding stays answered."
+    },
+    {
+     "id": "T22-4-file",
+     "summary": "A task filed as a file of its own is asked too, but first and last are refused there, nothing written, naming the line form",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "(4) itself gives the two outcomes, a place or a refusal, and this is the refusal: a priority is never filed without its place, and the message names the form that gives it one. No list can hold a task of the file form yet."
+    },
+    {
+     "id": "T22-4-fixround",
+     "summary": "A close-out's fix round is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed by the tool from a review's findings, so (4)'s condition, a task filed from the GM's words, does not hold."
+    },
+    {
+     "id": "T22-4-carry",
+     "summary": "The lane's own carry is asked nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the fix round: the lane files it by itself from its own state, with no words of his and no filer to ask, so (4)'s condition does not hold here either."
+    },
+    {
+     "id": "T22-9",
+     "summary": "Done is read over two working days per listed task, promotion measured but given no order",
+     "class": "within",
+     "why": "Measures the outcome he asked about, named work done ahead of the rest. A promotion takes what is on staging together, and the five parts asked for no order in it."
+    },
+    {
+     "id": "T22-retire",
+     "summary": "The six stopgap scripts are retired once this is live, their outputs saved first",
+     "class": "within",
+     "why": "His own words ask that the correct way be the only way; they go only after the replacement is live."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "7396e0981bc93621a0917dd353be1efd8456107b928cb26c8fa0d0eef8686223",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "T37's guard also reads process 1 and its keep-alive from /proc and refuses, with no escape, a kill, pkill or killall that reaches either",
+     "class": "within",
+     "why": "The task line asks for this refusal, by this reading, under this decision."
+    },
+    {
+     "id": "The keep-alive",
+     "summary": "The keep-alive is the lowest-pid child of process 1 whose command line ends process 1's own; its pid is never hard-coded",
+     "class": "within",
+     "why": "The task line says to read the child of process 1 from /proc; this says which child."
+    },
+    {
+     "id": "Every site of the cause",
+     "summary": "Patterns as pkill matches them, names as killall does, pids and groups given to kill, values through a name, and pgrep/pidof substitutions",
+     "class": "within",
+     "why": "Covers the task line's four commands and their variants."
+    },
+    {
+     "id": "Through a pipe",
+     "summary": "What pgrep, pidof or echo prints is followed to xargs kill, xargs pkill and while read, past filtering programs",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on xargs: a search piped to a kill is now refused."
+    },
+    {
+     "id": "Through another shell",
+     "summary": "A string given to bash -c, sh -c or eval, a heredoc or an echo on a shell's input is read as a command; both also hold for T37's 1 and -1",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on shell strings; reaching T37's targets is the same cause in the same guard."
+    },
+    {
+     "id": "Refused though it might miss",
+     "summary": "A match narrowed by user, age or -n is refused without judging the narrowing",
+     "class": "within",
+     "why": "It errs toward the refusal asked for, and a kill by one's own pid still passes."
+    },
+    {
+     "id": "Not read: script file",
+     "summary": "The contents of a script's file the command runs are not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task extends a guard that judges the command it is given. What a program on disk will signal is settled by its run (arguments, branches, programs it calls, a file the same command writes first), so the guard cannot know it in general. The four commands and every form the command itself holds stay refused."
+    },
+    {
+     "id": "Not read: computed string",
+     "summary": "A string computed as the command runs is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The text does not exist before the command runs, so a guard that acts before it cannot read it."
+    },
+    {
+     "id": "Not read: other pipelines",
+     "summary": "A pid from the output of any other pipeline (ps | grep) is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pid is known only by running an arbitrary pipeline; ruled the same in round 1. The search tools whose match the guard can reproduce, pgrep and pidof, are now followed."
+    },
+    {
+     "id": "Passes",
+     "summary": "A pattern that misses both processes, a search under another parent, a -0 probe, a mention, and a pgrep that kills nothing pass",
+     "class": "within",
+     "why": "None of these stops the container, so none is a kill the task line asks to refuse."
+    },
+    {
+     "id": "The decision and tests",
+     "summary": "A keep_alive rule in CONTAINER_KILL_REFUSED; tests over a made /proc and the hook suite, no signal sent",
+     "class": "within",
+     "why": "The task line names CONTAINER_KILL_REFUSED; the tests cover its four commands."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T84": {
+   "section_sha256": "6e9fd6540a71f1cf8273f3c9ab8fce85f35ecef0139d62ae7e6d3a8d6f24a867",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key's diff is read with --full-index, so git's changing name length no longer alters it",
+     "class": "within",
+     "why": "The task asks what the key read at 07:23 and that it stop ending runs; the plan names a cause that fits the times and the there-and-back key, though not one of the line's guesses, and removes it. The repack is stated as inferred."
+    },
+    {
+     "id": "D2",
+     "summary": "'A key that differs once end no run' is met by the existing second look plus the cause's removal; no longer wait is added",
+     "class": "within",
+     "why": "The line's clause still holds as written: one differing look ends no run, and the false reading that outlasted both looks can no longer come from the names. A run on code that did move still ends soon."
+    },
+    {
+     "id": "D3",
+     "summary": "Kept answers, which use the same key, are mended by the same flag",
+     "class": "within",
+     "why": "Same cause and same line of code; nothing asked for is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "Other places that hash a patch were searched for and none found, so only last-run.sh changes",
+     "class": "within",
+     "why": "The task names last-run.sh alone; the search goes beyond it and leaves no known defect."
+    },
+    {
+     "id": "D5",
+     "summary": "Tests cover a live run and a kept answer, with core.abbrev standing in for the repack",
+     "class": "within",
+     "why": "It exercises the effect that ended the runs, a changed name length under unchanged files."
+    },
+    {
+     "id": "D6",
+     "summary": "Recorded in the last-run audit document with its falsifier; no refusal or message changes",
+     "class": "within",
+     "why": "The task asks for no message change."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T08": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T02:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T66-BUILDER_STOPS_READY_TO_LAND-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T66-triage3/reply.md",
+    "ruled": "ask:BUILDER_STOPS_READY_TO_LAND-format-close",
+    "waived": []
+   }
   }
  }
 }

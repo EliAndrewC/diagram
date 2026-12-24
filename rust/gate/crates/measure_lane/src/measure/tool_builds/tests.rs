@@ -499,6 +499,8 @@ fn transcript() -> String {
         serde_json::json!({"timestamp": "2026-12-20T10:03:00Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u2", "content": [{"type": "text", "text": line("T65")}]}]}}).to_string(),
         serde_json::json!({"timestamp": "2026-12-20T08:00:00Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": t66}]}}).to_string(),
         serde_json::json!({"timestamp": "2026-12-20T10:04:00Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": 5}]}}).to_string(),
+        serde_json::json!({"timestamp": "2026-12-20T10:04:30Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": "l7r-guard: a kept build, 0123456789, without what this tree or its base changes in the guard (its crates' own tests try the change)"}]}}).to_string(),
+        serde_json::json!({"timestamp": "2026-12-20T10:04:40Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u2", "content": "l7r-gate: l7r-gate is a kept build, 0123456789, without what this tree or its base changes in that program"}]}}).to_string(),
         r#"{"timestamp":"2026-12-20T10:05:00Z","message":{}}"#.to_owned(),
         "not json".to_owned(),
     ]
@@ -516,7 +518,9 @@ fn each_kept_build_run_is_read_with_its_task_and_make() {
         got,
         [
             ("T66", "rust-test", "2026-12-20T10:02:00Z"),
-            ("T65", "?", "2026-12-20T10:03:00Z")
+            ("T65", "?", "2026-12-20T10:03:00Z"),
+            ("any", "rust-test", "2026-12-20T10:04:30Z"),
+            ("any", "?", "2026-12-20T10:04:40Z")
         ]
     );
     assert_eq!(runs[0].task.as_deref(), Some("499 T7"));
@@ -529,12 +533,12 @@ fn each_kept_build_run_is_read_with_its_task_and_make() {
     let table = kept::table(&more);
     holds(
         &table,
-        "3 tool results carrying the kept build's line in the window",
+        "5 tool results carrying the kept build's line in the window",
     );
     holds(&table, "  T66 make rust-test               2");
     holds(
         &table,
-        "episodes (task, rule, kept build): 3 (T65 1, T66 2)",
+        "episodes (task, rule, kept build): 4 (T65 1, T66 2, any 1)",
     );
     holds(&table, "tasks: 2");
     holds(&table, "  (no brief) 1");
@@ -550,7 +554,8 @@ fn the_transcripts_are_walked_for_those_that_carry_the_line() {
     assert_eq!(kept::transcripts(&dir, 0.0).len(), 2);
     assert!(kept::transcripts(&dir, 9.0e9).is_empty());
     let runs = kept::read(&dir, window());
-    assert_eq!(runs.len(), 2);
+    // the runs that took a kept build, never a build: the fixture's four lines, one a rule and stamp
+    assert_eq!(runs.len(), 4);
     assert_eq!(runs[0].file, "a.jsonl");
 }
 

@@ -44,6 +44,8 @@ l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
+# which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
+l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_records = { path = "../../../guard/shared/records" }
