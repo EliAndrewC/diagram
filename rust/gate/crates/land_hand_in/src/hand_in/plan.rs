@@ -13,6 +13,7 @@ use super::Hand;
 use crate::guides;
 
 // The stubs dropped and each file rolled over in `hand`'s tree; what the hand-in says of it, "" where nothing changed.
+// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
 pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
     // no stub of a task the base closed meanwhile comes back with the work
     let back = stubs::brought_back(&hand.tree)?;

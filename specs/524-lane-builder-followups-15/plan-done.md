@@ -180,3 +180,32 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T26 (two rules with no owning process decision, found by 523 T78 converting PLAN_READ_BY_SECTION)
+
+- **Approach**: one new process decision, `MARKDOWN_SIZE_CAPPED`, owns both the 20,000-byte bar and the roll-over of a feature's open files. Its card has six rules: `bar_refused`, `baseline_shrinks`, `appender_rolls`, `units_moved_whole`, `one_writer_rolls`, `merge_passes_once`. Documents and comments alone; no behavior changes.
+- **Placement** (docs/process/placement-checklist.md): `FILE_LINE_CAP` leaves documents out and its figure is weighed apart; `RESEARCH_QUESTION_SIZE_CAPPED` counts a page's prose; `PLAN_READ_BY_SECTION` cuts finished records and takes the bar as given; `LARGE_FILE_EDITED_BY_TOOL` and `LOG_ENTRY_IN_ITS_OWN_FILE` say nothing of a size. None fits either rule. One ident and not two, because the roll-over exists to keep a file within the bar, so changing the bar weighs both again. Recorded in the ident's history.md.
+- **Sites cited**: `md_size.rs`, `archive.rs` MD_BOUND, `archive/{series,plan_parts,tasks_parts,request,backfill_parts}.rs`, the writers onto staging (`hand_in/plan.rs`, `file_staged/{settled,md_size}.rs`), the Makefile's `_doc-checks`, and the four other constants that hold the same bar (`tree/src/checks.rs`, `split_doc.rs`, `handoff.rs`, `downloads/parts.rs`), which read `PROCESS: GUESS` though the figure is the GM's (484 spec US4 scenario 1). The tests that assert a rule name it.
+- **Mended in passing**: `plan_parts.rs`'s comment said `make task-add` rolls the plan over, which 477 T588 ended; a row of the citation baseline named a file moved since; `PLAN_READ_BY_SECTION/why.md` said the bar had no owner.
+
+### T26 Approach (checklist part A)
+
+1. **The goal, in the world.** A reader of the size bar or of a roll-over finds the decision behind it, its reasons and what would reopen it.
+2. **The constraints.** docs/process/process-format.md; the placement checklist; a light tree, so no code.
+3. **Where each comes from.** G: the bar's figure, 484 request.md, "The size bar". The rest: the task lines and commits history.md names.
+4. **Do they describe the world here?** Each rule was read from the code as it stands.
+5. **The order.** Before 524 T27, whose fault is in the finished records' merge.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `check process-idents` passes with the ident, its citations and its tests' rules.
+10. **Before moving a constant.** n/a, none moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a: a rule without its owner recorded, no defect of the map.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

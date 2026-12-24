@@ -89,6 +89,7 @@ fn features(changed: &str) -> Vec<String> {
 // tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
 // and "" where nothing did. A roll-over of a plan or of the ledger that fails is the filing's error, `staging` unmoved; an archive move or
 // a roll-over of tasks.md that fails is said in the line, and the filing goes on.
+// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
 pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), String> {
     let changed = must(aside, &["diff", "--name-only", "--no-renames", tip, to])?;
     let mut features = features(&changed);

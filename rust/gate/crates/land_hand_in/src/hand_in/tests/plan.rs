@@ -18,6 +18,7 @@ fn section(n: usize) -> String {
     )
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
 fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts() {
     let (_dir, root, tree) = pool("hand-in-plan-roll");
@@ -70,6 +71,7 @@ fn task(n: usize) -> String {
 
 // A builder's tree adds boxes that carry its feature's tasks.md past the md-size bar. The hand-in rolls it over into its `tasks/` parts
 // (`tasks_parts`) as it rolls the plan, so that the commit holds tasks.md within the bar and every box is read back whole.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
 fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     use l7r_records::features::archive::tasks_parts;
@@ -103,6 +105,7 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
 
 // The request.md of the hand-in's feature, past the md-size bar, is split into its `request/` parts as the plan and the tasks roll
 // over, so that the commit holds it within the bar and the GM's words are read back whole.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     const REQUEST: &str = "specs/9001-x/request.md";
@@ -186,6 +189,7 @@ fn index(rows: &str) -> String {
 // A builder's rows carry a crate's row-index CLAUDE.md past the md-size bar. The hand-in moves them by topic from where they were
 // written: a row of a topic that a guide/ part lists into that part, the largest other topic into a new part that the index lists. So
 // the commit holds the index within the bar and every row once.
+// Asserts MARKDOWN_SIZE_CAPPED.appender_rolls.
 #[test]
 fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     let (_dir, root, tree) = pool("hand-in-guide-roll");

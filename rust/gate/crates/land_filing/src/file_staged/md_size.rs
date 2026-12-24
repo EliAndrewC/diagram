@@ -10,6 +10,7 @@ use super::must;
 // is a file no tool rolls (a reviewer-notes part, a row-index CLAUDE.md). Returns the refusal, nothing filed and `staging` unmoved, or
 // none where all is clean. Without it the session's own commits would reach `staging` unjudged and first be refused at the lane;
 // `make builder-checks` asks the same of a builder's.
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, String> {
     let Some(base) = branches::tip(aside, STAGING)?
         .map(|tip| must(aside, &["merge-base", &tip, head]))

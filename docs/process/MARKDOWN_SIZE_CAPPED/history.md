@@ -1,0 +1,49 @@
+## One bar, in bytes, for every Markdown file (2026-12-07, 484 spec US4, FR-009; 484 request.md, "The size bar")
+
+- **Weighed**: no bar on Markdown, since the only ones stood on Rust files and on research pages; a bar in bytes and lines; a bar in
+  bytes alone. For the files already over it: split them all first, leave them out, or hold each to the size it had.
+- **Rejected**: a count of lines, on the GM's question: the review ledger held 4.1 MB in 11,564 lines. Splitting them all first:
+  663 of 5,801 tracked files were over the bar that day, 588 of them in `specs/`, outside that feature's scope.
+- **Taken**: `bar_refused`, `baseline_shrinks` and `appender_rolls`. The check was armed on 2026-12-08 with 619 rows (484 T08).
+- **Reopens**: the GM's word on the figure.
+
+## A merge's overflow (2026-12-08, 484 T40; 2026-12-22, 500 T45)
+
+- **Weighed**: moving the overflow into the next part at the merge, against letting the check pass it.
+- **Rejected**: moving it at the merge: three merge paths write the ledger, and a git merge driver writes one file alone.
+- **Taken**: `merge_passes_once`. 484 T40 held a part that the base lacks to the bar; 500 T45 let it through too.
+- **Reopens**: a rolling part found past 40,000 bytes.
+
+## The open files of a feature roll over (2026-12-09 to 2026-12-14, 477 T238, T294, T328, T330, T521; 487 T08)
+
+- **Weighed**: waiting for a feature's tasks to close and be archived, against rolling its open files into parts; and a roll-over run by
+  hand, against one the writers run.
+- **Rejected**: waiting: every section of 477's plan was an open task's, and every batch of the lane failed on it (477 T238). By hand:
+  the same plan then stood at 48,580 bytes and failed every batch again (477 T328).
+- **Taken**: `units_moved_whole`, for the plan, the request, the tasks, a part grown past the bar by an edit, and the money tooltips'
+  `backfill.md`, whose growth had refused every filing of its sessions (487 T08).
+- **Reopens**: a file read back from its parts that differs from the file as it stood.
+
+## One writer rolls the plan and the tasks (2026-12-15, 477 T588)
+
+- **Weighed**: each tree rolling the files it appends to, as 477 T328 and T330 had it, against one writer after the merge.
+- **Rejected**: each tree: 12 of the 27 merges that stopped on 2026-12-15 were roll-overs and archive moves made on both sides (477 T577).
+- **Taken**: `one_writer_rolls`.
+- **Reopens**: two sides' parts of one number met again in a merge.
+
+## An ident of its own (2026-12-24, 524 T26)
+
+- **Weighed**: which decision owns the bar and which owns the roll-over: `FILE_LINE_CAP`, `RESEARCH_QUESTION_SIZE_CAPPED`,
+  `PLAN_READ_BY_SECTION`, `LARGE_FILE_EDITED_BY_TOOL`, `LOG_ENTRY_IN_ITS_OWN_FILE`, or an ident of its own; and one ident or two.
+- **Rejected**: `FILE_LINE_CAP`: its card leaves documents out, and its 1,000 lines can change without this figure being weighed again.
+- **Rejected**: `RESEARCH_QUESTION_SIZE_CAPPED`: it counts a page's prose, and its figure was taken from the lengths of the questions.
+- **Rejected**: `PLAN_READ_BY_SECTION`: it cuts finished records so that one task can be read alone, and takes this bar as given.
+- **Rejected**: `LARGE_FILE_EDITED_BY_TOOL`: it says how a large file is edited, not how large it may be.
+- **Rejected**: `LOG_ENTRY_IN_ITS_OWN_FILE`: it governs records of a run, each a file from the start, so nothing in them rolls over.
+- **Rejected**: two idents: the roll-over exists to keep a file within the bar, so a change of the bar weighs both again.
+- **Taken**: this ident, each rule as the code has it; no behavior changed.
+- **Reopens**: a roll-over found that serves some other end than the bar.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-24T18-13-43Z/` - 609 of 11,834 tracked files stand over the bar and the baseline holds 601 rows, from 619. 13 files over
+    it have no row, each a part of a rolling series: 12 of the review ledger and 1 archived plan part, the largest 26,281 bytes. None
+    of the 660 parts of open plans, tasks, requests and the backfill is over it.

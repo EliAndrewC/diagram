@@ -10,7 +10,7 @@ use l7r_records::features::splitlines;
 
 pub use l7r_gate_core::checks::*;
 
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 // The most bytes a tracked document may have (`check md-size`); the decision quiz splits its parts to stay within it. The bar was set
 // as something like 20 KB, and is read as 20,000 bytes, as the research record's bar for a page is.
 pub const MD_SIZE_CAP: usize = 20_000;

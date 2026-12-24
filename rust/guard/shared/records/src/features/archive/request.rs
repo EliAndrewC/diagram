@@ -118,6 +118,7 @@ writing: never edit one.\n\n"
 // The split of a request's `text` whose parts so far run to number `last`: the index's text and each new part's (its path,
 // feature-relative, and its text); none where `text` stands within [`MD_BOUND`] or holds no `## ` section to move. Sections are
 // packed in order, whole, each part within [`MD_BOUND`] with its opening line; one larger than that stands in a part alone.
+// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
 #[must_use]
 pub fn split(feature: &str, text: &str, last: usize) -> Option<(String, Vec<(String, String)>)> {
     if text.len() <= MD_BOUND {
