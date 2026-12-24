@@ -510,6 +510,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T34 (task_tree's builder_tree, first half: filed, occupied, overlapping, shed and their like)": {
+   "sha256": "1c1ce0a110506b1ac9e64850a0bff7ae4310b6a2f6aeca77c1fd90d1033eeba8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "4c65cecfc73224cf2a8b3f41493b1bb80f7f0d36f8a02fe3b741f563de0ad2be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2a8197e971485d2331a389c5b1a9ff8ba5bd31ed162a4aa0902725e35f8a0b9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3674,6 +3692,72 @@
      "why": "A plan-tool fault outside this repair and outside what the request asks of these tests; filed with a landing order, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (task_tree's builder_tree, first half: filed, occupied, overlapping, shed and their like)",
+    "### T34 Approach (checklist part A)",
+    "### T34 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "way",
+     "summary": "The 13 census modules move from real clones onto T36's described repository; the code under test does not change, read through the spawn seam",
+     "class": "within",
+     "why": "FR-001: decisions on a description, no git or make subprocess; the task line asks for files and git output as values. Every module the task names is taken."
+    },
+    {
+     "id": "description-gains",
+     "summary": "The description gains changes, names, removals, held index and land doors; checked against real git by a second e2e test, an undescribed question panics",
+     "class": "within",
+     "why": "Means to FR-001; the comparison with git keeps the described answers honest."
+    },
+    {
+     "id": "sleeps",
+     "summary": "Waits are described by the lock holder's acts in place of sleeps; the real flock stays under two tests",
+     "class": "within",
+     "why": "The task asks for the clock as a value; FR-001 bars git and make, not flock, and the lock's own behavior stays tested."
+    },
+    {
+     "id": "shed-fixture",
+     "summary": "shed's held trees and registry entries are written as a take leaves them, not made by whole takes",
+     "class": "within",
+     "why": "Those tests ask the drop, not the take; no checked decision is given up."
+    },
+    {
+     "id": "renamed-test",
+     "summary": "No test removed; one renamed, its unfiled HEAD a spec commit in place of a merge",
+     "class": "within",
+     "why": "FR-004: the changed test is named, and the merge's reaching the door is named against the kept real-git test that checks it."
+    },
+    {
+     "id": "kept-real-git",
+     "summary": "Five tests stay on real git (three in filed, one in held_filing, one in rehanded), each a row with its reason",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E (5) a module, each named with its reason; five in all is inside the cap even with builder_tree counted as one module."
+    },
+    {
+     "id": "10-to-99ms-left",
+     "summary": "18 tests stay at 10 to 99 ms by least run, each a row of T34.tsv with its reason, not split further",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 10 ms bar is conditional in his own words: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already rewritten off git; what is left is whole verbs asked in sequence on one world, and a split repeats the fixture and earlier asks, adding to the total time the request exists to cut. Each is named, and the shared repeated cost is filed as T89."
+    },
+    {
+     "id": "knob-list-T89",
+     "summary": "The knob list parsed at every read is found and not fixed here, filed as T89 to land before T73",
+     "class": "within",
+     "why": "Moved to its own landing in this feature with a stated order, not dropped; a speed cost, not a wrong outcome."
+    },
+    {
+     "id": "done-measure",
+     "summary": "Done is: all pass, none but the kept past 100 ms by least run, those past 10 ms rowed, old and new binaries run in turn, none starts git or make",
+     "class": "within",
+     "why": "The GM's two bars and FR-006's before and after. The block does not state SC-001's branch-coverage half, but does not waive it: FR-002 stands as written."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4430,6 +4514,69 @@
      "summary": "On failure the failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "The session does not excuse itself from the task on its own word."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T34": {
+   "section_sha256": "749d0a6e7355827cc11e519814240936d96975f9c281acc680fd5cc229d72925",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "way",
+     "summary": "The 13 census modules move from real clones onto T36's described repository; the code under test does not change, read through the spawn seam",
+     "class": "within",
+     "why": "FR-001: decisions on a description, no git or make subprocess; the task line asks for files and git output as values. Every module the task names is taken."
+    },
+    {
+     "id": "description-gains",
+     "summary": "The description gains changes, names, removals, held index and land doors; checked against real git by a second e2e test, an undescribed question panics",
+     "class": "within",
+     "why": "Means to FR-001; the comparison with git keeps the described answers honest."
+    },
+    {
+     "id": "sleeps",
+     "summary": "Waits are described by the lock holder's acts in place of sleeps; the real flock stays under two tests",
+     "class": "within",
+     "why": "The task asks for the clock as a value; FR-001 bars git and make, not flock, and the lock's own behavior stays tested."
+    },
+    {
+     "id": "shed-fixture",
+     "summary": "shed's held trees and registry entries are written as a take leaves them, not made by whole takes",
+     "class": "within",
+     "why": "Those tests ask the drop, not the take; no checked decision is given up."
+    },
+    {
+     "id": "renamed-test",
+     "summary": "No test removed; one renamed, its unfiled HEAD a spec commit in place of a merge",
+     "class": "within",
+     "why": "FR-004: the changed test is named, and the merge's reaching the door is named against the kept real-git test that checks it."
+    },
+    {
+     "id": "kept-real-git",
+     "summary": "Five tests stay on real git (three in filed, one in held_filing, one in rehanded), each a row with its reason",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E (5) a module, each named with its reason; five in all is inside the cap even with builder_tree counted as one module."
+    },
+    {
+     "id": "10-to-99ms-left",
+     "summary": "18 tests stay at 10 to 99 ms by least run, each a row of T34.tsv with its reason, not split further",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 10 ms bar is conditional in his own words: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already rewritten off git; what is left is whole verbs asked in sequence on one world, and a split repeats the fixture and earlier asks, adding to the total time the request exists to cut. Each is named, and the shared repeated cost is filed as T89."
+    },
+    {
+     "id": "knob-list-T89",
+     "summary": "The knob list parsed at every read is found and not fixed here, filed as T89 to land before T73",
+     "class": "within",
+     "why": "Moved to its own landing in this feature with a stated order, not dropped; a speed cost, not a wrong outcome."
+    },
+    {
+     "id": "done-measure",
+     "summary": "Done is: all pass, none but the kept past 100 ms by least run, those past 10 ms rowed, old and new binaries run in turn, none starts git or make",
+     "class": "within",
+     "why": "The GM's two bars and FR-006's before and after. The block does not state SC-001's branch-coverage half, but does not waive it: FR-002 stands as written."
     }
    ],
    "verdict": "CLEAR"

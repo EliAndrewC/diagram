@@ -6,8 +6,8 @@
 // The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself.
 // A question this module has no answer for panics with its words, so that none is answered wrongly in silence; `told/tests.rs` asks
 // real `git` the same questions of the same repository and compares every answer. A change applied is described, and its conflict
-// too where the two sides of a file share no line, so that git's marks stand around the whole of each. A merge is not: a test of
-// one stands on real `git`.
+// too where the two sides of a file share no line, so that git's marks stand around the whole of each. A merge is described where
+// it is clean (`told/merge.rs`): a test of one that stops part way stands on real `git`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
@@ -23,6 +23,7 @@ use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
 use crate::tests::{root_of, written};
 
+mod changed;
 mod differ;
 mod merge;
 mod read;
@@ -46,6 +47,8 @@ struct Tree {
     at: Option<String>,
     index: Files,
     unmerged: BTreeMap<String, Clash>,
+    // whether `worktree lock` holds it, so that no `worktree remove` takes it
+    locked: bool,
 }
 
 // A path left unmerged: its text on each side, none where that side lacks it.
@@ -64,6 +67,13 @@ impl Clash {
     }
 }
 
+// Another command's hold of a lock: the asks answered as free before it, the asks that find it held, and its last act.
+struct Holder {
+    before: usize,
+    asks: usize,
+    end: Box<dyn FnOnce() + Send>,
+}
+
 struct Repo {
     common: PathBuf,
     commits: BTreeMap<String, Commit>,
@@ -76,6 +86,8 @@ struct Repo {
     refused: String,
     // whether `flock` is started ([`Told::real_locks`])
     locks: bool,
+    // the holder of the lock a test describes ([`Told::held_lock`])
+    holder: Option<Holder>,
     // each directory a question was asked in, by its real path: one walk of its links, not one a question
     real: BTreeMap<PathBuf, PathBuf>,
 }
@@ -105,13 +117,40 @@ fn held(repo: &Mutex<Repo>) -> MutexGuard<'_, Repo> {
     repo.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+// What a `flock` says: a lock is free, except in a test that describes its holder ([`Told::held_lock`]) or asks the real one, where
+// the child is started.
+fn flocked(repo: &Mutex<Repo>, cmd: &Command) -> Option<Output> {
+    let mut r = held(repo);
+    if r.locks {
+        return None;
+    }
+    if cmd.get_args().any(|a| a == "-u") {
+        return Some(said(""));
+    }
+    match &mut r.holder {
+        Some(h) if h.before > 0 => h.before -= 1,
+        Some(h) if h.asks > 0 => {
+            h.asks -= 1;
+            return Some(ended(1, "", ""));
+        }
+        _ => {
+            let ends = r.holder.take();
+            // the holder's last act may ask this repository
+            drop(r);
+            if let Some(h) = ends {
+                (h.end)();
+            }
+        }
+    }
+    Some(said(""))
+}
+
 // The answers of `repo`, for the thread that gives them.
 fn answers(repo: &Arc<Mutex<Repo>>) -> Rc<Answers> {
     let repo = Arc::clone(repo);
     Rc::new(move |cmd: &Command, input: &str| {
-        // every lock is free, except in a test that holds one
         if cmd.get_program() == "flock" {
-            return (!held(&repo).locks).then(|| said(""));
+            return flocked(&repo, cmd);
         }
         (cmd.get_program() == "git").then(|| {
             let args: Vec<String> = cmd
@@ -133,6 +172,14 @@ impl Told {
     // Starts a real `flock` for every later lock, for a test in which one is held: a described lock is always free.
     pub fn real_locks(&self) {
         held(&self.repo).locks = true;
+    }
+
+    // Describes a lock that another command holds: after `before` asks of other locks, each free, the next `asks` find it held, and at
+    // the one after them `end` runs, the holder's last act, and the lock is free. A test of a wait then needs no second thread and
+    // no clock.
+    pub fn held_lock(&self, before: usize, asks: usize, end: impl FnOnce() + Send + 'static) {
+        let end = Box::new(end);
+        held(&self.repo).holder = Some(Holder { before, asks, end });
     }
 
     // The same repository given to a thread the test starts, for that thread to call.
@@ -158,6 +205,7 @@ pub fn empty(dir: TempDir, root: &Path) -> Told {
         written: BTreeMap::new(),
         refused: String::new(),
         locks: false,
+        holder: None,
         real: BTreeMap::new(),
         trees: vec![Tree {
             top: root.clone(),
@@ -166,6 +214,7 @@ pub fn empty(dir: TempDir, root: &Path) -> Told {
             at: None,
             index: Files::new(),
             unmerged: BTreeMap::new(),
+            locked: false,
         }],
     }));
     let was = answering(Some(answers(&repo)));
@@ -277,11 +326,16 @@ pub fn staged(dir: &Path) -> crate::builder_tree::Env {
 }
 
 // The land doors described: the `resolve` form of the land program's `--keep` takes the change's side of each unmerged path that
-// starts with `under`, standing in for the carry's rules, and names the rest, with exit 3 while any stands.
+// starts with `under`, standing in for the carry's rules, and names the rest, with exit 3 while any stands. The `--file-onto-staging`
+// form moves `staging` to the commit it is given, or none under [`HOLDING`] and [`REFUSING`].
 #[must_use]
 pub fn doors(under: &str) -> Vec<String> {
     ["git", "land-doors", under].map(str::to_owned).to_vec()
 }
+
+// The [`doors`] whose `--file-onto-staging` moves nothing: every change held back, exit 0, or the filing refused, exit 1.
+pub const HOLDING: &str = "holding";
+pub const REFUSING: &str = "refusing";
 
 impl Repo {
     // What `git <args>` started in `cwd` prints, `input` on its stdin.
@@ -317,7 +371,16 @@ impl Repo {
                 "fatal: not a git repository (or any of the parent directories): .git",
             );
         };
+        let index = ["add", "checkout", "commit", "reset", "write-tree"];
+        if index.contains(&args[0]) && self.trees[i].dir.join("index.lock").exists() {
+            return ended(
+                128,
+                "",
+                "fatal: Unable to create 'index.lock': File exists.",
+            );
+        }
         self.named(i, &args)
+            .or_else(|| self.changes_asked(i, &args))
             .or_else(|| self.read(i, &args, input))
             .or_else(|| self.joined(i, &args))
             .or_else(|| self.carried(i, &args))
@@ -386,6 +449,19 @@ impl Repo {
                 }
                 return self.picked(i, rev, false);
             }
+            ["land-doors", HOLDING, "--file-onto-staging", _] => {
+                return Some(said(
+                    "file-staged: nothing new: every change it holds is held back\n",
+                ))
+            }
+            ["land-doors", REFUSING, "--file-onto-staging", _] => {
+                return Some(ended(1, "", "file-staged: STOPPED"))
+            }
+            ["land-doors", _, "--file-onto-staging", rev] => {
+                let at = self.commit(i, rev)?;
+                self.point("refs/heads/staging", at);
+                return Some(said(format!("file-staged: filed {rev}\n")));
+            }
             ["land-doors", under, "--keep", "resolve", _] => return Some(self.resolved(i, under)),
             ["write-tree"] if self.trees[i].unmerged.is_empty() => {
                 let index = self.trees[i].index.clone();
@@ -394,7 +470,10 @@ impl Repo {
                 return Some(said(format!("{id}\n")));
             }
             ["commit-tree", tree, onto @ .., "-m", message] => {
-                let files = self.files_of(i, tree)?;
+                let Some(files) = self.files_of(i, tree) else {
+                    let why = format!("fatal: not a valid object name {tree}");
+                    return Some(ended(128, "", &why));
+                };
                 let named = onto.iter().filter(|w| **w != "-p");
                 let parents = named.map(|p| self.commit(i, p)).collect::<Option<_>>()?;
                 let id = self.kept(parents, message, files);
@@ -527,8 +606,15 @@ impl Repo {
                 tree.unmerged.remove(*path);
             }
             ["commit", how @ .., message] => self.committed(i, how, message),
-            // the repository is there from the first ([`empty`]), and no tree of it is ever gone
-            ["init", "-q", "-b", "main"] | ["worktree", "prune"] => {}
+            ["mv", from, to] => {
+                let tree = &mut self.trees[i];
+                let text = tree.index.remove(*from).unwrap();
+                put(&tree.top, to, &text);
+                gone(&tree.top, std::iter::once(&(*from).to_owned()));
+                tree.index.insert((*to).to_owned(), text);
+            }
+            // the repository is there from the first ([`empty`])
+            ["init", "-q", "-b", "main"] => {}
             ["rm", "-q", rest @ ..] => {
                 let tree = &mut self.trees[i];
                 let named: Vec<String> = rest
@@ -570,6 +656,12 @@ impl Repo {
                 let at = self.head(i);
                 self.stand(i, None, at);
             }
+            ["checkout", "-q", "--", "."] => {
+                let tree = &self.trees[i];
+                for (path, text) in &tree.index {
+                    put(&tree.top, path, text);
+                }
+            }
             ["checkout", "-q", "--", path] => {
                 let tree = &self.trees[i];
                 put(&tree.top, path, &tree.index[*path]);
@@ -593,7 +685,7 @@ impl Repo {
                 self.fill(i, at.as_deref());
                 self.stand(i, None, at);
             }
-            ["checkout", "-q", "-b", name] => {
+            ["checkout", "-q", "-b" | "-B", name] => {
                 let at = self.head(i).unwrap();
                 let branch = format!("refs/heads/{name}");
                 self.point(&branch, at);
@@ -639,14 +731,38 @@ impl Repo {
             ["symbolic-ref", "HEAD", branch] => self.stand(i, Some((*branch).to_owned()), None),
             ["worktree", "add", "-q", "--detach", path] => {
                 let at = self.head(i)?;
-                self.added(Path::new(path), &at, true);
+                self.added(i, Path::new(path), &at, true);
             }
             // forced: in the place of one still registered whose directory is gone
             ["worktree", "add", "-q", "--detach", path, rev]
             | ["worktree", "add", "-q", "-f", "-f", "--detach", path, rev] => {
-                self.added(Path::new(path), rev, true);
+                self.added(i, Path::new(path), rev, true);
             }
-            ["worktree", "add", "-q", path, rev] => self.added(Path::new(path), rev, false),
+            ["worktree", "add", "-q", path, rev] => self.added(i, Path::new(path), rev, false),
+            ["worktree", "lock", path] => {
+                let at = self.tree_at(path)?;
+                self.trees[at].locked = true;
+            }
+            // the entry of a tree gone from disk dropped, so that another can be made at its path
+            ["worktree", "prune"] => {
+                let all = std::mem::take(&mut self.trees);
+                let (stand, gone): (Vec<Tree>, Vec<Tree>) =
+                    all.into_iter().partition(|t| t.top.is_dir() || t.locked);
+                self.trees = stand;
+                for t in gone {
+                    std::fs::remove_dir_all(&t.dir).unwrap();
+                }
+            }
+            ["worktree", "remove", how @ .., path] => {
+                let at = self.tree_at(path)?;
+                let clean = || self.status(at, &["-uall"]).is_empty();
+                if self.trees[at].locked || !(*how == ["--force"] || clean()) {
+                    return Some(ended(128, "", &format!("fatal: cannot remove '{path}'")));
+                }
+                let tree = self.trees.remove(at);
+                std::fs::remove_dir_all(&tree.top).unwrap();
+                std::fs::remove_dir_all(&tree.dir).unwrap();
+            }
             _ => return None,
         }
         Some(said(""))
@@ -658,6 +774,12 @@ impl Repo {
         let mut work = disk(&tree.top);
         work.retain(|n, _| tree.index.contains_key(n));
         tree.unmerged.is_empty() && work == tree.index && tree.index == self.files(i)
+    }
+
+    // Which worktree stands at `path`.
+    fn tree_at(&self, path: &str) -> Option<usize> {
+        let path = Path::new(path).canonicalize().ok()?;
+        self.trees.iter().position(|t| t.top == path)
     }
 
     fn point(&mut self, name: &str, at: String) {
@@ -737,9 +859,9 @@ impl Repo {
         id
     }
 
-    // A worktree at `path` on `rev`: its branch, or detached there.
-    fn added(&mut self, path: &Path, rev: &str, detached: bool) {
-        let at = self.commit(0, rev);
+    // A worktree at `path` on `rev`, as the tree `from` reads it: its branch, or detached there.
+    fn added(&mut self, from: usize, path: &Path, rev: &str, detached: bool) {
+        let at = self.commit(from, rev);
         let name = path.file_name().unwrap().to_string_lossy();
         let dir = self.common.join("worktrees").join(&*name);
         put(path, ".git", &format!("gitdir: {}\n", dir.display()));
@@ -757,6 +879,7 @@ impl Repo {
             at: None,
             index: Files::new(),
             unmerged: BTreeMap::new(),
+            locked: false,
         });
         let i = self.trees.len() - 1;
         self.fill(i, at.as_deref());

@@ -133,85 +133,18 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/25-t82-to-t75.md`
 - `plan/26-t85-to-t86.md`
 - `plan/27-t88-to-t93.md`
+- `plan/28-t29-to-t91.md`
+- `plan/29-t89.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T29 Approach (checklist part A)
-
-1. **The goal, in the world.** No map changes: T29's faster tests of `lane_tier` reach `develop`.
-2. **The constraints.** No assertion of the red tests changed; no change in what the tier or a filing does; the description answers as `git` does.
-3. **Where each comes from.** T29's archived section, and its comparison test.
-4. **Do they describe the world here?** Yes: the red is in the tier's own log, named above.
-5. **The order.** The three forms, their comparison, then both crates' whole suites.
-6. **The exits.** Green: `make builder-checks` over `lane_tier` and `task_tree`. Red: a further form the description lacks is added the same way
-   with its comparison; otherwise what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The tests named in the log pass, and so do both crates.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** The cause is read from the log, and named above.
-
-**Found and left?**
-
-- `make plan-delta F=491` writes no bundle, for want of an Approach block in open tasks' sections that are not the asking builder's.
-  Not fixed here: it is the plan crate's check and outside this repair's files; `make decide` still writes this section's bundle. Filed as T91; lands before T25.
-
-**Performance work?** No.
-
-**Decided by a measurement?** No.
-
-### T29 repair r706 (snapshot check-3804 red in rust/gate/crates/lane_tier test, in `snapshot::tests::edges`)
-
-- **Approach**: T29's work stands as its archived section says. The described repository (`task_tree`'s `told`) learns the three commands
-  by which a filing takes its standing scratch tree, and the comparison with real `git` takes the same steps.
-- **The cause**: two changes met on `staging`. T29 put these tests on a repository described and not made, whose list of answered commands
-  was drawn up when a filing made a fresh tree each time. Commit 756100c835 then had a filing keep one standing tree in the git directory
-  (`land_base`'s `scratch_tree.rs`), made by `worktree add -q -f -f --detach`, a form the description lacked. It refused in words, as it is
-  meant to (observed 2026-12-24, method: `/diagram/.git/l7r-lane/attempts/check-3804.log`, the same command in all three panics).
-- **The other sites of the cause**: that file starts two more forms no described test had reached, since each test takes the tree once:
-  `checkout -q --detach --force` and `clean -ffdxq`. Both are described too, so the next test that files twice does not meet them. The
-  file's other questions (the common directory, a commit's name, the index's letters against HEAD) were answered already.
-- **What holds it to `git`**: `told::tests::e2e` gains `stood`: the tree made in the git directory; brought to another commit from a
-  conflict, a staged file, an edit and an untracked file; then made again once its directory is gone. Every answer is compared.
-- **What is left**: the description knows no ignored files, so its `clean -ffdxq` removes what `clean -fdq` does. No described test has an
-  ignore file. A command added later is still refused in words, never answered wrongly in silence.
-
-### T87 (<why: the finding or measurement that files it>)
+### T90 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T87 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-### T91 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T91 Approach (checklist part A)
+### T90 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

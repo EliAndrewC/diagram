@@ -26,6 +26,7 @@ fn file_held(root: &std::path::Path) {
     git(root, &["merge", "-q", "--no-edit", copy.trim()]);
 }
 
+// Stands on real `git`: each filing is a merge, and what `staging` lacks is counted by content.
 #[test]
 fn at_staged_from_origin_a_held_filing_s_merges_refuse_no_handout() {
     let (dir, root) = layout_world("pool-held-filing");

@@ -5,8 +5,9 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{common_of, env, layout_world, pool_of, words};
+use super::{common_of, env, pool_of, words};
 use crate::builder_tree::run;
+use crate::told::layout_world;
 
 // Process `pid` named `name` under `proc`, standing in `cwd`, its parent `parent`.
 fn process(proc: &Path, pid: u32, name: &str, cwd: &Path, parent: u32) {

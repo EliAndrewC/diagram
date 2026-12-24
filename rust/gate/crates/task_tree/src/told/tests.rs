@@ -58,6 +58,17 @@ fn read_of_blame(text: &str) -> String {
         .join("\n")
 }
 
+// A diff's marked lines, those dropped before those added, as its readers read them; its headers and each hunk's place left out.
+fn marked(text: &str) -> String {
+    let of = |mark: &str, head: &str| -> Vec<&str> {
+        let lines = text.lines();
+        lines
+            .filter(|l| l.starts_with(mark) && !l.starts_with(head))
+            .collect()
+    };
+    [of("-", "---"), of("+", "+++")].concat().join("\n")
+}
+
 // What the pool's readers ask of a tree, a question a line: its words, `~` a space inside one and `@` the tree's HEAD.
 const QUESTIONS: &str = r"
 rev-parse --path-format=absolute --git-common-dir --show-toplevel
@@ -128,6 +139,7 @@ impl Asked {
             "cherry-pick" | "merge" | "revert" => String::new(),
             // the messages after the blank line are read by no one
             "merge-tree" => conflicts(&text),
+            "diff" if args.contains(&"-U0") => marked(&text),
             _ => text,
         };
         let question = plain(&args.join(" "), &self.top, &mut self.seen);
@@ -559,8 +571,118 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     a.out
 }
 
-// Stands on real `git`: the one test that says the description answers as `git` does, for every test built on it.
+// A file added to, rewritten, moved, then dropped with its lines split into another, `staging` at the end of it: the commits, the
+// oldest first. What each changed is asked ([`super::changed`]).
+fn moved(a: &mut Asked, root: &Path) {
+    let log = "docs/log.md";
+    let mut at = vec![git(root, &["rev-parse", "HEAD"])];
+    let mut next = |a: &mut Asked, step: &str| {
+        a.steps(root, &format!("{step}\nadd -A\ncommit -qm step"));
+        at.push(git(root, &["rev-parse", "HEAD"]));
+    };
+    for text in ["1\n2\n", "1\n2\n3 b\n", "0\n2\n3\n1\n"] {
+        put(root, log, text);
+        next(a, "");
+    }
+    next(a, "mv docs/log.md docs/moved.md");
+    put(root, "docs/2026.md", "3 c\n9\n");
+    next(a, "rm -q docs/moved.md");
+    a.steps(root, "update-ref refs/heads/staging HEAD");
+    for pair in at.windows(2) {
+        let (from, to) = (format!("{}^", pair[1]), pair[1].as_str());
+        let of_one = "diff-tree --no-commit-id --no-renames --name-only -r -z";
+        a.steps(root, &format!("{of_one} {to}\nrev-parse {to}:{log}"));
+        a.steps(root, &format!("diff --no-renames -U0 {from} {to} -- {log}"));
+    }
+    let (first, last) = (&at[0], &at[at.len() - 1]);
+    a.steps(
+        root,
+        &format!(
+            "diff --no-renames --name-only -z {first} {last} -- docs/2026.md {log} scripts/a.py
+            diff --name-only {first} {last} -- docs rust
+            diff --name-only {first} {last} -- doc rust
+            log --raw --no-abbrev --format= refs/heads/staging -- {log}
+            log --raw --no-abbrev --format= refs/heads/staging -- docs/none.md
+            log -M --diff-filter=R --name-status --reverse --format= refs/heads/staging
+            cat-file -e refs/heads/staging:docs/2026.md
+            cat-file -e refs/heads/staging:{log}
+            grep -h -F -e 3 refs/heads/staging
+            grep -h -F -e no~such~words refs/heads/staging
+            rev-parse -q --verify HEAD:docs/2026.md
+            rev-parse -q --verify HEAD:{log}
+            rev-list --no-merges HEAD ^{first} ^refs/remotes/origin/main
+            rev-list --no-merges HEAD ^refs/heads/nowhere"
+        ),
+    );
+    let short = git(root, &["rev-parse", "--short=10", "HEAD"]);
+    assert_eq!(short, last[..10]);
+}
+
+// Trees of the pool made, held by a lock, changed, removed and pruned, and one whose index another command holds.
+fn removed(a: &mut Asked, root: &Path) {
+    let at = |n: usize| a.top.join(format!(".worktrees/b{n}"));
+    let trees = [at(1), at(2), at(3)];
+    let [b1, b2, b3] = &trees.each_ref().map(|t| t.display().to_string());
+    let add = "worktree add -q --detach";
+    a.steps(
+        root,
+        &format!("{add} {b1} HEAD\nworktree lock {b1}\nworktree remove {b1}"),
+    );
+    a.steps(root, &format!("{add} {b2} HEAD\n{add} {b3} HEAD"));
+    put(&trees[1], "scripts/new.py", "n\n");
+    a.steps(
+        root,
+        &format!("worktree remove {b2}\nworktree remove --force {b2}"),
+    );
+    a.steps(root, &format!("worktree remove {b3}\n{add} {b3} HEAD"));
+    std::fs::remove_dir_all(&trees[2]).unwrap();
+    a.steps(root, &format!("worktree prune\n{add} {b3} HEAD"));
+    a.out.push(("b2".to_owned(), trees[1].exists().to_string()));
+    let b3 = trees[2].as_path();
+    let lock = PathBuf::from(git(b3, &["rev-parse", "--absolute-git-dir"])).join("index.lock");
+    put(b3, "scripts/a.py", "x = 9\n");
+    std::fs::write(&lock, "").unwrap();
+    a.then(b3, "add -A\nwrite-tree\ncheckout -q -f --detach HEAD");
+    std::fs::remove_file(&lock).unwrap();
+    a.one(
+        b3,
+        &["commit-tree", "", "-p", "HEAD", "-m", "of nothing"],
+        "",
+    );
+    a.then(
+        b3,
+        "checkout -q -- .\ncheckout -q -B task/9001-T03\nsymbolic-ref HEAD",
+    );
+}
+
+// [`moved`] and [`removed`] in the coordinator's tree `root`: each question and step with its answer.
+fn changes(root: &Path) -> Vec<(String, String)> {
+    let common = root.join("../../.git").canonicalize().unwrap();
+    let mut a = Asked {
+        top: common.parent().unwrap().to_path_buf(),
+        seen: Vec::new(),
+        out: Vec::new(),
+    };
+    moved(&mut a, root);
+    removed(&mut a, root);
+    a.out
+}
+
+// Stands on real `git`: the tests that say the description answers as `git` does, for every test built on it.
 mod e2e {
+    // Would catch: a commit's change, a rename, a line's file or a tree's removal described otherwise than git has it.
+    #[test]
+    fn the_described_changes_and_removals_answer_as_git_does() {
+        let (dir, root) = crate::world::layout_world("told-changes-real");
+        let real = super::changes(&root.canonicalize().unwrap());
+        drop(dir);
+        let (_told, root) = super::layout_world("told-changes-same");
+        let told = super::changes(&root);
+        assert_eq!(told.len(), real.len());
+        let differ: Vec<_> = told.iter().zip(&real).filter(|(t, r)| t != r).collect();
+        assert!(differ.is_empty(), "{differ:#?}");
+    }
+
     // Would catch: an answer of `told.rs` in another form than git's, or naming another commit, file, line or tree.
     #[test]
     fn the_described_repository_answers_as_git_does() {

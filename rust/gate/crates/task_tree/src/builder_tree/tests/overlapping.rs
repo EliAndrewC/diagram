@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use l7r_gate_core::ci::fixtures::put;
 
 use crate::builder_tree::{self, Env};
-use crate::world::{common_of, env, layout_world, words};
+use crate::told::{layout_world, Told};
+use crate::world::{common_of, env, words};
 
 const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
 
@@ -16,7 +17,7 @@ const ASKED: &str =
     "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"may T01 and T05 go?\"}\n";
 
 // The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
-fn queued(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
+fn queued(tag: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);

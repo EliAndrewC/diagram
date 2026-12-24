@@ -26,6 +26,8 @@ impl Repo {
                     .map(|b| b.trim_start_matches("refs/heads/"));
                 said(format!("{}\n", name.unwrap_or("HEAD")))
             }
+            // asked of a tree on a branch alone
+            ["symbolic-ref", "HEAD"] => said(format!("{}\n", tree.branch.as_ref()?)),
             ["symbolic-ref", "-q", "HEAD"] => tree
                 .branch
                 .as_ref()
@@ -34,6 +36,7 @@ impl Repo {
             ["rev-parse", "--git-common-dir"] if tree.dir != self.common => {
                 said(format!("{}\n", self.common.display()))
             }
+            ["rev-parse", "--short=10", rev] => said(format!("{}\n", &self.commit(i, rev)?[..10])),
             ["rev-parse", "--verify", "--quiet" | "-q", rev]
             | ["rev-parse", "-q", "--verify", rev] => self
                 .object(i, rev)
@@ -333,7 +336,7 @@ impl Repo {
 
     // `status --porcelain`, every untracked file named (`-uall`'s form, whose answer differs from the plain one's only where a whole
     // directory is untracked, so the plain one is answered where none is).
-    fn status(&self, i: usize, how: &[&str]) -> String {
+    pub(super) fn status(&self, i: usize, how: &[&str]) -> String {
         let tree = &self.trees[i];
         let only = how.iter().find(|h| !h.starts_with('-'));
         let head = self.files(i);

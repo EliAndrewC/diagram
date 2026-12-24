@@ -171,9 +171,11 @@ impl Repo {
                 "--" => a.paths = left.by_ref().copied().collect(),
                 rev if rev.starts_with('-') => return None,
                 _ => {
-                    let (out, of) = arg
+                    // `^<rev>`: what `--not <rev>` leaves out
+                    let (named, not) = arg.strip_prefix('^').map_or((*arg, not), |r| (r, !not));
+                    let (out, of) = named
                         .split_once("..")
-                        .map_or((None, *arg), |(o, n)| (Some(o), n));
+                        .map_or((None, named), |(o, n)| (Some(o), n));
                     for (rev, no) in out.map(|o| (o, true)).into_iter().chain([(of, not)]) {
                         match self.commit(i, rev) {
                             Some(c) if no => a.held.extend(self.history(Some(c))),
