@@ -10,3 +10,4 @@ T56 fix crates=- files=docs/process/SPEC_REVIEWED_BEFORE_BUILD procedure=process
 T85 fix crates=- files=docs/process/AGENT_WAVE_THROUGH_WORKFLOW procedure=process-decision-conversion
 T86 fix crates=- files=docs/process/CHECKS_DECIDE_THEN_FREEZE procedure=process-decision-conversion
 T87 fix crates=- files=docs/process/CONCERN_FITS_EXISTING_IDENT procedure=process-decision-conversion
+T88 fix crates=- files=docs/process/CONCERN_NEEDS_OWN_IDENT procedure=process-decision-conversion
