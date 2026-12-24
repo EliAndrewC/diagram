@@ -21,7 +21,8 @@
   "named_by": [
     "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
-    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/audits/citation-trials/519-T88.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",

@@ -125,6 +125,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
     `"below"`: due when the target's printed figure crosses the line.
 <!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->
 <!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->
+<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident's trigger is "the first case that
     arises".
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,

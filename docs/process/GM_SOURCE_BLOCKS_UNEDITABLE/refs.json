@@ -58,6 +58,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/why.md",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/README_WRITTEN_BY_GM/history.md",
     "docs/process/audits/citation-trials/522-T09.md",
     "docs/process/audits/guards-gm-words.md",
@@ -137,10 +138,6 @@
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
       "name": "docs/gm-rulings/part-12.md"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
-      "name": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md"
     },
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
