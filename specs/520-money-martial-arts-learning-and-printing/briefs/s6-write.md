@@ -3,7 +3,7 @@
 
 You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages10`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/520-money-martial-arts-learning-and-printing/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, section "diagram#61, verbatim", its opening and its parts 3 and 4. With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `specs/520-money-martial-arts-learning-and-printing/briefs/qc-handoff.md`. S5 ran before you in this tree: read its section of the handoff, and its questions, first; those questions are this queue's own, so you may add a link to them, nothing else.
+**FIRST, read `shared.md` beside this brief (`F520/briefs/shared.md`) whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, section "diagram#61, verbatim", its opening and its parts 3 and 4. With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `F520/briefs/qc-handoff.md`. S5 ran before you in this tree: read its section of the handoff, and its questions, first; those questions are this queue's own, so you may add a link to them, nothing else.
 
 **What is asked.** Each part and each figure gets its verdict, in the region order given, by period, place, grade and kind. Every question names what is empty:
 
@@ -17,7 +17,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`/
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 
-**Your pass** (leads, not citations), in `specs/520-money-martial-arts-learning-and-printing/passes/`, saved by session P3 in this tree: `c-writing-3-woodblock-edition.md`, `c-writing-4-copying.md` (with their `b` parts), and `c-writing-5-searches-and-leads.md`: its "Traps" above all, and its ranked sources, which are the order you take them in. Where one of these files is missing, say so in the handoff and run its question's pass yourself, by shared.md's section 5, with the leads of `p3-search.md`.
+**Your pass** (leads, not citations), in `F520/passes/`, saved by session P3 in this tree: `c-writing-3-woodblock-edition.md`, `c-writing-4-copying.md` (with their `b` parts), and `c-writing-5-searches-and-leads.md`: its "Traps" above all, and its ranked sources, which are the order you take them in. Where one of these files is missing, say so in the handoff and run its question's pass yourself, by shared.md's section 5, with the leads of `p3-search.md`.
 
 **What other questions hold**, by file, never repeated:
 

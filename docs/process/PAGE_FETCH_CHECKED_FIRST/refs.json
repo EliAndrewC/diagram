@@ -103,6 +103,7 @@
     "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/claims-blocks.json",
     "research/editing-the-record.md",
     "rust/gate/crates/archive/src/cli.rs",
     "rust/gate/crates/archive/src/cli/tests.rs",

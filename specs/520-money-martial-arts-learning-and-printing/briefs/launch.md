@@ -10,12 +10,13 @@ Load this file when: you are about to start one of 520's three page queues, or a
 
 All twelve read `shared.md` first. Each queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. Where the queues start one after another: A, then B, then C.
 
-The commands, each run once from any directory, when the coordinating session decides, `<n>` the number of the free page tree (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue):
+The commands, each run once, after the line that sets `S`, when the coordinating session decides, `<n>` the number of the free page tree (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue):
 
 ```
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 8 specs/520-money-martial-arts-learning-and-printing A p1-search s1-write s2-write c1-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/520-money-martial-arts-learning-and-printing B p2-search s3-write s4-write c2-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/520-money-martial-arts-learning-and-printing C p3-search s5-write s6-write c3-check
+S=$(scripts/gates/l7r-gate.sh find F520)  # in a tree that holds this feature: its folder, wherever it stands
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 8 "$S" A p1-search s1-write s2-write c1-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" B p2-search s3-write s4-write c2-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s5-write s6-write c3-check
 ```
 
 ## Before each launch
@@ -30,8 +31,8 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/520-money-ma
 - **What waits on another feature** (2026-12-23): questions written in the page trees and not landed: 0497 and 0511 (`pages10`, feature 507), 0515 (`pages2`, feature 515), 0518 (`pages3`, feature 517). No queue waits for them: a figure of theirs goes under `WAITS ON:`, and T04 (#59), T06 (#60) or T08 (#61) names it once it has landed.
 - **Keys other page trees were defining** (2026-12-23) stand in each brief, "Keys other trees held". No queue waits for them. The ones that weigh most are queue C's: `dai-nihon-komonjo-14-ndl-1909013` (`pages2`) and `todaiji-bukka-shokko-ndl-2552103` (`pages7`), Nara's scripture-copying office.
 - **The archive searches owed: all twelve.**
-  - **HOLD: ON since 1:47 PM Eastern on 2026-12-22**, when the container's memory filled and the search program was killed. **No session runs one until the coordinating session writes OFF on this line**; only it changes the line, and files it onto staging, where the queues read it.
-  - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, each ALONE, one at a time across every tree, in the background, as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
+  - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
+  - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T10 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.

@@ -13,6 +13,7 @@ pub use l7r_gate_cohort::{close_check, cohort, make_docs, open_features, push};
 pub use l7r_gate_core::{codeid, logs, Reply};
 pub use l7r_gate_pages as pages;
 pub use l7r_gate_plan::plan;
+pub use l7r_gate_plan_procedure::procedure;
 pub use l7r_gate_record::record;
 pub use l7r_gate_registry as registry;
 pub use l7r_gate_reviews::reviews;
@@ -61,8 +62,6 @@ pub const VERBS: &[&str] = &[
     "tunables",
     "research-backlog",
     "claim",
-    "trial-start",
-    "trial-review",
     "patch",
     "page-session",
     "brief-load",
@@ -111,6 +110,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
                 a,
                 &gate_tree(),
                 cache_off(std::env::var("L7R_CACHE_OFF").ok().as_deref()),
+                record::places::held_in_push,
             )
         },
         "lock" => |a| lock::cli(a, Path::new("/proc")),
@@ -133,11 +133,15 @@ fn arm_tree(verb: &str) -> Option<Arm> {
 // The plan, the checks' close, the record, the claims, the reviews and the features' state.
 fn arm_records(verb: &str) -> Option<Arm> {
     Some(match verb {
-        "plan" => |a| linted_plan(a, &top(), &plan::cli, &checks::cli),
+        "plan" => |a| linted_plan(a, &top(), &procedure::cli, &checks::cli),
         "rust" => |a| rustc::cli(a),
         "record" => |a| record::cli(a),
         "registry" => |a| registry::cli::cli(a),
-        "arbiter" => |a| arbiter::cli(a),
+        "arbiter" => |a| {
+            // its bundle is one of the record's heavy commands (511 T93)
+            let _place = record::places::held_here("arbiter", a);
+            arbiter::cli(a)
+        },
         "checks-close" => |a| checks_door::close_cli(a),
         "gm-review" => |a| reviews::gm_review::cli(a, claims::impl_check::missing_each),
         "open-features" => |a| open_features::cli(a, Path::new(".")),
@@ -154,17 +158,6 @@ fn arm_records(verb: &str) -> Option<Arm> {
 fn arm_tools(verb: &str) -> Option<Arm> {
     Some(match verb {
         "claim" => |a| author::claim::cli(a, &here()),
-        // the trials work on the tree that the wrapper names (`gate_tree`), not on the working directory, where `claim` starts
-        "trial-start" => |a| {
-            author::trial::start_cli(
-                a,
-                &gate_tree(),
-                &std::env::var("TRIAL_APPROVED").unwrap_or_default(),
-            )
-        },
-        "trial-review" => {
-            |a| author::trial::review_cli(a, &gate_tree(), Path::new("/tmp/l7r-check"))
-        }
         "patch" => |a| {
             author::patch::cli(
                 a,
@@ -229,15 +222,15 @@ fn diff_run(args: &[String]) -> Reply {
 // `l7r-gate plan <verb>`, where `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) first run the push's
 // spec lint over the feature's every changed file: their own lint judges the plan's sections alone, so a fault in another file of the
 // feature (a figure in its research.md) would pass here and be refused at the landing. Both are run and reported together; a red lint turns the verb's success into a refusal, its dispatch
-// prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
+// prompt withheld. `plan` and `check` are handed in (`procedure::cli`, `checks::cli`), so a test asks them of fakes.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 fn linted_plan(
     words: &[String],
     root: &Path,
-    plan: &dyn Fn(&[String], &Path, &plan::Claims) -> Reply,
+    plan: &dyn Fn(&[String], &Path) -> Reply,
     check: &dyn Fn(&[String], &Path) -> Reply,
 ) -> Reply {
-    let plan = |w: &[String]| plan(w, root, &claims::cli);
+    let plan = |w: &[String]| plan(w, root);
     let shown = match words.first().map(String::as_str) {
         Some("delta") => "plan-delta",
         Some("decide") => "decide",

@@ -9,7 +9,7 @@ this `guide/` folder.
 | file | look here when |
 |---|---|
 |  | `builder_brief_hooks` (451 T334) - a builder's dispatch (an ad-hoc agent whose prompt names a pool tree, or holds a `STOP POINT` line, 451 T353) carries the `BUILDER-BRIEF` line `make builder-brief` prints, its tree the pool's for its task (`l7r_lane::builder_brief`, the marker's one format, which the gate's `builder-brief` writes), `BUILDER_BRIEF_OK` on a prompt line escapes; a `SendMessage` carrying the line refused while `builder-reuse` is `fresh`, held to it as a dispatch at `warm` (470 T15); |
-|  | `builder_brief_hooks/coverage.rs` (477 T71) - a note after the block's `REPORT to` line that asks its builder for a coverage run refused, a batch gate's coverage repair excepted, `COVERAGE_ASK_OK` on a notes line escapes; |
+|  | `builder_brief_hooks/coverage.rs` (477 T71) - a note after the block's `REPORT to` line that asks its builder for a coverage run refused, a batch gate's coverage repair excepted, a negation excusing only the words it governs (`coverage/negation.rs`), `COVERAGE_ASK_OK` on a notes line escapes; |
 |  | `builder_brief_hooks/coverage.rs` (477 T75) - the notes are every line outside the block, above its marker too, not only after its `REPORT to` line; |
 |  | `builder_brief_hooks/coverage.rs` (477 T94) - `coverage` inside a hyphenated name (`check-process-coverage`) asks nothing, `cover-run` does; a sentence judged only up to a told refusal (`refuses`, `asks the builder to`); |
 |  | `builder_brief_hooks/coverage.rs` (477 T97) - the third-person `asks the builder to` cuts a sentence only where it names a refusal too; alone it is an ask, judged whole; |
@@ -19,6 +19,7 @@ this `guide/` folder.
 |  | `builder_confine_hooks/background.rs` (468 T263) - a builder's `run_in_background` `make crate-checks`, `lint-fix`, `builder-checks` or `rust-test` rewritten to the foreground at timeout 600000 ms (the harness kills a headless background call at 10 min); |
 |  | `builder_confine_hooks/stray.rs` (477 T232) - a builder's git write judged where git runs, each directory a file tool names (490 T73), and every write after a `cd` that may fail also where the shell stood before it (the walk's `Target::elsewhere`); a write whose path the walk reads only in part judged by its known start (495 T72, `Target::begun`); |
 |  | `wake_calls_hooks` (470 T60) - the coordinating session's tool-calling turns since its last wake noticed past `WAKE_CALLS_BAR`, each wake's count a `Phase` line (`src` `coordinator-wake`) at its Stop; |
+|  | `foreground_hooks` (501 T30) - the coordinating session's Bash call that runs a known-slow make target (`SLOW`: `file-staged`, `task-add`, `prioritize`, `owe`, `wait-for`) started in the background, its `timeout` dropped, and any other foreground one's `timeout` lowered to the knob `coordinator-foreground-s` (5 s), past which Claude Code moves it to the background; |
 |  | `agent_prefix_hooks` (T042) - a prompt repeats no large block, a wave goes through check-wave; |
 |  | `workflow_hooks` (T040) - a Workflow is held to the guards its agents would meet, an ad-hoc `agent()` call to the model rule and, its prompt a literal, to `builder_brief_hooks`' verdict (451 T360); |
 |  | `source_block_hooks` (T037) - the GM's own writing is not editable, by an Edit, a Write or a Bash write (496 T27); |

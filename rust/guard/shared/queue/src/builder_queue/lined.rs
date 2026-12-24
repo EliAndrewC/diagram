@@ -8,7 +8,8 @@
 // judge them (ticked, promoted, carried, on `develop` or `staging`) as they judge the rest. Only a task with a box, open or ticked, is
 // named (a line naming no box waits on nothing, as the set-down hook reads it), and never one of the entry's own tasks (a bundle goes
 // to one builder). A `(waits: a full day after ...)` clause holds its entry besides until a day past its tasks' latest landing
-// ([`days`], by [`readings::day_after_waits`]). A GM question is no line's wait here: the queue's is `waits=GM`.
+// ([`days`], by [`readings::day_after_waits`]), and a `(waits: <UTC time>)` clause until that time ([`readings::until_waits`]). A GM
+// question is no line's wait here: the queue's is `waits=GM`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -80,7 +81,7 @@ fn named(e: &Entry, f: &Facts) -> Vec<String> {
     out
 }
 
-// Each entry whose open task's line holds a day-after clause still within its day, by the entry's line: `<task>'s own line (waits:
+// Each entry whose open task's line holds a day-after clause still within its day, or a time still ahead, by the entry's line: `<task>'s own line (waits:
 // <when>)`. A log that cannot be read holds nothing, as the scheduling policy's reading does: a pick the session sees, never one hidden.
 pub(super) fn days(
     clone: &Path,
@@ -100,7 +101,8 @@ pub(super) fn days(
             .iter()
             .filter_map(|t| Some((t, f.open.get(t)?)))
             .filter(|(_, line)| {
-                readings::day_after_waits(clone, &name, line, &mut lands).unwrap_or(false)
+                readings::until_waits(line).is_some()
+                    || readings::day_after_waits(clone, &name, line, &mut lands).unwrap_or(false)
             })
             .map(|(t, line)| {
                 let when = line.split_once("(waits: ").map_or("", |(_, w)| w);

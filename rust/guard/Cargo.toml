@@ -39,6 +39,8 @@ l7r_guard_tree_rules = { path = "tree_rules" }
 # what every guard reads, the hook protocol and the guards the gate's crates call (feature 451 T58): their own crates, so a hook edit
 # rebuilds no crate of the gate
 l7r_base = { path = "shared/base" }
+# which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
+l7r_paths = { path = "shared/paths" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)
 l7r_tree_walk = { path = "shared/tree_walk" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
@@ -59,6 +61,7 @@ fancy-regex = "0.14"
 # the guard's tests read their own environment map, as they did while `shared` was this crate's (feature 451 T32, T58)
 [dev-dependencies]
 l7r_base = { path = "shared/base", features = ["test-env"] }
+l7r_paths = { path = "shared/paths", features = ["test-env"] }
 l7r_records = { path = "shared/records", features = ["test-env"] }
 l7r_check_rounds = { path = "shared/check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "shared/tree_walk", features = ["test-env"] }

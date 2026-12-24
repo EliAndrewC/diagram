@@ -463,7 +463,7 @@ pub fn cli(
         home,
         proc: PathBuf::from("/proc"),
         times: watch::Times::standing(),
-        gate: exe.to_path_buf(),
+        gate: work::end_gate(exe, root),
     };
     match work::work(&run, queue, run_log) {
         Ok(()) => reply(String::new(), String::new(), 0),

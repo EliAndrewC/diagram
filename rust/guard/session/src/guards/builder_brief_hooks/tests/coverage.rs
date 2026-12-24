@@ -139,16 +139,34 @@ fn the_escape_is_a_note_line_with_a_reason() {
     }
 }
 
+// The coverage note's escape opens the coverage rule alone: a measurement brief that takes it and orders a fix is still refused, and one
+// that orders none goes on the escape.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing.
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
-fn the_refusal_quotes_the_ruling_and_names_the_landing_tier() {
+fn the_coverage_escape_does_not_open_the_measurement_rule() {
+    let ok = "Prove 100% coverage.\nCOVERAGE_ASK_OK: the GM asked this run";
+    let with = |kind: &str| said(&block(kind, "", &format!("{ok}\nJob 2: fix the reader")));
+    let m = marker("measurement", 1, "T334", T271);
+    assert_eq!(
+        with("measurement"),
+        Said::Edits(m, "Job 2: fix the reader".to_owned())
+    );
+    let passed = Said::CoverageOk("the GM asked this run".to_owned());
+    assert_eq!(with("fix"), passed);
+    assert_eq!(said(&block("measurement", "", ok)), passed);
+}
+
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
+#[test]
+fn the_refusal_names_the_landing_tier() {
     assert_eq!(refusal(&Said::CoverageOk("a b c".to_owned())), None);
     let m = marker("closing-half", 1, "T334", T271);
     let (text, rule) = refusal(&Said::CoverageAsk(m, "prove 100% coverage".to_owned())).unwrap();
     assert_eq!(rule, "coverage-ask");
     for words in [
         "BLOCKED (builder-brief): a note under 451 T334's block asks its builder for a coverage run:\n  prove 100% coverage\n",
-        "A builder runs no coverage (the GM: \"Our goal is to maximize task throughput.\");\nthe landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=<r<n>>",
+        "A builder runs no coverage; the landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=r<n>",
         "COVERAGE_ASK_OK: <reason, two words or more>",
     ] {
         assert!(text.contains(words), "{text}");

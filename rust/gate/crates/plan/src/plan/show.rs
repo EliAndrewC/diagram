@@ -131,7 +131,8 @@ fn is_id(w: &str) -> bool {
 
 // The sections of `text` whose heading opens with `query`, case aside, the next character no letter or digit (`Step 2` is never
 // `Step 20`): each its heading to the next heading of its level or above.
-fn headings_in(text: &str, query: &str) -> Vec<String> {
+#[must_use]
+pub fn headings_in(text: &str, query: &str) -> Vec<String> {
     let opens = |title: &str| {
         title.len() >= query.len()
             && title.is_char_boundary(query.len())
@@ -158,7 +159,8 @@ fn headings_in(text: &str, query: &str) -> Vec<String> {
 }
 
 // (the file, the sections of each heading opening with `query`) from plan.md, else plan-done.md, read whole as a decision's is.
-fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
+#[must_use]
+pub fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
             l7r_records::features::archive::plan_parts::full(dir)
@@ -183,6 +185,21 @@ pub fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
         };
         decision_in(&text, id).map(|s| (name, s))
     })
+}
+
+// (the file, `task`'s own plan section, the archive's marker lines dropped) from plan.md, else plan-done.md; None where neither holds
+// one or it is an unfilled stub. `make process-format-bundle` reads the source of a history entry's `<feature> T<n>'s plan section`
+// with it.
+#[must_use]
+pub fn task_section(dir: &Path, task: &str) -> Option<(&'static str, String)> {
+    let mut plans = Plans {
+        dir,
+        parsed: [None, None],
+    };
+    plans
+        .find(task)
+        .filter(|(_, text)| !only_stub(task, text))
+        .map(|(file, text)| (file, strip_archive(&text)))
 }
 
 // A task's id or a decision's (`T5`, `D21`, `D3a`): `--cited` follows both, since a task's section names the decisions it builds.

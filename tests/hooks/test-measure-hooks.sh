@@ -28,8 +28,8 @@ teardown() { rm -rf "$STATE_DIR" "$EV_CWD"; }
 # newlines inside a JSON string, which is invalid JSON, so a hook doing a proper parse saw an empty
 # command and every heredoc vector here passed for the wrong reason.
 bash_ev() { CMD="$1" jq -nc '{"session_id":"m1","cwd":(env.EV_CWD // "/nonexistent"),"tool_name":"Bash","tool_input":{"command":env.CMD}}'; }
-# a run-log record in the event tree: gate_rec <minutes ago> <result> [target]
-gate_rec() { mkdir -p "$EV_CWD/.git/l7r-records/run-log/2026-10"; local at=$(( $(date +%s) - 60 * $1 - 300 )); jq -nc --arg u "$(date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ)" --arg t "${3:-done}" --arg r "$2" '{"utc": $u, "target": $t, "seconds": 300, "result": $r}' > "$EV_CWD/.git/l7r-records/run-log/2026-10/$(date -u -d "@$at" +%Y%m%dT%H%M%S)-1.json"; }
+# a run-log record in the event tree's store: gate_rec <minutes ago> <result> [target] [the tree it ran in, the event tree by default]
+gate_rec() { mkdir -p "$EV_CWD/.git/l7r-records/run-log/2026-10"; local at=$(( $(date +%s) - 60 * $1 - 300 )); jq -nc --arg u "$(date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ)" --arg t "${3:-done}" --arg r "$2" --arg w "$(realpath "${4:-$EV_CWD}")" '{"utc": $u, "target": $t, "seconds": 300, "result": $r, "tree": $w}' > "$EV_CWD/.git/l7r-records/run-log/2026-10/$(date -u -d "@$at" +%Y%m%dT%H%M%S)-1.json"; }
 edit_ev() { printf '{"session_id":"m1","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$1"; }
 run() { "$HOOK" pretool <<<"$1" 2>"$HOOK_ERR"; }
 
@@ -48,7 +48,7 @@ echo "1. THE MOTIVATING CASE: measure, write one test, measure"
 # Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
 setup
 run "$(bash_ev 'make done FULL=1')"; check "the first measurement is allowed" ok $?
-run "$(edit_ev '/diagram/tests/settlement/test_geom.py')"
+run "$(edit_ev '/diagram/rust/phases/src/ways/tests.rs')"
 run "$(bash_ev 'make done FULL=1')"; check "the SECOND is BLOCKED" blocked $?
 grep -q "Measure ONCE" "$HOOK_ERR" && { echo "  ok    the message says what to do instead"; PASS=$((PASS+1)); } || { echo "  FAIL  message unhelpful"; FAIL=$((FAIL+1)); }
 grep -q "make quick" "$HOOK_ERR" && { echo "  ok    the message names the cheap loop"; PASS=$((PASS+1)); } || { echo "  FAIL  message does not name make quick"; FAIL=$((FAIL+1)); }
@@ -67,7 +67,7 @@ echo "2. an ENGINE edit resets it - the numbers really are stale now"
 # Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_reset.
 setup
 run "$(bash_ev 'make done FULL=1')"; run "$(bash_ev 'make done FULL=1')"
-run "$(edit_ev '/diagram/l7r/diagram/hamletgen/ways.py')"
+run "$(edit_ev '/diagram/rust/phases/src/ways.rs')"
 run "$(bash_ev 'make done FULL=1')"; check "allowed after an engine edit" ok $?
 teardown
 
@@ -177,7 +177,7 @@ run "$(bash_ev 'make done')"; check "re-issuing goes through (once per green run
 teardown
 setup
 gate_rec 70 green
-run "$(edit_ev '/diagram/l7r/diagram/hamletgen/ways/smooth.py')"
+run "$(edit_ev '/diagram/rust/phases/src/ways/smooth.rs')"
 run "$(bash_ev 'git commit -q -m \"wave 47\"')"
 run "$(bash_ev 'make done')"; check "an engine edit and a commit do NOT reset it (the per-wave habit)" blocked $?
 teardown
@@ -206,6 +206,24 @@ run "$(bash_ev 'MEASURE_OK="the batch close" make done')"; check "MEASURE_OK esc
 run "$(bash_ev 'make -n done')"; check "a dry run is not a measurement" ok $?
 run "$(bash_ev 'make quick')"; check "the quick loop is never refused" ok $?
 run "$(bash_ev 'make test-file FILE=tests/x.py')"; check "...nor a test file" ok $?
+teardown
+
+echo "12b. the green gate that holds is the gated tree's own, and a reused verdict is no gate (500 T68)"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
+setup
+gate_rec 70 green done /
+run "$(bash_ev 'make done')"; check "another tree's green gate holds nothing here" ok $?
+teardown
+setup
+gate_rec 70 green
+gate_rec 5 already-verified
+run "$(bash_ev 'make -n done && make done')"; check "a reused verdict does not lift the hold, nor does a dry run beside the gate" blocked $?
+teardown
+setup
+run "$(bash_ev 'make -n done FULL=1')"
+run "$(bash_ev 'make FULL=1 done')"; check "a dry run is not counted in the streak" ok $?
+run "$(bash_ev 'make FULL=1 done')"; check "...and FULL=1 before the goal is" blocked $?
 teardown
 
 echo "13. make perf and make test-full have no rule, so they are neither reminded nor counted (feature 449 T225)"

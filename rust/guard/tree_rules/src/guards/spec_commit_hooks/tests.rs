@@ -175,6 +175,8 @@ fn with_no_message_the_one_feature_the_paths_name_is_the_agents() {
         at,
     );
     assert!(refused(&got, "No feature"), "{got:?}");
+    let words = "-- <the directory of the feature>/\n";
+    assert!(refused(&got, words), "{got:?}");
     // -a carries the tracked changes too
     let r2 = repo("all");
     let at2 = r2.as_str();
@@ -280,7 +282,10 @@ fn the_readers_remaining_branches() {
         super::pathspecs(&["a".into(), "--".into(), "-b".into()]),
         ["a", "-b"]
     );
-    assert_eq!(super::dir_named("/nonexistent-r118", "999"), "specs/999-*/");
+    assert_eq!(
+        super::dir_named("/nonexistent-r118", "999"),
+        "<the directory of feature 999>/"
+    );
     // a feature named where it stands, and a path read by its feature, in the new layout
     let d = l7r_base::tempdir::TempDir::new("spec-commit-moved");
     std::fs::create_dir_all(d.join("specs/open/features/999-x")).unwrap();
@@ -305,7 +310,8 @@ fn the_readers_remaining_branches() {
     assert!(text.contains("... and 1 more") && text.contains("467: <the amendment in a line>"));
     // a held agent's extra paths are named beside its spec directory in the commit it is shown
     let text = super::refusal(&c, "spec-amend", Some("467"), &["dev/extra.md"], &bad);
-    assert!(text.contains("-- specs/467-*/ dev/extra.md\n"), "{text}");
+    let words = "-- <the directory of feature 467>/ dev/extra.md\n";
+    assert!(text.contains(words), "{text}");
 }
 
 // A British word of the table, built so this file carries none bare (the push's delta check reads it).

@@ -105,6 +105,83 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
     assert!(log.contains("\"event\":\"withdrawn\""), "{log}");
 }
 
+// A task built by a commit on `staging` whose plan section was filled in: ticked, its section kept, beside one closed withdrawn in
+// the same command.
+#[test]
+fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
+    let (_dir, root, tree) = world("built-decided");
+    let section = "# Plan\n\n### T01 (why)\n\n- **Approach**: the lock, kept.\n";
+    commit(
+        &root,
+        "9001 T01: built by hand",
+        &[
+            ("rust/lib.rs", "fn built() {}\n"),
+            ("specs/9001-x/plan.md", section),
+            (SPEC, &format!("{OPEN}- [ ] T03 three\n")),
+        ],
+    );
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    // a second directory of the feature, no single one to close it in: refused, nothing done
+    commit(&root, "a twin", &[("specs/9001-y/tasks.md", "# Tasks\n")]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let twin = tip(&root);
+    let said = ran(&tree, "built by hand", Base::Staged);
+    refused(
+        &root,
+        &tree,
+        &said,
+        "no single feature 9001",
+        (&twin, &head),
+    );
+    git(&root, &["update-ref", STAGING, &was]);
+    let held_both = builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "9001".to_owned(),
+        tasks: vec!["T01".to_owned(), "T02".to_owned()],
+        since: String::new(),
+    };
+    super::register(&root, held_both);
+    let args = ["T01,T02".to_owned(), "9001".to_owned()];
+    let said = built(&args, &tree, "built by hand", &Ok(Base::Staged), &CLOSE);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "T01 ticked, its plan section kept");
+    let now = tip(&root);
+    let at = |text: &str| {
+        let args = ["grep", "-h", "-A1", text, &now, "--", "specs/9001-x"];
+        git(&root, &args)
+    };
+    has(&at("T01 one"), "- [x] T01 one");
+    let note = format!("already built - built by hand (its code: {})", &was[..10]);
+    has(&at("T01 one"), &note);
+    has(&at("T02 two"), "T02 two Withdrawn ");
+    has(&at("the lock, kept"), "the lock, kept");
+    assert!(!held(&root));
+}
+
+// A task whose own commit is on `staging` with its box left open: the commit is the evidence, so the box closes and names it.
+#[test]
+fn a_task_whose_own_commit_staging_holds_is_closed_naming_it() {
+    let (_dir, root, tree) = world("built-own-commit");
+    commit(
+        &root,
+        "9001 T01 and a deadlock: built by hand",
+        &[("rust/lib.rs", "fn built() {}\n")],
+    );
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let was = tip(&root);
+    let said = ran(&tree, "the coordinator built it", Base::Staged);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let now = tip(&root);
+    assert_eq!(git(&root, &["rev-parse", &format!("{now}^")]), was);
+    let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
+    let line = text.lines().find(|l| l.contains("T01 one")).unwrap();
+    assert!(line.starts_with("- [x] T01 one Withdrawn "), "{line}");
+    let named = format!("the coordinator built it (its code: {})", &was[..10]);
+    has(line, &named);
+    assert!(!held(&root));
+}
+
 #[test]
 fn a_tree_that_carries_any_change_is_refused_with_nothing_done() {
     let (_dir, root, tree) = world("built-changed");
@@ -403,7 +480,7 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
 fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
     let (_dir, root, tree) = world("built-used");
     let common = root.join(".git");
-    let log = common.join(l7r_gate_measure_time::measure::usage_log::FILE);
+    let log = common.join(l7r_gate_measure_usage::measure::usage_log::FILE);
     let args = ["T01".to_owned(), "9001".to_owned()];
     let var = |n: &str| {
         if n == "ALREADY_BUILT" {

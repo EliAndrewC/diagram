@@ -2,6 +2,7 @@
 // `.git` is a file, every entry's age set by hand up to the fixture's root.
 
 use std::fs::File;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -9,6 +10,7 @@ use super::{
     credentials_kept, dead_stores, event_copies, feature_named, gate, git_dirs, landed, number,
     open_elsewhere, scratchpad, snapshots, CREDENTIALS,
 };
+use crate::guards::scratch_sweep_hooks::sweep::{landed_leftovers, remove, Item};
 use crate::guards::scratch_sweep_hooks::Config;
 use l7r_base::tempdir::TempDir;
 
@@ -497,13 +499,60 @@ fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     assert!(credentials_kept(&git.join("t204")));
     assert!(credentials_kept(&git));
     assert!(!credentials_kept(&git.join("t31")));
-    let planned: Vec<PathBuf> =
-        crate::guards::scratch_sweep_hooks::sweep::landed_leftovers(&c, &git, &[204, 31])
-            .into_iter()
-            .map(|i| i.path)
-            .collect();
+    let planned: Vec<PathBuf> = landed_leftovers(&c, &git, &[204, 31])
+        .into_iter()
+        .map(|i| i.path)
+        .collect();
     assert_eq!(planned, vec![git.join("t31")]);
     assert!(git.join("t204").join(CREDENTIALS).exists());
+}
+
+// The file is found however deep an entry holds it, as a scratch clone's `.git` does: the entry is in no plan, and a removal handed one
+// planned before the file came leaves it. A neighbor whose file only has a name like it still goes.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+#[test]
+fn an_entry_holding_the_credential_file_deeper_is_never_planned() {
+    let (base, c) = world();
+    let git = c.clones.join("clone/.git");
+    let deep = git.join("t204/clone/.git").join(CREDENTIALS);
+    put(&base, &deep, 9);
+    put(&base, &git.join("t31/a/b/github-credentials.md"), 9);
+    let planned = landed_leftovers(&c, &git, &[204, 31]);
+    let paths: Vec<&Path> = planned.iter().map(|i| i.path.as_path()).collect();
+    assert_eq!(paths, [git.join("t31")]);
+    assert!(remove(&planned[0]));
+    assert!(!git.join("t31").exists());
+}
+
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+#[test]
+fn a_removal_leaves_an_entry_the_credential_file_came_to_after_the_plan() {
+    let (base, c) = world();
+    let entry = c.clones.join("clone/.git/t204");
+    let deep = entry.join("clone/.git").join(CREDENTIALS);
+    put(&base, &deep, 9);
+    let planned = Item {
+        path: entry,
+        bytes: 0,
+        why: "planned before the file came",
+    };
+    assert!(!remove(&planned));
+    assert!(deep.exists());
+}
+
+// A directory that cannot be read may hold the file, so its entry is kept.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+#[test]
+fn an_entry_with_an_unreadable_directory_is_kept() {
+    let (base, c) = world();
+    let entry = c.clones.join("clone/.git/t204");
+    let locked = entry.join("a/locked");
+    put(&base, &locked.join("f"), 9);
+    assert!(!credentials_kept(&entry));
+    std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o000)).unwrap();
+    let kept = credentials_kept(&entry);
+    std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o755)).unwrap();
+    assert!(kept);
 }
 
 // The coordinator's entry in the registry of the common directory `common`, which is what makes a tree read as the develop branch

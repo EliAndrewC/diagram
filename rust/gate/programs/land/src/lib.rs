@@ -18,7 +18,7 @@ pub const NAME: &str = "l7r-gate-land";
 
 // The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `land` arm, word for word (a test in `rust/gate/src/tests.rs`
 // holds the two equal).
-pub const VERBS: &[&str] = &["land", "tick", "backup-push"];
+pub const VERBS: &[&str] = &["land", "tick", "backup-push", "meets-staging"];
 
 // The reply to the command line `args` where its verb is this program's, the lane asked through the launcher.
 #[must_use]
@@ -41,6 +41,8 @@ pub fn dispatch_with(args: &[String], lane: &dyn LaneSteps, cwd: &Path) -> Optio
         // the detached backup push, started after a move of staging or develop where that branch has stood ahead of `origin/main`
         // too long
         "backup-push" => l7r_gate_land_base::backup::cli(&args[1..], cwd),
+        // a builder's work asked, before it compiles, for the conflict its hand-in would stop on
+        "meets-staging" => l7r_gate_land::meets_staging(&args[1..], cwd),
         _ => return None,
     })
 }

@@ -78,10 +78,6 @@
       "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last"
     },
     {
-      "file": "rust/gate/crates/author/src/trial.rs",
-      "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.form_at_push"
     },
@@ -184,8 +180,6 @@
     "docs/records/review-ledger/2026-12-50.md",
     "rust/gate/crates/author/src/claim.rs",
     "rust/gate/crates/author/src/claim/tests.rs",
-    "rust/gate/crates/author/src/trial.rs",
-    "rust/gate/crates/author/src/trial/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs",
@@ -241,10 +235,6 @@
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
       "name": "rust/gate/crates/author/src/claim/tests.rs"
-    },
-    {
-      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
-      "name": "rust/gate/crates/author/src/trial/tests.rs"
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
@@ -387,14 +377,6 @@
     {
       "file": "rust/gate/crates/author/src/claim/tests.rs",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
-      "file": "rust/gate/crates/author/src/trial.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
-    },
-    {
-      "file": "rust/gate/crates/author/src/trial/tests.rs",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",

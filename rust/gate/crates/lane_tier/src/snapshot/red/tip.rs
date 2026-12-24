@@ -1,0 +1,198 @@
+// A repair `staging` no longer needs. Before the builder of a red repair is started, the repair's red tests are run afresh on
+// `staging`'s tip, in the tier's own tree. `staging` moves on while a snapshot is run and bisected, so a red may be mended by the time
+// its repair is filed, and a builder would compile its crates only to see its tests pass. The landing tier asks the same of a batch's
+// red (`lane_snapshot`'s `recheck.rs`).
+//
+// - Which repairs: those whose red code stands on `staging`. That is a change whose revert could not be made, `develop`'s own red, and
+//   the hand-ins' red behind a merge of main. Never a change its revert took out: its tests pass on `staging` because it is gone, and
+//   closing its repair would lose it. Nor a red merge of main: one entry stands for a merge and is never filed twice, so a red that
+//   came back would have no repair.
+// - What is run ([`targets`]): each crate its reds name, `rust-test` asked fresh, and its red hook suites by name. A kept green is no
+//   evidence, since it says nothing of the machine the test runs on now.
+// - Where nothing is run: a red no such run answers (a lint, a guard message, a path a shell check names), or a red target none of
+//   whose reds was read. The list is then not known whole, and the builder is started.
+// - Green: a `recheck` line (`code` 0), the repair answered moot (`crate::moot`, by its own evidence), and an `owed` line that owes
+//   nothing. The tip may be the snapshot itself: a red that does not come back there is the machine's or a flake's, and a builder
+//   would find nothing either.
+// - Red, at the first red target, or anything that cannot be asked or closed: the builder is started as ever.
+//
+// [`mends`] asks the same of the snapshot's whole red while it is searched and before a change is charged, so that a fix on `staging`
+// ends the search whoever wrote it and whatever its subject says. It is asked only where `staging` has moved, since the snapshot or
+// since the last tip tried for it, in a crate or a suite of the red: a tip is tried once, and an unrelated commit costs nothing.
+//
+// The repair's turn (`one_path`) is held from the first look to the moot, so that the run list starts no builder on it meanwhile.
+
+use std::path::Path;
+
+use l7r_gate_land_base::branches::{short, STAGING};
+use serde_json::{json, Value};
+
+use super::fixed::Fixed;
+use super::{events, git, line, named, Snap, Tier, REPORTED_STEPS};
+use crate::attribute::afresh::Afresh;
+use crate::attribute::{self, Red};
+use crate::dispatch::builder::tier;
+use crate::dispatch::run::one_path;
+use crate::place::Place;
+
+// The `owed` line `fields` of the repair of `units`, whose code stands on `staging`: written as owing nothing where the repair's red
+// tests pass on `staging`'s tip (the module's doc), else its builder started ([`tier::owe`]).
+//
+// # Errors
+//
+// A line that could not be written.
+pub(super) fn owe(t: &Tier, snap: &Snap, units: &[String], fields: &Value) -> Result<(), String> {
+    let repair = fields["repair"].as_str().unwrap_or_default();
+    let Some(said) = answered(t, snap, units, repair)? else {
+        return tier::owe(t.common, t.env, fields).map(|_| ());
+    };
+    let mut owed = fields.clone();
+    owed["line"] = json!(format!(
+        "{} - {said}",
+        fields["line"].as_str().unwrap_or_default()
+    ));
+    owed["info"] = json!(true);
+    line(t.common, "owed", &owed)
+}
+
+// Repair `repair` answered moot by a green run of its red tests on `staging`'s tip: what was found, in words. None where its builder
+// is to be started.
+fn answered(
+    t: &Tier,
+    snap: &Snap,
+    units: &[String],
+    repair: &str,
+) -> Result<Option<String>, String> {
+    let turn = one_path::turn(t.common, repair, 0.0);
+    if turn.is_none() || one_path::at_work(t.common, Path::new("/proc"), repair).is_some() {
+        return Ok(None);
+    }
+    let Some(runs) = afresh(t.common, snap, units) else {
+        return Ok(None);
+    };
+    let Some((_, green)) = passes(t, snap, &runs, Some(repair))? else {
+        return Ok(None);
+    };
+    let now = l7r_gate_core::record::repo::utc_now();
+    let closed = crate::moot::moot(t.common, Some(repair), Some(&green), &now);
+    Ok((closed.code == 0)
+        .then(|| format!("{green}: repair {repair} answered moot, no builder started")))
+}
+
+// The tip of `staging` that mends the snapshot's whole red (the module's doc); none where nothing is to be asked, or it is red there.
+//
+// # Errors
+//
+// A line that could not be written.
+pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
+    let Some(tip) = git(snap.tree, &["rev-parse", "-q", "--verify", STAGING]) else {
+        return Ok(None);
+    };
+    let lane = crate::log::read(t.common);
+    let tried = lane
+        .iter()
+        .rfind(|l| l["event"] == crate::moot::RECHECK && l["id"] == snap.id)
+        .and_then(|l| l["staging"].as_str())
+        .unwrap_or(snap.s);
+    let since = ["diff", "--no-renames", "--name-only", tried, tip.trim()];
+    let moved = git(snap.tree, &since).unwrap_or_default();
+    if moved.is_empty() {
+        return Ok(None);
+    }
+    let Some(runs) = afresh(t.common, snap, snap.red) else {
+        return Ok(None);
+    };
+    if !moved.lines().any(|p| touches(&runs, p)) {
+        return Ok(None);
+    }
+    Ok(passes(t, snap, &runs, None)?.map(|(tip, green)| Fixed {
+        commit: tip,
+        how: format!("on staging, {green}"),
+        repair: None,
+    }))
+}
+
+// Whether `path` is a file of one of `runs`' crates, or one named for a suite's guard: the guard itself or its tests.
+fn touches(runs: &Afresh, path: &str) -> bool {
+    let stem = |g: &str| g.split('.').next().unwrap_or_default().to_owned();
+    let under = |c: &String| {
+        path.strip_prefix(c.as_str())
+            .is_some_and(|r| r.starts_with('/'))
+    };
+    runs.crates.iter().any(under) || runs.suites.iter().any(|g| path.contains(&stem(g)))
+}
+
+// `runs` made on `staging`'s tip in the tier's tree, their `recheck` line written: the tip and what was found, in words, where every
+// one is green. None at the first red one, or where the tree cannot be brought.
+fn passes(
+    t: &Tier,
+    snap: &Snap,
+    runs: &Afresh,
+    repair: Option<&str>,
+) -> Result<Option<(String, String)>, String> {
+    let targets = runs.targets();
+    let Some((tree, tip)) = (t.tree)("")
+        .ok()
+        .and_then(|p| git(&p, &["rev-parse", "HEAD"]).map(|tip| (p, tip.trim().to_owned())))
+    else {
+        return Ok(None);
+    };
+    let attempt = snap.attempt.with_file_name(format!(
+        "{}-{}-tip.log",
+        snap.id,
+        repair.unwrap_or(&short(&tip))
+    ));
+    let began = (t.now)();
+    let mut code = 0;
+    let mut ran = Vec::new();
+    for target in &targets {
+        let (c, said) = crate::snapshot::timed(t, &tree, target, &attempt);
+        ran.push(said);
+        code = c;
+        if code != 0 {
+            break;
+        }
+    }
+    line(
+        t.common,
+        crate::moot::RECHECK,
+        &json!({"id": snap.id, "snapshot": snap.s, "repair": repair, "staging": tip, "checks": ran, "code": code,
+                "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
+    )?;
+    if code != 0 {
+        return Ok(None);
+    }
+    let green = format!(
+        "its red tests, run afresh, pass on staging's tip {} ({}; {})",
+        short(&tip),
+        targets.join(", "),
+        attempt.display()
+    );
+    Ok(Some((tip, green)))
+}
+
+// The runs that answer every red of `units`: a target of the snapshot (`rust-changed`, as a bisection's repair names) stands for every
+// red read of the snapshot. None where a unit was read as no red, or a red is one no such run answers ([`Red::rerun`]).
+fn afresh(common: &Path, snap: &Snap, units: &[String]) -> Option<Afresh> {
+    let events = events(common, snap.span);
+    let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
+    let place = Place::read(snap.tree, &events);
+    let mut reds = attribute::reds(&events, snap.span, &place, &output);
+    reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
+    let mut asked: Vec<&Red> = Vec::new();
+    for u in units {
+        if snap.red.contains(u) {
+            // a red of the target's own kind was read, or the reds read are not all there are
+            let hooks = named::runs_hooks(u);
+            reds.iter().find(|r| named::is_suite(&r.unit) == hooks)?;
+            asked.extend(&reds);
+        } else {
+            asked.push(reds.iter().find(|r| r.unit == *u)?);
+        }
+    }
+    let afresh = Afresh::of(asked.into_iter().map(Some), snap.tree);
+    afresh.whole.then_some(afresh)
+}
+
+#[cfg(test)]
+mod tests;

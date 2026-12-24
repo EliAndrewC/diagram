@@ -7,7 +7,7 @@ sources:
 - rust/guard/session/src/guards/coordinator_hooks/logs.rs
 - rust/guard/session/src/guards/coordinator_hooks/scratch.rs
 - rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs
-- rust/guard/shared/lane/src/coordinator.rs
+- rust/guard/shared/paths/src/coordinator.rs
 - rust/guard/shared/tree_walk/src/tree/written.rs
 - rust/guard/shared/lane/src/lane_wake/agent.rs
 - rust/gate/crates/land_filing/src/file_staged.rs

@@ -1,0 +1,351 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/entry-drift.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/fix-check.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/fix-reader.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/perf-audit.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity-verify.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "docs/guidance/engine/diagnostics.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.regions_together -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bar_rearmed"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bar_rearmed"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.notice_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/building-review.md",
+    ".claude/agents/entry-drift.md",
+    ".claude/agents/escalation-check.md",
+    ".claude/agents/fix-check.md",
+    ".claude/agents/fix-reader.md",
+    ".claude/agents/glyph-check.md",
+    ".claude/agents/impl-drift.md",
+    ".claude/agents/perf-audit.md",
+    ".claude/agents/settlement-review.md",
+    ".claude/agents/size-audit.md",
+    ".claude/agents/source-reader.md",
+    ".claude/agents/spec-amend.md",
+    ".claude/agents/spec-cycle.md",
+    ".claude/agents/spec-fidelity-verify.md",
+    ".claude/agents/spec-fidelity.md",
+    ".claude/agents/verdict-apply.md",
+    "docs/guidance/engine/diagnostics.md",
+    "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/iteration-loop.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+    "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+    "scripts/container/builder/common.md",
+    "scripts/container/page-session-rules.md",
+    "tests/hooks/test-batching-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "docs/guidance/engine/diagnostics.md"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T53"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T59"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T60"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/batching_hooks.rs"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T03-24-00Z/commands.txt",
+      "name": "519 T53"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/entry-drift.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/fix-check.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/fix-reader.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/perf-audit.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/source-reader.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity-verify.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "docs/guidance/engine/diagnostics.md",
+      "rule": "TOOL_CALLS_BATCHED.regions_together"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.bar_rearmed"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.notice_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.bar_rearmed"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.notice_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "tests/hooks/test-batching-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.bar_rearmed"
+    },
+    {
+      "file": "tests/hooks/test-batching-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.bare_read_counted"
+    },
+    {
+      "file": "tests/hooks/test-batching-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.notice_first"
+    },
+    {
+      "file": "tests/hooks/test-batching-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "tests/hooks/test-batching-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    }
+  ]
+}

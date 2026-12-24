@@ -40,11 +40,17 @@ impl Fix<'_> {
 
 // Feature `feature`'s open task lines in `root`'s tree, by [`id_key`].
 fn open_lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
-    let text = match spec_dirs(root, &format!("{feature}-")).as_slice() {
-        [one] => open_text(one).unwrap_or_default(),
-        _ => String::new(),
-    };
-    text.lines()
+    match spec_dirs(root, &format!("{feature}-")).as_slice() {
+        [one] => lines_in(one),
+        _ => BTreeMap::new(),
+    }
+}
+
+// The open task lines of the feature directory `d`, by [`id_key`].
+fn lines_in(d: &Path) -> BTreeMap<String, String> {
+    open_text(d)
+        .unwrap_or_default()
+        .lines()
         .filter(|l| l.starts_with("- [ ] "))
         .filter_map(|l| Some((id_key(line_id(l)?), l.to_owned())))
         .collect()
@@ -102,6 +108,26 @@ pub fn concerns(fix: Fix, ticks: &[String]) -> bool {
         .iter()
         .map(|t| id_key(t))
         .any(|t| ruled.contains(&t) || lines.get(&t).is_some_and(|line| fix.cited_by(line)))
+}
+
+// The citation missing where no open task of any feature is the task of `fix`: none cites its ruling, and none is the one its pending row
+// names (`pending`). Nothing a builder holds or `make prioritize` names can then count as working the fix ([`worked`]), however its task
+// is written. None for a ruling that no line can cite, its trigger being no `ask:` one ([`cited`]).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
+#[must_use]
+pub fn uncited(fix: Fix, pending: Option<&Named>) -> Option<String> {
+    let citation = format!("({})", fix.trigger);
+    if !fix.cited_by(&citation) {
+        return None;
+    }
+    let named = pending.map(|(f, id)| now(fix.root, f, id));
+    if named.is_some_and(|(f, id)| open_lines(fix.root, &f).contains_key(&id)) {
+        return None;
+    }
+    let found = spec_dirs(fix.root, "")
+        .iter()
+        .any(|d| lines_in(d).values().any(|line| fix.cited_by(line)));
+    (!found).then_some(citation)
 }
 
 #[cfg(test)]

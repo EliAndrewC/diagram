@@ -116,6 +116,7 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
         std::time::SystemTime::now(),
     );
     let owner = super::overlap::owner(root, &sha)?;
+    let sha = super::relaid::onto(root, &sha, "HEAD")?;
     // the carry-over's line on the event log, its conflicted files by class; `code` is its exit as `told` gives it: 0 verified, 1 not
     // verified, 2 stopped on a conflict
     let logged = |applied: Applied, unmerged: &[String], code: i32| -> Result<Applied, String> {

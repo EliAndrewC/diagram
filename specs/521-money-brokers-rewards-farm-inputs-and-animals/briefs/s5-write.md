@@ -3,7 +3,7 @@
 
 You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, the opening and the parts below of "diagram#64, verbatim" and "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/qc-handoff.md`. S4 ran before you in this tree: read its section of the handoff, and its questions, first; those questions are this queue's own, so you may add a link to them, nothing else.
+**FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, the opening and the parts below of "diagram#64, verbatim" and "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `F521/briefs/qc-handoff.md`. S4 ran before you in this tree: read its section of the handoff, and its questions, first; those questions are this queue's own, so you may add a link to them, nothing else.
 
 **What is asked.** Each part and each figure gets its verdict, in the region order given, by period, place, grade and kind. Every question names what is empty:
 
@@ -19,7 +19,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 
-**Your pass** (leads, not citations), in `specs/521-money-brokers-rewards-farm-inputs-and-animals/passes/`, saved by session P3 in this tree: `c-farm-2-night-soil.md`, `c-farm-4-oxen.md` (with their `b` parts), and `c-farm-5-searches-and-leads.md`: its "Traps" above all, and its ranked sources, which are the order you take them in. Where one of these files is missing, say so in the handoff and run its question's pass yourself, by shared.md's section 5.
+**Your pass** (leads, not citations), in `F521/passes/`, saved by session P3 in this tree: `c-farm-2-night-soil.md`, `c-farm-4-oxen.md` (with their `b` parts), and `c-farm-5-searches-and-leads.md`: its "Traps" above all, and its ranked sources, which are the order you take them in. Where one of these files is missing, say so in the handoff and run its question's pass yourself, by shared.md's section 5.
 
 **What other questions hold**, by file, never repeated:
 

@@ -1,4 +1,4 @@
-// The lane law's water's unit tests (feature 444 T30).
+// The unit tests of the lane law's water.
 //
 // Research:
 //     the water's tests - NONE: fixtures and assertions, deciding nothing about the place

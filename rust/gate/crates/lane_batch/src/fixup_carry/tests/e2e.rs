@@ -1,4 +1,4 @@
-// The carry's tests that run git, four of them, each on work of git's own that no value given in a test can stand in for. The
+// The carry's tests that run git, five of them, each on work of git's own that no value given in a test can stand in for. The
 // carry's decisions are those of [`super::super::onto::next`] and [`super::super::conflicts::next`], tested in the files beside
 // this one on outcomes as given. Each test says why it runs git.
 
@@ -349,4 +349,31 @@ fn a_tasks_md_conflict_is_carried_as_the_union() {
     let want = ours + "- [ ] T5 filed by the fix-up\n      research: rendering\n";
     assert_eq!(git(p, &["show", &format!("{to}:{TASKS}")]) + "\n", want);
     assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
+}
+
+// Runs git for the merge of a delta cut before the features moved, onto a `staging` that has the move: its file arrives in the feature's
+// new place, and an unknown tip's git is said.
+#[test]
+fn a_fix_up_cut_before_the_features_moved_is_carried_into_the_new_layout() {
+    let dir = repo("lane-end-relaid");
+    let p: &Path = dir.path();
+    commit(p, "specs/498-a/spec.md", "# S\n");
+    let base = git(p, &["rev-parse", "HEAD"]);
+    commit(p, "specs/498-a/note.md", "of specs/498-a/spec.md\n");
+    let fix = Ended {
+        commit: git(p, &["rev-parse", "HEAD"]),
+        repair: "r34".to_owned(),
+        dropped: false,
+    };
+    git(p, &["checkout", "-q", "--detach", &base]);
+    git(p, &["rm", "-qr", "specs"]);
+    commit(p, "specs/open/features/498-a/spec.md", "# S\n");
+    git(p, &["update-ref", STAGING, "HEAD"]);
+    let put = super::super::onto::put;
+    let new = put(p, &fix, &fix.commit, false, "lane-13", "landed", &|| ()).unwrap();
+    let specs = git(p, &["ls-tree", "-r", "--name-only", &new, "specs/"]);
+    let home = "specs/open/features/498-a";
+    assert_eq!(specs, format!("{home}/note.md\n{home}/spec.md"));
+    let note = git(p, &["show", &format!("{new}:{home}/note.md")]);
+    assert_eq!(note, "of F498/spec.md");
 }

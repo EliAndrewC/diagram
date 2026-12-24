@@ -1,8 +1,7 @@
-// THE GATE PROGRAM THAT ANSWERS ANOTHER AREA'S VERB (502 T64). WHY: 499 T38 split `l7r-gate` into one program an area
-// (`l7r-gate-task`, `l7r-gate-land`, ...), and code that ran its own executable (`std::env::current_exe`) with a verb of another area
-// was then answered `no subcommand land`: 14 documentation launches were refused on 2026-12-22, a kept commit could not be applied
-// (502 T44's start), and the memory sampler was not started again. So a call that runs the gate names the area whose verb it asks.
-// A program that runs ITSELF again with a verb of its own (the sampler's worker, the page queue, the lane's runner) needs none of this.
+// The gate program that answers another area's verb. `l7r-gate` is one program an area (`l7r-gate-task`, `l7r-gate-land`, ...), so code
+// that runs its own executable (`std::env::current_exe`) with a verb of another area is answered `no subcommand land`, and what it
+// asked for is not done. So a call that runs the gate names the area whose verb it asks. A program that runs ITSELF again with a verb
+// of its own (the sampler's worker, the page queue, the lane's runner) needs none of this.
 
 use std::path::{Path, PathBuf};
 

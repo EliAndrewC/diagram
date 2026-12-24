@@ -8,4 +8,4 @@
 
 | knob (where) | value | label | the data that retunes it |
 |---|---|---|---|
-| `NOOP_BELOW_S` (gate `measure_time/src/measure/where_time/columns/ran.rs`) | 1.0 s | GUESS (451 T522) | compile spans of no-op checks against cargo's `fresh` (`docs/process/audits/compile-noop-threshold.md`) |
+| `NOOP_BELOW_S` (gate `measure_where/src/measure/where_time/columns/ran.rs`) | 1.0 s | GUESS (451 T522) | compile spans of no-op checks against cargo's `fresh` (`docs/process/audits/compile-noop-threshold.md`) |

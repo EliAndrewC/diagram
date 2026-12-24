@@ -27,7 +27,7 @@ written again.
 `wrap_up_band` exists because the cap priced new work, never a builder with a few mechanical commands left: on one night three of
 about 35 builders reached the cap, two of them (at 308k and 310k) refused only their plan review's dispatch, `make plan-delta`,
 `make claims-triage` and a filing, which the session then ran. It lets through the stop point's make targets (among them `decide`,
-`plan-delta`, `claims-triage`, `task-add`, `builder-checks`, `builder-done`, `wait-reply`), `git status` and `git diff`, programs
+`plan-delta`, `task-add`, `builder-checks`, `builder-done`, `wait-reply`), `git status` and `git diff`, programs
 that only read, a redirect landing under `/tmp` or in the handoff, an Edit of the builder's own plan section and the one plan
 review's dispatch; a code edit goes to a fresh builder. `CEILING_TOKENS`, 340,000, is a GUESS: 40k is about ten mechanical turns
 near 300k.

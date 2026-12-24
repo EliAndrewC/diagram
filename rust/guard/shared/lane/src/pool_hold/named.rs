@@ -1,7 +1,7 @@
-// A task the GM named a priority in words, marked with those words (511 T21): `make prioritize T= F= NAMED="<the GM's words>"`. The mark
-// moves nothing - `make prioritize` alone puts a task first - and the coordinator's watchdog says a marked task that has neither landed
-// nor moved for an hour, wherever it stands on the priority list or off it. WHY: on 2026-12-22 the GM called 502 T44 a high priority; it
-// was never put on the list, so no reader of the list could have said that it first ran more than three hours late.
+// A task the GM named a priority in words, marked with those words: `make prioritize T= F= NAMED="<the GM's words>"`. The mark moves
+// nothing - `make prioritize` alone puts a task first - but the coordinator's watchdog says a marked task that has neither landed nor moved
+// for an hour, wherever it stands on the priority list or off it. Without the mark, a task he called urgent and nobody put on the list
+// would wait unseen, since a reader of the list cannot tell what is missing from it.
 //
 // A mark stands until its task lands, when it is read no more, or until `make prioritize T= F= CLEAR=1` takes it off.
 

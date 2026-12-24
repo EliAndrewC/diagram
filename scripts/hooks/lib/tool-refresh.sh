@@ -1,7 +1,7 @@
 # scripts/hooks/lib/tool-refresh.sh - THE REFRESH OF THE SHARED TOOLS, `tool-source.sh`'s second half, sourced by it alone (split from it by 502
-# T38 at the 1,000-line bar): the wait for a refresh, when one gives way, the build of develop's or staging's tip, and which builds are kept.
+# T38 at the 1,000-line bar): the wait for a refresh, when one gives way, the build of develop's tip, and which builds are kept.
 # `tool-source.sh`'s header holds the layout under TOOLS and what is built when; its functions and run-as-script ends call these, and
-# these call its readers (`tools_develop`, `tools_first`) and use their caller's names (`clone`, `sha`, `dir`, `critical`) where they say so.
+# these call its readers (`tools_develop`, `tools_first`) and use their caller's names (`clone`, `sha`, `dir`) where they say so.
 #
 # THE LANE NEVER WAITS BEHIND A BACKGROUND REFRESH (502 T38). WHAT `lock` GUARDS: `src/` and its index, `target/`, and the swap of `good` -
 # one checkout and one cargo at a time - so a waiter cannot build beside its holder, only after it. WHY: check-3583 moved develop at
@@ -16,9 +16,6 @@
 #   to its end, or a develop that moves faster than a build ends would never get one.
 # HOW IT ENDS THERE: `tools_watch` asks each second and writes `give-way`; the compiler wrapper `rustc-yield` (`tools_yielding`) starts no
 # further crate once that stands, and cargo ends after the ones under way.
-# STAGING'S BUILD GIVES WAY TO NEITHER, marked or not, but to staging itself (516 T54, `tools_passed`): where staging has left its tip for
-# other tool sources, no tree waits for the tip's build (501 T73, `tools_sought`) and no builder's tree stands there (`tools_stood`), it ends at
-# its next crate and its compiler tokens are free, once in a row as develop's. A marked run waits behind no older one by `tools_leave` (502 T67).
 
 # tools_wait <clone> <lib>: the refresh of develop's tip run in the foreground under the lock, waited for up to L7R_TOOLS_WAIT_SECS. A
 # RUNNER'S QUERY (`L7R_GATE_TOOLS`) takes the lock over (502 T38, the header): it holds `lane-wait` from here to its end, its commit and
@@ -69,20 +66,10 @@ tools_lane_waits() {
   ! tools_alike "$1" "$want" || [ "$TOOLS_NICE" -gt "$at" ]
 }
 
-# tools_passed: in tools_build's names, true where staging's build is of a tip staging has left and nobody needs (516 T54, the header),
-# TOOLS_GAVE the tip that took its place
-tools_passed() {
-  [ -z "${TOOLS_TO_END:-}" ] || return 1
-  tools_ref "$clone" staging
-  [ -n "$TOOLS_REF" ] && ! tools_alike "$sha" "$TOOLS_REF" && ! tools_sought "$sha" && ! tools_stood "$clone" "$sha" || return 1
-  TOOLS_GAVE=$TOOLS_REF
-}
-
 # tools_gives_way: in tools_build's names, true where the refresh is to end at its next crate (the header), TOOLS_GAVE saying to what:
 # `lane`, or the sha of the tip that took its commit's place
 tools_gives_way() {
   TOOLS_GAVE=
-  if [ "$branch" = staging ]; then tools_passed; return; fi
   if tools_lane_waits "$sha"; then TOOLS_GAVE=lane; return 0; fi
   [ -z "${TOOLS_TO_END:-}" ] || return 1
   tools_develop "$clone"
@@ -147,19 +134,12 @@ tools_passes() {
 # fake cargo takes the machine's slots only where it names its own directory
 # ON THE RESERVED TOKENS (477 T689, T707): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z
 # 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so develop's joins the token pool as a critical run does
-# AND IN THE CRITICAL SLOT (497 T11): `critical` takes it too, or the refresh waits in line with every builder; staging's build,
-# passes none and takes it only while a marked run waits for it (`tools_waited`, 502 T67), asked again at each look in line
+# AND IN THE CRITICAL SLOT (497 T11), or the refresh waits in line with every builder
 tools_slot() {
-  local BUILD_SLOT_LEAVE=
-  if [ "$branch" = staging ]; then
-    BUILD_SLOT_LEAVE=tools_leave
-    # PROCESS: NONE - the critical path's own word, no setting
-    if tools_waited wait-critical; then critical=1; fi
-  fi
   if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
   # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
   HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{l7r-guard,l7r-gate,l7r-rust}
-  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $branch's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" "$critical"
+  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
 }
 
 # tools_compile: STORE_MINE built in <tgt>, checked and each kept in the store; false, and TOOLS_WHY says why, where one is not
@@ -210,13 +190,13 @@ tools_compile() {
   [ -z "$TOOLS_WHY" ] || { tool_store_fail "$TOOLS_WHY"; return 1; }
 }
 
-# tools_build <clone> <sha> <branch> <dir> [critical]: <branch>'s <sha> checked out into <dir>/src, built in <dir>/target, checked and
-# kept as `good.<sha>`; TOOLS_WHY says why not, empty where it is kept. Run under the branch's lock.
+# tools_build <clone> <sha>: develop's <sha> checked out into `src/`, built in `target/`, checked and kept as `good.<sha>`; TOOLS_WHY says
+# why not, empty where it is kept. Run under the lock.
 tools_build() {
-  local clone=$1 sha=$2 branch=$3 dir=$4 critical=${5:-} src="$4/src" tgt="$4/target" cargo b at new="$TOOLS/new.$3"
+  local clone=$1 sha=$2 dir=$TOOLS src="$TOOLS/src" tgt="$TOOLS/target" cargo b at new="$TOOLS/new.develop"
   TOOLS_WHY= TOOLS_GAVE=
   tools_cargo; cargo=$TOOLS_CARGO
-  echo "l7r-tools: building $branch's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
+  echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
   mkdir -p "$src"
   if ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     TOOLS_WHY="could not be checked out"
@@ -228,14 +208,8 @@ tools_build() {
     # compiling elsewhere is waited for, and cargo builds what is left
     STORE_PLAIN=1  # PROCESS: NONE - `tools_compile` clears the compiler flags itself
     tool_store_open "$src" "$tgt/tool" l7r-guard l7r-gate l7r-rust
-    STORE_LEAVE=; [ "$branch" != develop ] || STORE_LEAVE=tools_gives_way
-    until tool_store_turn tools_slot; do
-      [ "${BUILD_SLOT_OUT:-}" != moved ] || { TOOLS_WHY=moved; break; }
-      # which tip compiles, for a marked run's wait (`tools_staging_wait`); in line, none does
-      [ "$branch" != staging ] || printf '%s\n' "$sha" > "$dir/compiling"
-      tools_compile || break
-    done
-    [ "$branch" != staging ] || rm -f "$dir/compiling"
+    STORE_LEAVE=tools_gives_way
+    until tool_store_turn tools_slot; do tools_compile || break; done
   fi
   # from the store, or the target this call built in; checked where they are to be kept
   [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir -p "$new"; } || TOOLS_WHY="could not be kept"
@@ -248,7 +222,7 @@ tools_build() {
   [ -n "$TOOLS_WHY" ] || tools_passes "$new"
   [ -z "$TOOLS_WHY" ] || rm -rf "$new"
   [ -z "$TOOLS_WHY" ] || return 1
-  # made beside and renamed whole, so no call meets a part of one; the other branch's build of the same commit, kept first, stands
+  # made beside and renamed whole, so no call meets a part of one
   { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json" \
     && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json" \
     && printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone"; } || { TOOLS_WHY="could not be kept"; return 1; }
@@ -268,8 +242,8 @@ tools_adopt() {
   printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
 }
 
-# tools_refresh <clone> <sha>: develop's <sha> built and checked (`tools_build`), or its kept build adopted where staging's look made it
-# before, and made the good build - or stamped failed, the good build left as it was, with one line saying so. Run under the lock by
+# tools_refresh <clone> <sha>: develop's <sha> built and checked (`tools_build`), or its build taken where one is kept already, and made
+# the good build - or stamped failed, the good build left as it was, with one line saying so. Run under the lock by
 # tools_check. 75 where it gave way (502 T38, the header): no build of <sha>, no stamp of a failed one.
 tools_refresh() {
   local clone=$1 sha=$2 good=
@@ -280,7 +254,7 @@ tools_refresh() {
     touch "$TOOLS/good.$sha"; printf '%s\n' "$clone" > "$TOOLS/good.$sha/clone"
   elif [ -n "$good" ] && tools_adopt "$clone" "$good" "$sha"; then
     echo "l7r-tools: develop's ${sha:0:10} changes no tool past its comments: ${good:0:10}'s build is its own (516 T51)"
-  elif ! tools_build "$clone" "$sha" develop "$TOOLS" critical; then
+  elif ! tools_build "$clone" "$sha"; then
     if [ -n "$TOOLS_GAVE" ]; then
       echo "l7r-tools: develop's ${sha:0:10} gave way at $(date -u +%FT%TZ) to $(if [ "$TOOLS_GAVE" = lane ]; then echo "a lane step that waits for the tools"; else echo "${TOOLS_GAVE:0:10}, develop's tip since"; fi); its finished crates stay (502 T38)"
       return 75
@@ -295,32 +269,6 @@ tools_refresh() {
   tools_prune "$clone" "$sha" "$good"
   rm -f "$TOOLS/failed" "$TOOLS/notice"
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
-}
-
-# tools_staged <clone> <sha>: staging's <sha> looked at under its lock: the kept build that already holds its tools' sources (a filing
-# moves staging and no tool), else one built and kept - never made `good`. `staging/at` says which, or `failed`, not tried again until
-# staging moves: each tree standing there then builds its own, and the correctness tier's red is what names the fault. 75 where its build gave way to a newer tip
-# (516 T54) and 76 where it left the line for one, neither settled.
-tools_staged() {
-  local clone=$1 sha=$2 d c kept=
-  while IFS= read -r d; do
-    tools_first "$d/commit"; c=$TOOLS_LINE
-    [ -n "$c" ] && tools_kept "$c" || continue
-    git -C "$clone" diff --quiet "$c" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null && { kept=$c; break; }
-    tools_adopt "$clone" "$c" "$sha" && { kept=$sha; echo "l7r-tools: staging's ${sha:0:10} changes no tool past its comments: ${c:0:10}'s build is its own (516 T51)"; break; }
-  done < <(printf '%s\n' "$TOOLS/good"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
-  if [ -z "$kept" ]; then
-    if tools_build "$clone" "$sha" staging "$TOOLS/staging"; then
-      kept=$sha; echo "l7r-tools: staging's ${sha:0:10} is kept for the trees that stand there"
-    elif [ "$TOOLS_WHY" = moved ]; then echo "l7r-tools: staging's ${sha:0:10} left the line, a newer tip to build in its place (502 T67)"; return 76
-    elif [ -n "$TOOLS_GAVE" ]; then
-      echo "l7r-tools: staging's ${sha:0:10} gave way at $(date -u +%FT%TZ) to ${TOOLS_GAVE:0:10}, staging's tip since; its finished crates stay (516 T54)"
-      return 75
-    else kept=failed; echo "l7r-tools: staging's ${sha:0:10} $TOOLS_WHY, so each tree there builds its own (495 T36)"; fi
-  fi
-  printf '%s\n%s\n' "$sha" "$kept" > "$TOOLS/staging/at.new" && mv -f "$TOOLS/staging/at.new" "$TOOLS/staging/at"
-  [ "$kept" = "$sha" ] || return 0
-  tools_first "$TOOLS/good/commit"; tools_prune "$clone" "$sha" "$TOOLS_LINE"
 }
 
 # tools_prune <clone> <sha>...: the kept builds past L7R_TOOLS_KEEP removed, never <sha>'s (the one just made, the good one)
@@ -345,8 +293,6 @@ tools_prune() {
         for f in "$targets/${f##*/}"/tool/.tools-same.*; do [ -r "$f" ] && { tools_first "$f"; pins="$pins $TOOLS_LINE"; }; done ;;
     esac
   done < <(git -C "$clone" worktree list --porcelain 2>/dev/null)
-  # staging's kept build too (495 T36): develop's spec-only moves each keep a build, eight in ten minutes on 2026-12-19
-  [ -r "$TOOLS/staging/at" ] && { read -r w; read -r h; } < "$TOOLS/staging/at" && pins="$pins $h"
   while IFS= read -r d; do
     d=${d%/}
     case " $pins " in *" ${d##*/good.} "*) continue ;; esac

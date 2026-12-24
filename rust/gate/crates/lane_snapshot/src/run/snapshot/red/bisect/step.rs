@@ -11,7 +11,9 @@
 //      makes the prefix red, unless a later commit of the chain fixed them (the prefix is then gated alone); one that names no file
 //      stops the runner.
 // 2. `staging`'s tip is asked once more whether it still has the red: mended there, its line ends the batch.
-// 3. Where the first cut is red, `origin/main` is gated alone, without the fix-up: red there, the red is the base's.
+// 3. Where the first cut is red, `origin/main` is asked alone, without the fix-up: red there, the red is the base's. It is asked at
+//    a later cut too where the red's own crates and suites, run afresh, answer it whole ([`Desc::afresh`]): the green prefixes
+//    before that cut may have stood on a kept green, which says nothing of the machine.
 // 4. Otherwise the last commit of the first red cut decides. A merge files main's repair. Else the change the cut is read on
 //    ([`Replay::blamed`]) is ejected, and where the cut holds no change still to land, the batch ends.
 //
@@ -44,6 +46,8 @@ pub(in crate::run) struct Desc {
     pub chains: Vec<Chain>,
     // the changes the red's units name where the record places them on several (`Verdict::Candidates`), none where a unit names none
     pub named: Vec<String>,
+    // whether the red's crates and suites, run afresh, answer every unit of it (`Redden::afresh`)
+    pub afresh: bool,
 }
 
 // A repair chain's first and last place, and the place of the repair's own hand-in.
@@ -171,14 +175,15 @@ impl<'a> Replay<'a> {
         of.iter().find(repair).or(of.last()).map(|c| c.1)
     }
 
-    // Steps 2 to 4 of the first red cut, its places `from` to `found`; at `from` 0 it is the first cut, so the base is asked.
+    // Steps 2 to 4 of the first red cut, its places `from` to `found`; at `from` 0 it is the first cut.
     fn ends(&mut self, from: usize, found: usize) -> Result<(), Do> {
         self.said(Do::Recheck)?;
         if self.out.end.is_some() {
             return Ok(());
         }
         // a base that cannot be brought reads as no base red
-        if from == 0 && self.brought(0)? && !self.gated(0, Vec::new(), false)? {
+        let asked = from == 0 || self.d.afresh;
+        if asked && self.brought(0)? && !self.gated(0, Vec::new(), false)? {
             return self.said(Do::Base);
         }
         let bad = &self.d.chain[found];

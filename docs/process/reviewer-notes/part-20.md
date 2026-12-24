@@ -74,3 +74,31 @@ The GM's words: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: s
 **To be weighed**: whether an expedited route should still stand as a documented procedure, for the day the ordinary route itself is what is broken. If it should: who may call it, the size bar, what may be left out, and how a mended fault is recorded.
 **What it was on 2026-12-23**, to weigh it by: no plan review and no hand-in line; the change written by the coordinating session or a fresh agent; only the tests that cover it; filed on staging, promoted like any other. Its own costs: tests of three changes shared one tree and one compile directory and waited on each other; one agent stopped at its context cap; the coordinating session ran suites one after another, one of which left two builds running that held half the ordinary compile places for twenty minutes.
 **The figures it needs**: for each fix expedited that day, the minutes from the decision to staging and to develop, and the faults found in it afterwards, beside builders' tasks of like size.
+
+<!-- item: RN-249 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: the size of a task's change stands beside its time (RN-249)", from "I suppose number of lines of code modified".
+
+A task's minutes, turns and tokens are read beside the size of its change: test and non-test lines, test and non-test files, and crates. A two-hour task of ten lines and one of a thousand are different findings.
+**What stood on 2026-12-23**: `make task-time` printed lines added and removed (test, non-test, prose) for a landed task (`rust/gate/crates/measure_time/src/measure/task_time/sized.rs`), and no files or crates. That code prints them raw, with no ratio, so that size is never aimed at.
+**The reviewer's look**: whether every timing report states size; which tasks took far longer than others of their size, and why; whether hand fixes (RN-248) and builders' tasks are compared at like size; whether size is ever used as a target, which would spoil it.
+
+<!-- item: RN-250 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: how often a builder asks for a compile, beside how many compiler runs that made (RN-250)", from "So, like, let's take a look at 516 task 19.".
+
+A builder's compiles are two numbers: how often it asked ("compile everything that is not compiled"), and how many compiler runs those requests made. Beside them stand the crates rebuilt and the crates its change called for. Many requests are the builder's way of working; many runs a request are our tooling's.
+**What stood on 2026-12-23**: 516 T19 asked 5 times and that made 32 runs; 516 T03 5 and 28, of which 21 came from one request. Each run waited for a compiler place again. No tool of ours printed either count beside the task, or crates against crates expected; the table was put together by hand.
+**The reviewer's look**: whether the standing table gives both numbers; which tasks ask far more often than others of their size, and why; whether runs a request is falling toward one; whether crates rebuilt stay near those expected, which is what splitting the crates was for.
+
+<!-- item: RN-251 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: a crate is split by who uses its parts, not by its lines (RN-251)", from "So crate zero is currently used by crates one through 20.".
+
+A crate is worth splitting where its parts have different users: halves used by separate crates, or a few items only a few crates use. That holds even for a small crate. Where the same crates use everything in it, a split saves little, and its size in lines is no reason for one.
+**What stood on 2026-12-23**: 519 T23 looked at three crates (`base`, `lane`, `queue`), mostly by whole module, and found little to gain. Who uses which item had not been asked of the other crates.
+**The reviewer's look**: whether a proposed split names the separate groups of users, or only a line count; whether edits fall in the part some crates do not use, without which nothing is saved; whether a crate in the middle still ties the groups together; whether builds after a split got shorter as predicted.
+
+<!-- item: RN-252 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: more builders than compiler places, so that waiting for one costs little (RN-252)", from "Okay, but the thing that's pegging the processor is the number".
+
+The builder count is judged by the work finished in an hour, never by the wait for a compiler place. The places cap the compiles; a builder beyond them reads, writes and reviews while another compiles, so a longer average wait is no fault while more tasks finish.
+**What stood on 2026-12-23**: the session held the count at 7 because the processor averaged 78% and a crate took 11 s in place of 7, though tasks finished per builder-hour had gone from 1.3 to 2.2 (5 tasks in 20 minutes, a small sample) and 22 of 51 compile steps waited at all.
+**The reviewer's look**: whether tasks finished per hour rose after each step up; whether the places are full all the time, past which one more builder only lengthens the line; what else uses the processor beside compiles (tests, hooks); whether memory, or more hand-ins sent back for conflicts, became the limit.

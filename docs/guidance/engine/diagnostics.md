@@ -4,6 +4,7 @@
 
 What is here joins `docs/process/TOOL_CALLS_BATCHED/` once that decision is converted, and stays here until then.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.regions_together -->
 ## Batch the rendered-map inspection
 
 Reading a map means: render -> crop the region(s) of interest -> Read the PNG. The turn-latency

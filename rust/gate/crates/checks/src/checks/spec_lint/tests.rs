@@ -804,6 +804,43 @@ fn check_9_a_task_s_plan_section_standing_twice() {
     assert!(got[1].contains(want), "{got:?}");
 }
 
+// Check 12, a stub's heading with nothing under it: the plan a hand's merge of two stubs left, T29's two headings laid against T31's over
+// one body, each read at its line, in a part of a split plan too and at a file's end. A whole stub, a written Approach of prose alone,
+// another heading with no body, and a heading quoted in a fence say nothing; markers are no body.
+#[test]
+fn check_12_a_plan_stub_s_heading_with_nothing_under_it() {
+    let (_root, dir) = feature(GOOD, Some(TASK), None);
+    let stub = l7r_base::plan_text::STUB_TITLE;
+    let part = "Approach (checklist part A)";
+    let whole = format!("### T31 {stub}\n\n- **Approach**: <what>.\n\n### T31 {part}\n\n1. **The goal.** <the place>\n");
+    let quiet = format!("# Plan\n\n{whole}\n### T32 (written)\n\n### T32 {part}\n\nProse alone.\n\n```\n### T33 {part}\n### T34 {part}\n```\n\n### Notes {part}\n");
+    put(&dir, "plan.md", &quiet);
+    assert_eq!(super::check_plan_gutted(&dir), Vec::<String>::new());
+    let mark = l7r_records::features::archive::plan_parts::MARK;
+    let end = l7r_records::features::archive::plan_parts::END;
+    let listed = format!("{mark}\n- `plan/01-t29-to-t31.md`\n{end}\n");
+    put(
+        &dir,
+        "plan.md",
+        &format!("# Plan\n\n{listed}\n### T35 {part}\n<!-- a marker -->\n"),
+    );
+    let laid = whole
+        .replace("### T31 (", &format!("### T29 {stub}\n### T31 ("))
+        .replace("### T31 A", &format!("### T29 {part}\n### T31 A"));
+    put(&dir, "plan/01-t29-to-t31.md", &laid);
+    let gutted = super::plan_gutted::GUTTED;
+    let want = [
+        format!("plan.md:7: the plan heading `T35 {part}` {gutted}"),
+        format!("plan/01-t29-to-t31.md:1: the plan heading `T29 {stub}` {gutted}"),
+        format!("plan/01-t29-to-t31.md:6: the plan heading `T29 {part}` {gutted}"),
+    ];
+    let got = super::check_plan_gutted(&dir);
+    let under = format!("{}/", dir.display());
+    let named: Vec<&str> = got.iter().map(|g| g.trim_start_matches(&under)).collect();
+    assert_eq!(named, want);
+    assert!(got.iter().all(|g| lint(&dir, &dir).contains(g)));
+}
+
 // The repair section of a task, `### T<n> repair r<m> (<why>)`, is its own subject and never the task's section again, in another part
 // too; a heading whose "repair" names no `r<m>` still opens a second one.
 #[test]

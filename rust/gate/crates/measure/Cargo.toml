@@ -14,7 +14,10 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_measure_lane = { path = "../measure_lane" }
 l7r_gate_measure_session = { path = "../measure_session" }
 # the time half, split off by 477 T703 for compile memory; `measure` re-exports its modules
+l7r_gate_measure_sampler = { path = "../measure_sampler" }
 l7r_gate_measure_time = { path = "../measure_time" }
+l7r_gate_measure_usage = { path = "../measure_usage" }
+l7r_gate_measure_where = { path = "../measure_where" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_tree = { path = "../tree" }

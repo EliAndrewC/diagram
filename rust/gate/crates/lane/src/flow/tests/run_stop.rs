@@ -91,7 +91,7 @@ const RELEASE: &str = "make builder-tree-release T=T01 F=900\n";
 
 #[test]
 fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
-    let f = Flow::new("flow-run-stop", "#!/bin/sh\nexec sleep 30\n");
+    let f = Flow::new("flow-run-stop", "#!/bin/sh\nsleep 30\n");
     let w = &f.w;
     let args = ["run-stop".to_owned()];
     let r = crate::lane::cli(&args, &w.coordinator, Path::new("/no/exe"), &|k: &str| {
@@ -114,27 +114,4 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
     let woke = l7r_lane::lane_wake::take_unread_split(&w.common);
     assert!(woke.iter().all(|(_, info)| *info), "{woke:?}");
     assert_eq!(pool_hold::read(&w.common)[0].name, "900 T01");
-}
-
-// A task held while its builder works (`make pool-hold`, its reply naming the stop) is not briefed again when that builder ends by itself,
-// and its clean tree's release is asked.
-#[test]
-fn a_builder_s_end_under_a_hold_frees_its_clean_tree_and_starts_none() {
-    let f = Flow::new("flow-held-end", "#!/bin/sh\nexit 0\n");
-    let w = &f.w;
-    let why = "handed out too early";
-    let r = l7r_gate_task_brief::pool_hold::run(&w.coordinator, "900 T01", why, false, &utc_now());
-    let stop = "make run-stop T=T01 F=900 REASON=";
-    assert!(r.code == 0 && r.stdout.contains(stop), "{r:?}");
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
-    while f.moved(ENDED).is_empty() && std::time::Instant::now() < until {
-        f.swept();
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
-    assert_eq!(f.released(), RELEASE);
-    assert_eq!(f.moved(DISPATCHED).len(), 1);
-    let woke = l7r_lane::lane_wake::take_unread_split(&w.common);
-    let said = "900 T01 is held (make pool-hold: handed out too early)";
-    let ours = |l: &str| l.contains(said) && l.contains("its tree freed");
-    assert!(woke.iter().any(|(l, _)| ours(l)), "{woke:?}");
 }

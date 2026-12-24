@@ -21,7 +21,7 @@ pub(crate) use crate::world::{
 fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     let (dir, root) = layout_world("pool-take");
     let e = env(&dir);
-    // none in the pool: one made, held, said to be cold, its guard built
+    // none in the pool: one made, held, said to be cold, no guard built in it
     let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(first.code, 0, "{}", first.stderr);
@@ -31,10 +31,7 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
         "{}",
         first.stderr
     );
-    assert!(
-        first.stderr.contains("its guard binary is built")
-            && dir.join("repo/.worktrees/b1.guard-built").exists()
-    );
+    assert!(!dir.join("repo/.worktrees/b1.guard-built").exists());
     assert_eq!(pool_of(&root)[0].holder(), "9001 T01");
     assert!(!common_of(&root).join("builder-pool.lock").exists());
     // asked again by its task, from the tree itself: the same tree
@@ -323,18 +320,8 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
     assert!(pool_of(&root).is_empty());
     assert_eq!(super::size_word(""), "?");
     assert_eq!(super::size_word("8.1G\t/x\n"), "8.1G");
-    // a guard that does not build is said, and the tree still handed out, with what builds it next: the disk floor's bounded build,
-    // not the hook wrapper's shorter limit
-    git(&root, &["rm", "-q", "scripts/hooks/l7r-guard.sh"]);
-    git(&root, &["commit", "-qm", "no wrapper"]);
     let made = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert!(
-        made.code == 0 && made.stderr.contains("its guard binary did NOT build"),
-        "{}",
-        made.stderr
-    );
-    assert!(made.stderr.contains("the disk floor of its first `make closing-checks`, `make done` or `make land` builds it, waiting up to L7R_GUARD_COLD_SECS (600 s) for another call's build"), "{}", made.stderr);
-    assert!(!made.stderr.contains("45 s limit"), "{}", made.stderr);
+    assert_eq!(made.code, 0, "{}", made.stderr);
     // the registry unwritable: a release says so and fails, a landing's says so and does not
     let registry = common_of(&root).join("builder-pool.json");
     let kept = std::fs::read_to_string(&registry).unwrap();

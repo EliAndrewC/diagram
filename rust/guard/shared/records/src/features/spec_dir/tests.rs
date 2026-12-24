@@ -10,14 +10,8 @@ fn mk(root: &Path, rel: &str) {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let ok = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .status()
-        .unwrap()
-        .success();
-    assert!(ok, "git {args:?}");
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}");
 }
 
 // Catches a caller sent to `specs/<name>` where the feature moved to `open/features/`.
@@ -32,7 +26,7 @@ fn a_feature_is_found_in_either_layout() {
     assert_eq!(dir(root, "498-y"), root.join("specs/open/features/498-y"));
     assert_eq!(rel(root, "12-z"), "specs/closed/features/12-z");
     assert_eq!(rel(root, "451-x"), "specs/451-x");
-    // none stands: today's layout's place, so a caller's `is_dir()` is false as before
+    // none stands: today's layout's place, so a caller's `is_dir()` is false
     assert_eq!(dir(root, "7-gone"), root.join("specs/7-gone"));
     assert_eq!(rel(root, "7-gone"), "specs/7-gone");
     assert_eq!(
@@ -74,6 +68,12 @@ fn a_feature_is_found_in_either_layout() {
         "specs/open/features/498-y/a/b.md"
     );
     assert_eq!(found(root, "specs/498-y"), "specs/498-y");
+    // by its number, wherever it stands
+    assert_eq!(
+        found(root, "F498/a/b.md"),
+        "specs/open/features/498-y/a/b.md"
+    );
+    assert_eq!(found(root, "F7/k"), "F7/k");
 }
 
 // Catches a revision read with today's layout alone.

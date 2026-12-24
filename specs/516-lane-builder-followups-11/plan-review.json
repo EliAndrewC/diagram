@@ -230,6 +230,75 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T03": {
+   "section_sha256": "db5c29c46b063001d9794eae3c7e70a965fd4036c9364881d71073a662303e82",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make builder-checks stops running the tests of crates built on a changed one; they run at develop-to-main",
+     "class": "within",
+     "why": "The GM, 2026-11-29: retesting what is built on a shared crate belongs at develop-to-main absent frequent real precedent; 2026-11-28: builders do only a minimum of checks; 2026-12-23: never retest without a strong reason, and no builder step for a fault seen once. The task line asks for exactly this weighing, and the plan states the counter-case (477 T326) and that the red is met only after develop."
+    },
+    {
+     "id": "D2",
+     "summary": "check --dependents compiles every dependent, those with a reaching test included, until T19 removes it",
+     "class": "within",
+     "why": "Keeps an existing compile check whole for crates the removed step used to compile; adds no new kind of step, its cost is stated and netted from the saving, and T19 ends it."
+    },
+    {
+     "id": "D3",
+     "summary": "The repeat is told as next-edit against no-edit (28 to 67 of 474 min); its split by cause (staging merge, cut call) is not measured",
+     "class": "within",
+     "why": "The line asks how much is the next edit and how much compiles unchanged sources again; that is answered, with its GUESS stated. The causes are the line's examples, and the choice of the largest part does not turn on them."
+    },
+    {
+     "id": "D4",
+     "summary": "Only the largest part is removed; the 132 min check-then-test-build repeat is T19's and the no-edit repeats stay",
+     "class": "within",
+     "why": "The task line says to remove the largest part, and FR-001 has each task worked as its line says."
+    },
+    {
+     "id": "D5",
+     "summary": "The code of test --dependents, left with no caller, is not deleted here but filed as 519 T06 behind T19",
+     "class": "within",
+     "why": "Unused code gives no wrong outcome and nobody asked for its deletion here; the builder's step is gone either way, and the leftover is filed."
+    },
+    {
+     "id": "D6",
+     "summary": "No red-first run; the recipe test and reach.rs hold the new behavior",
+     "class": "within",
+     "why": "A method of testing a removal; narrows nothing asked."
+    },
+    {
+     "id": "D7",
+     "summary": "Whichever of T03 and T19 hands in second keeps both removals and corrects T19's audit entry",
+     "class": "within",
+     "why": "Ordering and record keeping between two tasks; both removals survive."
+    },
+    {
+     "id": "D8",
+     "summary": "Falsifier: more than 3 dependents' reds a week at develop-to-main that a builder had built on (GUESS)",
+     "class": "within",
+     "why": "The GM, 2026-11-29, wants this setting measured and evaluated later; a stated reopening count serves that."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T19": {
+   "section_sha256": "ba5c9dd86745bbda78b0ebe02c485e395bfba3db5e3b6c7e2fead7d3dc3e075b",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:516-lane-builder-followups-11#T19@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T19's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -323,6 +392,12 @@
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
+  "### T19 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "6347eb342153b22b7a99c0f171b5dc5b484a19b81cf5149bbf9a13a4f8667a69",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter"
+  },
   "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)": {
    "sha256": "888a5459004d9aff0b1461eb55fc5cbf7f946b111e6ec2ae656cc7fcb1a50bc0",
    "verdict": "CLEAR",
@@ -334,6 +409,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "round-arbiter"
+  },
+  "### T03 (a builder's checks spend as much building the tests of crates it did not change as building its own)": {
+   "sha256": "65f61a68d755986b41ef9ce24ad41a76175a17814bcacde6ff2411fa39e24c2f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "496a6a7cbc9e94db02156923c6c4d4965f3d2e0ef47289aa9abef0a905fa0384",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "9e3d8bf9056c4597619cf70461ffa9a1d76b2826cb6a7b54766116735155ba77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -945,6 +1038,136 @@
   {
    "reviewed": "2026-12-23",
    "blocks": [
+    "### T19 (five steps leave the builder: claims-triage, process-refs, tiers, the dependents' compile, the hand-in's compile)",
+    "### T19 Approach (checklist part A)",
+    "### T19 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make claims-triage leaves the builder; the hand-in writes the session an owed line and the lane holds the change",
+     "class": "within",
+     "why": "The GM asks that costly steps not sit at the builder where a later stage can do them; the fault keeps a named place."
+    },
+    {
+     "id": "D2",
+     "summary": "process-refs: the check writes refs.json for the ident it would have refused; the whole check still refuses a stale one",
+     "class": "within",
+     "why": "Takes the separate command away from the builder; what is caught is unchanged."
+    },
+    {
+     "id": "D3",
+     "summary": "make tiers: the brief states the setting and common.md says never to run the command",
+     "class": "within",
+     "why": "Removes a costly step with no reason to run at the builder."
+    },
+    {
+     "id": "D4",
+     "summary": "check --dependents and the whole rust check command are deleted",
+     "class": "within",
+     "why": "The GM: rebuilding tools should mostly not be happening in the builders at all."
+    },
+    {
+     "id": "D5",
+     "summary": "test --dependents stays in builder-checks and compiles crates with a test reaching the change",
+     "class": "within",
+     "why": "The task names only the check. The GM said 'mostly not' and expects the builder to have tested before the hand-in; the tests kept are those the builder's own change reaches. The plan states that its compile offsets some of the saving."
+    },
+    {
+     "id": "D6",
+     "summary": "The hand-in's side-by-side compile (crossed.rs) is deleted, from the integrate repairs' path too",
+     "class": "within",
+     "why": "Directly the GM's words: never recompile, 'certainly not at builder hand-in'."
+    },
+    {
+     "id": "D7",
+     "summary": "A broken caller outside the promotion's delta is met at the develop-to-main gate; no step is added to the promotion",
+     "class": "within",
+     "why": "The GM asks for checks at the promotion or validation stages and against adding steps for rare faults; the plan says openly that the task line's 'promotion builds them' is true only in part."
+    },
+    {
+     "id": "D8",
+     "summary": "The after half of the three-day promotion comparison is moved to its own task, T23",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 has the task worked as its line says, and the line asks for both halves. The three days after cannot be measured before they happen, so it is physically impossible within this landing; the before half is recorded with its window and method, and the rest is filed rather than dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The audit's other rows stay open as T01, T03 and T21",
+     "class": "within",
+     "why": "T19's line names five steps and all five are taken; the others are held by their own tasks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (five steps leave the builder: claims-triage, process-refs, tiers, the dependents' compile, the hand-in's compile)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make claims-triage leaves the brief, common.md, the context cap's band and the split guard's message; make decide and make plan-delta stop counting owed claims; the hand-in writes the owed line and the lane holds the change",
+     "class": "within",
+     "why": "The task names this step for removal and asks where its fault is caught now; the block says where."
+    },
+    {
+     "id": "D2",
+     "summary": "check process-idents --delta writes refs.json for the ident it would have refused, and the conversion procedure and common.md stop asking make process-refs; the whole check still refuses a stale file",
+     "class": "within",
+     "why": "The builder's separate step is removed and an already-running tool does the work, which is what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "make tiers: the brief states the review tier and common.md says never to run the command",
+     "class": "within",
+     "why": "The task line itself proposes that the brief state the setting."
+    },
+    {
+     "id": "D4",
+     "summary": "The check --dependents step of make builder-checks and the command's --dependents form are deleted",
+     "class": "within",
+     "why": "This is the step the task names, taken out of both the code and the builder's checks."
+    },
+    {
+     "id": "D5",
+     "summary": "Changed since round 1: plain rust check stays, because test --reaching compiles a builder's own crate with it where none of its tests reaches the change",
+     "class": "within",
+     "why": "The task asks only for the check of the DEPENDENT crates to go. Compiling the crate the builder itself changed is the case the GM left in: rebuilding should mostly not happen in builders 'unless the builder is modifying that one specific tool'."
+    },
+    {
+     "id": "D6",
+     "summary": "test --dependents stays, compiling each crate that has a test reaching the change",
+     "class": "within",
+     "why": "It is a test run, not the compile-only check of dependents the task names; stated openly and unchanged since round 1."
+    },
+    {
+     "id": "D7",
+     "summary": "The hand-in's compile of two changes side by side (crossed.rs) is deleted, from the integrate repairs' path too",
+     "class": "within",
+     "why": "The GM: a hand-in confirms, it does not test or compile again. The repairs' path is covered as well, so no carve-out is left."
+    },
+    {
+     "id": "D8",
+     "summary": "No step is added to the promotion for a broken caller outside its delta; the develop-to-main gate meets it, and the audit entry corrects the task line's 'promotion builds them'",
+     "class": "within",
+     "why": "The task asks to say where each fault is caught now, and the block does so truthfully; adding a compile was not asked for."
+    },
+    {
+     "id": "D9",
+     "summary": "The after half of the three-day promotion comparison is moved to its own task, T23",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The three days after the change have not happened, so measuring them now is physically impossible; the before half is recorded with its window and method, and the after half is filed as a task, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
     "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)",
     "### T08 Approach (checklist part A)"
    ],
@@ -1099,6 +1322,83 @@
    ],
    "tasks": [
     "T08"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T03 (a builder's checks spend as much building the tests of crates it did not change as building its own)",
+    "### T03 Approach (checklist part A)",
+    "### T03 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make builder-checks stops running the tests of crates built on a changed one; they run at develop-to-main",
+     "class": "within",
+     "why": "The GM, 2026-11-29: retesting what is built on a shared crate belongs at develop-to-main absent frequent real precedent; 2026-11-28: builders do only a minimum of checks; 2026-12-23: never retest without a strong reason, and no builder step for a fault seen once. The task line asks for exactly this weighing, and the plan states the counter-case (477 T326) and that the red is met only after develop."
+    },
+    {
+     "id": "D2",
+     "summary": "check --dependents compiles every dependent, those with a reaching test included, until T19 removes it",
+     "class": "within",
+     "why": "Keeps an existing compile check whole for crates the removed step used to compile; adds no new kind of step, its cost is stated and netted from the saving, and T19 ends it."
+    },
+    {
+     "id": "D3",
+     "summary": "The repeat is told as next-edit against no-edit (28 to 67 of 474 min); its split by cause (staging merge, cut call) is not measured",
+     "class": "within",
+     "why": "The line asks how much is the next edit and how much compiles unchanged sources again; that is answered, with its GUESS stated. The causes are the line's examples, and the choice of the largest part does not turn on them."
+    },
+    {
+     "id": "D4",
+     "summary": "Only the largest part is removed; the 132 min check-then-test-build repeat is T19's and the no-edit repeats stay",
+     "class": "within",
+     "why": "The task line says to remove the largest part, and FR-001 has each task worked as its line says."
+    },
+    {
+     "id": "D5",
+     "summary": "The code of test --dependents, left with no caller, is not deleted here but filed as 519 T06 behind T19",
+     "class": "within",
+     "why": "Unused code gives no wrong outcome and nobody asked for its deletion here; the builder's step is gone either way, and the leftover is filed."
+    },
+    {
+     "id": "D6",
+     "summary": "No red-first run; the recipe test and reach.rs hold the new behavior",
+     "class": "within",
+     "why": "A method of testing a removal; narrows nothing asked."
+    },
+    {
+     "id": "D7",
+     "summary": "Whichever of T03 and T19 hands in second keeps both removals and corrects T19's audit entry",
+     "class": "within",
+     "why": "Ordering and record keeping between two tasks; both removals survive."
+    },
+    {
+     "id": "D8",
+     "summary": "Falsifier: more than 3 dependents' reds a week at develop-to-main that a builder had built on (GUESS)",
+     "class": "within",
+     "why": "The GM, 2026-11-29, wants this setting measured and evaluated later; a stated reopening count serves that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:516-lane-builder-followups-11#T19@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T19's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T19"
    ]
   }
  ]

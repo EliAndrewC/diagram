@@ -26,6 +26,5 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `split.rs` | `make archive-split`, `plan-split`, `request-split` |
 | `engine_edit.rs` | whether an edit touches the engine |
 
-A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out, and in `procedure/` stand `take.rs`
-(`make procedure-take`), `close.rs` (`make procedure-close`), `close/scope.rs` (which changes the close-out admits) and `apply.rs`
-(`make procedure-apply`).
+A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out. The verbs that write that close-out are the
+crate above, [`plan_procedure`](../plan_procedure/CLAUDE.md), which answers `l7r-gate plan` and hands every other verb here.

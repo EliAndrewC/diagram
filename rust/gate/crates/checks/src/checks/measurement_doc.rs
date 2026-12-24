@@ -39,11 +39,14 @@ const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 const CRATE: &str = "rust/gate/crates/measure";
 // The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, their modules kept under
 // `src/measure/`.
-const MODULES: [&str; 4] = [
+const MODULES: [&str; 7] = [
     "rust/gate/crates/measure/src/measure",
     "rust/gate/crates/measure_lane/src/measure",
+    "rust/gate/crates/measure_sampler/src/measure",
     "rust/gate/crates/measure_session/src/measure",
     "rust/gate/crates/measure_time/src/measure",
+    "rust/gate/crates/measure_usage/src/measure",
+    "rust/gate/crates/measure_where/src/measure",
 ];
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
 // Rule 1's two recipe patterns.

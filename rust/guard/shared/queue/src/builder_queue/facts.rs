@@ -525,6 +525,19 @@ pub(super) fn promoted(
     if !waits {
         return BTreeSet::new();
     }
+    let what = format!("promoted of {}", l7r_records::features::spec_dir::name(dir));
+    let read = || promoted_text(clone, dir);
+    // asked of every queue at each ranking, and moved only as `develop` is
+    ticked_in(&l7r_records::features::tasks::listed::of_root(
+        clone,
+        super::branches::DEVELOP,
+        &what,
+        read,
+    ))
+}
+
+// The text [`promoted`] reads its boxes in.
+fn promoted_text(clone: &Path, dir: &Path) -> String {
     let open = l7r_records::features::tasks::OPEN;
     let (done, index) = (
         l7r_records::features::tasks::DONE,
@@ -548,9 +561,7 @@ pub(super) fn promoted(
     // a finished task that is a file of its own is ticked too (498 T07)
     let files = task_view::of_named(clone, super::branches::DEVELOP, &spec);
     let filed = task_view::lines(&files, false);
-    ticked_in(
-        &(open_md + "\n" + &l7r_records::features::archive::text(&both, done) + "\n" + &filed),
-    )
+    open_md + "\n" + &l7r_records::features::archive::text(&both, done) + "\n" + &filed
 }
 
 // A WAIT ENDS ON THE START BASE, NOT AT THE HAND-IN: of `waited` (the tasks some entry's `waits=` names whose box is not ticked where a

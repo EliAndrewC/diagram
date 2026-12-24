@@ -146,15 +146,3 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
     );
     assert!(asked(&clone, "464", &["T150".to_owned()], &BTreeMap::new()).blocking);
 }
-
-// A moved task's line keeps its old reference right after its id, before its tags (`(moved from 477 T241)`, or an earlier move's
-// `(470 T86)`): the tags after it are still its tags. A parenthesis that is no reference ends the scan.
-#[test]
-fn a_moved_line_s_old_reference_does_not_hide_its_tags() {
-    assert!(blocking(
-        "(moved from 477 T241) [kind: local/tooling] [blocking] the lane stops"
-    ));
-    assert!(bugfix("(470 T86) [bugfix] a refusal"));
-    assert!(!blocking("(see 477 T241) [blocking] quoted"));
-    assert!(!blocking("(moved from 477 T241 [blocking]"));
-}

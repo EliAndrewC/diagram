@@ -318,6 +318,49 @@ fn a_listed_setting_moved_or_renamed_with_its_initializer_is_carried() {
     refused(&root, "the setting OTHER (4)");
 }
 
+// A commit of all of `root` at `seconds`.
+fn commit_at(root: &Path, seconds: u64) {
+    for args in [["add", "-A"], ["commit", "-qm"]] {
+        let mut git = std::process::Command::new("git");
+        git.arg("-C").arg(root).args(args);
+        if args[0] == "commit" {
+            git.arg("c")
+                .env("GIT_COMMITTER_DATE", format!("@{seconds} +0000"));
+        }
+        assert!(git.output().unwrap().status.success());
+    }
+}
+
+// Catches a new setting taking, for its place in reading order, the baseline line of one moved long before, which is then refused in
+// its place: a Rust item, and a script's knob.
+#[test]
+fn the_new_setting_is_refused_and_not_the_one_moved_before_it() {
+    for (ext, text) in [("rs", "const DAY: u32 = 4;\n"), ("sh", "DAY=4\n")] {
+        let dir = if ext == "rs" { "rust/gate" } else { "scripts" };
+        let at = |name: &str| format!("{dir}/{name}.{ext}");
+        let root = repo("pi-new-day");
+        put(&root, &at("old"), text);
+        assert_eq!(run(&root, &["--seed"]).code, 0);
+        commit_at(&root, 1_700_000_000);
+        std::fs::remove_file(root.join(at("old"))).unwrap();
+        put(&root, &at("z_moved"), &format!("{text}\n"));
+        commit_at(&root, 1_700_100_000);
+        passes(&root);
+        // new and not committed, then committed and standing at the base as the moved one does
+        put(&root, &at("a_new"), text);
+        let new = format!("{}:1: the setting DAY (4)", at("a_new"));
+        for commits in [false, true] {
+            if commits {
+                commit_at(&root, 1_700_200_000);
+                based(&root);
+            }
+            refused(&root, &new);
+            let out = run(&root, &[]);
+            assert!(!out.stderr.contains("z_moved"), "{}", out.stderr);
+        }
+    }
+}
+
 #[test]
 fn the_checklist_rules_lines_are_passed_over_and_kept_by_a_prune() {
     let root = repo("pi-checklist");

@@ -57,7 +57,12 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let base = l7r_base::builder_pool::hand_in_base(Some("clone"));
     let msg = "9001 T01: the work\n\nBuilt here: T02 - built in full by this hand-in (make builder-done ALSO=)";
+    let common = root.join(".git");
+    let list = ["9001 T01", "9001 T02", "9001 T03"].map(str::to_owned);
+    l7r_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
     landed(&super::run(&args, &tree, (msg, "", ""), &base, &clear));
+    // and both leave the priority, whose first places are for open tasks
+    assert_eq!(l7r_lane::pool_hold::first::names(&common), ["9001 T03"]);
     let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
     for task in ["T01", "T02"] {
         assert!(l7r_records::features::tasks::archived(&all, task), "{all}");

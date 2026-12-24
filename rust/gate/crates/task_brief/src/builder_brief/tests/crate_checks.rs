@@ -74,7 +74,8 @@ fn with_makefile(tag: &str) -> l7r_base::tempdir::TempDir {
     dir
 }
 
-// `make builder-checks` asks each crate it is given for the tests its change reaches, every test only where coverage follows.
+// `make builder-checks` asks each crate it is given for the tests its change reaches, every test only where coverage follows, and it
+// neither compiles nor tests a crate built on them: the develop-to-main gate does that once for a batch.
 #[test]
 fn builder_checks_runs_the_tests_the_change_reaches() {
     let tested = |goal: &[&str]| -> Vec<String> {
@@ -82,18 +83,14 @@ fn builder_checks_runs_the_tests_the_change_reaches() {
         let (_, calls) = made(dir.path(), "", goal);
         calls
             .into_iter()
-            .filter(|c| c.starts_with("rust test "))
+            .filter(|c| c.starts_with("rust test ") || c.starts_with("rust check "))
             .collect()
     };
     let crates = "--crate rust/a --crate rust/b";
-    let dependents = format!("rust test --dependents {crates}");
     let reaching = format!("rust test --reaching {crates}");
-    assert_eq!(tested(&["builder-checks"]), [reaching, dependents.clone()]);
+    assert_eq!(tested(&["builder-checks"]), [reaching]);
     let covered = format!("rust test --cover-next {crates}");
-    assert_eq!(
-        tested(&["builder-checks", "BUILDER_COVER=1"]),
-        [covered, dependents]
-    );
+    assert_eq!(tested(&["builder-checks", "BUILDER_COVER=1"]), [covered]);
 }
 
 #[test]

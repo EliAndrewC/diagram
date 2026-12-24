@@ -78,6 +78,7 @@ pub mod apply;
 mod boxes;
 mod crossed;
 mod deleted;
+pub mod foresee;
 mod generated;
 pub mod ledger;
 pub mod once;
@@ -88,9 +89,11 @@ pub use paths::{feature_dir, plan_file, spec_file};
 mod notes;
 pub use notes::{holds_itself as notes_hold_themselves, is_part as is_notes_part};
 pub mod pick;
+pub mod pull_plan;
 pub mod pull_stubs;
 pub mod pull_tasks;
 mod records;
+pub mod relaid;
 mod resolve;
 mod reviewed;
 pub mod rolled;
@@ -528,6 +531,8 @@ pub fn missing(
     kept: &[String],
     form: Form,
 ) -> Result<(usize, Vec<String>), String> {
+    // a commit cut before the features moved is asked as it was picked
+    let sha = &*relaid::onto(root, sha, before)?;
     let names = lines(
         &git(
             root,

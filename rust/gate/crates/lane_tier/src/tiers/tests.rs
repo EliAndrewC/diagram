@@ -181,7 +181,7 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
             .output()
             .unwrap()
     };
-    let default = knob(CHECK_TIER_CHECKS).unwrap().default;
+    let default = knob(root, CHECK_TIER_CHECKS).unwrap().default;
     let targets: Vec<&str> = default.split(' ').collect();
     assert!(targets.contains(&"lint-changed"), "{default}");
     for t in &targets {
@@ -302,4 +302,50 @@ fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_com
         super::unreviewed_at_switch(&common, "review-tier", "staged-to-develop"),
         None
     );
+}
+
+// `compiler-places` is laid beside the tokens as it is recorded, so the next build reads it, and taken back the same way. A refused
+// set lays nothing, another knob lays nothing, and a count that builds do not read is said with its fix.
+#[test]
+fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_recorded() {
+    let dir = repo("lane-tiers-places");
+    let common = dir.path().join(".git");
+    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let slots = l7r_lane::compiler_places::dir(dir.path());
+    let read = || l7r_lane::compiler_places::read(&slots);
+    let set =
+        |at: &std::path::Path, pair: &str| super::set_here(&common, at, pair, "w", NOW, &slots);
+    for (at, pair) in [
+        (coordinator.as_path(), "compiler-places=100"),
+        (coordinator.as_path(), "compiler-places=8"),
+        (coordinator.as_path(), "compiler-places"),
+        (dir.path(), "compiler-places=10"),
+    ] {
+        let said = set(at, pair);
+        assert_eq!(said.code, 2, "{pair}");
+        assert!(said
+            .stderr
+            .starts_with("tiers: refused - nothing written: "));
+    }
+    assert!(unwritten(dir.path(), &coordinator));
+    assert_eq!(set(&coordinator, "builders=5").code, 0);
+    assert!(!slots.exists());
+    for (to, count) in [("compiler-places=10", 10), ("compiler-places=8", 8)] {
+        let said = set(&coordinator, to);
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+        let recorded = l7r_lane::compiler_places::recorded(&common);
+        assert_eq!((recorded, read()), (count, Some(count)));
+        let shown = super::show_here(&common, &slots).stdout;
+        assert_eq!(shown, super::show(&common).stdout);
+    }
+    // a file that cannot be written: the record stands, and both the set and the next look say what builds read
+    let file = dir.path().join("file");
+    std::fs::write(&file, "").unwrap();
+    let lost = super::set_here(&common, &coordinator, "compiler-places=9", "w", NOW, &file);
+    assert_eq!(lost.code, 1);
+    let want = "tiers: the record is written and builds do not read it yet (";
+    assert!(lost.stderr.starts_with(want), "{}", lost.stderr);
+    let shown = super::show_here(&common, &slots).stdout;
+    let want = "compiler-places: the record says 9 and builds read 8 - echo 9 > ";
+    assert!(shown.contains(want), "{shown}");
 }

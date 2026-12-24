@@ -3,14 +3,14 @@
 use std::path::Path;
 
 use l7r_base::builder_pool::Base;
-use l7r_gate_task_add::task_withdraw::last_boxes;
+use l7r_gate_task_add::task_withdraw::{last_boxes, Built};
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
 
 use super::super::super::branches::STAGING;
 use super::super::followed;
 use super::super::staged::{self, HAND_IN_TRIES};
-use super::{onto_staging, ticked, Close, Onto};
+use super::{onto_staging, ticked, Close, Onto, LAST, REPAIRED};
 
 // What [`moot_ticked`] adds to the moot's reply: said inside its parentheses, its end (`nothing owed`, or the tick owed), and a
 // refusal put before its stderr.
@@ -77,8 +77,20 @@ pub(super) fn moot_ticked(
             if open.is_empty() {
                 continue;
             }
-            let last = last_boxes(tree, feature, &open);
-            ticked(tree, feature, &open, why, close, last)?;
+            let place = if last_boxes(tree, feature, &open) {
+                LAST
+            } else {
+                REPAIRED
+            };
+            let built: Vec<Built> = open
+                .iter()
+                .map(|t| Built {
+                    task: t.clone(),
+                    why: why.to_owned(),
+                    decided: false,
+                })
+                .collect();
+            ticked(tree, feature, &built, close, place)?;
             done.push(format!("{feature} {}", open.join(",")));
         }
         if done.is_empty() {

@@ -1,8 +1,8 @@
-// The dry exit (feature 444 T30): where no bearing of the track's sweep is dry and clear of the steadings, a track off the canvas
-// over ground it may stand on, found by a flood fill over a grid and string-pulled back to a few legs (`ways/dry_exit.py`
-// `dry_exit`, `ways/track.py` `connector_dry_exit`). A cell is walkable when its center stands farther than its wall's margin plus
-// half its diagonal from every wall and a cell off every water line, and a pulled leg is kept only where every sample along it
-// falls in a walkable cell, so the path found and the path returned answer the same question.
+// The dry exit: where no bearing of the track's sweep is dry and clear of the steadings, a track off the canvas over ground it
+// may stand on, found by a search over a grid's cells and string-pulled back to a few legs. A cell is walkable when its center
+// stands at least the wall's margin plus half the cell's diagonal off every wall and a cell off every water line, and a pulled
+// leg that skips cells is kept only where every sample along it falls in a walkable cell, so the path found and the path returned
+// answer the same question.
 //
 // Research:
 //     flood fill and rasterizing - NONE
@@ -180,7 +180,8 @@ pub fn blocked(
                 .map(|(p, q)| (q.0 - p.0) * (cy - p.1) / (q.1 - p.1 + 1e-9) + p.0)
                 .collect();
             tests.add("pt_test@blocked", n as u64);
-            // ...and each cell of the row's span read against the crossings (the track's sixth MODE AUDIT: uncounted)
+            // each cell of the row's span is read against the crossings below, where the row has any, so the cells are counted as
+            // work too
             tests.add("pt_test@blocked_cells", cols.clone().count() as u64);
             xs.sort_by(f64::total_cmp);
             for i in cols.clone().filter(|_| !xs.is_empty()) {
@@ -216,10 +217,10 @@ pub fn blocked(
 // A track from `start` off the `w` x `h` canvas through cells not `blocked`, the start's own cell walkable whatever stands
 // there, string-pulled and run on past the edge; None when the start is walled in.
 //
-// ...SOUGHT TOWARD THE NEAREST EDGE (feature 444 T32, the track's sixth MODE AUDIT): a breadth-first flood visited every cell
-// nearer the start than the way out - 74 million on a 40-household dispersed roll at the band's 2.9 ft grid. The same fewest steps
-// are found by A* under the cells left to the nearest edge (an under-estimate that falls by at most one a step, so the first
-// cell off the canvas reached is one the flood would reach at the same step count), which visits the cells toward that edge.
+// The search is A* toward the nearest edge, not a breadth-first flood, which would visit every cell nearer the start than the way
+// out: up to four million on a large map at the grove grid's 2.9 ft, with eight neighbors looked at from each, and a map may need
+// several searches. Its estimate, the cells left to the nearest edge, is never too high and falls by at most one a step, so the way
+// it finds has as few steps as the flood's.
 #[must_use]
 pub fn fill(
     g: &Grid,
@@ -250,8 +251,8 @@ pub fn fill(
     let mut open = BinaryHeap::from([(Reverse(left(s)), Reverse(0i64), Reverse(seq), s)]);
     let mut goal = None;
     while let Some((_, Reverse(n), _, c)) = open.pop() {
-        // (an entry a shorter walk left behind comes off the queue after that walk's own, so its neighbors were relaxed from the
-        // shorter walk already and it pushes none - no set of the cells done is kept)
+        // No set of the cells done is kept. A cell reached again on a shorter walk leaves its old entry in the queue, but that entry
+        // comes off after the shorter walk's own, which has given the neighbors their step counts already, so it pushes none.
         if off(c) {
             goal = Some(c);
             break;
@@ -309,12 +310,12 @@ pub fn fill(
     Some(pulled)
 }
 
-// The chain of cell centers string-pulled: from each point, the farthest later point whose straight leg samples only walkable
-// cells (the start's own cell included), found walking forward while the leg stays clear.
+// The chain of cell centers string-pulled: from each point, the last later point before the first whose straight leg meets a blocked
+// cell (the start's own cell counts as walkable), found walking forward while the leg stays clear.
 //
-// ...WALKED FORWARD, NOT BACK FROM THE END (feature 444 T32, the sixth MODE AUDIT): asking every later point from the chain's end
-// down was a leg test per pair - 9.3 million samples on one dispersed roll; walking on from the last clear point asks each point
-// once a leg, and stops at the first blocked one (a chain round a corner is pulled at the corner, as before)
+// A point beyond a blocked one may be clear again and is not looked for, so a chain round a corner is pulled at the corner. Trying
+// every later point from the chain's end down would be a leg test for nearly every pair of points: millions of samples on a large
+// map.
 fn pull(g: &Grid, pts: &[Pt], blocked: &[bool], start: (i64, i64), tests: &mut Counts) -> Vec<Pt> {
     let mut clear = |a: Pt, b: Pt| {
         let n = (((b.0 - a.0).hypot(b.1 - a.1) / (g.cell / 4.0)) as i64).max(1);
@@ -404,7 +405,8 @@ pub struct DrySite<'a> {
     pub avoid: &'a [Vec<Pt>],
     // The pond, if one.
     pub pond: Option<Pond>,
-    // The drain brook's segments and the watercourses', every one a line the fill may not cross.
+    // The drain brook's segments and the watercourses', each a line the first search may not cross; the later ones open the brook at
+    // its crossing places, then the channels.
     pub lines: &'a [(Pt, Pt)],
     // The brook's course, whose segments are gapped at the crossing places.
     pub course: &'a [Pt],
@@ -426,7 +428,7 @@ fn on_course(s: (Pt, Pt), course: &[Pt]) -> bool {
             .all(|&q| course.windows(2).any(|w| seg_dist(q, w[0], w[1]) <= 1.0))
 }
 
-// The connector by the flood fill: walled by the wet ground grown by the lane, every steading at the track's gap (a grove band
+// The connector by a search over the grid: walled by the wet ground grown by the lane, every steading at the track's gap (a grove band
 // at the band gap, on the finer grid), the crop and the pond's disc; the brook and the drawn water lines it may not cross - the
 // brook but at its crossing places where crossing finds a way or saves the crossing's cost in walk, a drawn channel but where no
 // other way out stands. None where no fill finds a way out of the frame.

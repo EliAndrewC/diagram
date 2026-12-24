@@ -18,6 +18,14 @@
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/groups.rs",
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside"
     },
@@ -65,6 +73,7 @@
   "named_by": [
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
@@ -75,6 +84,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+    "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
     "docs/records/review-ledger/2026-12-48.md",
     "rust/gate/crates/ci/src/ci/features.rs",
     "rust/gate/crates/ci/src/ci/features/tests.rs",
@@ -82,8 +92,12 @@
     "rust/gate/crates/cohort/src/open_features/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
     "rust/gate/crates/land_run/src/groups.rs",
     "rust/gate/crates/land_run/src/inproc.rs",
     "rust/gate/crates/land_run/src/ready.rs",
@@ -159,6 +173,14 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "490 T25"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "519 T38"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
@@ -255,6 +277,10 @@
       "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
     },
     {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
       "file": "rust/gate/crates/ci/src/ci/features.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },
@@ -279,11 +305,27 @@
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/rows.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {

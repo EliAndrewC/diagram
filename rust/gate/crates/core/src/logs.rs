@@ -142,6 +142,10 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
     put("seconds", json!(seconds));
     put("result", json!(result));
     put("commit", json!(head(root)));
+    // the tree the run was of, since every tree of the clone writes this one store: the measure guard (`measure_hooks.rs`) holds a gate
+    // for its own tree's last one alone
+    let tree = git(root, &["rev-parse", "--show-toplevel"]).1;
+    put("tree", json!(tree.trim()));
     if let Some(cache) = rest
         .first()
         .filter(|c| matches!(c.as_str(), "warm" | "cold"))

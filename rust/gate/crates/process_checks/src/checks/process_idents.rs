@@ -1,5 +1,5 @@
 // `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
-// --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]`: the process decisions'
+// --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..." | --of IDENT | --of-whole IDENT] [ROOT]`: the process decisions'
 // idents, their directories and every citation of them.
 //
 // A process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code cites
@@ -27,6 +27,8 @@
 // settings (`specs_alone.rs`). The delta form also refuses a changed exit's bare citation of its decision, and the hand-in asks
 // which rule it changes (`exits.rs`).
 //
+// `--of` and `--of-whole` ask it of the one ident a close-out writes, any other task's problem passed over (`of_ident.rs`).
+//
 // The other modes print or write, and judge nothing. `--view` (`make guards`) prints what is enforced, each citing file with its
 // idents and what each `ident.json` gives (`view.rs`). `--refs <IDENT>` (`make process-refs`) writes one ident's generated
 // `refs.json` - its citers, the files naming it and what its own files name - and that of each other ident its references move; the
@@ -52,6 +54,8 @@ mod ident;
 mod landed;
 mod later;
 mod measurement;
+mod named;
+mod of_ident;
 mod owed;
 mod refs;
 mod replaced;
@@ -246,10 +250,20 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
 // The check over the tree at `root` on `today` (`YYYY-MM-DD`); `figure` given, each figure trigger read and each event named.
 #[must_use]
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
+    judge_for(root, today, figure, None)
+}
+
+// [`judge`], or with `only` what of it one ident's close-out asks between its rounds (`of_ident.rs`).
+fn judge_for(
+    root: &Path,
+    today: &str,
+    figure: Option<Figure<'_>>,
+    only: Option<&of_ident::Only<'_>>,
+) -> Verdict {
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
     let mut cited = cite::read(root);
-    let idents = ident::read(root, &cited, &mut problems);
+    let idents = ident::read(root, &cited, only.map(|o| o.name), &mut problems);
     let checklists = checklist::judge(root, &mut problems);
     cited.extend(checklists.cited);
     let mut owed = Vec::new();
@@ -292,18 +306,26 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     summary::citations(&cited, &idents, &mut problems);
     capture::check(root, &mut problems);
     ledger(root, &idents, &mut problems);
-    let found = settings::read(root);
-    settings::judge(root, &found, &mut problems);
+    let found = match only.filter(|o| !o.settings) {
+        Some(o) => settings::named_by(root, o.name),
+        None => settings::read(root),
+    };
+    if only.is_none_or(|o| o.settings) {
+        settings::judge(root, &found, &mut problems);
+    }
     settings::values(
         root,
-        &idents.keys().collect::<Vec<_>>(),
+        &idents
+            .keys()
+            .filter(|n| only.is_none_or(|o| o.name == n.as_str()))
+            .collect::<Vec<_>>(),
         &found,
         &mut problems,
     );
     let mut events = Vec::new();
     let main = owed::Main::new(root);
     for (name, i) in &idents {
-        if i.retired.is_none() {
+        if i.retired.is_none() && only.is_none() {
             owed::due(
                 &main,
                 name,
@@ -389,6 +411,10 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 //
 // Two things are asked of the delta alone (`exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused,
 // and a clean run says which decisions the hand-in will ask a rule of.
+//
+// An ident's `refs.json` that the delta left missing or stale is written here and never refused: the hand-in writes the same bytes, so a
+// refusal would only send the builder to a command. Only an ident refused is written, so a clean run writes nothing. An integrate
+// repair's hand-in writes no list, and has its own from this run.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
     let verdict = specs_alone::judged(root, &super::delta_base(root))
@@ -401,7 +427,17 @@ fn delta(root: &Path) -> Outcome {
         .problems
         .iter()
         .partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
+    let stale: Vec<&str> = mine.iter().filter_map(|p| refs::rewritten(p)).collect();
+    let wrote = match refs::regenerate(root, &stale) {
+        Ok(wrote) => wrote,
+        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
+    };
+    mine.retain(|p| refs::rewritten(p).is_none());
     mine.extend(&bare);
+    let wrote: String = wrote
+        .iter()
+        .map(|rel| format!("{WRITTEN}{rel}\n"))
+        .collect();
     let counts = format!(
         "in the delta's {} file(s); {} elsewhere, the landing's",
         files.len(),
@@ -409,7 +445,7 @@ fn delta(root: &Path) -> Outcome {
     );
     if mine.is_empty() {
         return Outcome::out(format!(
-            "check-process-idents: no problem {counts}\n{}",
+            "{wrote}check-process-idents: no problem {counts}\n{}",
             exits::notice(root, &exits)
         ));
     }
@@ -421,11 +457,11 @@ fn delta(root: &Path) -> Outcome {
         "check-process-idents: {} problem(s) {counts}",
         mine.len()
     ));
-    Outcome::refuse(refused.join("\n") + "\n")
+    Outcome::refuse(wrote + &refused.join("\n") + "\n")
 }
 
 // The modes `cli` takes as its first argument (beside the review's `--format-owed` and `--format-bundle`).
-const MODES: [&str; 12] = [
+const MODES: [&str; 14] = [
     "--owed",
     "--prune",
     "--seed",
@@ -438,16 +474,20 @@ const MODES: [&str; 12] = [
     "--history-gaps",
     "--fold-untested",
     "--rule",
+    "--of",
+    "--of-whole",
 ];
 
 // The modes that take a name (an ident, a rule or a base) as their second argument.
-const NAMED: [&str; 6] = [
+const NAMED: [&str; 8] = [
     "--cite",
     "--refs",
     "--refresh-work",
     "--history-gaps",
     "--fold-untested",
     "--rule",
+    "--of",
+    "--of-whole",
 ];
 
 // `check process-idents [--owed | --delta | ...] [ROOT]`: its arguments read, then the mode run.
@@ -487,7 +527,7 @@ fn parsed(args: &[String]) -> Result<(Option<&str>, Option<&str>, PathBuf), Outc
         || (named && cited.is_none())
     {
         return Err(Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
+            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\" | --of IDENT | --of-whole IDENT] [ROOT]\n",
         ));
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
@@ -502,6 +542,10 @@ fn named_mode(mode: Option<&str>, root: &Path, name: &str) -> Outcome {
         Some("--history-gaps") => history_gaps::run(root, name),
         Some("--fold-untested") => untested::run(root, name),
         Some("--rule") => expand::run(root, name),
+        // they write nothing, so all their asks for the untracked files can share one scan
+        Some(m @ ("--of" | "--of-whole")) => {
+            l7r_base::untracked::held(|| of_ident::run(root, name, m == "--of-whole"))
+        }
         _ => rewrite::run(root, name),
     }
 }

@@ -30,7 +30,7 @@ fn r530(tree: &Path) -> (String, String) {
 // A stand-in builder that lives until killed, and the environment naming it.
 fn stub(t: &Path) -> String {
     let stub = t.join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     stub.to_string_lossy().into_owned()
 }
 

@@ -59,7 +59,7 @@ the review ledger (`docs/records/review-ledger/`, each review's cost cells); the
 itself, for when a task's box was ticked and what a landing carried.
 
 **The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent
-(`rust/gate/crates/measure_time/src/measure/usage_log.rs`, whose header defines each field):
+(`rust/gate/crates/measure_usage/src/measure/usage_log.rs`, whose header defines each field):
 
 - a line for each finished task, written by `make builder-done`: the weekly usage percentage, when its week resets, when it was
   read, the account (its name and 8 characters of its id), the task's whole turns and tokens, and what they went on - a part for
@@ -107,11 +107,11 @@ are given whole; the reference table gives their tests.
 |---|---|---|
 | `make task-time` | THE TASK TIME BREAKDOWN: for each task landed in the window, across features, where its time went by category and by make target or program, in minutes and blocking minutes, each as a share of the task and of the window; the landings' side apart; turns and tokens per task by model | `rust/gate/crates/measure_time/src/measure/task_time.rs` |
 | `make task-progress` | the tasks in flight NOW: each pool tree's builders with task, minutes since dispatch, context against the cap, the open step and minutes so far by category; machine minutes, no blocking | `rust/gate/crates/measure_time/src/measure/task_time/progress.rs` |
-| `make task-time-turns-and-tokens` | what each task done on develop in the window took in time, tokens and turns, and what used the week: the window's tokens weighted by price, by the hour and by source, beside the weekly percentage | `rust/gate/crates/measure_time/src/measure/usage_log/report.rs` |
-| `make usage-fill` | none: it writes the usage log's missing lines from the transcripts that still stand, each marked `filled`, and names the tasks briefed with no finished hand-in | `rust/gate/crates/measure_time/src/measure/usage_log/after.rs` |
+| `make task-time-turns-and-tokens` | what each task done on develop in the window took in time, tokens and turns, and what used the week: the window's tokens weighted by price, by the hour and by source, beside the weekly percentage | `rust/gate/crates/measure_usage/src/measure/usage_log/report.rs` |
+| `make usage-fill` | none: it writes the usage log's missing lines from the transcripts that still stand, each marked `filled`, and names the tasks briefed with no finished hand-in | `rust/gate/crates/measure_usage/src/measure/usage_log/after.rs` |
 | `make measure-compare` | two windows of the task time breakdown side by side: tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking, each side's blocking by category | `rust/gate/crates/measure_time/src/measure/task_time/compare.rs` |
-| `make where-time` | where one feature's time went, by task and bucket, with each agent's minutes and tokens; `BY=tick` books each tick-to-tick window instead | `rust/gate/crates/measure_time/src/measure/where_time.rs` |
-| `make feature-report` | where a feature's time and dispatches went, as a table from the event log, the run log and git, with its review rounds and its regression rate | `rust/gate/crates/measure_time/src/measure/feature_report.rs` |
+| `make where-time` | where one feature's time went, by task and bucket, with each agent's minutes and tokens; `BY=tick` books each tick-to-tick window instead | `rust/gate/crates/measure_where/src/measure/where_time.rs` |
+| `make feature-report` | where a feature's time and dispatches went, as a table from the event log, the run log and git, with its review rounds and its regression rate | `rust/gate/crates/measure_where/src/measure/feature_report.rs` |
 | `l7r-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]` | how long the model takes per turn against the context it reads: a least-squares fit of seconds on context and output size, and how much of the model time the context explains (no make target runs it; the subcommand is kept as the command it was) | `rust/gate/crates/measure_session/src/measure/turn_time.rs` |
 | `make tree-idle` | each builder tree's busy and idle minutes over a window, the idle classed by what the main session was doing | `rust/gate/crates/measure_lane/src/measure/tree_idle.rs` |
 | `make pool-count` | the builders' trees held against the builder count, replayed from the pool's log | `rust/gate/crates/measure_lane/src/measure/pool_count.rs` |

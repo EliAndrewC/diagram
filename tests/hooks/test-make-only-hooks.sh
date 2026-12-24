@@ -117,6 +117,7 @@ check "make hamlet is the compliant form"      ok      "make hamlet SPEC=pool/ha
 
 echo
 echo "2b. TIER 5 VIA BASH - a guard file written by shell rather than the Edit tool"
+# Asserts GUARD_EDIT_STATES_REASON.shell_route.
 check "heredoc python writing the Makefile"   blocked "python3 - <<PY
 import pathlib; pathlib.Path('Makefile').write_text(x)
 PY"

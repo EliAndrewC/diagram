@@ -246,6 +246,14 @@ pub fn own_git_dir(tree: &Path) -> PathBuf {
     named_by(&dot).unwrap_or(dot)
 }
 
+// [`own_git_dir`] where the files alone settle it: `tree` has a `.git` of its own, and what it is or names holds a `HEAD`, as every git
+// directory does. Canonical, as `git rev-parse --absolute-git-dir` prints it. None for anything else, which is left to git and its words.
+#[must_use]
+pub fn settled_git_dir(tree: &Path) -> Option<PathBuf> {
+    let dir = own_git_dir(tree).canonicalize().ok()?;
+    dir.join("HEAD").exists().then_some(dir)
+}
+
 // The git directory a worktree's `.git` FILE names (`gitdir:`), joined onto the file's directory; None where `dot` is no such file.
 fn named_by(dot: &Path) -> Option<PathBuf> {
     let text = std::fs::read_to_string(dot).ok()?;

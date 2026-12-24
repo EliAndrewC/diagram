@@ -1,14 +1,13 @@
-// THE STATUS LINE COMPARED WITH WHAT WAS ASKED FOR (511 T21; the GM 2026-12-22: "why didn't you notice any of this? Should the
-// watchdog be checking things it's not currently checking? More specifically should it be checking our status line to check for this
-// kind of thing?"). Every other finding asks whether a process lives, a log moves or an item is owed; none compared what the line
-// shows with the settings or with the GM's priorities, so 14 builders ran on a count of nine for hours, in plain sight.
+// THE STATUS LINE COMPARED WITH WHAT WAS ASKED FOR. Every other finding asks whether a process lives, a log moves or an item is owed;
+// none compares what the line shows with the settings or with the GM's priorities. Without this comparison, builders past the recorded
+// count can run for hours in plain sight.
 //
 // The fields are the line's own ([`Shown`], filled by the `lane` crate's `segment::shown`), never a second reading of the same
 // things. Each fault below is said ONCE, not hourly as the stalls are: it is keyed by the time it began, and one that ends and
 // comes back is another.
 //
 // - [`OVER`]: the builders past the count `make tiers` records, or the light ones past theirs, for [`LINE_S`]. The builders of repairs
-//   and fix-ups stand outside the count, on the GM's word of 2026-12-18.
+//   and fix-ups stand outside the count.
 // - [`EMPTY`]: a held tree the line calls empty for [`LINE_S`], but one `super::orphan` has said for the same hold.
 // - [`STAGE`]: a stage the line shows at work with no process of it alive for [`LINE_S`]; or validation shown at work that long while it
 //   is switched off, whatever is alive: the line and the setting disagree.
@@ -16,8 +15,9 @@
 // - [`PRIORITY`]: a task the GM named a priority neither landed nor moved for [`PRIORITY_S`]. Which tasks those are, and what counts as
 //   a move, is `live.rs`'s.
 //
-// HOW LONG A FAULT HAS STOOD is kept in [`FILE`], because a watchdog ends at each wake and another starts. Only the time watched counts:
-// between two checks at most [`GAP_S`], so an hour with no watchdog is not an hour the fault was seen to stand.
+// HOW LONG A FAULT HAS STOOD is kept in [`FILE`], because a watchdog ends at each wake and another starts. For [`OVER`], [`EMPTY`] and
+// [`STAGE`] only the time watched counts: between two checks at most [`GAP_S`], so an hour with no watchdog is not an hour the fault
+// was seen to stand. [`PRIORITY`] and [`GROWN`] go by the clock.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -27,19 +27,18 @@ use serde_json::{json, Value};
 use super::stall::said;
 use super::Finding;
 
-// Knob (`LANE_WATCHDOG_LINE_S`): how long the line must show a builder count passed, an empty tree or a stage with no process. Ten
-// minutes is the task line's figure for the first two; for the stage it is a GUESS, since a runner has no process for a moment
-// between two commands.
+// Knob (`LANE_WATCHDOG_LINE_S`): how long the line must show a builder count passed, an empty tree or a stage with no process. A stage
+// needs some such wait, since a runner has no process for a moment between two commands.
 // PROCESS: GUESS
 pub const LINE_S: f64 = 600.0;
 // The knob's variable.
 pub const LINE_KNOB: &str = "LANE_WATCHDOG_LINE_S";
-// Knob (`LANE_WATCHDOG_PRIORITY_S`): how long a priority may go without a move, an hour by the task line.
+// Knob (`LANE_WATCHDOG_PRIORITY_S`): how long a priority may go without a move.
 // PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake
 pub const PRIORITY_S: f64 = 3600.0;
 // The knob's variable.
 pub const PRIORITY_KNOB: &str = "LANE_WATCHDOG_PRIORITY_S";
-// The span the queue's growth is measured over, six hours by the task line.
+// The span the queue's growth is measured over.
 // PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake
 pub const WINDOW_S: f64 = 6.0 * 3600.0;
 // GUESS: the fewest tasks a growth must add, so that three queued growing to four wakes nobody.

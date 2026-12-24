@@ -152,7 +152,8 @@
     "scripts/container/builder-brief.md",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
-    "tests/hooks/test-builder-pool-hooks.sh"
+    "tests/hooks/test-builder-pool-hooks.sh",
+    "tests/hooks/test-spec-commit-hooks.sh"
   ],
   "names": [
     {
@@ -492,6 +493,10 @@
     {
       "file": "tests/hooks/test-builder-pool-hooks.sh",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "tests/hooks/test-spec-commit-hooks.sh",
+      "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     }
   ]
 }

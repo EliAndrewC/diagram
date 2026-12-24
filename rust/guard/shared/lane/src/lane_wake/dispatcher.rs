@@ -1,8 +1,6 @@
 // WHICH RUNNER STARTS THE POOL'S BUILDERS, asked here alone: where hand-ins land on `staging`, promotion's (the correctness tier's),
 // which goes on while validation is held or switched off; at any other base there is no promotion and the lane's runner does.
 
-// GUARD_EDIT_OK: feature 511 T23 - adding an operation, which of the two runners starts the builders
-
 use std::path::Path;
 
 use super::{lock_held, runner_or_restart, CHECK_LOCK, SUPERVISE_CHECK_LOCK};

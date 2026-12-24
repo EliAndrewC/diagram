@@ -9,6 +9,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::arbiter;
+use super::rounds::{home_rulings, unit_rulings};
 use super::{map_mut, text};
 
 // A footnote flagged in this many rounds in a row, changed between them, is held at its next, as the round cap holds a page at its third
@@ -135,9 +136,9 @@ pub fn returned(state: &mut Value, d: &Value, reply: &str) {
     }
 }
 
-fn next_round(root: &Path, unit: &str, counted: u64) -> u64 {
+fn next_round(root: &Path, rulings: &Map<String, Value>, unit: &str, counted: u64) -> u64 {
     let prefix = format!("round:{unit}@");
-    let used = arbiter::rulings(root, "")
+    let used = rulings
         .keys()
         .chain(arbiter::owed(root).keys())
         .filter(|t| t.starts_with(&prefix))
@@ -157,7 +158,6 @@ pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f6
     if check != "quote-check" {
         return String::new();
     }
-    let rul = arbiter::rulings(root, "");
     let rounds_of = |state: &Value, unit: &str| {
         state
             .get("rounds")
@@ -171,11 +171,14 @@ pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f6
             .get(&n)
             .and_then(Value::as_str)
             .map(str::to_owned);
-        if let Some(t) = trip_id
+        let unit = note_unit(&n);
+        // Read only for a footnote that was held or is about to be: a bundle can carry dozens.
+        let ruled = |state: &Value| unit_rulings(state, root, &unit, &l7r_base::env::opt);
+        let ruling = trip_id
             .as_ref()
-            .filter(|t| !t.is_empty() && rul.contains_key(t.as_str()))
-        {
-            let ruling = text(&rul[t.as_str()], "ruling").to_owned();
+            .filter(|t| !t.is_empty())
+            .and_then(|t| ruled(state).get(t).map(|r| text(r, "ruling").to_owned()));
+        if let Some(ruling) = ruling {
             flag_trips(state).shift_remove(&n);
             if let Some(f) = flags(state).and_then(|fl| fl.get_mut(&n)) {
                 f["n"] = json!(u64::from(ruling == "continue"));
@@ -196,9 +199,11 @@ pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f6
         if let Some(t) = trip_id.filter(|t| !t.is_empty()) {
             return arbiter::refusal(&[t], Some(root));
         }
-        let unit = note_unit(&n);
         let counted = rounds_of(state, &unit);
-        let trig = format!("round:{unit}@{}", next_round(root, &unit, counted));
+        let trig = format!(
+            "round:{unit}@{}",
+            next_round(root, &ruled(state), &unit, counted)
+        );
         let lines: Vec<String> = f
             .get("lines")
             .and_then(Value::as_array)
@@ -209,7 +214,13 @@ pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f6
             })
             .unwrap_or_default();
         let detail = format!("footnote {n} flagged by quote-check in {} rounds in a row, changed between them (feature 399): {}", f["n"], lines.join(" | "));
-        let _ = arbiter::trip(root, &trig, "round", &unit, &detail, &json!(now), "");
+        // Filed under the unit's home, where the round cap reads its ruling.
+        let _ = match home_rulings(state, root, &unit) {
+            Some((h, _)) => {
+                arbiter::trip_under(root, &h, &trig, ("round", &unit, &detail), &json!(now))
+            }
+            None => arbiter::trip(root, &trig, "round", &unit, &detail, &json!(now), ""),
+        };
         flag_trips(state).insert(n, json!(trig.clone()));
         return arbiter::refusal(&[trig], Some(root));
     }

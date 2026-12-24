@@ -48,7 +48,7 @@ Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.",
 const SHOWN: usize = 60;
 
 // A live process, a runner or one of its gate: its pid, its command line (spaces for NULs) and its name (`comm`).
-type Live = (String, String, String);
+pub(super) type Live = (String, String, String);
 
 // Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
 pub(crate) fn is_runner(argv: &[&str]) -> bool {
@@ -63,14 +63,14 @@ struct Lane {
 }
 
 // Process `pid` under `proc`, whether it is a lane runner or an agent, and its parent.
-struct Seen {
-    live: Live,
+pub(super) struct Seen {
+    pub(super) live: Live,
     runner: bool,
     agent: bool,
-    parent: String,
+    pub(super) parent: String,
 }
 
-fn seen(proc: &Path, pid: String) -> Option<Seen> {
+pub(super) fn seen(proc: &Path, pid: String) -> Option<Seen> {
     let at = proc.join(&pid);
     let line = std::fs::read(at.join("cmdline")).ok()?;
     let line = String::from_utf8_lossy(&line);
@@ -90,15 +90,19 @@ fn seen(proc: &Path, pid: String) -> Option<Seen> {
     })
 }
 
-fn lane(proc: &Path) -> Lane {
-    let (runners, mut left): (Vec<Seen>, Vec<Seen>) = std::fs::read_dir(proc)
+// Every live process under `proc`.
+pub(super) fn processes(proc: &Path) -> impl Iterator<Item = Seen> + '_ {
+    std::fs::read_dir(proc)
         .into_iter()
         .flatten()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|pid| pid.chars().all(|c| c.is_ascii_digit()))
         .filter_map(|pid| seen(proc, pid))
-        .partition(|s| s.runner);
+}
+
+fn lane(proc: &Path) -> Lane {
+    let (runners, mut left): (Vec<Seen>, Vec<Seen>) = processes(proc).partition(|s| s.runner);
     let mut out = Lane {
         runners: runners.into_iter().map(|s| s.live).collect(),
         gate: Vec::new(),

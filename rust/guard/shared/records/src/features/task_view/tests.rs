@@ -1,4 +1,4 @@
-// A feature's task files read as lines and plan sections (498 T07), in the tree and at a revision, beside a feature's list lines.
+// A feature's task files read as lines and plan sections, in the tree and at a revision, beside a feature's list lines.
 
 use super::super::archive::plan_parts;
 use super::super::tasks::{all_text, all_text_at, done_text, done_text_at, open_text};
@@ -50,7 +50,9 @@ fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision()
         let plan = "# Plan\n\n### T01 (a line)\n\nBy hand.\n\n### T06 (the parser)\n\nWhy it is.\n";
         assert_eq!(plan_parts::full(&d), plan);
 
-        let git = |words: &[&str]| assert!(ask(t.path(), "git", words, "").ok());
+        let git = |words: &[&str]| {
+            assert!(l7r_base::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+        };
         git(&["init", "-q", "-b", "main"]);
         git(&["add", "."]);
         git(&[

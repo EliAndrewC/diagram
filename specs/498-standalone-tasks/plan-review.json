@@ -84,6 +84,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T21 (the guards' nine messages that name a feature as a path name it by its number: T18's sibling over `rust/guard`)": {
+   "sha256": "f172ce4e42d3ddb485e11dd3a6ef36263ab92187a7399625af4afb29c7c2a3e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "ed7718389570c1c97fbe0a35f46d8a32fba95b6ef38a2573057e547ec0a0ce73",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T11 (a tree cut before the move is landed in the new layout by the landing itself: FR-010, SC-006)": {
+   "sha256": "b205810cced3ff13e7fa9a639afe106225ec19f7150df09fc803c40a0416d031",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "13f9d2bb0c23a7b31dbca1f0df39a8229f0bfd5b7237af10f7ae8c51d3c507b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T09 (a new reference by path is refused before the move makes the old ones numbers, FR-007)": {
+   "sha256": "d4891becd90ae868378225ecd822d6bde908c57bcd94216f6d86d4089e090f32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "955becf27ba614cc71e8b70ea38d5de8d07bed6f813a4f4f3f77628351057d11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T25 (what writes the new paths is told to write numbers, before T09's check refuses them at every landing)": {
+   "sha256": "5b02ddfb1ad1132217344668ce654de601022c6bc17e74ed8d3e4a8ea02a7630",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "6e72077f536edb4313f2220718db671dd71bcb02d2c586c6f0b425951198b64e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -997,6 +1045,622 @@
      "why": "FR-005 and SC-001 still owe standalone tasks worked by the same tools, and T24 carries that whole within this feature. A split of landings; its size would not justify dropping it, and it is not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T21 (the guards' nine messages that name a feature as a path name it by its number: T18's sibling over `rust/guard`)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-name-not-path",
+     "summary": "Seven of the nine messages say `feature <name>`, the directory's name with its number first, in place of a path",
+     "class": "within",
+     "why": "The request says features are referred to by number, never by path, and that the directory keeps its short description; the name carries the number and stays right when the directory moves."
+    },
+    {
+     "id": "T21-path-in-commands",
+     "summary": "The two commit commands to type keep a path, taken from the lookup where the directory stands",
+     "class": "within",
+     "why": "A git pathspec has to be a path; it is found when the message is printed, so it is not a stored reference that goes stale on a close, which is what the GM's concern was. The task line allows it (where it stands, or its number)."
+    },
+    {
+     "id": "T21-no-glob",
+     "summary": "Where no directory is found, or no feature opened the message, angle-bracket words stand for the directory instead of a glob",
+     "class": "within",
+     "why": "The old glob names the layout the GM replaced; the words say what to fill in and leave no asked-for behavior out."
+    },
+    {
+     "id": "T21-dispatch-prompts",
+     "summary": "The session's own dispatch prompt, from which review_round_hooks.rs reads the feature, is left as it is",
+     "class": "within",
+     "why": "The task is the guards' messages, the words alone. A prompt is typed for one dispatch and is not a reference kept in a document or code, and the block leaves the patterns that read paths to T22, so nothing asked for is dropped."
+    },
+    {
+     "id": "T21-class-and-order",
+     "summary": "The class is the nine messages in rust/guard; the gate's are T18's and the patterns T22's; no rule, count or parse changes; after T05, before T09",
+     "class": "within",
+     "why": "It divides the work among tasks and leaves none of it out, and it lands before the check that would refuse these forms."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T11 (a tree cut before the move is landed in the new layout by the landing itself: FR-010, SC-006)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A commit made in the old layout is rewritten before it is picked, at the hand-in, the carry, the lane's copy and a fix-up's carry",
+     "class": "within",
+     "why": "FR-010: the landing puts the work in the new layout with no hand edit; how is left open."
+    },
+    {
+     "id": "A2",
+     "summary": "The rewrite is triggered only where the commit changes a feature in the old layout",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-010 turns the references by path in the lines the work changed, with no condition that the commit also touches a feature. As written, a commit changing only a document or code comment is never rewritten and lands its old paths. No impossibility is argued. The trigger must also cover a commit whose changed lines hold a reference by path."
+    },
+    {
+     "id": "A3",
+     "summary": "One pure function turns a line and section into a task's file, shared with T12's script",
+     "class": "within",
+     "why": "FR-010 and D1; keeps the landing and the move from differing."
+    },
+    {
+     "id": "A4",
+     "summary": "The table of what each change becomes, a filed task staying in its feature under its id, parts joined back",
+     "class": "within",
+     "why": "FR-010, SC-006 and D1 give each of these outcomes."
+    },
+    {
+     "id": "A5",
+     "summary": "A change to a task the move made standalone goes to its S file by the task map",
+     "class": "within",
+     "why": "The change arrives in the new layout, as FR-010 asks."
+    },
+    {
+     "id": "B1",
+     "summary": "Only the fields or text the work changed are written; a task closed at the tip stays closed",
+     "class": "within",
+     "why": "FR-010 speaks of what the tree changed or added; later work is kept."
+    },
+    {
+     "id": "B2",
+     "summary": "References left as written in request.md, records, histories, archives, closed work, review records, quotations, source blocks and captured output",
+     "class": "within",
+     "why": "These are FR-009's own exceptions, which FR-010 sets aside."
+    },
+    {
+     "id": "B3",
+     "summary": "Commands in a fenced block are left as written",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-009 excepts captured output, not commands in living documents; the block stretches one reason over two unlike things. A command left on an old path names a place the move emptied. No impossibility is argued."
+    },
+    {
+     "id": "B4",
+     "summary": "A path in code itself, and in a comment that is not a whole line, is left as written for T09's check to name",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-009 names code with living documents, regular expressions in code included, and FR-010 turns the references in the changed lines with no hand edit. FR-007's check refuses a new reference by path, so naming the line hands the builder the edit FR-010 rules out, against the block's own goal of nothing for the builder to edit. That a changed string is not yet checked is an argument for checking it, not an impossibility."
+    },
+    {
+     "id": "B5",
+     "summary": "Two features of one number are named 196-<name>, not by number alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The bare number cannot say which of the two is meant, so the rule is impossible here; the form used is no path and does not go stale at a close."
+    },
+    {
+     "id": "B6",
+     "summary": "The pattern form becomes the new layout's specs/open/features/<feature>/ in the lines that are turned",
+     "class": "within",
+     "why": "FR-009 allows the lookup or the new layout. The pattern in code is under B4."
+    },
+    {
+     "id": "B7",
+     "summary": "The rewritten commit keeps author, times and message and is the same each time",
+     "class": "within",
+     "why": "Mechanism the spec leaves open."
+    },
+    {
+     "id": "B8",
+     "summary": "A wait on landings becomes waits-on; a day after one, or a time, stays in the title where it is read today",
+     "class": "within",
+     "why": "The cited spec gives a time no field; the wait arrives in the task's file and is still read."
+    },
+    {
+     "id": "B9",
+     "summary": "A change to a closed feature is moved by path alone, its text as written",
+     "class": "within",
+     "why": "FR-009 leaves closed features' text as written."
+    },
+    {
+     "id": "B10",
+     "summary": "T14 removes this conversion",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-010 removes the lookup's reading of the old layout, and says work taken up later from a parked or ended ref first goes through the same conversion. Once T14 removes the conversion that work has nothing to go through. The block should say the conversion outlives the reading, or how such work is still converted."
+    },
+    {
+     "id": "B11",
+     "summary": "Merges between main, develop and staging, and a revert of an older change, are left to T20",
+     "class": "within",
+     "why": "FR-010 is about a builder's tree and waiting hand-ins; these are neither, and they are named with a home."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T11 (a tree cut before the move is landed in the new layout by the landing itself: FR-010, SC-006)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "An old-layout commit is rewritten before it is picked, at every place a commit is picked (hand-in and resume, carry, lane's copy, fix-up onto staging)",
+     "class": "within",
+     "why": "FR-010: the landing itself puts the work in the new layout with no hand edit."
+    },
+    {
+     "id": "A2",
+     "summary": "The rewrite applies whatever the commit changes, wherever the tip has the move and the commit's parent has not",
+     "class": "within",
+     "why": "Round 1's finding is met: references in lines outside a feature are turned too, as FR-010 says."
+    },
+    {
+     "id": "A3",
+     "summary": "One pure function turns a line and section into a task file, shared with T12's script",
+     "class": "within",
+     "why": "FR-010 and D1: the same fields, the same result as the move."
+    },
+    {
+     "id": "A4",
+     "summary": "The table of what each change becomes, a filed task staying in its feature under its id and parts joined back",
+     "class": "within",
+     "why": "FR-010's line, section and tick in its file; D1 removes the parts."
+    },
+    {
+     "id": "A5",
+     "summary": "A reference becomes F498, F498/spec.md, F498.T06 or S123",
+     "class": "within",
+     "why": "FR-006's form: a number, and a file by the feature's number and its name."
+    },
+    {
+     "id": "A6",
+     "summary": "A change to a task the move made standalone goes to its S file by the task map",
+     "class": "within",
+     "why": "FR-010: what the tree changed arrives in the new layout."
+    },
+    {
+     "id": "B1",
+     "summary": "Only the fields or text the work changed are written; a task closed at the tip stays closed",
+     "class": "within",
+     "why": "Nothing the work changed is lost, and nothing it did not change is undone."
+    },
+    {
+     "id": "B2",
+     "summary": "References are turned in every changed line of documents, comments, commands and code, FR-009's named exceptions left as written",
+     "class": "within",
+     "why": "FR-010 and FR-009 as written; round 1's finding on code is met."
+    },
+    {
+     "id": "B3a",
+     "summary": "In a fenced block, commands are turned",
+     "class": "within",
+     "why": "Round 1's finding on commands is met."
+    },
+    {
+     "id": "B3b",
+     "summary": "Every other line of any fenced block is called captured output and left as written, blocks of code, configuration or a template among them",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-009 excepts captured output, not fenced blocks. A block marked rust, json, toml or markdown, or a template, is no output, so its path is a living reference that FR-010 turns with no hand edit and SC-004's searches would find. Telling a marked block from output is possible. One exception is stretched over unlike things, as with the commands in round 1. Treating an unmarked block's lines as output, where nothing shows otherwise, is no part of this finding."
+    },
+    {
+     "id": "B4a",
+     "summary": "A numbered path in a code string becomes F312/kept.jsonl, the lookup is taught to read it, and the correctness tier checks the turned code",
+     "class": "within",
+     "why": "FR-009 and FR-010: references in code become numbers."
+    },
+    {
+     "id": "B4b",
+     "summary": "A test's strings are left as written, as fixtures",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 excepts fixtures and SC-003 leaves tests out of its search. A string naming a scratch repository's feature would break its test if turned, and an old path given to the lookup is still taken by its number (FR-010)."
+    },
+    {
+     "id": "B4c",
+     "summary": "A generated file is written again by its own tool",
+     "class": "within",
+     "why": "It arrives in the new form with no hand edit."
+    },
+    {
+     "id": "B5",
+     "summary": "Two features of one number keep 196-<name>",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The number alone cannot say which feature is meant; the name is no path and does not change at closing. As ruled in round 1."
+    },
+    {
+     "id": "B6a",
+     "summary": "The pattern form in a document's text becomes specs/open/features/<feature>/spec.md",
+     "class": "within",
+     "why": "FR-009 allows the new layout, and such text speaks of a feature being worked."
+    },
+    {
+     "id": "B6b",
+     "summary": "The pattern form in code (specs/{name}/, specs/*/) becomes the open folder's path alone; only a regular expression takes either folder",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "New with this text, since code is now turned. specs/*/ and specs/{name}/ reached every feature; turned to specs/open/features/ they silently miss every closed one, so a tool landed this way answers wrongly, against SC-003 (the same features found before the move, after it and after a close). FR-009 asks for the lookup or the new layout, which is open/ and closed/ both, and the plan gives the reason itself by letting a regular expression take either folder."
+    },
+    {
+     "id": "B7",
+     "summary": "The rewritten commit keeps author, times and message and is the same each time; the hand-in's refs name the builder's own commit",
+     "class": "within",
+     "why": "How it is recorded; nothing asked is narrowed."
+    },
+    {
+     "id": "B8",
+     "summary": "A wait becomes waits-on where it names landings; a day or a time stays in the title",
+     "class": "within",
+     "why": "waits-on names tasks by id; the rest is kept where it is read today."
+    },
+    {
+     "id": "B9",
+     "summary": "A closed feature is moved by path alone, its text left as written",
+     "class": "within",
+     "why": "FR-009's exception for closed features' text."
+    },
+    {
+     "id": "B10",
+     "summary": "T14 removes the old layout's reading from the lookup alone; this conversion stays",
+     "class": "within",
+     "why": "Round 1's finding is met: FR-010 sends work taken up later from a parked or ended ref through the same conversion."
+    },
+    {
+     "id": "B11",
+     "summary": "Not here: merges between main, develop and staging, and a revert of a change older than the move",
+     "class": "within",
+     "why": "FR-010 and the task are about a tree's work landing; these are neither."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T11 (a tree cut before the move is landed in the new layout by the landing itself: FR-010, SC-006)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T11@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T11's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T11"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T09 (a new reference by path is refused before the move makes the old ones numbers, FR-007)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The check judges added lines in SC-004's three forms and its message gives the number form or the lookup",
+     "class": "within",
+     "why": "FR-007 and SC-004 as written."
+    },
+    {
+     "id": "D2",
+     "summary": "It runs at the push, once a batch, not in builder-checks; the fix-up pass answers its red",
+     "class": "within",
+     "why": "FR-007 asks that a check refuse and names no place; the reference is still refused and mended."
+    },
+    {
+     "id": "D3",
+     "summary": "It judges the reference, not the line: one the change took out anywhere pays for the same one put in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What was asked is refusing a NEW reference, and FR-007 already says a file that only moves adds no line. The same reference must have been taken out, so the number standing never grows, and T12 rewrites those left."
+    },
+    {
+     "id": "D4",
+     "summary": "It reads from its own first commit where that is later than the change's base",
+     "class": "within",
+     "why": "FR-007 judges lines added after the check stands."
+    },
+    {
+     "id": "D5",
+     "summary": "A line newly written in a closed feature or an archive is judged; what stood or moves there is not",
+     "class": "within",
+     "why": "FR-007's sentence on lines added under specs/."
+    },
+    {
+     "id": "D6a",
+     "summary": "docs/generated/ is excepted as captured output",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A command writes it and writes it again, so nothing there goes stale at a move; the text and code it is made from are judged."
+    },
+    {
+     "id": "D6b",
+     "summary": "The source attempts log is excepted as captured output",
+     "class": "within",
+     "why": "A command's log of past attempts is a historical record and captured output in FR-009's words."
+    },
+    {
+     "id": "D6c",
+     "summary": "A process decision's refs.json is excepted as captured output",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-009 names the process decisions' own references to features among those that become numbers, and lists what of a decision is left: history.md and measurements/, not refs.json. The GM asked that the reference assembly and its checks exclude specs/. If the command writes no such path the exception is idle; if it does, the exception hides what he asked to be taken out."
+    },
+    {
+     "id": "D7a",
+     "summary": "Any fixtures/ folder, and the files a test makes for itself, are excepted as fixtures",
+     "class": "within",
+     "why": "FR-009 leaves fixtures as written; a tree a test builds for itself is a fixture written in code and no move touches it."
+    },
+    {
+     "id": "D7b",
+     "summary": "So all of a test's code is left, its comments alone judged",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The reason given covers the files a test makes, not a test that opens a real feature of this repository by its path, which breaks when that feature moves: the thing the check is for. FR-007 excepts the tests of the lookup only, a limit this empties."
+    },
+    {
+     "id": "D8a",
+     "summary": "Quotation is read as quoting marks, a blockquote, a source block, or, in prose, straight quotes holding a space",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 leaves the GM's words in every source block and quotation; these are the marks such words stand in, and a quotation cannot be reworded."
+    },
+    {
+     "id": "D8b",
+     "summary": "Straight quotes holding a space count as a quotation with no limit to prose, so a string in code passes when it holds a space",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-009's exception is for the GM's words. In code straight quotes mark a string, so a new message or command such as \"no spec at specs/{}/spec.md\" would pass, a spelling of the pattern form SC-004 says is refused."
+    },
+    {
+     "id": "D9",
+     "summary": "Review records are plan-review.json and its archive, gm-review.jsonl, arbiter.jsonl and a Review history section",
+     "class": "within",
+     "why": "FR-009 names review records and Review history; these are they."
+    },
+    {
+     "id": "D10",
+     "summary": "The number form of a file in a feature is 498's spec.md, and the lookup reads it",
+     "class": "within",
+     "why": "FR-006: the feature's number and the file's name in it."
+    },
+    {
+     "id": "D11",
+     "summary": "The checks that asked for a path to the GM's words take the number form beside the path until T12",
+     "class": "within",
+     "why": "FR-006's lookup takes an old path, and FR-009 rewrites the old ones with the move."
+    },
+    {
+     "id": "D12",
+     "summary": "T09 goes before T21 and T22 land",
+     "class": "within",
+     "why": "The task line asks for T03, T04 and T05 only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T09 (a new reference by path is refused before the move makes the old ones numbers, FR-007)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The check reads added lines and refuses the three forms SC-004 searches for, naming the place and the number form (or the lookup, for a pattern)",
+     "class": "within",
+     "why": "FR-007 refuses a new reference in either form FR-009 names; SC-004 lists the same three searches."
+    },
+    {
+     "id": "D2",
+     "summary": "It runs at the push, once a batch, not in make builder-checks, and its red is answered by the fix-up pass",
+     "class": "within",
+     "why": "FR-007 does not say where the check stands; every added line is still judged before main."
+    },
+    {
+     "id": "D3",
+     "summary": "It judges the reference, not the line: one the change took out anywhere pays for the same one put in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-007 refuses a NEW reference and says a file that only moves adds no line; a reference moved or rewrapped is not new, and the count of old ones does not grow."
+    },
+    {
+     "id": "D4",
+     "summary": "It reads from its own first commit where that is later than the change's base",
+     "class": "within",
+     "why": "FR-007 judges a line added after the check stands."
+    },
+    {
+     "id": "D5",
+     "summary": "A line newly written in a closed feature or an archive is judged; what stood or moves there is not",
+     "class": "within",
+     "why": "FR-007's own sentence on lines added under specs/ and on files that only move."
+    },
+    {
+     "id": "D6a",
+     "summary": "docs/generated/ is excepted as captured output",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 leaves captured output as written; a command writes these files, so the reference is mended in its source, which is judged."
+    },
+    {
+     "id": "D6b",
+     "summary": "The source attempts log is excepted as captured output",
+     "class": "within",
+     "why": "A log a command writes of what it did is captured output, which FR-009 names."
+    },
+    {
+     "id": "D6c",
+     "summary": "A process decision's refs.json is judged as any file",
+     "class": "within",
+     "why": "FR-009 names the process decisions' own references to features among those that become numbers; this answers round 1's block."
+    },
+    {
+     "id": "D6d",
+     "summary": "The one refs.json entry left is a path the command copied from that decision's history.md or measurements/",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 leaves history.md and measurements/ as written, so the copy can be mended neither at its source nor by hand in a file the command rewrites. It reaches only an entry whose path stands in those two places, and FR-006's lookup still takes an old path by its number."
+    },
+    {
+     "id": "D7a",
+     "summary": "Fixtures: any fixtures/ folder, and the files a test makes for itself, whose features are made up",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 names fixtures. A made-up feature never moves, so a path to it cannot go stale, which is what the rule guards. As worded it covers only files a test makes with made-up features; a pattern over the real specs/ in a test's code is not one and stays judged."
+    },
+    {
+     "id": "D7b",
+     "summary": "A test's code that names a feature or a task this repository has is refused, and so is a comment of its that names any",
+     "class": "within",
+     "why": "This is FR-007 applied to test code and answers round 1's block, which was that all of a test's code was left."
+    },
+    {
+     "id": "D8a",
+     "summary": "Quotation: quoting marks, a blockquote, a source block, or, in a document or a comment alone, straight quotes holding a space",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 leaves the GM's words in every source block and quotation; a check cannot tell the speaker, and refusing would force his words to be altered. A path alone in quotes is still refused."
+    },
+    {
+     "id": "D8b",
+     "summary": "A string in code is never a quotation, with a space or without",
+     "class": "within",
+     "why": "It removes the gap round 1 blocked; a path in a code string is judged."
+    },
+    {
+     "id": "D9",
+     "summary": "A task or feature filed straight onto develop is judged with the next landing",
+     "class": "within",
+     "why": "FR-014 sends such filings directly onto develop with their checks run as today; the push reads all that main lacks, so no such line escapes, only the moment differs."
+    },
+    {
+     "id": "D10",
+     "summary": "Review records: plan-review.json and its archive, gm-review.jsonl, arbiter.jsonl, and a Review history section",
+     "class": "within",
+     "why": "FR-009 names review records and Review history; these are those files and nothing wider."
+    },
+    {
+     "id": "D11",
+     "summary": "A file in a feature is written 498's spec.md, and the lookup reads that form",
+     "class": "within",
+     "why": "FR-006: a file inside a feature by the feature's number and the file's name in it, found through one lookup."
+    },
+    {
+     "id": "D12",
+     "summary": "The older checks that asked for a path take the number form beside the path, and still read a path until T12 rewrites the old ones",
+     "class": "within",
+     "why": "Standing references are T12's to rewrite under FR-009; a new one by path is still refused by the new check."
+    },
+    {
+     "id": "D13",
+     "summary": "T09 goes ahead with T21 and T22 open, after T03, T04 and T05 and before T12",
+     "class": "within",
+     "why": "The task line waits for T05, after T03 and T04; only new references are judged."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T09 (a new reference by path is refused before the move makes the old ones numbers, FR-007)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T09@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T09's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T09"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (what writes the new paths is told to write numbers, before T09's check refuses them at every landing)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "page-session-rules.md is added to the places the task line names",
+     "class": "within",
+     "why": "Widens the guidance to sessions that do not load root CLAUDE.md; carries FR-006 to more writers and drops none of the places named."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the briefs of F520 and F521 are rewritten now; older research features' briefs keep their paths until the later rewrite",
+     "class": "within",
+     "why": "No template file exists, so the newest briefs are what gets copied. FR-007 judges new references alone and FR-009 turns the old ones into numbers with the move, so nothing asked for is dropped, only left to the step the spec gives it. A continuation copied from an older brief is covered by the page sessions' rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule gives the lookup command that prints a number's path, in the guidance and in the two shared.md files",
+     "class": "within",
+     "why": "FR-006's one lookup, put where the reader needs it; the reference itself stays a number."
+    },
+    {
+     "id": "D4",
+     "summary": "In the briefs shared.md is named as standing beside the brief, not as F520/briefs/shared.md",
+     "class": "within",
+     "why": "The GM's concern is a file path that breaks when a feature goes from open to closed. A sibling's bare name holds no feature path and moves with the brief, so it is no reference by path under FR-006 or FR-007."
+    },
+    {
+     "id": "D5",
+     "summary": "The builder's bullet adds no command for every builder; its checklist row is filled here and the row's verdict is asked for by the coordinating session afterwards",
+     "class": "within",
+     "why": "The task line sends the bullet to the checklist, and the plan keeps that judgment owed, with its owner named; the check at the landing still enforces FR-007."
+    },
+    {
+     "id": "D6",
+     "summary": "No code changes; the audit file records the day the guidance began, which its threshold counts from",
+     "class": "within",
+     "why": "The task is guidance alone; the check and lookup are other tasks'. The date narrows no requirement and exempts no reference from the check."
+    },
+    {
+     "id": "D7",
+     "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
+     "class": "within",
+     "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1188,6 +1852,82 @@
      "summary": "test-makefile-layout.sh's stub is fixed here",
      "class": "within",
      "why": "Repairs a suite this task relies on; narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T11": {
+   "section_sha256": "a7bd2f5cc376adeaf989de2c85b3b037365e21a0febb15735e0a82283aaffd96",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T11@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T11's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T09": {
+   "section_sha256": "c54c458e9e1833cc354c5bbc9dcad0d7fae0b199f8c99305b8fc7d413ead42af",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T09@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T09's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "43a09b0750f4cbac5601d6a848094267ef705988a2b736a6abd38fd4be47cf93",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "page-session-rules.md is added to the places the task line names",
+     "class": "within",
+     "why": "Widens the guidance to sessions that do not load root CLAUDE.md; carries FR-006 to more writers and drops none of the places named."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the briefs of F520 and F521 are rewritten now; older research features' briefs keep their paths until the later rewrite",
+     "class": "within",
+     "why": "No template file exists, so the newest briefs are what gets copied. FR-007 judges new references alone and FR-009 turns the old ones into numbers with the move, so nothing asked for is dropped, only left to the step the spec gives it. A continuation copied from an older brief is covered by the page sessions' rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule gives the lookup command that prints a number's path, in the guidance and in the two shared.md files",
+     "class": "within",
+     "why": "FR-006's one lookup, put where the reader needs it; the reference itself stays a number."
+    },
+    {
+     "id": "D4",
+     "summary": "In the briefs shared.md is named as standing beside the brief, not as F520/briefs/shared.md",
+     "class": "within",
+     "why": "The GM's concern is a file path that breaks when a feature goes from open to closed. A sibling's bare name holds no feature path and moves with the brief, so it is no reference by path under FR-006 or FR-007."
+    },
+    {
+     "id": "D5",
+     "summary": "The builder's bullet adds no command for every builder; its checklist row is filled here and the row's verdict is asked for by the coordinating session afterwards",
+     "class": "within",
+     "why": "The task line sends the bullet to the checklist, and the plan keeps that judgment owed, with its owner named; the check at the landing still enforces FR-007."
+    },
+    {
+     "id": "D6",
+     "summary": "No code changes; the audit file records the day the guidance began, which its threshold counts from",
+     "class": "within",
+     "why": "The task is guidance alone; the check and lookup are other tasks'. The date narrows no requirement and exempts no reference from the check."
+    },
+    {
+     "id": "D7",
+     "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
+     "class": "within",
+     "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
     }
    ],
    "verdict": "CLEAR"

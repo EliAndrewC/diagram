@@ -17,6 +17,8 @@
 // - Green on `staging`'s tip: a `recheck` line (`code` 0), and the repair is dropped in the batch's one end line, nothing ejected
 //   or filed. The batch ends with what landed, and its changes wait for `develop`'s next snapshot, which holds the fix. No batch
 //   forms again on the same snapshot ([`waits`]).
+// - A `test` or `cover` run stands on no kept green (`attribute::afresh`): a green says nothing of the machine, so a red of the host
+//   would be dropped as mended by the green its crate was kept at. `lint` and `format` read the tree alone and keep theirs.
 // - Red there, or a run that could not start: a `recheck` line with its code, and the red goes on as it stands.
 //
 // It is asked again just before a red is ejected or bisected, and once more at the end of a bisection, before its first red prefix
@@ -32,6 +34,7 @@ use serde_json::{json, Value};
 
 use super::super::seam::drive;
 use super::super::{features, git, in_tree, spec_of, HandIn, Lane, Redden};
+use crate::attribute::afresh::FRESH;
 use crate::log;
 
 mod step;
@@ -39,7 +42,9 @@ mod step;
 use step::{Desc, Do, OnTip, Outcome};
 
 // The lane log's event of a re-check.
-pub const EVENT: &str = "recheck";
+pub const EVENT: &str = crate::moot::RECHECK;
+// The steps whose run reads the machine, and so stands on no kept green.
+const OF_THE_HOST: [&str; 2] = ["test", "cover"];
 // The Makefile's target that runs one step over its crates.
 const TARGET: &str = "rust-recheck";
 // Each red unit's step, and the step that a run over its crates is.
@@ -89,16 +94,7 @@ fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
         let c = if at.is_dir() {
             p.clone()
         } else if at.is_file() {
-            Path::new(p)
-                .ancestors()
-                .skip(1)
-                .filter(|a| !a.as_os_str().is_empty())
-                .find(|a| {
-                    std::fs::read_to_string(tree.join(a).join("Cargo.toml"))
-                        .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
-                })?
-                .to_string_lossy()
-                .into_owned()
+            crate::place::package_of(tree, p)?
         } else {
             return None;
         };
@@ -292,18 +288,27 @@ fn run(
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", id),
     ];
-    let words = [
-        "--no-print-directory".to_owned(),
-        TARGET.to_owned(),
-        format!("STEP={step}"),
-        format!("CRATE={}", crates.join(" ")),
-    ];
+    let words = words(step, crates);
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     Ok(in_tree(tree, &words, &env)
         .stdout(Stdio::from(out))
         .stderr(Stdio::from(err))
         .status()
         .map_or(-1, |s| s.code().unwrap_or(-1)))
+}
+
+// `make`'s words for one `step` over `crates`.
+fn words(step: &str, crates: &[String]) -> Vec<String> {
+    let mut out = vec![
+        "--no-print-directory".to_owned(),
+        TARGET.to_owned(),
+        format!("STEP={step}"),
+        format!("CRATE={}", crates.join(" ")),
+    ];
+    if OF_THE_HOST.contains(&step) {
+        out.push(FRESH.to_owned());
+    }
+    out
 }
 
 #[cfg(test)]

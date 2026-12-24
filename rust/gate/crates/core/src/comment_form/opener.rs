@@ -1,6 +1,5 @@
-// WHICH FILES HAVE A COMMENT FORM, AND WHAT OPENS IT: the one table that a conversion's close-out (the plan crate's
-// `procedure/close/scope.rs` and `procedure/apply.rs`) and the comments-alone rule ([`super::only`]: `rust comments` and a
-// light tree's hand-in) both read. With a table each, a file could be in a conversion's scope for its `#` comment by the one
+// WHICH FILES HAVE A COMMENT FORM, AND WHAT OPENS IT: the one table that the plan crate's `procedure/apply.rs` and the comments-alone
+// rule ([`super::only`]: `rust comments`, a light tree's hand-in and a conversion's close-out) both read. With a table each, a file could be in a conversion's scope for its `#` comment by the one
 // and be code by the other, and a light tree could not hand it in.
 
 // Whether `text` opens with the `#!` line of a shell or Python, run by its path or through `env`.

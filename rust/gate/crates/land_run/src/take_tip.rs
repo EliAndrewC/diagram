@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::tests::has;
 
-// `scripts/take-tip.sh` itself, from the tree this crate is built in.
+// `scripts/take-tip.sh` itself, from the tree this crate is built in: the script is the code tested, over fixture trees.
 fn script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/take-tip.sh")
 }

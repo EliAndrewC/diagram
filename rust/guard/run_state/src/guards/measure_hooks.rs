@@ -16,6 +16,8 @@ use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_base::state::{field, session_file};
 use l7r_base::tool::ask_gate;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_tree_walk::tree::written::written;
+use l7r_tree_walk::tree::{realpath, walk};
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
 // A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
@@ -25,6 +27,11 @@ static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::n
         r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+// `FULL=` with a value, among a call's words or before its make; an empty one is the plain gate, as the Makefile reads it.
+static FULL: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
+    l7r_base::regex::build(r#"(?:^|\s)FULL=["']?[^\s"']"#).unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 pub const GUARD: Guard = Guard {
@@ -101,11 +108,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     if event.tool() != "Bash" {
         // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset
         // an engine edit resets the streak; a test edit does not - writing one test and re-measuring is the loop this stops
-        let fp = field(&ti, "file_path");
-        if !fp.contains("/tests/")
-            && fp.contains("l7r/")
-            && Path::new(fp).extension().is_some_and(|x| x == "py")
-        {
+        if is_engine(field(&ti, "file_path")) {
             reset(&s.streak);
         }
         return Vec::new();
@@ -135,23 +138,95 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
         reset(&s.streak);
         return Vec::new();
     }
-    let scan = Some(strip_quotes(&strip_heredocs(cmd)))
-        .filter(|c| !c.is_empty())
-        .unwrap_or_else(|| cmd.to_owned());
-    let has = |a: &str| scan.contains(a);
-    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
-    // the gate is a `make done` the command runs, not one a comment names nor `make done-precheck`; a dry run of it is none
-    let gate = l7r_base::make::invoked(cmd).iter().any(|t| t == "done");
-    if !DRY_RUN.is_match(&scan).unwrap_or(false) && gate {
-        if let Some(refused) = cadence(event, s, &log) {
+    // the same edit made from the shell; the walk is asked only where a streak stands and the command names such a file
+    let cwd = standing(event);
+    if count(&s.streak) > 0
+        && (cmd.contains(".rs") || cmd.contains("Cargo.toml"))
+        && written(cmd, &cwd.to_string_lossy(), &home())
+            .iter()
+            .any(|p| is_engine(p))
+    {
+        reset(&s.streak);
+    }
+    let gates = gates(cmd, &cwd);
+    for tree in gates.iter().filter_map(|g| g.tree.as_deref()) {
+        if let Some(refused) = cadence(tree, s, &log) {
             return vec![refused];
         }
     }
-    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
-    if has("done FULL=1") {
+    if gates.iter().any(|g| g.full) {
         return streak(event, s, &log);
     }
     Vec::new()
+}
+
+// Whether an edit of `path` makes the last figures stale: Rust source or a crate's manifest under `rust/`, whose every crate the gate
+// measures, and no test code.
+fn is_engine(path: &str) -> bool {
+    let Some((_, inside)) = path.split_once("/rust/") else {
+        return false;
+    };
+    let test = inside
+        .split('/')
+        .any(|part| part == "tests" || part == "tests.rs");
+    let source = Path::new(inside).extension().is_some_and(|x| x == "rs");
+    !test && (source || inside.ends_with("Cargo.toml"))
+}
+
+// Where the call's shell stands.
+fn standing(event: &Event) -> PathBuf {
+    Some(field(&event.input, "cwd"))
+        .filter(|c| !c.is_empty())
+        .map_or_else(
+            || std::env::current_dir().unwrap_or_default(),
+            PathBuf::from,
+        )
+}
+
+fn home() -> String {
+    l7r_base::env::opt("HOME").unwrap_or_default()
+}
+
+// One full gate a command runs: the directory it runs in, None where the command does not tell it, and whether it is `FULL=1`.
+struct Gate {
+    tree: Option<PathBuf>,
+    full: bool,
+}
+
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
+// The full gates `cmd` runs, each read by its own words: a `make done` it runs, not one a comment names nor `make done-precheck`, and
+// no dry run. The walk of the command finds each call and the directory its `cd`s and `-C`s put it in. A gate the walk does not open,
+// inside a `bash -c` string, is read from the whole command, where the shell stands.
+fn gates(cmd: &str, cwd: &Path) -> Vec<Gate> {
+    let runs_done = |text: &str| l7r_base::make::invoked(text).iter().any(|t| t == "done");
+    if !runs_done(cmd) {
+        return Vec::new();
+    }
+    let full = |text: &str| FULL.is_match(text).unwrap_or(false);
+    let calls: Vec<_> = walk(cmd, Some(&cwd.to_string_lossy()), "", &home())
+        .targets
+        .into_iter()
+        .filter(|t| !t.redirect && runs_done(&t.head))
+        .collect();
+    if calls.is_empty() {
+        let text = strip_heredocs(cmd);
+        if DRY_RUN.is_match(&text).unwrap_or(false) {
+            return Vec::new();
+        }
+        return vec![Gate {
+            tree: Some(cwd.to_path_buf()),
+            full: full(&text),
+        }];
+    }
+    calls
+        .into_iter()
+        .filter(|t| !DRY_RUN.is_match(&strip_quotes(&t.head)).unwrap_or(false))
+        .map(|t| Gate {
+            full: full(&t.whole),
+            // `make -C $X done` with an `$X` the walk does not know is placed in a directory `done`, which is none
+            tree: t.path.map(PathBuf::from).filter(|p| p.is_dir()),
+        })
+        .collect()
 }
 
 // The command, read from the input's last `"command"` key to the input's last quote. Every later field is read with it, so a `git
@@ -172,7 +247,10 @@ fn greedy_command(input: &Value) -> String {
         .map_or_else(String::new, |end| body[..end].to_owned())
 }
 
-// The last full gate's end, result and record, from the store of run records that `root`'s clone shares among its trees.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
+// The end, result and record of the last full gate that ran in the tree at `root`, from the store its clone's trees share: a record
+// names its tree (`l7r-gate log run`), and one that names none is no tree's. An `already-verified` record is an earlier verdict reused
+// with no run, so it is passed over.
 fn last_gate(root: &Path) -> Option<(i64, String, String)> {
     let months = std::fs::read_dir(l7r_records::records::log_dir(
         root,
@@ -180,6 +258,7 @@ fn last_gate(root: &Path) -> Option<(i64, String, String)> {
     ))
     .ok()?;
     let mut best: Option<(i64, String, String)> = None;
+    let own = realpath(root);
     for f in months
         .filter_map(Result::ok)
         .filter_map(|m| std::fs::read_dir(m.path()).ok())
@@ -197,7 +276,11 @@ fn last_gate(root: &Path) -> Option<(i64, String, String)> {
         let Some(start) = parse_utc(field(&r, "utc")) else {
             continue;
         };
-        if p.extension().is_some_and(|x| x == "json") && target == "done" {
+        if p.extension().is_some_and(|x| x == "json")
+            && target == "done"
+            && Path::new(field(&r, "tree")) == own
+            && field(&r, "result") != "already-verified"
+        {
             // the record's seconds, a number or a numeral
             let secs = r
                 .get("seconds")
@@ -267,15 +350,9 @@ fn tree_of(cwd: &Path) -> (PathBuf, PathBuf) {
 }
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
-// A full gate within the cadence of a green one, refused once a green run.
-fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
-    let cwd = Some(field(&event.input, "cwd"))
-        .filter(|c| !c.is_empty())
-        .map_or_else(
-            || std::env::current_dir().unwrap_or_default(),
-            PathBuf::from,
-        );
-    let (root, git) = tree_of(&cwd);
+// A full gate run in `at` within the cadence of its tree's green one, refused once a green run.
+fn cadence(at: &Path, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
+    let (root, git) = tree_of(at);
     let (end, result, id) = last_gate(&root)?;
     let age = s.now - end;
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
@@ -285,14 +362,14 @@ fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer>
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
     let marker = s.streak.with_extension("measures.cadence");
-    if result != "green"
-        || age >= s.cadence_s
-        || red > end
-        || std::fs::read_to_string(&marker).ok().as_deref() == Some(id.as_str())
-    {
+    // the green runs already refused for, one a line: a session may gate two trees by turns
+    let mut said = std::fs::read_to_string(&marker).unwrap_or_default();
+    if result != "green" || age >= s.cadence_s || red > end || said.lines().any(|l| l == id) {
         return None;
     }
-    let _ = std::fs::write(&marker, &id); // once per green run: re-issuing goes through
+    said.push_str(&id);
+    said.push('\n');
+    let _ = std::fs::write(&marker, said); // once per green run: re-issuing goes through
     log("blocked-cadence", "");
     Some(Answer::Refuse(format!(
         "BLOCKED (once): this tree's last full gate was GREEN {} min ago. Batch the expensive measurement; do not re-run it\n\

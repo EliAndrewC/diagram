@@ -1,4 +1,4 @@
-// The track stage's door (feature 444 T32): a row village's road from Python's gathered state.
+// The track stage's door to Python: a row village's road from the state Python gathered.
 //
 // Research:
 //     the door - NONE: plumbing, the road's inputs and its runs

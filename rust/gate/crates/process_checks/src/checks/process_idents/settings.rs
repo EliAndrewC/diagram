@@ -23,8 +23,8 @@
 // The baseline only shrinks. A line that the merge base's copy lacks is refused, unless the base's own tree already held that setting
 // uncited, with the same file, name and initializer: in that case this reader has changed, not the setting. A line whose setting now
 // cites or is gone is refused until `--prune` drops it. A listed setting moved to another file with its name and initializer unchanged,
-// or renamed in its file with its initializer unchanged, is carried by its old line, one for one. `--seed` writes the list only where
-// there is none.
+// or renamed in its file with its initializer unchanged, is carried by its old line, one for one, the longest-standing first
+// ([`carried`]). `--seed` writes the list only where there is none.
 //
 // The value match: an `ident.json` value whose `at` names a setting (`<file>:<NAME>`, or `<file>:<NAME>#<n>` for the n-th numeric
 // literal of several, from 1, in reading order) is refused where that literal differs from its `value`, or where `at` gives no `#<n>`
@@ -455,6 +455,28 @@ pub(super) fn read(root: &Path) -> Vec<Setting> {
     each(&paths, read).into_iter().flatten().collect()
 }
 
+// Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.
+pub(super) fn judged_from(path: &str) -> bool {
+    path == BASELINE || read_here(path)
+}
+
+// The settings of the files that `ident`'s values name, for a run that judges its values and no baseline.
+pub(super) fn named_by(root: &Path, ident: &str) -> Vec<Setting> {
+    let path = root.join(DIR).join(ident).join("ident.json");
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default())
+        .unwrap_or_default();
+    let files: BTreeSet<&str> = (v["values"].as_array().into_iter().flatten())
+        .filter_map(|value| Some(value["at"].as_str()?.split_once(':')?.0))
+        .filter(|file| settings_file(file))
+        .collect();
+    let mut out = Vec::new();
+    for file in files {
+        let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+        of_file(file, &text, &mut out);
+    }
+    out
+}
+
 // Whether `path` is a file whose settings and exits are read: no test file.
 pub(super) fn read_here(path: &str) -> bool {
     if Path::new(path).extension().is_some_and(|e| e == "rs") {
@@ -533,8 +555,14 @@ fn stood_at(root: &Path, base: &str, key: &Key) -> bool {
 }
 
 // What the baseline carries: (each uncited setting's index it carries, each baseline line it uses). A line carries its own key, then
-// one setting moved (same name and initializer) or renamed in its file (same file and initializer), one for one.
-fn carried(found: &[Setting], listed: &[Key]) -> (BTreeSet<usize>, BTreeSet<Key>) {
+// one setting moved (same name and initializer) or renamed in its file (same file and initializer), one for one. Where more settings
+// could take the lines than there are lines, the longest-standing take them (`since`, asked only then), so that the one refused is the
+// new one: in reading order alone, a new uncited setting took the line of one moved long before and that one was refused in its place.
+fn carried(
+    found: &[Setting],
+    listed: &[Key],
+    since: &dyn Fn(&Setting) -> u64,
+) -> (BTreeSet<usize>, BTreeSet<Key>) {
     let keys: BTreeSet<Key> = found.iter().map(Setting::key).collect();
     let mut used: BTreeSet<Key> = BTreeSet::new();
     let mut ok = BTreeSet::new();
@@ -545,28 +573,71 @@ fn carried(found: &[Setting], listed: &[Key]) -> (BTreeSet<usize>, BTreeSet<Key>
             used.insert(s.key());
         }
     }
-    let mut spare: Vec<&Key> = listed.iter().filter(|k| !keys.contains(*k)).collect();
-    let left: Vec<usize> = (0..found.len())
+    let spare: Vec<&Key> = listed.iter().filter(|k| !keys.contains(*k)).collect();
+    let mut left: Vec<usize> = (0..found.len())
         .filter(|n| !found[*n].cited && !ok.contains(n))
+        .filter(|n| spare.iter().any(|k| moved(&found[*n], k)))
         .collect();
-    for n in left {
-        let s = &found[n];
-        let pair = spare
-            .iter()
-            .position(|(file, name, init)| *init == s.init && (*file == s.file || *name == s.name));
-        if let Some(p) = pair {
-            used.insert(spare.remove(p).clone());
-            ok.insert(n);
-        }
+    let mut pairs = paired(found, &left, &spare);
+    if pairs.len() < left.len() {
+        left.sort_by_cached_key(|n| since(&found[*n]));
+        pairs = paired(found, &left, &spare);
+    }
+    for (n, key) in pairs {
+        used.insert(key.clone());
+        ok.insert(n);
     }
     (ok, used)
+}
+
+// Whether `key` could be the line of `s` before it moved to another file, or was renamed in its own.
+fn moved(s: &Setting, (file, name, init): &Key) -> bool {
+    *init == s.init && (*file == s.file || *name == s.name)
+}
+
+// Each setting of `left`, in its order, with the first line of `spare` it could have moved from that none before it took.
+fn paired<'a>(found: &[Setting], left: &[usize], spare: &[&'a Key]) -> Vec<(usize, &'a Key)> {
+    let mut spare = spare.to_vec();
+    left.iter()
+        .filter_map(|n| {
+            let at = spare.iter().position(|k| moved(&found[*n], k))?;
+            Some((*n, spare.remove(at)))
+        })
+        .collect()
+}
+
+// When `s` came to its file, in seconds: the oldest commit that changed how often the file holds it. One no commit holds is the newest.
+// `--follow` is not asked, since it reads a new file like an older one as its copy, and would date a new setting by the older's; so one
+// in a renamed file is dated by the rename.
+fn since(root: &Path, s: &Setting) -> u64 {
+    let name = s.name.rsplit('.').next().unwrap_or_default();
+    let item = if s.kind == "rust" {
+        format!("(const|static)( mut)? +{name} *:")
+    } else {
+        format!("(^|[^A-Z0-9_]){name}([^A-Z0-9_]|$)")
+    };
+    let pick = format!("-S{item}");
+    let args = [
+        "log",
+        "--format=%ct",
+        "--pickaxe-regex",
+        &pick,
+        "--",
+        &s.file,
+    ];
+    let oldest = git_text(root, &args);
+    oldest
+        .lines()
+        .last()
+        .and_then(|l| l.trim().parse().ok())
+        .unwrap_or(u64::MAX)
 }
 
 // The settings rule's refusals over `found`, the baseline at `root` read.
 pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) {
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
     let listed: Vec<Key> = rows(&text);
-    let (ok, used) = carried(found, &listed);
+    let (ok, used) = carried(found, &listed, &|s| since(root, s));
     for (_, s) in found
         .iter()
         .enumerate()
@@ -628,7 +699,7 @@ pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
             .collect::<String>(),
         (false, None) => return Ok(format!("no {BASELINE} to prune")),
         (false, Some(have)) => {
-            let (_, used) = carried(&found, &rows(&have));
+            let (_, used) = carried(&found, &rows(&have), &|s| since(root, s));
             // every kept line's text stays as it stands, never re-serialized, so a prune changes no line it keeps; the checklist rule's
             // lines are kept whole, since they are its to prune
             have.lines()

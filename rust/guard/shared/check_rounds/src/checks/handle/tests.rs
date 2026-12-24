@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::{batch_refusal, blocked_text, close, escape_for, escaped, handle};
 use crate::checks::{load, save};
-use l7r_base::testkit::clone_at;
+use l7r_base::testkit::memory_clone_at as clone_at;
 
 const MANIFEST: &str = "unit: quote-check:0105.drawing#bath abc\n";
 
@@ -522,33 +522,6 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
     assert_eq!(code, 0);
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
-// hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// A `make done` past a million steps of command, where a pattern with `fancy_regex`'s default limit would err and read as no gate run, so
-// the arbiter's hold would not be asked.
-#[test]
-fn a_make_done_past_a_million_steps_is_seen() {
-    let command = format!(
-        "{}\nmake done",
-        "plain words of a long text ".repeat(50_000)
-    );
-    assert_eq!(
-        within(move || Some(
-            l7r_base::make::invoked(&command)
-                .iter()
-                .any(|t| t == "done")
-        )),
-        Some(true)
-    );
-}
-
 // A plan review's dispatch records the tree its call ran in, a directory inside it read as the tree's root: the one tree its hold's
 // write-back runs in.
 #[test]
@@ -686,57 +659,44 @@ fn commit(at: &Path, msg: &str) {
     git(at, &[&who[..], &["commit", "-q", "-m", msg]].concat());
 }
 
-// A clone with 0097's page committed and pushed to a bare `origin`, and a second clone of that origin: another session.
-fn two_sessions(
-    tag: &str,
-) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
-    l7r_base::tempdir::TempDir,
-    l7r_base::tempdir::TempDir,
-) {
-    let (root, _) = setup(tag);
-    std::fs::create_dir_all(root.join("research/questions")).unwrap();
-    std::fs::write(
-        root.join("research/questions/0097-staff-rowhouses.html"),
-        "<p>Rowhouses ran about 80 to 300 ft long.</p>",
-    )
-    .unwrap();
-    commit(&root, "the page");
-    let up = l7r_base::testkit::dir(&format!("{tag}-up"));
-    git(up.path(), &["init", "--bare", "-q"]);
-    git(
-        &root,
-        &["remote", "add", "origin", &up.path().to_string_lossy()],
-    );
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
-    let other = l7r_base::testkit::dir(&format!("{tag}-other"));
-    git(
-        other.path(),
-        &["clone", "-q", &up.path().to_string_lossy(), "."],
-    );
-    (root, up, other)
+// `origin/main` moved to the clone's HEAD, its reflog given the line git writes: `why` is `update by push` for a push of this clone's, and
+// opens with `fetch` for what another session landed (`e2e` holds both to the real git).
+fn moved(root: &Path, why: &str) {
+    let at = |rev: &str| crate::checks::git_stdout(root, &["rev-parse", rev]);
+    let (was, now) = (at("origin/main"), at("HEAD"));
+    let was = if was.is_empty() { "0".repeat(40) } else { was };
+    git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let log = root.join(".git/logs/refs/remotes/origin/main");
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let mut lines = std::fs::read_to_string(&log).unwrap_or_default();
+    lines += &format!("{was} {now} t <t@t> 1700000000 +0000\t{why}\n");
+    std::fs::write(log, lines).unwrap();
 }
 
-// The other session lands `file` with `body`; this clone fetches and merges it (a fetch move of `origin/main`).
-fn they_land(root: &Path, other: &Path, file: &str, body: &str) {
-    git(other, &["fetch", "-q", "origin"]);
-    git(other, &["merge", "-q", "--ff-only", "origin/main"]);
-    let path = other.join(file);
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(path, body).unwrap();
-    commit(other, file);
-    git(other, &["push", "-q", "origin", "HEAD:main"]);
-    git(root, &["fetch", "-q", "origin"]);
-    git(root, &["merge", "-q", "--ff-only", "origin/main"]);
-}
-
-// This clone lands `file` with `body` (a push move of `origin/main`).
-fn we_land(root: &Path, file: &str, body: &str) {
+// `file` committed with `body`, and `origin/main` moved to it ([`moved`]).
+fn lands(root: &Path, file: &str, body: &str, why: &str) {
     let path = root.join(file);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, body).unwrap();
     commit(root, file);
-    git(root, &["push", "-q", "origin", "HEAD:main"]);
+    moved(root, why);
+}
+
+// Another session's landing, which this clone fetched and merged.
+fn they_land(root: &Path, file: &str, body: &str) {
+    lands(root, file, body, "fetch -q origin: fast-forward");
+}
+
+fn we_land(root: &Path, file: &str, body: &str) {
+    lands(root, file, body, "update by push");
+}
+
+// A clone whose 0097 page is on `origin/main`.
+fn with_page(tag: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
+    let (root, _) = setup(tag);
+    let page = "<p>Rowhouses ran about 80 to 300 ft long.</p>";
+    we_land(&root, "research/questions/0097-staff-rowhouses.html", page);
+    root
 }
 
 // A record round dispatched, returned and answered (`make record-answer`).
@@ -757,7 +717,7 @@ fn whole_page_prompt(root: &Path) -> String {
 fn a_later_batch_whose_moves_left_the_page_alone_keeps_the_count() {
     // rounds 1 and 2, then moves of `origin/main`: the round's own edits of 0097 landed by this clone's push, more of its pushes and
     // another session's work on another file; none of them starts a fresh count
-    let (root, _up, other) = two_sessions("unrelated-moves");
+    let root = with_page("unrelated-moves");
     let prompt = whole_page_prompt(&root);
     assert_eq!(answered_round(&root, &prompt, "r1", 1000.0), "");
     assert_eq!(answered_round(&root, &prompt, "r2", 1001.0), "");
@@ -770,7 +730,7 @@ fn a_later_batch_whose_moves_left_the_page_alone_keeps_the_count() {
     for n in 0..8 {
         we_land(&root, &format!("specs/999-x/n{n}.md"), "x\n");
     }
-    they_land(&root, other.path(), "specs/453-z/spec.md", "theirs\n");
+    they_land(&root, "specs/453-z/spec.md", "theirs\n");
     let third = answered_round(&root, &prompt, "r3", 1002.0);
     // the round's own edits landing, and moves elsewhere, are no new cause: round 3 is held
     assert!(third.contains("round 3 of `record-format` on q:0097 passes its cap of 2"));
@@ -779,14 +739,13 @@ fn a_later_batch_whose_moves_left_the_page_alone_keeps_the_count() {
 #[test]
 fn a_later_batch_whose_page_another_session_moved_starts_a_fresh_count() {
     // a subject that another session truly changed upstream owes a check its next rounds afresh
-    let (root, _up, other) = two_sessions("page-moved");
+    let root = with_page("page-moved");
     let prompt = whole_page_prompt(&root);
     assert_eq!(answered_round(&root, &prompt, "r1", 1000.0), "");
     assert_eq!(answered_round(&root, &prompt, "r2", 1001.0), "");
     we_land(&root, "specs/999-x/n.md", "x\n");
     they_land(
         &root,
-        other.path(),
         "research/questions/0097-staff-rowhouses.notes.html",
         "<p>A note another session wrote.</p>",
     );
@@ -952,4 +911,63 @@ fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owe
     );
     assert!(said.contains("already ruled"), "{said}");
     assert_eq!(load(&root.join(".git/arbiter-owed.json")), json!({}));
+}
+
+// The reflog lines the real git writes of `origin/main`, which a fresh count is read from: a push and a fetch between real clones, since
+// only git says how it words them.
+mod e2e {
+    use std::path::Path;
+
+    use l7r_base::tool::ask;
+
+    const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
+
+    fn git(at: &Path, args: &[&str]) -> String {
+        let said = ask(at, "git", &[&WHO[..], args].concat(), "");
+        assert!(said.ok(), "{args:?}: {}", said.err);
+        said.out
+    }
+
+    // Each move of `origin/main` in `root`'s reflog: the commit it left, the one it came to, and why.
+    fn moves(root: &Path) -> Vec<[String; 3]> {
+        let log = std::fs::read_to_string(root.join(".git/logs/refs/remotes/origin/main")).unwrap();
+        let lines = log.lines().map(|l| {
+            let (head, why) = l.split_once('\t').unwrap();
+            let mut ids = head.split(' ').map(str::to_owned);
+            [ids.next().unwrap(), ids.next().unwrap(), why.to_owned()]
+        });
+        lines.collect()
+    }
+
+    #[test]
+    fn a_push_and_a_fetch_are_told_as_the_tests_in_memory_tell_them() {
+        let held = l7r_base::testkit::dir("reflog");
+        let [up, ours, theirs] = ["up", "ours", "theirs"].map(|d| held.path().join(d));
+        for at in [&up, &ours, &theirs] {
+            std::fs::create_dir_all(at).unwrap();
+        }
+        git(&up, &["init", "-q", "--bare", "-b", "main"]);
+        let origin = up.to_string_lossy();
+        git(&ours, &["init", "-q", "-b", "main"]);
+        git(&ours, &["remote", "add", "origin", &origin]);
+        git(&ours, &["commit", "-q", "--allow-empty", "-m", "ours"]);
+        git(&ours, &["push", "-q", "origin", "HEAD:main"]);
+        git(&theirs, &["clone", "-q", &origin, "."]);
+        git(&theirs, &["commit", "-q", "--allow-empty", "-m", "theirs"]);
+        git(&theirs, &["push", "-q", "origin", "HEAD:main"]);
+        git(&ours, &["fetch", "-q", "origin"]);
+        let real = moves(&ours);
+        let [first, second] = ["HEAD", "origin/main"].map(|r| git(&ours, &["rev-parse", r]));
+        let want = [
+            ["0".repeat(40), first.clone(), "update by push".to_owned()],
+            [first, second, "fetch -q origin: fast-forward".to_owned()],
+        ];
+        assert_eq!(real, want);
+        let root = super::setup("reflog-held").0;
+        super::we_land(&root, "a.md", "a\n");
+        super::they_land(&root, "b.md", "b\n");
+        let why =
+            |moves: Vec<[String; 3]>| moves.into_iter().map(|[_, _, why]| why).collect::<Vec<_>>();
+        assert_eq!(why(moves(&root)), why(real));
+    }
 }

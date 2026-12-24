@@ -4,15 +4,22 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use super::fails;
 use crate::tool::Said;
 
 // Files by their path from the top, each with its text.
 pub(super) type Tree = BTreeMap<String, String>;
 
+// A path's text at the merge base, on the stopped side and on the incoming one, none where that side holds no such file.
+pub(super) type Stages = [Option<String>; 3];
+
 #[derive(Clone)]
 pub(super) struct Commit {
     pub id: String,
     pub parents: Vec<String>,
+    // its commit time, in seconds
+    pub when: u64,
+    pub message: String,
     pub tree: Tree,
 }
 
@@ -27,6 +34,8 @@ pub(super) struct Repo {
     // the branch HEAD names, or the commit it is detached at
     pub head: String,
     pub index: Tree,
+    // the paths a stopped merge left unmerged, which `index` does not hold
+    pub stages: BTreeMap<String, Stages>,
 }
 
 // A command's words sorted: its flags, the rest, and what stands past a `--`.
@@ -114,14 +123,15 @@ fn read(dir: &Path, prefix: &str, out: &mut Tree) {
 
 // The options of `sub` answered here as git answers them. Any other stops the test, so a guard's new question is never answered as an
 // older one.
-fn known(sub: &str) -> &'static [&'static str] {
-    match sub {
+pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
+    Some(match sub {
         "rev-parse" => &[
             "--absolute-git-dir",
             "--git-common-dir",
             "--git-dir",
             "--git-path",
             "--path-format=absolute",
+            "--quiet",
             "--show-toplevel",
             "--verify",
             "-q",
@@ -129,10 +139,12 @@ fn known(sub: &str) -> &'static [&'static str] {
         "diff" => &[
             "--cached",
             "--diff-filter=D",
+            "--diff-filter=U",
             "--name-only",
             "--name-status",
             "--no-color",
             "--no-ext-diff",
+            "--numstat",
             "-M",
             "-U0",
             "-z",
@@ -145,19 +157,40 @@ fn known(sub: &str) -> &'static [&'static str] {
             "--untracked-files=normal",
             "-z",
         ],
-        "cat-file" => &["-e"],
+        "cat-file" => &["--batch", "-e"],
         "ls-tree" => &["--full-tree", "--name-only", "-r", "-z"],
         "merge-base" => &["--is-ancestor"],
-        "ls-files" => &["--exclude-standard", "--others", "-s", "-z"],
+        "ls-files" => &["--exclude-standard", "--others", "-s", "-u", "-z"],
         "add" => &["--dry-run", "--ignore-missing", "-A", "-u"],
-        "commit" => &["--allow-empty", "-am", "-m", "-q", "-qam", "-qm"],
+        "commit" => &[
+            "--allow-empty",
+            "--no-edit",
+            "-am",
+            "-m",
+            "-q",
+            "-qam",
+            "-qm",
+        ],
         "update-ref" => &["-d"],
         "rm" => &["--cached", "-q"],
-        "checkout" => &["--detach", "-q"],
+        "checkout" => &["--detach", "--ours", "--theirs", "-b", "-q"],
+        "log" => &[
+            "--format=%H%x00%B%x1e",
+            "--format=%ct",
+            "--format=@%ct",
+            "--ignore-missing",
+            "--name-only",
+            "--no-walk=unsorted",
+            "-1",
+        ],
+        "merge" => &["--abort", "--no-edit", "-q"],
+        "worktree" => &["--force", "--porcelain"],
         "reset" => &["--hard", "-q"],
         "restore" => &["--staged"],
-        _ => &[],
-    }
+        "show" => &["--format=%ct", "-s"],
+        "branch" | "config" | "hash-object" | "mv" | "symbolic-ref" => &[],
+        _ => return None,
+    })
 }
 
 impl Repo {
@@ -170,6 +203,7 @@ impl Repo {
             refs: BTreeMap::new(),
             head: "refs/heads/main".to_owned(),
             index: Tree::new(),
+            stages: BTreeMap::new(),
         }
     }
 
@@ -177,15 +211,31 @@ impl Repo {
     pub fn git(&mut self, from: &str, words: &[&str]) -> Said {
         let (sub, args) = words.split_first().unwrap();
         let w = Words::of(args);
-        let strange = w.flags.iter().find(|f| !known(sub).contains(*f));
-        if let Some(flag) = strange {
+        let Some(options) = known(sub) else {
+            panic!("the test's git in memory does not know `git {words:?}`");
+        };
+        // every commit here is made as the test runs, so `log`'s window holds them all
+        let strange = |f: &&&str| !options.contains(*f) && !f.starts_with("--since=");
+        if let Some(flag) = w.flags.iter().find(strange) {
             panic!("the test's git in memory does not know `{flag}` of `git {words:?}`");
+        }
+        let lock = self.own.join("index.lock");
+        let writes = [
+            "add", "checkout", "commit", "merge", "mv", "reset", "restore", "rm",
+        ];
+        if writes.contains(sub) && lock.exists() {
+            return Said {
+                err: format!("fatal: Unable to create '{}': File exists.", lock.display()),
+                ..fails(128)
+            };
         }
         match *sub {
             "rev-parse" => self.rev_parse(from, args),
             "diff" => self.diff(from, &w),
             "status" => self.status(from, &w),
-            "show" => self.show(w.free[0]),
+            "show" if !w.has("-s") => self.show(w.free[0]),
+            "log" if w.has("--no-walk=unsorted") => self.messages(&w),
+            "show" | "log" => self.log(&w),
             "cat-file" => self.cat_file(&w),
             "ls-tree" => self.ls_tree(&w),
             "merge-base" => self.merge_base(&w),
@@ -195,12 +245,23 @@ impl Repo {
             "commit" => self.commit(from, args),
             "update-ref" => self.update_ref(&w),
             "symbolic-ref" => self.point_head(w.free[1]),
-            "rm" => self.unstage(from, &w.free),
+            "rm" if w.has("--cached") => self.unstage(from, &w.free),
+            "rm" => self.remove(from, &w),
+            "mv" => self.rename(from, w.paths[0], w.paths[1]),
+            "branch" => self.branch(w.free[0], w.free.get(1).unwrap_or(&"HEAD")),
+            "merge" if w.has("--abort") => self.merge_abort(),
+            "merge" => self.merge(w.free[0]),
+            // the author and the like, which nothing here reads
+            "config" => fails(0),
             "checkout" => self.checkout(from, &w),
             "reset" => self.reset_hard(),
             "restore" => self.restore_staged(from, &w.free),
-            _ => panic!("the test's git in memory does not know `git {words:?}`"),
+            _ => unreachable!("`known` names `{sub}`"),
         }
+    }
+
+    fn holds(&self, path: &str) -> bool {
+        self.index.contains_key(path) || self.stages.contains_key(path)
     }
 
     // The files on disk git would list: each tracked one, and each that `.gitignore` does not name.
@@ -209,16 +270,14 @@ impl Repo {
         read(&self.top, "", &mut all);
         let rules = all.get(".gitignore").cloned().unwrap_or_default();
         let ignored: BTreeSet<&str> = rules.lines().map(|l| l.trim_end_matches('/')).collect();
-        all.retain(|p, _| {
-            self.index.contains_key(p) || !p.split('/').any(|part| ignored.contains(part))
-        });
+        all.retain(|p, _| self.holds(p) || !p.split('/').any(|part| ignored.contains(part)));
         all
     }
 
     // The tracked files as they stand on disk.
     pub fn tracked(&self) -> Tree {
         let mut work = self.work();
-        work.retain(|p, _| self.index.contains_key(p));
+        work.retain(|p, _| self.holds(p));
         work
     }
 
@@ -246,10 +305,17 @@ impl Repo {
             .map_or_else(Tree::new, |c| c.tree.clone())
     }
 
-    // The text at `<rev>:<path>`, a rev of nothing the index.
+    // The text at `<rev>:<path>`, `:<path>` in the index, or `:<n>:<path>` at an unmerged path's stage.
     pub fn blob(&self, spec: &str) -> Option<String> {
         let (rev, path) = spec.split_once(':')?;
         if rev.is_empty() {
+            if let Some(("0", path)) = path.split_once(':') {
+                return self.index.get(path).cloned();
+            }
+            if let Some((stage @ ("1" | "2" | "3"), path)) = path.split_once(':') {
+                let at = stage.parse::<usize>().unwrap() - 1;
+                return self.stages.get(path)?[at].clone();
+            }
             return self.index.get(path).cloned();
         }
         self.commit_of(rev)?.tree.get(path).cloned()

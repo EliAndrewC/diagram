@@ -3,7 +3,7 @@
 
 You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, the opening and the parts below of "diagram#63, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`; your handoff is `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/qb-handoff.md`.
+**FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, the opening and the parts below of "diagram#63, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`; your handoff is `F521/briefs/qb-handoff.md`.
 
 **What is asked.** Each part and each figure gets its verdict, in the region order given, by period, place, grade and kind. Every question names what is empty:
 
@@ -17,7 +17,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 
-**Your pass** (leads, not citations), in `specs/521-money-brokers-rewards-farm-inputs-and-animals/passes/`, saved by session P2 in this tree: `b-watch-1-rewards.md`, `b-watch-4-informal-helpers.md` (with their `b` parts), and `b-watch-5-searches-and-leads.md`: its "Traps" above all, and its ranked sources, which are the order you take them in. Where one of these files is missing, say so in the handoff and run its question's pass yourself, by shared.md's section 5.
+**Your pass** (leads, not citations), in `F521/passes/`, saved by session P2 in this tree: `b-watch-1-rewards.md`, `b-watch-4-informal-helpers.md` (with their `b` parts), and `b-watch-5-searches-and-leads.md`: its "Traps" above all, and its ranked sources, which are the order you take them in. Where one of these files is missing, say so in the handoff and run its question's pass yourself, by shared.md's section 5.
 
 **What other questions hold**, by file, never repeated:
 

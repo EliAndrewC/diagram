@@ -48,6 +48,10 @@ const TOPS: [&str; 11] = [
     ".tooling/",
 ];
 
+// The dated measurements, written once and cited from then on: a line that names one names no file to edit. 25 tasks of feature 491
+// citing one census were held back by the one of them in a tree (2026-12-24).
+const CITED: &str = "docs/records/measurements";
+
 // The most crates a Rust name may widen to (a GUESS, a knob): a file name such as `lib.rs` or `tests.rs` stands in dozens of
 // crates and says nothing of where the work is, so it names none.
 pub const MOST: usize = 3;
@@ -278,6 +282,9 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         let word = bare(word);
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');
+        if word.starts_with(CITED) {
+            continue;
+        }
         let found = if TOPS
             .iter()
             .any(|t| word.len() > t.len() && word.starts_with(t))

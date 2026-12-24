@@ -1,19 +1,37 @@
 {
   "label": "CONVENTION",
+  "summary": "A feature's spec is independently reviewed before it is built, and its work does not ship without that review",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "refusals of a spec that was reviewed, or `REVIEW_GATE_OK` escapes citing a spec (make guard-log GUARD=review-gate), above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a feature found built with no verdict on its spec"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "scripts/gates/review-gate.sh refuses at push time work whose spec was not reviewed"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/arbiter/src/arbiter.rs's spec_owes says whether a spec owes its verdict"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's review-gate entries, live and archived, counted by event and rule whole and over the last 50 landed tasks, the escapes split by whether the reason cites a spec, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "why": "how the arbiter's rulings, asks and fixes are recorded and read (ROUND_ARBITER_RULES_AT_TRIPWIRE's); of this card only spec_owes is read there, asserted by arbiter/tests.rs::a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/",
+      "why": "how the arbiter's rulings, asks and fixes are recorded and read (ROUND_ARBITER_RULES_AT_TRIPWIRE's); of this card only spec_owes is read there, asserted by arbiter/tests.rs::a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it"
+    }
+  ]
 }

@@ -9,6 +9,7 @@
 use std::path::Path;
 
 use l7r_gate_land_base::branches::{self, Swap, STAGING};
+use l7r_gate_land_carry::carry::relaid;
 
 use super::{conflicts, git, scratch, stands, Ended, TRIES};
 
@@ -261,11 +262,18 @@ fn act(clone: &Path, carry: &Carry, call: Call, between: &dyn Fn()) -> Outcome {
     match call {
         Call::Tip => Outcome::Tip(branches::tip(clone, STAGING)),
         Call::Narrow { tip } => {
-            let (delta, left) = stands::narrowed(clone, &tip, carry.delta);
-            Outcome::Narrowed(delta, left)
+            // a delta cut before the features moved is laid as the tip has them
+            match relaid::onto(clone, carry.delta, &tip) {
+                Ok(laid) => {
+                    let (delta, left) = stands::narrowed(clone, &tip, &laid);
+                    Outcome::Narrowed(delta, left)
+                }
+                Err(why) => Outcome::Tip(Err(why)),
+            }
         }
         Call::Merge { tip, delta } => {
-            let base = format!("--merge-base={}^", carry.delta);
+            // a narrowed or a relaid delta stands on the parent it was made on
+            let base = format!("--merge-base={delta}^");
             let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, &tip, &delta]);
             Outcome::Merged(rc, out)
         }

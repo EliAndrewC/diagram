@@ -212,7 +212,7 @@ pub(super) fn decide(tool: &str, input: &Value, root: &str, cwd: &Path) -> Value
     let fix = rebuild(&rel);
     if tool == "Write" {
         return refused("write-to-assembled-page", &rel, &dir, &format!(
-            "{rel} is ASSEMBLED from {dir}/ and is never written by hand - the next `make record` would overwrite it, and the fragments a session and every checking agent read would still say the old thing. A whole-file write cannot be routed to a fragment: edit the fragments, then run `{fix}` at the repository root."
+            "{rel} is ASSEMBLED from {dir}/ and is never written by hand - the next `make record` would overwrite it. A whole-file write cannot be routed to a fragment: edit the fragments, then run `{fix}` at the repository root."
         ));
     }
     let old = py_str(input.get("old_string"));
@@ -231,7 +231,7 @@ pub(super) fn decide(tool: &str, input: &Value, root: &str, cwd: &Path) -> Value
         ));
     }
     refused("text-in-several-fragments", &rel, &dir, &format!(
-        "{rel} is ASSEMBLED from {dir}/, and the text this edit replaces stands in {} fragments:\n  {}\nThe guard will not choose between them - aim the edit at the one you mean.",
+        "{rel} is ASSEMBLED from {dir}/, and the text this edit replaces stands in {} fragments:\n  {}\nEdit the one you mean.",
         holders.len(),
         holders.join("\n  ")
     ))

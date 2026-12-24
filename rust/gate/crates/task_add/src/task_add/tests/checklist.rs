@@ -34,7 +34,7 @@ fn filed(title: &str, env: &[(&str, &str)], section: &str) -> (crate::Reply, Str
     if !section.is_empty() {
         args.extend(["--section", section]);
     }
-    let said = super::super::cli_kind_with(&words(&args), &root, title, &env_of(env));
+    let said = super::cli_no_priority(&words(&args), &root, title, &env_of(env));
     let read = |f: &str| std::fs::read_to_string(root.join("specs/9001-x").join(f)).unwrap();
     (said, read("tasks.md"), read("plan.md"))
 }

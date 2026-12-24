@@ -3,7 +3,8 @@
 
 use super::*;
 use l7r_base::tempdir::TempDir;
-use l7r_base::tool::ask;
+
+mod e2e;
 
 const OPEN_SPEC: &str = "# A\n\n**Status**: Open\n";
 const DONE_SPEC: &str = "# A\n\n**Status**: Withdrawn\n";
@@ -33,7 +34,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
             "x",
         ],
     ] {
-        assert!(ask(&d, "git", words, "").ok());
+        assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), words).ok());
     }
     d
 }
@@ -185,6 +186,20 @@ fn a_number_found_twice_or_nowhere_is_said_and_a_name_tells_two_apart() {
     );
     let three = one(vec![1, 2, 3], at, "task S1", ToString::to_string);
     assert_eq!(miss(three), "task S1 is found 3 times: 1, 2, 3");
+}
+
+#[test]
+fn a_file_in_a_feature_is_named_by_its_number() {
+    let want = Word::Feature {
+        key: "498".to_owned(),
+        file: "spec.md".to_owned(),
+    };
+    assert_eq!(word("F498/spec.md"), Some(want));
+    let path = super::path(At::Tree(&flat()), "F498/spec.md").unwrap();
+    let (dir, name) = path.rsplit_once('/').unwrap();
+    assert!(dir.starts_with("specs/498-") && name == "spec.md");
+    assert_eq!(super::in_numbered("Fx/spec.md"), None);
+    assert_eq!(super::in_numbered("F498/"), None);
 }
 
 #[test]
@@ -472,28 +487,6 @@ fn a_path_is_read_by_its_own_words() {
     );
     assert_eq!(inside("/c/specs/scratch/a.md"), Some(("scratch", "a.md")));
     assert_eq!(inside("/c/myspecs/498-x/a.md"), None);
-}
-
-#[test]
-fn the_pathspecs_take_a_file_of_every_feature_and_none_deeper() {
-    let d = repo(
-        "pathspecs",
-        &[
-            ("specs/1-a/tasks.md", "x"),
-            ("specs/1-a/fixture/tasks.md", "x"),
-            ("specs/open/features/2-b/tasks.md", "x"),
-            ("specs/closed/features/3-c/tasks.md", "x"),
-        ],
-    );
-    let specs = pathspecs("tasks.md");
-    let words: Vec<&str> = std::iter::once("ls-files")
-        .chain(specs.iter().map(String::as_str))
-        .collect();
-    let found = ask(&d, "git", &words, "").out;
-    let want =
-        "specs/1-a/tasks.md\nspecs/closed/features/3-c/tasks.md\nspecs/open/features/2-b/tasks.md";
-    assert_eq!(found, want);
-    assert_eq!(old_path("1-a", "tasks.md"), "specs/1-a/tasks.md");
 }
 
 #[test]

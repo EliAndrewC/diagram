@@ -23,12 +23,14 @@ pub use l7r_gate_measure_session::measure::{
     event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review, reads,
     review_yield, stepback_bundle, tool_yield, turn_time, wave_report,
 };
-// The reports of task and gate time, and the sampler, are a crate of their own too, so that no one crate's test build passes 1 GB
-// of compiler memory.
+// The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
+// hand-in that and `measure_usage`.
 use l7r_gate_core::measure::time_kind;
-pub use l7r_gate_measure_time::measure::{
-    events, feature_report, figures, lean, prompt_head, regressions, sampler, spent, task_phases,
-    task_time, usage_log, where_time,
+pub use l7r_gate_measure_sampler::measure::sampler;
+pub use l7r_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
+pub use l7r_gate_measure_usage::measure::usage_log;
+pub use l7r_gate_measure_where::measure::{
+    events, feature_report, lean, regressions, task_phases, where_time,
 };
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;

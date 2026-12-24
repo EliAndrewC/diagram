@@ -209,7 +209,7 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
 
 // `tree` checked out at `to` after its filing, where its HEAD still stands at `head` ([`super::under`]). It is a plain checkout, which
 // carries uncommitted work that `to` does not change. Returns none where the clone moved, else a note. Where the checkout stops, the
-// clone is left at `head` and the note names the files that stop it (`l7r_lane::behind`), the filing that takes them where they are the
+// clone is left at `head` and the note names the files that stop it (`l7r_paths::behind`), the filing that takes them where they are the
 // session's own records, and the checkout to run once another writer's are committed; without those names the clone can stand behind
 // unnoticed. Nothing is laid on another writer's files: [`super::carried`] is for the pages tree alone, where no session runs.
 pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<String>, String> {
@@ -220,12 +220,12 @@ pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<St
     if rc == 0 {
         return Ok(None);
     }
-    let files = l7r_lane::behind::stopping(tree, to);
+    let files = l7r_paths::behind::stopping(tree, to);
     let filing = (!files.is_empty()).then(|| {
         format!(
             " - the files that hold it: {}; the session's own records, file them now, which moves it: {};",
             files.join(", "),
-            l7r_lane::behind::command(&files)
+            l7r_paths::behind::command(&files)
         )
     });
     let filing = filing.unwrap_or_default();

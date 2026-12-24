@@ -10,8 +10,8 @@
 //   (`cargo_call`), so the run then finds it fresh. Nothing is run and no result is kept: a kept result is a real run's alone. The
 //   counting build (`test-counters`) is not warmed. A coverage build is warmed only on a fix-up's handout (`--cover`), whose first
 //   `make crate-checks` would otherwise compile dozens of crates cold: each moved crate's, after the test builds, in its family's cover
-//   directory with the coverage run's own words (`cover::warm_words`). The tree's own `l7r-gate` is built too, after the test builds
-//   (`prewarm/tool.rs`).
+//   directory with the coverage run's own words (`cover::warm_words`). No tool is
+//   built: a builder's tree runs a kept one (`tools_kept_any`, `scripts/hooks/lib/tool-source.sh`).
 // - IT KEEPS THE SMALL LANE'S KEYS. A passing build keeps the key a wide build of the checks keeps (`kept/alone.rs`'s `keeping`), told
 //   as the checks tell it - the test build by the binary key's words (`binary_args`) - so that a builder's first test build after a
 //   handout is told alone and never waits for a wide slot. Then, after every test build, EACH PASS OF EACH CRATE'S LINT (`lint.rs`'s
@@ -23,7 +23,7 @@
 //   where one is free at that instant (`slot::free_now`) and a second is free beside it (`slot::spare`), with a compiler token free for
 //   it too, and never waits in the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record,
 //   `runlock::cmds`; the pre-warm joins none) has the test builds and lint passes from there, and ends the pre-warm unless a coverage
-//   build (below) or the `l7r-gate` build is left. Its ceiling ends it too. With no slot spare it starts nothing more until two are
+//   build (below) is left. Its ceiling ends it too. With no slot spare it starts nothing more until two are
 //   free, and with one slot on the machine it never builds. While a build on the critical path waits for a slot (`critical-wait` held)
 //   it starts none, and the one in flight it kills (the exception below).
 // - A FIX-UP'S COVERAGE BUILDS GO ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST. A coverage build has its own cover
@@ -96,7 +96,6 @@ mod said;
 mod stranded;
 #[cfg(test)]
 mod tests;
-mod tool;
 mod warm;
 
 pub(super) use said::said_of;
@@ -214,14 +213,12 @@ pub(super) fn kill_targets(pid: u32) -> [l7r_base::signal::Target; 2] {
     [Target::Group(pid), Target::Process(pid)]
 }
 
-// One build the pre-warm asks of a crate: its test build, its coverage build (a fix-up's), one pass of its lint (its words), or the
-// tree's own `l7r-gate` in the tool profile (`tool.rs`).
+// One build the pre-warm asks of a crate: its test build, its coverage build (a fix-up's), or one pass of its lint (its words).
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Job {
     Test,
     Cover,
     Lint(&'static [&'static str]),
-    Tool,
 }
 
 impl Job {
@@ -231,7 +228,6 @@ impl Job {
             Self::Test => "its test build".to_owned(),
             Self::Cover => "its coverage build".to_owned(),
             Self::Lint(_) => format!("its lint pass {}", words[2..].join(" ")),
-            Self::Tool => "its l7r-gate build (the tool profile)".to_owned(),
         }
     }
 
@@ -244,17 +240,16 @@ impl Job {
                 words.iter().map(|w| (*w).to_owned()).collect(),
                 &lint::STRICT,
             ),
-            Self::Tool => (tool::WORDS.map(str::to_owned).to_vec(), &[]),
         }
     }
 
     // Its telling, as the checks tell the same build - a coverage build none, as its run tells none (`cover.rs`'s `build` takes its
-    // slot by `around_as`), and the `l7r-gate` build none. (Outside a repository, where the checks tell nothing, no commit
+    // slot by `around_as`). (Outside a repository, where the checks tell nothing, no commit
     // moved any crate, so nothing is asked.)
     fn told(self, world: &World, manifest: &Path, kept: &Kept) -> Told {
         match self {
             Self::Test => Told::of(world, "test", manifest, kept, &binary_args("test")),
-            Self::Cover | Self::Tool => Told::wide(),
+            Self::Cover => Told::wide(),
             Self::Lint(words) => lint::told(world, words, manifest, kept),
         }
     }
@@ -296,12 +291,10 @@ fn real_run(world: &World, knobs: &Knobs) -> Run {
     }
 }
 
-// Whether the run at work takes `job` from the pre-warm: any run a test build or lint pass, only a coverage run a coverage build, and
-// none the `l7r-gate` build, which no run of the checks compiles.
+// Whether the run at work takes `job` from the pre-warm: any run a test build or lint pass, only a coverage run a coverage build.
 fn takes(run: Run, job: Job) -> bool {
     match run {
         Run::Idle => false,
-        _ if job == Job::Tool => false,
         Run::Other => job != Job::Cover,
         Run::Cover => true,
     }
@@ -375,9 +368,6 @@ fn build(
     (hold, token): Spare,
     until: Instant,
 ) -> End {
-    if job == Job::Tool {
-        return tool::build(world, manifest, knobs, (hold, token), until);
-    }
     let (mut words, after) = job.words(world, manifest);
     // counted, as the checks' own builds are (`phase::compiled`): cargo's JSON on stdout, written to a file of this pre-warm's and read
     // once cargo has ended, since a pipe strands cargo when its reader goes; the format moves no fingerprint, so the run after it still
@@ -486,8 +476,8 @@ impl Cut {
     }
 }
 
-// The jobs of a pre-warm over `crates`, in order: the coverage builds of the gate's red crates (`red`), each crate's test build, the
-// tree's `l7r-gate`, each of `covers`' coverage build (a fix-up's handout, counted from their own base), then each crate's lint passes
+// The jobs of a pre-warm over `crates`, in order: the coverage builds of the gate's red crates (`red`), each crate's test build,
+// each of `covers`' coverage build (a fix-up's handout, counted from their own base), then each crate's lint passes
 // unless `LINT` is 0. The red crates' coverage builds come first because they are the ones a fix-up's `make crate-checks` surely asks,
 // and cold they take minutes, while the builder's own first run soon makes the test builds itself. The other coverage builds come
 // before the lint because a lint pass is serial and takes seconds.
@@ -498,8 +488,6 @@ fn jobs(
 ) -> VecDeque<(PathBuf, Job)> {
     let mut todo: VecDeque<(PathBuf, Job)> = red.iter().map(|m| (m.clone(), Job::Cover)).collect();
     todo.extend(crates.iter().map(|m| (m.clone(), Job::Test)));
-    // the tree's own `l7r-gate` after the test builds, where the tree has its launcher
-    todo.extend(tool::asked(world).map(|m| (m, Job::Tool)));
     todo.extend(
         covers
             .iter()
@@ -623,13 +611,11 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             );
             continue;
         }
-        // the `l7r-gate` build moves neither base: the launcher asks its own freshness at every pre-warm
         match job {
             Job::Cover => green_covers &= end.code == 0,
-            Job::Tool => {}
             _ => green &= end.code == 0,
         }
-        if end.code == 0 && job != Job::Tool {
+        if end.code == 0 {
             warm.built(world, &manifest, job, &head);
         }
         todo.pop_front();
@@ -691,10 +677,7 @@ fn advance(
     (green, covers_green): (bool, bool),
     warm: &warm::Warm,
 ) {
-    let left = |cover: bool| {
-        todo.iter()
-            .any(|(_, j)| *j != Job::Tool && (*j == Job::Cover) == cover)
-    };
+    let left = |cover: bool| todo.iter().any(|(_, j)| (*j == Job::Cover) == cover);
     let advanced = !left(false) && green && !head.is_empty();
     let covers_advanced = covers_green && !left(true) && !head.is_empty();
     if advanced {
@@ -716,9 +699,8 @@ enum Next {
 }
 
 // Asked before each build: whether the tree moved on from `head`, a real run of the checks started in it, or its ceiling `until`
-// passed, each with the line it ends on, `todo` named as left. A coverage run takes every build but the `l7r-gate`'s, and ends it where
-// it took a coverage build or nothing is left. A test or lint run takes the test builds and lint passes (into `handed`), and ends it
-// only where nothing else is left, since no such run makes a coverage build or the `l7r-gate`.
+// passed, each with the line it ends on, `todo` named as left. A coverage run takes every build, and ends it. A test or lint run takes the test builds and lint passes (into `handed`), and ends it
+// only where nothing else is left, since no such run makes a coverage build.
 fn stop_before(
     world: &World,
     knobs: &Knobs,

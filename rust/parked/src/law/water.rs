@@ -1,8 +1,6 @@
-// The lane law's water (feature 444 T30): a run crosses each brook at most once, only at a crossing place, square to the brook
-// and to a drawn channel, and only where a deck seats - grown along the way until its corners clear the whole course, skewed
-// toward square where growth alone cannot, landing dry, and admitted by what stands (`law_water.py` `off_ford_at`,
-// `oblique_at`, `off_square`; `city/bridges.py` `crossing_deck`, `seat_deck`, `_deck_corners_clear`, `_lands_dry`,
-// `undeckable_at`, `deck_admitted`; `settle/shapes.py` `_crossing_fault`).
+// The lane law's water: a run crosses each brook at most once, only at a crossing place, square to the brook and to a drawn
+// channel, and only where a deck seats - grown along the way until its corners clear the whole course, skewed toward square where
+// growth alone cannot, landing dry, and clear of what a deck may not stand on.
 //
 // Research:
 //     crossings - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html: `_crossing_fault`
@@ -172,8 +170,8 @@ pub fn crossing_deck(
 }
 
 impl Waters {
-    // The boxes of the brooks, the channels and the crossed courses, each course's points read once: every rule asked of a run read
-    // them afresh (12 million points at 40, the work-budget run of 2026-11-05).
+    // The boxes of the brooks, the channels and the crossed courses, each course's points read once: every rule asked of every run
+    // wants them, and reading the points afresh each time comes to millions of points on a large map.
     fn courses(&self, tests: &mut Counts) -> &[Vec<Box4>; 3] {
         self.boxes.get_or_init(|| {
             let mut boxed = |cs: &mut dyn Iterator<Item = &Vec<Pt>>| {
@@ -208,8 +206,8 @@ impl Waters {
     // Is there a crossing of the run where no deck seats or what stands refuses one?
     #[must_use]
     pub fn undeckable(&self, run: &[Pt], width: f64, tests: &mut Counts) -> bool {
-        // ...each course asked only where its box meets the run's (every run segment against every crossed course's every segment was
-        // 7 million tests at 40, the work-budget run of 2026-11-05)
+        // each course is asked only where its box meets the run's: every segment of every run against every segment of every course
+        // comes to millions of tests on a large map
         let bx = poly_box(run);
         let boxes = self.courses(tests)[2].clone();
         tests.add("pt_test@undeckable", (run.len() + boxes.len()) as u64);
@@ -265,7 +263,7 @@ impl Waters {
             .chain(&self.channels)
             .zip(brooks.iter().chain(&channels))
             .any(|(course, cb)| {
-                // its segments asked of the run's only where the boxes meet - counted as asked
+                // a course's segments are asked only where its box meets the run's, and counted only then
                 !(rb.2 < cb.0 || cb.2 < rb.0 || rb.3 < cb.1 || cb.3 < rb.1)
                     && {
                         crate::counts::note(

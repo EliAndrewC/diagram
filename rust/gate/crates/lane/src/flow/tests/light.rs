@@ -1,17 +1,74 @@
 // A light task listed beside a full Rust set is the runner's next pick, in a light tree made for it, and is held back by the light count
-// alone; at a light count of 0 the full Rust set ends the walk.
+// alone; at a light count of 0 the full Rust set ends the walk. These cases ask the runner's pick alone, no outcome of git's, so they
+// stand on the described repository (`l7r_gate_task_tree::told`), which a test beside it holds to git.
+
+use std::path::PathBuf;
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_queue::builder_queue::Verdict;
 
-use super::{World, FEATURE};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_task_tree::told::{self, Told};
+use l7r_lane::tiers;
+
+use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS};
+
+// The flow's world described: its feature with `lines` added to its tasks on `staging` and `develop`, 900 T01 holding a pool tree.
+pub(super) struct World {
+    _told: Told,
+    pub root: PathBuf,
+    pub common: PathBuf,
+}
+
+pub(super) fn world(tag: &str, lines: &str) -> World {
+    let (told, coordinator) = told::layout_world(tag);
+    let common = l7r_base::layout::common_dir(&coordinator).unwrap();
+    let root = common.parent().unwrap().to_path_buf();
+    put(
+        &coordinator,
+        &format!("{SPEC}/tasks.md"),
+        &format!("{TASKS}{lines}"),
+    );
+    put(&coordinator, &format!("{SPEC}/plan.md"), PLAN);
+    put(&coordinator, &format!("{SPEC}/spec.md"), SPEC_MD);
+    git(&coordinator, &["add", "-A"]);
+    git(&coordinator, &["commit", "-qm", "the flow's start"]);
+    for r in [STAGING, DEVELOP] {
+        git(&coordinator, &["update-ref", r, "HEAD"]);
+    }
+    let by = tiers::By {
+        why: "the flow test hands in onto staging",
+        who: "t",
+        utc: "2026-12-13T00:00:00Z",
+    };
+    tiers::set(&tiers::clone_of(&common), tiers::HAND_IN_BASE, "staged", by).unwrap();
+    let tree = root.join(l7r_base::layout::WORKTREES).join("t01");
+    let at = tree.to_string_lossy().into_owned();
+    git(
+        &coordinator,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    let mut trees = builder_pool::read_all(&common);
+    trees.push(Tree {
+        tree,
+        feature: FEATURE.to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    });
+    builder_pool::write(&common, &trees).unwrap();
+    World {
+        _told: told,
+        root,
+        common,
+    }
+}
 
 #[test]
 fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
-    let w = World::new("flow-light");
-    w.file_tasks(&|text| {
-        format!("{text}- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n")
-    });
+    let w = world(
+        "flow-light",
+        "- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n",
+    );
     let names = [("900 T08".to_owned(), None), ("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
@@ -41,8 +98,10 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
 // A light task turned back at its hand-in is the runner's next pick for a RUST tree, no longer for a light one.
 #[test]
 fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
-    let w = World::new("flow-light-back");
-    w.file_tasks(&|text| format!("{text}- [ ] T09 [kind: docs/tooling] a guide\n"));
+    let w = world(
+        "flow-light-back",
+        "- [ ] T09 [kind: docs/tooling] a guide\n",
+    );
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
@@ -71,10 +130,7 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
 // below a task the runner holds back, its brief refused, carries the ground its brief is asked for.
 #[test]
 fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
-    let w = World::new("flow-light-ground");
-    w.file_tasks(&|text| {
-        format!("{text}- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n- [ ] T10 [kind: docs/tooling] a second guide\n")
-    });
+    let w = world("flow-light-ground", "- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n- [ ] T10 [kind: docs/tooling] a second guide\n");
     let names = ["900 T08", "900 T09", "900 T10"].map(|n| (n.to_owned(), None));
     let run = ("the run", "2026-12-20T08:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();

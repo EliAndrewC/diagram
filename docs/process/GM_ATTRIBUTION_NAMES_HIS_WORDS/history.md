@@ -23,3 +23,11 @@
 - **Reopens**: 503 T63 and T91, which change the list of records.
 - **Measurements**: the attributions still unbacked
   - `2026-12-22T22-18-38Z`: none; the baseline is empty
+
+## A pointer by the feature's number (2026-12-23, 498 T09)
+
+- **Weighed**: a pointer to a feature's file by its path alone, against its number too, since a path breaks when the feature moves and the
+  push refuses a new one (498 FR-007).
+- **Taken**: `record_named` takes `F498/request.md` as it takes the path; the record must still exist, and which files hold his words is
+  unchanged.
+- **Reopens**: 498 T12, which makes the paths written before into numbers.

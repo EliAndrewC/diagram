@@ -11,7 +11,9 @@
 // 6. Else the first of these that applies:
 //    - a red that `staging`'s tip no longer has by now, asked only where the batch has made no re-check at the tip `staging` has
 //      now (`recheck`'s own rule);
-//    - a red placed on changes: they are ejected (`red::placed`);
+//    - a red placed on changes: they are ejected (`red::placed`). Where a run of crates or hook suites answers any of its units,
+//      `origin/main` alone is asked first (`red::base`), for each change apart: the units the base is red in too are taken off, the
+//      changes left with a unit are ejected, and where none is left the batch ends with main's repair, no change blamed;
 //    - a red review's changes: they are ejected first (`review::first_out`);
 //    - a red on content that no change of the batch wrote ends it, where `develop` is past its snapshot (`unowned::foreign`);
 //    - a red that names no unit (cargo could not load the workspace, a preflight refused) is never split: one repair on the whole
@@ -21,11 +23,13 @@
 // The bisection's own readings are decided here too: what a prefix's landing says of it ([`prefix`]) and what the first red prefix
 // comes to ([`found`]).
 
+use std::path::Path;
+
 use super::super::super::fixup::{self, Fix};
 use super::super::super::unowned::foreign;
 use super::super::super::{flaky, Attempt, HandIn, Lane, Redden};
 use super::super::{recheck, review};
-use super::{bisect, placed, reform, whole, Out, Snap};
+use super::{base, bisect, placed, reform, whole, Out, Snap};
 use crate::attribute::Verdict;
 use crate::run::seam::{drive, Action};
 
@@ -41,10 +45,11 @@ pub(in crate::run) struct Desc {
 }
 
 // Where a red stands once read: the record's placement (`Verdict::Placed`), none where it places it on no change or several, and a
-// red review's changes (`review::first_out`).
+// red review's changes (`review::first_out`). `asks` says whether a run of crates or suites answers any placed unit.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Placement {
     pub placed: Option<On>,
+    pub asks: bool,
     pub review: On,
 }
 
@@ -58,6 +63,12 @@ pub(in crate::run) enum Do {
     Recheck,
     Fixup,
     Unblamed,
+    // the tree brought to `origin/main`
+    Base,
+    // the base at `main` asked for the `units` placed on one change
+    Ask { main: String, units: Vec<String> },
+    // main's repair over `units`, the base red in every placed unit
+    Main { main: String, units: Vec<String> },
     Eject(On),
     // a red on content no change of the batch wrote, `develop` past its snapshot
     Foreign,
@@ -80,6 +91,12 @@ pub(in crate::run) enum Outcome {
     Fixup { owed: bool, at: Placement },
     // the line of a red the fix-up fixed
     Unblamed(Option<String>),
+    // `origin/main`'s tip
+    Base(String),
+    // the units of the change asked of that the base is red in too
+    Asked(Vec<String>),
+    // the batch's end line of main's repair
+    Main(String),
     // the line of a red no bisection can place, its batch to re-form
     Foreign(Option<String>),
     // the batch's end line of the one repair a red that names no unit files
@@ -114,7 +131,9 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Recheck(Some(line))
         | Outcome::Unblamed(Some(line))
         | Outcome::Foreign(Some(line))
+        | Outcome::Main(line)
         | Outcome::Whole(line) => Action::End(Fin::Said(line.clone())),
+        Outcome::Base(_) | Outcome::Asked(_) => Action::Do(of_the_base(outs)),
         // a search by halves cannot find a fault that no change holds alone, and a red that names no unit points at no change
         Outcome::Foreign(None) if desc.unnamed => Action::Do(Do::Whole),
         Outcome::Foreign(None) => Action::Do(Do::Bisect),
@@ -143,19 +162,56 @@ fn placement(outs: &[Outcome]) -> Placement {
 // Step 6: the placed changes ejected; else a red review's first; else the red on no change's content asked, ahead of the bisection.
 fn ejection(at: Placement) -> Do {
     match at.placed {
+        Some(_) if at.asks => Do::Base,
         Some(on) => Do::Eject(on),
         None if !at.review.is_empty() => Do::Eject(at.review),
         None => Do::Foreign,
     }
 }
 
-// THE READER of a red's placement (`r` as a call left it).
-fn placement_of(r: &Redden) -> Placement {
+// The next call once the tree stands at `origin/main`: each placed change asked of in turn, then what is left of them ejected, or
+// main's repair where nothing is.
+fn of_the_base(outs: &[Outcome]) -> Do {
+    let on = placement(outs).placed.unwrap_or_default();
+    let mut main = String::new();
+    let mut had: Vec<&Vec<String>> = Vec::new();
+    for o in outs {
+        match o {
+            Outcome::Base(tip) => main.clone_from(tip),
+            Outcome::Asked(units) => had.push(units),
+            _ => {}
+        }
+    }
+    if let Some((_, units)) = on.get(had.len()) {
+        let units = units.clone();
+        return Do::Ask { main, units };
+    }
+    let left = |((i, units), base): (&(usize, Vec<String>), &&Vec<String>)| {
+        let units: Vec<String> = units
+            .iter()
+            .filter(|u| !base.contains(u))
+            .cloned()
+            .collect();
+        (!units.is_empty()).then_some((*i, units))
+    };
+    let left: On = on.iter().zip(&had).filter_map(left).collect();
+    if left.is_empty() {
+        let units = had.into_iter().flatten().cloned().collect();
+        return Do::Main { main, units };
+    }
+    Do::Eject(left)
+}
+
+// THE READER of a red's placement (`r` as a call left it), its crates looked for in `tree`.
+fn placement_of(r: &Redden, tree: &Path) -> Placement {
+    let placed = match &r.verdict {
+        Verdict::Placed(on) => Some(on.clone()),
+        _ => None,
+    };
+    let asked = |(_, units): &(usize, Vec<String>)| !base::answered(r, units, tree).is_empty();
     Placement {
-        placed: match &r.verdict {
-            Verdict::Placed(on) => Some(on.clone()),
-            _ => None,
-        },
+        asks: placed.iter().flatten().any(asked),
+        placed,
         review: review::first_out(r),
     }
 }
@@ -208,12 +264,17 @@ pub(super) fn act(
             let owed = fixup::owed(l, s.id, s.tree, set, r, false, fix)?;
             Outcome::Fixup {
                 owed,
-                at: placement_of(r),
+                at: placement_of(r, s.tree),
             }
         }
         Do::Unblamed => {
             Outcome::Unblamed(fixup::fixed::unblamed(l, s.id, s.d, &r.units, &r.attempt))
         }
+        Do::Base => Outcome::Base(base::brought(l, s)?),
+        Do::Ask { main, units } => {
+            Outcome::Asked(base::asked(l, s, set, r, (&main, &units), runs)?)
+        }
+        Do::Main { main, units } => Outcome::Main(base::filed(l, s, set, r, (&main, &units))?),
         Do::Eject(on) => Outcome::Out(placed(l, s, set, r, &on, "red")?),
         Do::Foreign => Outcome::Foreign(foreign::ended(l, (s.id, s.d), s.tree, r)?),
         Do::Whole => Outcome::Whole(whole(l, s, set, r)?),

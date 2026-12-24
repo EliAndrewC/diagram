@@ -1,36 +1,20 @@
-# interactive/classes/ - the feature-class vocabulary, one class per kind of thing on the map
+# `interactive/classes/` - how a kind of thing on the map is written up
 
-**A MODAL'S TEXT IS ITS OWN FILE** (feature 319, plan D12, GM 2026-10-03: *"I believe that feature 189's reasoning has
+The kinds themselves are in `rust/gate/crates/registry/src/kinds.rs`, by family: a hamlet's (`HAMLET`) are homestead, greenery, fields,
+water and ways, and dike-pond; a building or compound map's (`SHEET`) are grounds, office, household, particulars and shrine. A kind is
+added, renamed or rekeyed there: its class name, and its `key`, which is the tag on the ink and the CSS token. The order there is the
+registry's order, and a comment there is for whoever changes the kind next and reaches no page.
+
+**A modal's text is its own file** (GM 2026-10-03: *"I believe that feature 189's reasoning has
 been superseded by the fact that we now cross-reference our implementation with our research"*):
-`../assets/modals/hamlet/<slug of the key>.md` (a sheet's kinds: `../assets/modals/sheet/`; a title-card choice's:
-`../assets/modals/choice/`), in the About form (below). The class keeps `key` - what the engine stamps on the ink - and its
-`#` comments; `about::feature` reads the file (`about::modal_rel`). A test holds that every kind has its file and no file is an orphan (`rust/gate/crates/registry/src/kinds/tests.rs` since feature 449 T149; the Python
-`tests/interactive/test_about_form.py` that held it went with feature 449 T78). A modal-file edit owes
-`make page-check`, not the gate (the parent `interactive/CLAUDE.md` has the page check).
-
-**THE REGISTRY IS RUST** (feature 449 T149, the round arbiter's `ask:449-phase4-slices` Q5; the Python classes, `_base.py`,
-`../conditions.py` and `../choices.py` deleted by feature 449 T158): `rust/gate/crates/registry/src/kinds.rs` lists every family and
-kind (class name, key, order) and is what the modal checks, the entry-drift report, the entry-headings check and `make open-questions`
-read; `about.rs` holds `_base.py`'s parser, `conditions.rs` and `choices.rs` the rest. A kind is added, renamed or rekeyed there. The
-families below keep the Python module names the registry still uses (`Family::module`).
-
-| module | holds |
-|---|---|
-| `_base.py` (now `about.rs`) | the machinery: `FeatureClass` (what the page reads), `slug`, the not-highlighted rulings, the `Kind` base class, `parse_explanation` (the modal text's parser), `install_siblings` |
-| `homestead.py` | farmhouse, storage shed, byre, threshing yard, garden, privy, wood shed, manure heap, bath room, hen coop, household shrine, persimmon |
-| `greenery.py` | homestead bamboo, shared bamboo grove, windbreak, copse, woodland commons, scrub and rough grazing, marsh |
-| `fields.py` | paddy, wet paddy, bund, bund beans, millet, buckwheat, barley, soy, fallow |
-| `water_and_ways.py` | stream, irrigation ditch, drainage ditch, pond, field pond, field rock, field grave, village lane, footbridge, well, notice board |
-| `dikepond.py` | fish pond, mulberry dike, fruit dike, tea dike, pig sty, fry pond, manure pit, sluice gate, perimeter dike |
-| `siblings.py` | the pair texts ("how the farmhouse differs from the storage shed"), string constants because the page renders sibling LINKS, not these texts (spec 189 D4) |
-| (the order) | the families in the spec's FR-007 order, `kinds.rs`'s `HAMLET` |
+`../assets/modals/hamlet/<slug of the key>.md`, a sheet's kind in `../assets/modals/sheet/`, a title-card choice's in
+`../assets/modals/choice/`. A test holds that every kind has its file and no file is left over
+(`rust/gate/crates/registry/src/kinds/tests.rs`). An edit owes `make page-check` and no gate ([`../CLAUDE.md`](../CLAUDE.md)).
 
 ## Writing an entry
 
-**What a modal SAYS is governed by `docs/guidance/maps/modals.md`** (feature 319): the reader, the tabs (About / Guesses / Depiction /
-References), the questions each kind's About answers, where a guess, a deviation and a convention go, and which questions the
-References tab lists. A kind particular to one sheet or to the setting follows `docs/guidance/maps/modals-particular.md`. The checks that hold
-them are `modal-form` and `modal-research`, owed by a modal whose prose or `Entry:` changed.
+What a modal says is governed by `docs/guidance/maps/modals.md`, and for a kind particular to one sheet or to the setting by
+`docs/guidance/maps/modals-particular.md`. `make record-owed` names the checks a changed modal owes.
 
 ```text
 About: A hen coop sheltered a farming household's chickens at night. ...
@@ -49,26 +33,20 @@ Entry: research/questions/0045-chickens-and-chicken-coops.html, ...
 Drawing: research/questions/0045-chickens-and-chicken-coops.drawing.html
 ```
 
-- Each tag at the start of a line. `About:` is required (a blank line between paragraphs); `Guesses:` (`- ` bullets),
-  `Depiction:` (paragraphs) and `Drawing:` (the "how our maps draw it" pages, in the form `Entry:` takes) are optional.
-  Wrapped lines join with one space. A missing text or a missing required tag fails at IMPORT, naming the class.
-- The DATA tags, each one line (feature 207: a repointed entry is a page-content edit, not an engine change): `Name:` (the
-  modal's heading), `Covers:` (which manifest features the class draws), `Sources:` (keys in `research/sources/`, or
-  `not recorded`), `Entry:` (the research questions the text was written FROM, in the form `sources.py` parses - the
-  References tab), and an optional `Form: particular`.
-- **No class-level label** (feature 319): the classification is per statement - a guess is a Guesses bullet, a deviation is
-  said in About where it applies, a convention on the Depiction tab (`docs/guidance/maps/modals.md` M11-M13). `What:`, `Why:`, `Note:`,
-  `Caveat:` and `Label:` are refused by name: don't let the parser forget them, because an unrecognized `Why:` line would
-  silently join the About paragraph above it.
-- ONE class attribute stays: `key` - the tag the engine writes on the ink and the CSS token. It is code:
-  changing it changes what the engine emits, so it re-keys the gate, as it should.
-- The sibling texts are `../assets/siblings.json` and the page's fixed phrases and rulings record
-  `../assets/page-text.json` (`_base.py` loads them via `../content.py`).
-- Definition order within a module, and the module order in `__init__.py`, is `CLASSES`'s order.
-- Comments (`#`) above a class are for the next developer and never reach the page.
+`rust/gate/crates/registry/src/about.rs` reads it, each tag at the start of a line, and refuses a file by name:
 
-The 51 entries were converted by script from the old `_DEFS` tuple (feature 189); `tests/fixtures/classes_before_189.json`
-holds the old fields, and `test_classes_docstrings.py` still proves `name`, `covers` and the sibling texts equal it.
+- **Required**: `About:` (a blank line between paragraphs), `Name:` (the modal's heading), `Covers:` (what the kind draws),
+  `Sources:` (keys in `research/sources/`, or `not recorded`) and `Entry:` (the research questions the text was written from, which the
+  References tab lists).
+- **Optional**: `Guesses:` (each a `- ` bullet), `Depiction:` (paragraphs), `Drawing:` (the "how our maps draw it" pages, never put
+  under `Entry:`) and `Form: particular`.
+- **Refused**: `What:`, `Why:`, `Note:`, `Caveat:` and `Label:`, the tags of the old form. Keep the parser knowing them: a `Why:` line it
+  did not know would join the About paragraph above it.
+- **Shown only on some maps**: a paragraph, a bullet or a page's path may carry `[knob=value|value]`
+  (`rust/gate/crates/registry/src/conditions.rs`; the knobs are in `l7r/diagram/knobs.json`).
+
+How a hamlet's kind differs from one easily taken for it is in `../assets/siblings.json`; the page's fixed lists are in
+`../assets/page-text.json`.
 
 **When a research page a modal was written from changes**, the modal owes the modal checks and the push refuses until
 they are answered: [`docs/guidance/maps/modals/page-moved.md`](../../../../docs/guidance/maps/modals/page-moved.md).

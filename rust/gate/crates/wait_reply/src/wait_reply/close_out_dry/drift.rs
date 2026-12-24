@@ -8,9 +8,9 @@ use super::{ends, of_type, prompt_of, scene_run, set_aside, BRIEF, CLAIMS};
 // than all the rest of it; the fix round is the ident's text alone.
 const UNSURE: &str = "rust/guard/shared/tree_walk/src/tree/unsure.rs::(file)#X";
 const STRAY: &str = "rust/guard/src/guards/stray.rs::(file)#X";
-const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
+pub(super) const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
 const NAMING: &str = "runner drift2 naming";
-const NAMED: &str = "runner drift1 naming";
+pub(super) const NAMED: &str = "runner drift1 naming";
 const APPLY: &str = "verdict-apply applydrift1";
 const FIX_ROUND: &str = "builder process-drift fix round";
 
@@ -80,7 +80,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
 
     // an ordinary task each, on the run list: no CLOSE_OUT= hold, no brief here, nothing a shell would run in its title
     let plain = prompt_of(&calls, "runner drift1 code 1 file");
-    let filing = "make task-add F=485 KIND=local/tooling BLOCKING=0 TITLE=\"X: ";
+    let filing = "make task-add F=485 KIND=local/tooling BLOCKING=0 PRIORITY=no TITLE=\"X: ";
     let ok = plain.contains(filing)
         && plain.contains(&format!(
             "{UNSURE} - sep over-reads x; decided: so ruled; fix: code"
@@ -90,7 +90,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     assert!(ok, "{plain}");
     // a fault that lets a wrong write through goes first in the queue
     let urgent = prompt_of(&calls, "runner drift1 code 2 file");
-    let detection = "KIND=local/tooling DETECTION=1 TITLE=";
+    let detection = "KIND=local/tooling DETECTION=1 PRIORITY=no TITLE=";
     assert!(urgent.contains(detection), "{urgent}");
 
     // the text is verdict-apply's, the two tasks named by the runner: no builder

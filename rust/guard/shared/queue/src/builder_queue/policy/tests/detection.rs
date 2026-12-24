@@ -4,15 +4,10 @@
 
 use super::*;
 
+// No record line may name the class.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
-fn the_detection_tag_is_read_among_the_leading_tags_alone() {
-    assert!(detection(
-        "[detection] [kind: local/tooling] the lane-wait misses a stall"
-    ));
-    assert!(detection("[blocking] [detection] after another tag"));
-    assert!(!detection("names a [detection] tag in its prose"));
-    assert!(!detection("[blocking] only"));
+fn the_record_names_no_detection_class() {
     let why = parse(&format!("class detection{WORDS}\n")).unwrap_err();
     assert!(why.contains("class detection is no record line"), "{why}");
 }

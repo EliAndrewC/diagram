@@ -21,7 +21,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(&format!("guard-features-{tag}"));
     let at = d.canonicalize().unwrap();
-    assert!(ask(&at, "git", &["init", "-q"], "").ok());
+    assert!(l7r_base::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
     (d, at)
 }
 
@@ -302,6 +302,9 @@ fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     put(&d, "tasks.md", "- [x] T9001 a\n- [ ] T9002 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     put(&d, "gm-review.jsonl", "{\"reviewed\": 1}\n\n{\"row\": 1}\n");
+    // a row waits for the GM, but the one open box is a work task: only with his box as the one open is his review what is left
+    assert_eq!(state(&d).unwrap(), "in progress");
+    put(&d, "tasks.md", "- [x] T9001 a\n- [ ] GM review\n");
     let f = feature(&d, &vocab()).unwrap();
     assert_eq!(
         (f.state.as_str(), f.why.as_str()),
@@ -388,7 +391,7 @@ fn the_active_task_is_the_marks_when_it_names_this_feature() {
 
 // `git <args>` in `at`, its stdout; the test fails where git does.
 fn git(at: &Path, args: &[&str]) -> String {
-    let said = ask(at, "git", args, "");
+    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out
 }

@@ -1,6 +1,6 @@
-// 477 T413: a builder's call that only sleeps while its plan review has no reply is refused naming `make wait-reply
-// FORM=plan-review` and the launch's output file; a sleep with no review in flight, or one whose notification has come, a wait on a
-// process, a call that does more than sleep and the escape pass.
+// A builder's call that only sleeps while its plan review has no reply is refused naming `make wait-reply FORM=plan-review` and the
+// launch's output file; a sleep with no review in flight, or one whose notification has come, a wait on a process, a call that does more
+// than sleep and the escape pass.
 
 use serde_json::json;
 

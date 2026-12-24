@@ -3,6 +3,9 @@
 // which holds the hand-in, judges it. Without this the search goes on for hours over a red that is already repaired. It is asked
 // before each check of a prefix and once more before a change is charged (`bisect.rs`).
 //
+// A fix that names nothing, or was filed with no `done` line, is found by its green (`tip.rs`'s `mends`), and ends the search the same
+// way.
+//
 // A hand-in names the red where its subject names the snapshot's id or one of the red units, each a whole word, or where it
 // answers a repair entry filed for the snapshot, or an `integrate` one (a fix on top, as `stands.rs` reads) sharing a unit. A
 // `fix` entry sharing a unit is another change's: the change it mends was reverted, so this snapshot's red is not that change's.
@@ -22,12 +25,13 @@ use serde_json::{json, Value};
 use super::{git, line, Snap, Tier, RED};
 use crate::log;
 
-// The hand-in a red is mended by: its commit, its `done` line's tasks and the repair it answers.
+// What a red is mended by: the hand-in's commit, or `staging`'s tip where the red's own tests pass there; how it is known, in words;
+// and the repair it answers.
 #[derive(Debug)]
 pub(super) struct Fixed {
-    commit: String,
-    whose: String,
-    repair: Option<String>,
+    pub commit: String,
+    pub how: String,
+    pub repair: Option<String>,
 }
 
 // Whether `text` holds `word` whole: no letter or digit against either end of it (`check-337` is no word of `check-3370's`).
@@ -76,7 +80,12 @@ pub(super) fn on_staging(common: &Path, snap: &Snap, units: &[String]) -> Option
                 || repair.is_some_and(|r| answers(&entries, r, snap.id, units));
             (named && !ejected(commit, &lane)).then(|| Fixed {
                 commit: commit.to_owned(),
-                whose: done["detail"].as_str().unwrap_or_default().to_owned(),
+                how: format!(
+                    "by {} ({}){}, handed in on staging",
+                    done["detail"].as_str().unwrap_or_default(),
+                    short(commit),
+                    repair.map_or_else(String::new, |r| format!(", repair {r}'s"))
+                ),
                 repair: repair.map(str::to_owned),
             })
         })
@@ -84,17 +93,12 @@ pub(super) fn on_staging(common: &Path, snap: &Snap, units: &[String]) -> Option
 
 // The one line of the search `fixed` ended, owing nothing.
 pub(super) fn said(t: &Tier, snap: &Snap, fixed: &Fixed) -> Result<(), String> {
-    let answers = fixed
-        .repair
-        .as_ref()
-        .map_or_else(String::new, |r| format!(", repair {r}'s"));
     let text = format!(
-        "lane: the correctness tier's snapshot {} ({}) is red in {} - mended since by {} ({}){answers}, handed in on staging: its bisection ended, nothing ejected, and the next snapshot, which holds the fix, judges it; its output {}",
+        "lane: the correctness tier's snapshot {} ({}) is red in {} - mended since {}: its bisection ended, nothing ejected, and the next snapshot, which holds the fix, judges it; its output {}",
         snap.id,
         short(snap.s),
         snap.red.join(", "),
-        fixed.whose,
-        short(&fixed.commit),
+        fixed.how,
         snap.attempt.display()
     );
     let mut owed = json!({"id": snap.id, "snapshot": snap.s, "why": RED, "fixed": fixed.commit, "line": text, "info": true});

@@ -3,7 +3,7 @@
 
 use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
-use l7r_lane::coordinator;
+use l7r_paths::coordinator;
 
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
@@ -174,7 +174,7 @@ impl Own {
 }
 
 // Whether a path that an own commit changes is one the handout files for the coordinator, the same paths as file-staged's: the
-// coordinator's kept files ([`l7r_lane::coordinator::kept_path`]) and anything in a spec directory. Every other path is the
+// coordinator's kept files ([`l7r_paths::coordinator::kept_path`]) and anything in a spec directory. Every other path is the
 // session's to file by hand.
 fn fileable(rel: &str) -> bool {
     coordinator::kept_path(rel) || spec_dir(rel)
@@ -198,6 +198,7 @@ fn own(p: &Pool) -> Option<Vec<Own>> {
         ],
     );
     let listed = (rc == Some(0)).then(|| text(&out));
+    let renames = Renames::new();
     listed.and_then(|listed| {
         listed
             .lines()
@@ -221,7 +222,7 @@ fn own(p: &Pool) -> Option<Vec<Own>> {
                     .map(str::to_owned)
                     .collect();
                 (rc == Some(0))
-                    .then(|| lacks(p, sha, code))
+                    .then(|| lacks(p, sha, code, &renames))
                     .flatten()
                     .map(|code| Own {
                         short: sha.get(..10).unwrap_or(sha).to_owned(),
@@ -234,7 +235,7 @@ fn own(p: &Pool) -> Option<Vec<Own>> {
 
 // Of `code`, the paths commit `sha` changes, those whose change `refs/heads/staging` lacks: none where `code` is empty; None
 // where the two cannot be compared.
-fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
+fn lacks(p: &Pool, sha: &str, code: Vec<String>, renames: &Renames) -> Option<Vec<String>> {
     if code.is_empty() {
         return Some(code);
     }
@@ -252,7 +253,7 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
     (rc == Some(0)).then(|| {
         String::from_utf8_lossy(&out)
             .split('\0')
-            .filter(|f| !f.is_empty() && !holds_change(p, sha, f))
+            .filter(|f| !f.is_empty() && !holds_change(p, sha, f, renames))
             .map(str::to_owned)
             .collect()
     })
@@ -266,10 +267,11 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
 // - the change from the commit's parent only adds lines, each of them a line `staging` holds ([`holds_lines`]), as in a file that
 //   is only appended to;
 // - the clone's tip and `staging`'s hold the same `path` ([`same_at_tips`]).
+// The last is asked first, since it is two lookups where each of the others walks `staging`'s whole history, seconds a path.
 //
 // PROCESS: GUESS - lines compared as a set, not in order.
-fn holds_change(p: &Pool, sha: &str, path: &str) -> bool {
-    held_blob(p, sha, path) || holds_lines(p, sha, path) || same_at_tips(p, path)
+fn holds_change(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
+    same_at_tips(p, path) || held_blob(p, sha, path) || holds_lines(p, sha, path, renames)
 }
 
 // Whether the clone's tip and `staging`'s tip hold `path` as the same blob, or neither holds it. Where several commits of the
@@ -314,7 +316,7 @@ fn held_blob(p: &Pool, sha: &str, path: &str) -> bool {
 
 // Whether commit `sha` adds lines to `path` and removes none, and `staging` holds each line it adds: in its copy of the file or,
 // where it has none under any name, in any file of its tip ([`anywhere`]), blank lines passed over.
-fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
+fn holds_lines(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
     let from = format!("{sha}^");
     let (diffed, change) = git(
         &p.clone,
@@ -329,7 +331,11 @@ fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
             .collect()
     };
     let (added, removed) = (marked('+', "+++"), marked('-', "---"));
-    let now = staged_name(p, path);
+    // settled by the change alone, before the renames are walked and the tip is searched
+    if diffed != Some(0) || !removed.is_empty() || added.is_empty() {
+        return false;
+    }
+    let now = staged_name(p, path, renames);
     let (shown, copy) = git(&p.clone, &["show", &format!("refs/heads/staging:{now}")]);
     let copy = String::from_utf8_lossy(&copy).into_owned();
     let on_staging: std::collections::HashSet<&str> = copy.lines().collect();
@@ -340,7 +346,7 @@ fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
             l.trim().is_empty() || anywhere(p, l)
         }
     };
-    diffed == Some(0) && removed.is_empty() && !added.is_empty() && added.iter().all(held)
+    added.iter().all(held)
 }
 
 // Whether `line` is a whole line of some file of `refs/heads/staging`'s tip. A file may be split into others and deleted, so for
@@ -358,17 +364,12 @@ fn anywhere(p: &Pool, line: &str) -> bool {
             .any(|hit| hit == line)
 }
 
-// The name `path` has on `refs/heads/staging` now: itself where `staging` holds it, else the newest name that `staging`'s renames
-// give it, followed forward from the oldest. So the lines of a file moved on `staging` are looked for in that file, not in any
-// file of the tip ([`anywhere`]).
-fn staged_name(p: &Pool, path: &str) -> String {
-    let (held, _) = git(
-        &p.clone,
-        &["cat-file", "-e", &format!("refs/heads/staging:{path}")],
-    );
-    if held == Some(0) {
-        return path.to_owned();
-    }
+// `staging`'s renames ([`renamed`]), walked at the first path that asks and kept for the rest: the walk reads all of `staging`'s history,
+// some 8 s of processor time, and a commit of the clone's own can hold dozens of such paths.
+type Renames = std::cell::OnceCell<Vec<(String, String)>>;
+
+// Each rename in `refs/heads/staging`'s history, the old name and the new, oldest first.
+fn renamed(p: &Pool) -> Vec<(String, String)> {
     let (_, raw) = git(
         &p.clone,
         &[
@@ -381,16 +382,30 @@ fn staged_name(p: &Pool, path: &str) -> String {
             "refs/heads/staging",
         ],
     );
-    let renames: Vec<(String, String)> = String::from_utf8_lossy(&raw)
+    String::from_utf8_lossy(&raw)
         .lines()
         .filter_map(|line| {
             // `R<score>\t<from>\t<to>`; any other line (none with `--diff-filter=R`) skipped
             let mut cells = line.split('\t').skip(1);
             Some((cells.next()?.to_owned(), cells.next()?.to_owned()))
         })
-        .collect();
+        .collect()
+}
+
+// The name `path` has on `refs/heads/staging` now: itself where `staging` holds it, else the newest name that `staging`'s renames
+// give it, followed forward from the oldest. So the lines of a file moved on `staging` are looked for in that file, not in any
+// file of the tip ([`anywhere`]).
+fn staged_name(p: &Pool, path: &str, renames: &Renames) -> String {
+    let (held, _) = git(
+        &p.clone,
+        &["cat-file", "-e", &format!("refs/heads/staging:{path}")],
+    );
+    if held == Some(0) {
+        return path.to_owned();
+    }
+    let renames = renames.get_or_init(|| renamed(p));
     let mut name = path.to_owned();
-    for (from, to) in &renames {
+    for (from, to) in renames {
         if *from == name {
             to.clone_into(&mut name);
         }

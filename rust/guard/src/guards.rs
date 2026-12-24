@@ -19,7 +19,7 @@ pub use l7r_guard_run_state::guards::{
 };
 pub use l7r_guard_session::guards::{
     agent_model_hooks, agent_prefix_hooks, builder_brief_hooks, coordinator_hooks,
-    review_round_hooks, workflow_hooks,
+    foreground_hooks, review_round_hooks, workflow_hooks,
 };
 pub use l7r_guard_tree_rules::guards::{
     archive_first_hooks, batching_hooks, budget_change_hooks, check_bundle_hooks, checks_hooks,

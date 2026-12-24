@@ -767,6 +767,8 @@ mod verbs;
 
 // Whether one spec owes its review verdict, which the review gate and `make file-staged` both ask for: each exemption, and the verdict.
 // The command form exits 1 where the spec owes.
+// Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
+// Asserts SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt.
 #[test]
 fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     let d = l7r_base::tempdir::TempDir::new("gate-arbiter-spec-owes");
@@ -777,40 +779,32 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
         cli_in(&args, &own(d)).code
     };
     // no spec.md: nothing owed here (the Affects check names it)
-    assert!(!spec_owes(d, false));
+    assert!(!spec_owes(d));
     std::fs::write(d.join("spec.md"), "# t\n\n**Status**: Draft\n").unwrap();
-    assert!(spec_owes(d, false));
+    assert!(spec_owes(d));
     assert_eq!(ask(&[]), 1);
     // filed, withdrawn or superseded with no tasks.md: nothing owed; planned, owed again
     for status in ["Filed", "Withdrawn 2026-12-01", "superseded by 470"] {
         std::fs::write(d.join("spec.md"), format!("# t\n\n**Status**: {status}\n")).unwrap();
-        assert!(!spec_owes(d, false), "{status}");
+        assert!(!spec_owes(d), "{status}");
     }
     std::fs::write(d.join("tasks.md"), "# Tasks\n").unwrap();
-    assert!(spec_owes(d, false));
-    // a trial not Done owes nothing while the delta changes no engine code
+    assert!(spec_owes(d));
+    // a brief of the dropped trial form (502 T20) owes it as any spec does, still running
     std::fs::write(
         d.join("spec.md"),
         "# t\n\n**Form**: trial\n**Status**: Running\n",
     )
     .unwrap();
-    assert!(!spec_owes(d, false));
-    assert_eq!(ask(&[]), 0);
-    assert!(spec_owes(d, true));
-    assert_eq!(ask(&["--engine-changed"]), 1);
-    std::fs::write(
-        d.join("spec.md"),
-        "# t\n\n**Form**: trial\n**Status**: Done\n",
-    )
-    .unwrap();
-    assert!(spec_owes(d, false));
+    assert!(spec_owes(d));
+    assert_eq!(ask(&[]), 1);
     // the verdict
     std::fs::write(
         d.join("spec.md"),
         "# t\n\n**Status**: Draft\n\n- Round 1: spec-fidelity FAITHFUL\n",
     )
     .unwrap();
-    assert!(!spec_owes(d, true));
+    assert!(!spec_owes(d));
     assert_eq!(ask(&[]), 0);
     // a third word is no form of it
     assert_eq!(ask(&["--other"]), 2);
