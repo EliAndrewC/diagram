@@ -24,7 +24,8 @@ mod words;
 pub use task::{task, Place, Task};
 pub(super) use words::is_standalone;
 pub use words::{
-    is_feature_id, is_task_id, read, read_in, same_number, task_file, word, PathRead, Unit, Word,
+    in_numbered, is_feature_id, is_task_id, read, read_in, same_number, task_file, word, PathRead,
+    Unit, Word,
 };
 
 // The spec root, from the repository's.
@@ -169,7 +170,7 @@ pub fn feature(at: At, reference: &str) -> Result<Feature, Missed<Feature>> {
 
 // What is said of text in none of [`word`]'s forms.
 fn no_word(reference: &str) -> String {
-    format!("`{reference}` names no feature or task: 498, F498, its directory's name, F498.T06, 498 T06, S123 or a path to one")
+    format!("`{reference}` names no feature or task: 498, F498, its directory's name, F498.T06, 498 T06, S123, F498/spec.md or a path to one")
 }
 
 // Which features [`features`] gives.

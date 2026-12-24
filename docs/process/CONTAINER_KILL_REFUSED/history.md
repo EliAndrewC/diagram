@@ -1,3 +1,14 @@
+## 2026-12-23: a kill that reaches the keep-alive by name or pid is refused too (511 T71)
+
+- **Weighed**: `one_target` reads the target a command spells, so `pkill sleep` or a kill of the sleep's own pid still stopped the
+  container. Either the words `sleep` and `infinity` are refused, or the live processes are read.
+- **Taken**: `keep_alive`, the live processes read, and `carried_kill`, since the plan's review found that a name reaches the sleep as
+  easily through `pgrep sleep | xargs kill` or `bash -c 'pkill sleep'`. The reasons are in `why.md`.
+- **Rejected**: refusing the words alone: `pkill -f 'sleep 300'` is ordinary work, and `pkill -f inf` holds neither word.
+- **Reopens**: as the entry below.
+- **Measurements**: replayed over 993 commands holding `kill` from four days of session transcripts, the guard refused three: that of the
+  outage, a `pkill -P $(... || echo 0)`, whose 0 is process 1's parent, and a `pkill -x -n sleep` meant for a sleep of the session's own.
+
 ## 2026-12-23: a kill that can reach the whole container is refused (511 T37)
 
 - **Weighed**: at 3:19:10 AM ET a page session ran `pkill -P $(pgrep -f '...' || echo 1)`; pgrep found nothing, and the container

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:38:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763199/R0000194/full/2400,/0/default.jpg",
+ "first": "f4/f4ea39930fbe/20261223T183830Z",
+ "gm_copies": [],
+ "keys": [
+  "akita-enkakushi-3-ndl-763199"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "f4/f4ea39930fbe/20261223T183830Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "f2fecf4b39528782dcda36d844a942f1e7483cc857a355b885a74f1872b19a6c",
+ "url": "https://dl.ndl.go.jp/api/iiif/763199/R0000194/full/2400,/0/default.jpg"
+}

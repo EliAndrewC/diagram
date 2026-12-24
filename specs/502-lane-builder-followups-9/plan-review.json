@@ -698,6 +698,134 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "9a86a3945d489cc16d66631b17a27b894a5fd32eea147b802a07f2eb50010c7b",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The trial form is dropped whole, code as well as text, its question carried by the measurements list",
+     "class": "within",
+     "why": "The task line drops the trial checklist because the measurement list asks its best question; the GM signed 495's lists off on 2026-12-22 and accepted the recommendations. Dropping text alone would leave commands reading a deleted template."
+    },
+    {
+     "id": "D2",
+     "summary": "456, 457 and 458 are closed as Withdrawn, dated and naming this task, not as Done",
+     "class": "within",
+     "why": "The task line says the three open trials are closed; none was measured, so Withdrawn is the accurate way to close them."
+    },
+    {
+     "id": "D3",
+     "summary": "make trial, make trial-review, their verbs, trial.rs with its tests and the template are deleted, with the verb lists that name them",
+     "class": "within",
+     "why": "The way in to a dropped form; nothing else is served by them on the plan's account."
+    },
+    {
+     "id": "D4",
+     "summary": "The review gate's exemption for a running trial is removed from spec_owes and review-gate.sh with the engine-changed argument only it read",
+     "class": "within",
+     "why": "The exemption existed only for the dropped form. Removal makes the gate stricter, and the plan says no other exemption moves."
+    },
+    {
+     "id": "D5",
+     "summary": "The promise check no longer takes make trial for a filing",
+     "class": "within",
+     "why": "The target no longer exists."
+    },
+    {
+     "id": "D6",
+     "summary": "The form's section becomes a short note, the exemption leaves the SPEC_REVIEWED_BEFORE_BUILD card with a history entry, and process-decisions part-2 no longer says 458 will weigh anything",
+     "class": "within",
+     "why": "The text follows the dropped form and the closed trial; the card's rule itself is not loosened."
+    },
+    {
+     "id": "D7",
+     "summary": "The event log's bucket for trial and trial-review, and the history in the specs of 438, 440 and 442, are kept",
+     "class": "within",
+     "why": "Past logs and records only; no way to start a trial is left by them."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: a running brief of the old form owes its verdict, in spec_owes and in the gate's suite; deleted verbs leave the suites' lists",
+     "class": "within",
+     "why": "Shows the removal took effect; narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T66": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T02:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T66-BUILDER_STOPS_READY_TO_LAND-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T66-triage3/reply.md",
+    "ruled": "ask:BUILDER_STOPS_READY_TO_LAND-format-close",
+    "waived": []
+   }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T02:46:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T61-ARCHIVE_READ_BEFORE_WEB-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
+    "ruled": "ask:ARCHIVE_READ_BEFORE_WEB-format-close",
+    "waived": []
+   }
+  },
+  "T99": {
+   "section_sha256": "30ab05337307ca46b2f097904164bd363d16c8848fb0b3059ed4e10fcbb10ca7",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep the coverage note's escape until EDITS is read, so a measurement brief that orders a fix is refused with or without it; an unescaped coverage note is still refused first",
+     "class": "within",
+     "why": "Exactly the fault and the fix (code) T99's line names; the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "No other site of the escape's early return is changed: builder_agent already holds an escaped note, the earlier rules are asked before the escape",
+     "class": "within",
+     "why": "Bounds the fix by its cause and leaves no named site unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "no_build_on counts a git command only where the line orders it; a reported command, bare verb or HEAD passes",
+     "class": "within",
+     "why": "Not on T99's line, which names the escape alone; the section attributes it to the same process-drift findings. It adds a fix for true notes being refused. Neither the request nor FR-001 to FR-003 asks for this rule's reach, so nothing asked is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "Accepted cost: an order in a form the word lists do not hold (it is best to git merge <sha>) now passes, where any git command was refused; a prohibition passes",
+     "class": "within",
+     "why": "Reduces the guard's reach, stated openly, but no words of the request or the spec require every phrasing be caught; the hand-in's check of foreign commits and history.md's Reopens stand behind it."
+    },
+    {
+     "id": "D5",
+     "summary": "git -C <tree> merge <sha> is now read as an order",
+     "class": "within",
+     "why": "Widens the rule to a form it missed."
+    },
+    {
+     "id": "D6",
+     "summary": "why.md loses the two sentences naming the faults, history.md gains an entry; the decision's text is unchanged",
+     "class": "within",
+     "why": "Records the fix; the task line says the text stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests written on the old code first, no live refusal or passed brief looked up",
+     "class": "within",
+     "why": "Method and evidence, declared; narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -927,6 +1055,30 @@
    "sha256": "5077be8a59f4d57e2f2cebd7a4e8861bac626c1c28f039b13c7ad641784417ef",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (the GM's sign-off of 495's question lists, 2026-12-22)": {
+   "sha256": "067eb542d15272f5e7dff7bfa7b32e3e5801a785e19e84fb7426d7b43c1761bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "74e7b08a047ebf903d93d486f66391ee5fb455525d579aec75be253d8cf6e6a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T99 (process-drift in T63's close-out: the brief guard's code against two rules of BUILDER_BRIEF_FROM_TOOLING, whose text stands)": {
+   "sha256": "f4a987b239d45d4819a18b811f93e9f745ebfb9eedd296a634f8c98b4600957f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "fcf22be044c68ea26896feb55af91ad0974b33fc3696f75e6dde0a3c81dae7a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   }
  },
@@ -2624,6 +2776,116 @@
      "summary": "The refresh moves to its own file, and the tests stand in test-l7r-gate.16.sh with a case that staging's marked build is cut by neither rule.",
      "class": "within",
      "why": "File layout and test placement; nothing asked is reduced."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T20 (the GM's sign-off of 495's question lists, 2026-12-22)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The trial form is dropped whole, code as well as text, its question carried by the measurements list",
+     "class": "within",
+     "why": "The task line drops the trial checklist because the measurement list asks its best question; the GM signed 495's lists off on 2026-12-22 and accepted the recommendations. Dropping text alone would leave commands reading a deleted template."
+    },
+    {
+     "id": "D2",
+     "summary": "456, 457 and 458 are closed as Withdrawn, dated and naming this task, not as Done",
+     "class": "within",
+     "why": "The task line says the three open trials are closed; none was measured, so Withdrawn is the accurate way to close them."
+    },
+    {
+     "id": "D3",
+     "summary": "make trial, make trial-review, their verbs, trial.rs with its tests and the template are deleted, with the verb lists that name them",
+     "class": "within",
+     "why": "The way in to a dropped form; nothing else is served by them on the plan's account."
+    },
+    {
+     "id": "D4",
+     "summary": "The review gate's exemption for a running trial is removed from spec_owes and review-gate.sh with the engine-changed argument only it read",
+     "class": "within",
+     "why": "The exemption existed only for the dropped form. Removal makes the gate stricter, and the plan says no other exemption moves."
+    },
+    {
+     "id": "D5",
+     "summary": "The promise check no longer takes make trial for a filing",
+     "class": "within",
+     "why": "The target no longer exists."
+    },
+    {
+     "id": "D6",
+     "summary": "The form's section becomes a short note, the exemption leaves the SPEC_REVIEWED_BEFORE_BUILD card with a history entry, and process-decisions part-2 no longer says 458 will weigh anything",
+     "class": "within",
+     "why": "The text follows the dropped form and the closed trial; the card's rule itself is not loosened."
+    },
+    {
+     "id": "D7",
+     "summary": "The event log's bucket for trial and trial-review, and the history in the specs of 438, 440 and 442, are kept",
+     "class": "within",
+     "why": "Past logs and records only; no way to start a trial is left by them."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: a running brief of the old form owes its verdict, in spec_owes and in the gate's suite; deleted verbs leave the suites' lists",
+     "class": "within",
+     "why": "Shows the removal took effect; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T99 (process-drift in T63's close-out: the brief guard's code against two rules of BUILDER_BRIEF_FROM_TOOLING, whose text stands)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep the coverage note's escape until EDITS is read, so a measurement brief that orders a fix is refused with or without it; an unescaped coverage note is still refused first",
+     "class": "within",
+     "why": "Exactly the fault and the fix (code) T99's line names; the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "No other site of the escape's early return is changed: builder_agent already holds an escaped note, the earlier rules are asked before the escape",
+     "class": "within",
+     "why": "Bounds the fix by its cause and leaves no named site unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "no_build_on counts a git command only where the line orders it; a reported command, bare verb or HEAD passes",
+     "class": "within",
+     "why": "Not on T99's line, which names the escape alone; the section attributes it to the same process-drift findings. It adds a fix for true notes being refused. Neither the request nor FR-001 to FR-003 asks for this rule's reach, so nothing asked is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "Accepted cost: an order in a form the word lists do not hold (it is best to git merge <sha>) now passes, where any git command was refused; a prohibition passes",
+     "class": "within",
+     "why": "Reduces the guard's reach, stated openly, but no words of the request or the spec require every phrasing be caught; the hand-in's check of foreign commits and history.md's Reopens stand behind it."
+    },
+    {
+     "id": "D5",
+     "summary": "git -C <tree> merge <sha> is now read as an order",
+     "class": "within",
+     "why": "Widens the rule to a form it missed."
+    },
+    {
+     "id": "D6",
+     "summary": "why.md loses the two sentences naming the faults, history.md gains an entry; the decision's text is unchanged",
+     "class": "within",
+     "why": "Records the fix; the task line says the text stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests written on the old code first, no live refusal or passed brief looked up",
+     "class": "within",
+     "why": "Method and evidence, declared; narrows nothing asked."
     }
    ]
   }

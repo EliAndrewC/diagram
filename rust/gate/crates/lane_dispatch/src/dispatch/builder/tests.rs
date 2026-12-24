@@ -695,7 +695,7 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let marker = t.path().join("briefed");
@@ -742,9 +742,7 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
     assert!(made[0].get(super::wound::WOUND).is_none());
     assert!(marker.exists());
     assert!(super::wound::rewind(&common, &env).is_empty());
-    let _ = Command::new("kill")
-        .arg(made[0]["pid"].to_string())
-        .status();
+    stop(&[u32::try_from(made[0]["pid"].as_u64().unwrap()).unwrap()]);
 }
 
 // The builder of a fix-up the runner started reads as running while its process carries the batch's marker.

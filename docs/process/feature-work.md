@@ -24,7 +24,7 @@
 
 This file is split by its own headings into 4 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
 
-- [part-1.md](feature-work/part-1.md): The feature-work doctrine in full; The trial form (feature 438)
+- [part-1.md](feature-work/part-1.md): The feature-work doctrine in full; The trial form, dropped
 - [part-2.md](feature-work/part-2.md): Regressions and defects: the full rule; Measured, enforced, escalated (feature 375); Review subagents; Models tried
 - [part-3.md](feature-work/part-3.md): The development workflow of the root CLAUDE.md, in full
 - [part-4.md](feature-work/part-4.md): The development workflow of the root CLAUDE.md, in full (continued: from "A bundle of small tasks pays the fixed cost once" on, 500 T10)

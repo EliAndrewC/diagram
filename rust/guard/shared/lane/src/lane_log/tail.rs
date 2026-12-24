@@ -15,7 +15,7 @@
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::os::unix::fs::MetadataExt;
@@ -79,13 +79,11 @@ impl Rows {
         }
     }
 
-    // The objects whose line holds one of `tokens` (as [`super::lines_with`] keeps them), in order.
-    fn holding(&self, tokens: &[&str]) -> Vec<Value> {
-        self.values
-            .iter()
-            .zip(&self.texts)
-            .filter(|(_, t)| tokens.iter().any(|k| t.contains(k)))
-            .map(|(v, _)| v.clone())
+    // The numbers from `from` on of the rows whose line holds one of `tokens` (as [`super::lines_with`] keeps them), in order.
+    fn holding(&self, tokens: &[&str], from: usize) -> Vec<usize> {
+        let holds = |t: &str| tokens.iter().any(|k| t.contains(k));
+        (from..self.texts.len())
+            .filter(|i| holds(&self.texts[*i]))
             .collect()
     }
 }
@@ -99,6 +97,9 @@ struct Kept {
     tail: u64,
     head: u64,
     rows: Arc<Rows>,
+    // By the tokens asked for: how many of the rows were searched, and those that hold one. A sweep asks the same few sets many times
+    // over tens of megabytes, so only the rows added since are searched again; the sets are the readers' own constants, a few dozen.
+    holding: HashMap<Vec<String>, (usize, Vec<usize>)>,
 }
 
 // Keeps this process's logs parsed from now on: for the lane's runners, whose steps and sweeps read the same logs every poll.
@@ -173,10 +174,27 @@ pub(super) fn lines(file: &Path) -> Option<Vec<Value>> {
 pub(super) fn lines_holding(file: &Path, tokens: &[&str]) -> Option<Vec<Value>> {
     kept_here(file).then(|| {
         let (rows, unended) = read(file);
-        let mut out = rows.holding(tokens);
-        out.extend(unended.holding(tokens));
+        let at = held_rows(file, &rows, tokens);
+        let mut out: Vec<Value> = at.into_iter().map(|i| rows[i].clone()).collect();
+        let last = unended.holding(tokens, 0).into_iter();
+        out.extend(last.map(|i| unended[i].clone()));
         out
     })
+}
+
+// The numbers of the rows of `rows`, just read of `file`, that hold one of `tokens`: from what is kept of them, only the rows added
+// since searched, or all of `rows` searched where another thread's reading has replaced them meanwhile.
+fn held_rows(file: &Path, rows: &Arc<Rows>, tokens: &[&str]) -> Vec<usize> {
+    let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    let entry = kept.get_mut(file).filter(|k| Arc::ptr_eq(&k.rows, rows));
+    let Some(entry) = entry else {
+        return rows.holding(tokens, 0);
+    };
+    let set = tokens.iter().map(|t| (*t).to_owned()).collect();
+    let (searched, held) = entry.holding.entry(set).or_default();
+    held.extend(rows.holding(tokens, *searched));
+    *searched = rows.len();
+    held.clone()
 }
 
 // `file`'s kept rows brought up to its end, and the rows of its unended last line (none or one): only the bytes past the kept
@@ -204,6 +222,7 @@ fn read(file: &Path) -> (Arc<Rows>, Rows) {
             tail: 0,
             head: 0,
             rows: Arc::default(),
+            holding: HashMap::new(),
         },
     };
     let mut appended = Vec::new();

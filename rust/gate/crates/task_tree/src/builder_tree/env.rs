@@ -32,8 +32,6 @@ pub struct Env {
     pub discard: String,
     // `REASON`: why a tree is dropped.
     pub reason: String,
-    // The seconds a new tree's guard build may take.
-    pub guard_secs: String,
     // A warm handout starts the tree's pre-warm (`L7R_PREWARM` not `0`).
     pub prewarm: bool,
     // A release starts the freed tree's pre-warm too, while it is idle (`L7R_PREWARM_IDLE` not `0`, and `prewarm`).
@@ -138,7 +136,6 @@ impl Env {
             discard: var("DISCARD"),
             reason: var("REASON"),
             // GUESS: a cold guard build took 19 s with every core busy; thirty minutes is past any load seen
-            guard_secs: or("L7R_BUILDER_GUARD_SECS", "1800"),
             prewarm: var("L7R_PREWARM") != "0",
             prewarm_idle: var("L7R_PREWARM_IDLE") != "0",
             sampler: sampler_words(std::env::current_exe().ok(), &var("L7R_SAMPLER")),

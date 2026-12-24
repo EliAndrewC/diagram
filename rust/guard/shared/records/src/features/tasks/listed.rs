@@ -1,0 +1,182 @@
+// A REVISION'S SPEC FILES READ BY OBJECT ID. Asked for `<rev>:<path>`, git reads the revision's trees again from the top for each
+// name, about 1.2 ms a name with some 440 features under `specs/`: 2,999 names took 3.7 s of processor time where one listing of the
+// whole spec root took 0.05 s and the same files by their ids 1.2 s (docs/process/audits/spec-names-listed.md). One ranking asked
+// thousands of names, each file in the three places a feature may stand.
+//
+// So a call that asks many names lists the spec root once and reads its files by id. What is kept in the process answers later calls:
+// the listing under the id of the tree it lists, asked of git at every call so that a moved branch is seen, and each file's text under
+// its own id. An id names its content, so neither can go stale; both are dropped as the listings that name them are replaced.
+
+use std::cell::Cell;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::{Arc, Mutex, PoisonError};
+
+// The names from which a call lists the spec root rather than asks git by name: a listing and its `rev-parse` cost about what 48 names
+// do (0.06 s against 1.2 ms a name, 2026-12-24). A GUESS knob: it moves cost alone, the texts read are the same.
+// PROCESS: GUESS
+pub const LIST_FROM: usize = 48;
+
+// Each file of a spec root, its path from there to its object's id.
+type Files = HashMap<String, String>;
+
+// A listing with the id of the tree it lists.
+type Listing = (String, Arc<Files>);
+
+struct Kept {
+    // By the directory git runs in and the revision's name, "" for every commit asked by its id: such a commit is seldom asked twice, and
+    // a long-lived process would else keep a listing for each.
+    listings: BTreeMap<(PathBuf, String), Listing>,
+    texts: BTreeMap<String, Arc<str>>,
+    // What a reader made of a spec root ([`of_root`]), by the root's id and the reader's own words.
+    made: BTreeMap<(String, String), String>,
+}
+
+static KEPT: Mutex<Kept> = Mutex::new(Kept {
+    listings: BTreeMap::new(),
+    texts: BTreeMap::new(),
+    made: BTreeMap::new(),
+});
+
+thread_local! {
+    // How many reads of a revision git has failed on this thread. One that failed reads as a file or a feature that is not there, so
+    // what was made over it is not kept ([`of_root`]); another thread's failure says nothing of this one's reading.
+    // PROCESS: NONE
+    static FAILED: Cell<usize> = const { Cell::new(0) };
+}
+
+// Said by a reader of a revision whose git failed.
+pub(in crate::features) fn failed() {
+    FAILED.set(FAILED.get() + 1);
+}
+
+fn kept<T>(f: impl FnOnce(&mut Kept) -> T) -> T {
+    f(&mut KEPT.lock().unwrap_or_else(PoisonError::into_inner))
+}
+
+fn git(dir: &Path, args: &[&str]) -> Option<String> {
+    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
+    let said = out.status.success().then_some(out.stdout)?;
+    Some(String::from_utf8_lossy(&said).into_owned())
+}
+
+// The place a listing of `rev` is kept at ([`Kept::listings`]).
+fn place(dir: &Path, rev: &str) -> (PathBuf, String) {
+    let commit = rev.len() >= 40 && rev.bytes().all(|b| b.is_ascii_hexdigit());
+    let rev = if commit { "" } else { rev };
+    (dir.to_path_buf(), rev.to_owned())
+}
+
+// The id of `rev`'s spec root; none where it has none.
+fn root(dir: &Path, rev: &str) -> Option<String> {
+    let specs = format!("{rev}:specs");
+    let id = git(dir, &["rev-parse", "--verify", "--quiet", &specs])?;
+    Some(id.trim().to_owned())
+}
+
+// What `read` makes of `rev`'s spec root alone, told from other readers' by `what`: kept while a listing of that root is, so that a text
+// one ranking asks for many times is put together once. With no listing kept it is read each time.
+pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce() -> String) -> String {
+    let at = place(dir, rev);
+    let Some(id) = kept(|k| k.listings.contains_key(&at))
+        .then(|| root(dir, rev))
+        .flatten()
+    else {
+        return read();
+    };
+    let key = (id, what.to_owned());
+    if let Some(text) = kept(|k| k.made.get(&key).cloned()) {
+        return text;
+    }
+    let before = FAILED.get();
+    let text = read();
+    let whole = FAILED.get() == before;
+    // the reading asks `rev` by its name, so it is this root's only where the name still gives it
+    if whole && root(dir, rev).as_ref() == Some(&key.0) {
+        kept(|k| {
+            if k.listings.values().any(|l| l.0 == key.0) {
+                k.made.insert(key, text.clone());
+            }
+        });
+    }
+    text
+}
+
+// The files of `rev`'s spec root, where a call that asks `names` names is served by a listing; none where it asks git by name.
+fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
+    let key = place(dir, rev);
+    let commit = key.1.is_empty();
+    let many = names >= LIST_FROM;
+    if !many && !kept(|k| k.listings.contains_key(&key)) {
+        return None;
+    }
+    let root = root(dir, rev)?;
+    // the same tree under any name is the same listing
+    let same = kept(|k| k.listings.values().find(|l| l.0 == root).cloned());
+    if let Some(listing) = same {
+        let files = Arc::clone(&listing.1);
+        kept(|k| k.listings.insert(key, listing));
+        return Some(files);
+    }
+    if !many && commit {
+        return None;
+    }
+    let listed = git(dir, &["ls-tree", "-r", "-z", "--full-tree", &root])?;
+    // `<mode> <type> <oid>\t<path>`
+    let blob = |line: &str| {
+        let (head, path) = line.split_once('\t')?;
+        let (_, id) = head.split_once(" blob ")?;
+        Some((path.to_owned(), id.to_owned()))
+    };
+    let files: Arc<Files> = Arc::new(listed.split('\0').filter_map(blob).collect());
+    kept(|k| {
+        k.listings.insert(key, (root, Arc::clone(&files)));
+        let named: HashSet<&String> = k.listings.values().flat_map(|l| l.1.values()).collect();
+        k.texts.retain(|id, _| named.contains(id));
+        let roots: HashSet<&String> = k.listings.values().map(|l| &l.0).collect();
+        k.made.retain(|(id, _), _| roots.contains(id));
+    });
+    Some(files)
+}
+
+// The files `rels` of `rev`'s spec root under `dir`, each `None` where it holds none; none at all where the call is to ask git by name:
+// it asks few names with no listing kept, or git gave no listing.
+pub(super) fn read(
+    dir: &Path,
+    rev: &str,
+    rels: &[impl AsRef<str>],
+) -> Option<HashMap<String, Option<String>>> {
+    let files = files(dir, rev, rels.len())?;
+    let mut texts: HashMap<&str, Arc<str>> = HashMap::new();
+    let mut asked: Vec<&str> = Vec::new();
+    kept(|k| {
+        for id in rels.iter().filter_map(|r| files.get(r.as_ref())) {
+            match k.texts.get(id) {
+                Some(t) => _ = texts.insert(id, Arc::clone(t)),
+                None => asked.push(id),
+            }
+        }
+    });
+    asked.sort_unstable();
+    asked.dedup();
+    if !asked.is_empty() {
+        let mut got = asked.iter().map(|id| ((*id).to_owned(), None)).collect();
+        super::batch(dir, &mut got, &asked, |id| id.to_owned());
+        kept(|k| {
+            for id in asked {
+                if let Some(text) = got.remove(id).flatten() {
+                    let text: Arc<str> = text.into();
+                    k.texts.insert(id.to_owned(), Arc::clone(&text));
+                    texts.insert(id, text);
+                }
+            }
+        });
+    }
+    let text = |r: &str| texts.get(files.get(r)?.as_str()).map(|t| t.to_string());
+    let read = rels.iter().map(AsRef::as_ref);
+    Some(read.map(|r| (r.to_owned(), text(r))).collect())
+}
+
+#[cfg(test)]
+mod tests;

@@ -3,7 +3,7 @@
 
 You are a FRESH session for one queue's searches: queue A. Work in this tree (`/diagram/.worktrees/pages6`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#62, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`. The write sessions that follow you in this tree read only what you save.
+**FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#62, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`. The write sessions that follow you in this tree read only what you save.
 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **diagram#62 Q1**: 0394 (Edo, about 1830-1844: 1 or 2 shu a reading by two diviners of a report, and in a play of 1857 24 mon in the street against 100 at the diviner's house; Fuzhou, before 1865: 4 to 100 cash by method; a novel's 0.03 and 0.3 tael; one was said to take 500 or 1,000 *hiki* a year; it names as missing any diviner's fee in Japan before 1800), 0428 (a spirit driven out), 0233 (diviners' sheds at a temple fair, no price).

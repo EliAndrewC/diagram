@@ -10,19 +10,21 @@ Load this file when: you are about to start one of 521's three page queues, or a
 
 All read `shared.md` first. Each queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. C's two halves share no question, handoff or pass: its first half holds the whole of diagram#64 and #65's ox, its second the rest of #65. Where a fourth tree stands free, the second half may start there on its own, at once.
 
-The commands, each run once from any directory, when the coordinating session decides (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue). `<n>` is the free tree's number:
+The commands, each run once, after the line that sets `S`, when the coordinating session decides (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue). `<n>` is the free tree's number:
 
 ```
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 4 specs/521-money-brokers-rewards-farm-inputs-and-animals A p1-search s1-write c1-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals B p2-search s2-write s3-write c2-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals C p3-search s4-write s5-write c3-check p4-search s6-write c4-check
+S=$(scripts/gates/l7r-gate.sh find F521)  # in a tree that holds this feature: its folder, wherever it stands
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 4 "$S" A p1-search s1-write c1-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" B p2-search s2-write s3-write c2-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s4-write s5-write c3-check p4-search s6-write c4-check
 ```
 
 C in two trees, in place of its one line:
 
 ```
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals C p3-search s4-write s5-write c3-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals D p4-search s6-write c4-check
+S=$(scripts/gates/l7r-gate.sh find F521)  # in a tree that holds this feature: its folder, wherever it stands
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s4-write s5-write c3-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" D p4-search s6-write c4-check
 ```
 
 ## Before each launch
@@ -38,8 +40,8 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-br
 - **Keys other page trees were defining** (2026-12-23) stand in each write brief, "Keys other trees held". No queue waits for them.
 - **Feature 520** (diagram#59 to #61) was prepared beside this one and shares no issue with it.
 - **The archive searches owed: all sixteen.**
-  - **HOLD: ON since 1:47 PM Eastern on 2026-12-22**, when the container's memory filled and the search program was killed. **No session runs one until the coordinating session writes OFF on this line**; only it changes the line, and files it onto staging, where the queues read it.
-  - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, each ALONE, one at a time across every tree, in the background, as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
+  - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
+  - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T13 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.

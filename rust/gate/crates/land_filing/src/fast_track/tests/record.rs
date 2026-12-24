@@ -118,3 +118,40 @@ fn a_tick_whose_plan_section_develop_holds_as_staging_does_goes_onto_develop_at_
         assert!(tasks.contains("- [x] T9 nine"), "{tag}: {tasks}");
     }
 }
+
+// A tick of a feature with no plan review anywhere waits: on `develop` the plan gate would refuse every batch for it. The same task
+// withdrawn, which decides nothing, goes at once.
+#[test]
+fn a_tick_of_a_feature_with_no_plan_review_waits_and_a_withdrawal_goes_onto_develop() {
+    let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine\n- [ ] T8 eight");
+    let gone = ticked.replace(
+        "T9 nine",
+        "T9 nine Withdrawn 2026-12-21: measured elsewhere",
+    );
+    for (tag, tasks, waits) in [("tick", &ticked, true), ("withdrawn", &gone, false)] {
+        let (_d, root) = tiers(&format!("fast-track-no-review-{tag}"));
+        let tip = git(&root, &["rev-parse", STAGING]);
+        let start = on(
+            &root,
+            &tip,
+            &[
+                ("docs/settings/switches.json", "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}, \"review-tier\": {\"state\": \"builder\"}}\n"),
+                ("specs/451-x/spec.md", "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n"),
+                (PLAN_MD, "# P\n"),
+            ],
+        );
+        for r in [STAGING, DEVELOP] {
+            git(&root, &["update-ref", r, &start]);
+        }
+        let to = on(&root, &start, &[(TASKS_MD, tasks)]);
+        git(&root, &["update-ref", STAGING, &to]);
+        let track = filed(&root, &start, &to).unwrap();
+        if waits {
+            let said = track.said();
+            assert!(said.contains("the landing's first pass would refuse develop for it: specs/451-x (the plan gate refuses it: no plan-review.json"), "{said}");
+            assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
+        } else {
+            assert!(matches!(track, Track::Moved { .. }), "{track:?}");
+        }
+    }
+}

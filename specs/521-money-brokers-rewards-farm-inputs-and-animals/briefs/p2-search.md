@@ -3,7 +3,7 @@
 
 You are a FRESH session for one queue's searches: queue B. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#63, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`. The write sessions that follow you in this tree read only what you save.
+**FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#63, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`. The write sessions that follow you in this tree read only what you save.
 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **diagram#63 Q1**: 0406 (fines, and what gamblers paid), 0436 (a third of a fine to whoever informed of a hidden net), 0455 (England's informers, comparative). No question holds a reward for an arrest.

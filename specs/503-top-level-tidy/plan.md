@@ -152,7 +152,6 @@ requirements stand in its parts.
 ## Task sections
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t01-to-t14.md`
 - `plan/05-t51-to-t64.md`
 - `plan/06-t65-to-t77.md`
 - `plan/07-t83-to-t82.md`

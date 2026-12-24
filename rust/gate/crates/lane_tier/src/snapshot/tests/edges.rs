@@ -424,7 +424,14 @@ fn a_green_prefix_that_cannot_merge_with_a_filing_leaves_develop_and_the_bisecti
     let w = World::new("check-edge-kept-prefix");
     let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);
-    let first = w.hand_in(NOTE);
+    // code beside the note in one commit: a filing alone would not be run
+    w.hand_in("b.txt");
+    let both = format!("{}^{{tree}}", w.hand_in(NOTE));
+    let first = git(
+        &w.root,
+        &["commit-tree", &both, "-p", &before, "-m", "a hand-in"],
+    );
+    git(&w.root, &["update-ref", STAGING, &first]);
     let bad = w.hand_in("bad.txt");
     let side = w.root.with_file_name("filing");
     let at = side.to_string_lossy().into_owned();

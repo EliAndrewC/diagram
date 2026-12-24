@@ -71,6 +71,7 @@ fn a_red_naming_its_units_is_not_read_as_foreign() {
         n: 1,
         attempt: String::new(),
         units: vec!["rust/gate/crates/land lint".to_owned()],
+        reds: Vec::new(),
         one_pass: Vec::new(),
         verdict: crate::attribute::Verdict::Unplaced,
         review: Vec::new(),

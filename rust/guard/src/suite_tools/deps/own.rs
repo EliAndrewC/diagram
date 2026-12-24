@@ -25,8 +25,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::Tree;
-use l7r_base::guard_files::MODULE_DIRS;
 use l7r_hooks::protocol::Reply;
+use l7r_paths::guard_files::MODULE_DIRS;
 
 // The harness every suite runs under: a change to it selects every suite.
 const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];

@@ -1,0 +1,5 @@
+858 commits to rust/ since 2026-12-16 at HEAD
+before: l7r_gate_measure_time 41.1k, 14 crates above, 48 commits
+    48 commits to them: 41.1k of their own lines each, 523.2k with all built on them, 25.11M in all; every commit 258.23M
+after: l7r_gate_measure_sampler 6.6k, 3 crates above, 18 commits, l7r_gate_measure_time 16.9k, 4 crates above, 25 commits, l7r_gate_measure_usage 5.0k, 13 crates above, 12 commits, l7r_gate_measure_where 12.9k, 17 crates above, 22 commits
+    48 commits to them: 18.4k of their own lines each, 501.0k with all built on them, 24.05M in all; every commit 256.91M

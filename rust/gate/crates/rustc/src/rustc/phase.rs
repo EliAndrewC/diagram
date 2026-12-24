@@ -1,7 +1,7 @@
 // THE CHECKS' PHASE LINES: without them a `make static` is one span in the event log, its compiling and its tests one figure. Each step
 // a check runs writes one `Phase` line at its end, through the writer the hooks use: a test binary's `build` (`kept.rs`'s
 // `binary_key`), its `test` run (`side.rs`, or a `cargo test` after its own `--no-run` build, `stepped`), a family's `cover-build` and
-// each crate's `cover-run` (`cover.rs`), a compile alone, `check` (`dependents.rs`), and a crate's `lint` and `format`. A kept result
+// each crate's `cover-run` (`cover.rs`), a compile alone, `check` (`reaching.rs`), and a crate's `lint` and `format`. A kept result
 // ran nothing and writes none; `dead`, `hamlet` and `test-times` write none either (no cargo; a stage run; a timing tool of its own).
 // The readers book the `build` and `cover-build` spans as compiling.
 //
@@ -84,8 +84,9 @@ pub(super) fn run_target(run_what: &str, cmd: &str) -> String {
         .unwrap_or_else(|| format!("rust-{cmd}"))
 }
 
-// The step a check run in `answer`'s loop is, where it is one: a lint, a format, a test run's `cargo test` (its build is booked apart
-// first, `stepped`), and `check --dependents`' compile of each crate, whose line closes its slot's start mark for `make holder-peaks`.
+// The step a check run in `answer`'s loop is, where it is one: a lint, a format, a test run's `cargo test` (its build booked apart
+// first, `stepped`), and the `check` of a builder's own crate that no test reaches (`reaching.rs`), whose slot's start mark is step
+// `check`, which this line closes for `make holder-peaks`.
 pub(super) fn step_of(cmd: &str) -> Option<&'static str> {
     match cmd {
         "lint" => Some("lint"),

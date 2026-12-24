@@ -8,21 +8,17 @@ use std::time::Duration;
 use super::{shown, End, Job, World, HUNG};
 use crate::Reply;
 
-// What is left of the queue, as a line's end says it: the crates whose test build is left, then the coverage builds, the `l7r-gate`
-// build and the lint passes.
+// What is left of the queue, as a line's end says it: the crates whose test build is left, then the coverage builds and
+// the lint passes.
 pub(super) fn left(todo: &VecDeque<(PathBuf, Job)>, what: &str, passes: &str) -> String {
     let count = |job: Job| todo.iter().filter(|(_, j)| *j == job).count();
-    let (tests, covers, tools) = (count(Job::Test), count(Job::Cover), count(Job::Tool));
-    let lints = todo.len() - tests - covers - tools;
-    let after: Vec<String> = [
-        (covers, "coverage build(s)"),
-        (tools, "l7r-gate build"),
-        (lints, "lint pass(es)"),
-    ]
-    .into_iter()
-    .filter(|(n, _)| *n > 0)
-    .map(|(n, kind)| format!("{n} {kind} {passes}"))
-    .collect();
+    let (tests, covers) = (count(Job::Test), count(Job::Cover));
+    let lints = todo.len() - tests - covers;
+    let after: Vec<String> = [(covers, "coverage build(s)"), (lints, "lint pass(es)")]
+        .into_iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, kind)| format!("{n} {kind} {passes}"))
+        .collect();
     let mut said = format!("{tests} crate(s) {what}");
     if let Some((last, first)) = after.split_last() {
         for one in first {
@@ -33,18 +29,10 @@ pub(super) fn left(todo: &VecDeque<(PathBuf, Job)>, what: &str, passes: &str) ->
     said
 }
 
-// What goes on once a test or lint run took the test builds and lint passes: the coverage builds until a coverage run starts, and the
-// `l7r-gate` build, which no run of the checks compiles.
+// What goes on once a test or lint run took the test builds and lint passes: the coverage builds, until a coverage run starts.
 pub(super) fn going(todo: &VecDeque<(PathBuf, Job)>) -> String {
     let covers = todo.iter().filter(|(_, j)| *j == Job::Cover).count();
-    let tool = todo.iter().any(|(_, j)| *j == Job::Tool);
-    match (covers, tool) {
-        (0, _) => "its l7r-gate build goes on".to_owned(),
-        (n, false) => format!("its {n} coverage build(s) go on until a coverage run starts"),
-        (n, true) => format!(
-            "its l7r-gate build goes on, and its {n} coverage build(s) until a coverage run starts"
-        ),
-    }
+    format!("its {covers} coverage build(s) go on until a coverage run starts")
 }
 
 pub(super) fn said(stdout: String, code: i32) -> Reply {
@@ -93,8 +81,6 @@ pub(in crate::rustc) fn said_of(
         (Job::Cover, code) => format!("prewarm: {name} - cargo test --no-run --lib (coverage) exited {code}; left to the builder's own coverage run, which says why\n"),
         (Job::Lint(_), 0) => format!("prewarm: {name} - its lint pass {named} is warm ({secs:.1} s{past})\n"),
         (Job::Lint(_), code) => format!("prewarm: {name} - cargo clippy {named} exited {code}; its later passes left to the builder's own lint, which says why\n"),
-        (Job::Tool, 0) => format!("prewarm: {name} - its l7r-gate build (the tool profile) is fresh ({secs:.1} s{past})\n"),
-        (Job::Tool, code) => format!("prewarm: {name} - scripts/gates/l7r-gate.sh's build of l7r-gate exited {code}; left to the builder's own make, which says why\n"),
     }
 }
 

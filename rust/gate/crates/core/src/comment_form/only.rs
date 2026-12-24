@@ -8,8 +8,6 @@ use std::process::Command;
 
 use l7r_base::builder_pool;
 use l7r_base::names::own;
-use l7r_records::features::lookup;
-use l7r_records::procedure::is_conversion_record;
 
 use super::{opener, strip};
 use crate::plan::git_line;
@@ -44,13 +42,14 @@ fn hashed(path: &str, text: &str) -> bool {
     opener(path, &|| Some(text.to_owned())) == Some("#")
 }
 
-// The lines of such a file that are not a `#` comment, in order: a `#!` line, and a `#` line after one ending `\` (a
-// command it continues), kept as code.
+// The lines of such a file that are neither blank nor a `#` comment, in order: a `#!` line, and a blank or `#` line after one ending
+// `\` (a command it continues), kept as code.
 fn uncommented(text: &str) -> Vec<&str> {
     let (mut before, mut out) = ("", Vec::new());
     for line in text.lines() {
         let t = line.trim_start();
-        if !t.starts_with('#') || t.starts_with("#!") || before.trim_end().ends_with('\\') {
+        let said = t.is_empty() || (t.starts_with('#') && !t.starts_with("#!"));
+        if !said || before.trim_end().ends_with('\\') {
             out.push(line);
         }
         before = line;
@@ -58,48 +57,29 @@ fn uncommented(text: &str) -> Vec<&str> {
     out
 }
 
-// Is `path` a process decision's own `ident.json`, `refs.json` or `measurements.jsonl`, directly in its
-// `docs/process/<IDENT>/`? No other .json or .jsonl. Rewriting a process decision writes these three, and that work may be
-// handed in from a light tree, so they count as documents.
-fn decision(path: &str) -> bool {
-    path.strip_prefix("docs/process/")
-        .and_then(|rest| rest.split_once('/'))
-        .is_some_and(|(ident, name)| {
-            !ident.is_empty() && matches!(name, "ident.json" | "refs.json" | "measurements.jsonl")
-        })
+// Is `path` a document though it is no `.md`: a data file under `docs/` or `specs/`, or a script a saved measurement ran? No crate
+// compiles one in, and a test that reads one runs at the promotion, as for a `.md`. It is told by where it stands and what kind of
+// file it is, never by its name: a list of names calls each new record code until a light tree is turned back for writing it.
+// `docs/settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
+fn document(path: &str) -> bool {
+    let ext = Path::new(path).extension().and_then(|e| e.to_str());
+    match ext {
+        Some("json" | "jsonl" | "txt" | "tsv" | "csv" | "log") => {
+            (path.starts_with("docs/") || path.starts_with("specs/"))
+                && !path.starts_with("docs/settings/")
+        }
+        Some("py" | "sh") => measured(path),
+        _ => false,
+    }
 }
 
-// The records the research claims' triage writes, which every builder is asked for before it hands in: its index, the pages and
-// the procedure sections' words it judged at, and the triages it skipped. `claims`' own tests hold them to the files it writes.
-const CLAIMS_RECORDS: [&str; 4] = [
-    "docs/generated/claims-index.json",
-    "docs/generated/claims-pages.json",
-    "docs/records/claims-section-words.jsonl",
-    "docs/records/claims-triage-skips.jsonl",
-];
-
-// Is `path` a record that the checks a builder must pass before handing in write: the research claims triage's
-// ([`CLAIMS_RECORDS`]), the process claims triage's two, or a feature's own, such as `plan-review.json`, the last two by the
-// list a conversion's scope reads? Read as code, they would turn back a light tree that changed documents and comments alone.
-fn recorded(path: &str) -> bool {
-    let feature = lookup::read(path).map_or("", |r| r.unit.name());
-    CLAIMS_RECORDS.contains(&path) || is_conversion_record(feature, path)
-}
-
-// Is `path` a saved measurement's data or a script it ran, by its extension, under a process decision's own `measurements/` or
-// `docs/records/measurements/`? No crate builds on a script there and no test runs one; a Rust source or a manifest there is
-// read as it is anywhere.
+// Does `path` stand under a process decision's own `measurements/` or `docs/records/measurements/`?
 fn measured(path: &str) -> bool {
-    let held = path.starts_with("docs/records/measurements/")
+    path.starts_with("docs/records/measurements/")
         || path
             .strip_prefix("docs/process/")
             .and_then(|rest| rest.split_once('/'))
-            .is_some_and(|(ident, rest)| !ident.is_empty() && rest.starts_with("measurements/"));
-    let ext = Path::new(path).extension().and_then(|e| e.to_str());
-    held && matches!(
-        ext,
-        Some("txt" | "tsv" | "csv" | "json" | "log" | "py" | "sh")
-    )
+            .is_some_and(|(ident, rest)| !ident.is_empty() && rest.starts_with("measurements/"))
 }
 
 // The citation baseline (`check process-idents`' own, which `make builder-checks` runs whatever this says).
@@ -111,18 +91,25 @@ fn pruned(old: &str, new: &str) -> bool {
     !new.is_empty() && new.lines().all(|row| was.any(|o| o == row))
 }
 
-// Is the change of `path` from `old` to `new` comments alone (either side empty where the file is new or gone)?
+// Is the change of `path` from `old` to `new` comments or documents alone (either side empty where the file is new or gone)?
 #[must_use]
 pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
-    let ext = Path::new(path).extension().and_then(|e| e.to_str());
-    match ext {
-        Some("md") => true,
-        _ if measured(path) => true,
-        _ if path == BASELINE => pruned(old, new),
-        Some("json" | "jsonl") => decision(path) || recorded(path),
-        Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
-        _ => (hashed(path, old) || hashed(path, new)) && uncommented(old) == uncommented(new),
+    if path == BASELINE {
+        return pruned(old, new);
     }
+    Path::new(path).extension().is_some_and(|e| e == "md")
+        || document(path)
+        || same_code(path, old, new)
+}
+
+// Is a source file the same from `old` to `new` once its comments are taken out? False for a kind of file with no `//` or `#`
+// comment form, a `.md` among them. A conversion's close-out asks this of each file it may touch by its comments alone.
+#[must_use]
+pub fn same_code(path: &str, old: &str, new: &str) -> bool {
+    if Path::new(path).extension().is_some_and(|e| e == "rs") {
+        return matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b);
+    }
+    (hashed(path, old) || hashed(path, new)) && uncommented(old) == uncommented(new)
 }
 
 // The paths of `files` whose change in the tree at `root` since commit `from` is more than comments or documents, in their order; a

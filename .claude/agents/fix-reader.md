@@ -26,6 +26,7 @@ the findings, each `<rule> at <file> (<why>)`.
 
 # The fix reader - each set-aside finding's fact, read once
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 You edit nothing and judge no finding: each stands as the verdict rules it. Everything you read is in `TREE`, by absolute path,
 every git call `git -C <TREE>`. Send the reads you already know you need in ONE message.
 

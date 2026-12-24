@@ -1,79 +1,47 @@
-# `tools/` - diagnostics, audits and by-hand utilities
+# `tools/` - which command answers a question about a map
 
-Things you RUN when a map comes out wrong or a number needs measuring, and the builders and audits the gate and the
-record call. **Nothing in this directory is imported by a generator or by the engine** - that is the membership rule
-for the folder, and it is what makes these modules safe to change without thinking about map output. (No engine is
-Python any more: the Rust generation cache keys a map on its engine's binary and the files it reports reading,
-[`rust/gate/crates/pool/cache.md`](../../../rust/gate/crates/pool/cache.md).)
+An index alone: no tool stands in this folder. Each is Rust, run by its `make` target from the repository root;
+`docs/generated/make-targets.html` lists each target's arguments. A bare interpreter or `cargo` is refused
+(`rust/guard/command_rules/src/guards/make_only_hooks.rs`).
 
-Run them through their `make` targets at the repository root (named in the table; `docs/generated/make-targets.html` lists each
-target's arguments). A tool with no target of its own is run by a test or by another target, never by a bare
-interpreter (`rust/guard/command_rules/src/guards/make_only_hooks.rs` refuses one).
+| you are asking | run | its code |
+|---|---|---|
+| does a building or compound sheet break a rule of geometry, or hold too much empty space? | `make pack-audit ARGS=<svg>` | `rust/mode_a/src/audit/`; a new check goes in `registry.rs` |
+| does every pool sheet pass the checks its tier owes? | `make rust-test CRATE=rust/mode_a` | `rust/mode_a/src/pool_sweep.rs` |
+| does the whole pool draw and pass? | `make maps` | `rust/gate/crates/pool/src/maps.rs` |
+| what must each building type have? | `make building-programs`, which writes the tables of `docs/guidance/maps/building-programs.md` | `rust/mode_a/src/programs.rs` |
+| how large is everything on a plan, in feet? | `make size-table PLAN=<svg>` | `rust/mode_a/src/size_table.rs` |
+| what does a hand sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` | `rust/mode_a/src/labels/hand_sheet/`, the placer `rust/mode_a/src/caption_place/` |
+| what are a map's counts, for its `.notes.md`? | `make notes-census` | `rust/mode_a/src/census.rs` |
+| one kind lit on a page: which other kinds' pixels changed? | `make page-lit MAP=<html> CLASS="<key>"`; `VECTOR=1` zooms in past the picture | `rust/mode_a/src/diagnostics/page_lit.rs`, `rust/browser/src/lit.rs` |
+| two renders: how much differs, where, and whose ink? | `make picture-diff A=<render> B=<render>` | `rust/mode_a/src/diagnostics/picture_diff.rs` |
+| a hamlet fixed: does the fix hold on many seeds? | `make cohort N=<seeds> SEED=<the first>`; `make seeds` for fresh seeds and those known to fail | `rust/phases/src/driver/check.rs`, `seeds.rs` |
+| what did a hamlet look like after each placement stage? | the frozen page `docs/generated/placement-stages-frozen/hamlet-placement.html` | none: the engine that drew it is gone |
+| how much work does a stage do, against its budget? | `make work-budget` (a hamlet), `make budget-sheets` (a sheet) | `rust/phases/src/counts.rs`, `rust/mode_a/src/work_counts.rs` |
+| which of the engine's research claims are owed a check, and what did the checks find? | `make claims-owed`, `make claims-report` | `rust/gate/crates/claims/` |
+| how many footnotes in each section of the record have no source (the ABSENT column)? | `make footnote-census` | `rust/gate/crates/research/` |
+| how has the gate been used, and what does a target cost? | `make audit`; `scripts/gates/l7r-gate.sh measure gatecost <target>` | `rust/gate/crates/measure/` |
 
-## Which tool answers which question
+Built rather than asked, and checked with `CHECK=1`: `make glossary`, `make record` (the research site) and `make source-tags-contract`,
+all in `rust/gate/crates/research/`.
 
-| You are asking | Reach for |
-|---|---|
-| Is there too much empty space in this Mode A compound? Does its SVG break a geometric rule? | `make pack-audit` - Rust since feature 449 T175, `rust/mode_a/src/audit/` (its index is `audit.rs`'s module doc: which module holds which check, and where a new one is registered); the Python package deleted by T212 |
-| What does each declared Mode A type require, as a table? | `make building-programs` (writes `docs/guidance/maps/building-programs.md` between markers) - Rust since feature 449 T168, `rust/mode_a/src/programs.rs` |
-| I fixed one hamlet - does the fix generalize across a cohort, and what exactly collides? | `cohort_audit` - `make cohort N=... [SEED=...]` |
-| Will the gated push take this engine - 48 seeds on it, none regressed, and the fresh block's rate? | owed only at the port switch's `integrated` (feature 444 FR-023): `make cohort-landing` refuses while nothing writes its record (feature 449 T223); the gate is `l7r-gate cohort check`, `scripts/gates/cohort-gate.sh`, the trend `make cohort-seeds` |
-| Check every pool sheet against its tier's checks | the pool sweep, `make rust-test CRATE=rust/mode_a` (`rust/mode_a/src/pool_sweep.rs`; `make maps` and `mapcheck` went with the Python engine) |
-| What does the map look like after each placement stage, and why is that stage there? | `placement_stages` - `make placement-stages` |
-| I lit one class on the page - which OTHER classes' pixels changed, and by how much of each? | `make page-lit` (`VECTOR=1` zooms past the raster switch, feature 245) - Rust since feature 449 T150, `rust/mode_a/src/diagnostics/page_lit.rs`, its browser half `rust/browser/src/lit.rs` |
-| Two renders of this map: how much differs, by how much, where, and on whose ink? | `make picture-diff` - Rust since feature 449 T150, `rust/mode_a/src/diagnostics/picture_diff.rs` (every format the `image` crate reads, held to PIL's reading; see `diagnostics/image.rs`) |
-| Which classes does a page draw see-through, and is a broadleaf crown painted over a conifer? | `see_through` (feature 294 B5; the declared table is `settlement/see_through.py`) |
-| Does a marsh meet the open ground on a ruled or plumb line, where a reader sees it? | `marsh_edges` (feature 294 B2; the visible free edge from the page's id map) |
-| What does a hand-drawn Mode A sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` - the placer is `labels/hand_sheet.py` |
-| A map's canonical counts, in the block its `.notes.md` carries | `make notes-census` - Rust since feature 449 T170, `rust/mode_a/src/census.rs` (the sheets' typed counts, B15b, held by its `census/pool_check.rs`) |
-| The engine's and the Mode A procedures' research CLAIMS, read from the source | `l7r-gate claims` (`rust/gate/crates/claims/src/claims.rs`, feature 449 T82) behind `make claims-owed`, `claims-bundle`, `claims-checked`, `claims-report` (feature 316); `claims` here is its `.py` half, CPython's syntax tree, asked through `scripts/bundle_door.py` |
-| The record's footnotes counted by kind - what is owed | `make footnote-census` (`l7r-gate record footnote-census`, Rust since feature 449 T148) |
-| Assemble or check the glossary from its per-term files | `make glossary` (`l7r-gate record glossary`, Rust since feature 449 T148) |
-| Build or check the record's site from its per-entry fragments | `make record` (`l7r-gate record site`, Rust since feature 449 T148) |
-| The source vocabulary derived into `docs/guidance/research/source-tags.md`, which the `source-applicability` agent's bundle carries | `make source-tags-contract` (feature 305; `l7r-gate record source-tags-contract`, Rust since feature 449 T148) |
-| How much work does each stage do, against its budget? | `make work-budget` (a hamlet stage, the Rust driver's counters), `make budget-sheets` (a Mode A stage); the Python snapshot, bands, profile and review records (`make perf`, `perf-report`, `perf-profile`, `perf-review` and the rest) went with the Python engine, their names with feature 449 T223 |
-| How long does this loop take, and where does the time go? | `make audit`, `l7r-gate measure gatecost <target>` (`scripts/gates/l7r-gate.sh measure gatecost`) |
-
-Each module's own docstring carries the WHY it exists, usually with the incident that produced it. Read that before
-extending one. Whether a new one prints the right thing is question 10 of
+A module's opening comment says why it is there: read it before extending one. Whether a new tool prints the right thing is question 10 of
 [`docs/process/map-work-checklist.md`](../../../docs/process/map-work-checklist.md).
 
-## The rule these share: a diagnostic OBSERVES, it never restates
+## The rule these share: a diagnostic observes, it never restates
 
 <!-- PROCESS: DIAGNOSTIC_OBSERVES_NEVER_RESTATES.real_answer_read -->
-A tool here reads the engine's own answer and re-implements no rule, and that is not style. A predecessor that re-derived every rule as its own predicate drifted
-**within a single session** - a relaxation made to satisfy one map persisted and put Nagahara's boundary stone in a
-field off the highway. A tool that re-derives a rule will eventually disagree with the placer and then tell you the
-wrong thing with total confidence.
+A tool reads the engine's own answer and re-implements no rule. One that works a rule out again will in time disagree with the placer, and
+then tell you the wrong thing with total confidence.
 
-The Mode A audit (`make pack-audit`, Rust) and `scatter_audit` are the exception that proves the rule: Mode A has no manifest and scatter is
-draw-time ink, so both parse the rendered SVG. They are the source of truth for their own questions rather than a
-restatement of someone else's.
-
-## A tool whose input is a PATH will be broken by a refactor - point it at a directory
-
-`cache_audit` mutates a numeric literal and demands a cached sweep and a fresh sweep agree. Its mutation target was once
-a single hand-picked FILE, invalidated twice by package splits - each time the tool crashed on its next mandatory run.
-The target is now the set of trees that DRAW a map (`settlement`, `waterfields`, `sitegen`, `hamletgen`), and the site
-is chosen from what the audited maps actually EXECUTE, measured by a coverage pass over the gens. To carry to any tool
-of the same shape:
-
-- **A directory target cannot be invalidated by a split inside it.**
-- **Choose from what runs.** Literals in code the maps never run change no byte, so a trial on one proves nothing while
-  printing the same `[OK ]` as a real one.
-- **State the membership rule at BOTH ends.** Coverage's own config is not the rule: `--include` is ignored when
-  `[tool.coverage.run] source` is set, and a `source` list can omit a tree that draws every paddy.
+`make pack-audit` parses the drawn SVG because the drawing is what it judges: a hand sheet has no other record.
 
 ## Coverage
 
 <!-- PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes -->
 <!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->
-**Everything here owes 100%, the day it lands** (GM 2026-09-02, `COVERAGE_FLOOR_FULL`: *"A new tool
+**Every tool owes 100%, the day it lands** (GM 2026-09-02, `COVERAGE_FLOOR_FULL`: *"A new tool
 absolutely should silently owe one hundred percent coverage the day it lands ... For tools, for our settlement
-generation, for the automated checks on our hand drawn diagrams, for everything."*). The measured surface is DERIVED -
-every line of a Rust crate, by its own tests (`make rust-test`; the Python's `pyproject.toml` floor went with the last Python, feature 449 T158) - so the way to not owe coverage on something is to not ship it. A boundary that
-genuinely cannot be reached is argued at the point of change, like any other exclusion.
-
-For a tool whose work is a SUBPROCESS or a BROWSER: the pure half is tested directly and the driving half where it can
-be driven. The two picture measures are Rust since feature 449 T150 and are tested there: their arithmetic on synthetic
-images, the browser half on the browser crate's fake Chromium and its one end-to-end test on the real one.
+generation, for the automated checks on our hand drawn diagrams, for everything."*): every line of its crate, by its own tests
+(`make rust-test`). For a tool that runs a program or a browser, test the arithmetic directly and the rest against a stand-in, as
+`rust/browser/` does with its fake Chromium.

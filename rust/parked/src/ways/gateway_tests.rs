@@ -1,4 +1,4 @@
-// The gateway's unit tests (feature 444 T30).
+// The gateway's unit tests.
 //
 // Research:
 //     the gateway's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -111,8 +111,8 @@ fn the_track_out_is_swept_from_the_gateway_turned_where_walled_and_threaded() {
     };
     let r = gateway_track(&turned, (500.0, 450.0), &mut t).expect("east or west");
     assert!(r[r.len() - 1].0 < 0.0 || r[r.len() - 1].0 > 1000.0);
-    // a track the sweep finds but no thread or dry exit can take out: every turned gateway's track asked the same, none taken
-    // (cohort seed 39's case, where the downslope gateway's track crossed a block of dry plots and the fill began walled in)
+    // a track the sweep finds but no thread or dry exit can take out: every turned gateway's track is asked the same, and none is
+    // taken
     let walled = [square(-100.0, -100.0, 1100.0, 1100.0)];
     let w_dry = DrySite {
         wet: &walled,

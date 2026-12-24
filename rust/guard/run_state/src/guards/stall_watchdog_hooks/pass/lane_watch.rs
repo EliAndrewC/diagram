@@ -1,13 +1,11 @@
-// THE LANE'S WATCHDOG WATCHED FROM OUTSIDE EVERY SESSION (502 T36; the GM, 2026-12-22: "surely that should be something that, like,
-// fires an alarm"). `make watchdog` tells the coordinating session that the lane is stuck, and only that session starts it: down from
-// 2026-12-21T13:35Z to 2026-12-22T18:25Z, it told nobody that a check ran past 100 minutes, and nothing told anybody it was down.
-// This loop outlives every session, so each pass asks whether the watchdog runs (`l7r_lane::lane_wake::watchdog::down`). Down over ten
-// minutes while a runner of the lane lives, it is
+// THE LANE'S WATCHDOG WATCHED FROM OUTSIDE EVERY SESSION. `make watchdog` tells the coordinating session that the lane is stuck, and only
+// that session starts it: while it is down nobody hears of a stuck lane, and nothing says that it is down. This loop outlives every
+// session, so each pass asks whether the watchdog runs (`l7r_lane::lane_wake::watchdog::down`). Down over ten minutes while a runner of
+// the lane lives, it is
 // - STARTED, a stand-in that watches till a session's own takes over, at every pass that finds it down - never over a `make
 //   watchdog-stop` that stands, whose line names the stop and its time;
 // - SAID, once and then hourly: an `owed` line of the lane's log, which the coordinator's next prompt or watchdog shows, and this
 //   loop's own log. The status line shows it from the same reading.
-// GUARD_EDIT_OK: 502 T36 - adding an operation: the lane's watchdog started and its being down said from outside every session
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -35,6 +33,10 @@ fn start(p: &Paths, common: &Path) -> bool {
         .arg(gate)
         .args(["lane", "watchdog"])
         .current_dir(&tree)
+        // develop's shared tools, with no build: a start that stood in line for a compile of the tree's own tools would leave the
+        // watchdog down for as long as the line lasts
+        .env("L7R_GATE_TOOLS", "1")
+        .env("L7R_GATE_STALE_OK", "1")
         .env(watchdog::UNATTENDED_VAR, "1")
         .stdin(Stdio::null())
         .stdout(Stdio::null())

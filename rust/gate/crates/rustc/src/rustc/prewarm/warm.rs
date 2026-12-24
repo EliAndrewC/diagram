@@ -30,7 +30,6 @@ fn key(world: &World, manifest: &Path, job: Job) -> String {
         Job::Test => "test".to_owned(),
         Job::Cover => "cover".to_owned(),
         Job::Lint(words) => words.join(" "),
-        Job::Tool => "tool".to_owned(),
     };
     format!("{}\t{what}", shown(world, manifest))
 }

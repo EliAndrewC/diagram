@@ -5,12 +5,12 @@
 //
 // A KIND is the calls that may take the same tokens (`Pool::kind`): the rank, the count and what the policy gives. So a critical
 // build never stands behind an ordinary one, nor a short one behind a long one, and no call is held back from a token that the one
-// ahead of it may not take: the line leaves no token idle. What a rank gives way to is as it was (`Pool::first_free`).
+// ahead of it may not take: the line leaves no token idle. What a rank gives way to is `Pool::first_free`'s to say.
 //
 // NOBODY HOLDS THE LINE UP: a ticket whose lock can be taken is a dead waiter's, and is removed. A stopped process keeps its lock, so
 // a waiter also touches its ticket at each look, and one untouched for [`STALE`] is passed over but left standing: its waiter has
-// its place again once it runs on. A program that knows no tickets (`build-slot.sh`'s own wait, an older build of this one) takes
-// a token as it always did, whoever stands in line.
+// its place again once it runs on. The shell's own wait (`build-slot.sh`, `_build_slot_behind`) stands in the same line by the same
+// names, a builder's gate build in one of its own; an older build of either knows no tickets and takes any free token.
 
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
@@ -81,14 +81,13 @@ pub(in crate::rustc) fn behind(dir: &Path, kind: &str, own: Option<&Ticket>) -> 
 // Whether the ticket at `path` is a waiter's that still looks; a dead one's is removed. The look's lock is shared, so that two looks
 // at once never read each other as the waiter.
 fn living(path: &Path) -> bool {
-    let Ok(file) = File::open(path) else {
-        return false;
-    };
-    if locked(&file, LOCK_SH | LOCK_NB) {
-        let _ = std::fs::remove_file(path);
-        return false;
-    }
-    file.metadata()
-        .and_then(|m| m.modified())
-        .is_ok_and(|at| at.elapsed().is_ok_and(|e| e < STALE))
+    File::open(path).is_ok_and(|file| {
+        if locked(&file, LOCK_SH | LOCK_NB) {
+            let _ = std::fs::remove_file(path);
+            return false;
+        }
+        file.metadata()
+            .and_then(|m| m.modified())
+            .is_ok_and(|at| at.elapsed().is_ok_and(|e| e < STALE))
+    })
 }

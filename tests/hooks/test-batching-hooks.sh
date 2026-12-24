@@ -72,6 +72,8 @@ bash_turn() {  # one Bash turn with the given command string (plain chars only)
 
 case_01() {  # 4 s measured alone 2026-10-12
 echo "1. a run of serial single-call turns blocks at the threshold"
+# Asserts TOOL_CALLS_BATCHED.run_refused.
+# Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 setup
 serial_turn; check "turn 1 allowed" ok $?
 serial_turn; check "turn 2 allowed" ok $?
@@ -90,6 +92,7 @@ teardown
 
 case_02() {  # 3 s measured alone 2026-10-12
 echo "2. it never deadlocks: the call right after a block is allowed through"
+# Asserts TOOL_CALLS_BATCHED.bar_rearmed.
 setup
 serial_turn; serial_turn; serial_turn
 serial_turn; check "blocked once" blocked $?
@@ -103,6 +106,7 @@ teardown
 # firing spends the round trip it exists to save; a notice on an ALLOWED call spends nothing.
 case_03() {  # 2 s measured alone 2026-10-12
 echo "2b. the notice arrives one turn early, and refuses nothing (feature 164)"
+# Asserts TOOL_CALLS_BATCHED.notice_first.
 setup
 serial_turn; serial_turn                       # window "11" - one turn below the bar of 3
 tick 750                                     # a NEW turn: without the gap this is call 2 of the last one
@@ -131,6 +135,7 @@ teardown
 # still proves a folded command is never refused); only the notice is widened.
 case_04() {  # 1 s measured alone 2026-10-12
 echo "2c. the notice arrives on a FOLDED single call one turn below the bar (feature 249)"
+# Asserts TOOL_CALLS_BATCHED.notice_first.
 setup
 serial_turn; serial_turn                       # window "11" - one below the bar of 3
 tick 750
@@ -141,6 +146,7 @@ teardown
 }
 case_05() {  # 1 s measured alone 2026-10-12
 echo "2d. ...and on a BACKGROUNDED single call (feature 249: the GM's 'any single call')"
+# Asserts TOOL_CALLS_BATCHED.notice_first.
 setup
 serial_turn; serial_turn
 tick 750
@@ -155,6 +161,8 @@ teardown
 # read afterwards. The fixture sends the real PostToolUse shape, which carries the command, because that is what decides.
 case_06() {  # 4 s measured alone 2026-10-12
 echo "2e. folded commands never fill the window; bare reads still do, and the notice says which is which"
+# Asserts TOOL_CALLS_BATCHED.bare_read_counted.
+# Asserts TOOL_CALLS_BATCHED.notice_first.
 setup
 FOLD='{"session_id":"t1","tool_name":"Bash","tool_input":{"command":"grep a f; grep b g"}}'
 fold >/dev/null; fold >/dev/null; fold >/dev/null; fold >/dev/null
@@ -172,6 +180,7 @@ teardown
 
 case_07() {  # 1 s measured alone 2026-10-12
 echo "3. a batched turn is never interrupted below the threshold"
+# Asserts TOOL_CALLS_BATCHED.run_refused.
 # NOTE the semantics this pins down: PreToolUse must decide on the FIRST call of a turn, when it
 # cannot yet know whether a second call is coming in the same message. So a batch that begins
 # exactly at the threshold has its first call blocked - the model re-sends the batch and it goes
@@ -187,6 +196,7 @@ teardown
 
 case_08() {  # 2 s measured alone 2026-10-12
 echo "4. THE REGRESSION: one batched turn no longer absolves the serial run around it"
+# Asserts TOOL_CALLS_BATCHED.run_refused.
 # The 2026-08-08 finding, and the reason the streak became a window. Under the old CONSECUTIVE
 # counter the batch below reset the count to zero, so the two serial turns after it sat at 2 and
 # never tripped - which is how a session made 147 single-call round trips out of 162 and was
@@ -204,6 +214,7 @@ teardown
 
 case_09() {  # 4 s measured alone 2026-10-12
 echo "5. a SLOW call is real work, not a batchable turn"
+# Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 setup
 serial_turn; serial_turn                       # window "11"
 slow_turn; check "the slow turn itself is allowed" ok $?   # window "110"
@@ -214,6 +225,7 @@ teardown
 
 case_10() {  # 20 s measured alone 2026-10-12
 echo "6. a window of nothing but real work never blocks"
+# Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 setup
 slow_turn; slow_turn; slow_turn; slow_turn; slow_turn; slow_turn; slow_turn
 slow_turn; check "7 slow turns, no block" ok $?
@@ -222,6 +234,7 @@ teardown
 
 case_11() {  # 4 s measured alone 2026-10-12
 echo "8. a BACKGROUNDED call is never counted as recon, and is never blocked"
+# Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 # Found in use, minutes after the window shipped: `make done` launched with run_in_background
 # returns to the model in milliseconds, so the duration test reads the cheapest possible turn -
 # and the hook blocked the one thing the loop rules most want you to do.
@@ -240,6 +253,7 @@ teardown
 
 case_12() {  # 2 s measured alone 2026-10-12
 echo "7. sessions are independent"
+# Asserts TOOL_CALLS_BATCHED.window_per_session.
 setup
 serial_turn; serial_turn; serial_turn
 tick 750
@@ -251,6 +265,7 @@ teardown
 
 case_13() {  # 5 s measured alone 2026-10-12
 echo "9. only a recon-SHAPED call is ever blocked (GM 2026-08-10)"
+# Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 # The 021 profile: 49 of 52 blocks landed on heredoc patch scripts or already-folded commands.
 # The batching opportunity is BEHIND a substantive call - blocking it just re-sends it verbatim.
 setup
@@ -272,6 +287,7 @@ teardown
 
 case_14() {  # 5 s measured alone 2026-10-12
 echo "10. after a block the bar re-arms HIGHER (3 -> 6), so a grind session is not blocked forever"
+# Asserts TOOL_CALLS_BATCHED.bar_rearmed.
 setup
 serial_turn; serial_turn; serial_turn
 serial_turn; check "first block at 3" blocked $?
@@ -284,6 +300,7 @@ teardown
 
 case_15() {  # 11 s measured alone 2026-10-12
 echo "11. the raised bar DECAYS back to the threshold as turns batch"
+# Asserts TOOL_CALLS_BATCHED.bar_rearmed.
 setup
 serial_turn; serial_turn; serial_turn
 serial_turn; check "block raises the bar to 6" blocked $?

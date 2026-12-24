@@ -3,7 +3,7 @@
 
 use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
-use l7r_lane::coordinator;
+use l7r_paths::coordinator;
 
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
@@ -174,7 +174,7 @@ impl Own {
 }
 
 // Whether a path that an own commit changes is one the handout files for the coordinator, the same paths as file-staged's: the
-// coordinator's kept files ([`l7r_lane::coordinator::kept_path`]) and anything in a spec directory. Every other path is the
+// coordinator's kept files ([`l7r_paths::coordinator::kept_path`]) and anything in a spec directory. Every other path is the
 // session's to file by hand.
 fn fileable(rel: &str) -> bool {
     coordinator::kept_path(rel) || spec_dir(rel)

@@ -41,6 +41,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git check
 # asked in the tree, answers `/diagram` for a tree under `/diagram/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
+# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
 # A HOOK'S RUN BUILDS NO GATE (477 T184, T189; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is loosened):
 # the edit-time stale-base sync-in passes `--hook` (clone_sync_hooks.rs, `behind`, bounded to 25 s), is logged `hook` and asks every
 # gate query of the binary there is, stale or not, building none (L7R_GATE_STALE_OK, L7R_GATE_NO_BUILD; with no binary the query fails
@@ -78,6 +79,12 @@ LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session loc
 # and hands render-sync to one detached runner that re-renders until main's tip holds still.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
 SYNC_LOCK_WAIT=${SYNC_LOCK_WAIT:-30}
+# THE EDIT HOOK'S RUN WAITS AT MOST SYNC_HOOK_LOCK_WAIT (500 T70; GUARD_EDIT_OK: a shorter bound on a step, nothing refused is loosened): a GUESS knob
+# (UNRESEARCHED). With SYNC_FETCH_SECS it must end inside the 25 s the hook gives the whole sync (`SYNC_BOUND_S`, clone_sync_hooks.rs): the 30 s
+# alone passed that, so a busy lock ended the sync and the edit was refused as on a stale base. A test beside that constant holds the sum.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
+SYNC_HOOK_LOCK_WAIT=${SYNC_HOOK_LOCK_WAIT:-5}
+[ -z "$HOOK_RUN" ] || SYNC_LOCK_WAIT=$SYNC_HOOK_LOCK_WAIT
 # THE EDIT HOOK'S FETCH OF GITHUB IS CUT AT SYNC_FETCH_SECS (494 T45; GUARD_EDIT_OK: a bound on a step, nothing refused is loosened): a GUESS knob
 # (UNRESEARCHED) - of 290 hook fetches since 2026-12-18 the median was 0.26 s and only the two that hung passed 10 s
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded
@@ -100,13 +107,13 @@ esac
 cd "$ROOT"
 
 # THE GIT SETTINGS ARE NO RUN'S CHECK (494 T93; the GM 2026-12-19: "are we checking my name and email every time? That doesn't seem like
-# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json merge
-# driver and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
+# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json and
+# plan.md merge drivers and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
 # a pool tree is made - in the config every tree shares. A run that STOPS asks whether one is missing and names it with that command.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked
 settings_missing() {
   local key
-  for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver remote.origin.url; do
+  for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver merge.plan.driver remote.origin.url; do
     [ -n "$(git -C "$MAIN" config --get "$key" 2>/dev/null)" ] \
       || echo "sync-with-main: git setting $key is missing on $MAIN - set it: make -C $MAIN git-settings" >&2
   done
@@ -236,6 +243,7 @@ then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD -
 # the registry's coordinator tree: another tree takes main alone, and the guard judges it against main alone.
 coordinator_tree() { [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ]; }
 
+# PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
 # UNDER THE STAGED TIERS THE COORDINATOR'S TREE TAKES NO GITHUB MAIN (477 T452): it files onto staging and takes develop's tip; the
 # correctness tier's promotion brings main in by its integrate. WHY: on 2026-12-13 this sync-in merged GitHub main into the tree
 # (7e997e81f6), giving it an archive staging did not hold, so every later `make file-staged` stopped on 477's archive and the runner's
@@ -434,6 +442,7 @@ push_cmd() {
   # A spec ships with a fidelity verdict; a re-rolled settlement map ships with its review logged. Both
   # were mandated and unenforced, and both had already been skipped in practice. Checked here
   # because this is the moment work becomes everyone else's problem.
+  # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
   "$(dirname "$0")/gates/review-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 243 - AND A PLAN'S DECISIONS ARE REVIEWED BEFORE ITS TASKS ARE TICKED. review-gate
   # holds the spec; a plan is written after that verdict and nothing read it, so a narrowing reached ticked

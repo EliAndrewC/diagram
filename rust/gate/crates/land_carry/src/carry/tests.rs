@@ -373,10 +373,10 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
     );
 }
 
-// Files a task in `tree` by the real `make task-add`, commits it and returns what was printed. The title carries the kind tag that
-// `make task-add` asks of every box: a mechanism, which unlike a speed or fix filing is asked no rank.
+// Files a task in `tree` by the filing `make task-add` runs, commits it and returns what was printed. It is the form that is asked for
+// no kind and no priority, which `make task-add` reads from the environment (511 T22).
 fn filed(tree: &Path, title: &str) -> String {
-    let said = l7r_gate_task_add::task_add::cli(&["451".to_owned()], tree, title);
+    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&["451".to_owned()], tree, title);
     assert_eq!(said.code, 0, "{}", said.stderr);
     git(tree, &["add", "-A"]);
     git(tree, &["commit", "-qm", title]);

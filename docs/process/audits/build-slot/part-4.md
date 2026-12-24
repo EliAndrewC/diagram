@@ -62,8 +62,7 @@ repair builds.
 Adopted 2026-12-19 (the GM 2026-12-17: "Can we reserve a builder slot for the promotion queue?"): the refresh of develop's tools takes
 `critical-<i>` first, then a wide slot, beside the reserved tokens it had since 477 T689. Promotion and validation both stand until it ends,
 so a wait of its is a wait of theirs. It says so itself, by `build_slot_take`'s `critical` argument (`tool-source.sh`'s `tools_refresh`),
-and not by `L7R_BUILD_CRITICAL`, which a detached process would hand on. Staging's kept build passes no such word of its
-own; while a run that carries the mark waits for it, it builds on that run's mark (502 T67, [part-6.md](part-6.md)).
+and not by `L7R_BUILD_CRITICAL`, which a detached process would hand on.
 WHY: over the 480 refreshes that took a slot from 2026-12-17T18:18Z to 2026-12-19T19:28Z, 322 waited for it, 463.9 minutes in all against
 177.0 compiling (observed 2026-12-19, method: `holds.jsonl`'s `l7r-tools` marks joined to feature 464's `slot-wait` and `tool-build` Phase
 lines within 3 s); the two longest were 1,210 s and 834 s on 2026-12-19, lengthened by three leaked compiler tokens.
@@ -96,7 +95,8 @@ compiling 2+ crates. `L7R_BUILD_TOKENS_EXPRESS=0` undoes it. Thresholds: GUESSes
 
 ## A check's builds joined in one cargo call: declined (494 T92)
 
-(Since 2026-12-20 the dependents' tests and compiles are joined: the first two entries of [part-6.md](part-6.md), 497 T67 and T76.)
+(Replaced. Since 2026-12-20 the dependents' tests are joined: the first entry of [part-6.md](part-6.md), 497 T67. Since 2026-12-23 every
+`test` run's builds are: [part-7.md](part-7.md), "A request's builds in one wait".)
 
 Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
 at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were

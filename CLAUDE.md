@@ -21,6 +21,8 @@ The GM's setting notes are in `/host-l7r-repo/setting/` (the canonical campaign 
 is written here follows them in tone, style and detail. Nothing under `/host-l7r-repo` is edited, committed or pushed from here.
 
 A feature number is this repository's own: gm-assistant numbers its features too, so name the repository when citing one of its.
+A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, never by its path: they move between
+folders, and the landing refuses a new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open.
 
 ## Core rules
 
@@ -87,7 +89,8 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 
 - Everything runs through `make` (each target's `##` line in the Makefile says what it takes): `make quick` while iterating,
   `make done` once at the end, backgrounded, never polled; `make done` reports every failure together - fix them all, re-run once.
-  A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`.
+  A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`,
+  but for the hamlet seeds `make done` rolls through `rust/phases/`.
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held
   to its bytes, and speed work may always change maps.
 - New Rust code owes 100% line coverage from its own tests. Edit with `Edit`; a large file through its make target.
@@ -125,7 +128,7 @@ names, since no test sees a folder that such a list misses.
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you
   dispatch an agent or wire a hook.
-- `.tooling/` - our own templates (`templates/`: the spec, the plan, the trial, a phase's checklist, a budget's derivation) and
+- `.tooling/` - our own templates (`templates/`: the spec, the plan, a phase's checklist, a budget's derivation) and
   `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them.
 - `docs/` - `guidance/` (how to work on the engine, maps and research), `process/` (how the work is run, and why), `records/` (the
   review ledger, measurements, logs), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (rulings of the GM no spec records).

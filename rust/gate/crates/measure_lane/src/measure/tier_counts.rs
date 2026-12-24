@@ -43,9 +43,9 @@ use serde_json::Value;
 
 use super::events::{fixed, ts};
 use super::reply;
-use super::sampler;
+use super::shared::{held, iso_of, samples, since_of};
+use super::task_time;
 use super::task_time::cross::{self, Cross};
-use super::task_time::{self, held, iso_of, since_of};
 use crate::Reply;
 
 mod counts;
@@ -170,9 +170,9 @@ fn lines(text: &str) -> Vec<(f64, Value)> {
 pub fn read(common: &Path) -> Logs {
     let text = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     let pool_text = text(&common.join("builder-pool.log"));
-    let samples = common.join(sampler::DIR);
+    let samples = common.join(samples::DIR);
     let load = lines(
-        &sampler::files(&samples)
+        &samples::files(&samples)
             .iter()
             .map(|p| text(p))
             .collect::<String>(),

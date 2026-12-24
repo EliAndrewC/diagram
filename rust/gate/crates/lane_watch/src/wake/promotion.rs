@@ -9,9 +9,10 @@
 //   one. The line names the oldest wait and why the tier stands, read from the tier's own lines since that snapshot. It is said
 //   once for each period of [`FROZEN_S`] that the freeze lasts, keyed by the clock's start and the period's number and not by
 //   `develop`'s tip, which a filing moves.
-// - A repair no builder holds ([`unheld`]): an open repair entry, filed [`UNHELD_S`] or more ago, that no pool tree holds and the
-//   lane's runner does not own, with why `make builder-next` passes it over (or `ready` where it does not). It is said once a
-//   repair, because one set aside on purpose would otherwise wake the session again and again.
+// - A repair no builder works ([`unheld`]): an open repair entry that has stood [`UNHELD_S`] or more. Either no pool tree holds it
+//   and the lane's runner does not own it, said with why `make builder-next` passes it over (or `ready` where it does not), or its
+//   tree is held with no builder in it, said with the tree. The clock is the stall's ([`Open::since`]), not the filing's, and it is
+//   said once a stall, because one set aside on purpose would otherwise wake the session again and again.
 //
 // Both are asked only where nothing is stranded, so that a line naming a dead runner comes first.
 
@@ -30,11 +31,12 @@ use crate::waiting::{ahead, Change};
 // PROCESS: GUESS
 pub const FROZEN_S: f64 = 30.0 * 60.0;
 pub const FROZEN_KNOB: &str = "LANE_TIER_FROZEN_S";
-// GUESS knob (`LANE_REPAIR_UNHELD_S`): how long an open repair entry may stand with no builder's tree holding it before the wait
-// says so. Over 280 entries measured, the brief came a median 1 minute after the filing and 11 at the 90th percentile, so half an
-// hour is well past an ordinary wait.
+// GUESS knob (`LANE_REPAIR_UNHELD_S`): how long an open repair may stand with no builder at work on it before the wait says so. Over
+// 193 repairs measured, the first brief or the end came a median 1.3 minutes after the filing, and 21 waited this long or more. The
+// runner briefs a held tree with no builder again 5 minutes after its last brief (`handout::idle::stopped::GRACE_S`), so this leaves
+// it time to act first.
 // PROCESS: GUESS
-pub const UNHELD_S: f64 = 30.0 * 60.0;
+pub const UNHELD_S: f64 = 15.0 * 60.0;
 pub const UNHELD_KNOB: &str = "LANE_REPAIR_UNHELD_S";
 // GUESS: the least seconds between two askings of the open repairs ([`Watch::unheld`]), which read two logs and call git. A
 // repair waits its [`UNHELD_S`] anyway, so a minute more is nothing. The heartbeat is asked no more often than this either
@@ -58,8 +60,8 @@ pub struct Watch<'a> {
     pub unheld_s: f64,
     // Whether the correctness tier's runner holds its lock.
     pub tier_alive: &'a dyn Fn() -> bool,
-    // The open repair entries no builder holds and the lane's runner does not own, each id with why ([`unheld_of`]).
-    pub unheld: &'a dyn Fn() -> Vec<(String, String)>,
+    // The open repair entries no builder works and the lane's runner does not own ([`unheld_of`]).
+    pub unheld: &'a dyn Fn() -> Vec<Open>,
 }
 
 // A line's `utc` as epoch seconds.
@@ -196,35 +198,47 @@ pub fn frozen(
     Some(json!({"why": FROZEN, "develop": develop, "since": since, "period": period, "line": line}))
 }
 
-// The fields of the unheld repairs' `owed` line at `now`, where one is owed. It names each of `open` (id, why it is not held)
-// whose first entry in `entries` (`repairs.jsonl`) was filed `bound` seconds or more ago and that no [`UNHELD`] line of `lane`
-// has named. An entry whose filing time does not parse is not said.
+// An open repair no builder works.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Open {
+    pub id: String,
+    // Why it is not held, or the tree that holds it with no builder in it.
+    pub why: String,
+    // The last sign of a builder on it, epoch seconds ([`last_sign`]); none where it never had one.
+    pub since: Option<f64>,
+}
+
+// The fields of the unheld repairs' `owed` line at `now`, where one is owed. It names each of `open` whose stall began `bound`
+// seconds or more ago and that no [`UNHELD`] line of `lane` has named since. A stall begins at the repair's first entry in
+// `entries` (`repairs.jsonl`), or at the last sign of a builder on it where that is later. An entry whose filing time does not
+// parse is not said, and a line with no time counts as said.
 #[must_use]
 pub fn unheld(
     entries: &[Value],
-    open: &[(String, String)],
+    open: &[Open],
     lane: &[Value],
     now: f64,
     bound: f64,
 ) -> Option<Value> {
-    let said = |id: &str| {
+    let said = |id: &str, began: f64| {
         lane.iter().any(|l| {
             l["event"] == "owed"
                 && l["why"] == UNHELD
+                && at(l).is_none_or(|t| t >= began)
                 && l["repairs"]
                     .as_array()
                     .is_some_and(|a| a.iter().any(|r| r == id))
         })
     };
-    let due: Vec<(&str, f64, &str)> = open
+    let due: Vec<(&Open, f64)> = open
         .iter()
-        .filter(|(id, _)| !said(id))
-        .filter_map(|(id, why)| {
+        .filter_map(|o| {
             let filed = entries
                 .iter()
-                .find(|e| e["repair"] == id.as_str())
+                .find(|e| e["repair"] == o.id.as_str())
                 .and_then(at)?;
-            (now - filed >= bound).then_some((id.as_str(), now - filed, why.as_str()))
+            let began = o.since.map_or(filed, |s| s.max(filed));
+            (now - began >= bound && !said(&o.id, began)).then_some((o, now - began))
         })
         .collect();
     if due.is_empty() {
@@ -232,15 +246,15 @@ pub fn unheld(
     }
     let named: Vec<String> = due
         .iter()
-        .map(|(id, age, why)| format!("{id} (filed {:.0} minutes ago; {why})", age / 60.0))
+        .map(|(o, age)| format!("{} ({:.0} minutes; {})", o.id, age / 60.0, o.why))
         .collect();
     let said_line = format!(
-        "lane: {} repair(s) owed with no builder holding them past {:.0} minutes: {} - make builder-next names what can be handed out, make lane lists the lane's repairs (477 T104)",
+        "lane: {} repair(s) owed with no builder at work on them past {:.0} minutes: {} - make builder-next names what can be handed out, make lane lists the lane's repairs (477 T104)",
         due.len(),
         bound / 60.0,
         named.join(", ")
     );
-    let ids: Vec<&str> = due.iter().map(|(id, _, _)| *id).collect();
+    let ids: Vec<&str> = due.iter().map(|(o, _)| o.id.as_str()).collect();
     Some(json!({"why": UNHELD, "repairs": ids, "line": said_line}))
 }
 
@@ -249,9 +263,10 @@ pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
     move || l7r_lane::lane_wake::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
 }
 
-// The open repair entries under `common` no builder's tree holds and the lane's runner does not own (`repairs::offer` over the
-// pool's held trees), each id with why it is passed over - `ready` where `make builder-next` would offer it.
-pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<(String, String)> + '_ {
+// The open repair entries under `common` that no builder works and the lane's runner does not own, each with the last sign of a
+// builder on it: those no tree holds (`repairs::offer` over the pool's held trees, `ready` where `make builder-next` would offer
+// it), and those whose tree is held with no builder in it ([`empty`]).
+pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
     use l7r_queue::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
     move || {
         let held: Vec<_> = l7r_base::builder_pool::read(common)
@@ -261,12 +276,79 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<(String, String)> + '_ {
         let o = offer(common, &held);
         // both lists go through one chain, so that a test with either kind of entry runs every closure
         let ready = o.ready.into_iter().map(|r| (r, READY.to_owned()));
-        ready
+        let (in_flight, mut out): (Vec<_>, Vec<_>) = ready
             .chain(o.passed)
-            .filter(|(_, w)| !w.starts_with("in flight") && w != RUNNER_OWNS && w != RUNNER_DUE)
+            .filter(|(_, w)| w != RUNNER_OWNS && w != RUNNER_DUE)
             .map(|(r, w)| (r.id, w))
+            .partition(|(_, w)| w.starts_with("in flight"));
+        if !in_flight.is_empty() {
+            out.extend(empty(common, &in_flight));
+        }
+        if out.is_empty() {
+            return Vec::new();
+        }
+        let (pool, lane) = (log::pool(common), log::read(common));
+        out.into_iter()
+            .map(|(id, why)| Open {
+                since: last_sign(&pool, &lane, &id),
+                id,
+                why,
+            })
             .collect()
     }
+}
+
+// The repairs of `held` whose tree has no builder in it, each with its tree and how its builder ended. One whose end the runner has
+// not read is among them, since a runner killed meanwhile, or out of memory's room, never reads it.
+fn empty(common: &Path, held: &[(String, String)]) -> Vec<(String, String)> {
+    use l7r_queue::handout::idle::stopped::{standing, Stopped};
+    let id = |s: &Stopped| s.brief["repair"].as_str().unwrap_or_default().to_owned();
+    standing(common, Path::new("/proc"), std::time::SystemTime::now())
+        .into_iter()
+        .filter(|s| held.iter().any(|(h, _)| *h == id(s)))
+        .map(|s| {
+            let ended = s.ended.as_ref().map_or_else(
+                || "it died or never started".to_owned(),
+                |at| format!("it ended {at}"),
+            );
+            let tree = s.tree.tree.display();
+            let why = format!("{tree} holds it with no builder in it - {ended}");
+            (id(&s), why)
+        })
+        .collect()
+}
+
+// The last sign of a builder on repair `id`, epoch seconds: its last `brief` line in the pool's log `pool`, the end or the release
+// that followed in that brief's tree, the last move the runner logged on it in `lane`, or the last write of the output such a move
+// names, which is a builder's end that no one has read. A refused brief is no sign: the runner writes one a minute, which would hold
+// the clock back for good.
+fn last_sign(pool: &[Value], lane: &[Value], id: &str) -> Option<f64> {
+    let mut tree = &Value::Null;
+    let mut last = None;
+    for l in pool {
+        let event = l["event"].as_str().unwrap_or_default();
+        if event == "brief" && l["repair"] == id {
+            tree = &l["tree"];
+            last = at(l).or(last);
+        } else if !tree.is_null() && l["tree"] == *tree {
+            if event == "brief" {
+                tree = &Value::Null;
+            } else if ["builder-ended", "release", "hand-release"].contains(&event) {
+                last = at(l).or(last);
+            }
+        }
+    }
+    let of_task = format!("(repair {id})");
+    let moves = lane
+        .iter()
+        .filter(|l| l["event"] == crate::moves::MOVE && l["move"] != crate::dispatch::run::REFUSED)
+        .filter(|l| l["repair"] == id || l["task"].as_str().is_some_and(|t| t.ends_with(&of_task)))
+        .flat_map(|l| {
+            let out = l["agent_log"].as_str();
+            [at(l), out.and_then(crate::dispatch::reap::written)]
+        })
+        .flatten();
+    moves.chain(last).reduce(f64::max)
 }
 
 // The repair entries of `repairs.jsonl` under `common`.

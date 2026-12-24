@@ -100,16 +100,13 @@ pub mod queued;
 pub mod run;
 pub(in crate::builder_queue) use run::feature_dir;
 pub mod unpromoted;
+// the class tags' reading, the lane crate's
+pub use l7r_lane::class_tags::{
+    blocking, bugfix, detection, measurement, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,
+};
 
 // The record, relative to the clone's top.
 pub const FILE: &str = "docs/settings/builder-policy.txt";
-// The bugfix class's tag on a task's box, among the bracketed tags after its id.
-pub const BUGFIX_TAG: &str = "[bugfix]";
-// The blocking class's tag, read as [`BUGFIX_TAG`] is.
-pub const BLOCKING_TAG: &str = "[blocking]";
-// The detection class's tag: a task closing a gap the session found by hand, read as [`BUGFIX_TAG`] is.
-pub const DETECTION_TAG: &str = "[detection]";
-
 // A class of task ranked before every feature's other work.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
@@ -295,64 +292,11 @@ pub fn read(clone: &Path) -> Read {
     }
 }
 
-// Is a task a process bugfix? Its line carries [`BUGFIX_TAG`] among the bracketed tags right after its id (`- [ ] T85 [P] [bugfix]
-// ...`), never one its title only quotes. `title` is the line after the id. By the tag alone: a task building a mechanism is never in
-// the class by its subject. The tags are read as `perf`' `PERF_TAG` reads them: each `[...]`, a space inside one too, followed by one
-// or more spaces or the line's end.
-#[must_use]
-pub fn bugfix(title: &str) -> bool {
-    tagged(title, BUGFIX_TAG)
-}
-
-// Is a task blocking? Its line carries [`BLOCKING_TAG`] among the bracketed tags after its id, read as [`bugfix`] reads.
-#[must_use]
-pub fn blocking(title: &str) -> bool {
-    tagged(title, BLOCKING_TAG)
-}
-
 // Does a task RANK as blocking? Its line is tagged [`BLOCKING_TAG`], or it is a [`bugfix`] whose line names a stopped lane, runner or
 // landing ([`stopped::names_a_stop`]). The ranking's reading; the direct route and the filing hooks read the tag.
 #[must_use]
 pub fn ranks_blocking(title: &str) -> bool {
     blocking(title) || (bugfix(title) && stopped::names_a_stop(title))
-}
-
-// Is a task a detection? Its line carries [`DETECTION_TAG`] among the bracketed tags after its id, read as [`bugfix`] reads: a gap the
-// session found by hand, closed so a tool finds the next one.
-#[must_use]
-pub fn detection(title: &str) -> bool {
-    tagged(title, DETECTION_TAG)
-}
-
-// Is a task a measurement? Its line is read as one by [`l7r_lane::builder_brief::measurement`], the reading that briefs it
-// KIND=measurement: a `[measurement]` or `[measure]` tag, an opening `measure`, `re-measure` or `trace`, or `first measure` or
-// `measure first` anywhere. `title` is the line after the id.
-#[must_use]
-pub fn measurement(title: &str) -> bool {
-    l7r_lane::builder_brief::measurement(&format!("- [ ] T {title}")).is_some()
-}
-
-// Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
-// A moved line's old reference, `(moved from 477 T241)` or an earlier move's `(470 T86)`, stands right after the id, before the tags:
-// passed over, so a moved task keeps its class.
-fn tagged(title: &str, mark: &str) -> bool {
-    let mut rest = title;
-    if let Some((inside, after)) = rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
-        let reference = inside.strip_prefix("moved from ").unwrap_or(inside);
-        if l7r_records::features::moved::parse(&format!("{reference}\t{reference}\t-")).is_ok() {
-            rest = after.trim_start_matches(' ');
-        }
-    }
-    while let Some((tag, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
-        if !(after.is_empty() || after.starts_with(' ')) {
-            return false;
-        }
-        if mark.get(1..mark.len() - 1) == Some(tag) {
-            return true;
-        }
-        rest = after.trim_start_matches(' ');
-    }
-    false
 }
 
 // Where a piece of work comes from, in its rank within one feature (the module's step 5).

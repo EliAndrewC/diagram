@@ -7,8 +7,9 @@
 // line under the marker, the block runs to the end.
 //
 // What counts as asking is a sentence that names coverage or a command that measures it (`TERM`), holds one of `ASK`'s verbs or opens
-// with the command (`OPENS`), and holds no negation (`NOT`). The notes are split into sentences at each line, `. ` and `; `. A sentence
-// that only names coverage passes, and so does an ask in words outside `ASK`, whose verbs are a GUESS at the forms a note takes.
+// with the command (`OPENS`), once the words a negation governs are taken out (`coverage/negation.rs`). The notes are split into
+// sentences at each line, `. ` and `; `. A sentence that only names coverage passes, and so does an ask in words outside `ASK`, whose
+// verbs are a GUESS at the forms a note takes.
 //
 // A note may also tell what a guard refuses, which is no ask, so a sentence that names a refusal is read in parts:
 // - Its words before the refusal are judged, but only up to a told ask, one that describes a note (`THIRD`: "a note that asks the
@@ -26,9 +27,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::re;
+use super::{made, re};
 use l7r_base::escape::enough;
-use l7r_lane::builder_brief::MARKER;
+use l7r_lane::builder_brief::{Marker, MARKER};
+
+mod negation;
 
 // What names a coverage run: `make crate-checks`, `make coverage`, `llvm-cov`, a coverage step's name, or the word `coverage` alone.
 // Inside a hyphenated or underscored name, as in `check-process-coverage`, the word is no coverage run.
@@ -65,9 +68,6 @@ static ASK: LazyLock<Regex> = LazyLock::new(|| {
 // A sentence opening with the command, an imperative.
 static OPENS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[\s\-*`(]*(?:then[ \t]+)?`?make[ \t]+(?:crate-checks|coverage)\b"));
-// The words that turn an ask into its opposite.
-static NOT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\b(?:no|not|never|don't|dont|without|skip|nor)\b"));
 // The escape on a line of its own, its reason captured.
 static ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*COVERAGE_ASK_OK[ \t]*[=:][ \t]*(.*)$"));
@@ -142,9 +142,9 @@ fn opens(rest: &str) -> Option<usize> {
         .map(|(_, end)| end)
 }
 
-// Whether `words` names a coverage run with an ask and no negation.
+// Whether `words` names a coverage run with an ask that no negation governs.
 fn judged(words: &str) -> bool {
-    hit(&TERM, words) && (hit(&ASK, words) || hit(&OPENS, words)) && !hit(&NOT, words)
+    hit(&TERM, words) && negation::asks(words)
 }
 
 // The verdict on the notes around `text`'s block.
@@ -176,4 +176,14 @@ pub(super) fn asked(text: &str) -> Asked {
         Some(why) if enough(&why) && !why.starts_with('<') => Asked::Escaped(why),
         _ => Asked::Line(line.trim().chars().take(120).collect()),
     }
+}
+
+// The refusal of `line`, a note that asks the builder of `m`'s task for a coverage run.
+pub(super) fn told(m: &Marker, line: &str) -> String {
+    format!(
+        "BLOCKED (builder-brief): a note under {} {}'s block asks its builder for a coverage run:\n  {line}\nA builder runs no coverage; the landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: {} REPAIR=r<n> (as make builder-next prints it).\nAsked all the same? A notes line: COVERAGE_ASK_OK: <reason, two words or more>",
+        m.feature,
+        m.task,
+        made(&m.task, &m.feature, "fix")
+    )
 }

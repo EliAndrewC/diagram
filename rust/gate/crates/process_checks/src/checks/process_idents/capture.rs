@@ -55,6 +55,12 @@ pub(super) fn ids(text: &str) -> Vec<HistoryRow> {
     out
 }
 
+// The last `<feature> T<n>` id of `text`: the feature and the task, of a list its last.
+pub(super) fn last_id(text: &str) -> Option<(&str, &str)> {
+    let c = IDS.captures_iter(text).map_while(Result::ok).last()?;
+    Some((c.get(1)?.as_str(), c.get(2)?.as_str().rsplit(", ").next()?))
+}
+
 // The task number of a task box `- [ ] T<n> ...`, whether it is ticked, and its `T<n>` as written.
 fn task_box(line: &str) -> Option<(u32, bool, String)> {
     let rest = line.strip_prefix("- [")?;
@@ -108,7 +114,7 @@ fn task_files(root: &Path, dir: &str) -> Vec<String> {
 }
 
 // The `.md` files directly under `sub`, as paths from `root`, sorted; none where it is no directory.
-fn md_files(root: &Path, sub: &str) -> Vec<String> {
+pub(super) fn md_files(root: &Path, sub: &str) -> Vec<String> {
     let mut parts: Vec<String> = std::fs::read_dir(root.join(sub))
         .into_iter()
         .flatten()
@@ -233,7 +239,7 @@ pub(super) fn decision_ids(text: &str) -> Vec<(String, String)> {
 
 // Decision `id`'s block in `feature`'s plan, as `make plan-section T=<id>` prints it, else in its spec (spec.md, then its parts
 // under spec/, in order), since some features keep their decisions there; with its file.
-fn decision(
+pub(super) fn decision(
     root: &Path,
     dirs: &[(String, String)],
     feature: &str,
@@ -278,7 +284,7 @@ fn ruling(root: &Path, dirs: &[(String, String)], trigger: &str) -> Option<(Stri
 }
 
 // `reasons_sourced`'s bundle section: under each history.md entry's heading, the task line of each id it names, the block of each
-// plan decision and the ruling of each trigger, or that none was found.
+// plan decision, the ruling of each trigger and the text of each other form (`named.rs`), or that none was found.
 pub(super) fn sources(root: &Path, history: &str) -> String {
     let dirs = features(root);
     let mut entries: Vec<(&str, String)> = Vec::new();
@@ -291,9 +297,13 @@ pub(super) fn sources(root: &Path, history: &str) -> String {
         }
     }
     let mut md = String::new();
+    let mut given = Vec::new();
     for (heading, body) in entries {
         let _ = write!(md, "\n### {heading}\n\n");
-        let whole = format!("{heading}\n{body}");
+        // history.md is hard-wrapped, so an id can stand across a line break
+        let flat = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let heading = flat(heading);
+        let whole = format!("{heading}\n{}", flat(&body));
         for (feature, n, id) in ids(&whole) {
             match task_line(root, &dirs, &feature, n) {
                 Some((file, line)) => {
@@ -318,6 +328,9 @@ pub(super) fn sources(root: &Path, history: &str) -> String {
                 }
             }
         }
+        md.push_str(&super::named::sources(
+            root, &dirs, &heading, &whole, &mut given,
+        ));
         let mut seen: Vec<&str> = Vec::new();
         for m in RULING.find_iter(&whole).map_while(Result::ok) {
             if seen.contains(&m.as_str()) {

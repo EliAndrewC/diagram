@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 
 use super::{World, SPEC, STAGING};
 use crate::dispatch::builder::SHELL;
-use crate::dispatch::run::{handouts, pick, with_beside_as, DISPATCHED, REFUSED};
+use crate::dispatch::run::{handouts, handouts_until, pick, with_beside_as, DISPATCHED, REFUSED};
 use crate::dispatch::PROGRAM;
 use crate::log;
 use crate::supervised::Which;
@@ -37,7 +37,7 @@ impl Promoting {
             second.display()
         );
         l7r_gate_core::write_executable(&w.root.join("shell"), &script);
-        l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nexec sleep 30\n");
+        l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nsleep 30\n");
         // the flow's feature is a Draft, of which the ranking offers no task: here it is open, in the coordinator's tree, where the
         // ranking reads it, as at `staging`'s tip
         let open = super::SPEC_MD.replace("**Status**: Draft", "**Status**: In progress");
@@ -168,6 +168,22 @@ fn with_no_run_list_the_ranking_s_first_pick_is_briefed() {
     assert_eq!(first().as_deref(), Some("900 T02"));
     p.handouts();
     assert_eq!(p.moved(DISPATCHED)[0], "900 T02");
+}
+
+// Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_sweep_told_to_stop_begins_no_further_brief() {
+    let p = Promoting::new("flow-promo-stopping");
+    let sweep = |stopping: &dyn Fn() -> bool| {
+        let _ = handouts_until(&p.w.common, &|k| p.env(k), &utc_now(), stopping);
+    };
+    sweep(&|| true);
+    assert!(p.moved(DISPATCHED).is_empty());
+    sweep(&|| !p.moved(DISPATCHED).is_empty());
+    assert_eq!(p.moved(DISPATCHED), ["900 T01"]);
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
 }
 
 // A pick whose brief is refused ends its sweep; the next one passes it over.

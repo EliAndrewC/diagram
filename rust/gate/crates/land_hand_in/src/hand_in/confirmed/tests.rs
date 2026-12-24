@@ -8,11 +8,12 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 
 use super::super::super::tests::has;
-use super::super::none as clear;
 use super::super::tests::staged::{second, two};
 use super::super::tests::{handed, landed, nothing_done};
+use super::super::{none as clear, Named};
 use super::{named, shown, WRITER};
 
+// The live script, since it is the code tested, over fixture trees.
 fn script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")
@@ -136,6 +137,38 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     let said = handed(&t01, "staged", &clear);
     landed(&said);
     has(&said.stdout, "refs/heads/staging moved to it");
+}
+
+// Would catch `ONTO_STAGING=1`, which asks no green, opening a way in for work nobody tested: its stop resumed by a plain hand-in, and the
+// work it left on the tip, are each asked for every crate the work changes and for the quick checks.
+#[test]
+fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
+    for resumed in [true, false] {
+        let (_dir, root, t01, t02) = world("confirmed-brought");
+        let file = "rust/one/src/lib.rs";
+        put(&t01, file, "fn ours() {}\n");
+        put(&t01, "rust/two/src/lib.rs", "fn untested() {}\n");
+        put(&t02, file, "fn theirs() {}\n");
+        green(&t02, &["one"]);
+        landed(&second(&t02));
+        let args = ["T01".to_owned(), "9001".to_owned()];
+        let bring = || super::super::onto_staging::run(&args, &t01, Named::default());
+        nothing_done(&root, &bring(), 2, "STOPPED");
+        put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
+        git(&t01, &["add", "--", file]);
+        if !resumed {
+            assert_eq!(bring().code, 0);
+        }
+        let refused = |why: &str| nothing_done(&root, &handed(&t01, "staged", &clear), 2, why);
+        refused("CRATE=\"rust/one rust/two\"");
+        green(&t01, &["one"]);
+        refused("CRATE=\"rust/two\"");
+        green(&t01, &["one", "two"]);
+        put(&t01, "docs/since.md", "a\n");
+        refused("since the last one these moved: docs/since.md)");
+        green(&t01, &[]);
+        landed(&handed(&t01, "staged", &clear));
+    }
 }
 
 // The checks read the files as they went: a file moved meanwhile leaves no green, but for the lock their own builds write.

@@ -37,7 +37,7 @@ const GIB: f64 = 1_073_741_824.0;
 // The window when no `--from` is given: the two days before `--to`.
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
 // The steps that compile or run tests: a span each. `guard-cases` is `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, and
-// `check` is `check --dependents`' `cargo check` of each crate built on a changed one.
+// `check` is `l7r-gate rust check`'s `cargo check` of a crate: a builder's own that no test reaches, and once each crate built on a changed one.
 const WORK: [&str; 10] = [
     "build",
     "cover-build",

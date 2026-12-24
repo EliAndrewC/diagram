@@ -1,6 +1,6 @@
-// A hand-in confirms the builder's green and tests nothing itself (516 T01): with none it is refused at once, `staging` where it stood and
-// the tree still held; with one of exactly what the tree holds its work goes on to `staging`. On 2026-12-23 hand-ins built for up to 25
-// minutes what their builders had tested.
+// A hand-in confirms the builder's green and tests nothing itself: with none it is refused at once, `staging` where it stood and the
+// tree still held; with one of exactly what the tree holds its work goes on to `staging`. A hand-in that tested would build again, for
+// many minutes, what its builder has tested already.
 
 use std::path::Path;
 use std::process::Command;

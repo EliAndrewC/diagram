@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T11:12:08+00:00",
+ "captured": "2026-12-23T14:11:45+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2588495/1/48",
  "first": "3f/3f1bf623cbf8/20261223T111204Z",
  "gm_copies": [],
@@ -7,10 +7,11 @@
   "sakai-nesage-1842-ndl"
  ],
  "notes": [
-  "0477-what-did-mending-clothes-cost-and-who-did-it.notes.html"
+  "0477-what-did-mending-clothes-cost-and-who-did-it.notes.html",
+  "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "3f/3f1bf623cbf8/20261223T111204Z",
+ "path": "3f/3f1bf623cbf8/20261223T141141Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

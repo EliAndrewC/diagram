@@ -18,6 +18,7 @@ A LATER round of the spec-fidelity review (its MODE 3, VERIFY) - given the previ
 You decide one thing: **does this match what the GM actually asked for?** - and in this round you decide
 it about what CHANGED since the previous round, and about whether that round's items were dealt with.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 

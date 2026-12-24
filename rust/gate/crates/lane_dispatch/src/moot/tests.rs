@@ -9,7 +9,7 @@ use l7r_lane::lane_log::{lines_of, mooted};
 use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
-use super::{moot, SURVIVES};
+use super::{moot, RECHECK, SURVIVES};
 
 const REASON: &str = "its code was restored onto main by hand";
 const NOW: &str = "2026-11-30T03:00:00Z";
@@ -906,4 +906,27 @@ fn a_fix_up_filed_by_its_batch_s_end_is_answered_by_the_filing() {
     assert!(super::filed(&w.common, "r331", "lane-280", "r332", NOW));
     let reason = "its delta filed as integrate repair r332 by its batch's end (477 T127)";
     assert_eq!(mooted(&w.pool(), "r331"), Some(reason));
+}
+
+// The same entry is moot on its red tests run green on `staging`'s tip since its filing: never on a run of another repair, one from
+// before the filing, or one a later red run follows.
+#[test]
+fn a_develop_red_is_moot_on_its_own_tests_run_green_on_the_tip_since_its_filing() {
+    let w = world("moot-develop-tip", true);
+    w.add_entry(&develop_entry("r335", "2026-12-07T17:50:16Z", "check-1670"));
+    let ran = |repair: &str, utc: &str, code: i32| {
+        w.add_lane(&json!({"utc": utc, "event": RECHECK, "tier": "check", "id": "check-1670", "snapshot": "aa", "staging": "bb", "repair": repair, "code": code, "attempt": "/t.log"}));
+    };
+    let missing = "holds no run of its snapshot check-1670";
+    ran("r336", "2026-12-07T17:51:00Z", 0);
+    w.refused("r335", REASON, 1, missing);
+    ran("r335", "2026-12-07T17:50:00Z", 0);
+    w.refused("r335", REASON, 1, missing);
+    ran("r335", "2026-12-07T17:52:00Z", 0);
+    ran("r335", "2026-12-07T17:53:00Z", 2);
+    w.refused("r335", REASON, 1, missing);
+    ran("r335", "2026-12-07T17:54:00Z", 0);
+    let r = moot(&w.common, Some("r335"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("1 on staging"), "{}", r.stdout);
 }

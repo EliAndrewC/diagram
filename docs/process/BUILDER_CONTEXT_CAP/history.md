@@ -144,3 +144,11 @@
     refusals, 42 handoff writes (19 handoff files, 13 report files), 7 `CONTEXT_OK` escapes, 1 refusal past the ceiling, 12
     resumes passed with no meta file or task: the band's passes and refusals are 268 of the 330, the band carrying most of what
     the guard judges.
+
+## 2026-12-23: the claims commands leave the band (516 T19)
+
+- **Weighed**: `wrap_up_band` letting `make claims-triage` and `make claims-owed` through as steps of the stop point, against a stop
+  point that no longer has them.
+- **Taken**: both are out of the band's list, and `stop_point_split`'s refusal names no claims command to run: the promotion asks
+  which claims are owed (`docs/process/audits/builder-steps-taken-out.md`).
+- **Reopens**: a claim owed by a builder's change is found on main with no promotion having listed it.

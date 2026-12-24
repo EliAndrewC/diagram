@@ -3,7 +3,7 @@
 // held red in `reverts-develop`.
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP as ON_TOP;
+use l7r_lane::repair_type::WHY_ON_TOP as ON_TOP;
 
 use super::super::super::branches::DEVELOP;
 use super::super::{eject, Ejected};

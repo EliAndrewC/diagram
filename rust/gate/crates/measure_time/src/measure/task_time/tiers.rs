@@ -23,6 +23,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::super::events::{get, is, or_s, re, t_of, ts, Event, Raised};
+pub(super) use super::super::shared::dir_name;
 use super::super::where_time::columns::Runs;
 use super::book::{ran, Attempt, Batch};
 
@@ -34,15 +35,6 @@ static TASKS: LazyLock<Regex> =
 
 // One tree handed to a task: (when, the tree's directory name, `<feature number> <task> ...`).
 pub type Take = (f64, String, String);
-
-// A path's last part: a tree's directory name.
-pub(super) fn dir_name(path: &str) -> String {
-    path.trim_end_matches('/')
-        .rsplit('/')
-        .next()
-        .unwrap_or("")
-        .to_owned()
-}
 
 // Every handout of every tree's pool log ([`super::held::opens`]), in time order.
 #[must_use]
@@ -321,7 +313,7 @@ pub fn batches(
         let end = b.attempts.last().map_or(0.0, |a| a.t1);
         for task in &b.tasks {
             // a task of another feature, listed `<number>:T<n>`, is carried under its own feature
-            let (number, id) = super::book::tier::split_own(task)
+            let (number, id) = super::super::shared::split_own(task)
                 .unwrap_or((b.feature.split('-').next().unwrap_or_default(), task));
             // the task's FIRST carry before the landing: a second (a repair's) is the batch's own. A bundle's carry is each of its
             // tasks', so the holder's detail is read by `held::holder`

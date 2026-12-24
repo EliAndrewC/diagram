@@ -258,8 +258,8 @@ pub fn report<S: std::hash::BuildHasher>(
     let _ = writeln!(
         out,
         "window {}..{} - distinct check snapshots {}",
-        super::task_time::iso_of(window.0),
-        super::task_time::iso_of(window.1),
+        super::shared::iso_of(window.0),
+        super::shared::iso_of(window.1),
         snaps.len()
     );
     let changed: usize = snaps.iter().map(|s| s.kinds.len()).sum();

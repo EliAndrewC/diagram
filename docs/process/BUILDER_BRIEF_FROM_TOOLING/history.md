@@ -152,9 +152,29 @@
   `rust/gate/crates/task_brief/src/builder_brief.rs`; T68's plan section says only that the brief is not sized again).
 - **Reopens**: a task briefed again that stops at the cap a second time.
 
+## 2026-12-23: a repair's block fitted to the cap (491 T75)
+
+- **Weighed**: shorter standing words in a repair's block; its reading cut to the room left; the marker naming the lane's entry in
+  place of its tasks; a second line of its own where the task list alone passes the cap.
+- **Taken**: the first, the second and the last, in `block_short`.
+- **Rejected**: the entry in the marker, since the tree's check, the confinement and the lane's runner each read the tasks from it.
+- **Reopens**: a repair briefed again that the prefix guard refuses as a repeat.
+- **Measurements**:
+  - 2026-12-23, the 702 entries of the lane's `repairs.jsonl`, each block built and counted: 273 at 2,000 characters or more before; after,
+    37, each by its task list, and none with 2,000 after its first line.
+
 ## Where the code and the text disagreed at the close-out (502 T63, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `judge` in `builder_brief_hooks.rs` (502 T99): the coverage note's escape, `COVERAGE_ASK_OK`, ends the reading before `measurement_edits_nothing` is asked. `PULLED` in `builder_brief_hooks.rs` (502 T99): a line that only reports a `git` merge or checkout of a named commit is refused under `no_build_on`.
 - **Taken**: the text stands, decided before the conversion (451 T334 for `measurement_edits_nothing`; 477 T386, the order alone, for `no_build_on`), and the code is to follow, filed as 502 T99.
 - **Rejected**: the text brought to the code: it would let a measurement brief that orders a fix through on the coverage note's escape, and would take back 477 T386's choice of the order alone.
 - **Reopens**: the guard log shows measurement briefs sent on `COVERAGE_ASK_OK` whose `Job <n>` fix had to be made by that same builder for its coverage figure to be taken; a builder's HEAD moved on a `git` line that read as a report (502 T99).
+
+## 2026-12-23: the guard brought to the text (502 T99)
+
+- **Weighed**: for `no_build_on`, a `git` command read as an order by where it stands in its line; every one refused but those a list of
+  reporting words marks. For `measurement_edits_nothing`, the coverage note's escape opening the coverage rule alone.
+- **Taken**: the order by its place, in `no_build_on`, for a `git` command and for a tree's HEAD moved; the escape held to its own rule,
+  in `measurement_edits_nothing`.
+- **Rejected**: the list of reporting words by itself: a report can be worded in any way, and each new wording would be refused again.
+- **Reopens**: a builder's HEAD moved on an order the place did not show.

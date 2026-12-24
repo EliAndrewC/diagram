@@ -331,7 +331,7 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
     .unwrap();
     std::fs::write(
         d.join("root/.git/page-sessions/run-done.log"),
-        "started sid1 p1-write.md\nALL DONE\n",
+        "started sid1 p1-write.md\nALL DONE - NOT FILED: filed rc=2\n",
     )
     .unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));

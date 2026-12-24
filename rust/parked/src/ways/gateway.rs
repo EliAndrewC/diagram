@@ -1,8 +1,6 @@
-// The track out, chosen once (feature 444 T30): from the cluster's downslope edge out of the field, swept clear of the wet
-// ground, the steadings and the crop - and where that finds no dry way out, from a gateway on a bearing turned off the
-// downslope - then bent round the field and threaded through the steadings (`ways/track.py` `choose_track_out`,
-// `ways/cluster_edge.py` `_cluster_gateway`, `gate_out_of_the_field`, `ways/gateway.py` `gateway_track`,
-// `turned_gateway_track`, `clear_of_what_stands`).
+// The track out, chosen once: from the cluster's downslope edge out of the field, swept clear of the wet ground, the steadings
+// and the crop - and where that finds no dry way out, from a gateway on a bearing turned off the downslope - then bent round the
+// field and threaded through the steadings.
 //
 // Research:
 //     the track out decided once - research/questions/0081-village-lanes.drawing.html: away from the field leaning downslope, off the wet, out past the frame
@@ -146,12 +144,13 @@ pub fn choose_track_out(c: &Choice, tests: &mut Counts) -> Option<(Vec<Pt>, bool
         crate::counts::drain_into(tests);
         return None;
     };
-    // ...AND A GATEWAY WHOSE SWEPT TRACK THE DRY EXIT CANNOT LEAVE BY TURNED AS THE SWEEP'S IS (cohort seed 39 on the Rust seating:
-    // the downslope gateway stood in a block of dry plots - one push out of a plot lands in the next - the sweep kept its least-bad
-    // bearing across them, and the fill started walled in): the turned gateways, the nearest turn first, each swept and taken out
+    // A gateway whose sweep found a bearing may still have no way out: in a block of dry plots one push out of a plot lands in the
+    // next, the sweep keeps its least-bad bearing across them, and the dry exit's fill starts walled in. So the turned gateways are
+    // tried here too, the nearest turn first, each swept and taken out.
     let walls: Vec<&[Pt]> = c.law.forbidding.iter().map(|e| e.0.as_slice()).collect();
-    // ...EACH ASKED TO KEEP OFF THE GROVE BANDS ONCE SQUARED (the Rust stage gate's seed 802024): the first gateway, then the turned
-    // ones, each asked once; only where none keeps off them, the first way found that cuts one (`connector_ways`)
+    // Squaring a way at the water can push it into a grove band, so each gateway, the first and then the turned ones, is asked for a
+    // way that still keeps off the bands; only where none has one is the first dry exit's way that cuts a band taken
+    // (`connector_ways`).
     let mut fallback = None;
     let mut take = |ways: Ways| {
         let (clean, cuts) = ways;

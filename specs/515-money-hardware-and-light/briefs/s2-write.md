@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 515, needles, scissors and small iron, and pots, kettles and the tinker (diagram#52 Q3 and Q4). Session S2: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages2`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/515-money-hardware-and-light/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#52, verbatim", its opening and its parts 3 and 4. With those and this brief you need not read the spec or plan. Your queue's letter is `a`; your handoff is `specs/515-money-hardware-and-light/briefs/qa-handoff.md`, to which you APPEND: session S1 (nails, locks) ran before you in this tree and its section is there. Read it, and use its new keys freely.
 

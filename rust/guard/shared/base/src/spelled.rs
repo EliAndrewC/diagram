@@ -154,6 +154,36 @@ pub fn command_at<S: AsRef<str>>(words: &[S]) -> usize {
     at.min(words.len())
 }
 
+// The shells that run a script file they are given, `.` and `source` with them.
+const RUNNERS: [&str; 7] = ["bash", "sh", "dash", "zsh", "ksh", ".", "source"];
+
+// Where the program or script stands that a command's `words` run: the command word ([`command_at`]), or, where that is a shell, the
+// script file it is given past its own options (`timeout 600 bash -x scripts/a.sh push` runs `a.sh`). `words.len()` where a shell
+// is given no file: its `-c` string and its stdin are for a reader of scripts.
+#[must_use]
+pub fn script_at<S: AsRef<str>>(words: &[S]) -> usize {
+    let word = |at: usize| words.get(at).map(AsRef::as_ref);
+    let mut at = command_at(words);
+    if !word(at).is_some_and(|w| RUNNERS.contains(&name_of(w))) {
+        return at;
+    }
+    at += 1;
+    while let Some(w) = word(at).filter(|w| w.starts_with(['-', '+'])) {
+        let long = w.starts_with("--");
+        if !long && w.contains('c') {
+            return words.len();
+        }
+        // `-o pipefail` and `--rcfile <file>` take the next word
+        let valued = if long {
+            w == "--rcfile" || w == "--init-file"
+        } else {
+            w.contains(['o', 'O'])
+        };
+        at += 1 + usize::from(valued);
+    }
+    at.min(words.len())
+}
+
 // The program a command's head names (`tree::command_head`'s text, or any command's words split at spaces): its command word's
 // name, "" for none.
 #[must_use]

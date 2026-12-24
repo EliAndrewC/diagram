@@ -30,7 +30,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   naming the main checkout is `SESSION_WRITES_IN_OWN_TREE`'s (`docs/process/SESSION_WRITES_IN_OWN_TREE/`). Why the write rules
   stop at the tree's working files no source says.
 - **`filings_own_files`: what the session may write and what it commits are one list.** The kept list is one shared list
-  (`l7r_lane::coordinator`) that the guard and `make file-staged` both read, so a filing commits only the session's own files
+  (`l7r_paths::coordinator`) that the guard and `make file-staged` both read, so a filing commits only the session's own files
   and the paths `FILES` names, and an agent's half-written draft standing in the tree is left there, named, not swept into it.
   What the session's own make targets write in its tree is the session's too, so a filing also takes it: the plan sections
   `make task-add` wrote, a feature's report and its `report/` parts, `arbiter.jsonl` done rows a landing appended, the tick's

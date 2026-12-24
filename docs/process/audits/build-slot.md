@@ -15,6 +15,8 @@ covers: DEFAULT
 covers: CEILING_S
 covers: POLL
 covers: SMALL_DEFAULT
+covers: SHORT
+covers: rust/gate/crates/rustc/src/rustc/once.rs
 covers: EXTRA_DEFAULT
 covers: rust/gate/crates/rustc/src/rustc/kept/alone.rs
 covers: rust/gate/crates/rustc/src/rustc/lint.rs
@@ -25,6 +27,8 @@ covers: rust/gate/crates/rustc/src/rustc/slot/pool.rs
 covers: rust/gate/crates/rustc/src/rustc/slot/orphan.rs
 covers: TOKENS_DEFAULT
 covers: TOKENS
+covers: rust/guard/shared/lane/src/compiler_places.rs
+covers: compiler-places
 covers: RESERVED_DEFAULT
 covers: KEPT
 covers: rust/gate/crates/rustc/src/rustc/slot/policy.rs
@@ -35,7 +39,7 @@ covers: UNSEEN_S
 ---
 
 451 T284 (`rust/gate/crates/rustc/src/rustc/slot.rs`; the readers' category in
-`rust/gate/crates/measure_time/src/measure/where_time/columns.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)". Each cargo call of `l7r-gate rust` that compiles - a
+`rust/gate/crates/measure_where/src/measure/where_time/columns.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)". Each cargo call of `l7r-gate rust` that compiles - a
 coverage build, a test build, a `cargo test`, clippy, a stage's `cargo run` - holds the `flock` of one of `L7R_BUILD_SLOTS` files
 under `~/.cache/l7r-build-slots/` for its length; a builder's checks and a landing's gate run the same code, so they take the same
 slots. A dead holder's slot is free at once (the lock is its open file's); the cargo a holder starts carries
@@ -71,12 +75,12 @@ compile nothing are filed beside it: a test run keeps its wide slot while its bi
 minutes, 461 T252; T249 booked 133.0 + 51.2 of 846, the coverage runs' 51.2 holding no slot - 461 T259), and a build held one 24 s of 63 blocked on its own tree's cargo lock behind the pre-warm (461 T253).
 The tool build now takes a wide slot (461 T207) and was the largest holder, 247.8 minutes.
 
-**Waiters are not served in arrival order.** Each looks every half second, and a tree that lets a slot go takes one again the
-instant its next compile starts, so under sustained load one waiter can wait long, to the ceiling at worst, with no holder hung.
-Measured by
+**Waiters are served in arrival order, among builds that may start on the same tokens** (`slot/ticket.rs`; the shell's tool builds,
+`build-slot.sh`, in the same line since 511 T81). Each waiter still looks every half second, and takes a token only while no older ticket
+file of its kind is held. Before, whoever looked first took it. Measured by
 502 T47 over the two days to 2026-12-23 13:00Z (`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
-trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. A queue (a waiter's
-ticket file, lowest first) is the fix not built, filed as 511 T81; it moves waiting between builders and takes none off the total.
+trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. The order moves
+waiting between builders and takes none off the total.
 
 **What a step's span holds.** A coverage build's slot is taken before its phase's clock starts. A lint's, a test build's and a
 test run's phase lines span their wait, and the readers take the `slot-wait` line out first (`PHASE_COLUMNS`' order), so
@@ -92,7 +96,7 @@ peaks - a candidate once the re-measurement shows it coinciding).
 
 ## Parts
 
-This file is split by its own headings into 7 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
+This file is split by its own headings into 8 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
 
 - [part-1.md](build-slot/part-1.md): The small lane (451 T347)
 - [part-2.md](build-slot/part-2.md): Every lint pass in the lane (461 T258); The slot's -j (477 T628)
@@ -100,4 +104,5 @@ This file is split by its own headings into 7 parts, each within the 20,000-byte
 - [part-4.md](build-slot/part-4.md): The fourth wide place, on trial (489 T74); Fewer under a lowered memory limit (489 T76); A repair promotion waits for, on the critical slot (494 T58); Develop's tool refresh, on the critical slot (497 T11); The express lane: short builds told, and a token of their own (489 T47); A check's builds joined in one cargo call: declined (494 T92)
 - [part-5.md](build-slot/part-5.md): The coordinator's tree waits for no tool build (497 T30); A token nobody builds on is taken back (497 T12); Every real cargo in the one pool (497 T54); No places, and the idle tokens lent (494 T22); A critical build grows first (497 T91); A ninth token, for short builds alone (497 T96)
 - [part-6.md](build-slot/part-6.md): The dependents' tests in one run, their builds joined (497 T67); The dependents' compiles joined too (497 T76); A lane build gives up no token yet (497 T94); One build of a tool for every tree that needs it (497 T90); A fix-up on the critical slot, its lint fix joined (497 T98); An outside crate any build of the family compiled, measured after (497 T51); The kept tool build after a day (497 T17); An older develop build of the same own code (499 T78); Staging's tools built as its tip moves (501 T73); A promotion's test builds joined (502 T51); A promotion behind an older tip's tools (502 T67); The critical path's two places are not lent (511 T14)
-- [part-7.md](build-slot/part-7.md): A builder's plan commands look at the kept builds once, at staging too (516 T26); What a promotion does before its first test (516 T51); A third wide slot: none to add, and the tokens stay at eight (501 T18)
+- [part-7.md](build-slot/part-7.md): A builder's plan commands look at the kept builds once, at staging too (516 T26); What a promotion does before its first test (516 T51); A third wide slot: none to add, and the tokens stay at eight (501 T18); No cap on the linkers at once (502 T29); The tool store keeps by last use (501 T19); A prioritized task's build, on the gate-first mark (511 T22); A request's builds in one wait (2026-12-23)
+- [part-8.md](build-slot/part-8.md): The compiler places are a recorded setting; A builder's tree runs kept tools; Staging's tools are built when a tree runs one

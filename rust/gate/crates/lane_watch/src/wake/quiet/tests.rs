@@ -225,7 +225,7 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
 }
 
 #[test]
-fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_standing() {
+fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     let t = TempDir::new("lane-wake-quiet-on");
     let common = t.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -236,7 +236,8 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_standing() {
         utc: "2026-12-13T00:00:00Z",
     };
     set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
-    assert!(!on(&common));
+    // no list: the runner works the ranking
+    assert!(on(&common));
     let names = vec![("477 T446".to_owned(), None)];
     l7r_lane::pool_hold::run::set(
         &common,
@@ -246,6 +247,10 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_standing() {
     )
     .unwrap();
     assert!(on(&common));
+    // a list alone makes no wait quiet
+    set(t.path(), RUN_DISPATCH, "session", by).unwrap();
+    assert!(!on(&common));
+    set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
     // `make lane-wait` itself quiet: a held stall asks the lane's real liveness (`/proc`), and with nothing alive it wakes
     owed(&common, &json!({"why": "heartbeat", "line": BEAT}));
     let got = super::super::wait_cli(&common, &|k| {

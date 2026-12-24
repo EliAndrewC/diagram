@@ -26,11 +26,13 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     (dir, root)
 }
 
-// The filing of `title` with `args` after `--form file` and the environment `env`, its kind asked as `make task-add`'s own is.
+// The filing of `title` with `args` after `--form file` and the environment `env`, its kind asked as `make task-add`'s own is
+// and `PRIORITY=no` given.
 fn file(root: &Path, args: &[&str], title: &str, env: &[(&str, &str)]) -> (crate::Reply, Wrote) {
     let mut wrote = Wrote::default();
     let args = words(&[&["--form", "file"], args].concat());
-    let said = super::super::cli_into(&args, root, title, &env_of(env), &mut wrote, true);
+    let env = [&[("TASK_PRIORITY", "no")], env].concat();
+    let said = super::super::cli_into(&args, root, title, &env_of(&env), &mut wrote, true);
     (said, wrote)
 }
 

@@ -82,3 +82,20 @@ fn a_day_after_clause_holds_its_entry_through_the_day() {
     l7r_base::env::unset("L7R_WAITS_NOW");
     l7r_base::env::unset("L7R_EVENTS_DIR");
 }
+
+// A `(waits: <UTC time>)` clause holds its entry until the clock reaches it, and no longer.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_time_clause_holds_its_entry_until_the_time() {
+    let (_d, clone) = world("lined-time", "T11 fix files=f\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T11 [kind: speed/tooling] (waits: 2026-12-25T00:00Z) the cap\n",
+    );
+    l7r_base::env::set("L7R_WAITS_NOW", "2026-12-24T23:59:59Z");
+    let held = "T11's own line (waits: 2026-12-25T00:00Z)";
+    assert_eq!(board_of(&clone).states[0], State::Waiting(held.to_owned()));
+    l7r_base::env::set("L7R_WAITS_NOW", "2026-12-25T00:00:00Z");
+    assert_eq!(board_of(&clone).states[0], State::Ready);
+    l7r_base::env::unset("L7R_WAITS_NOW");
+}

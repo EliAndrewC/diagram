@@ -661,3 +661,32 @@ fn a_stdin_program_writes_the_word_its_argv_names() {
         assert_eq!(shell, head, "{cmd}");
     }
 }
+
+// A writer whose name must start a word is one only there; every other writer is one inside a longer name too.
+#[test]
+fn a_writers_name_is_sought_at_a_words_start_where_it_must_be() {
+    for body in [
+        "eval('1')",
+        "compile('1', 'f', 'eval')",
+        "x.save('a')",
+        "p.savefig('a')",
+        "d.to_csv('a')",
+        "p.link('a')",
+        "unremoved = 1",
+        "x.copy()",
+    ] {
+        assert!(!reads(body, '\'', None), "{body}");
+    }
+    for body in [
+        "my_eval('1')",
+        "recompile('1')",
+        "unsave('a')",
+        "saved = 1",
+        "into_csv('a')",
+        "to_2('a')",
+        "blink('a')",
+        "re.compile('a')",
+    ] {
+        assert!(reads(body, '\'', None), "{body}");
+    }
+}

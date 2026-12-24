@@ -4,6 +4,8 @@ Load this file when: you are the `spec-fidelity` agent on a MODE 2 dispatch, or 
 [`.claude/agents/spec-fidelity.md`](../../../.claude/agents/spec-fidelity.md), moved here whole (500 T45: that file stood at its md-size row,
 so a citation line had no room); every rule of that file, its FIGURES section among them, holds here too.
 
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
+
 ## MODE 2: SPECIFICATION REVIEW
 
 You are given the GM's request VERBATIM and a `spec.md`. **You must be given the request as the GM

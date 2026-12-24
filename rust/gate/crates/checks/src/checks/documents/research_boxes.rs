@@ -88,7 +88,7 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
 }
 
 // No crate of the task gate declares a read under `specs/`, so a tick or `make task-add` leaves their kept test results standing. Of the
-// gate's crates only `task_brief`, whose tests read the Makefile, and `task_add`, whose tests read the close-out workflow, declare a read
+// gate's crates only `task_brief`, whose tests read the Makefile and what a light tree is told to run, and `task_add`, whose tests read the close-out workflow, declare a read
 // at all.
 #[test]
 fn the_task_crate_declares_no_read_of_specs() {
@@ -100,7 +100,8 @@ fn the_task_crate_declares_no_read_of_specs() {
             .unwrap_or_default()
             .to_owned()
     };
-    assert_eq!(reads("task_brief"), r#"reads = ["Makefile"]"#);
+    let told = r#"reads = ["Makefile", "docs/process/procedures/", "scripts/container/builder/common.md"]"#;
+    assert_eq!(reads("task_brief"), told);
     for dir in ["task", "task_base", "task_tree", "task_tick"] {
         assert_eq!(reads(dir), "", "{dir}");
     }

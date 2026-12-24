@@ -71,7 +71,7 @@ use l7r_lane::tiers;
 use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
-use super::carry::{resolve_all, Form};
+use super::carry::{relaid, resolve_all, Form};
 use super::unfinished::{git, git_dir, lines};
 use super::{Land, Pass};
 use crate::{must, REFS};
@@ -155,6 +155,10 @@ pub(super) fn cli_with(
     // a task its builder found already built is closed from its own tree, with nothing of it to hand in (`already_built.rs`)
     if !var("ALREADY_BUILT").trim().is_empty() {
         return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
+    }
+    // a task its builder found must wait on another frees its tree, the wait written on its queue line (`waiting.rs`)
+    if !var(waiting::VAR).trim().is_empty() {
+        return waiting::run(args, cwd, &var(waiting::VAR), &base(cwd));
     }
     // each task `ALSO=` names, built in full by this hand-in, is written into the message as its `Built here:` line
     let msg = match builder_done::also(&msg, &var("ALSO")) {
@@ -743,26 +747,23 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
         return Ok(Resumed::Refused(said(format!("hand-in: refused - nothing done: {scratch} stands (a hand-in's scratch commit, {}), but this tree did not leave it or is no longer on its base - its work is kept there: take what you need of it (`git show {scratch}`), then `git update-ref -d {scratch}` and run this again\n", Hand::short(&hand.sha)), 2)));
     }
     hand.base = base;
+    // the work as it was applied, in the features' new layout where the base has it; `hand.sha` stays the builder's
+    let laid = relaid::onto(&hand.tree, &hand.sha, "HEAD")?;
     let unmerged = lines(&git(&hand.tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
     let mut kept = lines(&std::fs::read_to_string(hand.file("resolved")).unwrap_or_default());
     if !unmerged.is_empty() {
-        match resolve_all(&hand.tree, &unmerged, &hand.sha, Form::NoCommit)? {
+        match resolve_all(&hand.tree, &unmerged, &laid, Form::NoCommit)? {
             Err(stops) => return Ok(Resumed::Ended(Applied::Conflict(stops))),
             Ok(paths) => kept.extend(paths),
         }
     }
     // each file whose change its resolver moved into another and named, held as a rule-resolved one
-    kept.extend(relocated::named(&hand.tree, &hand.sha, hand.named.moved)?);
+    kept.extend(relocated::named(&hand.tree, &laid, hand.named.moved)?);
     // each file of the work the round arbiter's ruling names as dropped, its change being the base's already
     let homes = waived::homes(hand.f);
-    kept.extend(waived::named(
-        &hand.tree,
-        &hand.sha,
-        &homes,
-        hand.named.ruled,
-    )?);
-    kept.extend(reverted::named(&hand.tree, &hand.sha, hand.named.reverted)?);
-    let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
+    kept.extend(waived::named(&hand.tree, &laid, &homes, hand.named.ruled)?);
+    kept.extend(reverted::named(&hand.tree, &laid, hand.named.reverted)?);
+    let end = ended(verified(&hand.tree, &laid, &kept)?, kept);
     Ok(Resumed::Ended(end))
 }
 
@@ -770,7 +771,12 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
 fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
     // read before the rules resolve what they can: what they write is no edit of the builder's
-    let untested = confirmed::edited(hand)?;
+    // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
+    let untested = if hand.named.bring {
+        None
+    } else {
+        confirmed::edited(hand)?
+    };
     let read = resumed(hand, scratch);
     let code = match &read {
         Ok(Resumed::Refused(r)) => r.code,
@@ -875,6 +881,7 @@ mod decisions;
 mod direct;
 mod fixup;
 pub use fixup::lane_pass;
+pub mod foreseen;
 mod generated;
 mod integrate;
 mod kept_times;
@@ -904,6 +911,7 @@ mod since_base;
 mod staged;
 mod unreviewed;
 mod used;
+mod waiting;
 mod waived;
 mod wording;
 

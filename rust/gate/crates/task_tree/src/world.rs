@@ -26,7 +26,6 @@ pub fn env(dir: &Path) -> Env {
         lock_tries: 1,
         discard: String::new(),
         reason: String::new(),
-        guard_secs: "5".to_owned(),
         prewarm: true,
         // off, since the other tests count the handouts' pre-warms; a release's own is tested in `builder_tree/tests/prewarm_idle.rs`
         prewarm_idle: false,
@@ -55,8 +54,9 @@ pub fn env(dir: &Path) -> Env {
     }
 }
 
-// The guard wrapper of [`world`]: asked to build, it leaves `<tree>.guard-built` beside the tree it runs from.
-const GUARD_WRAPPER: &str = "#!/bin/sh\n[ \"$L7R_GUARD_PRINT_FRESH\" = 1 ] && [ \"$L7R_GUARD_BUILD_SECS\" = 5 ] && tree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
+// The guard wrapper of [`world`]: called at all, it leaves `<tree>.guard-built` beside the tree it runs from.
+const GUARD_WRAPPER: &str =
+    "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
 
 // The gate wrapper of `warm_world`: it notes its words in `<tree>.prewarm` beside the tree it runs from.
 #[cfg(test)]
@@ -209,8 +209,6 @@ fn a_wrapper_whose_tree_is_gone_writes_nothing() {
         let out = std::process::Command::new("sh")
             .args(["-c", wrapper])
             .arg(dir.path().join("gone/scripts/hooks/wrapper.sh"))
-            .env("L7R_GUARD_PRINT_FRESH", "1")
-            .env("L7R_GUARD_BUILD_SECS", "5")
             .current_dir(dir.path())
             .output()
             .unwrap();

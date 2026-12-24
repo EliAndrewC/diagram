@@ -1,12 +1,11 @@
-// GUARD_EDIT_OK: feature 498 T07 - a new operation: a feature's task files read as the lines and plan sections they stand for, no guard rule changes
-// A FEATURE'S TASK FILES AS ITS LISTS WOULD HOLD THEM (498 T07; spec FR-005, plan D1): each `tasks/F498.T06.md` as the box line of a
-// `tasks.md`, and its text as the section of a `plan.md`. The readers of a feature's whole tasks (`tasks::open_text`, `done_text`,
-// `TextsAt`) and of its whole plan (`plan_parts::full`) add these after the lists' own, so a tool that finds a task by its line finds
-// one filed as a file, and a feature may hold both forms.
+// A FEATURE'S TASK FILES AS ITS LISTS WOULD HOLD THEM: each `tasks/F498.T06.md` as the box line of a `tasks.md`, and its text as the section
+// of a `plan.md`. The readers of a feature's whole tasks (`tasks::open_text`, `done_text`, `TextsAt`) and of its whole plan
+// (`plan_parts::full`) add these after the lists' own, so a tool that finds a task by its line finds one filed as a file, and a feature
+// may hold both forms.
 //
-// FOR READING ALONE: nothing here is written back. A writer changes the file itself ([`Listed::path`]).
+// FOR READING ALONE: nothing here writes a line or a section back. A writer changes the file itself ([`Listed::path`]), as [`close`] does.
 //
-// A MALFORMED FILE IS A LINE TOO (FR-004), tagged `[malformed]` with what is wrong, so no list drops it.
+// A MALFORMED FILE IS A LINE TOO, tagged `[malformed]` with what is wrong, so no list drops it.
 
 use std::path::Path;
 
@@ -140,7 +139,7 @@ pub fn holding<'f>(files: &'f [Listed], task: &str) -> Option<&'f Listed> {
     files.iter().find(|f| id_key(own_id(f)) == key)
 }
 
-// `file`'s box line, and its research line.
+// `file`'s box line, and under it its research and verify lines where it has them.
 #[must_use]
 pub fn line(file: &Listed) -> String {
     let (mark, id) = (if file.open { ' ' } else { 'x' }, own_id(file));
@@ -198,8 +197,8 @@ fn is_tag(key: &str) -> bool {
 }
 
 // The file `file` of the feature directory `d` moved to its `closed/`, its header saying `fields`: the tick of a task that is a file,
-// staged as the archive's new files are.
-// WHY MOVED HERE: a file is open or finished by its folder alone (FR-012), so no other mark would close it.
+// staged as the archive's new files are. It is moved because a file is open or finished by its folder alone, so no other mark would
+// close it.
 //
 // # Errors
 // The file unreadable or its header with it, `closed/` that cannot be written, or git that cannot stage the move.

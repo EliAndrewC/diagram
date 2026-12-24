@@ -1,4 +1,4 @@
-// A lane step's wait on a lock (502 T38): real `flock` processes under this test's own, waiting on a lock another process holds; what
+// A lane step's wait on a lock: real `flock` processes under this test's own, waiting on a lock another process holds; what
 // each look says of them, and `make lane`'s line of what the log holds.
 
 use std::process::{Child, Command, Stdio};

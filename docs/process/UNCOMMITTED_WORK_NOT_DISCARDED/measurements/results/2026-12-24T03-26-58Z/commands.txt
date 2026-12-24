@@ -1,0 +1,3 @@
+# at 916435870c, the log from 2026-11-23 to 2026-12-24
+make guard-log GUARD=discard | grep -c 'blocked/would-discard-dirty'    # 275
+make guard-log GUARD=discard | grep -c 'escaped/discard-ok'             # 372

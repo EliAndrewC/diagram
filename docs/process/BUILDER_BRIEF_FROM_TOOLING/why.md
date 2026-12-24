@@ -21,7 +21,9 @@ rules and prints the standing block, and the guard asks only that the block's ma
   Its jobs together are at most three. Where the tree is held for only some of them the command refuses, naming a brief for each,
   because the guard would refuse the block made on it. No escape: brief them apart.
 - `block_short`: another guard refuses a prompt repeating 2,000 characters of an earlier dispatch of its type, and every builder is one
-  type. The rules are in `scripts/container/builder/`, which the block names. A test holds the length, so nothing fires at a dispatch
+  type. The rules are in `scripts/container/builder/`, which the block names. A repair's reading and tasks are as long as the lane's
+  entry has them, so the command fits them. The marker keeps every task, since the guards read them there; the second line, the time
+  of the briefing, keeps that list out of what a second briefing repeats. A test holds the length, so nothing fires at a dispatch
   and there is no escape.
 
 ## The guard
@@ -43,14 +45,12 @@ rules and prints the standing block, and the guard asks only that the block's ma
   with a true tree. Instead: run the command again.
 - `measurement_edits_nothing`: a measurement's report is the next builder's brief. It is narrow on purpose, those three openings and six
   words (`fix`, `fixes`, `implement`, `patch`, `build it`, `red-first`), a GUESS; a numbered form `(n)` is not read (the
-  2026-12-01 entry). It reads the prompt alone, not a brief kept in a file. The guard still misses one case, a fault of
-  the code: a brief that takes the coverage note's escape, `COVERAGE_ASK_OK`, is passed before this rule is asked, though that escape
-  is not meant to open it. Instead: send the measurement alone, then a `fix` brief.
+  2026-12-01 entry). It reads the prompt alone, not a brief kept in a file. The coverage note's
+  escape, `COVERAGE_ASK_OK`, does not open it. Instead: send the measurement alone, then a `fix` brief.
 - `no_build_on`: a builder told to build on another task's commits moved its tree's HEAD, and its hand-in met that task's changes as its
   own. The hand-in carries `staging` forward itself. Only an order is to be read, never a line that names a task or reports a
-  merge, nor the command's own line on an integrate repair. The guard still misreads one case, a fault of the code: a line that only
-  reports a `git` checkout, switch, reset, merge, cherry-pick or rebase of a named commit or task is refused.
-  Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
+  merge, nor the command's own line on an integrate repair. A `git` command is an order by where it stands in its line, in words that are
+  a GUESS. Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
 - `builder_agent`: any other type loads both `CLAUDE.md` files, 27,859 bytes as measured when the rule was made. Asked last, of a marker
   otherwise sound. Instead: the same prompt as `subagent_type: "builder"`.
 - `one_builder_a_tree`: a second builder writes over the first's edits. The guard reads the runner's launch record and `/proc`, so

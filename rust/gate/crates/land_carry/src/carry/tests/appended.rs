@@ -9,7 +9,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use l7r_gate_land_base::testkit::repo;
 
-// The tree's own `.gitattributes`, the rules by which every clone merges.
+// The tree's own `.gitattributes`, the rules by which every clone merges. They are what is tested, so the live file is read: over a
+// copy the tests would hold git's union driver alone, and only a rule dropped or broken there turns them red.
 fn attributes() -> String {
     let at = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.gitattributes");
     std::fs::read_to_string(at).unwrap()

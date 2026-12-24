@@ -1,19 +1,23 @@
 {
+  "summary": "Lookups a session knows it needs go in one message; a run of single bare reads is refused, after a free notice.",
   "label": "CONVENTION",
-  "values": [],
+  "values": [
+    {"name": "BATCH_THRESHOLD", "value": 3, "date": "2026-08-08", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
+    {"name": "BATCH_WINDOW", "value": 6, "date": "2026-08-08", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
+    {"name": "BATCH_CHEAP_MS", "value": 2000, "date": "2026-07-25", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
+    {"name": "BATCH_SAME_TURN_MS", "value": 3000, "date": "2026-07-25", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"}
+  ],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "a refusal of a lookup that depended on the one before it in over 5 of the last 100 landed tasks (a GUESS; a bound, each refusal taken as a task), as make guard-log GUARD=batching EVENT=blocked shows"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/tree_rules/src/guards/batching_hooks.rs refuses a run of single-call recon turns, warning one turn before"
-    }
+    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/batching_hooks.rs refuses a run of single bare reads and gives a notice from one turn before"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "make guard-log GUARD=batching over the last 14 days: the notices and refusals counted, each refusal's session read for a lookup that depended on the one before (measurements/results/<run>/commands.txt)"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs::the_state_directory_has_a_default", "why": "plumbing: where the window is kept"},
+    {"tests": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs::a_fixture_s_clock_file_is_its_time_and_nothing_else_s", "why": "the suite's clock, a seam no session's hook reads"}
+  ]
 }

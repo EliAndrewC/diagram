@@ -1,5 +1,5 @@
 // THE SMALL LANE'S SHORT JOBS: a crate whose changed dependency another crate's build already compiled is told alone; a
-// build with nothing to compile takes no slot and no token; `check --dependents` is told as a test build is.
+// build with nothing to compile takes no slot and no token.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -11,7 +11,7 @@ use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
 use super::phases::phases;
 use super::pool::comes_to;
 use super::slot::{quick, quiet};
-use super::{calls, dispatch, Reads, World};
+use super::{Reads, World};
 use crate::checks::scratch;
 use crate::rustc::kept::alone::DIR;
 use crate::rustc::slot::{take, Slots};
@@ -163,31 +163,6 @@ fn a_build_with_nothing_to_compile_takes_no_slot_while_every_place_is_held() {
     let before = phases(&root).len();
     assert_eq!(build(&world, &a), 0);
     assert_eq!(since(&root, before), ["slot-tell 2"]);
-}
-
-#[test]
-fn a_dependent_s_check_takes_the_lane_once_another_s_compiled_what_moved() {
-    let (root, _, _) = siblings();
-    let dir = scratch("units-check");
-    let world = lane_world(&root, "exit 0", &dir);
-    let args = ["check", "--dependents", "--crate", "rust/b"].map(str::to_owned);
-    let check = || {
-        let before = phases(&root).len();
-        let done = dispatch(&world, &args);
-        assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
-        since(&root, before)
-    };
-    // the first time neither crate has a build behind it: the first compiles `b` for both
-    assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
-    edit_b(&root, "pub const M: u8 = 1;\n");
-    assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
-    assert_eq!(
-        calls(&world)
-            .iter()
-            .filter(|c| c.starts_with("check "))
-            .count(),
-        4
-    );
 }
 
 #[test]

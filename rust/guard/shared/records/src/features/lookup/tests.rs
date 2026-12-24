@@ -188,6 +188,20 @@ fn a_number_found_twice_or_nowhere_is_said_and_a_name_tells_two_apart() {
 }
 
 #[test]
+fn a_file_in_a_feature_is_named_by_its_number() {
+    let want = Word::Feature {
+        key: "498".to_owned(),
+        file: "spec.md".to_owned(),
+    };
+    assert_eq!(word("F498/spec.md"), Some(want));
+    let path = super::path(At::Tree(&flat()), "F498/spec.md").unwrap();
+    let (dir, name) = path.rsplit_once('/').unwrap();
+    assert!(dir.starts_with("specs/498-") && name == "spec.md");
+    assert_eq!(super::in_numbered("Fx/spec.md"), None);
+    assert_eq!(super::in_numbered("F498/"), None);
+}
+
+#[test]
 fn what_is_no_reference_of_the_kind_asked_is_said() {
     let flat = flat();
     let at = At::Tree(&flat);

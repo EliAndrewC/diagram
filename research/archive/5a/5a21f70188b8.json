@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:56:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/9640906/R0000326/full/2400,/0/default.jpg",
+ "first": "5a/5a21f70188b8/20261223T175651Z",
+ "gm_copies": [],
+ "keys": [
+  "edo-joiners-1856-ndl-9640906"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "5a/5a21f70188b8/20261223T175651Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1d3860c25adc0e78673a1f6d95889d80afce88d86173cf27cea70ee3dc82b8cb",
+ "url": "https://dl.ndl.go.jp/api/iiif/9640906/R0000326/full/2400,/0/default.jpg"
+}

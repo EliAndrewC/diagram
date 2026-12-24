@@ -362,6 +362,38 @@ fn a_git_file_that_names_no_directory_keeps_the_root_s_own() {
     );
 }
 
+// A tree's git directory is settled by its files alone where what its `.git` is or names holds a `HEAD`, absolute and canonical as git
+// prints it. Anything else is left to git, whose words a refusal then keeps: no `.git`, a `.git` file naming nothing or a directory that is
+// gone, and a directory with no `HEAD`.
+#[test]
+fn a_git_directory_is_settled_by_the_files_only_where_it_holds_a_head() {
+    let t = TempDir::new("layout-settled-git-dir");
+    let main = t.path().join("main");
+    let common = main.join(".git");
+    std::fs::create_dir_all(&main).unwrap();
+    assert_eq!(settled_git_dir(&main), None);
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(settled_git_dir(&main), None);
+    std::fs::write(common.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+    assert_eq!(settled_git_dir(&main), Some(common.canonicalize().unwrap()));
+    // a linked tree's own directory, never the common one; its `HEAD` its own too
+    let tree = t.path().join("linked");
+    worktree(&common, &tree, "linked");
+    assert_eq!(settled_git_dir(&tree), None);
+    let own = common.join("worktrees/linked");
+    std::fs::write(own.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+    let own = own.canonicalize().unwrap();
+    assert_eq!(settled_git_dir(&tree), Some(own.clone()));
+    // named from the tree, as git's relative worktrees are
+    let dot = tree.join(".git");
+    std::fs::write(&dot, "gitdir: ../main/.git/worktrees/linked\n").unwrap();
+    assert_eq!(settled_git_dir(&tree), Some(own));
+    for text in ["", "gitdir: \n", "gitdir: ../gone\n"] {
+        std::fs::write(&dot, text).unwrap();
+        assert_eq!(settled_git_dir(&tree), None, "{text:?}");
+    }
+}
+
 // A feature's event log: under `L7R_EVENTS_DIR` where it names one, else the clone's common directory; `_unassigned` for no feature.
 #[test]
 fn a_feature_s_event_log_is_under_the_events_directory_or_the_common_one() {

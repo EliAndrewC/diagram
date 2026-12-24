@@ -100,7 +100,7 @@ fn each_stop_point_step_is_let_through() {
         "git status --short",
         "git -C /t diff --stat",
         "git --no-pager -c core.pager=cat diff",
-        "cd /t && L7R_BLOCKS=none make claims-triage > /tmp/t1-triage.log 2>&1; tail -5 /tmp/t1-triage.log",
+        "cd /t && L7R_BLOCKS=none make plan-delta F=451 > /tmp/t1-delta.log 2>&1; tail -5 /tmp/t1-delta.log",
         "make builder-checks CRATE=\"rust/guard\" 2>&1 | grep -E 'FAILED|result' | head -20",
         "make task-add F=451 TITLE=\"the band; found by T1, see `make decide`\"",
         "make decide F=451 T=T1 # then the review",

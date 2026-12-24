@@ -70,6 +70,8 @@ step "check audit-register --delta"   "$G" check audit-register --delta "$ROOT"
 step "check conflict --selftest"      "$G" check conflict --selftest
 step "check conflict --tracked"       "$G" check conflict --tracked .
 step "check guard-deps"               "$G" check guard-deps --root "$ROOT"
+# PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
+step "check coverage-marks"           "$G" check coverage-marks --root "$ROOT"
 step "make-docs --check"              "$G" make-docs . --check
 step "layout_carry --selftest"        bash "$LAYOUT" --selftest
 

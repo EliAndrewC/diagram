@@ -435,7 +435,6 @@ impl Told {
     }
 
     // Was the build told to compile its crate alone, or nothing?
-    #[cfg(test)]
     pub(in crate::rustc) fn alone(&self) -> bool {
         self.work != Work::More
     }

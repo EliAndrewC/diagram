@@ -71,7 +71,8 @@ use l7r_gate_task_base::held::held_by;
 use serde_json::{json, Value};
 
 use crate::ask::{in_tree, outcome, ATTEMPTS};
-use crate::attribute::{self, Change, Refusal, Verdict};
+use crate::attribute::afresh::Afresh;
+use crate::attribute::{self, Change, Red, Refusal, Verdict};
 use crate::lines::landed_line;
 use crate::log::{self, HandIn};
 
@@ -231,6 +232,8 @@ pub struct Redden {
     pub n: usize,
     pub attempt: String,
     pub units: Vec<String>,
+    // The reds `units` were read from. A unit without one here is a phase that failed naming no red, or a review's finding.
+    pub reds: Vec<Red>,
     // Those of `units` that one pass of a fix-up builder fixes (`attribute::Red::one_pass`).
     pub one_pass: Vec<String>,
     pub verdict: Verdict,
@@ -245,6 +248,15 @@ pub struct Redden {
     // Its red `lint` and `format` lines, their crates each once (`attribute::Red::lint_crates`): what the lane's own lint fix runs
     // over before it asks for the fix-up. Their units say whether that head start may be the whole fix-up.
     pub lint: fixup::head::Lint,
+}
+
+impl Redden {
+    // The runs that ask this red again with no kept green answering, over the crates `tree` holds.
+    #[must_use]
+    pub fn afresh(&self, tree: &Path) -> Afresh {
+        let read = |u: &String| self.reds.iter().find(|r| r.unit == *u);
+        Afresh::of(self.units.iter().map(read), tree)
+    }
 }
 
 pub mod again;

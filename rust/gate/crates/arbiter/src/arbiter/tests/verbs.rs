@@ -280,6 +280,31 @@ fn fixes_are_settled_and_nits_answered() {
     assert!(broken.code == 1 && broken.stderr.contains("record-owed said"));
 }
 
+// A pop-up's round is ruled in the feature its count began in: its nit is taken there while another feature is active.
+#[test]
+fn a_record_round_s_nit_is_read_in_its_unit_s_home_feature() {
+    let root = clone_at("nit-home");
+    python_tools(&root);
+    let modal = root.join("l7r/diagram/interactive/assets/modals/sheet/bath.md");
+    std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
+    std::fs::write(&modal, "the NEW words\n").unwrap();
+    let rid = "round:modal-form|modal:sheet/bath@3";
+    let home = root.join("specs/451-home");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join("arbiter.jsonl"), format!("{}\n", json!({"trigger": rid, "ruling": "accept", "kind": "round", "unit": "modal-form|modal:sheet/bath", "what": "make OLD into NEW"}))).unwrap();
+    let unknown = run(&root, &["nit", rid, "OLD", "NEW"]);
+    assert!(unknown.stderr.contains("has no `accept` ruling"));
+    let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy()).unwrap();
+    std::fs::create_dir_all(state.parent().unwrap()).unwrap();
+    std::fs::write(
+        &state,
+        json!({"round_home": {"modal-form|modal:sheet/bath": "451-home"}}).to_string(),
+    )
+    .unwrap();
+    let answered = run(&root, &["nit", rid, "OLD", "NEW"]);
+    assert!(answered.code == 0, "{}", answered.stderr);
+}
+
 // A spec review's accept is read from the feature its trigger names, whatever feature is active, and its nit is made in that feature's
 // spec files: with the edit made, the nit is taken; with OLD still in any of them it is refused, naming them.
 #[test]

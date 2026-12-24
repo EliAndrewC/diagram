@@ -15,13 +15,15 @@
 //   request.md are then put into `develop`'s own copies (`additions.rs`);
 // - it would put a second task line there for one id, or take off a task line `staging` still holds;
 // - it ticks a task whose record or plan section waits on `staging` (`record.rs`);
+// - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`);
 // - the swap was lost to another writer.
 //
 // A task line that a hand-in wrote is no part of a filing: it reaches `develop` with its code, at the promotion.
 // `make file-staged` commits, beside a change, the `refs.json` of each ident the change touched. Such a file ([`regenerated`]) does not
 // hold the filing back, or no line naming an ident could be filed at once. It is not laid either: it is made from the whole tree, so
-// `staging`'s copy would be wrong on `develop`, and the two copies would conflict at the next [`promote`]. `develop` keeps its own
-// until the promotion brings `staging`'s.
+// `staging`'s copy would be wrong on `develop`. `develop` takes a copy written from its own tree with the filing laid (`refs.rs`), or a
+// file the filing adds or removes would leave the list of an ident that names it stale there, and a landing of `develop` would be
+// refused. Where two copies meet in a merge, the list is written again from the merged tree.
 //
 // [`promote`] is the move of the correctness tier, `develop`'s other writer, to a snapshot it ran green. Where filings moved
 // `develop` meanwhile, by spec-only commits alone, the snapshot and `develop`'s tip are merged, `staging` takes the merge and `develop`
@@ -37,21 +39,15 @@ use std::path::Path;
 use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
+use refs::regenerated;
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
-// ([`l7r_lane::coordinator::kept_path`]: the review ledger).
+// ([`l7r_paths::coordinator::kept_path`]: the review ledger).
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with("docs/process/audits/")
-        || l7r_lane::coordinator::kept_path(path)
-}
-
-// Whether `path` is an ident's `refs.json` (`docs/process/<IDENT>/refs.json`), which `make process-refs` and the filing's door write.
-fn regenerated(path: &str) -> bool {
-    path.strip_prefix("docs/process/")
-        .and_then(|r| r.strip_suffix("/refs.json"))
-        .is_some_and(|ident| !ident.contains('/'))
+        || l7r_paths::coordinator::kept_path(path)
 }
 
 fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
@@ -66,10 +62,13 @@ fn holds(tree: &Path, a: &str, b: &str) -> Result<bool, String> {
     Ok(git(tree, &["merge-base", "--is-ancestor", a, b])?.0 == 0)
 }
 
-// The first path `from`..`to` changes that is not spec-only; `Ok(None)` where every one is.
+// The first path `from`..`to` changes that is neither spec-only nor an ident's `refs.json`, which a filing's lay writes on `develop`;
+// `Ok(None)` where every one is.
 fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let names = must(tree, &["diff", "--no-renames", "--name-only", from, to])?;
-    Ok(lines(&names).into_iter().find(|p| !spec_only(p)))
+    Ok(lines(&names)
+        .into_iter()
+        .find(|p| !spec_only(p) && !regenerated(p)))
 }
 
 fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {
@@ -102,7 +101,7 @@ fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String
             Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
         } else {
             // a tasks.md or plan.md that both sides changed is merged by the carry's rules
-            spec_files::merged(tree, None, &tip, c)?
+            refs::merged(tree, &tip, c)?
         };
         let of = match kept {
             Ok(of) => of,
@@ -180,16 +179,16 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
         )));
     }
     let names = must(tree, &["diff", "--no-renames", "--name-only", tip, to])?;
-    let (refs, rest): (Vec<String>, Vec<String>) =
+    let (lists, rest): (Vec<String>, Vec<String>) =
         lines(&names).into_iter().partition(|p| regenerated(p));
     if let Some(p) = rest.iter().find(|p| !spec_only(p)) {
         return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
     }
     // the filing without the refs its door regenerated: a commit no branch holds, made only to be one side of the merge
-    let laid = if refs.is_empty() {
+    let laid = if lists.is_empty() {
         to.to_owned()
     } else {
-        let of = spec_files::as_at(tree, to, tip, &refs)?;
+        let of = spec_files::as_at(tree, to, tip, &lists)?;
         commit(
             tree,
             &of,
@@ -213,6 +212,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     if of == must(tree, &["rev-parse", &format!("{d}^{{tree}}")])? {
         return Ok(Track::Silent);
     }
+    let of = refs::fresh(tree, &d, &of)?;
     let msg = format!(
         "file-staged: staging's {} laid onto develop {}, spec-only (468 T192)",
         short(to),
@@ -240,6 +240,14 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
         return Ok(Track::Waits(format!(
             "it would tick on develop {}",
             awaited.join("; ")
+        )));
+    }
+    // what the landing's first pass would refuse of `develop` for this move, asked of the commit laid there, which `staging`'s
+    // own judgment of the filing (`file_staged/held.rs`) does not read: a review or a verdict it leaned on may stand on `staging` alone
+    let refused = super::file_staged::refused_on_develop(tree, &d, &f)?;
+    if !refused.is_empty() {
+        return Ok(Track::Waits(format!(
+            "the landing's first pass would refuse develop for it: {refused}"
         )));
     }
     let staging = match under_staging(tree, &f, &[to])? {
@@ -311,7 +319,7 @@ pub fn promote(
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
                 return Ok(Err(Unmoved::Moved(now)));
             }
-            let of = match spec_files::merged(tree, None, green, &now)? {
+            let of = match refs::merged(tree, green, &now)? {
                 Ok(of) => of,
                 Err(why) => return Ok(Err(Unmoved::Conflict { stands: now, why })),
             };
@@ -337,6 +345,7 @@ pub fn promote(
 
 mod additions;
 mod record;
+mod refs;
 mod spec_files;
 
 #[cfg(test)]

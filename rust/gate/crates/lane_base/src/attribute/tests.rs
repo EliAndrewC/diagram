@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
 use super::{
-    attribute, drop_own_review_row, reds, refusal, static_reds, Change, Kind, Red, Refusal, Verdict,
+    attribute, drop_own_review_row, reds, refusal, static_reds, Change, Kind, Red, Refusal, Rerun,
+    Verdict,
 };
 use crate::place::Place;
 
@@ -700,6 +701,9 @@ fn a_push_checks_row_red_in_spec_lint_alone_is_one_pass() {
     assert!(r.one_pass());
     assert!(r.unit.chars().count() < r.row_text().unwrap().chars().count());
     assert!(r.row_text().unwrap().ends_with(" x x"));
+    let paths = "sync-with-main: spec-paths found a new reference to a feature or a task by its path (above)";
+    assert!(row(&format!("push-checks: {paths}")).one_pass());
+    assert!(row(&format!("{lint} | {paths}")).one_pass());
     let both = format!("{lint} | sync-with-main: a tracked file still carries an unresolved merge conflict (above)");
     assert!(!row(&both).one_pass());
     assert!(!row("push-checks: an audit entry is owed").one_pass());

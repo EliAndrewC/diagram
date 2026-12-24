@@ -4,6 +4,9 @@ Look here when a check or target behaves by a list, switch or baseline and you n
 their own make target, named in each entry.
 
 - `switches.json` - the iteration switches (`claims`, `port`, `research`): `make switches`.
+- `knobs.json` - the list of the tiers' knobs whose values `switches.json` holds: what each takes, its default, what it sets and why the
+  default. A knob is added or reworded here, with no Rust but its reader's, which gives the name as text to `l7r_lane::tiers::value`
+  (`whole`, `seconds`). A changed default or `takes` of a knob in `rust/guard/shared/lane/src/tiers/built_in.json` is changed there too.
 - `builder-policy.txt` - who gets a free builder (the scheduling policy); only the GM's words set it.
 - `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row
   answers `docs/process/builder-step-checklist.md`, its verdict written by `make builder-step-judged`.
@@ -23,5 +26,7 @@ their own make target, named in each entry.
   only shrinks.
 - `tested-behaviors-baseline.jsonl` - each file's tests of code citing a new-layout ident that name no card rule when 485 T131
   made `tested_behaviors_stated` checked, or when 490 T98's reading of a guard suite first reached them, counted by ident and file; it only shrinks (`check process-idents`).
+- `ledger-readers.jsonl` - each source under `rust/` that reads the review ledger and what it reads the rows for, never a task's
+  state (`l7r-gate check ledger-readers`, at the push); a new reader adds its line.
 - `md-rolling.jsonl` - the `.md` files a tool appends to, each declared as rolling over at the 20,000-byte bar (`check
   md-size`).

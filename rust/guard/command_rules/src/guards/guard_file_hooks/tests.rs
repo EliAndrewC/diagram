@@ -51,6 +51,9 @@ fn p(d: &Path, rel: &str) -> String {
 
 #[test]
 fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
+    // Asserts GUARD_EDIT_STATES_REASON.reason_stated.
+    // Asserts GUARD_EDIT_STATES_REASON.files_held.
+    // Asserts GUARD_EDIT_STATES_REASON.budget_by_its_targets.
     let d = world("guard");
     let hook = p(&d, "scripts/hooks/a-hooks.sh");
     assert!(refused(
@@ -78,6 +81,8 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
 
 #[test]
 fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     let d = world("permit");
     let root = p(&d, "Makefile");
     assert!(refused(
@@ -131,6 +136,7 @@ fn a_recipe_comment_that_would_run_is_refused_on_any_makefile() {
 
 #[test]
 fn a_read_of_a_guard_is_told_for_free() {
+    // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
     let d = world("read");
     let read = |path: &str| {
         let e = Event {
@@ -169,6 +175,7 @@ fn an_input_with_no_file_passes() {
 
 #[test]
 fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
+    // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     let dir = l7r_base::tempdir::TempDir::new("guard-permit");
     std::fs::create_dir_all(dir.join("scripts/hooks")).unwrap();
     assert!(std::process::Command::new("git")
@@ -270,6 +277,8 @@ fn the_recipe_detector_fires_on_each_hazard_and_passes_each_safe_form() {
 
 #[test]
 fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
+    // Asserts GUARD_EDIT_STATES_REASON.files_held.
+    // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     // Every guard source, the crate manifests and the dispatcher script.
     for held in [
         "/r/rust/guard/src/guards/make_only_hooks.rs",
@@ -317,6 +326,7 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
 // user's own hooks) is held.
 #[test]
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("scratch");
     let place = l7r_base::tempdir::TempDir::new("guard-gf-scratch-place");
     let s = place.canonicalize().unwrap();
@@ -351,6 +361,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
 // project tree under it stays one.
 #[test]
 fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("tmpdir");
     l7r_base::env::set("TMPDIR", "/var/t87-scratch");
     let away = super::held("/var/t87-scratch/tmp.XXXXXXXXXX/Makefile");
@@ -374,6 +385,7 @@ fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
 // and that repository, stay scratch.
 #[test]
 fn a_worktree_in_scratch_of_a_project_repository_is_held() {
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("worktree");
     let place = l7r_base::tempdir::TempDir::new("guard-gf-worktree-place");
     let s = place.canonicalize().unwrap();
@@ -413,6 +425,7 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
 // `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
 #[test]
 fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
+    // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     let place = l7r_base::tempdir::TempDir::new("guard-gf-norepo");
     let s = place.canonicalize().unwrap();
     l7r_base::env::set("TMPDIR", std::env::temp_dir());
@@ -448,6 +461,8 @@ fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() 
 // guard file.
 #[test]
 fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
+    // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("read-scratch");
     let place = l7r_base::tempdir::TempDir::new("guard-gf-read-scratch-place");
     let s = place.canonicalize().unwrap();
@@ -484,6 +499,10 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
 // never refused the permit its refusal names. The work budgets stay ungranted: their writers are the budget targets.
 #[test]
 fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
+    // Asserts GUARD_EDIT_STATES_REASON.files_held.
+    // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
+    // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
+    // Asserts GUARD_EDIT_STATES_REASON.budget_by_its_targets.
     for held in [
         "/r/docs/settings/switches.json",
         "/r/scripts/hooks/a-hooks.sh",

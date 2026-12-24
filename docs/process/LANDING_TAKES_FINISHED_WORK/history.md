@@ -93,3 +93,18 @@
   problem or a closing that owes.
 - **Taken**: this decision's `filing_holds_back`: as a push lands only a feature's finished work, a filing carries to
   `staging` only what the landing would take.
+
+## 2026-12-21: every row a spec-only filing can trip, held at both branches (501 T32)
+
+- **Weighed**: the plan gate's row alone added to the hold-back, against every row of the landing's first pass that reads a
+  feature directory; and those rows asked of `staging` alone, against `develop` too.
+- **Rejected**: one row at a time: spec-lint, the pointers and a GM question owed had each refused whole batches as the plan
+  gate did. `staging` alone: a filing laid onto `develop` leaves behind what a hand-in put on `staging`, its plan review among
+  it. The whole push table run in a checkout of each filing: tens of seconds for each `make task-add`.
+  Leaving out the rows no filing had yet tripped (process idents, GM attributions, money): one filing that takes away a file
+  they read would refuse every batch after it. Holding a filing from `develop` for an ident's stale `refs.json`: a close-out's
+  fix round would not find its line there (519 T38 lays a copy instead).
+- **Taken**: `filing_holds_back` names the rows, each asked by its check's own reading, on `staging` and on what the filing lays
+  onto `develop`: of the feature directories it touches, or, where its diff can trip a check of the whole tree, of the commit in
+  the standing scratch tree.
+- **Reopens**: a batch refused at `develop` for a line that a spec-only filing put there.

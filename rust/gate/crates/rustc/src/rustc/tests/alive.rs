@@ -398,7 +398,12 @@ fn the_bound_s_line_names_the_tests_still_running_in_full() {
     // the run's own program is asked wherever it stands
     std::fs::remove_file(at.join("exe")).unwrap();
     let own = dir.join("a-lib");
-    std::fs::copy(&exe, &own).unwrap();
+    // copied by a child, so no fork of another test holds it open as it is run (`Text file busy`)
+    let copied = std::process::Command::new("cp")
+        .arg(&exe)
+        .arg(&own)
+        .status();
+    assert!(copied.unwrap().success());
     std::os::unix::fs::symlink(&own, at.join("exe")).unwrap();
     let line = super::super::alive::slow(
         &proc,

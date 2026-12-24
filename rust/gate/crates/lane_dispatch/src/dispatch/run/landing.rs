@@ -1,5 +1,7 @@
 // THE RUN LIST LANDED: for each run list a sweep has seen, the line that says all its tasks are ticked, once a branch.
 
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
 use l7r_lane::lane_wake::INFO;
@@ -58,6 +60,51 @@ fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
         .collect()
 }
 
+// The ids ticked ([`ticked_ids`]) by branch and feature, as the branches stood at `tips`: kept from one sweep to the next, since lists set
+// again before they landed are asked of at every one, and read again once either branch moves.
+#[derive(Default)]
+struct Ticks {
+    tips: String,
+    read: BTreeMap<(&'static str, String), Vec<String>>,
+}
+
+thread_local! {
+    // The last sweep's ticks on this thread.
+    // PROCESS: NONE - a cache, no process decision behind it
+    static KEPT: RefCell<Ticks> = RefCell::default();
+}
+
+impl Ticks {
+    // The kept ticks where [`BRANCHES`] under `common` stand as they did, else none read yet. A branch made later moves the
+    // tips, as one that moves does.
+    fn take(common: &Path) -> Self {
+        let out = std::process::Command::new("git")
+            .arg("--git-dir")
+            .arg(common)
+            .args(["for-each-ref", "--format=%(refname) %(objectname)"])
+            .args(["refs/heads/develop", "refs/remotes/origin/main"])
+            .output();
+        let refs = out.map(|o| o.stdout).unwrap_or_default();
+        let tips = format!("{} {}", common.display(), String::from_utf8_lossy(&refs));
+        let mut kept = KEPT.take();
+        if kept.tips == tips {
+            // none ticked may be a read that failed: it is asked again
+            kept.read.retain(|_, ids| !ids.is_empty());
+            return kept;
+        }
+        Self {
+            tips,
+            ..Self::default()
+        }
+    }
+
+    fn of(&mut self, common: &Path, branch: &'static str, feature: &str) -> &[String] {
+        self.read
+            .entry((branch, feature.to_owned()))
+            .or_insert_with(|| ticked_ids(common, branch, feature))
+    }
+}
+
 // Whether every task of `tasks` of feature `feature` has its box ticked on `branch` under `common` ([`ticked_ids`]).
 #[must_use]
 pub fn ticked_on(common: &Path, branch: &str, feature: &str, tasks: &[String]) -> bool {
@@ -107,28 +154,22 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
         let mv = json!({"move": LISTED, "run": r.utc, "tasks": names(r)});
         let _ = held || log::append(common, now, moves::MOVE, &mv).is_ok();
     }
-    let mut ticks: Vec<((&str, String), Vec<String>)> = Vec::new();
+    let said_before: HashSet<(&str, &str)> = lines
+        .iter()
+        .filter(|l| l["event"] == moves::MOVE && l["move"] == LANDED)
+        .filter_map(|l| Some((l["run"].as_str()?, l["on"].as_str()?)))
+        .collect();
+    let mut ticks = Ticks::take(common);
     let mut made = Vec::new();
     for (utc, names) in lists(&lines, standing.as_ref()) {
         let groups = by_feature(&names);
         for branch in BRANCHES {
-            let said_before = lines.iter().any(|l| {
-                l["event"] == moves::MOVE
-                    && l["move"] == LANDED
-                    && l["run"] == utc.as_str()
-                    && l["on"] == branch
-            });
-            if groups.is_empty() || said_before {
+            if groups.is_empty() || said_before.contains(&(utc.as_str(), branch)) {
                 continue;
             }
             let settled = groups.iter().all(|(f, ts)| {
-                let key = (branch, f.clone());
-                let at = ticks.iter().position(|(k, _)| *k == key);
-                let at = at.unwrap_or_else(|| {
-                    ticks.push((key, ticked_ids(common, branch, f)));
-                    ticks.len() - 1
-                });
-                ts.iter().all(|t| ticks[at].1.contains(t))
+                let ids = ticks.of(common, branch, f);
+                ts.iter().all(|t| ids.contains(t))
             });
             if !settled {
                 continue;
@@ -149,5 +190,6 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
             made.extend(said(common, now, &owed, &mv));
         }
     }
+    KEPT.set(ticks);
     made
 }

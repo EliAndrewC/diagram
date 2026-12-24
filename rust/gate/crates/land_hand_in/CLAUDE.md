@@ -20,6 +20,8 @@ In `src/hand_in/`:
 
 - `relocated.rs`: `MOVED=`. `reverted.rs`: `REVERTED=`. `waived.rs`: `RULED=`. `rerun.rs`: the command printed to run it again.
 
+**Asked before the hand-in**: `foreseen.rs`, the conflict with `staging` it would stop on (`scripts/gates/meets-staging.sh`).
+
 **What it refuses**
 
 - `confirmed.rs`: work with no green `make builder-checks` over it. The hand-in tests, builds and checks nothing itself.
@@ -39,7 +41,7 @@ In `src/hand_in/`:
 
 **The other ends**
 
-- `already_built.rs`: `ALREADY_BUILT=`, and a moot repair.
+- `already_built.rs`: `ALREADY_BUILT=`, and a moot repair. `waiting.rs`: `WAITS=`.
 - `closing.rs`: a process decision's conversion, whose close-out is a task of its own.
 - `integrate.rs`: a repair of a merge or a revert.
 - `fixup.rs` and `fixup/`: a red batch's fix-up. `later.rs` waits for all the gate's failures, `merge.rs` merges the batch into `staging`,
