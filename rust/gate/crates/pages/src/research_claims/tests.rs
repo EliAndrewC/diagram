@@ -73,6 +73,7 @@ gone | 376 | Q=0080 | done | 2026-10-03\n\
 short | 376\n"
 );
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.latest_line_live.
 #[test]
 fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
     assert_eq!(parse("# a | b | c"), None);
@@ -109,6 +110,8 @@ fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
         .starts_with("research-claims: Q= names no question"));
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.live_claims_printed.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock.
 #[test]
 fn a_query_a_claim_a_refusal_and_a_release() {
     let (d, top) = world("claims-claim");
@@ -171,6 +174,7 @@ fn a_query_a_claim_a_refusal_and_a_release() {
     assert_eq!(ok.0, 0);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.forgotten_swept.
 #[test]
 fn the_sweep_releases_each_live_claim_of_a_closed_feature() {
     let (d, top) = world("claims-sweep");
@@ -222,6 +226,7 @@ fn a_lock_or_a_write_that_fails_is_the_python_s_raise() {
     assert!(claim(&ask, &top, &d.join("sheetdir/s.md"), "d").is_err());
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock.
 #[test]
 fn the_command_answers_as_argparse_and_the_tool_did() {
     let (d, top) = world("claims-cli");
