@@ -149,7 +149,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
     };
     let d = dir_of(root, feature);
     // the whole open tasks, a rolled-over part's too
-    let tasks = if d.join("tasks.md").is_file() {
+    let tasks = if l7r_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {
         String::new()

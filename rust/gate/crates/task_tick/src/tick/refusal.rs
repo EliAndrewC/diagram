@@ -184,7 +184,7 @@ pub(crate) fn ejected_refusal(
         return String::new();
     }
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let key: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let key = l7r_base::names::key_of(&name);
     let all = l7r_lane::lane_log::hand_ins(&pool);
     let Some((h, repair)) = l7r_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();

@@ -94,7 +94,7 @@ fn named(head: &str) -> String {
 fn rank(head: &str) -> Option<(bool, u32, u8)> {
     // past the list of ids, `T1` or `T1, T2`
     let mut rest = head.trim_start_matches("### ");
-    while let Some(after) = rest.strip_prefix('T') {
+    while let Some(after) = rest.strip_prefix(['T', 'S']) {
         let digits = after
             .find(|c: char| !c.is_ascii_digit())
             .unwrap_or(after.len());

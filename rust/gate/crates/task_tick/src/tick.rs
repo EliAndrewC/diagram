@@ -30,7 +30,7 @@ use std::path::Path;
 
 use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_records::features::{task_view, tasks};
+use l7r_records::features::{lookup::is_home_dir, task_view, tasks};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -160,6 +160,9 @@ fn close_owed(
     batch: &[Ticked],
     rows: &mut [Checked],
 ) -> Raise<()> {
+    if is_home_dir(dir) {
+        return Ok(());
+    }
     let open = l7r_records::features::splitlines(text)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
@@ -342,7 +345,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
-    if remaining == 0 && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
+    // the standalone tasks' home is no feature, and never closes
+    let closes = remaining == 0 && !is_home_dir(dir);
+    if closes && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
         // the last tick closes the feature, so what its close owes is asked first
         match closing(ask, &mut err) {
             Ok(true) => {}

@@ -52,6 +52,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T12 (develop's kept tools were built again for changes no tool is compiled from)": {
+   "sha256": "f5568af93044c1b417ecff7fbdaf98829c37969f2915f4c51a4505ab84d5b453",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "67180ffc217df85816de5aade388000413317d8714e7e99d0f5e263893297408",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)": {
+   "sha256": "c6e2c789629c05061b93b89c0a8754cd3f5497d3c6f5754211b9318d2eb8f529",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d6c05cbacf3fc89739ee68198530f0ccd745de14309147f0e1b79c6bf8cfcfa4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -92,6 +116,209 @@
      "summary": "A repair itself ejected and mended by a second repair keyed to it is not fixed here; filed as T27, to land before T12 (Found and left)",
      "class": "within",
      "why": "Another cause than the line's: there the repair does not stand and the next repair is never looked up. The line's rule is delivered whole, and the neighbor is filed with an order, not dropped or excepted."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T12 (develop's kept tools were built again for changes no tool is compiled from)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T12-rule",
+     "summary": "A changed file counts only if it is on the union of the three programs' .d lists; 516 T51's comment compare is asked of the rest",
+     "class": "within",
+     "why": "It is the task line's own instruction: compare what the binary compiles."
+    },
+    {
+     "id": "T12-not-by-name",
+     "summary": "Test-only files are found by cargo's lists, not by file name",
+     "class": "within",
+     "why": "A choice of how; it reaches every test-only file, held_git and testkit included, so nothing asked is lost."
+    },
+    {
+     "id": "T12-adopt",
+     "summary": "A build taken over takes the compiled list with it",
+     "class": "within",
+     "why": "A build is taken over only where no counting line moved, so the list still holds; it keeps the rule working across successive moves."
+    },
+    {
+     "id": "T12-no-list-fallback",
+     "summary": "Where one of the three lists cannot be read, none is kept and every file counts as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Without a list what the binary compiles is not known, so the rule cannot be applied; answering from the kept build there would break the constraint that a verdict comes from the code it judges."
+    },
+    {
+     "id": "T12-manifests-count",
+     "summary": "Cargo.toml, Cargo.lock, build.rs, the toolchain file and .cargo/ always count, so a change of test-only dependencies still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These files decide what is compiled and the lists do not name them all, so the lists cannot show such a change to be quiet; dropping them would remove the line the safety argument rests on."
+    },
+    {
+     "id": "T12-mod-line",
+     "summary": "A changed `mod tests;` line in a compiled file still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is safe only because a mod line that brings a file in is itself a counted change; counting every mod line is that safeguard."
+    },
+    {
+     "id": "T12-inline-tests",
+     "summary": "A change only to tests written inside a compiled file still builds all three programs",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for no rebuild on a move that changes only comments and tests, and to compare what the binary compiles; a test item inside a compiled file is a test and is not compiled into the program. The plan gives no reason but rarity (1 build of 120), and a small saving is not an impossibility, not implied by the request, and does not defeat its purpose. It is bundled with two unlike cases whose safety reason does not cover it. RN-259, in this same request, says an exception to an agreed performance rule is either dropped or taken to the GM, not left in a line of a plan."
+    },
+    {
+     "id": "T12-sites-left",
+     "summary": "tools_unedited and the two compares in tools_older keep the old compare",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list is sound only when one side of the compare is the build it came from: against a branch or the tree's own HEAD, a file brought in by an already committed mod line is on no list, so an edit to it would be wrongly dropped. A branch tip or HEAD need not have a kept build. Judged on the plan's statement of what these sites compare, the bundle holding no code."
+    },
+    {
+     "id": "T12-order",
+     "summary": "Lands before T23",
+     "class": "within",
+     "why": "Order only."
+    },
+    {
+     "id": "T12-benefit",
+     "summary": "The saving is restated from the line's 82 min/day to about 12 min/day after 516 T51",
+     "class": "within",
+     "why": "A corrected estimate; it asks for no less work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T12 (develop's kept tools were built again for changes no tool is compiled from)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-compiled-list",
+     "summary": "A changed file counts only if it is on the union of cargo's three .d lists kept beside develop's build",
+     "class": "within",
+     "why": "The task line asks to compare what the binary compiles; this is that list."
+    },
+    {
+     "id": "T12-closing-test-module",
+     "summary": "A changed file is compared once more without the #[cfg(test)] module that closes it",
+     "class": "within",
+     "why": "Carries the rule to tests written inside a compiled file, the case round 1 ruled NOT LEGITIMATE to leave out; it takes in the 1 build of 120 the replay found there."
+    },
+    {
+     "id": "T12-test-item-with-code-after",
+     "summary": "A changed test item with code after it in a compiled file still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The compare is of lines, and the same lines can be a string literal of the program, so leaving them out could keep a build whose program is not the tree's, which defeats the purpose of skipping only builds that change no tool. The replay's 24 needless builds are all accounted for by the three cases handled (14 + 9 + 1), so none of the 120 falls here."
+    },
+    {
+     "id": "T12-mod-line",
+     "summary": "A changed `mod tests;` line in a compiled file still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list is safe only because the line that brings a new file in always counts; excusing mod lines removes that ground. None of the 24 needless builds was of this kind."
+    },
+    {
+     "id": "T12-manifests-count",
+     "summary": "Cargo.toml, Cargo.lock, build.rs, the toolchain file and .cargo/ always count, so a test-only dependency change still builds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They can change the program and the .d lists do not record what they change, so a kept build could answer for another program. None of the 24 needless builds was of this kind."
+    },
+    {
+     "id": "T12-no-list-fallback",
+     "summary": "Where one of the three lists cannot be read, none is kept and every file counts as today",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no complete list there is nothing to show that a changed file is outside the programs; a build is the only sound answer."
+    },
+    {
+     "id": "T12-adopt-carries-list",
+     "summary": "A build taken over takes its list with it",
+     "class": "within",
+     "why": "Needed for the rule to hold on the next move; no line that brings a file in moved."
+    },
+    {
+     "id": "T12-sites-changed",
+     "summary": "tools_adopt, tools_alike, tools_same, tools_same_at, tools_beside and the compare in tools_older of the filing's own files take the new compare",
+     "class": "within",
+     "why": "Carries the rule to every compare with a kept build, one more than at round 1, as the GM's RN-259 asks of a rule agreed on."
+    },
+    {
+     "id": "T12-sites-left",
+     "summary": "tools_unedited and the other compare in tools_older keep the old compare",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither side is the build the list came from, so a file brought in by a line committed since would be on no list and its edit missed. The stated reason covers the list, not the closing-test-module compare; that part stands because neither site compares a move of develop with its kept build, which is what the task asks about."
+    },
+    {
+     "id": "T12-word-origin",
+     "summary": "tools_older_key names word-origin beside find, turning test-l7r-gate.10.sh green",
+     "class": "within",
+     "why": "A known red test fixed in the same step, as the GM's fix-as-we-go rule asks; it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-walk",
+     "summary": "One walk of later hand-ins, on from each ejected repair to those answering its own repair, read by the wait, the bisection prefixes and the carry of a cut",
+     "class": "within",
+     "why": "It is the task's defect: later() read the first repair entry alone, and repaired() missed it the same way. The carry shares the cause and is taken too, which widens the fix."
+    },
+    {
+     "id": "T27-A2",
+     "summary": "T11's rule stands; an ejected and reverted repair answers nothing by itself; each link is asked whether the change's revert holds it",
+     "class": "within",
+     "why": "The task asks that the mend free the wait, not the reverted repair, whose work is off the branch."
+    },
+    {
+     "id": "T27-A7",
+     "summary": "An ejected repair's own tasks are not followed, only hand-ins answering its repair or sharing a task of the first change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A hand-in sharing only a task the first change lacks is no evidence that the first change's work is back; following it would lift a wait while the work is missing, against the task's purpose. A repair keyed main r<n> owns no task, so the shape the task names loses nothing."
+    },
+    {
+     "id": "T27-A8",
+     "summary": "A moot on an ejected repair, or on its own repair, further along the chain answers the wait",
+     "class": "within",
+     "why": "Same meaning as a moot of the first repair, and it covers r326-class chains that ended moot (r329, r712), where no further repair would come."
+    },
+    {
+     "id": "T27-A9",
+     "summary": "unreverted.rs, red/fixed.rs, red/stands.rs, red/hand_ins.rs and lane_base's Repaired are looked at and left as they are",
+     "class": "within",
+     "why": "Each is given a reason it does not share the cause: it follows the next repair already, asks another question, or holds nothing up. The task names the wait and the bisection only."
+    },
+    {
+     "id": "T27-left-1",
+     "summary": "A red change fixed on top standing for ever where its repair's own repair was answered moot is filed as T34, before T12",
+     "class": "within",
+     "why": "Another reader than the two the task names, and no wait of a dependent; filed and ordered, not dropped or excepted."
+    },
+    {
+     "id": "T27-left-2",
+     "summary": "A bisection prefix running with the mend alone where the ejected repair was never reverted is filed as T35, before T12",
+     "class": "within",
+     "why": "The task's bisection defect is that repaired() does not find the mend, which is fixed. This is how many commits a prefix applies for a repair, already so for unreverted.rs's repairs; filed and ordered, not dropped or excepted."
     }
    ]
   }

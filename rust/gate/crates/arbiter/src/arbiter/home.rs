@@ -17,8 +17,9 @@ use serde_json::{Map, Value};
 
 use super::re;
 
-static FEATURE_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{3}-[a-z0-9][a-z0-9-]*$"));
-static TASK_FORM: LazyLock<Regex> = LazyLock::new(|| re(r"^T\d+[a-z]?$"));
+static FEATURE_NAME: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*$"));
+static TASK_FORM: LazyLock<Regex> = LazyLock::new(|| re(r"^[ST]\d+[a-z]?$"));
 
 const PLAN_ROUND: &str = "round:spec-fidelity|plan:";
 const SPEC_ROUND: &str = "round:spec-fidelity|";

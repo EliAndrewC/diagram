@@ -33,6 +33,7 @@ fn a_ruling_is_about_the_tasks_its_trigger_names_else_its_question_s_first() {
         about("round:spec-fidelity|plan:490-x#T24@3", &none),
         ["T24"]
     );
+    assert_eq!(about("ask:s2-its-review", &none), ["S2"]);
     let asked = |q: &str| about("ask:report-over-size-bar", &json!({"asked": q}));
     assert_eq!(asked("490 T28's report is over, as 490 T8's was"), ["T28"]);
     assert_eq!(asked("T28's report is over"), ["T28"]);

@@ -20,7 +20,7 @@ fn ids(tasks: &str) -> Vec<String> {
                 .next()?
                 .to_owned();
             (id.len() > 1
-                && id.starts_with('T')
+                && id.starts_with(['T', 'S'])
                 && id[1..].starts_with(|c: char| c.is_ascii_digit()))
             .then_some(id)
         })

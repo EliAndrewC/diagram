@@ -23,7 +23,7 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
     let tasks = names
         .iter()
         .filter_map(|n| n.split_once(' '))
-        .filter(|(_, t)| t.starts_with('T') && !t.contains(' '));
+        .filter(|(_, t)| t.starts_with(['T', 'S']) && !t.contains(' '));
     for (f, t) in tasks {
         match out.iter_mut().find(|(k, _)| k == f) {
             Some((_, ts)) if !ts.iter().any(|x| x == t) => ts.push(t.to_owned()),

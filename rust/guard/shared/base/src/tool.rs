@@ -489,7 +489,8 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
             break;
         }
         let left = deadline.map_or(1.0, |d| (d - Instant::now()).as_secs_f64().min(1.0));
-        if left <= 0.0 {
+        // past the deadline a look answers, never a child that could not be started: its error would hide that the lock is held
+        if left <= 0.0 && (got.is_ok() || mode == "-n") {
             return got.map(|_| None);
         }
         if got.is_ok() {

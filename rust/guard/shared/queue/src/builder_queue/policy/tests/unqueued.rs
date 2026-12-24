@@ -276,3 +276,43 @@ fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
         Some("its feature is not put forward (not among the open features put forward, its Status, verdict, queue and set-downs clear), only its class work offered")
     );
 }
+
+// A standalone task is ranked by its own header beside the features' tasks, though its home has no spec to be ruled on: its class, its
+// wait on a feature's open task, its number's order, and the command that briefs it by its id. One finished is not.
+#[test]
+fn a_standalone_task_is_ranked_by_its_header_with_no_spec_of_its_own() {
+    let (_dir, clone) = world("standalone", "");
+    answered(&clone);
+    feature(&clone, "9101-open", "Open", FAITHFUL);
+    let task = |at: &str, id: &str, header: &str| {
+        let own = format!("---\nid: {id}\ntitle: own work\n{header}---\n\nWhy.\n");
+        put(
+            &clone.join(format!("specs/{at}/standalone-tasks/{id}.md")),
+            &own,
+        );
+    };
+    task("closed", "S1", "");
+    task("open", "S2", "touches: rust/a\n");
+    task("open", "S3", "bugfix: yes\n");
+    task("open", "S4", "waits-on: F9101.T3\n");
+    task("open", "S10", "");
+    let r = ranked(&clone, "");
+    let own: Vec<_> = r
+        .work
+        .iter()
+        .filter(|w| w.work.key == "standalone")
+        .collect();
+    let of: Vec<_> = own.iter().map(|w| (w.work.name(), w.class)).collect();
+    assert_eq!(
+        of,
+        [
+            ("standalone S3".to_owned(), Some(Class::Bugfix)),
+            ("standalone S2".to_owned(), None),
+            ("standalone S10".to_owned(), None),
+        ]
+    );
+    assert_eq!(
+        own[1].work.command,
+        "make builder-brief T=S2 F=standalone KIND=fix"
+    );
+}

@@ -37,10 +37,10 @@ pub const DONE: &str = "tasks-done.md";
 // The one line tasks.md carries once a task has moved.
 pub const POINTER: &str = "Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.";
 
-static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[xX]\] (T(\d+)([a-z]?))\b"));
+static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[xX]\] ([ST](\d+)([a-z]?))\b"));
 static ANY_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] "));
-// A task line's id: a column-0 box with a `T<n>` id (spec-lint's check 7 reads ids by it too).
-static ID_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"));
+// A task line's id: a column-0 box with a `T<n>` id, or a standalone task's `S<n>` (spec-lint's check 7 reads ids by it too).
+static ID_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
 
 // The task id `line` carries, where it is a column-0 task line: what spec-lint's check 7 and [`taken`] read.
 #[must_use]
@@ -54,11 +54,13 @@ pub fn line_id(line: &str) -> Option<&str> {
 // not tell them apart.
 #[must_use]
 pub fn id_key(id: &str) -> String {
-    let rest = id.strip_prefix('T').unwrap_or(id);
+    // a standalone task's `S7` is no feature's `T7`
+    let kind = if id.starts_with('S') { 'S' } else { 'T' };
+    let rest = id.strip_prefix(kind).unwrap_or(id);
     let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
     let number = rest[..digits].trim_start_matches('0');
     let number = if number.is_empty() { "0" } else { number };
-    format!("T{number}{}", &rest[digits..])
+    format!("{kind}{number}{}", &rest[digits..])
 }
 
 // Each task id on two or more task lines of `text` - a feature's tasks read as one ([`joined`], [`all_text_at`]) - once, in the
@@ -255,6 +257,10 @@ impl TextsAt {
 
     // The directory of the one feature `key` names ([`super::lookup`]), its path from the spec root.
     fn spec_of(&mut self, key: &str) -> Option<String> {
+        if super::lookup::is_home(key) {
+            let home = super::lookup::standalone_home().path;
+            return home.strip_prefix("specs/").map(str::to_owned);
+        }
         let (dir, rev) = (&self.dir, &self.rev);
         // a revision that cannot be listed holds no feature, as one that lacks the spec root
         let listed = self.listed.get_or_insert_with(|| {

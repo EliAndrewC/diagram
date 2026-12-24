@@ -237,7 +237,7 @@ fn asked(
     }
     // its own hand-ins' commits where the pool's log names any, else the commits since its start: a task the session built in its own tree
     // has no `done` line
-    let key: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let key = l7r_base::names::key_of(&name);
     let own = own_hand_ins(Path::new(&common_text(root)?), &key, task);
     let files = if own.is_empty() {
         changed_in_what_runs(root, &l7r_base::pyjson::py_str(&since), free)

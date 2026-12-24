@@ -69,7 +69,7 @@ pub(super) fn kinded(tree: &Path, title: &str) -> String {
 // carried from a listed task's commit joins a `make pool-run FOLLOW=1` list as that task's follow-up.
 fn parents_of(l: &serde_json::Value) -> Vec<String> {
     let feature = l["feature"].as_str().unwrap_or_default();
-    let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
+    let key = l7r_base::names::key_of(feature);
     l["tasks"]
         .as_array()
         .into_iter()

@@ -97,7 +97,7 @@ static EDITS: LazyLock<Regex> = LazyLock::new(|| {
 
 // A named commit: the word, a sha, a task id or a task branch.
 static NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\b(?:commits?|[0-9a-f]{7,40}|T\d+|task/[\w.-]+)\b"));
+    LazyLock::new(|| re(r"(?i)\b(?:commits?|[0-9a-f]{7,40}|[ST]\d+|task/[\w.-]+)\b"));
 // `build on` (or `on top of`, `atop`, `stack on`) asked of the builder. It is an order at the head of a line or a clause or after `and`,
 // `then`, `first` or `please`, or it is said of `you`, `your tree`, `this`, `it` or `the builder`. The object runs to the clause's end,
 // 40 characters at most. A phrase that only names another task is no order: `tags to build on`, `T363 (...) builds on T11's code`,

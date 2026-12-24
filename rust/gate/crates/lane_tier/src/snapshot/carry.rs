@@ -4,9 +4,9 @@
 // 1. The prefix holds a commit that an earlier bisection was stuck on (`red/stuck.rs`'s `owed` line). Each eject revert in the
 //    prefix (a `revert` line on `staging`) whose repair the chain holds after the cut carries the cut through that repair, again
 //    over the longer prefix until none does. The repair is a hand-in, not ejected itself, that answers the eject's repair entry
-//    (`repair_of`) or shares the reverted hand-in's tasks. This charges no dependent for running without its dependency, because
-//    the record's charge passes over a change that waits (`red.rs`'s `charge`), and a prefix with a stuck commit is never
-//    bisected.
+//    (`repair_of`) or shares the reverted hand-in's tasks, or the repair of such a one ejected in its turn (`later.rs`). This
+//    charges no dependent for running without its dependency, because the record's charge passes over a change that waits
+//    (`red.rs`'s `charge`), and a prefix with a stuck commit is never bisected.
 // 2. `make tier-carry C= REASON=` carried the tier past a commit of the chain on the round arbiter's ruling (one [`EVENT`] line,
 //    `tier_carry.rs`): a cut at or before that commit is carried to the whole snapshot.
 // 3. The prefix holds a red change whose revert could not be made, and the chain holds its repair after the cut
@@ -24,11 +24,12 @@
 use std::path::Path;
 
 use l7r_gate_land_base::branches::STAGING;
-use l7r_lane::lane_log::{ejected, names, HandIn};
+use l7r_lane::lane_log::names;
 use serde_json::Value;
 
+use super::later::Logs;
 use super::red::{self, stuck};
-use super::{chain, unreverted, waits};
+use super::{chain, unreverted};
 use crate::log;
 use crate::tier::EVENT;
 
@@ -62,10 +63,10 @@ pub(super) fn past(
     if stuck::standing(&lane, &chain[..=p]).is_none() {
         return chain[p].clone();
     }
-    let all = log::hand_ins(&pool);
+    let logs = Logs::new(&pool, &lane);
     while let Some(j) = chain[..=p]
         .iter()
-        .filter_map(|c| repair_after(&chain, &all, &lane, c))
+        .filter_map(|c| repair_after(&chain, &logs, c))
         .max()
         .filter(|j| *j > p)
     {
@@ -97,23 +98,18 @@ fn through(common: &Path, chain: &[String], pool: &[Value], lane: &[Value], p: u
 }
 
 // The chain index of the repair of the eject revert `c` (none where `c` is no revert on `staging` or the chain holds no repair of it
-// after it): the first hand-in, not ejected, that answers the eject's repair entry or shares the reverted hand-in's tasks.
-fn repair_after(chain: &[String], all: &[HandIn], lane: &[Value], c: &str) -> Option<usize> {
-    let x = lane
+// after it): the first hand-in, not ejected, that may repair the reverted change ([`Logs::after`]).
+fn repair_after(chain: &[String], logs: &Logs, c: &str) -> Option<usize> {
+    let x = logs
+        .lane
         .iter()
         .rev()
         .find(|l| l["event"] == "revert" && l["branch"] == STAGING && l["to"] == c)?["reverted"]
         .as_str()?;
-    let repair = waits::repair_of(lane, x);
-    let hx = all.iter().find(|h| names(&h.commit, x));
     let at = chain.iter().position(|k| k == c)?;
-    all.iter()
-        .filter(|o| !names(&o.commit, x) && !ejected(&o.commit, lane))
-        .filter(|o| {
-            (!repair.is_empty() && o.repair_of.as_deref() == Some(repair.as_str()))
-                || hx.is_some_and(|h| o.shares(h))
-        })
-        .filter_map(|o| chain.iter().position(|k| names(k, &o.commit)))
-        .filter(|j| *j > at)
+    let on = |o: &str| chain.iter().position(|k| names(k, o)).filter(|j| *j > at);
+    logs.after(x, |o, _| on(o).is_some())
+        .filter(|l| l.ejected.is_none())
+        .filter_map(|l| on(l.commit))
         .min()
 }

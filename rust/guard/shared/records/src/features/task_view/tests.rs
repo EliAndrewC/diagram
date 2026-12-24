@@ -140,3 +140,57 @@ fn a_line_s_tags_are_read_and_a_quoted_one_is_not() {
         assert!(waits_outside(none).is_empty());
     }
 }
+
+// The standalone tasks read from their home as a feature's tasks are, in the tree and at a revision beside a feature's; one closed moves to
+// the finished ones' folder.
+#[test]
+fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
+    const HOME: &str = "specs/open/standalone-tasks";
+    let t = tree("specs/498-x");
+    let own = |id: &str| {
+        format!("---\nid: {id}\ntitle: own\ntouches: rust/a\nwaits-on: F498.T06\n---\n\nWhy.\n")
+    };
+    for (at, id) in [("open", "S2"), ("open", "S10"), ("closed", "S1")] {
+        let p = t
+            .path()
+            .join(format!("specs/{at}/standalone-tasks/{id}.md"));
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, own(id)).unwrap();
+    }
+    let git = |words: &[&str]| {
+        assert!(l7r_base::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["add", "."]);
+    let as_t = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    git(&[&as_t[..], &["commit", "-qm", "a"]].concat());
+    let d = t.path().join(HOME);
+    let ids = |files: &[Listed], open: bool| -> Vec<String> {
+        let lines = lines(files, open);
+        let id = |l: &str| super::super::tasks::line_id(l).map(str::to_owned);
+        lines.lines().filter_map(id).collect()
+    };
+    let files = of_dir(&d);
+    assert_eq!(ids(&files, true), ["S2", "S10"]);
+    assert_eq!(ids(&files, false), ["S1"]);
+    let line = lines(&files, true);
+    let want = "- [ ] S2 [touches: rust/a] [waits-on: F498.T06] own";
+    assert!(line.starts_with(want), "{line}");
+    let homes = ["498-x", "open/standalone-tasks"];
+    let at = of_revision(t.path(), "HEAD", &homes);
+    assert_eq!(ids(&at[0], true), ["T06", "T09", "T10"]);
+    assert_eq!(ids(&at[1], true), ["S2", "S10"]);
+
+    let file = holding(&files, "S2").unwrap();
+    close(&d, file, &[(VERIFY, "DONE. seen")]).unwrap();
+    assert!(!d.join("S2.md").exists());
+    let closed = t.path().join("specs/closed/standalone-tasks/S2.md");
+    assert!(std::fs::read_to_string(closed)
+        .unwrap()
+        .contains("\nverify: DONE. seen\n"));
+    assert_eq!(ids(&of_dir(&d), false), ["S1", "S2"]);
+    assert_eq!(
+        super::super::archive::fold(&d, true).unwrap(),
+        Vec::<String>::new()
+    );
+}

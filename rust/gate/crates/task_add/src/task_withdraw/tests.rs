@@ -517,3 +517,22 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
     let line = done.lines().find(|l| l.contains("T10")).unwrap();
     assert!(l7r_records::features::withdrawn_box(line), "{line}");
 }
+
+// A standalone task is withdrawn by its id to the finished ones' folder, though it is the only one open: its home never closes.
+#[test]
+fn a_standalone_task_is_withdrawn_though_the_last_one_open() {
+    let dir = repo("withdraw-standalone");
+    let root = root_of(&dir);
+    let events = dir.join("events");
+    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let own = "---\nid: S2\ntitle: a duplicate\n---\n";
+    put(&root, "specs/open/standalone-tasks/S2.md", own);
+    assert!(!super::last_boxes(&root, "standalone", &["S2".to_owned()]));
+    let said = cli_with(&words(&["standalone", "S2"]), &root, WHY, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!root.join("specs/open/standalone-tasks/S2.md").exists());
+    let closed = root.join("specs/closed/standalone-tasks/S2.md");
+    let text = std::fs::read_to_string(closed).unwrap();
+    let kept = text.contains("\nwithdrawn: ") && text.contains(WHY);
+    assert!(kept, "{text}");
+}

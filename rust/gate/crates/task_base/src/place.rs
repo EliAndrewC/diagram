@@ -52,7 +52,7 @@ pub fn feature_key(f: &str) -> String {
         .rsplit('/')
         .next()
         .unwrap_or("");
-    let digits: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let digits = l7r_base::names::key_of(name);
     if digits.is_empty() {
         name.to_owned()
     } else {

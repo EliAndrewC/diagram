@@ -37,10 +37,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::names::{own, STANDALONE};
+use l7r_base::py_text::is_task;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold::{self, named, run::Run};
 use l7r_lane::tiers;
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
+use l7r_records::features::lookup::task_file;
+use l7r_records::features::task_view::waits_outside;
 use l7r_records::features::tasks::id_key;
 
 use crate::builder_tree::{feature_key, pool, refused, Pool};
@@ -56,14 +60,16 @@ static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(wai
 static NAMED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(?:(\d{3,4}) )?T(\d+)([a-z]?)(?:-T(\d+))?\b"));
 // A task the line comes after, a feature's number allowed before it.
-static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (?:(\d{3,4}) )?(T\d+[a-z]?)\b"));
+static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b"));
 // A task whose landing the line waits for (`once T05 lands`, `once 470 T59 lands`).
-static ONCE: LazyLock<Regex> = LazyLock::new(|| re(r"\bonce (?:(\d{3,4}) )?(T\d+[a-z]?) lands?\b"));
+static ONCE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\bonce (?:(\d{3,4}) )?([ST]\d+[a-z]?) lands?\b"));
 // An open line saying it lands before another.
 static BEFORE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\blands before (?:(\d{3,4}) )?(T\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"\blands before (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b"));
 // A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
-static FOLLOW_UP: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d+) )?(T\d+[a-z]?)'s follow-up"));
+static FOLLOW_UP: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\b(?:(\d+) )?([ST]\d+[a-z]?)'s follow-up"));
 
 // `l7r-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
 // `F=` and `CLEAR=`), and `PRIORITIZE_NAMED` (its `NAMED=`).
@@ -440,7 +446,15 @@ impl<'a> Reader<'a> {
         }
         for rx in [&*AFTER, &*ONCE] {
             for c in rx.captures_iter(&title).map_while(Result::ok) {
-                out.push((of(c.get(1)), c[2].to_owned(), c[0].to_owned()));
+                let k = own(&of(c.get(1)), &c[2]).0.to_owned();
+                out.push((k, c[2].to_owned(), c[0].to_owned()));
+            }
+        }
+        // a task that is a file of its own names what it waits on outside its feature by its whole id (498 T24)
+        for w in waits_outside(&title) {
+            let (k, t) = task_file(w).unwrap_or((STANDALONE, w));
+            if is_task(t) {
+                out.push((k.to_owned(), t.to_owned(), format!("its waits-on {w}")));
             }
         }
         for (tasks, waits) in &self.feature(key).queue {
@@ -459,9 +473,10 @@ impl<'a> Reader<'a> {
         keys.insert(key.to_owned());
         for k in &keys {
             for (o, t) in &self.feature(k).open {
-                let before = BEFORE.captures_iter(t).map_while(Result::ok).find(|c| {
-                    id_key(&c[2]) == id_key(id) && c.get(1).map_or(k == key, |f| f.as_str() == key)
-                });
+                let before = BEFORE
+                    .captures_iter(t)
+                    .map_while(Result::ok)
+                    .find(|c| names(c, (k, key, id)));
                 if let Some(c) = before {
                     let whose = if k == key {
                         "its line".to_owned()
@@ -487,9 +502,10 @@ impl<'a> Reader<'a> {
         let mut out = Vec::new();
         for k in keys {
             for (o, t) in &self.feature(k).open {
-                let names = FOLLOW_UP.captures_iter(t).map_while(Result::ok).any(|c| {
-                    id_key(&c[2]) == id_key(id) && c.get(1).map_or(k == key, |f| f.as_str() == key)
-                });
+                let names = FOLLOW_UP
+                    .captures_iter(t)
+                    .map_while(Result::ok)
+                    .any(|c| names(&c, (k, key, id)));
                 if names && !(k == key && id_key(o) == id_key(id)) {
                     out.push((k.clone(), o.clone()));
                 }
@@ -497,6 +513,13 @@ impl<'a> Reader<'a> {
         }
         out
     }
+}
+
+// Whether `c`, the task a line of the feature `k` names with its feature's number or none, is `key`'s `id`: bare, it is `k`'s own, or a
+// standalone one.
+fn names(c: &fancy_regex::Captures<'_>, (k, key, id): (&str, &str, &str)) -> bool {
+    let whose = c.get(1).map_or(own(k, &c[2]).0, |f| f.as_str());
+    whose == key && id_key(&c[2]) == id_key(id)
 }
 
 // A list set again keeps the priority: of `names`, those prioritized (by the standing run `was`, or with none by the priority

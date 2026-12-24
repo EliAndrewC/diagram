@@ -21,7 +21,8 @@
 use std::path::Path;
 
 use super::facts::git_ok;
-use l7r_base::py_text::is_task;
+use l7r_base::names::STANDALONE;
+use l7r_base::py_text::{is_standalone, is_task};
 
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
@@ -65,7 +66,7 @@ pub fn staging_start_waiting(
     let tip = format!("{STAGING}^{{commit}}");
     git_ok(clone, &["rev-parse", "-q", "--verify", &tip])?;
     tasks.iter().find_map(|t| {
-        let (f, id) = t.split_once(':').unwrap_or((key, t));
+        let (f, id) = l7r_base::names::own(key, t);
         let all = l7r_records::features::tasks::all_text_at(clone, STAGING, f);
         let line = task_line(&all, id)?;
         if line.contains("[blocking]") {
@@ -152,8 +153,8 @@ fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, String)> {
         let f = i
             .checked_sub(1)
             .map(|j| words[j])
-            .filter(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
-            .unwrap_or(key);
+            .filter(|p| l7r_base::names::is_key(p))
+            .unwrap_or(l7r_base::names::key_for(key, w));
         let pair = (f.to_owned(), (*w).to_owned());
         if (f, *w) != (key, own) && !named.contains(&pair) {
             named.push(pair);
@@ -162,7 +163,8 @@ fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, String)> {
     named
 }
 
-// The tasks a done commit's subject is for, by the hand-in's form `<feature> T<n>[, T<m>, <feature> T<k>]: <what>`; none where
+// The tasks a done commit's subject is for, by the hand-in's form `<feature> T<n>[, T<m>, <feature> T<k>]: <what>`, or `S<n>: <what>` of
+// a standalone task; none where
 // the head before `: ` is anything else (a filing, a tag, a tick, a take of main).
 #[must_use]
 pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
@@ -173,11 +175,13 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
     let mut tasks = Vec::new();
     for item in head.split(',').map(str::trim) {
         let (f, t) = match item.split_once(' ') {
-            Some((f, t)) if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => (Some(f), t),
+            Some((f, t)) if l7r_base::names::is_key(f) => (Some(f), t),
             _ => (feature, item),
         };
-        let Some(f) = f.filter(|_| is_task(t)) else {
-            return Vec::new();
+        let f = match f {
+            _ if is_standalone(t) => STANDALONE,
+            Some(f) if is_task(t) => f,
+            _ => return Vec::new(),
         };
         feature = Some(f);
         tasks.push((f.to_owned(), t.to_owned()));

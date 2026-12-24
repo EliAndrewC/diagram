@@ -883,7 +883,7 @@ pub(super) fn task_now(
     feature: &str,
     task: &str,
 ) -> (String, String) {
-    let (key, id) = task.split_once(':').unwrap_or((feature, task));
+    let (key, id) = l7r_base::names::own(feature, task);
     l7r_records::features::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

@@ -91,6 +91,9 @@ fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
     let r = run(&d, &["owe", "x", "once 490 T51 and T54 land"]);
     let named = r.stderr.contains("WHEN=\"landed:490 T51,T54\"");
     assert!(named, "{}", r.stderr);
+    let r = run(&d, &["owe", "x", "S2 landed"]);
+    let named = r.stderr.contains("WHEN=\"landed:standalone S2\"");
+    assert!(named, "{}", r.stderr);
     let words = [
         "r9's hand-in lands",
         "490 T51's line on develop",
@@ -122,7 +125,7 @@ fn read(text: &str) -> Vec<String> {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_words_that_wait_on_a_landing_and_those_that_do_not() {
-    let wait: [(&str, &[&str]); 9] = [
+    let wait: [(&str, &[&str]); 11] = [
         (FILED, &["490 T54"]),
         (WAITING, &["490 T54"]),
         ("I'll resume it once 490 T54 lands.", &["490 T54"]),
@@ -149,6 +152,12 @@ fn the_words_that_wait_on_a_landing_and_those_that_do_not() {
         (
             "490 T51 is in. After they land I can go on, 490 T9 too.",
             &["490 T51"],
+        ),
+        // a standalone task by its id alone, and it gives a bare `T<n>` after it no feature
+        ("Once S2 lands I'll go on.", &["standalone S2"]),
+        (
+            "I'm waiting for 490 T51, S2 and T54 to land.",
+            &["490 T51", "standalone S2", "490 T54"],
         ),
     ];
     for (text, tasks) in wait {

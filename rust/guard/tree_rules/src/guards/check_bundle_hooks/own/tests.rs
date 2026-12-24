@@ -39,6 +39,12 @@ fn a_check_s_own_words_name_its_task_and_feature() {
     let none = json!({});
     let named = own_task(&input("449 T265 round 5", "x", &none), &root);
     assert_eq!(named, Some(own("449", &["T265"])));
+    // a standalone task's id after `task` or its key; a page session's step S1 is none
+    for words in ["S2", "standalone S2", "feature standalone-tasks, task S2"] {
+        let alone = own_task(&input(words, "x", &none), &root);
+        let want = (words != "S2").then(|| own("standalone", &["S2"]));
+        assert_eq!(alone, want, "{words}");
+    }
     let head = own_task(
         &input("impl-drift", "DECIDE_OK=\"451 T7's re-check\"\nT9", &none),
         &root,

@@ -89,6 +89,9 @@ thread_local! {
 // kept for a ranking's length (`memo::kept`), since a ranking asks many features' directories and each listing reads hundreds of
 // entries.
 pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
+    if key == l7r_base::names::STANDALONE {
+        return Some(l7r_records::features::spec_dir::dir(clone, key));
+    }
     // shared, not copied: the memo hands each ask a clone of what it keeps
     let dirs = super::super::memo::kept("spec-dirs", clone, || std::rc::Rc::new(spec_dirs(clone)));
     dirs.iter()

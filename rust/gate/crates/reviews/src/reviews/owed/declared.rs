@@ -133,7 +133,7 @@ fn active_features(
             continue;
         };
         let dir = spec_dir::dir(root, name);
-        if !dir.join("tasks.md").is_file() {
+        if !l7r_records::features::spec_dir::has_tasks(&dir) {
             continue;
         }
         let rel = spec_dir::rel(root, name);

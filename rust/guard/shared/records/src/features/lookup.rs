@@ -15,6 +15,8 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+pub use l7r_base::py_text::is_standalone;
+
 use super::{py_name, py_parent};
 
 mod at;
@@ -22,7 +24,6 @@ mod task;
 mod words;
 
 pub use task::{task, Place, Task};
-pub(super) use words::is_standalone;
 pub use words::{
     in_numbered, is_feature_id, is_task_id, read, read_in, same_number, task_file, word, PathRead,
     Unit, Word,
@@ -33,6 +34,10 @@ pub(super) const SPECS: &str = "specs";
 // The two kinds of folder under `open/` and `closed/`.
 const FEATURES: &str = "features";
 const STANDALONE: &str = "standalone-tasks";
+// THE STANDALONE TASKS' HOME, AS A FEATURE: the tools that work a task take it by its feature and its id, so the folder of the open
+// standalone tasks answers as one named `standalone-tasks`, whose key is this word where another feature's is its number, and whose
+// tasks are `S<n>`. No listing of the features holds it, since it has no spec and is never closed.
+const HOME: &str = l7r_base::names::STANDALONE;
 
 // Where a question is asked: a working tree by its root, or a revision of the repository a directory stands in.
 #[derive(Debug, Clone, Copy)]
@@ -150,11 +155,35 @@ pub(super) fn named<'f>(listed: &'f [Feature], key: &str) -> Vec<&'f Feature> {
     }
 }
 
-// The feature `reference` names ([`word`]'s forms; of a task's, its feature).
+// Whether `name`, a feature's key or its directory's name, is the standalone tasks' home's ([`HOME`]).
+#[must_use]
+pub fn is_home(name: &str) -> bool {
+    name == HOME || name == STANDALONE
+}
+
+// The standalone tasks' home as a feature ([`HOME`]). It stands whether or not its folder does: git keeps no empty one.
+pub(super) fn standalone_home() -> Feature {
+    Feature {
+        name: STANDALONE.to_owned(),
+        path: format!("{SPECS}/{}/{STANDALONE}", Folder::Open.name()),
+        folder: Some(Folder::Open),
+    }
+}
+
+// Whether the directory `d` is that home.
+#[must_use]
+pub fn is_home_dir(d: &Path) -> bool {
+    d.ends_with(standalone_home().path)
+}
+
+// The feature `reference` names ([`word`]'s forms; of a task's, its feature), or the standalone tasks' home ([`HOME`]).
 //
 // # Errors
 // [`Missed`]: no reference, found nowhere, found twice or more, or the revision unreadable.
 pub fn feature(at: At, reference: &str) -> Result<Feature, Missed<Feature>> {
+    if is_home(reference) {
+        return Ok(standalone_home());
+    }
     let key = match word(reference) {
         Some(Word::Feature { key, .. } | Word::Task { feature: key, .. }) => key,
         Some(Word::Standalone(id)) => {
@@ -289,6 +318,9 @@ pub fn dir_named(root: &Path, name: &str) -> Option<PathBuf> {
     if name.is_empty() {
         return None;
     }
+    if is_home(name) {
+        return Some(root.join(standalone_home().path));
+    }
     let specs = root.join(SPECS);
     let moved = Folder::ALL.map(|f| specs.join(f.name()).join(FEATURES).join(name));
     std::iter::once(specs.join(name))
@@ -316,8 +348,9 @@ pub fn place_of(d: &Path) -> (PathBuf, String) {
     let parent = py_parent(d);
     let over = py_parent(&parent);
     let folder = py_name(&over);
-    let moved = py_name(&parent) == FEATURES && Folder::ALL.iter().any(|f| f.name() == folder);
-    let (specs, within) = if moved {
+    let (specs, within) = if is_home_dir(d) {
+        (over, format!("{}/", Folder::Open.name()))
+    } else if py_name(&parent) == FEATURES && Folder::ALL.iter().any(|f| f.name() == folder) {
         (py_parent(&over), format!("{folder}/{FEATURES}/"))
     } else {
         (parent, String::new())

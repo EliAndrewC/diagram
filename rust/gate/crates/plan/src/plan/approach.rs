@@ -29,8 +29,9 @@ const PLACE: &str =
 static STAMP: LazyLock<Regex> =
     LazyLock::new(|| re(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?Z"));
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s+\S"));
-static STAMPED_HEAD: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?im)^#{3,4}\s+T\d+\w*(?:,\s*T\d+\w*)*\s+(?:part B|Approach)\b.*$"));
+static STAMPED_HEAD: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?im)^#{3,4}\s+[ST]\d+\w*(?:,\s*[ST]\d+\w*)*\s+(?:part B|Approach)\b.*$")
+});
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 // A checklist item marked asked where written: owed only by a section that writes its line, so that a new item does not refuse the sections
 // written before it.
@@ -136,7 +137,7 @@ fn left_empty(body: &str, asked: &[u32]) -> Vec<u32> {
 
 fn task_blocks(plan: &str, task: &str, part: &str) -> Vec<(String, String)> {
     let head = re(&format!(
-        r"(?im)^#{{3,4}}\s+(?:T\d+[a-z]?,\s*)*{}(?:,\s*T\d+[a-z]?)*\s+{}\b.*$",
+        r"(?im)^#{{3,4}}\s+(?:[ST]\d+[a-z]?,\s*)*{}(?:,\s*[ST]\d+[a-z]?)*\s+{}\b.*$",
         fancy_regex::escape(task),
         fancy_regex::escape(heads(part))
     ));
@@ -282,8 +283,9 @@ fn owe_all(
     format!("approach owed: {trigger} - {named} owe the checklist's {title}, answered before the next attempt: add ONE section `{head}` {place} - it answers for all {}, since a red gate's record names its failing steps, never their files, so no task's share can be told (451 T472), and a task built inside another's section is left out of it (451 T307 part 2); `make tick` refuses each until it is there", tasks.len())
 }
 
-static TASK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### (T\d+)"));
-static PART_B_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### (T\d+)(?:,\s*T\d+)*\s+part B\b"));
+static TASK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### ([ST]\d+)"));
+static PART_B_HEAD: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^### ([ST]\d+)(?:,\s*[ST]\d+)*\s+part B\b"));
 
 // Why `make decide` refuses `tasks`: a part B section of theirs stands apart from its task's other sections ([`PLACE`]), the `### T<n>`
 // heading before it naming another task or there being none (a bundle's part B is its first task's). None where none does.
@@ -420,8 +422,11 @@ fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
 // The active feature's directory, its name and the in-flight tasks, or None when no task is active.
 fn flight(root: &Path) -> Option<(PathBuf, String, Vec<String>)> {
     let (dir, task) = active_task(root);
-    let dir = dir
-        .filter(|d| !task.is_empty() && d.join("plan.md").is_file() && checklist(root).is_some())?;
+    let dir = dir.filter(|d| {
+        !task.is_empty()
+            && l7r_records::features::spec_dir::has_plan(d)
+            && checklist(root).is_some()
+    })?;
     let name = dir
         .file_name()
         .unwrap_or_default()

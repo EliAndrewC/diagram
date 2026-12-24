@@ -205,8 +205,9 @@ impl<'a, 'b> Clues<'a, 'b> {
     // A feature number or directory name as this repository's specs directory.
     fn feature_dir(&self, named: &str) -> Option<String> {
         // the name as given, where it is a whole directory name
-        if spec_dir::dir(self.repo, named).is_dir() {
-            return Some(named.to_owned());
+        let own = spec_dir::dir(self.repo, named);
+        if own.is_dir() {
+            return Some(spec_dir::name(&own));
         }
         let prefix = format!("{named}-");
         let mut hits: Vec<String> = spec_dir::all(self.repo)

@@ -479,7 +479,7 @@ fn counted(count: usize, word: &str) -> String {
 pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
     let mut runs: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {
-        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+        let (f, id) = l7r_base::names::own(key, t.as_str());
         let Ok((_, text)) = super::spec_of(clone, f, false, staged) else {
             continue;
         };

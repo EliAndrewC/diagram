@@ -6,8 +6,9 @@ use std::path::Path;
 use super::super::sections::{block_digest, blocks, leading_task, task_sections};
 
 // A ticked box of tasks.md or tasks-done.md and its id.
-static TICKED: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| super::super::sections::re(r"(?m)^\s*- \[[xX]\] (T\d+[a-z]?)\b"));
+static TICKED: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
+    super::super::sections::re(r"(?m)^\s*- \[[xX]\] ([ST]\d+[a-z]?)\b")
+});
 
 // What a judgment answers for: the tasks in its scope, and those of them closed with nothing decided in their own section ([`scope_of`]).
 pub(in super::super) struct Scope {
@@ -100,7 +101,7 @@ pub(super) fn cited_scope(
     own.extend(
         named
             .iter()
-            .filter(|id| id.starts_with('T') && wide.tasks.contains(*id))
+            .filter(|id| id.starts_with(['T', 'S']) && wide.tasks.contains(*id))
             .cloned(),
     );
     let decisions: Vec<&String> = named.iter().filter(|id| id.starts_with('D')).collect();

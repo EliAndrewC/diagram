@@ -134,7 +134,7 @@ fn handoff_task(p: &Path) -> Option<String> {
         return None;
     }
     let task = name.split('-').next()?;
-    let digits = task.strip_prefix('T')?;
+    let digits = task.strip_prefix(['T', 'S'])?;
     let body = digits.trim_end_matches(|c: char| c.is_ascii_lowercase());
     (!body.is_empty() && body.chars().all(|c| c.is_ascii_digit()) && name.contains('-'))
         .then(|| task.to_owned())
@@ -145,7 +145,7 @@ fn open_tasks(text: &str) -> Vec<String> {
     text.lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|rest| rest.split_whitespace().next())
-        .filter(|t| t.starts_with('T'))
+        .filter(|t| t.starts_with(['T', 'S']))
         .map(str::to_owned)
         .collect()
 }

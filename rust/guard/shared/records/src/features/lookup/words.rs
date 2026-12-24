@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::is_task;
+use l7r_base::py_text::{is_feature_task, is_standalone};
 
 use super::{Folder, FEATURES, SPECS, STANDALONE};
 use crate::features::tasks::id_key;
@@ -61,11 +61,6 @@ fn digits(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
 }
 
-// Whether `word` is a standalone task's id: `S` and a number.
-pub(in crate::features) fn is_standalone(word: &str) -> bool {
-    word.strip_prefix('S').is_some_and(digits)
-}
-
 // Whether `word` is a task's id in the form a task's header writes: `S118`, or `F123.T118` of a feature's.
 #[must_use]
 pub fn is_task_id(word: &str) -> bool {
@@ -93,7 +88,7 @@ pub(super) fn same_standalone(a: &str, b: &str) -> bool {
 pub fn task_file(name: &str) -> Option<(&str, &str)> {
     let word = name.strip_suffix(".md").unwrap_or(name);
     let (feature, id) = word.strip_prefix('F')?.split_once('.')?;
-    (digits(feature) && is_task(id)).then_some((feature, id))
+    (digits(feature) && is_feature_task(id)).then_some((feature, id))
 }
 
 // What `path`, from the repository's root, names under the spec root; none for any other path. A feature's directory alone must open
@@ -171,7 +166,7 @@ pub fn word(text: &str) -> Option<Word> {
     }
     let spaced = text
         .split_once(' ')
-        .filter(|(f, t)| digits(f) && is_task(t));
+        .filter(|(f, t)| digits(f) && is_feature_task(t));
     if let Some((feature, id)) = task_file(text).or(spaced) {
         return Some(task_word(feature, id));
     }

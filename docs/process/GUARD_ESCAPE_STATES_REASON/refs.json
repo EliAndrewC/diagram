@@ -330,6 +330,10 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/claims-blocks.json",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
