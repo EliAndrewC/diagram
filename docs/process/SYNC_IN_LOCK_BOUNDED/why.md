@@ -60,6 +60,6 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   (`diverged_checkout_stops`).
 - `settings_not_checked`: the settings live in one git config every tree shares and do not change between runs, so they are set once,
   where the container or a tree is made. They are asked for only by a run that stops, since a missing one may be why. A stopped
-  `sync-in`, `push` or `done` asks for five, on the main checkout: `user.name`, `user.email`, `receive.denyCurrentBranch`,
-  `merge.plan-review.driver` and `remote.origin.url`. It asks only whether each has a value, not whether the value is right.
-  `make git-settings` sets the first four; an origin that is not GitHub's address it reports and leaves, since that remote is the GM's.
+  `sync-in`, `push` or `done` asks for six, on the main checkout: `user.name`, `user.email`, `receive.denyCurrentBranch`,
+  `merge.plan-review.driver`, `merge.plan.driver` and `remote.origin.url`. It asks only whether each has a value, not whether the value is right.
+  `make git-settings` sets the first five; an origin that is not GitHub's address it reports and leaves, since that remote is the GM's.
