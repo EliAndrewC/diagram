@@ -84,6 +84,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+    "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
     "docs/records/review-ledger/2026-12-48.md",
     "rust/gate/crates/ci/src/ci/features.rs",
     "rust/gate/crates/ci/src/ci/features/tests.rs",
@@ -274,6 +275,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/features.rs",
