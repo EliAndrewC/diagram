@@ -427,10 +427,7 @@ fn lines_that_only_name_a_rule_are_kept_from_both_sides_each_once() {
         let text = conflict("", ours, "", theirs) + "#[test]\n";
         added::merged(&text, Prose::Rust).map(|(text, _)| text)
     };
-    let (mine, yours) = (
-        line("CHECKS_DECIDE_THEN_FREEZE.round_not_resent."),
-        line("AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits."),
-    );
+    let (mine, yours) = (line("A_RULE.first_part."), line("B_RULE.second_part."));
     assert_eq!(rust(&mine, &yours), Ok(format!("{mine}{yours}#[test]\n")));
     // a line both sides hold is kept once, where neither side's lines hold the other's
     let shared = line("A_RULE.one and `A_RULE.two`.");
