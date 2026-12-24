@@ -17,6 +17,26 @@
     "format": "/diagram/.git/l7r-close-out/519-T88-format3.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T11": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:06:08Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T86-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T86-triage3/reply.md"
+   }
+  },
+  "T20": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:14:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T85-AGENT_WAVE_THROUGH_WORKFLOW-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md",
+    "ruled": "ask:AGENT_WAVE_THROUGH_WORKFLOW-format-close",
+    "waived": []
+   }
   }
  }
 }

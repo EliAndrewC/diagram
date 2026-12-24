@@ -58,7 +58,8 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
         std::fs::create_dir_all(dir.path().join(d)).unwrap();
     }
     // neither reaches the report's writer: the real one stands in
-    let write = &super::super::super::closing_report::write;
+    let write =
+        &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");
     let why = ticked(
         dir.path(),
         &pairs(&[("9001", "T01")]),
@@ -113,7 +114,8 @@ fn a_tick_refused_refuses_them_with_its_words() {
     let d = dir.path().join("specs/9001-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
-    let write = &super::super::super::closing_report::write;
+    let write =
+        &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");
     let marked = std::cell::RefCell::new(Vec::new());
     let mark = |name: &'static str, _| marked.borrow_mut().push(name);
     let why = ticked(

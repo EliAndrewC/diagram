@@ -132,7 +132,10 @@
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/audits/citation-trials/519-T85.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
     "docs/process/reviews/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -140,6 +143,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/review.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/review.rs",
@@ -156,11 +161,27 @@
   "names": [
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "name": "docs/process/CHECKS_DECIDE_THEN_FREEZE"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
       "name": "scripts/container/append-system-prompt.md"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
       "name": "docs/process/AGENT_MODEL_BY_WORK_KIND"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
@@ -200,11 +221,19 @@
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "451 T217"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "451 T387"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
       "name": "451 T505"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
-      "name": "451 T506"
+      "name": "470 T116"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
@@ -229,6 +258,10 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
       "name": "519 T85"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "522 T55"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
@@ -302,6 +335,42 @@
     },
     {
       "file": ".claude/agents/process-format.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
     },
     {

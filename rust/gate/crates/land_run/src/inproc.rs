@@ -28,8 +28,11 @@ pub(super) trait Inproc {
     ) -> Result<(Vec<String>, Vec<String>), String>;
 }
 
-// The functions the commands themselves run.
-pub(super) struct Real;
+// The functions the commands themselves run; `home` is the landing's `HOME`, whose transcripts the ledger prices its passes from.
+#[derive(Default)]
+pub(super) struct Real {
+    pub home: String,
+}
 
 impl Inproc for Real {
     fn claims(&self, args: &[String]) -> Reply {
@@ -38,13 +41,7 @@ impl Inproc for Real {
 
     fn ledger(&self, args: &[String], root: &Path) -> Reply {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
-        let mut env = Env::of_process();
-        // the command's tree is the wrapper's `L7R_GATE_TREE`, else its working directory, which is the root here
-        if std::env::var_os("L7R_GATE_TREE").is_none() {
-            env.tree = root.to_path_buf();
-        }
-        env.cwd = root.to_path_buf();
-        cli(args, &env)
+        cli(args, &Env::in_tree(root, &self.home))
     }
 
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply {
@@ -79,7 +76,8 @@ pub mod tests {
         crate::testkit::coordinator(&dir);
         let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
         assert_eq!(
-            Real.claims(&args(&["--root", &dir.to_string_lossy(), "nope"]))
+            Real::default()
+                .claims(&args(&["--root", &dir.to_string_lossy(), "nope"]))
                 .code,
             2
         );
@@ -88,12 +86,36 @@ pub mod tests {
             .join("docs/records/review-ledger.md")
             .to_string_lossy()
             .into_owned();
-        assert_eq!(Real.ledger(&args(&["--ledger", &ledger]), &dir).code, 0);
+        assert_eq!(
+            Real::default()
+                .ledger(&args(&["--ledger", &ledger]), &dir)
+                .code,
+            0
+        );
         put(&dir, "specs/1-x/tasks.md", "- [ ] T1 a\n");
-        let held = Real.holding(&dir.join("specs/1-x").to_string_lossy(), "", &dir);
+        let held = Real::default().holding(&dir.join("specs/1-x").to_string_lossy(), "", &dir);
         assert_eq!((held.code, held.stdout.as_str()), (0, ""));
-        assert_eq!(Real.in_flight(&dir), Ok(Vec::new()));
-        let _ = Real.scope_split(&dir, "", &[], &[]);
+        assert_eq!(Real::default().in_flight(&dir), Ok(Vec::new()));
+        let _ = Real::default().scope_split(&dir, "", &[], &[]);
+    }
+
+    // A pass's logged cost is counted again from its agent's transcript under the landing's own home, never the process's.
+    #[test]
+    fn the_ledger_prices_a_pass_from_the_landing_s_home() {
+        let dir = repo("inproc-home");
+        let pass = serde_json::json!({"date": "2026-11-01", "check": "quote-check", "agent": "own-home", "subject": "s", "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
+        put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
+        let at = "home/.claude/projects/p/s/subagents/agent-own-home.jsonl";
+        put(&dir, at, "{\"timestamp\": \"2026-11-01T00:00:00Z\", \"message\": {\"role\": \"user\", \"content\": \"go\"}}\n{\"requestId\": \"r\", \"timestamp\": \"2026-11-01T00:00:42Z\", \"message\": {\"usage\": {\"input_tokens\": 1000, \"output_tokens\": 500}, \"content\": [{\"type\": \"text\", \"text\": \"ok\"}]}}\n");
+        let real = Real {
+            home: dir.join("home").display().to_string(),
+        };
+        let ledger = dir.join("ledger.md").display().to_string();
+        let args = ["--ledger", &ledger, "--write", "w"].map(str::to_owned);
+        let said = real.ledger(&args, &dir);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let rows = std::fs::read_to_string(&ledger).unwrap();
+        assert!(rows.contains("| 42 s |"), "{rows}");
     }
 
     // A claims round dispatched from a builder's pool tree is seen in flight by a landing asked from another tree of the same
@@ -128,10 +150,10 @@ pub mod tests {
         let mark = format!("{{\"bundle\": \"/tmp/l7r-claims/t05\", \"at\": {now}}}");
         std::fs::write(marks.join("0123456789abcdef.json"), mark).unwrap();
         let seen = Ok(vec!["/tmp/l7r-claims/t05".to_owned()]);
-        assert_eq!(Real.in_flight(&lane), seen);
-        assert_eq!(Real.in_flight(&dir), seen);
+        assert_eq!(Real::default().in_flight(&lane), seen);
+        assert_eq!(Real::default().in_flight(&dir), seen);
         let other = repo("inproc-flight-other");
-        assert_eq!(Real.in_flight(&other), Ok(Vec::new()));
+        assert_eq!(Real::default().in_flight(&other), Ok(Vec::new()));
     }
 
     // The first pass's own ask (`cheap.rs`'s `--refuse --landing --tasks`), through the real ledger, lands past a record pass of
@@ -176,7 +198,7 @@ pub mod tests {
                 "--tasks",
                 tasks,
             ];
-            Real.ledger(&words.map(str::to_owned), &root)
+            Real::default().ledger(&words.map(str::to_owned), &root)
         };
         let left = ask("T1");
         let (code, owed) = (left.code, left.stderr.contains("| ? |"));

@@ -38,6 +38,8 @@ fn setsid_bash_lc_and_a_goal_less_make_are_invocations() {
     assert!(invoked("echo make").is_empty());
 }
 
+// Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
+// Asserts GATE_RUNS_WHOLE_SUITE.unsure_left_alone.
 #[test]
 fn quick_and_done_together_become_done_alone() {
     assert_eq!(

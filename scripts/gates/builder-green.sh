@@ -19,8 +19,8 @@ dir=$(git rev-parse --absolute-git-dir)
 tree() (
   index=$(mktemp "$dir/builder-green.XXXXXX")
   trap 'rm -f "$index" "$index.lock"' EXIT
-  # the tree's own index as the start, so only what changed is read
-  cp "$dir/index" "$index"
+  # the tree's own index as the start, so only what changed is read; its mtime kept (kept_work.rs's `snapshot_by` says why)
+  cp -p "$dir/index" "$index"
   export GIT_INDEX_FILE=$index
   git -C "$top" add -A -- . ':(exclude).scratch' ':(exclude,glob)*.out'
   git -C "$top" write-tree

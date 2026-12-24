@@ -85,6 +85,7 @@ fn landing() -> (Vec<Value>, String) {
 
 // The wait over a background `make land` (08:00:30 to its notice's prompt at 08:10:05) goes to land, its gate and its compile split
 // out as a call's are; only the five seconds after the notice was queued stay waiting on work.
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn a_wait_over_a_background_landing_is_booked_to_it() {
     let (mut own, queued) = landing();
@@ -117,6 +118,7 @@ fn a_wait_over_a_background_landing_is_booked_to_it() {
 // a foreground wait on it has - over the monitor in flight beside it, which holds the two seconds after the builder stopped; the
 // builder's own lines inside the wait do not cut it. The builder's background `make quick` ends at its transcript's `queued_command`
 // row (08:12:00), not open to the window's end.
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn a_wait_over_a_builder_is_booked_to_it() {
     let agent = json!({"tool": "Agent", "id": "toolu_g", "cat": "other subagent", "agent": "general-purpose"});
@@ -170,6 +172,7 @@ fn a_wait_over_a_builder_is_booked_to_it() {
 // only in feature 900's log, and without it the wait would be booked model. Feature 900's own turn (its prompt and stop both in its log,
 // no line of 901 between) is booked `another feature` from its prompt to the session's next line of 901's (08:30-08:50), the wait after
 // its stop among it: the session was working on 900, neither thinking for 901 nor waiting on it.
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn a_stop_in_another_features_log_opens_the_wait() {
     let (mut own, queued) = landing();

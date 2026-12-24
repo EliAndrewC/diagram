@@ -21,6 +21,7 @@ pub(super) const JSON_CARGO: &str = r#"case "$*" in
 esac
 exit 0"#;
 
+// Asserts GATE_TIME_ATTRIBUTED.noop_told.
 #[test]
 fn a_builds_json_says_how_many_crates_it_compiled_and_none_where_it_names_no_artifact() {
     let line = |id: &str, fresh: bool| {
@@ -63,6 +64,7 @@ fn counts(root: &std::path::Path, step: &str) -> Vec<Value> {
         .collect()
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.noop_told.
 #[test]
 fn a_test_build_and_a_lint_write_the_crates_cargo_compiled() {
     let (root, ..) = kept_crates();

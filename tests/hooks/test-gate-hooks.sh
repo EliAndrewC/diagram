@@ -47,6 +47,7 @@ run "$(edit_ev '/diagram/.worktrees/x/rust/a.rs')"; check "an edit is not the gu
 teardown
 
 echo "2. the GATE_OK escape hatch"
+# Asserts GATE_RUNS_WHOLE_SUITE.reasoned_escape.
 setup
 run "$(bash_ev 'make quick && make done  # GATE_OK: comparing the two')"; check "GATE_OK with a reason passes" ok $?
 run "$(bash_ev 'make done  # GATE_OK')"; check "GATE_OK with no reason is refused" blocked $?
@@ -60,6 +61,8 @@ teardown
 # `make quick`. What replaces it is a REWRITE, and what it must never do is guess - so the vectors
 # below check both halves: the shapes it rebuilds, and the shapes it leaves alone.
 echo "8. quick and done in one command are COMBINED, not rejected (GM 2026-08-30)"
+# Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
+# Asserts GATE_RUNS_WHOLE_SUITE.unsure_left_alone.
 setup
 rewrote() { # command, expected rewritten command
   got=$("$HOOK" pretool <<<"$(bash_ev "$1")" 2>/dev/null | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null)
@@ -88,6 +91,8 @@ run "$(bash_ev 'make done')"; check "done alone ok" ok $?
 teardown
 
 echo "8b. the rewrite is RECORDED, and never fires on a mention (feature 162)"
+# Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
+# Asserts GATE_RUNS_WHOLE_SUITE.unsure_left_alone.
 setup
 GL=$(mktemp -d); export GUARD_LOG_DIR="$GL"
 run "$(bash_ev 'make quick && make done')"
@@ -99,6 +104,7 @@ untouched 'echo "make quick; make done" > /tmp/notes.txt'
 teardown
 
 echo "9. a MENTION is not an INVOCATION (GM 2026-08-29: the small follow-up)"
+# Asserts GATE_RUNS_WHOLE_SUITE.unsure_left_alone.
 # Six pieces of correct work were blocked in one day by substring matching: a script ANALYSING how often
 # the two targets had run, a plan document quoting them, this file twice, and the command that fixed it.
 setup

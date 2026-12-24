@@ -13,6 +13,7 @@ use super::readings::Readings;
 use super::{as_float, git, gitdir, int_of, iso_seconds, local_time, now, read_object, write_json};
 
 // An hour of the feature's time.
+// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour
 pub const GLYPH_HOUR_S: f64 = 3600.0;
 // The clock, in the git dir.
 pub const CLOCK: &str = "glyph-clock.json";
@@ -21,6 +22,7 @@ const LANDING: &str = "glyph-landing";
 // The pair guard's `dispatched[<slug>].at`.
 pub const PAIRING: &str = "pairing-state.json";
 // How many commits back the reopening is looked for: far more than the 57 of the busiest hour a feature directory has had.
+// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening
 const REOPEN_WALK: usize = 200;
 // The states `make open-features` reads as closed.
 const CLOSED: [&str; 2] = ["closed", "done - GM review pending"];
@@ -31,6 +33,7 @@ fn nowhere() -> PathBuf {
 
 // The feature whose hour a glyph check keeps, or "": the one `.tooling/feature.json` names, where it exists and `make open-features`
 // does not read it closed.
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
 #[must_use]
 pub fn active_feature(root: &Rooted, by: &Readings) -> String {
     let Some(d) = l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader()) else {
@@ -80,6 +83,7 @@ pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
 
 // When the feature was last reopened: the newest commit to its directory after which its state is open where the change before it left
 // it closed. The answer is kept in the clock under the directory's newest commit, since the walk that finds it is slow.
+// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening
 pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
     let dir = l7r_gate_core::spec_dir::rel(root, feature);
     let newest = git(root, &["log", "-1", "--format=%H", "--", &dir]).unwrap_or_default();
@@ -150,6 +154,7 @@ pub fn entry<'a>(clock: &'a mut Map<String, Value>, feature: &str) -> &'a mut Ma
 }
 
 // When the feature's hour began: the later of its first event and its most recent reopening, or None with no event log.
+// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening
 #[must_use]
 pub fn feature_start(root: &Path, feature: &str, by: &Readings) -> Option<f64> {
     let first = first_event(root, feature)?;
@@ -158,6 +163,7 @@ pub fn feature_start(root: &Path, feature: &str, by: &Readings) -> Option<f64> {
 
 // Is the work landing: was the push refused for an unanswered glyph unit, its marker naming this feature, or naming none where `feature`
 // is empty?
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
 pub fn landing(root: &Path, feature: &str) -> bool {
     let mark = read_object(Some(&gitdir(root).unwrap_or_else(nowhere).join(LANDING)));
     !mark.is_empty() && mark.get("feature").unwrap_or(&json!("")) == &json!(feature)
@@ -173,6 +179,10 @@ pub fn mine(root: &Path, feature: &str) -> Map<String, Value> {
 }
 
 // The glyph units due, and the units owed but waiting, each with when it comes due.
+// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour
+// PROCESS: GLYPH_CHECK_HOURLY.batch_together
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
+// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld
 pub fn glyph_due(
     root: &Rooted,
     units: &[Unit],
@@ -238,6 +248,7 @@ pub fn glyph_due(
 }
 
 // Opens a batch of every glyph unit owed, for a glyph dispatch passed on the hour or under `GLYPH_DUE_OK`.
+// PROCESS: GLYPH_CHECK_HOURLY.batch_together
 fn open_batch(root: &Rooted, units: &[Unit], at: f64, by: &Readings) {
     let feature = active_feature(root, by);
     let Some(g) = gitdir(root) else { return };
@@ -258,6 +269,7 @@ fn open_batch(root: &Rooted, units: &[Unit], at: f64, by: &Readings) {
 }
 
 // Sets the marker that the work is landing, for the push's refusal over an unanswered glyph unit, or clears it, for a clean push.
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
 pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
     let Some(g) = gitdir(root) else { return };
     if on {
@@ -273,6 +285,8 @@ pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
 
 // The pair guard's two questions, answered as `(exit, stdout)`. With `gate`: may the unit `slug` be dispatched now? 0, or 1 naming when
 // it comes due. Without it: the unit has been dispatched, and on the hour or under the escape that opens a batch.
+// PROCESS: GLYPH_CHECK_HOURLY.early_refused
+// PROCESS: GLYPH_CHECK_HOURLY.batch_together
 #[must_use]
 pub fn glyph_cli(
     root: &Rooted,

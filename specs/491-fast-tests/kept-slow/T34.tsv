@@ -1,9 +1,9 @@
 test (task_tree)	ms (least of 6 runs, load 55 to 70)	instructions	asks	reason
-builder_tree::tests::rehanded::a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge	264	-	-	real git: a merge stopped part way in a pool tree (MERGE_HEAD, its index and its files), then put back: git's own state, which the description does not hold
-builder_tree::tests::filed::at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused	263	-	-	real git: the clone's HEAD is a merge of main, and the filing leaves merges out of the clone's own commits
-builder_tree::tests::held_filing::at_staged_from_origin_a_held_filing_s_merges_refuse_no_handout	200	-	-	real git: each held filing is a merge, and what staging lacks is counted by content over them (lacked.rs)
-builder_tree::tests::filed::at_staged_from_origin_a_held_spec_draft_refuses_no_handout	159	-	-	real git: two drafts merged, and what staging lacks counted by content (lacked.rs)
-builder_tree::tests::filed::at_staged_a_handout_waits_on_staging_not_on_origin_main	101	-	-	real git: off a develop start, what staging lacks counted by content (lacked.rs), whose diff-tree reads a file as its input past the spawn seam
+builder_tree::tests::rehanded::e2e::a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge	264	-	-	real git: a merge stopped part way in a pool tree (MERGE_HEAD, its index and its files), then put back: git's own state, which the description does not hold
+builder_tree::tests::filed::e2e::at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused	263	-	-	real git: the clone's HEAD is a merge of main, and the filing leaves merges out of the clone's own commits
+builder_tree::tests::held_filing::e2e::at_staged_from_origin_a_held_filing_s_merges_refuse_no_handout	200	-	-	real git: each held filing is a merge, and what staging lacks is counted by content over them (lacked.rs)
+builder_tree::tests::filed::e2e::at_staged_from_origin_a_held_spec_draft_refuses_no_handout	159	-	-	real git: two drafts merged, and what staging lacks counted by content (lacked.rs)
+builder_tree::tests::filed::e2e::at_staged_a_handout_waits_on_staging_not_on_origin_main	101	-	-	real git: off a develop start, what staging lacks counted by content (lacked.rs), whose diff-tree reads a file as its input past the spawn seam
 builder_tree::tests::overlapping::a_handout_by_hand_names_the_held_trees_its_task_line_overlaps	33	113M	11	described, no git: the asks its column counts, one after another on one world
 builder_tree::tests::overlapping::a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps	25	104M	11	described, no git: the asks its column counts, one after another on one world
 builder_tree::tests::count::the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_count	23	79M	10	described, no git: the asks its column counts, one after another on one world

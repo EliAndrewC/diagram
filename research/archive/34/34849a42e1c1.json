@@ -1,0 +1,19 @@
+{
+ "captured": "2026-12-23T21:13:08+00:00",
+ "final_url": "https://daizhige.org/%E5%AD%90%E8%97%8F/%E7%B1%BB%E4%B9%A6/%E6%B8%85%E7%A8%97%E7%B1%BB%E9%92%9E.html",
+ "first": "34/34849a42e1c1/20261223T211255Z",
+ "gm_copies": [],
+ "keys": [
+  "qingbai-leichao-daizhige"
+ ],
+ "notes": [
+  "0536-what-did-a-meal-at-a-fine-restaurant-cost.notes.html",
+  "0538-what-did-a-feast-with-entertainers-cost-in-china.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "34/34849a42e1c1/20261223T211255Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
+ "revision": "",
+ "sha256": "e96343b68ed23f03f0a4a239d686a539feb9633123d271f79e7fb3aa2ec1b1d5",
+ "url": "https://daizhige.org/子藏/类书/清稗类钞.html"
+}

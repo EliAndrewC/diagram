@@ -9,7 +9,8 @@ use l7r_lane::lane_log::write;
 
 use super::super::super::branches::DEVELOP;
 use super::{merge_onto, Based};
-use l7r_gate_land_base::testkit::{repo, TASKS};
+use crate::held::repo;
+use l7r_gate_land_base::testkit::TASKS;
 
 const MAIN_REF: &str = "refs/remotes/origin/main";
 const TASKS_MD: &str = "specs/451-x/tasks.md";

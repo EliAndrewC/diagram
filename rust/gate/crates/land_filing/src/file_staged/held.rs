@@ -134,7 +134,7 @@ pub fn newly(tree: &Path, from: &str, to: &str) -> Result<Vec<Held>, String> {
         let root = scratch.path();
         let dirs: Vec<String> = out.iter().map(|h| h.dir.clone()).collect();
         written(tree, from, &dirs, &[&vocabulary_path()], root)?;
-        let was = standing(tree, from, root, &dirs, false)?;
+        let was = standing(tree, from, root, &dirs)?;
         out.retain(|h| {
             let mut stood = was.iter().filter(|w| w.dir == h.dir);
             !stood.any(|w| h.why.split("; ").all(|reason| w.why.contains(reason)))
@@ -152,14 +152,14 @@ fn vocabulary_path() -> String {
 // The directories `from..to` touches whose own files at `to` the first pass refuses ([`standing`]), and of the others those the move
 // brings one of the push's rows to refuse ([`rows`]).
 fn refused(tree: &Path, from: &str, to: &str) -> Result<(Vec<Held>, Vec<Held>), String> {
-    let (dirs, engine_changed) = touched(tree, from, to)?;
+    let dirs = touched(tree, from, to)?;
     if dirs.is_empty() {
         return Ok((Vec::new(), Vec::new()));
     }
     let scratch = TempDir::new("file-staged-held");
     let root = scratch.path();
     written(tree, to, &dirs, &[&vocabulary_path()], root)?;
-    let own = standing(tree, to, root, &dirs, engine_changed)?;
+    let own = standing(tree, to, root, &dirs)?;
     let rest: Vec<String> = dirs
         .into_iter()
         .filter(|d| root.join(d).is_dir() && !own.iter().any(|h| h.dir == *d))
@@ -168,27 +168,20 @@ fn refused(tree: &Path, from: &str, to: &str) -> Result<(Vec<Held>, Vec<Held>), 
     Ok((own, brought))
 }
 
-// The feature directories `tip..to` touches, and whether it changes the engine.
-fn touched(tree: &Path, tip: &str, to: &str) -> Result<(Vec<String>, bool), String> {
+// The feature directories `tip..to` touches.
+fn touched(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     let names = must_raw(
         tree,
         &["diff", "--no-renames", "--name-only", "-z", tip, to],
     )?;
     let paths: Vec<&str> = names.split('\0').filter(|p| !p.is_empty()).collect();
-    let engine_changed = paths.iter().any(|p| p.starts_with("l7r/"));
     let dirs: BTreeSet<String> = paths.iter().filter_map(|p| dir_of(p)).collect();
-    Ok((dirs.into_iter().collect(), engine_changed))
+    Ok(dirs.into_iter().collect())
 }
 
 // Each of `dirs`, as commit `at` has them under `root`, whose own files the first pass refuses: its spec, its Affects line, or a
 // closing that owes.
-fn standing(
-    tree: &Path,
-    at: &str,
-    root: &Path,
-    dirs: &[String],
-    engine_changed: bool,
-) -> Result<Vec<Held>, String> {
+fn standing(tree: &Path, at: &str, root: &Path, dirs: &[String]) -> Result<Vec<Held>, String> {
     let vocab = vocabulary(root)?;
     let mut out = Vec::new();
     let mut rest = Vec::new();

@@ -31,6 +31,8 @@ l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
 l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_brief = { path = "../task_brief" }
+# the repository in memory the tests ask (491 T37)
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

@@ -24,6 +24,7 @@ fn phase(step: &str, (t0, t1): (&str, &str), make: &str, task: &str) -> Event {
 
 // Every compiler invocation a compile, a unit-test run apart from a coverage run, a `make quick` line none; a compile under the
 // knob counted as a no-op, the writer's `compiled` taken first.
+// Asserts GATE_TIME_ATTRIBUTED.noop_told.
 #[test]
 fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
     let lines = [
@@ -86,6 +87,7 @@ fn call(id: &str, by: &str, task: &str, make: &str, (t0, t1): (&str, &str)) -> [
 // Two builders of one session, each in a `make rust-test`; T2's build line from its pool tree, held for T2, falls inside both runs. It
 // goes only to T2's run, though T1's started later, and to no run where T2's does not hold it. A lint (no category) is counted all
 // the same.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_pool_trees_line_ties_only_to_its_holders_run() {
     let stream: Vec<Event> = [
@@ -135,6 +137,7 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
 // A launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line marked `nested`.
 // Inside its holder's `test` step it is booked compile and the step's tests only the rest, the two summing to the step's span; tied to
 // no run, it is not counted loose, the holder's own line (loose too) holding its seconds.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();

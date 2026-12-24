@@ -150,6 +150,8 @@ fn a_duration_reads_as_a_person_would_say_it() {
     );
 }
 
+// Asserts FINISHED_RUN_REPORTED.told_once.
+// Asserts FINISHED_RUN_REPORTED.report_only.
 #[test]
 fn a_finished_run_is_surfaced_once_with_its_age() {
     let w = world("report");
@@ -175,6 +177,7 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
     );
 }
 
+// Asserts FINISHED_RUN_REPORTED.own_tree_run.
 #[test]
 fn outside_a_working_tree_and_with_no_cwd_it_says_nothing() {
     let w = world("outside");
@@ -736,6 +739,8 @@ fn a_running_command_is_found_by_its_command_line() {
 // told on every turn and an unwatched run refused on every Stop. Each mark is the tree's, since the run it names or the runs it
 // lists are that tree's, so it lives in the tree's own git dir, apart from the clone's marks.
 // Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+// Asserts FINISHED_RUN_REPORTED.own_tree_run.
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
@@ -792,6 +797,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 
 // The store of run records holds every tree's runs, so a tree that names no last run of its own, such as a fresh pool tree, is told
 // of none, never of the store's newest, which is another tree's.
+// Asserts FINISHED_RUN_REPORTED.own_tree_run.
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");

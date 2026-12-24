@@ -1,0 +1,9 @@
+# at 3fa1cd186b, 2026-12-24T07:10Z
+B=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log
+grep -rl GLYPH_DUE_OK $B | xargs jq -r '[.utc, .reason]|join(" ")' | sort    # 11, each reason read by hand
+A=~/.claude/guard-log    # 2026-11-23 to 2026-12-22 archived, all 30 archives, and the live days; no read failed
+F='select(.guard=="pair")|select(.rule|test("glyph"))|[.utc,.event,.rule,.detail]|join(" ")'
+for f in $A/archive/*.tar.gz; do tar -xzOf "$f" | jq -r "$F" || echo "FAILED $f" >&2; done
+find $A -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -r "$F" || echo "FAILED live" >&2
+git grep -h '| glyph-check |' -- docs/records/review-ledger | awk -F'|' '{print substr($2,2,7)}' | sort | uniq -c
+git log main --format='%cI %s' | grep -E '^\S+ [0-9]{3} T[0-9]+:' | sed -n '1p;50p'    # 2026-12-20T17:42:32-05:00 to 2026-12-20T23:32:40-05:00

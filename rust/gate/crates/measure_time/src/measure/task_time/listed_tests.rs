@@ -22,6 +22,7 @@ fn ran(kind: Kind, step: &str, (t0, t1): (f64, f64), task: &str) -> Ran {
 }
 
 // The listing names each kind in start order.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_tasks_counted_lines_are_listed_by_start() {
     let runs = Runs::default();

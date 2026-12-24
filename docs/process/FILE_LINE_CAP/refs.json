@@ -85,6 +85,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/checks/src/checks/file_scale.rs",
     "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",

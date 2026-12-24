@@ -201,7 +201,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
             "T1",
         ];
         words.extend(tail.map(str::to_owned));
-        Real.ledger(&words, &root)
+        Real::default().ledger(&words, &root)
     };
     let wrote = ask(&["--write", "specs/449-x/"]);
     has(

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T19:49:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897864/1/98",
+ "first": "82/824e349e8249/20261223T194934Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-inshoku-2-ndl-897864"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "82/824e349e8249/20261223T194934Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897864/1/98"
+}

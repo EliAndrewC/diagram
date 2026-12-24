@@ -63,13 +63,18 @@ pub fn repo(tag: &str) -> (TempDir, PathBuf) {
     let root = dir.join("repo");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
-    git(&root, &["config", "user.email", "t@t"]);
-    git(&root, &["config", "user.name", "t"]);
-    put(&root, "specs/451-x/tasks.md", TASKS);
-    put(&root, "rust/lib.rs", "fn a() {}\n");
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "base"]);
+    begun(&root);
     (dir, root)
+}
+
+// The first commit of [`repo`]'s, in the repository made at `root`.
+pub fn begun(root: &Path) {
+    git(root, &["config", "user.email", "t@t"]);
+    git(root, &["config", "user.name", "t"]);
+    put(root, "specs/451-x/tasks.md", TASKS);
+    put(root, "rust/lib.rs", "fn a() {}\n");
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "base"]);
 }
 
 // A carry-over stopped halfway: a builder's commit - its Occasions line and its code - on a branch, the tree's own Occasions line

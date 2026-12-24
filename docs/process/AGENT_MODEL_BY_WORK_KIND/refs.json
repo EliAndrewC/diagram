@@ -111,12 +111,14 @@
     }
   ],
   "named_by": [
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/audits/citation-trials/502-T57.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
