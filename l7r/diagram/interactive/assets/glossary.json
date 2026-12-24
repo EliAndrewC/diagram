@@ -4852,7 +4852,7 @@
   ]
  },
  "parish": {
-  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In England, the district served by one church and its priest.",
+  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In a Christian church, as in England or a Catholic mission in China, the district served by one church and its priest.",
   "variants": [
    "parish",
    "parishioners",
@@ -26465,6 +26465,74 @@
   "def": "A Chinese name for the Catholic faith and the teaching its missionaries brought, used in the late Ming and early Qing. A brother of the Heavenly Learning was a member of a Catholic religious order.",
   "variants": [
    "Heavenly Learning"
+  ]
+ },
+ "saya silk": {
+  "def": "A figured silk: silk cloth with a pattern woven into it. In 1659 a prince's padded sleeping robe had an outside of white saya silk and a lining of habutae.",
+  "variants": [
+   "saya silk"
+  ]
+ },
+ "unfaced": {
+  "def": "Of a fur or sheepskin garment: made without a layer of cloth sewn over the outside of the skins.",
+  "variants": [
+   "unfaced"
+  ]
+ },
+ "three parts a month": {
+  "def": "Interest of 3 percent a month. A \"part\" here is a hundredth of the sum lent, so 30 taels lent at three parts brings in 0.9 tael each month.",
+  "variants": [
+   "three parts a month"
+  ]
+ },
+ "white warrant": {
+  "def": "In the Ming novel Jin Ping Mei, the order a judge's runners carry when they are sent to take a man home under guard and see that he pays what the court has told him to.",
+  "variants": [
+   "white warrant",
+   "white warrants"
+  ]
+ },
+ "Dan-Xin": {
+  "def": "A historian's short name for Danshui and Xinzhu in Taiwan, whose old court case files, from 1833 to 1894, are counted together.",
+  "variants": [
+   "Dan-Xin"
+  ]
+ },
+ "Jesuit": {
+  "def": "A member of the Society of Jesus, a Catholic religious order that sent missionaries to China and Japan from the 16th century. Some Chinese joined it and served as priests.",
+  "variants": [
+   "Jesuit",
+   "Jesuits"
+  ]
+ },
+ "Fukurokujin": {
+  "def": "The Fortune of Wisdom and Mercy in the setting. In Fox lands the temples of Fukurokujin and of Ebisu lend money.",
+  "variants": [
+   "Fukurokujin",
+   "Fukurokujin's"
+  ]
+ },
+ "main money changer": {
+  "def": "A class of money changer in Edo-period Osaka, counted apart from the changers who dealt in copper coin. There were 400 to 500 of them in the middle of the 1700s and about 150 when the shogunate fell.",
+  "variants": [
+   "main money changer",
+   "main money changers",
+   "main changer",
+   "main changers"
+  ]
+ },
+ "rice bill": {
+  "def": "A bill that a lord's warehouse in Osaka issued for rice. The Osaka court upheld such bills, though it gave no protection to money lent directly to a lord.",
+  "variants": [
+   "rice bill",
+   "rice bills"
+  ]
+ },
+ "bill of exchange": {
+  "def": "A written order for a sum to be paid in another place. In Edo-period Japan such bills moved money between Osaka and Edo.",
+  "variants": [
+   "bill of exchange",
+   "bills of exchange"
   ]
  }
 }
