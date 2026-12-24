@@ -18,3 +18,5 @@ T79 fix crates=- files=docs/process/POOL_TREE_PREWARMED procedure=process-decisi
 T82 fix crates=- files=docs/process/PORT_DEFERRED_REVIEWS_RECORDED procedure=process-decision-conversion
 T83 fix crates=- files=docs/process/PUSH_NEEDS_GREEN_GATE procedure=process-decision-conversion
 T84 fix crates=- files=docs/process/PYTHON_FUNCTION_STATEMENT_CAP procedure=process-decision-conversion
+T85 fix crates=- files=docs/process/PYTHON_TYPECHECK_ONE_SHOT procedure=process-decision-conversion
+T86 fix crates=- files=docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX procedure=process-decision-conversion
