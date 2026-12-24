@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T05 [kind: docs/map] The reply on diagram#49, after queue C lands: each figure and term the issue lists, its fragment file and verdict, or named as already held, misread by the lead or not reached; queue A's question on London named beside the pay and fares if it stands, else that it waits; the canon beside (D4, D7; FR-001, FR-002, FR-006, FR-007, FR-009, FR-011)
-      research: rendering
-      verify: the reply is on diagram#49
 - [ ] T06 [kind: docs/map] The close, once all three queues have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=513 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=513` reports nothing missing
