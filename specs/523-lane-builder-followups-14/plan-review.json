@@ -423,6 +423,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T72 (three passages of `HOOK_EVENTS_LOGGED` the round arbiter left to the code and the sources, and three text drifts, 522 T64's close-out)": {
+   "sha256": "b42d0c0b0204aaa7052a3582a20172d6c87d517e1f6da40ee3469fa46a35739b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "09332635c577645f960dc4913c923796d9d62989b82f216594325d07a99a74f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -743,6 +755,58 @@
      "summary": "outcome(), stop() and last_stop() cite the new rule; the bare ident citation in runner.rs's header stays",
      "class": "within",
      "why": "The task names outcome() and last_stop(), both cited; stop() is an addition at the same behavior. The runner.rs header is outside the task and is not this behavior, its file's rules being cited below it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T72 (three passages of `HOOK_EVENTS_LOGGED` the round arbiter left to the code and the sources, and three text drifts, 522 T64's close-out)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-restate-only",
+     "summary": "Restate the decision's text (why.md, history.md, one card line); no rule and no code behavior changes",
+     "class": "within",
+     "why": "The task line asks for the passages to be settled by the code and sources, with a code fix only where item (3) lets a file pass unjudged; the plan says it does not."
+    },
+    {
+     "id": "T72-header-too",
+     "summary": "Also restate the out-of-date header comment of program.rs, as the cause's other site",
+     "class": "within",
+     "why": "A comment that states the same outdated reading the passages were drawn from; it adds to the task's reach and takes nothing from it."
+    },
+    {
+     "id": "T72-1-line_fields",
+     "summary": "(1) line_fields covers the listed shapes only; why.md gives T98's reason, and the 2026-12-07 entry stops saying a failure anywhere",
+     "class": "within",
+     "why": "One of the two answers the task line puts, settled from the commits it names."
+    },
+    {
+     "id": "T72-2-program_writes_named",
+     "summary": "(2) Both readings hold, of two things: the log leans to too few names, the shared reader counted a bound literal and a glob from T96 on; history.md gains an entry for 467 T17 and 470 T23",
+     "class": "within",
+     "why": "Answers the question asked from the sources, and the added history entry completes the record."
+    },
+    {
+     "id": "T72-3-run-list",
+     "summary": "(3) An element of a bound list only run is not counted as written; no defect, so the sentence is restated and no code or test is added",
+     "class": "within",
+     "why": "The task line allows a restatement unless a file passes unjudged. The plan states that none does; the bundle does not show the command reader judging what such a run writes, so that statement is taken from the plan and was not checked here."
+    },
+    {
+     "id": "T72-three-drifts",
+     "summary": "tree_of, filed and pool_task restated, each by the fix 522-T64-drift1.md gives",
+     "class": "within",
+     "why": "All three drifts the task line names are taken, by the fixes it names."
+    },
+    {
+     "id": "T72-claims-round",
+     "summary": "The three DRIFTED records in claims-index.json are left for the claims round at the promotion to check again",
+     "class": "within",
+     "why": "The text is fixed in this task; only the re-check of the record waits, and the task line asks for the drifts to be fixed."
     }
    ]
   }
