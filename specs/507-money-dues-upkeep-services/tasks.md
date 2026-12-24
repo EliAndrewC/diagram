@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T03 [kind: docs/map] S2+C2, queue B: carpentry repairs, gardens and ponds, walls and roofs and paint, a house's yearly upkeep, diagram#37 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-013) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them); it starts once briefs/launch.md says READY, its second search pass and its briefs in
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0441 to 0444, 0451 and 0460 on staging, their last checks at 919249e02b and cd78a42be3; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T04 [kind: docs/map] The reply on diagram#37, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; a verdict each for the three jobs of the GM's example (D3, D7; FR-001, FR-002, FR-006, FR-009 to FR-011, FR-012)
       research: rendering
       verify: the reply is on diagram#37
