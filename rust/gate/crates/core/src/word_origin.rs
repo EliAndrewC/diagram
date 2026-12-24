@@ -88,7 +88,8 @@ impl<'a> Search<'a> {
 
     // The files of `rev` under `paths` that hold `word`, each a pathspec that names it alone.
     fn holders(&self, rev: &str, word: &str, paths: &[String]) -> Result<Vec<String>, String> {
-        let mut args = vec!["grep", "-lzF", "-e", word, rev, "--"];
+        // one thread: git's own each hold objects of their own, 70 MB more in all, and on a loaded machine are no faster
+        let mut args = vec!["grep", "--threads=1", "-lzF", "-e", word, rev, "--"];
         args.extend(paths.iter().map(String::as_str));
         let said = self.git(&args)?;
         let named = |f: &str| f.split_once(':').map(|(_, f)| format!(":(literal){f}"));

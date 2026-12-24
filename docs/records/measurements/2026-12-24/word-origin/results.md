@@ -16,6 +16,7 @@ Builders ask it with `git log -S<word>`, up to nine at once, each for minutes. A
 | - its first half on HEAD, one thread | 5.9 (7.6, 5.9) | 229 | 125, 87 |
 | - its second half alone | 2.6 (2.6, 3.2) | 156 | 1, 1 |
 | - its second half with changed-path filters | 0.2 (0.2, 0.3) | 64 | 0, 0 |
+| `make word-origin`, whole, git on its own threads (12:10 PM ET) | 12.5 (12.5, 13.6) | 465 | 82, 37 |
 | `git blame` of one file | 0.3 (0.5, 0.3) | 61 | 4, 0 |
 | `git log -L` of the one line | 0.5 (0.5, 0.5) | 77 | 0, 0 |
 | `git log --grep=<word>`, no path | 0.6 (0.8, 0.6) | 40 | 17, 0 |
@@ -26,7 +27,9 @@ Builders ask it with `git log -S<word>`, up to nine at once, each for minutes. A
   `make word-origin` therefore asks the tree before the commit it found the same question, until one holds the word nowhere.
 - **HEAD and not the files on disk**: each worktree has its own copy of every file to read, and all share one object store.
 - **`git log --grep` over no path is cheap**: it reads messages alone. The guard refuses it because its brief says so, not on this figure.
-- The peak counts the pack files git maps into memory, which the processes share, so it is above what one search adds.
+- The peak counts the pack files git maps into memory, which the processes share. Of its own (`anon.py`), `git grep` on HEAD holds 232 MB
+  on git's own threads and 160 MB on one, and `git log` over the files 105 MB. On one thread it took 9.8 and 4.9 s beside 20.0 and 5.8 s,
+  so `make word-origin` asks with one.
 
 ## The filters
 
