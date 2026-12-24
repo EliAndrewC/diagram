@@ -29,6 +29,7 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed, by: &Readings) ->
     }
     // the gate's state is read before the verdict's word is judged, so that a gate whose state is unknown is said first
     let state = unit_gate_state(clone, map, by);
+    // PROCESS: REVIEW_ON_GREEN_GATE.state_named
     if state == PROBE_FAILED {
         return reply(
             String::new(),

@@ -76,6 +76,16 @@ pub fn repo(tag: &str) -> (TempDir, PathBuf) {
     (dir, root)
 }
 
+// [`repo`] with an `origin` beside it, a bare repository of the real git that holds its `main`: the clone and the origin.
+pub fn real_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+    let (dir, root) = repo(tag);
+    let origin = dir.join("origin.git");
+    let at = origin.to_string_lossy();
+    git(&root, &["clone", "-q", "--bare", ".", &at]);
+    git(&root, &["remote", "add", "origin", &at]);
+    (dir, root, origin)
+}
+
 // The first commit of [`repo`]'s, in the repository made at `root`.
 pub fn begun(root: &Path) {
     git(root, &["config", "user.email", "t@t"]);

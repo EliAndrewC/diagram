@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::cli_with;
 use super::members;
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -13,7 +13,7 @@ fn words(a: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
-    let dir = repo("start-bundle");
+    let dir = held_repo("start-bundle");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let split = members("T03, T01 T03,T02");
@@ -52,7 +52,7 @@ fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
 
 #[test]
 fn every_member_s_refusal_is_named_and_nothing_written() {
-    let dir = repo("start-bundle-refused");
+    let dir = held_repo("start-bundle-refused");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let refused = cli_with(&words(&["9001", "T01,T09,T77"]), &root, &env);
@@ -95,7 +95,7 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
 
 #[test]
 fn a_held_feature_refuses_its_bundle_once() {
-    let dir = repo("start-bundle-held");
+    let dir = held_repo("start-bundle-held");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(
@@ -117,7 +117,7 @@ fn a_held_feature_refuses_its_bundle_once() {
 
 #[test]
 fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() {
-    let dir = repo("start-bundle-perf");
+    let dir = held_repo("start-bundle-perf");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
@@ -141,7 +141,7 @@ fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() 
 // holding the pick starts with it.
 #[test]
 fn performance_first_is_asked_of_each_member_the_waiting_task_counted_started_when_it_is_one() {
-    let dir = repo("start-bundle-perf-each");
+    let dir = held_repo("start-bundle-perf-each");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(

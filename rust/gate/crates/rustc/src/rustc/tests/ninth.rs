@@ -10,6 +10,7 @@ use l7r_base::tempdir::TempDir;
 
 use super::borrow::{none, Build};
 use super::pool::comes_to;
+use super::procs::{holds, link, process};
 use super::slot::quick;
 use crate::checks::scratch;
 use crate::rustc::slot::orphan;
@@ -130,21 +131,13 @@ fn the_ninth_is_left_near_the_memory_line_at_a_lowered_limit_by_hand_and_at_the_
 // Catches: a token with no number passed over by the waiters' sweep
 #[test]
 fn a_ninth_token_nobody_builds_on_is_found() {
-    let (dir, gone) = (scratch("ninth-orphan"), scratch("ninth-gone"));
-    let token = dir.join(QUICK);
-    let script = format!("exec 9> {}; flock 9; exec sleep 60", token.display());
-    let mut holder = std::process::Command::new("bash")
-        .args(["-c", &script])
-        .current_dir(&gone)
-        .spawn()
-        .unwrap();
-    std::fs::remove_dir_all(&gone).unwrap();
-    let wanted = [holder.id()];
-    let look = || orphan::idle(Path::new("/proc"), &dir) == wanted;
-    let found = l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), look);
-    holder.kill().unwrap();
-    holder.wait().unwrap();
-    assert!(found);
+    let (dir, proc) = (scratch("ninth-orphan"), scratch("ninth-proc"));
+    // a pid past any the kernel gives
+    let at = process(&proc, 5_000_000, "sleep", 1);
+    link(&at, "cwd", Path::new("/ninth-gone (deleted)"));
+    let locked = "lock:\t1: FLOCK  ADVISORY  WRITE 1\n";
+    holds(&at, 9, &dir.join(QUICK), locked);
+    assert_eq!(orphan::idle(&proc, &dir), [5_000_000]);
 }
 
 // Catches: a short build's first token taken from those that a critical build waiting for its own could start on, which leaves the

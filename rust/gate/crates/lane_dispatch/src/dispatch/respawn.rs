@@ -20,7 +20,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_base::tool::ask_within;
+use l7r_base::tool::{ask_within, Said};
 use l7r_base::transcript::{backward, gm_wrote};
 use l7r_lane::{handover, respawn, tiers};
 use serde_json::{json, Value};
@@ -70,7 +70,7 @@ pub fn sweep(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Valu
     look(&Ask {
         common,
         home: Path::new(&home),
-        proc: Path::new("/proc"),
+        proc: &super::proc(),
         program: &program,
         now: l7r_base::iso::now(),
     })
@@ -83,7 +83,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
     let (job, state) = job_of(ask.home, &seen.session)?;
     let from = state["cliVersion"].as_str()?;
     let at = l7r_base::layout::Layout::from_common(ask.common).switch_home();
-    let version = ask_within(&at, ask.program, &["--version"], LIMIT).out;
+    let version = asked(&at, ask.program, &["--version"]).out;
     let to = version.split_whitespace().next()?;
     if to == from || respawn::tried(ask.common, &seen.session, to) {
         return None;
@@ -103,7 +103,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
     respawn::append(ask.common, &tried).ok()?;
     let mut args: Vec<&str> = OWN.iter().flat_map(|v| ["-u", v]).collect();
     args.extend([ask.program, "respawn", &job]);
-    let said = ask_within(&at, "env", &args, LIMIT);
+    let said = asked(&at, "env", &args);
     let utc = l7r_gate_core::record::repo::utc_now();
     let words = format!("{} {}", said.out, said.err);
     let done = json!({"utc": utc, "event": respawn::DONE, "session": seen.session, "to": to, "ok": said.ok(), "said": words.trim()});
@@ -117,6 +117,15 @@ pub fn look(ask: &Ask) -> Option<Value> {
         let _ = log::append(ask.common, &utc, "owed", &fields);
     }
     Some(tried)
+}
+
+// `program args`, run in `dir` within [`LIMIT`]; in a test, by the stand in force on its thread.
+fn asked(dir: &Path, program: &str, args: &[&str]) -> Said {
+    #[cfg(test)]
+    if let Some(said) = super::stand::asked(dir, program, args) {
+        return said;
+    }
+    ask_within(dir, program, args, LIMIT)
 }
 
 // The background job of the session `session`, its id and its state: the one `<home>/.claude/jobs/<id>/state.json` naming it.

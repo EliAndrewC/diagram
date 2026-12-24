@@ -98,6 +98,7 @@ fn python_truth_and_the_files() {
 
 #[test]
 fn a_unit_is_shown_with_its_comments_and_its_body_fingerprinted() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted.
     let root = fixture("claims-index-span");
     put(&root, "m.py", "# a comment\n@dec\nclass K:\n    x = 1\n    def m(self):\n        pass\n    y = 2\n\nC = 3\n\"\"\"Research: c - NONE\"\"\"\nmore\n\nD = 4\n");
     let (first, text) = source_span(&root, &unit("m.py", "K", "class", (3, 7), &[]))
@@ -134,6 +135,8 @@ fn a_unit_is_shown_with_its_comments_and_its_body_fingerprinted() {
 
 #[test]
 fn each_reason_a_claim_is_owed() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.owed_refused.
+    // Asserts RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted.
     let root = fixture("claims-index-owed");
     let q = root.join("research/questions");
     let page = "research/questions/0001-gap.html";
@@ -316,6 +319,7 @@ const DIKES: &str = "research/questions/0027-polder-dikes.drawing.html";
 
 #[test]
 fn an_edit_of_a_page_a_claim_cites_only_in_its_account_owes_the_claim() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.owed_refused.
     // a claim backed by other pages rests on this one too, so an edit of it must owe the claim
     let page = |text: &str| format!("<h2 id=\"polder-dikes\">Polder dikes</h2>\n<p>{text}</p>\n");
     let root = crate::claims::tests::fixture_with("claims-index-cited", &|r| {

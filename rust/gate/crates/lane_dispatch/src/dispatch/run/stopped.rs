@@ -65,7 +65,7 @@ fn due_at(common: &Path, now: f64, retry_s: f64) -> Vec<Stopped> {
         return Vec::new();
     };
     let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(now.max(0.0));
-    let mut out = l7r_queue::handout::idle::stopped::stopped(common, Path::new("/proc"), at);
+    let mut out = l7r_queue::handout::idle::stopped::stopped(common, &crate::dispatch::proc(), at);
     out.retain(|s| !s.over() && !(run.stands_in() && s.tree.light()));
     if !out.is_empty() {
         let mut back = held_back(&log::read(common), &run.utc, now, retry_s, &heads(common));

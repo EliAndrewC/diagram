@@ -3,26 +3,18 @@
 // `docs/process/<IDENT>/refs.json`, a second run writing the same bytes; the check assembles it afresh and refuses a new-layout
 // ident whose file is missing or stale.
 
-use std::process::Command;
-
 use serde_json::json;
 
 use super::super::refs::MARKED;
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, ident, refused, run, GOOD};
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, git, held as repo, put};
 
 const GUARD: &str = "rust/guard/src/guards/some_hooks.rs";
 
 fn porcelain(root: &std::path::Path) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["status", "--porcelain"])
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    git(root, &["status", "--porcelain"])
 }
 
 fn stored(root: &std::path::Path, name: &str) -> String {

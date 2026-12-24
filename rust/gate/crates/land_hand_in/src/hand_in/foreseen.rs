@@ -16,7 +16,7 @@ use l7r_base::builder_pool::{self, Base};
 use l7r_base::spawn;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found};
+use l7r_gate_task_brief::builder_done::{self, Found, Words};
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;
@@ -79,8 +79,10 @@ fn met(cwd: &Path, knob: &dyn Fn(&Path) -> Result<Base, String>) -> Result<Optio
     let head = must(&top, &["rev-parse", "HEAD"])?;
     // asked last where it can be: it reads the pool's whole log
     let args = [hold.tasks.join(","), hold.feature];
-    let found =
-        || builder_done::found(&args, &top, "asked before the checks", "").map_err(|no| no.stderr);
+    let found = || {
+        builder_done::found(&args, &top, Words::plain("asked before the checks", ""))
+            .map_err(|no| no.stderr)
+    };
     let onto = ["merge-base", "--is-ancestor", &head, &tip];
     let from = if git(&top, &onto)?.0 == 0 {
         // nothing is folded: `staging` holds every commit of the tree

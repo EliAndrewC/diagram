@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-<!-- PROCESS: RESEARCH_CLAIMS_CHECKED -->
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted -->
 Feature 316 (GM 2026-10-02): *"the code that generates a hamlet must have citations for anything that should be research
 derived ... that research annotation should be evaluated by a subagent to see whether we are correctly implementing what our
 research finding shows"*. Every function, type and constant of the code that generates a hamlet, and every section of

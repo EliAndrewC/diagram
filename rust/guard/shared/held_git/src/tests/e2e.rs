@@ -8,6 +8,7 @@ use super::top;
 use crate::{output, run, Said};
 
 mod carries;
+mod clones;
 mod filing;
 mod forms;
 mod own_index;
@@ -64,6 +65,9 @@ const SCRIPT: &[Step] = &[
     Git("diff -U0"),
     Git("diff --name-only -Gthree HEAD"),
     Git("diff --name-only -G2 HEAD"),
+    Git("diff --stat HEAD"),
+    Git("diff --stat HEAD -- sub"),
+    Git("diff --stat HEAD -- .gitignore"),
     Git("status --porcelain"),
     Git("status --porcelain -- sub fresh"),
     Git("status --porcelain -z --no-renames --untracked-files=normal"),
@@ -88,6 +92,10 @@ const SCRIPT: &[Step] = &[
     Git("ls-files"),
     Git("ls-files sub"),
     Git("-C sub ls-files -- ok.md"),
+    Git("-C sub ls-files --full-name -- ok.md"),
+    Git("ls-files --full-name"),
+    Git("rev-list --count --no-merges --since=2000-01-01T00:00:00Z HEAD"),
+    Git("rev-list --count --no-merges --since=2090-01-01T00:00:00Z HEAD"),
     Git("-C sub ls-files"),
     Git("ls-files ../outside"),
     Git("ls-files --others --exclude-standard -- fresh"),
@@ -124,6 +132,10 @@ const SCRIPT: &[Step] = &[
     Git("grep -I --no-color --untracked -E ^(t|n)[a-z]+$ -- a.md sub"),
     Git("grep -I --no-color -E ^(t|n)[a-z]+$ HEAD -- a.md"),
     Git("grep -h -F -- three HEAD"),
+    Git("grep -h -o -E ^[a-z]{2} HEAD -- a.md sub/*"),
+    Git("grep -h -o -E [eo] HEAD -- a.m* none*"),
+    Git("--git-dir .git grep -h -o -E ^[a-z]{2} HEAD -- a.md sub/*"),
+    Git("-C .git grep -h -F -e clean HEAD -- sub"),
     Git("grep -h -F -- (three HEAD"),
     Git("grep -h -F -- three nowhere"),
     Git("grep --untracked -lF -e n -- fresh sub"),
@@ -271,6 +283,8 @@ const SCRIPT: &[Step] = &[
     Git("diff --name-only main side"),
     Git("branch other"),
     Git("branch more nowhere"),
+    Git("branch -f other HEAD"),
+    Git("branch -f other"),
     Write("side.md", "side\n"),
     Git("add side.md"),
     Git("commit -q -m side"),
@@ -559,6 +573,12 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
                 "",
             ),
             given(at, 1, &["log", "--format=%ct", "side..develop", "--"], ""),
+            given(
+                at,
+                1,
+                &["log", "--format=@@commit %cs", "develop", "--"],
+                "",
+            ),
             given(at, 1, &moved("refs/heads/develop"), ""),
             given(at, 1, &moved("refs/remotes/origin/main"), ""),
             given(at, 1, &moved("refs/heads/none"), ""),

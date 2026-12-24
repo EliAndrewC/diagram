@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::super::{cli, DIR};
 use super::{literals, number, to_semicolon, BASELINE};
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held as repo, put};
 use crate::checks::Outcome;
 
 // A citation's words in a file's comment syntax (`//` or `#`).
@@ -327,7 +327,7 @@ fn commit_at(root: &Path, seconds: u64) {
             git.arg("c")
                 .env("GIT_COMMITTER_DATE", format!("@{seconds} +0000"));
         }
-        assert!(git.output().unwrap().status.success());
+        assert!(l7r_base::spawn::output(&mut git).unwrap().status.success());
     }
 }
 
@@ -430,9 +430,16 @@ fn valued(root: &Path, values: &str) {
 }
 
 fn value(at: &str, v: &str) -> String {
-    format!(
-        r#"[{{"name": "n", "value": {v}, "date": "2026-12-07", "measurement": null, "at": "{at}"}}]"#
-    )
+    values(&[(at, v)])
+}
+
+// An ident's `values`, one for each place and its value: many are judged by one run of the check.
+fn values(all: &[(&str, &str)]) -> String {
+    let rows: Vec<String> = all
+        .iter()
+        .map(|(at, v)| format!(r#"{{"name": "n", "value": {v}, "date": "2026-12-07", "measurement": null, "at": "{at}"}}"#))
+        .collect();
+    format!("[{}]", rows.join(", "))
 }
 
 #[test]
@@ -449,7 +456,7 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
         "Makefile",
         &format!("BUILDERS = 5 {}\n", mark("#", "SOME_RULE")),
     );
-    for (at, v) in [
+    let matched = [
         ("rust/gate/a.rs:CAP", "5"),
         ("rust/gate/a.rs:CAP#1", "\"5\""),
         ("rust/gate/a.rs:SIZE#2", "1024"),
@@ -460,11 +467,10 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
         ("rust/gate/a.rs:a_function", "9"),
         ("no colon here", "9"),
         ("rust/gate/a.rs:GONE", "1"),
-    ] {
-        valued(&root, &value(at, v));
-        passes(&root);
-    }
-    for (at, v, says) in [
+    ];
+    valued(&root, &values(&matched));
+    passes(&root);
+    let differing = [
         (
             "rust/gate/a.rs:CAP",
             "4",
@@ -491,10 +497,15 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
             "6",
             "the value 6 differs from the literal 5",
         ),
-    ] {
-        valued(&root, &value(at, v));
-        refused(&root, says);
+    ];
+    valued(&root, &values(&differing.map(|(at, v, _)| (at, v))));
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    for (_, _, says) in differing {
+        assert!(out.stderr.contains(says), "{says}: {}", out.stderr);
     }
+    // each of them is refused, and once
+    assert!(out.stderr.contains("6 problem(s)"), "{}", out.stderr);
     // an ident.json that does not parse is the ident check's to refuse, and a value with no at is none of this check's
     valued(
         &root,

@@ -1,7 +1,28 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/pair_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "One review unit to an agent, the owed ones sent together, a dispatch naming more refused",
+  "values": [
+    {"name": "PARALLEL_SPAN_S", "value": 60, "date": "2026-09-14", "measurement": null, "at": "rust/guard/run_state/src/guards/pair_hooks/state.rs:PARALLEL_SPAN_S"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "refusals of a dispatch naming several units, or `reviews-serialized` records, above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24)"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a review dispatch naming more than one unit and records whether the owed ones went out together"},
+    {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/prereq.rs reads the units a dispatch names"},
+    {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/snapshot.rs writes one prompt an owed unit"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the guard log's review-multi-map refusals and its reviews-parallel and reviews-serialized records, over the review dispatches it logged, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs", "why": "a review's verdict, its paired gate and a dispatch's prerequisites, other decisions' (REVIEW_ON_GREEN_GATE, REVIEW_OWED_ON_OCCASION), not the units it names"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/snapshot/tests.rs", "why": "which files a snapshot copies and how its command line and its faults read, not the prompt a unit gets"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs", "why": "the pairing record, the clock, the engine key, the rounds and the green gate (REVIEW_ON_GREEN_GATE, ROUND_ARBITER_RULES_AT_TRIPWIRE), not the span of the dispatches"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_OWED_ON_OCCASION, GLYPH_CHECK_HOURLY, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not how many units a dispatch names"},
+    {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_OWED_ON_OCCASION, GLYPH_CHECK_HOURLY, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not how many units a dispatch names"}
+  ]
 }

@@ -71,6 +71,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 <!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->
 <!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
   pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved

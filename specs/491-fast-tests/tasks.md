@@ -76,5 +76,3 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
       research: rendering
 - [ ] T95 [perf] [kind: speed/tooling] [benefit: 1 min/day, 491 T34's report: 19.0 to 61.4 s under load each run of the crate] told::tests::e2e::the_described_repository_answers_as_git_does is task_tree's slowest test (rust/gate/crates/task_tree/src/told/tests.rs; 19.0 to 61.4 s under load, 491 T34's report): split by what is compared so its parts run side by side, or ask git for many answers in one start
       research: rendering
-- [ ] T97 [perf] [kind: speed/tooling] [benefit: unknown, GUESS] the lock every shared file is edited under starts a flock program at each ask: l7r_base::tool::flock, flock_within and flock_released (rust/guard/shared/base/src/tool.rs) start flock(1) for each look, two starts a run-lock take, where the build slots ask flock(2) in-process since 491 T45 (rust/gate/crates/rustc/src/rustc/slot.rs try_lock, slot/pool.rs locked); move the call into l7r_base, the tests' answers (spawn::answering) still first, and let rustc use that one
-      research: rendering

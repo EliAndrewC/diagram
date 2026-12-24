@@ -5,6 +5,7 @@
 (moved VERBATIM from research/CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the CLAUDE.md keeps one line per rule and an index; the
 sections from "A question has a size" on followed on 2026-12-23, 503 T79)
 
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 **Editing.** Edit the file, then `make record` (and `make glossary` for a term) at the repository root;
 `make record CHECK=1` builds in memory and names every refusal (a link that lands nowhere, an id used twice, a note
 nothing cites, a question with no tags or tags no section takes). **A new question**: `make reserve KIND=question

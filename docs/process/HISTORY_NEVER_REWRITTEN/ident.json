@@ -34,6 +34,10 @@
       "why": "which unfinished work a landing refuses, another decision's; only the rebase's way out is this one's"
     },
     {
+      "tests": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
+      "why": "which unfinished work a landing refuses, another decision's; only the rebase's way out is this one's"
+    },
+    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "why": "what a builder's brief holds and refuses; its one line on history is asserted with the brief's end"
     },

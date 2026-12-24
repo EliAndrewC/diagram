@@ -1,7 +1,101 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/claims/src/claims.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "The code's research claims are checked against the research, and stay checked",
+  "values": [
+    {
+      "name": "TRIAGE_SKIP_MAX",
+      "value": 3,
+      "date": "2026-10-26",
+      "measurement": null,
+      "at": "rust/gate/crates/claims/src/claims/commands.rs:TRIAGE_SKIP_MAX"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "1 or more of the last 50 landed tasks pushed with CLAIMS_OK, each escape in the bypass records taken as a task of its own, so a bound (a GUESS; none in 2026-12)"
+    },
+    {
+      "kind": "event",
+      "case": "the open findings of make claims-report closed out, when the GM means the claims switch to go to clean"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/gates/claims-gate.sh refuses at the push, in a landing's first pass and at a hand-in"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/claims/src/claims/ reads the claims, keeps the index, sorts what is owed and what is found, and answers make impl-check; the judgments are the impl-drift and claims-triage agents'"
+    },
+    {
+      "kind": "tool",
+      "what": "make static runs claims coverage --rust over every crate the claims are read from"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the gate's refusals and escapes by month (make guard-log, the bypass records) and the claims standing by verdict (make claims-report), recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "why": "the switches' file, their other axes and the idle timer's mark, none a claims rule; the malformed claims entry's test names its rule"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/carry/",
+      "why": "the carry's record, its arbiter rulings, moved tasks, queue failures and the tree's layouts, read under the rules the other tests name"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/commands/",
+      "why": "the commands' plumbing: bundles named or refused, held findings, notes, one-time backfills and re-keys, and how a reply is read"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/hand_in/tests.rs",
+      "why": "the engine and the form problems a hand-in's base bounds, which the rule leaves undivided"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
+      "why": "what the check prints and raises on records it cannot read"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/index/tests.rs",
+      "why": "the index's file, its relabels and re-keys and the page store: parts of the bookkeeping under the owed claim, no rule of the card"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/reads/tests.rs",
+      "why": "the one-time migration and the walk's cost"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/report/tests.rs",
+      "why": "the report's own lists and a split document's paths"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/tests.rs",
+      "why": "the command line, its errors and what the arbiter and the landing ask in process"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/triage/tests.rs",
+      "why": "how a page's snapshots, moved blocks and kept words are found, and how a reply's lines are vetted"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/units/tests.rs",
+      "why": "the parsers of a Rust file and a procedure document"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "why": "the first pass's other refusals and its text helpers; when it waits on a claims refusal is CLAIMS_REFUSAL_ROUTED_EARLY's"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests/",
+      "why": "the hand-in's other checks and the push's table asked in the first pass"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
+      "why": "the closing check's other reasons and its errors, FEATURE_CLOSES_WITH_REPORT's"
+    }
+  ]
 }

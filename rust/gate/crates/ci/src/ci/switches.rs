@@ -171,6 +171,7 @@ pub fn read(root: &Path) -> Switches {
         return closed("MALFORMED", "top level is not an object", root);
     }
     // a bad port entry stands at the state in force
+    // PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
     let claims = axis(&data, "claims", &CLAIMS_STATES, DEFAULT_CLAIMS).unwrap_or_else(|why| Axis {
         state: "clean".to_owned(),
         why: format!("the claims entry is MALFORMED ({why}) - failing closed"),
@@ -204,6 +205,7 @@ fn who_am_i(root: &Path) -> String {
         .unwrap_or("unknown".to_owned())
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
 // Set one axis and keep the others. A malformed file is replaced here, because a throw is how it is repaired, and the change is a
 // diff that someone reads.
 pub fn write(

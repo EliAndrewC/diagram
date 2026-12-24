@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::{checks, refusal::Section};
 use super::words;
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 const OWED: &str =
     "T06 runs procedure conv, which replaces the plan review: its close-out is unrecorded";
@@ -16,7 +16,7 @@ const OWED: &str =
 // it off; the record lets it through.
 #[test]
 fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
-    let dir = repo("procedure-tick");
+    let dir = held_repo("procedure-tick");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
@@ -54,7 +54,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
 // for its reason, and a reason is honored and written to the bypass records with the hold.
 #[test]
 fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
-    let dir = repo("procedure-escape");
+    let dir = held_repo("procedure-escape");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
@@ -95,7 +95,7 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
 // row lets both through.
 #[test]
 fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
-    let dir = repo("procedure-host");
+    let dir = held_repo("procedure-host");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
@@ -144,7 +144,7 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
 // carried task whose own section was filled is refused after the host's tick, named, exit 2; one already ticked is passed over.
 #[test]
 fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
-    let dir = repo("procedure-also");
+    let dir = held_repo("procedure-also");
     let root = root_of(&dir);
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     put(
@@ -204,7 +204,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
 // procedure-close` wrote for both, so nothing is left to offer.
 #[test]
 fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
-    let dir = repo("procedure-closing");
+    let dir = held_repo("procedure-closing");
     let root = root_of(&dir);
     for name in ["conv", "close-out"] {
         put(&root, &format!("docs/process/procedures/{name}.md"), "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");

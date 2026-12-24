@@ -64,6 +64,11 @@ pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
 // `grace` ([`GRACE`], or a test's own).
 // PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 pub(super) fn ended(tmp: &Path, grace: Duration) -> Vec<String> {
+    // where a test's run started no process, none is left; no other build asks
+    #[cfg(test)]
+    if !super::tests::fakes::started_in(tmp) {
+        return Vec::new();
+    }
     let proc = Path::new("/proc");
     let me = std::process::id();
     let first = marked(proc, tmp, me);

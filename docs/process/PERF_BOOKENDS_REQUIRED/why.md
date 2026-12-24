@@ -1,7 +1,8 @@
-One feature took its first measurement and never its second, and landed 51% slower. Nobody saw it for a day.
-
 - **`both_bookends`: without a measurement from before, "did this get slower" has no answer**, and the next session inherits the
-  question. The report of the day told its reader to diagnose a slowdown before shipping, and then passed.
+  question.
+- **`both_bookends` refused only on a missing measurement**: whether the pair exists is certain, whatever it shows.
+- **`both_bookends` still required the pair when its result refused nothing**, so that a slowdown could be traced later to when
+  it began.
 - **`both_bookends` let the first measurement be taken late**, because the commit before the change still holds the same
   code: measured there, it is the same measurement.
 - **`both_bookends` stopped at the full run**: `make done` without `FULL=1` never asked for the pair, while a full run asked it of every

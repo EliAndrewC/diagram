@@ -9,6 +9,8 @@ use l7r_base::tempdir::TempDir;
 use l7r_lane::tiers::{set, By, BUILDER_ACCOUNT, LANE_DISPATCH};
 use serde_json::json;
 
+use crate::dispatch::stand;
+
 use super::{choose, keyed, order, parse, path, spend, Chosen, Key};
 
 const BY: By = By {
@@ -216,8 +218,9 @@ fn the_file_s_lines_are_read_quotes_and_comments_dropped() {
 #[test]
 fn a_launch_on_a_key_records_its_account() {
     let (t, common) = clone("account-launch", "julie", Some(KEYS));
+    let _stand = stand::dir("account-launch-stand");
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexit 0\n");
+    stand::script(&stub, "#!/bin/sh\nexit 0\n");
     let cmd = vec![stub.to_string_lossy().into_owned()];
     let c = choose(&common, &home(&common), &none).unwrap();
     let tree = t.path().join("b1");

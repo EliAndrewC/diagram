@@ -5,9 +5,9 @@
 //
 // It is read from the text of the lock file and never by trying the lock. A holder names itself there as it takes the lock and
 // clears the name as it lets go, so a name whose `pid` lives is a hold. A try from every tree's status line, every 15 s, could
-// take the lock from under a runner's own try and put its step off by a poll. Nor does `/proc/locks` show the lock: it is taken
-// through a `flock(1)` child that has exited (`l7r_base::tool::flock`), and the kernel leaves out a lock whose owner's pid it
-// cannot translate. A holder that is killed leaves its name behind, which stops counting once its pid is gone.
+// take the lock from under a runner's own try and put its step off by a poll. Nor does `/proc/locks` always show the lock: one
+// waited for is taken by a `flock(1)` child that has then exited (`l7r_base::tool::flock`), and the kernel leaves out a lock whose
+// owner's pid it cannot translate. A holder that is killed leaves its name behind, which stops counting once its pid is gone.
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::Path;

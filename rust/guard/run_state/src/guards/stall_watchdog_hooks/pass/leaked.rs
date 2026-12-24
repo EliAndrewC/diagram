@@ -4,8 +4,8 @@
 // session's own long-lived children, its MCP servers, are not under a shell), or runs from or in the tests' scratch directory
 // (`l7r_base::tempdir::SUBDIR`). It names and kills nothing: only the session knows whether a shell's run is meant to be long.
 //
-// Passed over: the coordinator's `make watchdog`, which by design runs until it has something to tell the session, however long that
-// is - with every process under it and every parent of it below its session (the shell it runs in). Every other wait is named past the
+// Passed over: the coordinator's `make watchdog`, and the hook entries that run it and its guard, which by design run until they have
+// something to tell the session, however long that is - with every process under it and every parent of it below its session (the shell it runs in). Every other wait is named past the
 // bound: a wait whose condition can never come is what a leak looks like, and naming a healthy one past six hours costs one log line.
 
 use std::collections::HashSet;
@@ -53,9 +53,12 @@ fn argv(dir: &Path) -> Vec<String> {
         .collect()
 }
 
-// Long by design: the coordinator's `make watchdog`.
+// Long by design: the coordinator's `make watchdog`, and the two hook entries that run it and its guard.
 fn by_design(argv: &[String]) -> bool {
     watchdog_make(argv)
+        || argv
+            .iter()
+            .any(|a| a == "--watchdog-start" || a == "--watchdog-guard")
 }
 
 // A process left behind: its pid, its key (pid and start), its age, its command line and where it was found.

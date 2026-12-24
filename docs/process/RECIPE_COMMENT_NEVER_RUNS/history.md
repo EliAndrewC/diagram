@@ -21,9 +21,28 @@
 
 - **Weighed**: the guard and the scan miss a comment whose string closes on a later line, and the scan lists no `.mk`. Either the
   rules are narrowed to what the code reads, or the code is at fault.
-- **Taken**: `comment_runs_nothing` and `tree_scanned` stay as 212 T10 decided them; the code is at fault, filed as 524 T44.
-- **Rejected**: narrowing the rules: no ruling changed them, and such a comment runs as any other does.
+- **Taken**: `comment_runs_nothing` stays as 212 T10 decided it and `tree_scanned` as 383 T21 left it; the code is at fault, filed
+  as 524 T44.
+- **Rejected**: narrowing the rules: no decision left out a comment closing on a later line or a `.mk`, and such a comment runs as any
+  other does.
 - **Reopens**: 524 T44 finding that a form cannot be read without refusing a safe comment.
 - **Measurements**:
   - `measurements/results/2026-12-24T15-28-16Z`: no refusal in the 7,726 firings of the guard from 2026-11-24 to 2026-12-23; the one
     tracked Makefile holds 43 double-quoted recipe comments, none that would run and none closing on a later line.
+
+## Where the code and the text disagreed at the close-out (523 T88, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `recipe_hazards` in `guard_file_hooks.rs` (524 T44): `text.split('\n')` with RECIPE_COMMENT needing its closing quote on the same line skips a comment whose string closes on a later line. `judge` in `guard_file_hooks.rs` (524 T87): `recipe_hazards(&body)` reads only `new_string`/`content`, so an Edit whose new text is a fragment inside an existing `: "..."` comment is not judged as part of it.
+- **Taken**: the text stands, decided before the conversion ("A `: "..."` recipe comment in any Makefile holds no unescaped backtick or `$$(`"; "an edit adding one is refused before the marker escape"), and the code is to follow, filed as 524 T44, 524 T87.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a `: "` comment continued by a backslash onto a second line, with a backticked target in it, is seen by neither the guard nor the tree scan, and runs; a wrong write passes: an Edit replacing `test-full` with a backticked `make test-full` mid-comment holds no `: "` line, so it is let through and can run before the tree scan sees it.
+- **Reopens**: a `: "` comment continued by a backslash onto later lines is shown not to run a backticked name in it when make runs the recipe (524 T44); a fragment Edit is refused for a backtick that the finished Makefile holds outside any recipe comment, because the guard misplaced the fragment in the file (524 T87).
+
+## 2026-12-24: a comment that does not open its line is covered, the code's miss filed (523 T88, format round 2)
+
+- **Weighed**: 212 FR-010 describes the refused line as "a tab, an optional `@`, `: "`", which is what the code reads; the decision's text
+  before the conversion covers "A `: "..."` recipe comment in any Makefile" and names no prefix or place in the recipe.
+- **Taken**: the text decided before the conversion stands, as it did against the code in the entry above. A comment behind make's `-`
+  or `+`, or after `;` or `&&`, is covered by `comment_runs_nothing` and `tree_scanned`; the code is at fault, filed as 524 T91.
+- **Rejected**: FR-010's words as the limit of the rule: they describe the form of the line, and no source gives a reason to let the
+  other places pass, where the shell runs the string just the same.
+- **Reopens**: 524 T91 finding that a comment later in a command cannot be told from a quoted `: "` that is no comment.

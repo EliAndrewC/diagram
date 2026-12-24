@@ -5,7 +5,7 @@ use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
 use crate::checks::process_idents::settings::BASELINE;
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held as repo, put};
 
 const MODES: [&str; 2] = ["--of", "--of-whole"];
 

@@ -25,6 +25,7 @@ CG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # RUST STAGES NOW (feature 444 T40): the Python hamlet engine is deleted, and a guard on its directory alone passed every run.
 [ -d "$ROOT/rust/phases" ] || [ -d "$ROOT/l7r/diagram/hamletgen" ] || exit 0
 
+# PROCESS: RESEARCH_CLAIMS_CHECKED.push_escape
 if [ -n "${CLAIMS_OK:-}" ]; then
   if ! "$CG_HERE/l7r-gate.sh" escape reason-ok <<<"$CLAIMS_OK" >/dev/null; then
     guard_log claims-gate blocked "$CLAIMS_OK" CLAIMS_OK-no-reason
@@ -43,6 +44,8 @@ fi
 # GUARD_EDIT_OK: feature 430 T04 (D4) - a delta holding nothing this gate judges, or a pass already stored for its exact content,
 # is not judged again (`l7r-gate push-gate`); a refusal is never stored, so nothing the gate would refuse is let through
 if why="$("$CG_HERE/l7r-gate.sh" push-gate skip claims 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
+# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
+# PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
 OUT="$("$CG_HERE/l7r-gate.sh" claims --root "$ROOT" gate 2>&1)"; rc=$?
 [ -n "$OUT" ] && printf '%s\n' "$OUT" | grep -v 'REFUSED' | sed 's/^/  /'
 [ "$rc" -eq 0 ] && { "$CG_HERE/l7r-gate.sh" push-gate pass claims 2>/dev/null; exit 0; }

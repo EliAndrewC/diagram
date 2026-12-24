@@ -1,0 +1,4 @@
+make guard-log GUARD=engine-freeze SINCE=2026-11-24    # refusals.txt
+make guard-log GUARD=agent-stall SINCE=2026-11-24 | tail -1    # figures.txt, the control: the log does list another guard
+find ~/.claude/projects/-diagram* -name 'agent-*.meta.json' | xargs grep -lE '"agentType": ?"(settlement-review|building-review|glyph-check|size-audit|fix-check)"' | wc -l    # figures.txt
+find /diagram/.git/review-verdicts -type f -newermt 2026-11-24 | xargs grep -lE '"verdict": ?"NOT-REVIEWABLE"'    # figures.txt

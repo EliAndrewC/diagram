@@ -107,6 +107,7 @@ implementation: a VERTEX-only test misses what passes BETWEEN the vertices (a st
 
 ## The paired gate
 
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares -->
 `make verify T=<task(s)>` starts the gate and the settlement-review together, both in the review tree at a commit of the bundle's own
 files (feature 451 T164, `docs/process/reviews.md`), and `pair-hooks` refuses either alone
 (`PAIR_OK="<reason>"` takes a one-sided case and logs it) - the review dispatched from memory, LAST, once cost a

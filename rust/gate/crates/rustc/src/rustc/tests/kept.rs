@@ -6,41 +6,6 @@ use super::*;
 
 mod e2e;
 
-// `LCOV_CARGO` with no script started: its build names one test binary, which notes each run in `runs` beside the cargo and fails while
-// `failtest` lies there; its report is the `lcov` the test put there.
-fn lcov_cargo(c: &fakes::Call) -> Ran {
-    if c.opens("llvm-cov show-env") {
-        return fakes::says(0, "export FOO='bar'\nnot an assignment\n");
-    }
-    let after = |flag: &str| {
-        let at = c.words.iter().position(|w| w == flag);
-        at.map(|i| Path::new(&c.words[i + 1]))
-    };
-    if let Some(out) = after("--output-path") {
-        std::fs::copy(c.beside.join("lcov"), out).unwrap();
-    }
-    if !c.opens("test --no-run") {
-        return fakes::says(0, "");
-    }
-    let exe = Path::new(c.var("CARGO_TARGET_DIR")).join("debug/deps/l7r_x-keep");
-    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-    std::fs::write(&exe, "# a test binary\n").unwrap();
-    let cargo = c.beside.to_path_buf();
-    fakes::give(&exe, move |b| {
-        fakes::noted(&cargo, "runs", b.var("CARGO_MANIFEST_DIR"));
-        fakes::says(i32::from(cargo.join("failtest").exists()), "")
-    });
-    let of = after("--manifest-path").unwrap_or(Path::new(""));
-    fakes::says(
-        0,
-        &format!(
-            "{{\"reason\":\"compiler-artifact\",\"package_id\":\"x\",\"fresh\":false,\"executable\":\"{}\",\"manifest_path\":\"{}\"}}\n",
-            exe.display(),
-            of.display()
-        ),
-    )
-}
-
 // A lint key moves with the lint's own passes: the inputs' ids held still, the crate made to name itself in its
 // `[dev-dependencies]` - so `lint::passes` gives it the third, `--lib` pass - moves its lint key and no other check's. Otherwise a
 // kept green would stand over a pass that never ran.
@@ -412,7 +377,7 @@ fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
         "fn main() {}\n#[test]\nfn t() {}\n",
     )
     .unwrap();
-    let world = fakes::world_of(&root, lcov_cargo);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     std::fs::write(world.target.join("lcov"), "").unwrap();
     assert_eq!(answer(&world, "cover", &[], false).code, 0);
     // a crate's tests run through `cargo test`, or from the binary the key's build named, which notes each run
@@ -461,7 +426,7 @@ fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for
         "//! the binary\nuse std::io;\nfn main() {}\n",
     )
     .unwrap();
-    let world = fakes::world_of(&root, lcov_cargo);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     std::fs::write(world.target.join("lcov"), "").unwrap();
     std::fs::write(world.target.join("failtest"), "").unwrap();
     let red = answer(&world, "cover", &["rust/b".to_owned()], false);

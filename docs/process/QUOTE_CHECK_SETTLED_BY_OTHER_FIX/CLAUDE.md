@@ -8,8 +8,8 @@ A footnote is not quote-checked again after another check's fix that left its li
 - `hand_fix_declared`: a fix made by hand for another check's finding is declared: `make record-checked CHECK=quote-check
   Q=<NNNN> NOTES=<k,k> FIXED_BY="<check>: <its finding>"`. The tool compares the quotation and claim with those quote-check
   answered, or with main's. If any named footnote fails, it names it and records none.
-- `variant_settles`: a reply whose every EDIT only swaps a punctuation mark for its own variant (、 for ，) settles too, inside a
-  quotation as well.
+- `variant_settles`: another check's reply whose every EDIT only swaps a punctuation mark for its own variant (、 for ，) settles
+  too, inside a quotation as well. A reply that names no check, or names quote-check, is outside this rule.
 
 No rule has an escape. A footnote left owed is checked: `make check-bundle Q=<NNNN> FOR=quote-check NOTES=<k>`. A fix of
 quote-check's own finding owes its confirming pass; one that keeps failing is

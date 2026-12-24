@@ -129,6 +129,8 @@
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/why.md",
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
@@ -146,6 +148,8 @@
     "docs/process/README_WRITTEN_BY_GM/why.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/why.md",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
@@ -312,6 +316,10 @@
     },
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

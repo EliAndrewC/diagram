@@ -8,13 +8,20 @@
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/audits/builder-prewarm.md",
+    "docs/process/audits/citation-trials/523-T79.md",
     "docs/process/process-decisions/part-7.md",
-    "docs/process/process-decisions/part-8.md"
+    "docs/process/process-decisions/part-8.md",
+    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+    "docs/records/review-ledger/2026-12-120.md"
   ],
   "names": [
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",
       "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/038-T104-T316.md"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",
@@ -27,6 +34,10 @@
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",
       "name": "451 T367"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "461 T249"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",
@@ -50,11 +61,39 @@
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "470 T41"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "470 T69"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T621"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T631"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T700"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
       "name": "477 T706"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",
       "name": "490 T49"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "494 T22"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/history.md",

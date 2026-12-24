@@ -111,11 +111,16 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/audits/citation-trials/523-T09.md",
+    "docs/process/claims-index.json",
     "docs/process/process-decisions/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
+    "docs/records/review-ledger/2026-12-119.md",
     "rust/gate/crates/checks/src/checks/audit_register.rs",
     "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
     "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
@@ -140,6 +145,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
       "name": "docs/process/audits/audit-register.md"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "scripts/container"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -218,6 +227,14 @@
       "name": "523 T09"
     },
     {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "524 T02"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "524 T62"
+    },
+    {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
     },
@@ -232,6 +249,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
@@ -259,7 +280,27 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/gate/crates/checks/src/checks/audit_register/detect.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
       "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/guard/shared/paths/src/guard_files.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "rust/guard/src/guards"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
+      "name": "scripts/sync-with-main.sh"
     }
   ],
   "rules": [
@@ -270,6 +311,54 @@
     {
       "file": "Makefile",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.agent_file"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.chain_target"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.entry_whole"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.filing_asked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.guard_module"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.prose_by_hand"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
     },
     {
       "file": "docs/process/process-decisions/part-1.md",

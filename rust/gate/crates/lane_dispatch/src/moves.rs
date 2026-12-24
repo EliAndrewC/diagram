@@ -69,7 +69,7 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         made.extend(crate::dispatch::builder::wound::rewind(common, &env));
     }
     // A tier-cycle agent the runner started that ended with no reply recorded: its owed line written again, a wake.
-    made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
+    made.extend(crate::dispatch::wake(common, now, &crate::dispatch::proc()));
     // An agent the runner started that outlives its work, ended past its grace, the reap logged. The run list's sweep is not made here:
     // the runner runs it on a thread of its own every poll (`crate::dispatch::run::with_beside`), so that a batch step's gate leaves no
     // free tree idle. What follows a builder's end ([`ended`]) and the end of a builder whose final message stands
@@ -78,14 +78,14 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     made.extend(crate::dispatch::reap::reap(
         common,
         now,
-        Path::new("/proc"),
+        &crate::dispatch::proc(),
         grace,
     ));
     // A red merge's repair builder that outlives its hand-in: the same, keyed by its repair.
     made.extend(crate::dispatch::builder::tier::reap(
         common,
         now,
-        Path::new("/proc"),
+        &crate::dispatch::proc(),
         grace,
     ));
     made

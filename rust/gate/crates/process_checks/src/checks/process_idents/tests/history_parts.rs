@@ -4,7 +4,7 @@
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, refused, run};
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, held as repo, put};
 
 // `NEW_RULE` with `new_ident`'s entry (483 T06, its run under Measurements) rolled into `history/01.md` and a newer entry
 // (483 T11) left in history.md.

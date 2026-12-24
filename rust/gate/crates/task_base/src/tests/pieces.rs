@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use crate::testkit::{env_of, repo, root_of};
+use crate::testkit::{env_of, held_repo, root_of};
 
 // A commit on `root`'s HEAD writing `rel` with `text` under `subject`; its sha.
 fn committed(root: &Path, rel: &str, text: &str, subject: &str) -> String {
@@ -18,7 +18,7 @@ fn committed(root: &Path, rel: &str, text: &str, subject: &str) -> String {
 // Catches the carry's rule missing a commit a revision holds by author's time and subject, or holding one it does not.
 #[test]
 fn a_commit_is_held_where_a_revision_holds_its_time_and_subject() {
-    let dir = repo("held-rule");
+    let dir = held_repo("held-rule");
     let root = root_of(&dir);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let one = committed(&root, "scripts/one.py", "x = 2\n", "fix one");
@@ -45,7 +45,7 @@ fn a_commit_is_held_where_a_revision_holds_its_time_and_subject() {
 // Catches a lane-end carry not read from its copy's subject, a batch's own carry or one its batch holds counted as lacked.
 #[test]
 fn a_carried_fix_up_is_read_from_its_copy_s_subject() {
-    let dir = repo("carried-copies");
+    let dir = held_repo("carried-copies");
     let root = root_of(&dir);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let fixup = "0123456789abcdef0123456789abcdef01234567".to_owned();
@@ -104,7 +104,7 @@ fn a_box_goes_before_the_gm_review_and_is_withdrawn_where_it_went() {
 // Catches a root found outside git that is not the nearest ancestor holding `specs/`, or a feature keyed by more than its number.
 #[test]
 fn the_root_and_a_feature_s_key_are_found_as_the_tick_finds_them() {
-    let dir = repo("place");
+    let dir = held_repo("place");
     let root = root_of(&dir);
     let canon = |p: &Path| p.canonicalize().unwrap();
     assert_eq!(

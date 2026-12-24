@@ -88,6 +88,7 @@ fn alive(pid: i64) -> bool {
     pid > 0 && Path::new(&format!("/proc/{pid}")).exists()
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
 // The snapshot's gate: `green` (it went green on the snapshot's key), `running` (its runner is alive), else `red` - a red run, a
 // runner gone with no result, a green on another key, or no record at all.
 #[must_use]

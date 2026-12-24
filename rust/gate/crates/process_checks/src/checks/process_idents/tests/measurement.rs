@@ -7,7 +7,7 @@ use std::path::Path;
 use super::super::DIR;
 use super::layouts::{new_ident, new_json};
 use super::{refused, run};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 const RULE: &str = "(docs/process/process-format.md `measurement_recorded`)";
 

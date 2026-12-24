@@ -122,7 +122,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
     "docs/records/review-ledger/2026-12-107.md",
     "rust/gate/crates/land_base/src/unfinished.rs",
-    "rust/gate/crates/land_base/src/unfinished/tests.rs",
+    "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
     "rust/gate/crates/land_carry/src/carry/tests/overlap.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
@@ -172,6 +172,10 @@
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
       "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs"
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
@@ -252,7 +256,7 @@
       "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
     },
     {
-      "file": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "file": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
       "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
     },
     {

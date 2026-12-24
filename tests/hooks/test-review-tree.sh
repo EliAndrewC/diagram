@@ -94,6 +94,7 @@ gate_rec() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); pri
 wait_state() { for _ in $(seq 1 200); do [ "$(gate_rec "$1" state)" != running ] && return; sleep 0.05; done; }
 
 echo "1. the review commit holds the bundle's files alone, the tree untouched"
+# Asserts REVIEW_ON_GREEN_GATE.verify_prepares.
 printf 'building-review--c\n' > "$S/owed"
 # the common directory's kept results: its crates' are seeded, its hooks-test directory is not (451 T281 - the review tree's own
 # hooks-test/messages is its store of rendered guard messages, which the copy filled with the common directory's renderings)
@@ -124,6 +125,8 @@ grep -q "T1's own files: 2 " "$T/out" && ok "the bundle's own files counted" || 
   || no "the occasions check was not carried the bundle" "$(cat "$S/started" 2>/dev/null)"
 
 echo "2. the gate's record: running, then green at the review tree's key; the log is verify-wait's"
+# Asserts REVIEW_ON_GREEN_GATE.verify_prepares.
+# Asserts REVIEW_ON_GREEN_GATE.snapshot_judged.
 wait_state "$commit"
 [ "$(gate_rec "$commit" state)" = green ] && [ "$(gate_rec "$commit" key)" = K1 ] && ok "green at K1" || no "the record" "$(cat "$CM/review-trees/$commit.json")"
 [ "$(cat "$S/done-in")" = "$(cd "$WT" && pwd -P)" ] || [ "$(cat "$S/done-in")" = "$WT" ] && ok "the gate ran in the review tree" || no "the gate ran in $(cat "$S/done-in")"
@@ -134,6 +137,7 @@ grep -qF "($CM/verify-gate.log links to it)" "$T/out" && ok "the start message n
 [ "$(gate_rec "$commit" units)" = "['building-review--c']" ] && ok "its units are recorded" || no "its units" "$(gate_rec "$commit" units)"
 
 echo "3. the tree is left alone while its units wait for their verdicts, and while its gate runs"
+# Asserts REVIEW_ON_GREEN_GATE.verify_prepares.
 rc=$(run)
 [ "$rc" = 2 ] && grep -q "units have no verdict at its key yet: building-review--c" "$T/out" && ok "a reset under waiting units is refused" || no "not refused" "$(cat "$T/out")"
 # 451 T176: a verdict at an older key answers while its sheet hashes as the review read it (the gate's `reviews prereq answered`)
@@ -160,6 +164,7 @@ rc=$(REVIEW_TREE_OK="one" run)
 touch "$S/release"; wait_state "$second"; rm -f "$S/done.hold" "$S/release"
 
 echo "4. a red gate is recorded red; REVIEW_TREE_OK resets a tree in use"
+# Asserts REVIEW_ON_GREEN_GATE.snapshot_judged.
 echo 1 > "$S/done.rc"
 rc=$(REVIEW_TREE_OK="the GM asked for this map first" run)
 third=$(cat "$CM/review-trees/current")
@@ -169,6 +174,7 @@ wait_state "$third"
 rm -f "$S/done.rc"
 
 echo "4b. a unit whose verdict stands is named answered and left out of the dispatch count (451 T199)"
+# Asserts REVIEW_ON_GREEN_GATE.verify_prepares.
 printf 'building-review--c\nbuilding-review--d\n' > "$S/owed"; printf 'building-review--d\n' > "$S/standing"
 rc=$(run)
 grep -q "answered: building-review--d - its last verdict stands" "$T/out" && grep -q "dispatch 1 review agent" "$T/out" \

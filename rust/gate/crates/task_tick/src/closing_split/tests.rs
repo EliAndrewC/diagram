@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{cli, dirty_of, split, truthy, Split, World};
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 const NOW: &str = "2026-11-27T10:00:00Z";
 const DIRTY: [&str; 11] = [
@@ -279,7 +279,7 @@ fn the_command_reads_the_clone_and_writes_the_run_s_files() {
         ),
         (2, true)
     );
-    let dir = repo("closing-split");
+    let dir = held_repo("closing-split");
     let root = root_of(&dir);
     let top = root.to_string_lossy().into_owned();
     put(&root, "dirty.md", "x\n");

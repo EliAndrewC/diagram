@@ -509,6 +509,7 @@ push_cmd() {
   # the landing cohort's gate on the gated route (feature 386: a DIRECT delta changes no map). SIDE BY SIDE, EVERY REFUSAL
   # REPORTED (feature 430 T04, D4; the GM 2026-10-26, item 4): one after another they cost their sum - 5.7 s, 2.3 s and 8.8 s
   # measured 2026-10-26 (each timed alone, `specs/430-faster-landings/request.md`) - and the first refusal hid the rest
+# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
   local gates=(entry-gate claims-gate) gdir g failed=()
   [ "$route" = GATED ] && gates+=(cohort-gate)
   gdir=$(mktemp -d); GATE_SCRATCH=$gdir   # removed by backup_on_exit too, on an interrupt or a die (feature 449 T101)

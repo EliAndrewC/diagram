@@ -1,19 +1,21 @@
 {
   "label": "RULED",
+  "summary": "While the GM has put research off, no search pass and no research page session starts unasked",
   "values": [],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log GUARD=research-switch shows"},
+    {"kind": "event", "case": "a deferral ends: the decisions drawn UNRESEARCHED meanwhile are searched and those that change a map counted"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred"
-    }
+    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred or its record is missing"},
+    {"kind": "tool", "what": "rust/guard/shared/lane/src/switches.rs reads the switch, a malformed entry as open"},
+    {"kind": "tool", "what": "rust/gate/crates/ci/src/ci/switches.rs throws the switch, refused without a reason"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "the deferrals and their length, and the guard's refusals and escapes, counted by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the claims and port switches, the idle timer's mark, the knobs and how the show and the command line answer; the throw's reason is asserted beside them"},
+    {"tests": "rust/guard/shared/lane/src/switches/tests.rs::a_thrown_entry_reads_with_its_reason", "why": "the reading of an entry's fields, which the guard's tests assert as a refusal"}
+  ]
 }

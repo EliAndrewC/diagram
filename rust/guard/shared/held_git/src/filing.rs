@@ -61,7 +61,13 @@ impl Repo {
         fails(0)
     }
 
-    // `hash-object -w -- <file>`: its text's id, by which the text is kept. The file may stand outside the repository.
+    // `update-index --force-remove -- <path>`: the path out of the index, whether or not the index held it.
+    pub fn off_index(&mut self, path: &str) -> Said {
+        self.index.remove(path);
+        fails(0)
+    }
+
+    // `hash-object -w [--] <file>`: its text's id, by which the text is kept. The file may stand outside the repository.
     pub fn keep_file(&mut self, from: &str, path: &str) -> Said {
         let Ok(text) = std::fs::read_to_string(self.top.join(from).join(path)) else {
             return fails(128);

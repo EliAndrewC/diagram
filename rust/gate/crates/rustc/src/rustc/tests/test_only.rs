@@ -2,6 +2,7 @@
 // crate built on it. Otherwise an edit of one test file would have every dependent's instrumented and counting test binaries built
 // again.
 
+use super::super::kept::{code_ids, verdict_key_with, AllViews};
 use super::*;
 
 // The nested crates, mid holding a test module with a module of its own, a `#[path]` test module and a plain module.
@@ -41,39 +42,37 @@ fn base() -> BTreeMap<String, String> {
     .collect()
 }
 
-// The key of `cmd` over `manifest` once `file` (from mid's `src/`) is given `text`, its id moved.
-fn key_after(
+// The tree as a key reads it: its files' ids and their code views, which no command changes.
+struct Seen {
+    ids: BTreeMap<String, String>,
+    views: AllViews,
+}
+
+// The tree once `file` (from mid's `src/`) is given `text`, its id moved; the file is put back, so the next starts from the base again.
+fn seen(root: &Path, file: Option<(&str, &str)>) -> Seen {
+    let mut ids = base();
+    let Some((f, text)) = file else {
+        let views = code_ids(root, &ids);
+        return Seen { ids, views };
+    };
+    let at = root.join(MID).join(f);
+    let first = std::fs::read(&at).unwrap();
+    std::fs::write(&at, text).unwrap();
+    ids.insert(format!("{MID}/{f}"), "2".to_owned());
+    let views = code_ids(root, &ids);
+    std::fs::write(&at, first).unwrap();
+    Seen { ids, views }
+}
+
+// The key of `cmd` over `manifest` in the tree `seen`.
+fn key(
     (root, all): (&Path, &[PathBuf]),
     (manifest, cmd, reads): (&Path, &str, Reads),
-    file: Option<(&str, &str)>,
+    seen: &Seen,
 ) -> String {
-    let mut ids = base();
-    if let Some((f, text)) = file {
-        std::fs::write(root.join(MID).join(f), text).unwrap();
-        ids.insert(format!("{MID}/{f}"), "2".to_owned());
-    }
-    let (code, interface, includes, tests) = super::super::kept::code_ids(root, &ids);
-    let key = super::super::kept::verdict_key_with(
-        root,
-        manifest,
-        cmd,
-        reads,
-        all,
-        &ids,
-        "c",
-        Some((&code, &interface, &includes, &tests)),
-    );
-    if let Some((f, _)) = file {
-        // the file put back, so the next key starts from the base again
-        let first = match f {
-            "inner.rs" => "pub fn i() {}\n",
-            "tests.rs" => "mod deep;\n#[test]\nfn t() {}\n",
-            "tests/deep.rs" => "#[test]\nfn d() {}\n",
-            _ => "#[test]\nfn m() {}\n",
-        };
-        std::fs::write(root.join(MID).join(f), first).unwrap();
-    }
-    key
+    let (code, interface, includes, tests) = &seen.views;
+    let views = Some((code, interface, includes, tests));
+    verdict_key_with(root, manifest, cmd, reads, all, &seen.ids, "c", views)
 }
 
 #[test]
@@ -81,6 +80,7 @@ fn a_dependency_s_test_files_move_no_key_of_a_crate_built_on_it() {
     let (root, g, mid, low) = with_tests();
     let all = [g.clone(), mid.clone(), low];
     let at = (root.path(), all.as_slice());
+    let first = seen(&root, None);
     let edits = [
         (
             "tests.rs",
@@ -88,43 +88,33 @@ fn a_dependency_s_test_files_move_no_key_of_a_crate_built_on_it() {
         ),
         ("tests/deep.rs", "#[test]\nfn d() { assert!(true); }\n"),
         ("lib_more_tests.rs", "#[test]\nfn m() { assert!(true); }\n"),
-    ];
+    ]
+    .map(|edit| (edit.0, seen(&root, Some(edit))));
     for (cmd, reads) in [
         ("lint", Reads::Source),
         ("test", Reads::Tests),
         ("test-counters", Reads::Tests),
         ("cover", Reads::Tests),
     ] {
-        let before = key_after(at, (&g, cmd, reads), None);
-        for edit in edits {
-            assert_eq!(
-                before,
-                key_after(at, (&g, cmd, reads), Some(edit)),
-                "{cmd}: the dependency's test file {} moved the dependent's key",
-                edit.0
-            );
-        }
-        // the dependency's own key still moves with its test files: they are its tests
-        if cmd != "lint" {
-            for edit in edits {
-                assert_ne!(
-                    key_after(at, (&mid, cmd, reads), None),
-                    key_after(at, (&mid, cmd, reads), Some(edit)),
-                    "{cmd}: mid's own test file {}",
-                    edit.0
-                );
-            }
+        for (file, edited) in &edits {
+            let keys = |of: &Path| {
+                (
+                    key(at, (of, cmd, reads), &first),
+                    key(at, (of, cmd, reads), edited),
+                )
+            };
+            let (before, after) = keys(&g);
+            assert_eq!(before, after, "{cmd}: the dependent's key, by {file}");
+            // the dependency's own key still moves with its test files: they are its tests
+            let (before, after) = keys(&mid);
+            let moved = before != after || cmd == "lint";
+            assert!(moved, "{cmd}: mid's own key, by {file}");
         }
     }
     // a plain module of the dependency is its code: it moves the dependent's test key
-    assert_ne!(
-        key_after(at, (&g, "test", Reads::Tests), None),
-        key_after(
-            at,
-            (&g, "test", Reads::Tests),
-            Some(("inner.rs", "pub fn i() { let _ = 1; }\n"))
-        )
-    );
+    let plain = seen(&root, Some(("inner.rs", "pub fn i() { let _ = 1; }\n")));
+    let test = (g.as_path(), "test", Reads::Tests);
+    assert_ne!(key(at, test, &first), key(at, test, &plain));
 }
 
 #[test]
@@ -141,9 +131,10 @@ fn a_declared_read_of_a_dependency_s_test_file_still_moves_the_key() {
         "tests.rs",
         "mod deep;\n#[test]\nfn t() { assert!(true); }\n",
     );
+    let test = (g.as_path(), "test", Reads::Tests);
     assert_ne!(
-        key_after(at, (&g, "test", Reads::Tests), None),
-        key_after(at, (&g, "test", Reads::Tests), Some(edit))
+        key(at, test, &seen(&root, None)),
+        key(at, test, &seen(&root, Some(edit)))
     );
 }
 

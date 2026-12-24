@@ -112,13 +112,13 @@ pub(super) fn changes_id(a: &Tree, b: &Tree) -> String {
 }
 
 // How many lines `w` asks a diff to show around a change.
-fn about(w: &Words) -> usize {
+pub(super) fn about(w: &Words) -> usize {
     let asked = w.flags.iter().find_map(|f| f.strip_prefix("-U"));
     asked.map_or(3, |n| n.parse().unwrap())
 }
 
-// A change's row in `--numstat`. A rename's, which git words in a form of its own, is not known here.
-pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+// The lines that came and the lines that left in a change. A rename's row, which git words in a form of its own, is not known here.
+fn turned(c: &Change, a: &Tree, b: &Tree) -> (usize, usize) {
     assert!(c.how != 'R', "the test's git in memory counts no rename");
     let text = |t: Option<&String>| t.cloned().unwrap_or_default();
     let (was, now) = (text(a.get(&c.old)), text(b.get(&c.path)));
@@ -126,11 +126,51 @@ pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
     let runs = runs(&was, &now);
     let left: usize = runs.iter().map(|(left, _)| left.len()).sum();
     let came: usize = runs.iter().map(|(_, came)| came.len()).sum();
+    (came, left)
+}
+
+// A change's row in `--numstat`.
+pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+    let (came, left) = turned(c, a, b);
     format!("{came}\t{left}\t{}", c.path)
 }
 
+// `--stat` of the changes `found`: a row a file, then their sum. A change too long for git's 80 columns, which it draws to scale, is not
+// known here.
+fn stat(found: &[Change], a: &Tree, b: &Tree) -> String {
+    let rows: Vec<_> = found.iter().map(|c| (&c.path, turned(c, a, b))).collect();
+    let name = rows.iter().map(|(p, _)| p.len()).max().unwrap_or(0);
+    let most = rows.iter().map(|(_, (came, left))| came + left).max();
+    let most = most.unwrap_or(0);
+    let digits = most.to_string().len();
+    let fits = name + digits + most + 5 <= 80;
+    assert!(fits, "the test's git in memory draws no such --stat");
+    let mut out: Vec<String> = rows
+        .iter()
+        .map(|(path, (came, left))| {
+            let marks = "+".repeat(*came) + &"-".repeat(*left);
+            let row = format!(" {path:name$} | {:digits$} {marks}", came + left);
+            row.trim_end().to_owned()
+        })
+        .collect();
+    if !rows.is_empty() {
+        let came: usize = rows.iter().map(|(_, (came, _))| came).sum();
+        let left: usize = rows.iter().map(|(_, (_, left))| left).sum();
+        let many = |n: usize| if n == 1 { "" } else { "s" };
+        let mut sum = format!(" {} file{} changed", rows.len(), many(rows.len()));
+        if came > 0 || left == 0 {
+            sum += &format!(", {came} insertion{}(+)", many(came));
+        }
+        if left > 0 || came == 0 {
+            sum += &format!(", {left} deletion{}(-)", many(left));
+        }
+        out.push(sum);
+    }
+    out.join("\n")
+}
+
 // One file's part of a patch, `around` lines shown on each side of a change.
-fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
+pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
     let named = |side: &str, path: &str, there: bool| {
         if there {
             format!("{side}/{path}")
@@ -223,7 +263,10 @@ impl Repo {
         if rev.ends_with("^{tree}") {
             return self.files_of(rev).map(|t| tree_id(&t));
         }
-        self.commit_of(rev).map(|c| c.id.clone())
+        // a ref on a tag of its own, or on a file, names that and not a commit
+        let other = |id: &&String| self.tagged.contains_key(*id) || self.files.contains_key(*id);
+        let other = self.ref_of(rev).filter(other).cloned();
+        other.or_else(|| self.commit_of(rev).map(|c| c.id.clone()))
     }
 
     // The two trees a `diff` compares: HEAD and the index, the index and the disk, a revision and the disk, or two revisions.
@@ -297,6 +340,9 @@ impl Repo {
         }
         if w.has("--quiet") {
             return fails(i32::from(!found.is_empty()));
+        }
+        if w.has("--stat") {
+            return said(stat(&found, &a, &b));
         }
         let gap = if w.has("-z") { '\0' } else { '\t' };
         let each: Vec<String> = found
@@ -385,6 +431,8 @@ impl Repo {
             each.retain(|p| work.get(p) != self.index.get(p));
         }
         each.retain(|p| under(&specs, p));
+        // named from the top, else from the directory asked in
+        let from = if w.has("--full-name") { "" } else { from };
         let named = |p: &String| {
             let below = p.strip_prefix(from).unwrap();
             let name = below.trim_start_matches('/');
@@ -487,18 +535,23 @@ impl Repo {
         self.blob(spec).map_or_else(none, said)
     }
 
+    // Whether `<rev>:<path>`, the revision a commit or a tree, is a directory.
+    fn is_dir(&self, spec: &str) -> bool {
+        let Some((rev, path)) = spec.split_once(':') else {
+            return false;
+        };
+        let below = format!("{path}/");
+        let held = self.files_of(rev);
+        held.is_some_and(|tree| tree.keys().any(|p| p.starts_with(&below)))
+    }
+
     // `cat-file --batch`'s answer to `asks`, a `<rev>:<path>` a line. Of a directory only that it is one is told, not its listing.
     pub fn batch(&self, asks: &str) -> String {
         let mut out = String::new();
         for ask in asks.lines() {
-            let (rev, path) = ask.split_once(':').unwrap();
-            let below = format!("{path}/");
-            let dir = |c: &Commit| c.tree.keys().any(|p| p.starts_with(&below));
             let _ = match self.blob(ask) {
                 Some(text) => writeln!(out, "{} blob {}\n{text}", blob_id(&text), text.len()),
-                None if self.commit_of(rev).is_some_and(dir) => {
-                    writeln!(out, "{} tree 0\n", blob_id(""))
-                }
+                None if self.is_dir(ask) => writeln!(out, "{} tree 0\n", blob_id("")),
                 None => writeln!(out, "{ask} missing"),
             };
         }
@@ -544,12 +597,7 @@ impl Repo {
             // a file's text, by where it stands or by its id
             return text.map_or_else(|| self.cat_file(&Words::of(&["blob", named])), said);
         }
-        let dir = || {
-            let (rev, path) = named.split_once(':')?;
-            let below = format!("{path}/");
-            let mut held = self.commit_of(rev)?.tree.keys();
-            held.any(|p| p.starts_with(&below)).then_some("tree")
-        };
+        let dir = || self.is_dir(named).then_some("tree");
         let commit = || self.commit_of(named).map(|_| "commit");
         let text = text.or_else(|| self.files.get(named).cloned());
         let kind = text.as_ref().map(|_| "blob").or_else(dir);

@@ -247,11 +247,13 @@ fn account_home() -> Option<std::path::PathBuf> {
 // launcher it stands in for ([`crate::testkit::launcher`]). None for any other, which is started.
 #[cfg(any(test, feature = "testkit"))]
 fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
-    match program.get_program().to_str()? {
+    let name = program.get_program().to_str()?;
+    let known = match name {
         "git" => crate::testkit::git::answer(dir, args),
         "bash" => crate::testkit::launched(args),
         _ => None,
-    }
+    };
+    known.or_else(|| crate::testkit::programmed(name, dir, args))
 }
 
 // [`ask_started`] for a command already made, its environment set; its start is made again where it failed for a passing reason
@@ -294,6 +296,10 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
 // would send it; `timeout` itself is not used, since starting it costs about 100 ms a call.
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
+    #[cfg(any(test, feature = "testkit"))]
+    if let Some(said) = in_memory(&command(program), dir, args) {
+        return said.ok();
+    }
     let Ok(mut child) = crate::spawn::spawn(
         command(program)
             .args(args)
@@ -383,33 +389,56 @@ fn collect<P: Read + Send + 'static>(pipe: Option<P>) -> std::thread::JoinHandle
     })
 }
 
-// `flock <mode> 0` on an open file handed over as stdin: the lock belongs to that open file, which the caller holds. The program is used
-// because `File::try_lock` is newer than this toolchain. False both where another holds the lock and where no `flock` could be started:
-// [`flock_within`] tells the two apart.
+// `flock(1)`'s `mode` on an open file: the lock belongs to that open file, which the caller holds. It is asked in this process, and a
+// `flock` is started only to wait for a lock another holds ([`taken`]). False both where another holds the lock and where no answer
+// came: [`flock_within`] tells the two apart.
 #[must_use]
 pub fn flock(lock: &File, mode: &str) -> bool {
     taken("flock", lock, mode).unwrap_or(false)
 }
 
-// `program <mode> 0` on `lock`: whether it was taken (`flock(1)` exits 1 where another holds it), or the error where no answer came -
-// the descriptor not cloned, the child not started (EAGAIN, EMFILE under load), or the child ended by a signal or by a code other than 0
-// or 1 (`flock(1)`'s usage and OS errors). A start that failed for a passing reason is made again before it is the error
-// ([`crate::spawn`]).
+// Whether `mode` was done on `lock`. It is looked at once in this process by flock(2) ([`crate::os_lock`]), which answers every mode
+// that does not wait, and a waiting one whose lock is free. A wait for a held lock stands in `program <mode> 0`, the lock handed over as
+// its stdin: the lane looks at its processes to see what a step waits on (`rust/gate/crates/lane_batch/src/lock_wait.rs`).
+//
+// The error where no answer came: the file not one that can be locked, the descriptor not cloned, the child not started (EAGAIN, EMFILE
+// under load), or the child ended by a signal or by a code other than 0 (taken) or 1 (held; the others are `flock(1)`'s usage and OS
+// errors). A start that failed for a passing reason is made again before it is the error ([`crate::spawn`]).
 fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
     let mut cmd = Command::new(program);
-    cmd.args([mode, "0"])
-        .stdin(lock.try_clone()?)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    // a test's answer stands in for the child's; no other run has one
-    let status = match crate::spawn::answered(&cmd, "") {
-        Some(given) => given.status,
-        None => crate::spawn::spawn(&mut cmd)?.wait()?,
+    cmd.args([mode, "0"]);
+    // a test's answer stands in for the kernel's and the child's; no other run has one
+    let status = if let Some(given) = crate::spawn::answered(&cmd, "") {
+        given.status
+    } else {
+        let (op, waits) = look(mode);
+        if crate::os_lock::asked(lock, op)? {
+            return Ok(true);
+        }
+        if !waits {
+            return Ok(false);
+        }
+        cmd.stdin(lock.try_clone()?)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        crate::spawn::spawn(&mut cmd)?.wait()?
     };
     match status.code() {
         Some(0) => Ok(true),
         Some(1) => Ok(false),
         _ => Err(std::io::Error::other(format!("{program} {mode}: {status}"))),
+    }
+}
+
+// The flock(2) operation that asks for `mode` without waiting, and whether `mode` waits where that finds the lock held. The modes are the
+// ones this repository's callers use: `-u` or `--unlock`, `-n`, `-sn`, and the waits `-x`, `-w<seconds>` and `--timeout=<seconds>`.
+fn look(mode: &str) -> (i32, bool) {
+    use crate::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
+    match mode {
+        "-u" | "--unlock" => (LOCK_UN, false),
+        "-n" => (LOCK_EX | LOCK_NB, false),
+        "-sn" => (LOCK_SH | LOCK_NB, false),
+        _ => (LOCK_EX | LOCK_NB, true),
     }
 }
 
@@ -419,14 +448,14 @@ fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
 //
 // # Errors
 //
-// The directory cannot be made or the file opened; or, at the deadline, no `flock` gave an answer of taken or held, which is never read
-// as the lock held.
+// The directory cannot be made or the file opened; or, at the deadline, the file could not be locked at all, which is never read as
+// the lock held.
 pub fn flock_within(path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
     within_by("flock", path, timeout)
 }
 
 // The lock [`flock_within`] gave, let go at once for every copy of its open file. Closing the file alone leaves it held while a child
-// another thread is starting still has the copy it inherited. A `flock` that could not be started leaves it to the closing.
+// another thread is starting still has the copy it inherited.
 pub fn flock_released(lock: &File) {
     let _ = taken("flock", lock, "--unlock");
 }
@@ -451,9 +480,9 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
             .ok()
             .and_then(|d| Instant::now().checked_add(d))
     };
-    // A child that could not be started is asked again until the deadline, since a load spike passes; then it is the error, never a lock
-    // held. The wait stands in `flock --timeout`, a second at most each time: the lane looks at its processes to see what a step waits
-    // on (`rust/gate/crates/lane_batch/src/lock_wait.rs`), and would seldom meet the child of a short poll.
+    // The wait stands in `flock --timeout`, a second at most each time, where the lane's look ([`taken`]) would seldom meet the child of
+    // a short poll. A child that could not be started is asked again after a new look, until the deadline, since a load spike passes: the
+    // look then says whether the lock is held.
     let mut mode = "-n".to_owned();
     loop {
         let got = taken(program, &file, &mode);
@@ -467,6 +496,7 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
         if got.is_ok() {
             mode = format!("--timeout={left:.3}");
         } else {
+            "-n".clone_into(&mut mode);
             std::thread::sleep(Duration::from_millis(20));
         }
     }
@@ -498,35 +528,41 @@ mod tests {
 
     use super::{
         ask, ask_gate, ask_gate_built, ask_gate_within, ask_git_private, ask_started, ask_within,
-        flock, flock_within, gate_binary, stale, within, within_by, UNBUILT,
+        flock, flock_released, flock_within, gate_binary, stale, taken, within, within_by, UNBUILT,
     };
 
+    // Catches a program started for a look, for a free lock or for a lock let go: the one named here cannot be started, as under EAGAIN or
+    // EMFILE, and only a wait for a held lock names it.
     #[test]
-    fn a_flock_that_cannot_be_started_is_an_error_not_a_lock_held() {
+    fn a_program_is_started_for_a_wait_alone() {
+        let none = "/nonexistent/t97-no-flock";
         let dir = crate::tempdir::TempDir::new("tool-flock-unstarted");
         let lock = dir.path().join("sub/lock");
-        // no such program: the spawn fails as EAGAIN or EMFILE would, and no one holds the lock
-        let got = within_by("/nonexistent/t26-no-flock", &lock, 0.0);
-        assert!(got.is_err(), "read as held: {got:?}");
-        // the same within a wait: polled to the deadline, then the error, not a timeout
-        assert!(within_by("/nonexistent/t26-no-flock", &lock, 0.05).is_err());
-        // a lock really held is still none, and a free one taken
-        let held = within_by("flock", &lock, 0.0).unwrap().unwrap();
-        assert!(within_by("flock", &lock, 0.0).unwrap().is_none());
-        // let go by `flock -u`, not by the drop alone: a child another test's thread has forked but not yet exec'd holds a copy of the
+        let held = within_by(none, &lock, 0.0).unwrap().unwrap();
+        assert!(within_by(none, &lock, 0.0).unwrap().is_none());
+        let other = File::open(&lock).unwrap();
+        for look in ["-n", "-sn"] {
+            assert!(!taken(none, &other, look).unwrap());
+        }
+        for wait in ["-x", "-w1", "--timeout=0.1"] {
+            assert!(taken(none, &other, wait).is_err());
+        }
+        // a wait with no program to stand in looks again to its deadline, and what it then says is the lock's own answer
+        assert!(within_by(none, &lock, 0.05).unwrap().is_none());
+        // a child that answers neither taken (0) nor held (1) - `expr -x 0` exits 2 - is an error
+        assert!(taken("expr", &other, "-x").is_err());
+        // let go by name, not by the drop alone: a child another test's thread has forked but not yet exec'd holds a copy of the
         // descriptor, which keeps the lock a moment past the drop, and a take that waits for nothing would then read it as held
-        let unlocked = Command::new("flock")
-            .args(["-u", "0"])
-            .stdin(held.try_clone().unwrap())
-            .status();
-        assert!(unlocked.is_ok_and(|s| s.success()));
-        drop(held);
-        assert!(within_by("flock", &lock, 0.0).unwrap().is_some());
-        // a child that answers neither taken (0) nor held (1) - `expr -n 0` exits 2 - is the error too
-        assert!(within_by("expr", &lock, 0.0).is_err());
+        assert!(taken(none, &held, "--unlock").unwrap());
+        // a shared lock passes a shared look and refuses one that asks for it alone
+        assert!(taken(none, &held, "-sn").unwrap() && taken(none, &other, "-sn").unwrap());
+        assert!(within_by(none, &lock, 0.0).unwrap().is_none());
+        flock_released(&held);
+        flock_released(&other);
+        assert!(taken(none, &other, "-x").unwrap());
     }
 
-    // A wait stands in one `flock` a second at a time, after a first ask that waits for nothing, so that the lane's watch can see it. It
+    // A wait stands in one `flock` a second at a time, after a look that starts none, so that the lane's watch can see it. It
     // ends at its deadline where the lock stays held, and takes one let go meanwhile.
     #[test]
     fn a_wait_for_a_held_lock_stands_in_flock_and_takes_it_once_let_go() {
@@ -537,18 +573,17 @@ mod tests {
         let text = format!("#!/bin/sh\nprintf '%s\\n' \"$1\" >> '{log}'\nexec flock \"$@\"\n");
         crate::testkit::write_executable(&by, &text);
         let held = within_by("flock", &lock, 0.0).unwrap().unwrap();
-        // on a loaded host the first ask alone can outlast a short wait: a longer one is then given
+        // on a loaded host the first look alone can outlast a short wait: a longer one is then given
         let waited = |secs: f64| {
             let _ = std::fs::remove_file(&asks);
             let got = within_by(&by.to_string_lossy(), &lock, secs).unwrap();
             assert!(got.is_none());
-            std::fs::read_to_string(&asks).unwrap()
+            std::fs::read_to_string(&asks).unwrap_or_default()
         };
         let mut waits = [0.3, 1.5, 6.0].into_iter().map(waited);
-        let said = waits.find(|said| said.lines().count() > 1).unwrap();
+        let said = waits.find(|said| !said.is_empty()).unwrap();
         let said: Vec<&str> = said.lines().collect();
-        assert_eq!(said[0], "-n");
-        assert!(said[1].starts_with("--timeout="), "{said:?}");
+        assert!(said[0].starts_with("--timeout="), "{said:?}");
         // a poll every 20 ms would have asked some fifteen times in the shortest wait
         assert!(said.len() < 10, "{said:?}");
         let free = std::thread::spawn(move || {

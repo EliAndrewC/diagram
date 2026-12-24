@@ -65,6 +65,7 @@ const INT_TYPES: [&str; 12] = [
 // # Errors
 //
 // Where a read or the index's write fails: the error says which and why.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.counter_only_cleared
 pub fn counters_clear(
     root: &Path,
     cur: &Cur,
@@ -138,6 +139,7 @@ pub fn counters_clear(
 
 // Is `unit`, read from the working text `now`, the base text `old`'s version - the one `was` (its recorded code) fingerprints - with
 // counter statements only added? `reads` gives an item's constant values as its core holds them ([`super::reads::values`]).
+// PROCESS: RESEARCH_CLAIMS_CHECKED.counter_only_cleared
 #[must_use]
 pub fn counter_only(
     old: &str,

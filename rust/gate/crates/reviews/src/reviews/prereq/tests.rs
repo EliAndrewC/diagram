@@ -37,6 +37,7 @@ fn verdict() -> Value {
     json!({"verdict": "NEEDS-WORK", "engine_key": "abcdef0123456789", "strict": true, "findings": [{"id": "F1"}, {"id": "F2"}, "junk"]})
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.red_voids.
 #[test]
 fn a_verdict_record_is_the_reviews_last_act() {
     let r = bare("verdict");
@@ -315,6 +316,7 @@ fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
     );
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.units_counted.
 #[test]
 fn a_dispatch_names_its_units_else_its_maps() {
     let r = bare("named");
@@ -361,6 +363,7 @@ fn the_content_key_is_the_sheets_drawing_and_notes() {
     assert_eq!(run_in(&r, &["content-key", "--unit", "nope"]).stdout, "\n");
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.state_named.
 #[test]
 fn the_paired_gate_is_green_running_or_red() {
     let r = bare("gate");
@@ -377,6 +380,7 @@ fn the_paired_gate_is_green_running_or_red() {
 // A probe that failed to run is its own state, never red: `finished-run-hooks.sh live` exiting 1 with nothing on stdout, for want of a
 // guard binary, would otherwise read as a red gate and hide that the probe is dead. It is named, with its fix, and a verdict is not
 // written beside it - neither recorded NOT-REVIEWABLE as on a red gate nor carried as on a running one.
+// Asserts REVIEW_ON_GREEN_GATE.state_named.
 #[test]
 fn a_probe_that_failed_to_run_is_named_never_red() {
     let r = bare("probe");

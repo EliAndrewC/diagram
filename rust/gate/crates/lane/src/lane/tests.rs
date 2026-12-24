@@ -144,6 +144,10 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
     assert_eq!(ask(&["watchdog", "report"], dir.path()).code, 0);
+    // none runs, so none is restarted
+    let restart = ask(&["watchdog", "restart"], dir.path());
+    assert_eq!(restart.code, 1);
+    assert!(restart.stderr.contains("none runs"), "{}", restart.stderr);
     // `make tier-carry`, asked of the clone: with no C= or REASON= its usage
     let carry = ask(&["tier-carry"], dir.path());
     assert_eq!(carry.code, 2);

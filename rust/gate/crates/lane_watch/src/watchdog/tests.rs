@@ -87,6 +87,7 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
@@ -94,12 +95,12 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     let common = t.path();
     lane(common);
     // an earlier stop does not end a later watch
-    assert_eq!(stop(common, Some("the GM's stop"), 10.0).code, 0);
+    assert_eq!(stop(common, Some("the GM's stop"), None, 10.0).code, 0);
     let clock = Cell::new(100.0);
     let sleep = |s: f64| {
         clock.set(clock.get() + s);
         // the session's stop, said during the first wait
-        let _ = stop(common, Some("waiting on the GM"), clock.get());
+        let _ = stop(common, Some("waiting on the GM"), None, clock.get());
     };
     let w = Watch {
         common,
@@ -121,24 +122,46 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     );
     // the watch ended before it stepped the wait, which says nothing here
     assert!((w.lane)().unwrap().is_none());
-    let bare = stop(common, Some("idle"), 1.0);
+    let bare = stop(common, Some("idle"), None, 1.0);
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
-    assert_eq!(stop(common, None, 1.0).code, 2);
-    let said = stop(common, Some("nothing owed now"), 1.0);
+    assert_eq!(stop(common, None, None, 1.0).code, 2);
+    let said = stop(common, Some("nothing owed now"), None, 1.0);
     assert!(
         said.stdout.contains("stop recorded (nothing owed now)"),
         "{}",
         said.stdout
     );
+    // the last line says that it stays off, till when the guard is quiet (10 minutes where none are named), and the restart
+    let last = said.stdout.lines().last().unwrap_or_default();
+    let quiet =
+        "Its guard is quiet till 1970-01-01T00:10:01Z (10 min), then wakes you every 10 min";
+    assert!(last.contains("IT STAYS OFF until you run `make watchdog`"));
+    assert!(last.contains(quiet), "{last}");
+    assert!(last.contains("make watchdog-restart"), "{last}");
+    // minutes named, blank, none, or past the most
+    let named = |m: &str| stop(common, Some("nothing owed now"), Some(m), 1.0);
+    assert_eq!((named(" 120 ").code, named("").code), (0, 0));
+    let until: Vec<_> = lines(common)
+        .iter()
+        .rev()
+        .take(2)
+        .map(|l| l["until"].clone())
+        .collect();
+    assert_eq!(until, [json!(601.0), json!(7201.0)]);
+    for m in ["0", "-5", "121", "soon", "NaN"] {
+        let refused = named(m);
+        assert_eq!(refused.code, 2, "{m}");
+        assert!(refused.stderr.contains("from 1 to 120"));
+    }
     // a log that cannot be written is the error, exit 1
     let gone = t.path().join("none");
-    assert_eq!(stop(&gone, Some("nothing owed now"), 1.0).code, 1);
+    assert_eq!(stop(&gone, Some("nothing owed now"), None, 1.0).code, 1);
     // a log that opens but takes no write (a full disk) is the error too
     let full = t.path().join("full");
     lane(&full);
     std::os::unix::fs::symlink("/dev/full", state::log_path(&full)).unwrap();
-    let said = stop(&full, Some("nothing owed now"), 1.0);
+    let said = stop(&full, Some("nothing owed now"), None, 1.0);
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("watchdog: "), "{}", said.stderr);
     let w = Watch { common: &gone, ..w };
@@ -914,7 +937,7 @@ fn the_command_runs_a_stand_in_by_its_variable() {
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
-        assert_eq!(stop(&common, Some("the test is over"), 1e12).code, 0);
+        assert_eq!(stop(&common, Some("the test is over"), None, 1e12).code, 0);
         run.join().unwrap()
     });
     assert_eq!(

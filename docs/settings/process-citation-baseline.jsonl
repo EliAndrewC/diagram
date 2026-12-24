@@ -22,7 +22,6 @@
 {"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MAX_DIR_FILES","kind":"rust","init":"5000"}
 {"file":"rust/gate/crates/checks/src/checks/question_size.rs","name":"CAP","kind":"rust","init":"20_000"}
 {"file":"rust/gate/crates/checks/src/checks/run_plausible.rs","name":"ABSOLUTE_MIN","kind":"rust","init":"5"}
-{"file":"rust/gate/crates/claims/src/claims/commands.rs","name":"TRIAGE_SKIP_MAX","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CALLEES_MAX","kind":"rust","init":"6"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CHASE_CHARS","kind":"rust","init":"30_000"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"DEPTH","kind":"rust","init":"2"}
@@ -392,7 +391,6 @@
 {"file":"rust/guard/src/guards/finished_run_hooks/runs.rs","name":"SCRIPT_BYTES","kind":"rust","init":"256 * 1024"}
 {"file":"rust/guard/src/guards/gate_write_hooks.rs","name":"STRING","kind":"rust","init":"1"}
 {"file":"rust/guard/src/guards/make_only_hooks/interp.rs","name":"DEPTH","kind":"rust","init":"3"}
-{"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
 {"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}

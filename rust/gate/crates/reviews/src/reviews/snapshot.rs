@@ -117,6 +117,7 @@ fn where_text(at: &Sides, slug: &str) -> String {
 }
 
 // The one-unit prompt a session hands the Agent tool.
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit
 fn dispatch_text(rec: &Rec, ask: &str, check: &str, at: &Sides, key: &str) -> String {
     let note = missing_note(rec);
     let missing = if note.is_empty() {

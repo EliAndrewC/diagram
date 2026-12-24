@@ -69,6 +69,17 @@ impl Repo {
         let (mut without, mut named) = (false, false);
         for word in args.iter().take_while(|a| **a != "--") {
             without ^= *word == "--not";
+            if *word == "--glob=refs/*" {
+                named = true;
+                let every = self.refs.values().filter_map(|id| self.commit_of(id));
+                if without {
+                    let past = every.flat_map(|c| self.history(c));
+                    left.extend(past.map(|c| &c.id[..]));
+                } else {
+                    tips.extend(every);
+                }
+                continue;
+            }
             if word.starts_with('-') {
                 continue;
             }
@@ -95,9 +106,14 @@ impl Repo {
                 }
             }
         }
+        // every ref and HEAD, of which a repository with no commit has none
         if w.has("--all") {
-            tips.extend(self.refs.values().filter_map(|id| self.commit_of(id)));
-        } else if !named {
+            named = true;
+            let refs = self.refs.values().map(String::as_str);
+            let each = refs.chain(["HEAD"]).filter_map(|r| self.commit_of(r));
+            tips.extend(each);
+        }
+        if !named {
             tips.push(self.commit_of("HEAD")?);
         }
         if w.has("--no-walk") {

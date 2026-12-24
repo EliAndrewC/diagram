@@ -3,13 +3,13 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{engine_modules, holder, is_engine_task, refusal, task_lines};
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 const HELD: &str = "# F\n\n**Status**: Filed; ON HOLD from 2026-10-24\nuntil feature 9003 closes\n\n**Affects**: tooling\n";
 
 #[test]
 fn the_engine_s_module_names_are_read_from_the_tree() {
-    let dir = repo("modules");
+    let dir = held_repo("modules");
     let tree = root_of(&dir);
     put(&tree, "l7r/diagram/knots.py", "");
     put(&tree, "l7r/diagram/__init__.py", "");
@@ -32,7 +32,7 @@ fn the_engine_s_module_names_are_read_from_the_tree() {
 
 #[test]
 fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
-    let dir = repo("lines");
+    let dir = held_repo("lines");
     let d = root_of(&dir).join("specs/9001-x");
     put(&d, "tasks.md", "- [ ] T01 a\n  one\n\ttwo\n  - [ ] sub\n- [ ] T02 b\n   - [x] T02 again\n- [ ] T03 c\nafter\n- [ ] T03 d\n");
     assert_eq!(task_lines(&d, "T01").unwrap(), "- [ ] T01 a\n  one\n\ttwo");
@@ -45,7 +45,7 @@ fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
 
 #[test]
 fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
-    let dir = repo("engine");
+    let dir = held_repo("engine");
     let tree = root_of(&dir);
     put(&tree, "l7r/diagram/knots.py", "");
     let d = tree.join("specs/9001-x");
@@ -72,7 +72,7 @@ fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
 
 #[test]
 fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
-    let dir = repo("hold");
+    let dir = held_repo("hold");
     let tree = root_of(&dir);
     let d = tree.join("specs/9001-x");
     let ask = |task: &str, ok: &str| refusal(&tree, &d, task, None, ok).unwrap();

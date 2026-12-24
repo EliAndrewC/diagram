@@ -6,7 +6,7 @@ use super::super::history_gaps::{cut, LINE_SHOWN};
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, held as repo, put};
 
 const GUARD: &str = "rust/guard/src/guards/some_hooks.rs";
 

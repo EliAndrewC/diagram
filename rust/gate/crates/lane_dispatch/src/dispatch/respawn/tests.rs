@@ -3,24 +3,24 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::iso;
-use l7r_base::tempdir::TempDir;
 use l7r_lane::{handover, respawn, tiers};
 use serde_json::{json, Value};
 
 use super::{look, sweep, Ask};
+use crate::dispatch::stand::{self, Stand};
 
 // 2026-12-19T19:00:00Z
 const NOW: f64 = 1_797_706_800.0;
 
 // A clone, its session's home and a stand-in `claude` that answers `2.1.353` and writes each respawn's words beside it.
 struct World {
-    dir: TempDir,
+    dir: Stand,
     common: PathBuf,
 }
 
 impl World {
     fn new(tag: &str) -> Self {
-        let dir = TempDir::new(tag);
+        let dir = stand::dir(tag);
         let common = dir.path().join("c/.git");
         std::fs::create_dir_all(&common).unwrap();
         std::fs::create_dir_all(dir.path().join("proc")).unwrap();
@@ -45,10 +45,10 @@ impl World {
 
     fn claude(&self, version: &str, code: i32) {
         let text = format!(
-            "#!/bin/sh\n[ \"$1\" = --version ] && {{ echo '{version}'; exit 0; }}\necho \"$* ${{CLAUDE_JOB_DIR-unset}}\" >> {}\necho 'no such job' >&2\nexit {code}\n",
+            "#!/bin/sh\ncase \"$1\" in --version) echo '{version}'; exit 0;; esac\necho \"$* ${{CLAUDE_JOB_DIR-unset}}\" >> {}\necho 'no such job' >&2\nexit {code}\n",
             self.at("ran").display()
         );
-        l7r_gate_core::write_executable(&self.at("claude"), &text);
+        stand::script(&self.at("claude"), &text);
     }
 
     fn state(&self, job: &str, state: &Value) {

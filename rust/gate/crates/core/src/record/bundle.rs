@@ -251,10 +251,11 @@ pub fn hit(pattern: &fancy_regex::Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-// Today's date as `YYYY-MM-DD`, in the local zone: `date(1)` is asked because the standard library knows no time zone.
+// Today's date as `YYYY-MM-DD`, in the local zone: `date(1)` is asked because the standard library knows no time zone,
+// through `l7r_base::spawn`, so that a test can say the day.
 #[must_use]
 pub fn today() -> String {
-    let done = std::process::Command::new("date").arg("+%F").output();
+    let done = l7r_base::spawn::output(std::process::Command::new("date").arg("+%F"));
     done.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }

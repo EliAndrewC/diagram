@@ -1,0 +1,18 @@
+source	case	count
+guard-log	blocked/decide-first	1
+guard-log	blocked/dispatch-dropped	115
+guard-log	blocked/review-gate-red	1
+guard-log	blocked/review-prerequisites-unmet	1
+guard-log	blocked/review-without-gate	1
+guard-log	escaped/decide-ok	4
+guard-log	escaped/gate-red-ok	1
+guard-log	escaped/pair-ok-review	1
+guard-log	escaped/review-prereq-ok	3
+guard-log	permitted/gate-as-typed	20
+guard-log	permitted/review-dispatched	1
+guard-log	refused/step-back-due	2
+review-verdicts	NEEDS-WORK/gate green	8
+review-verdicts	PASS/gate green	80
+review-trees	green	18
+review-trees	red	16
+review-trees	running	2

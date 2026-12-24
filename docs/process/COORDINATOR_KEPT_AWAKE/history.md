@@ -8,6 +8,24 @@
 - **Rejected**: whenever off: a tree just brought up to date would be said each hour, with nothing left to do about it.
 - **Reopens**: old code found running before the watchdog says it, or a finding over a tree its owner was at work in.
 
+## The watchdog off and nobody woken: its own guard (2026-12-24, the GM's ask of about 10:10 AM ET, in no task; the commit that adds this entry)
+
+- **Weighed**: a service of the container, against the stall watchdog waking the session, against a second waiter of the session's
+  own hooks.
+- **Rejected**: a service: PID 1 is `tini`, with no service manager and no cron. The stall watchdog: it outlives the sessions, but
+  has no way to begin a turn in one, and its owed line waits for the next prompt.
+- **Taken**: `watchdog_guarded`.
+- **Weighed**: the 3 minutes counted from any end of the watchdog, against after a wake from the session's last write.
+- **Rejected**: from any end: of 569 gaps between a wake and the next start in the week to 2026-12-24, 109 passed 3 minutes and
+  18 passed 10, each a turn whose end starts it.
+- **Weighed**: a stop quiet until it is lifted, against quiet for a time it names.
+- **Rejected**: until lifted: the stop of 2026-12-24 was that.
+- **Weighed**: a restart as a stop and a start in one recipe, against the running watchdog replacing itself.
+- **Rejected**: the recipe: a watchdog it started would wake no session, since a session is woken by what its own hook or
+  background command waits on.
+- **Reopens**: the watchdog down past 3 minutes with no line of the guard's, or lines said over a turn at work in the span of more
+  than 5% of the last 50 landed tasks (GUESS; a bound, each such line taken as a task).
+
 ## The status line's faults: left to the GM's eye, or judged by the watchdog (2026-12-23, 511 T21)
 
 - **Weighed**: the watchdog's findings as they stood, against the line's own fields judged beside them.

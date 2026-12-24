@@ -1,15 +1,38 @@
-# REVIEW_ONE_UNIT_PER_DISPATCH: history
+## One map to an agent (2026-09-14, 248 T02, T03)
 
-Append-only: one dated entry a change.
+- **Weighed**: how to hold a rule the reviewer's contract already stated (248 request.md; 248 research R1, R3): refuse the wrong dispatch
+  before it starts, hand over the right one, or force the calls into one message.
+- **Rejected**: an escape, as other guards have (248 D1): no case wants several maps in one agent.
+- **Rejected**: counting the owed maps alone (248 D2): a legacy map or a spot check would pass in the shape the GM named.
+- **Rejected**: counting by bare names alone, or by snapshot folders alone (248 D2, 248 research R5): the first refuses a neighbor
+  named for context, the second passes several maps named in prose.
+- **Rejected**: refusing a serialized dispatch (248 D4): it is known only when the agents have run.
+- **Taken**: `one_unit_each`, `units_counted`, `prompt_per_unit`, `sent_together` and `span_recorded`; the reasons are in why.md.
+- **Measurements**: one settlement-review over four maps ran 655 s (observed 2026-09-14, 248 research R1).
+  - `measurements/results/2026-12-24T16-45-04Z/`: 0 refusals and 0 serialized spans in 30 days, over 1 dispatch.
+- **Reopens**: refusals of `one_unit_each`, or `reviews-serialized` records, above 5 of the last 50 landed tasks (10%, a GUESS, an upper
+  bound: each taken as a task of its own).
 
-## 2026-12-07
+## A turn held until every owed map was dispatched (2026-09-14, 248 T04; withdrawn 2026-10-12, 383 T05)
 
-Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "the gate and the independent settlement-review run TOGETHER,". Cited by `rust/guard/src/guards/pair_hooks.rs`.
+- **Weighed**: whether a turn may end with an owed map's review not sent (248 FR-003), and later whether the review lookup should run
+  at each gate's start and turn's end at all (383 request.md, the GM's question on the lookup).
+- **Rejected**: keeping the hold: it compared the work with main long before it was ready to land (383 FR-003).
+- **Taken**: no hold. The lookup is asked at landing, at the hourly checkpoint, at a dispatch and by `make verify` (383 D5), so
+  `sent_together` rests on the prompt files and the words that go with them.
+- **Reopens**: an owed review found unsent at the push in more than 5 of the last 50 landed tasks (10%, a GUESS).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## A unit, not a map (2026-10-01, 294 T05)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 8 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-8: sorted: pair_hooks.rs cites six; the row covers five of them, not PORT_DEFERRED_REVIEWS_RECORDED, and its decide-first rule is CHECKS_DECIDE_THEN_FREEZE, cited by pair_hooks/review.rs.
+- **Weighed**: what one agent is given once the whole-map review became five checks, each on its occasion (294 D4, E1).
+- **Rejected**: one map to an agent, as before: a map can owe a check for each new element, and the glyph check judges one element.
+- **Taken**: `one_unit_each`, `units_counted` and `prompt_per_unit` read a unit, a check and its subject, for all five agents.
+- **Reopens**: a check whose subject one agent cannot judge without another unit's.
 
-| guard | what it does | escape |
-|---|---|---|
-| the pair-hooks guard (`rust/guard/src/guards/pair_hooks.rs`) + `l7r-gate reviews` (`rust/gate/crates/reviews/src/reviews/`, 449 T89) | the review checks a delta owes (its occasions) dispatched on a green gate, one unit per agent, two rounds per unit - past them the round arbiter rules (feature 375); none before the active task's decisions carry a verdict (decide first); a `glyph-check` only when DUE - on the feature's hour, every owed glyph unit together, or at landing (375 amendment 9, the GM 2026-10-12); never asked at a gate's start or a turn's end - the feature's HOURLY CHECKPOINT holds `make tick` until `make step-back`'s round-arbiter ruling is recorded and every owed unit dispatched, no escape (feature 383); SUSPENDED by the GM 2026-10-21 while `docs/settings/step-back.json` reads `off` (`make step-back-off` / `step-back-on REASON=`, feature 405 T43): the hour then comes due for nothing and its units at the landing | `PAIR_OK` (never on a RED paired gate, whose verdict `reviews prereq verdict` records NOT-REVIEWABLE: that dispatch is refused naming `make review-paired-gate UNIT=<unit>` and `make verify T=<task(s)>` (451 T164), escaped only by `GATE_RED_OK`; the 449 arbiter's fix on round:building-review\|building-review--county-magistracy-example@3, after two reviews of 687 s and 558 s were thrown away so on 2026-11-22), `DECIDE_OK`, `ARBITER_OK`, `GLYPH_DUE_OK`, `GATE_RED_OK` |
+## Two places where the code does less (2026-12-24, 524 T50)
+
+- **Weighed**: whether the card takes the code's behavior or the decision where they differ: the count by maps where a prompt has no
+  `UNIT:` line, and the line `make verify` prints.
+- **Rejected**: the code's behavior: no ruling chose either, and both let units be reviewed one after another.
+- **Taken**: `one_unit_each` and `sent_together` as decided. The faults are filed as 524 T81 (the count) and 524 T80 (the line).
+- **Reopens**: a ruling that a check may take several elements of one map in one agent.

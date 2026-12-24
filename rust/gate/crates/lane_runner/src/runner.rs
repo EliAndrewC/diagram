@@ -161,10 +161,11 @@ fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     exec_command(words, fd).exec()
 }
 
-// [`exec_words`]'s command. The caller's builder settings are taken off here as they are at the spawn, in case the runner was
-// started with them.
+// [`exec_words`]'s command. The caller's words and builder settings are taken off here as they are at the spawn, in case the
+// runner was started with them.
 fn exec_command(words: &[String], fd: i32) -> std::process::Command {
     let mut c = std::process::Command::new(&words[0]);
+    ask::no_caller_words(&mut c);
     c.args(&words[1..])
         .env(LOCK_FD, fd.to_string())
         .env(TOOLS, "1")
@@ -179,7 +180,7 @@ pub type Exec = fn(&Path, &Path, i32) -> std::io::Error;
 
 // The runner's spawn: `launcher` with `words`, from the common directory that ends them, its standard streams `/dev/null`. A runner
 // that a hand-in starts would keep `make builder-done`'s variables for its whole life, and `T` and `F` would reach the `make land`
-// it runs, so [`ask::STRIPPED`] and the caller's builder settings are taken off.
+// it runs, so [`ask::no_caller_words`] and the caller's builder settings are taken off.
 fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     let mut c = std::process::Command::new(launcher);
     c.args(words)
@@ -187,9 +188,7 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    for k in ask::STRIPPED {
-        c.env_remove(k);
-    }
+    ask::no_caller_words(&mut c);
     ask::no_builder_settings(&mut c);
     // The launcher is to run the tools' build, not the tree's own ([`TOOLS`]). It is set after the variables above are taken off.
     c.env(TOOLS, "1");

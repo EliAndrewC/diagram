@@ -83,13 +83,8 @@ pub(super) fn lane(dir: &Path, count: usize) -> Slots {
     }
 }
 
-// A world with two wide slots, which a call that finds both held runs without at once (its wait a `slot-wait` line, code 1), and
-// a lane one wide.
-pub(super) fn lane_world(root: &Path, body: &str, dir: &Path) -> Held<World> {
-    in_lane(world_with(root, body), dir)
-}
-
-// `lane_world`, its cargo a function.
+// A world whose cargo is the function `cargo`, with two wide slots, which a call that finds both held runs without at once (its wait a
+// `slot-wait` line, code 1), and a lane one wide.
 pub(super) fn lane_of(
     root: &Path,
     cargo: impl Fn(&Call) -> Ran + Send + Sync + 'static,

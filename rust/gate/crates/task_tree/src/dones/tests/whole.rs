@@ -8,10 +8,11 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
-use crate::world::{common_of, env, layout_world, words};
+use crate::told::{layout_world, Told};
+use crate::world::{common_of, env, words};
 
 // The fixture's coordinator's tree in the new layout, `*.profraw` ignored, its environment, and the tree `tasks` took.
-pub(super) fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
+pub(super) fn held(tag: &str, tasks: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     let e = env(&dir);

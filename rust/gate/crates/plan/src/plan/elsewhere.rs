@@ -9,11 +9,12 @@ use std::process::Command;
 // Every tree `git worktree list` names from `root`, `root` itself and a tool's own trees left out.
 pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
     let here = std::fs::canonicalize(root).ok();
-    let listed = Command::new("git")
+    let mut asked = Command::new("git");
+    asked
         .arg("-C")
         .arg(root)
-        .args(["worktree", "list", "--porcelain"])
-        .output()
+        .args(["worktree", "list", "--porcelain"]);
+    let listed = l7r_base::spawn::output(&mut asked)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     listed

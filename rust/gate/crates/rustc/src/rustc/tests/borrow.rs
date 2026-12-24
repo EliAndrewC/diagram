@@ -12,7 +12,7 @@ use std::time::Duration;
 use super::pool::comes_to;
 use super::slot::{quick, quiet};
 use crate::checks::scratch;
-use crate::rustc::slot::pool::{Broker, Pool, Wait};
+use crate::rustc::slot::pool::{locked, Broker, Pool, Wait, LOCK_EX, LOCK_NB, LOCK_SH};
 use crate::rustc::slot::ticket::Ticket;
 use crate::rustc::slot::{take, Slots};
 
@@ -245,8 +245,8 @@ fn asks_more(dir: &Path) -> bool {
         .read(true)
         .write(true)
         .open(dir.join("token-want-more"));
-    // SAFETY: flock(2) on a descriptor this process holds open touches no memory; 6 is LOCK_EX | LOCK_NB, let go as the file closes
-    mark.is_ok_and(|f| unsafe { flock(f.as_raw_fd(), 6) } != 0)
+    // let go as the file closes
+    mark.is_ok_and(|f| !locked(&f, LOCK_EX | LOCK_NB))
 }
 
 // Two long builds and a critical one in `dir`, every token held: the critical on its first alone, the first long grown by five.
@@ -300,10 +300,6 @@ fn a_critical_build_that_leaves_its_offer_unread_lets_the_long_ones_grow() {
     }));
 }
 
-extern "C" {
-    fn flock(fd: i32, operation: i32) -> i32;
-}
-
 // A builder's gate build's mark `name` as `build-slot.sh` holds it: a shared lock on the file beside the tokens, held while
 // the file returned is.
 fn gate_mark(dir: &Path, name: &str) -> File {
@@ -314,8 +310,7 @@ fn gate_mark(dir: &Path, name: &str) -> File {
         .truncate(false)
         .open(dir.join(name))
         .unwrap();
-    // SAFETY: flock(2) on a descriptor this process holds open touches no memory; 1 is LOCK_SH
-    assert_eq!(unsafe { flock(file.as_raw_fd(), 1) }, 0);
+    assert!(locked(&file, LOCK_SH));
     file
 }
 

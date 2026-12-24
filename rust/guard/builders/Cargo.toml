@@ -16,6 +16,7 @@ reads = ["Makefile", "scripts/", ".claude/settings.json"]
 readers = [
   "guards::builder_confine_hooks::tests::light::the_list_is_the_makefile_s",
   "guards::last_run_hooks::tests::",
+  "guards::pool_idle_hooks::watchdog_guard::tests::a_session_s_start_and_each_stop_run_it_with_async_rewake",
   "guards::pool_idle_hooks::autostart::tests::a_session_start_entry_runs_it_with_async_rewake",
   "guards::pool_idle_hooks::autostart::tests::a_stop_entry_restarts_the_watchdog_after_its_wake",
 ]

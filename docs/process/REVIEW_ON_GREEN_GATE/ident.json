@@ -1,7 +1,61 @@
 {
   "label": "RULED",
+  "summary": "A review check starts only on a green gate for the content it reviews",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/pair_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a verdict is recorded NOT-REVIEWABLE for a red gate (<common git dir>/review-verdicts/)"
+    },
+    {
+      "kind": "event",
+      "case": "a dispatch is refused on a gate that was green for its content, or PAIR_OK or GATE_RED_OK is used, as make guard-log GUARD=pair shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a review's dispatch with no green gate; pair_hooks.rs lets the gate run as typed"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/gates/review-tree.sh, make verify's, runs the gate and takes the snapshots at one commit"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/prereq.rs reads the paired gate and records a verdict beside a red one NOT-REVIEWABLE"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs refuses a review check's agent file that no longer reads the gate first and again before the verdict"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's pair rows by rule, the verdict records by the gate each was written beside, and the review tree's gate records by state, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "why": "the review prerequisites, findings, figures and content keys, which no decision's card names yet, and a verdict carried to its sheet, REVIEW_OWED_ON_OCCASION's; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
+      "why": "plumbing: how a snapshot's record is read, whether it is whole, and which git directory holds it; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
+      "why": "plumbing: the pairing state's file, the clock, the engine key's cache, and the count of rounds, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "why": "the pair guard's other rules: the step-back, the plan's decisions, one unit an agent, the glyph hour, the round cap, a dropped dispatch, and the review prerequisites; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "tests/hooks/test-pair-hooks.sh",
+      "why": "the pair guard's other rules: one unit an agent, the glyph hour, the round cap, the step-back, a dropped dispatch, and the review prerequisites; asserts no rule of this card but those its tests name"
+    }
+  ]
 }

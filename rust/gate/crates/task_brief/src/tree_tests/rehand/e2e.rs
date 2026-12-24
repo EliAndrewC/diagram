@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use super::plain_in;
+use crate::builder_done::Words;
 use crate::builder_tree::Env;
 use crate::world::{common_of, layout_world, pool_of, staged, words};
 
@@ -71,7 +72,9 @@ fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
     });
     assert!(briefed, "{log}");
     // the first builder's own command is refused, never the next fix-up's tree handed in
-    let found = |cwd: &Path| crate::builder_done::found(&words(&["T01", "9001"]), cwd, "x", "");
+    let found = |cwd: &Path| {
+        crate::builder_done::found(&words(&["T01", "9001"]), cwd, Words::plain("x", ""))
+    };
     let no = found(&tree).err().unwrap().stderr;
     assert!(no.contains("NOTHING IS OWED"), "{no}");
     assert_eq!(found(&second).ok().unwrap().tree(), second);

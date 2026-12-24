@@ -70,6 +70,7 @@ presented with an overwhelming amount of third party sources."* Who the record i
   record's site, `research/site/q/<heading id>.html`. With none to list the tab is hidden.
 - No line introduces the list (the GM: *"the links are self-explanatory"*), and none names the record's files (the GM: *"I don't think we
   need lines like [that] on our main modal"*).
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 - A question's heading id is also the slug of its file's name, so renaming a heading moves the file and the link: `make fragment-move`
   does it with every pointer.
 - A page shows a question that cannot be found as nothing at all, with no error. `l7r-gate check entry-headings` refuses it at the push; after

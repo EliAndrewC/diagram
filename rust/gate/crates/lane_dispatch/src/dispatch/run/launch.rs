@@ -21,6 +21,7 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use l7r_gate_task_base::run_held;
 use l7r_lane::lane_wake::agent;
 
 use super::super::alone::Unstarted;
@@ -173,9 +174,7 @@ pub fn release(
         .stdin(Stdio::null())
         .env_remove(agent::ENV)
         .process_group(0);
-    for k in crate::ask::STRIPPED {
-        c.env_remove(k);
-    }
+    crate::ask::no_caller_words(&mut c);
     let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     if out.status.success() {
         return Ok(());
@@ -192,4 +191,19 @@ pub fn release(
         .next_back()
         .unwrap_or("no output")
         .to_owned())
+}
+
+// The seconds a look waits for a task's briefing lock, from the runner's environment; unset, `run_held::BRIEFING_WAIT_S`.
+pub(super) const BRIEFING_KNOB: &str = "LANE_BRIEFING_WAIT_S";
+
+// The briefing lock of the task `name` (`run_held`), taken by this process for `command` within [`BRIEFING_KNOB`]'s wait.
+pub(super) fn briefing(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    name: &str,
+    command: &str,
+) -> run_held::Briefing {
+    let wait = crate::locks::knob(env, BRIEFING_KNOB, run_held::BRIEFING_WAIT_S)
+        .unwrap_or(run_held::BRIEFING_WAIT_S);
+    run_held::briefing_within(common, name, (std::process::id(), command), wait)
 }

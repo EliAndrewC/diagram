@@ -6,21 +6,29 @@ use super::*;
 use crate::rustc::times::{test_times, BAR, CALIBRATE, END_TO_END};
 
 // A fake cargo whose `--no-run` build names one test binary, `<target>/a-lib`, and fails for a crate whose manifest says `broken`.
-const ONE_BINARY: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done
-case "$1 $2" in
-  "test --no-run") if grep -q broken "$m"; then echo 'error: could not compile' >&2; exit 101; fi
-    echo '{"executable":"'"$d/a-lib"'","target":{"kind":["lib"],"name":"a"},"profile":{"test":true}}';;
-esac
-exit 0"#;
+fn one_binary(c: &fakes::Call) -> Ran {
+    if !c.opens("test --no-run") {
+        return fakes::says(0, "");
+    }
+    let manifest = std::fs::read_to_string(c.words.last().unwrap()).unwrap();
+    if manifest.contains("broken") {
+        return fakes::errs(101, "error: could not compile\n");
+    }
+    fakes::says(0, &fakes::names(c, "a-lib", "lib"))
+}
 
 // The stand-in binary: three tests and a benchmark listed; a run notes its test and its TMPDIR, and `m::broken` fails.
-const BINARY: &str = r#"#!/bin/sh
-d="${0%/*}"
-if [ "$1" = --list ]; then printf 'm::fast: test\nm::whole_run: test\nm::broken: test\nbench_it: benchmark\n'; exit 0; fi
-echo "run $2 $TMPDIR $CARGO_PKG_NAME" >> "$d/runs"
-[ "$2" = m::broken ] && exit 1
-exit 0
-"#;
+fn binary(c: &fakes::Call) -> Ran {
+    if c.words[0] == "--list" {
+        return fakes::says(
+            0,
+            "m::fast: test\nm::whole_run: test\nm::broken: test\nbench_it: benchmark\n",
+        );
+    }
+    let (test, tmp, krate) = (&c.words[1], c.var("TMPDIR"), c.var("CARGO_PKG_NAME"));
+    fakes::noted(c.beside, "runs", &format!("run {test} {tmp} {krate}"));
+    fakes::says(i32::from(test == "m::broken"), "")
+}
 
 fn timed_world() -> (TempDir, Held<World>) {
     let (root, a, _) = two_crates();
@@ -30,8 +38,8 @@ fn timed_world() -> (TempDir, Held<World>) {
         format!("//! x\n#[test]\nfn fast() {{}}\n// {END_TO_END} the real command.\n#[test]\nfn whole_run() {{}}\n"),
     )
     .unwrap();
-    let world = world_with(&root, ONE_BINARY);
-    crate::write_executable(&world.target.join("a-lib"), BINARY);
+    let world = fakes::world_of(&root, one_binary);
+    fakes::give(&world.target.join("a-lib"), binary);
     (root, world)
 }
 
@@ -122,13 +130,18 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
 }
 
 // On the tmpfs, each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a test well under
-// the bar stays under it.
+// the bar stays under it. The wrap is a stand-in that takes a millisecond, longer than the tests, so each time taken off would go below;
+// the real one is run in `tmpfs.rs`.
 #[test]
 fn on_the_tmpfs_the_wrap_s_own_cost_is_said_and_taken_off_each_time() {
     let (_root, world) = timed_world();
     let tmpfs = crate::rustc::tmpfs::Tmpfs::probed_by("unshare");
+    tmpfs.probed.set(None).unwrap();
+    fakes::give(Path::new("true"), |_| {
+        std::thread::sleep(std::time::Duration::from_millis(1));
+        fakes::says(0, "")
+    });
     let world = world.map(|w| World { tmpfs, ..w });
-    assert!(world.tmpfs.on(), "{:?}", world.tmpfs.probed.get());
     let done = test_times(&world, &["rust/a".to_owned()], 1000.0, 1);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(runs(&world).len(), 3);

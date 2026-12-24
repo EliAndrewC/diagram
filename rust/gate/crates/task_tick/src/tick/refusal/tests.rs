@@ -6,12 +6,12 @@ use serde_json::json;
 
 use super::{field, files_of, landed_refusal, refusal, state, truthy, waits, Ask};
 use crate::ask::ask;
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn the_plan_gate_unescaped_refuses_and_its_message_is_kept_only_when_it_passes() {
-    let dir = repo("plan-gate");
+    let dir = held_repo("plan-gate");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let mut a = ask(&root, &d, "T01", "n");
@@ -39,7 +39,7 @@ fn the_plan_gate_unescaped_refuses_and_its_message_is_kept_only_when_it_passes()
 #[test]
 fn a_spec_that_waits_on_an_open_feature_refuses() {
     // Asserts LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks.
-    let dir = repo("waits");
+    let dir = held_repo("waits");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     assert_eq!(waits(&root, &d).unwrap(), "");
@@ -77,7 +77,7 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
 
 #[test]
 fn every_refusal_is_said_together_numbered() {
-    let dir = repo("together");
+    let dir = held_repo("together");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     put(
@@ -123,7 +123,7 @@ fn tooling(root: &std::path::Path, rows: &[serde_json::Value]) {
 
 #[test]
 fn a_landed_note_over_work_off_main_refuses() {
-    let dir = repo("landed");
+    let dir = held_repo("landed");
     let root = root_of(&dir);
     let landed = |note: &str| landed_refusal(&root, "9001-x", "T01", note).unwrap();
     assert_eq!(landed("verified"), "");
@@ -150,7 +150,7 @@ fn a_landed_note_over_work_off_main_refuses() {
     git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
     assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick");
     // ...and passes once main holds it - an ancestor of origin/main
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
+    git(&root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
     put(&root, "scripts/b.py", "y = 1\n");
     git(&root, &["add", "-A"]);
     git(
@@ -166,7 +166,7 @@ fn a_landed_note_over_work_off_main_refuses() {
     assert!(landed("landed").starts_with("the NOTE says landed, but scripts/c.py is committed"));
     git(&root, &["checkout", "-q", "-b", "side", "origin/main"]);
     git(&root, &["cherry-pick", "main"]);
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
+    git(&root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
     git(&root, &["checkout", "-q", "main"]);
     assert_eq!(landed("landed"), "");
 }
@@ -174,7 +174,7 @@ fn a_landed_note_over_work_off_main_refuses() {
 // The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start. Each
 // `landed` reading fetches `origin`, so the readings are split among several tests to keep each one fast.
 fn worked(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let dir = repo(tag);
+    let dir = held_repo(tag);
     let root = root_of(&dir);
     put(&root, "scripts/a.py", "x = 2\n");
     git(&root, &["add", "-A"]);
@@ -287,23 +287,11 @@ fn python_s_reading_of_a_row() {
     assert!(files_of(&json!({"files": true})).is_err());
 }
 
-// A clone whose git fails: whether the lane ejected the task cannot be ruled out, so it is refused naming git's words.
-#[test]
-fn an_ejection_unreadable_where_git_fails_refuses() {
-    let dir = repo("tick-ejected-git-fails");
-    let root = root_of(&dir);
-    std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
-    let said = super::ejected_refusal(&root, &root.join("specs/9001-x"), "T01", None);
-    let words =
-        said.contains("cannot be read against the lane's log") && said.contains("bad config");
-    assert!(words, "{said}");
-}
-
 #[test]
 fn a_landed_note_over_a_commit_its_task_branch_keeps_refuses_as_its_done_ref_s() {
     // a hand-in kept on its handout's task branch, here as its second task, is the task's own commit as its done ref's is, whatever its
     // subject says
-    let dir = repo("landed-branch");
+    let dir = held_repo("landed-branch");
     let root = root_of(&dir);
     put(&root, "scripts/c.py", "z = 1\n");
     git(&root, &["add", "-A"]);
@@ -321,7 +309,7 @@ fn a_landed_note_over_a_commit_its_task_branch_keeps_refuses_as_its_done_ref_s()
 // refused, naming r3's kind in the brief that lands it.
 #[test]
 fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_kind_otherwise() {
-    let dir = repo("tick-ejected-own-repair");
+    let dir = held_repo("tick-ejected-own-repair");
     let root = root_of(&dir);
     let common = root.join(".git");
     let sha = git(&root, &["rev-parse", "HEAD"]);

@@ -1,7 +1,8 @@
 // The lint fix's own rewrites: clippy has no machine fix for `format_push_string` and `format_collect`, so the call itself rewrites the
 // sites the strict lint names to a `write!` into the String, then formats and lints again.
 
-use super::{calls, dispatch, two_crates, world_with};
+use super::fakes::{errs, says, world_of, Call};
+use super::{calls, dispatch, two_crates, Ran};
 use crate::rustc::lint::rewrite::{file, rewrite, rewritten, sites, Site};
 
 fn words(w: &[&str]) -> Vec<String> {
@@ -16,15 +17,19 @@ fn said(lint: &str, at: &str) -> String {
 }
 
 // A fake cargo whose strict lint of `rust/a` names `diagnostics` while its lib still holds `held`, and passes once it does not.
-fn linting(root: &std::path::Path, held: &str, diagnostics: &str) -> String {
-    let lib = root.join("rust/a/src/lib.rs");
-    let said = root.join("said");
-    std::fs::write(&said, diagnostics).unwrap();
-    format!(
-        "case \"$*\" in clippy*json*/rust/a/*) grep -qF '{held}' '{}' && {{ cat '{}' >&2; exit 101; }};; esac\nexit 0",
-        lib.display(),
-        said.display()
-    )
+fn linting(
+    root: &std::path::Path,
+    held: &'static str,
+    diagnostics: &str,
+) -> impl Fn(&Call) -> Ran + Send + Sync {
+    let (root, said) = (root.to_path_buf(), diagnostics.to_owned());
+    move |c| {
+        if c.is("clippy", &["json", "/rust/a/"]) && lib(&root).contains(held) {
+            errs(101, &said)
+        } else {
+            says(0, "")
+        }
+    }
 }
 
 fn lib(root: &std::path::Path) -> String {
@@ -39,7 +44,7 @@ fn a_format_push_string_the_strict_lint_names_is_rewritten_to_write_and_the_crat
     std::fs::write(root.join("rust/a/src/lib.rs"), PUSHED).unwrap();
     let diagnostics = said("format_push_string", "a/src/lib.rs:4:5")
         + &said("format_push_string", "a/src/lib.rs:5:5");
-    let world = world_with(&root, &linting(&root, "push_str(&format!", &diagnostics));
+    let world = world_of(&root, linting(&root, "push_str(&format!", &diagnostics));
     let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(
@@ -64,7 +69,7 @@ fn a_format_collect_the_strict_lint_names_is_rewritten_to_a_fold_with_write() {
     std::fs::write(root.join("rust/a/src/lib.rs"), COLLECTED).unwrap();
     let diagnostics =
         said("format_collect", "a/src/lib.rs:4:21") + &said("format_collect", "a/src/lib.rs:8:10");
-    let world = world_with(&root, &linting(&root, "format!", &diagnostics));
+    let world = world_of(&root, linting(&root, "format!", &diagnostics));
     let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(
@@ -78,19 +83,22 @@ fn a_rewrite_whose_format_or_lint_breaks_is_put_back_and_the_first_red_stands() 
     let diagnostics = said("format_push_string", "a/src/lib.rs:4:5");
     // the format after the rewrite fails, then the lint after it names a compiler error: each time the rewrite is undone
     let broke = [
-        "*fmt*) grep -qF 'let _ =' LIB && exit 1;;",
-        "clippy*json*/rust/a/*) grep -qF 'let _ =' LIB && { echo 'error[E0599]: no method' >&2; exit 101; }; \
-         grep -qF 'push_str(&format!' LIB && { cat SAID >&2; exit 101; };;",
+        ("fmt", "", 1, ""),
+        ("clippy", "json", 101, "error[E0599]: no method\n"),
     ];
-    for then in broke {
+    for (with, part, code, err) in broke {
         let (root, ..) = two_crates();
         std::fs::write(root.join("rust/a/src/lib.rs"), PUSHED).unwrap();
-        let body = linting(&root, "push_str(&format!", &diagnostics);
-        let then = then
-            .replace("LIB", &root.join("rust/a/src/lib.rs").display().to_string())
-            .replace("SAID", &root.join("said").display().to_string());
-        let body = body.replacen("case \"$*\" in ", &format!("case \"$*\" in {then} "), 1);
-        let world = world_with(&root, &body);
+        let (at, lint) = (
+            root.to_path_buf(),
+            linting(&root, "push_str(&format!", &diagnostics),
+        );
+        let world = world_of(&root, move |c| {
+            if c.is(with, &[part, "/rust/a/"]) && lib(&at).contains("let _ =") {
+                return errs(code, err);
+            }
+            lint(c)
+        });
         let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
         assert_eq!(done.code, 1);
         assert!(
@@ -117,7 +125,7 @@ fn a_red_with_no_site_to_rewrite_or_a_broken_build_is_left_to_the_builder() {
     ] {
         let (root, ..) = two_crates();
         std::fs::write(root.join("rust/a/src/lib.rs"), PUSHED).unwrap();
-        let world = world_with(&root, &linting(&root, held, &diagnostics));
+        let world = world_of(&root, linting(&root, held, &diagnostics));
         let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
         assert_eq!(done.code, 1);
         assert_eq!(lib(&root), PUSHED);

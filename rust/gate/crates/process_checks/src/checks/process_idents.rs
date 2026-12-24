@@ -64,6 +64,7 @@ mod rewrite;
 mod rules;
 mod settings;
 mod specs_alone;
+mod streamed;
 mod summary;
 mod tested;
 mod untested;

@@ -13,6 +13,7 @@ use l7r_lane::tiers::{set, LANE_DISPATCH};
 use super::{moves_named, repo, run_list, BY};
 use crate::dispatch::builder::{owe, send, CLAIMED};
 use crate::dispatch::run::{next, DISPATCHED, REFUSED};
+use crate::dispatch::stand;
 use crate::dispatch::PROGRAM;
 use crate::log;
 
@@ -30,16 +31,13 @@ fn r530(tree: &Path) -> (String, String) {
 // A stand-in builder that lives until killed, and the environment naming it.
 fn stub(t: &Path) -> String {
     let stub = t.join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
+    stand::script(&stub, "#!/bin/sh\nsleep 30\n");
     stub.to_string_lossy().into_owned()
 }
 
-// Kills the group of the builder the test started itself, by the pid its own spawn returned.
+// Ends the builder `pid`.
 fn kill(pid: u32) {
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
+    stand::end(pid);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -162,12 +160,8 @@ fn a_tree_whose_builder_ended_takes_a_new_one() {
     run_list(&common, &[&name], "2026-12-14T04:03:20Z");
     let fixup = send(&common, &env, ("lane-486", "r530"), &cmd, &[]).unwrap();
     kill(fixup.sent.pid);
-    let proc = Path::new("/proc");
-    assert!(super::within(|| !lives(
-        proc,
-        u64::from(fixup.sent.pid),
-        "lane-486"
-    )));
+    let proc = &crate::dispatch::proc();
+    assert!(!lives(proc, u64::from(fixup.sent.pid), "lane-486"));
     let again = next(&common, &env, "2026-12-15T05:40:00Z", Some((name, cmd)));
     let d = again.last().unwrap();
     if let Some(p) = d["pid"].as_u64() {

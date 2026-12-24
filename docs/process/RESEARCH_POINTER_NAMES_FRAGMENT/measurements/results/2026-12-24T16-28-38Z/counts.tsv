@@ -1,0 +1,12 @@
+figure	count
+findings of the check on the tree	1
+pointers to a question file, tracked files	8023
+pointers to a section, tracked files	1961
+whole batches red by the check, 2026-12-02 to 2026-12-23	21
+  a directory named research that is not the record (check-491, 492, 498 to 501)	6
+  a file name shortened with dots (check-718, 719, 1670)	3
+  a test's made-up question, its place not listed (check-332, 1626, 1672, 3461)	4
+  that made-up question quoted in a plan, a task line or a ruling (check-3476, 3477, 3478, 3486)	4
+  the download list's new directory (check-1924, 1925)	2
+  a session's record naming a page not landed (check-3671, 3672)	2
+  a pointer stranded by a rename	0

@@ -3,14 +3,16 @@
 // an ident first written in the new layout says it replaced none; and where git cannot tell, no bundle is written. These tests
 // catch a conversion judged with no sight of the rules it replaced.
 
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 
 use super::super::review::bundle_text;
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{ident, run, GOOD};
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, held as repo, put};
 
 const HEAD: &str = "## The old decision this directory replaced";
 const NONE: &str = "## No old decision: ";
@@ -84,17 +86,22 @@ fn an_ident_first_written_in_the_new_layout_replaced_no_decision() {
 #[test]
 fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
     let ask = ["--format-bundle", "--idents", "OLD_RULE"];
-    // the object `rev` names, taken out of the store
-    let lose = |root: &Path, rev: &str| {
-        let asked = Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["rev-parse", rev])
-            .output()
-            .unwrap();
-        let sha = String::from_utf8(asked.stdout).unwrap();
-        let (dir, file) = sha.trim().split_at(2);
-        std::fs::remove_file(root.join(".git/objects").join(dir).join(file)).unwrap();
+    // from here on git fails each command holding one of `words`, as it does where an object it needs is gone from the store
+    let lose = |words: &'static [&str]| {
+        let lost = move |cmd: &Command, input: &str| {
+            // a word with a `:` is part of a `<rev>:<path>`, any other a word whole
+            let named = |a: &str, w: &str| a == w || (w.contains(':') && a.contains(w));
+            let holds = |w: &&str| cmd.get_args().any(|a| named(&a.to_string_lossy(), w));
+            if words.iter().any(holds) {
+                return Some(Output {
+                    status: ExitStatus::from_raw(128 << 8),
+                    stdout: Vec::new(),
+                    stderr: b"fatal: bad object\n".to_vec(),
+                });
+            }
+            l7r_held_git::output(cmd, input)
+        };
+        l7r_base::spawn::answering(Some(Rc::new(lost)));
     };
     let refused = |root: &Path, why: &str| {
         let out = run(root, &ask);
@@ -107,17 +114,17 @@ fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
         assert!(said.contains(why), "{said}");
         assert!(!said.contains("Read the bundle"), "{said}");
     };
-    // the history cannot be read: HEAD's own commit is gone
+    // the history cannot be read: HEAD's own commit is gone, for which the real git fails each of these three
     let root = repo("pf-replaced-no-log");
     new_ident(&root, "OLD_RULE");
     commit(&root);
-    lose(&root, "HEAD");
+    lose(&["HEAD:", "log", "rev-list"]);
     refused(&root, "git log failed");
     // the commit that took it out is known, the one before it is gone from the store
     let root = repo("pf-replaced-lost");
     converted(&root);
     commit(&root);
-    lose(&root, &format!("HEAD^:{DIR}/OLD_RULE/decision.md"));
+    lose(&["^:"]);
     refused(&root, "took it out, and git has no text before it");
 }
 

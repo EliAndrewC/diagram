@@ -2,20 +2,9 @@
 // the verb over a scratch repository's delta.
 
 use std::path::Path;
-use std::process::Command;
 
 use super::super::fn_length::{counted, found, functions, run, BAR};
-
-fn git(root: &Path, words: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(words)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {words:?}");
-}
+use super::fakes::{commit, git, held, outside};
 
 // A function named `name` whose body holds `n` lines of code, each followed by a blank line and a comment line clippy does not count.
 fn sized(name: &str, n: usize) -> String {
@@ -115,7 +104,7 @@ fn an_allowance_on_the_function_or_the_file_leaves_it() {
 fn the_verb_judges_the_functions_the_delta_changed() {
     let dir = l7r_base::tempdir::TempDir::new("477-t677-fn-length");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
+    held(&root);
     std::fs::create_dir_all(root.join("rust/c/src")).unwrap();
     std::fs::write(root.join("rust/c/Cargo.toml"), "[package]\nname = \"c\"\n").unwrap();
     // a file of no crate - under a workspace's manifest alone, as `rust/parked/` is - is never judged
@@ -129,8 +118,7 @@ fn the_verb_judges_the_functions_the_delta_changed() {
     // an old long function, standing before the change, and a short one
     let old = format!("{}{}", sized("old_long", BAR + 5), sized("short", 3));
     std::fs::write(root.join("rust/c/src/lib.rs"), &old).unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "base"]);
+    commit(&root, "base");
     git(&root, &["branch", "develop"]);
     let args = ["--base".to_owned(), "develop".to_owned()];
 
@@ -190,6 +178,7 @@ fn the_verb_judges_the_functions_the_delta_changed() {
 
 #[test]
 fn the_verb_names_its_base() {
+    let none = outside();
     for words in [
         &[][..],
         &["--base"],
@@ -206,8 +195,9 @@ fn the_verb_names_its_base() {
             reply.stderr
         );
     }
+    drop(none);
     let dir = l7r_base::tempdir::TempDir::new("477-t677-fn-length-base");
-    git(dir.path(), &["init", "-q", "-b", "main"]);
+    held(dir.path());
     let reply = run(dir.path(), &["--base".to_owned(), "nowhere".to_owned()]);
     assert_eq!(reply.code, 2);
     assert!(

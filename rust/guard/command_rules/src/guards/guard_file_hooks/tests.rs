@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{decide, judge, now_from, permit_reason, read_context, recipe_hazards};
 use l7r_base::session::Session;
-use l7r_base::tool::ask;
+use l7r_base::testkit::git;
 use l7r_hooks::protocol::{Answer, Event};
 
 fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
@@ -19,13 +19,7 @@ fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
         let canon = d.canonicalize().unwrap();
         (d, canon)
     };
-    assert!(ask(
-        std::path::Path::new("/"),
-        "git",
-        &["init", "-q", &d.to_string_lossy()],
-        ""
-    )
-    .ok());
+    git::run(&d.to_string_lossy(), &["init", "-q"]);
     std::fs::write(d.join("Makefile"), "all:\n").unwrap();
     // `CLONE_MAIN` makes this world a project tree. It lies under the temp directory, where a guard file's name would
     // otherwise be scratch and not held.
@@ -181,13 +175,7 @@ fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     let dir = l7r_base::tempdir::TempDir::new("guard-permit");
     std::fs::create_dir_all(dir.join("scripts/hooks")).unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&dir)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    git::run(&dir.to_string_lossy(), &["init", "-q"]);
     let hook = dir.join("scripts/hooks/x-hooks.sh");
     std::fs::write(&hook, "").unwrap();
     let readme = dir.join("notes.md");

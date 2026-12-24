@@ -108,10 +108,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
     let w = World::new("layout-edit");
     let tree = w.clone.clone();
-    super::script(
-        &tree.join("scripts/sync-with-main.sh"),
-        "git merge -q --ff-only refs/remotes/origin/main",
-    );
+    super::sync_merges(&["--ff-only", "refs/remotes/origin/main"]);
     advance(&w);
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(
@@ -197,10 +194,7 @@ fn a_coordinators_tree_behind_develop_is_brought_to_it() {
     let w = World::new("layout-develop");
     let tree = w.clone.clone();
     let develop = developed(&w, &tree);
-    super::script(
-        &tree.join("scripts/sync-with-main.sh"),
-        "git merge -q --ff-only refs/heads/develop",
-    );
+    super::sync_merges(&["--ff-only", "refs/heads/develop"]);
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(
         matches!(&got[..], [Answer::Notice(n)] if n.contains(&format!("clone-sync: {} was a clean clone BEHIND develop", tree.display()))),

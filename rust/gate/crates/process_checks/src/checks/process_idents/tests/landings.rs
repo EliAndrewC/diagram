@@ -4,12 +4,11 @@
 
 use std::fmt::Write as _;
 use std::path::Path;
-use std::process::Command;
 
 use super::super::landed::{args, landed};
 use super::super::{judge, DIR};
 use super::{ident, with};
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, git, held as repo, put};
 
 // One commit of a hand-written log: its day, then each file's diff, `(path, its -/+ lines)`.
 fn block(day: &str, files: &[(&str, &[&str])]) -> String {
@@ -148,13 +147,8 @@ fn landings_are_counted_from_main_s_ticked_boxes() {
 
 // `root`'s HEAD, abbreviated as a measurements.jsonl line's `base` is.
 fn head(root: &Path) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", "--short=10", "HEAD"])
-        .output()
-        .unwrap();
-    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+    let short = ["rev-parse", "--short=10", "HEAD"];
+    git(root, &short).trim().to_owned()
 }
 
 // Catches a re-measure that leaves its trigger owed: a landings trigger counts from its ident's last measurement's base

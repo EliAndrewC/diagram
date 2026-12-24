@@ -19,7 +19,9 @@ pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {
     ask.current_dir(tree);
     // a hook's own git names would read another tree
     ask.env_remove("GIT_DIR").env_remove("GIT_WORK_TREE");
-    let out = ask.output().ok().filter(|o| o.status.success());
+    let out = l7r_gate_core::spawn::output(&mut ask)
+        .ok()
+        .filter(|o| o.status.success());
     let said = out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
     worded(said.unwrap_or_default().trim_end(), open)
 }

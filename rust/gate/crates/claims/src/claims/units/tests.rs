@@ -134,6 +134,7 @@ fn a_unit_is_read_from_json() {
 
 #[test]
 fn the_rust_walk_skips_the_tooling_crates_and_targets_and_keeps_python_order() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
     let root = fixture("claims-units-walk");
     put(&root, "rust/phases/src/a-x/c.rs", "pub fn c() {}\n");
     put(&root, "rust/phases/src/a/b.rs", "pub fn b() {}\n");
@@ -162,6 +163,7 @@ fn the_rust_walk_skips_the_tooling_crates_and_targets_and_keeps_python_order() {
 // tracked from its first commit.
 #[test]
 fn a_new_crate_under_rust_is_walked_with_nothing_declared() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
     let root = crate::checks::scratch("claims-units-new-crate");
     let claimed = "// Research: the reach - NONE: plumbing\npub fn sheet() {}\n";
     put(&root, "rust/mode_a/src/lib.rs", claimed);
@@ -201,6 +203,7 @@ fn a_statement_between_a_doc_and_its_item_ends_the_doc() {
 // an item with no claim of its own inherits.
 #[test]
 fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
     let (errors, units) = rust_units(
         "// The module.\n//\n// Research:\n//     the module - NONE: plumbing\n\n// Research: a's - GUESS: about 3 households\n#[must_use]\nfn a() {}\n\n// a note, a blank line from its item\n\nfn b() {}\n",
         "x.rs",

@@ -5,7 +5,8 @@
 // that says it); then the session's own transcript, `<CLAUDE_CONFIG_DIR, else HOME/.claude>/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl`,
 // its last assistant turn's `message.model` (a builder's dispatch carries the parent session's id, and its model is the session's);
 // else the plain `Claude`, never a model the session may not run. The harness sets no variable that names the model, so the transcript
-// is the one record of it.
+// is the one record of it. The caller hands the environment in, so a test reads no transcript of the session that
+// runs it.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -17,12 +18,25 @@ const MODEL: &str = "L7R_SESSION_MODEL";
 // PROCESS: GUESS.
 const TAILS: [u64; 2] = [64 << 10, 4 << 20];
 
-// The trailer for the model the session runs, read through `var` (the process's environment in use).
-pub fn of(var: &dyn Fn(&str) -> Option<String>) -> String {
-    let model = var(MODEL)
-        .filter(|m| !m.trim().is_empty())
-        .or_else(|| transcript(var).and_then(|t| last_model(&t)));
-    let name = model.map_or_else(|| "Claude".to_owned(), |m| name(m.trim()));
+// The model the session runs, an id or a name, read through `var`, which answers a variable not set with an empty text; empty where
+// nothing names it.
+pub fn model(var: &dyn Fn(&str) -> String) -> String {
+    let given = var(MODEL);
+    if !given.trim().is_empty() {
+        return given.trim().to_owned();
+    }
+    transcript(var)
+        .and_then(|t| last_model(&t))
+        .unwrap_or_default()
+}
+
+// The trailer for `model` ([`model`]), the plain `Claude` where it is empty.
+pub fn of(model: &str) -> String {
+    let name = if model.is_empty() {
+        "Claude".to_owned()
+    } else {
+        name(model)
+    };
     format!("Co-Authored-By: {name} <noreply@anthropic.com>")
 }
 
@@ -57,12 +71,12 @@ fn name(model: &str) -> String {
 }
 
 // The session's transcript, where its id and a config directory are known and the file stands.
-fn transcript(var: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
-    let id = var("CLAUDE_CODE_SESSION_ID").filter(|i| !i.is_empty())?;
-    let config = var("CLAUDE_CONFIG_DIR")
-        .filter(|c| !c.is_empty())
+fn transcript(var: &dyn Fn(&str) -> String) -> Option<PathBuf> {
+    let set = |k: &str| Some(var(k)).filter(|v| !v.is_empty());
+    let id = set("CLAUDE_CODE_SESSION_ID")?;
+    let config = set("CLAUDE_CONFIG_DIR")
         .map(PathBuf::from)
-        .or_else(|| var("HOME").map(|h| Path::new(&h).join(".claude")))?;
+        .or_else(|| set("HOME").map(|h| Path::new(&h).join(".claude")))?;
     let file = format!("{id}.jsonl");
     std::fs::read_dir(config.join("projects"))
         .ok()?

@@ -95,10 +95,11 @@ fn fake_cargo(dir: &Path, body: &str) -> String {
     path.display().to_string()
 }
 
-// A world whose fake cargo runs `body`; the commonest one, which passes and says nothing, is answered with no script started.
+// A world whose fake cargo runs `body`; the commonest ones, which say nothing (`exit <n>`), are answered with no script started.
 fn world_with(root: &Path, body: &str) -> Held<World> {
-    if body == "exit 0" {
-        return fakes::world_of(root, fakes::passes);
+    let code = body.strip_prefix("exit ").and_then(|n| n.parse().ok());
+    if let Some(code) = code {
+        return fakes::world_of(root, move |_| fakes::says(code, ""));
     }
     let target = scratch("rustc-target");
     let cargo = fake_cargo(&target, body);
@@ -159,6 +160,7 @@ fn calls(world: &World) -> Vec<String> {
 
 fn two_crates() -> (TempDir, PathBuf, PathBuf) {
     let root = scratch("rustc");
+    fakes::bare(&root);
     for name in ["a", "b"] {
         std::fs::create_dir_all(root.join(format!("rust/{name}/src"))).unwrap();
         std::fs::write(root.join(format!("rust/{name}/Cargo.toml")), "[package]\n").unwrap();
@@ -202,6 +204,7 @@ fn the_one_reader_counts_a_closure_never_called_on_a_line_that_runs() {
 #[test]
 fn no_crate_is_no_work_and_nothing_is_kept_outside_a_repository() {
     let empty = scratch("rustc-empty");
+    fakes::bare(&empty);
     let world = world_with(&empty, "exit 0");
     assert!(answer(&world, "format", &[], false)
         .stdout
@@ -221,10 +224,9 @@ fn no_crate_is_no_work_and_nothing_is_kept_outside_a_repository() {
 #[test]
 fn each_command_asks_cargo_as_it_should() {
     let (root, a, _) = two_crates();
-    let world = world_with(
-        &root,
-        "echo 'test result: ok. 3 passed'\necho run-output\nexit 0",
-    );
+    let world = fakes::world_of(&root, |_| {
+        fakes::says(0, "test result: ok. 3 passed\nrun-output\n")
+    });
     for (cmd, want) in [
         ("test", "test --tests --quiet"),
         ("test-counters", "test --tests --quiet --all-features"),
@@ -251,12 +253,13 @@ fn each_command_asks_cargo_as_it_should() {
 #[test]
 fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_named() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, "echo \"$CARGO_TARGET_DIR\"\nexit 0").map(|w| World {
-        hamlet_features: "counters".to_owned(),
-        hamlet_args: "--budget x".to_owned(),
-        target_override: Some("/t".to_owned()),
-        ..w
-    });
+    let world =
+        fakes::world_of(&root, |c| fakes::says(0, c.var("CARGO_TARGET_DIR"))).map(|w| World {
+            hamlet_features: "counters".to_owned(),
+            hamlet_args: "--budget x".to_owned(),
+            target_override: Some("/t".to_owned()),
+            ..w
+        });
     let done = check(&world, "hamlet", &a, false);
     assert_eq!(done.stdout.trim(), "/t");
     assert!(
@@ -315,38 +318,40 @@ fn a_public_function_nothing_calls_is_refused() {
     );
 }
 
-// A fake cargo for the coverage run: its build writes a test binary that records where and how it ran, and names it in the build's
-// JSON; its report records what its build directory holds and writes the lcov the test put beside it.
-const LCOV_CARGO: &str = r#"d="$(dirname "$0")"
-case "$1 $2" in
-  "llvm-cov show-env") echo "export FOO='bar'"; echo "not an assignment";;
-  "llvm-cov report") ls "$CARGO_TARGET_DIR/debug/deps" > "$d/report-saw"; out=""; while [ $# -gt 0 ]; do [ "$1" = "--output-path" ] && out="$2"; shift; done; [ -n "$out" ] && cat "$d/lcov" > "$out";;
-  "test --no-run") m=""; prev=""; for a in "$@"; do [ "$prev" = --manifest-path ] && m="$a"; prev="$a"; done
-    exe="$CARGO_TARGET_DIR/debug/deps/l7r_x-keep"; mkdir -p "${exe%/*}"
-    printf '#!/bin/sh\npwd > "%s/ran-in"\necho "$CARGO_MANIFEST_DIR $LLVM_PROFILE_FILE $*" >> "%s/ran-in"\necho "$CARGO_MANIFEST_DIR" >> "%s/runs"\n[ -f "%s/failtest" ] && { cat "%s/failtest"; echo boom; exit 1; }\nexit 0\n' "$d" "$d" "$d" "$d" "$d" > "$exe"; chmod +x "$exe"
-    echo '{"reason":"compiler-artifact","package_id":"x","fresh":false,"executable":"'"$exe"'","manifest_path":"'"$m"'"}'; echo 'not json'; echo '{"reason":"x"}';;
-esac
-exit 0"#;
-
 #[test]
 fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
     let (root, a, _) = two_crates();
-    let world = world_with(
-        &root,
-        // an empty `TempDir` subdirectory is not a leak: every test process that makes a `TempDir` leaves one
-        "echo \"$TMPDIR\" > \"$(dirname \"$0\")/tmpdir\"; mkdir \"$TMPDIR/l7r-tmp\"\nexit 0",
-    );
+    // a tests' run that notes its TMPDIR and leaves these entries in it, a directory's ending in `/`
+    let leaving = |left: &'static [&'static str]| {
+        fakes::world_of(&root, move |c| {
+            let tmp = Path::new(c.var("TMPDIR"));
+            assert!(tmp.is_absolute());
+            std::fs::write(c.beside.join("tmpdir"), c.var("TMPDIR")).unwrap();
+            for name in left {
+                if name.ends_with('/') {
+                    std::fs::create_dir_all(tmp.join(name)).unwrap();
+                } else {
+                    std::fs::write(tmp.join(name), "").unwrap();
+                }
+            }
+            fakes::says(0, "")
+        })
+    };
+    // an empty `TempDir` subdirectory is not a leak: every test process that makes a `TempDir` leaves one
+    let world = leaving(&["l7r-tmp/"]);
     let clean = check(&world, "test", &a, false);
     assert_eq!(clean.code, 0, "{}", clean.stderr);
     let used = std::fs::read_to_string(world.target.join("tmpdir")).unwrap();
     let under = std::env::temp_dir().join("l7r-tmp/l7r-rust-tests-a-");
     assert!(used.trim().starts_with(&under.display().to_string()));
     assert!(!Path::new(used.trim()).exists());
-    let leaky = world_with(
-        &root,
-        // the process's shared directory is not a leak: the runner removes it with the run's directory
-        "mkdir -p \"$TMPDIR/l7r-leak-1\" \"$TMPDIR/l7r-test-scratch\" \"$TMPDIR/l7r-tmp/l7r-leak-3\"; touch \"$TMPDIR/l7r-leak-2\"\nexit 0",
-    );
+    // the process's shared directory is not a leak: the runner removes it with the run's directory
+    let leaky = leaving(&[
+        "l7r-leak-1/",
+        "l7r-test-scratch/",
+        "l7r-tmp/l7r-leak-3/",
+        "l7r-leak-2",
+    ]);
     for cmd in ["test", "test-counters", "test-no-counters"] {
         let done = check(&leaky, cmd, &a, false);
         assert_eq!(done.code, 1, "{cmd}");
@@ -355,20 +360,20 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
         ));
         assert!(done.stderr.contains("TempDir::new(tag)"));
     }
-    let one = world_with(
-        &root,
-        "echo \"$TMPDIR\" > \"$(dirname \"$0\")/tmpdir\"; touch \"$TMPDIR/l7r-leak\"\nexit 0",
-    );
+    let one = leaving(&["l7r-leak"]);
     let said = check(&one, "test", &a, false).stderr;
     assert!(said.contains("left 1 entry in"));
     let used = std::fs::read_to_string(one.target.join("tmpdir")).unwrap();
     assert!(!Path::new(used.trim()).exists());
-    let cover = world_with(
-        &root,
-        &format!(
-            "[ \"$1 $2\" = \"llvm-cov report\" ] && touch \"$TMPDIR/l7r-cover\" && mkdir -p \"$TMPDIR/l7r-tmp/l7r-cover-2\"\n{LCOV_CARGO}"
-        ),
-    );
+    let cover = fakes::world_of(&root, |c| {
+        if c.opens("llvm-cov report") {
+            let tmp = Path::new(c.var("TMPDIR"));
+            assert!(tmp.is_absolute());
+            std::fs::write(tmp.join("l7r-cover"), "").unwrap();
+            std::fs::create_dir_all(tmp.join("l7r-tmp/l7r-cover-2")).unwrap();
+        }
+        fakes::lcov_cargo(c)
+    });
     std::fs::write(cover.target.join("lcov"), "").unwrap();
     // an entry inside the `TempDir`s' subdirectory fails the coverage run's leak pin too (its own instance of `leak_checked`)
     assert_eq!(check(&cover, "cover", &a, false).code, 1);
@@ -380,7 +385,7 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
 #[test]
 fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, LCOV_CARGO);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     let source = std::fs::canonicalize(root.join("rust/a/src/lib.rs")).unwrap();
     std::fs::write(
         world.target.join("lcov"),
@@ -421,14 +426,16 @@ fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
 #[test]
 fn a_coverage_run_that_fails_names_the_crate_and_not_a_line() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, LCOV_CARGO);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     std::fs::write(world.target.join("failtest"), "").unwrap();
     let got = uncovered(&world, &a);
     assert_eq!(
         got,
         BTreeMap::from([(a.parent().unwrap().display().to_string(), vec![0])])
     );
-    let broke = world_with(&root, "[ \"$2\" = --no-run ] && exit 1\nexit 0");
+    let broke = fakes::world_of(&root, |c| {
+        fakes::says(i32::from(c.words[1] == "--no-run"), "")
+    });
     assert_eq!(uncovered(&broke, &a).len(), 1);
 }
 
@@ -436,7 +443,7 @@ fn a_coverage_run_that_fails_names_the_crate_and_not_a_line() {
 fn uncovered_answers_in_json_at_a_directory_a_test_shares() {
     let (root, _, _) = two_crates();
     let shared = scratch("shared");
-    let world = world_with(&root, LCOV_CARGO).map(|w| World {
+    let world = fakes::world_of(&root, fakes::lcov_cargo).map(|w| World {
         cover_work: Some(shared.to_path_buf()),
         ..w
     });
@@ -561,10 +568,10 @@ fn the_cargo_config_moves_every_check_s_key() {
 #[test]
 fn every_cargo_call_runs_from_the_tree_s_root() {
     let (root, a, _) = two_crates();
-    let world = world_with(
-        &root,
-        &format!("pwd >> \"$(dirname \"$0\")/cwd\"\n{LCOV_CARGO}"),
-    );
+    let world = fakes::world_of(&root, |c| {
+        fakes::noted(c.beside, "cwd", &c.cwd());
+        fakes::lcov_cargo(c)
+    });
     std::fs::write(world.target.join("lcov"), "").unwrap();
     assert_eq!(check(&world, "test", &a, false).code, 0);
     assert_eq!(check(&world, "lint", &a, false).code, 0);
@@ -648,6 +655,7 @@ fn the_real_cargo_tests_a_real_crate() {
 // from `mid` and `mid` from `low`.
 fn nested_crates() -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let root = scratch("rustc-nested");
+    fakes::bare(&root);
     let make = |dir: &str, manifest: &str, lib: &str| {
         std::fs::create_dir_all(root.join(format!("rust/{dir}/src"))).unwrap();
         std::fs::write(root.join(format!("rust/{dir}/Cargo.toml")), manifest).unwrap();
@@ -733,7 +741,7 @@ fn a_nested_crate_s_lines_and_calls_are_its_own_and_the_family_shares_one_covera
     let (root, g, mid, low) = nested_crates();
     assert_eq!(dead_public(&root, &low), ["low_dead"]);
     assert!(dead_public(&root, &mid).is_empty());
-    let world = world_with(&root, LCOV_CARGO);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     assert_eq!(cover_dir(&world, &low), world.target.join("cover-g"));
     assert_eq!(cover_dir(&world, &g), world.target.join("cover-g"));
     let canon = |p: &str| std::fs::canonicalize(root.join(p)).unwrap();

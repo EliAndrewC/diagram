@@ -53,6 +53,71 @@
     "format": "/diagram/.git/l7r-close-out/523-T78-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/523-T78-triage3/reply.md"
    }
+  },
+  "T02": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:12:58Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light8/reply.md"
+   }
+  },
+  "T25": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:59:32Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T16-format2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T24": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T18-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T18-triage1/reply.md"
+   }
+  },
+  "T29": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:10:00Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T79-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light7/reply.md"
+   }
+  },
+  "T57": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:12:04Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T88-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T88-triage2/reply.md"
+   }
+  },
+  "T47": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:11:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T86-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T86-triage2/reply.md"
+   }
+  },
+  "T54": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:15:20Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T87-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T87-triage2/reply.md",
+    "ruled": "ask:README_WRITTEN_BY_GM-drift",
+    "waived": []
+   }
   }
  }
 }

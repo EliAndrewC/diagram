@@ -48,4 +48,6 @@ export L7R_GUARD_HOOK=1
 [ "${1:-}" = Idle ] && exec bash "$h" --idle-check
 # Watchdog: the coordinator watchdog started at session start (477 T488), an asyncRewake entry routed as Idle is (477 T498)
 [ "${1:-}" = Watchdog ] && exec bash "$h" --watchdog-start
+# WatchdogGuard: the watchdog's guard, at the same two events: its exit 2 wakes the session where no watchdog has run for 3 minutes
+[ "${1:-}" = WatchdogGuard ] && exec bash "$h" --watchdog-guard
 exec bash "$h" "$@"

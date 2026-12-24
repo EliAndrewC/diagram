@@ -118,6 +118,12 @@ fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
         8 * HOUR,
     );
     f.add(28, "sleep", 27, &["sleep", "60"], "/work", 8 * HOUR);
+    // and the hook entries that run it and its guard, under the hook's shell
+    for (pid, entry) in [(40_001, "--watchdog-start"), (40_002, "--watchdog-guard")] {
+        let argv = ["l7r-guard", entry];
+        f.add(pid, "sh", 40, &["sh", "-c", "l7r-hook"], "/work", 8 * HOUR);
+        f.add(pid + 10, "l7r-guard", pid, &argv, "/work", 8 * HOUR);
+    }
     // a wait is no exemption: a make lane-wait past the bound is named, its shell with it
     f.add(
         33,

@@ -37,6 +37,7 @@ fn text(root: &std::path::Path) -> String {
 // files named, the tool's clear made again and recorded clean, the rest bundled for the agent, and what the agent names sent on.
 #[test]
 fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = mixed_clears("claims-landing-retriage");
     let before = text(&root);
     assert!(with(None, false, || claims(&root, &["owed"]))
@@ -97,6 +98,7 @@ fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
 // A mixed answer with the tree back where the answer before it judged it owes nothing: the landing's build finds no change to triage.
 #[test]
 fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = mixed_clears("claims-landing-put-back");
     crate::record::testkit::git(
         &root,
@@ -133,6 +135,7 @@ fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
 // impl-drift, the build's files named, and stays as recorded.
 #[test]
 fn a_mixed_clear_with_no_answer_before_it_owes_impl_drift() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = mixed_clears("claims-landing-no-base");
     let full = text(&root);
     let mut rows: Value = serde_json::from_str(&full).unwrap();

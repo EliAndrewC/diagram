@@ -349,6 +349,71 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T09": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:12:58Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light8/reply.md"
+   }
+  },
+  "T16": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:59:32Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T16-format2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T18": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T18-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T18-triage1/reply.md"
+   }
+  },
+  "T79": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:10:00Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T79-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light7/reply.md"
+   }
+  },
+  "T88": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:12:04Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T88-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T88-triage2/reply.md"
+   }
+  },
+  "T86": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:11:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T86-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T86-triage2/reply.md"
+   }
+  },
+  "T87": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:15:20Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T87-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T87-triage2/reply.md",
+    "ruled": "ask:README_WRITTEN_BY_GM-drift",
+    "waived": []
+   }
   }
  },
  "blocks": {
@@ -420,6 +485,30 @@
   },
   "### T71 Approach (checklist part A)": {
    "sha256": "5e2189083d5dd524f4ba7e66e04720bc485e63a85fca0deb2372a20208897506",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (three passages of `HOOK_EVENTS_LOGGED` the round arbiter left to the code and the sources, and three text drifts, 522 T64's close-out)": {
+   "sha256": "b42d0c0b0204aaa7052a3582a20172d6c87d517e1f6da40ee3469fa46a35739b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "09332635c577645f960dc4913c923796d9d62989b82f216594325d07a99a74f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T55 (491 T99's callgrind reading, 2026-12-24: every hand-in test reads the live session's transcript)": {
+   "sha256": "ea39d8055e425adf13ce558598216df5fec818b307bfbf9a061c263753a8cda0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "5c3a5f875611bdb36b9a147b51a6a2e8ba4ae358e27a65bab04296ee08d65856",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -743,6 +832,110 @@
      "summary": "outcome(), stop() and last_stop() cite the new rule; the bare ident citation in runner.rs's header stays",
      "class": "within",
      "why": "The task names outcome() and last_stop(), both cited; stop() is an addition at the same behavior. The runner.rs header is outside the task and is not this behavior, its file's rules being cited below it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T72 (three passages of `HOOK_EVENTS_LOGGED` the round arbiter left to the code and the sources, and three text drifts, 522 T64's close-out)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-restate-only",
+     "summary": "Restate the decision's text (why.md, history.md, one card line); no rule and no code behavior changes",
+     "class": "within",
+     "why": "The task line asks for the passages to be settled by the code and sources, with a code fix only where item (3) lets a file pass unjudged; the plan says it does not."
+    },
+    {
+     "id": "T72-header-too",
+     "summary": "Also restate the out-of-date header comment of program.rs, as the cause's other site",
+     "class": "within",
+     "why": "A comment that states the same outdated reading the passages were drawn from; it adds to the task's reach and takes nothing from it."
+    },
+    {
+     "id": "T72-1-line_fields",
+     "summary": "(1) line_fields covers the listed shapes only; why.md gives T98's reason, and the 2026-12-07 entry stops saying a failure anywhere",
+     "class": "within",
+     "why": "One of the two answers the task line puts, settled from the commits it names."
+    },
+    {
+     "id": "T72-2-program_writes_named",
+     "summary": "(2) Both readings hold, of two things: the log leans to too few names, the shared reader counted a bound literal and a glob from T96 on; history.md gains an entry for 467 T17 and 470 T23",
+     "class": "within",
+     "why": "Answers the question asked from the sources, and the added history entry completes the record."
+    },
+    {
+     "id": "T72-3-run-list",
+     "summary": "(3) An element of a bound list only run is not counted as written; no defect, so the sentence is restated and no code or test is added",
+     "class": "within",
+     "why": "The task line allows a restatement unless a file passes unjudged. The plan states that none does; the bundle does not show the command reader judging what such a run writes, so that statement is taken from the plan and was not checked here."
+    },
+    {
+     "id": "T72-three-drifts",
+     "summary": "tree_of, filed and pool_task restated, each by the fix 522-T64-drift1.md gives",
+     "class": "within",
+     "why": "All three drifts the task line names are taken, by the fixes it names."
+    },
+    {
+     "id": "T72-claims-round",
+     "summary": "The three DRIFTED records in claims-index.json are left for the claims round at the promotion to check again",
+     "class": "within",
+     "why": "The text is fixed in this task; only the re-check of the record waits, and the task line asks for the drifts to be fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T55 (491 T99's callgrind reading, 2026-12-24: every hand-in test reads the live session's transcript)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "The caller reads the session's model from its environment and hands found the model (Words{msg,guard,model}), rather than handing found the environment itself",
+     "class": "within",
+     "why": "The task asks that found stop reading the process's environment and take it from its caller; found gets the one value it needed from it, and both command doors, already_built and waiting are covered."
+    },
+    {
+     "id": "1",
+     "summary": "foreseen hands no model",
+     "class": "within",
+     "why": "It writes no commit, so there is no trailer for a model to name."
+    },
+    {
+     "id": "2",
+     "summary": "The tests' doors hand no model, so their commits say Claude whoever runs them",
+     "class": "within",
+     "why": "This is the task's stated outcome: a test's commit no longer depends on the session running it. The live doors still read the model."
+    },
+    {
+     "id": "3",
+     "summary": "An empty variable, HOME included, counts as not set",
+     "class": "within",
+     "why": "Leaves nothing asked undone; it stops an empty HOME being looked up as a relative .claude, and a set variable is read as before."
+    },
+    {
+     "id": "tail",
+     "summary": "The small first tail step is not built here because 491 T99 (e85c32d482) already built it",
+     "class": "within",
+     "why": "The task's second half is stated as already met by named landed work, not dropped. The bundle carries that as the plan's statement; it was not checked against the repository."
+    },
+    {
+     "id": "sites",
+     "summary": "Single-variable process reads in already_built, own_tick and followed_base (PLAN_REVIEW_OK, L7R_LAND_TICKS, the hand-in base) stay",
+     "class": "within",
+     "why": "The task is about the session transcript read through the trailer; these open no transcript, and the plan keeps them so a builder's own escape still reaches them."
+    },
+    {
+     "id": "constraint",
+     "summary": "The live trailer keeps its order: L7R_SESSION_MODEL, else the transcript, else Claude",
+     "class": "within",
+     "why": "Keeps the live hand-in's behavior; the task asks for no change to it."
     }
    ]
   }

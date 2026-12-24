@@ -135,7 +135,7 @@ fn an_end_met_without_room_is_read_once_there_is_room() {
 fn a_sweep_that_panics_is_said_and_the_next_one_runs() {
     let (_t, common) = repo("s4-panic");
     let (stop, runs) = (AtomicBool::new(false), AtomicUsize::new(0));
-    beside((&common, "handouts"), 0.1, &stop, &|_| {
+    beside((&common, "handouts"), 0.001, &stop, &|_| {
         let n = runs.fetch_add(1, SeqCst);
         stop.store(n == 3, SeqCst);
         assert!(n == 3, "the pool's file is cut short");
@@ -147,7 +147,7 @@ fn a_sweep_that_panics_is_said_and_the_next_one_runs() {
     assert!(woke[0].contains("the runner's handouts sweep panicked - the pool's file is cut short"));
     // a panic with other words than a `String` or a `&str` is said without them
     let (stop, runs) = (AtomicBool::new(false), AtomicUsize::new(0));
-    beside((&common, "ends"), 0.1, &stop, &|_| {
+    beside((&common, "ends"), 0.001, &stop, &|_| {
         stop.store(true, SeqCst);
         runs.fetch_add(1, SeqCst);
         std::panic::panic_any(7_u8);

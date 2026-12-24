@@ -49,8 +49,10 @@ fn a_run_takes_one_place_for_all_its_builds_a_red_one_s_included_and_none_for_it
     let (root, world) = two_families();
     std::fs::write(world.target.join("red"), "lane").unwrap();
     let slot = root.join(".git/slots/slot-0");
+    // the look waits: a program another test starts holds a copy of the lock from its fork to its exec, long on a loaded machine,
+    // while a place held over the tests is held for as long as the look waits
     let look = format!(
-        "#!/bin/sh\nd=\"${{0%/*}}\"\nflock -n {} true && echo free >> \"$d/looks\"\necho 'test result: ok. 1 passed'\n",
+        "#!/bin/sh\nd=\"${{0%/*}}\"\nflock -w 10 {} true && echo free >> \"$d/looks\"\necho 'test result: ok. 1 passed'\n",
         slot.display()
     );
     crate::write_executable(&world.target.join("land-lib"), &look);

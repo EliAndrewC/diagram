@@ -1,0 +1,7 @@
+# at d0bcd717ff, 2026-12-24
+git log --format='%h %ad %s' --date=iso -G'"research"|"state": "(open|deferred)"' -- docs/settings/switches.json dev/switches.json
+#   285c4dfab5 2026-11-25 11:52:27 -0500 research deferred
+#   205938ebc3 2026-11-25 23:22:45 -0500 research open
+#   deferred once, 11 h 30 min; open since
+make guard-log GUARD=research-switch
+#   (no matching firings); the log opens 2026-11-24T00:00:37, before the switch was made

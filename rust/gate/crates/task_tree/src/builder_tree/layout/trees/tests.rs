@@ -11,7 +11,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::tests::{files, has, ready};
 use super::super::ROLES;
 use crate::builder_tree::run;
-use crate::world::{env, words, world};
+use crate::told::world;
+use crate::world::{env, words};
 
 fn layout(root: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
     run(&words(&["layout", verb, step]), root, &env(dir))

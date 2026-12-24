@@ -38,6 +38,7 @@ branch holds a turn for now is a dispatch a guard refused, neither sent again no
 
 ## `impl-drift` is owed by the claims index, not by an occasion (feature 316)
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused -->
 `impl-drift` judges the research claims of the engine and of the procedures for building and compound maps against the questions they cite. It is not a map
 review: it is owed when `make claims-owed` names a claim (new, its code changed, or its question's findings moved), and the push
 (`scripts/gates/claims-gate.sh`) holds it. One bundle per file or per batch (`make claims-bundle MODULE=<file>`), the reply recorded

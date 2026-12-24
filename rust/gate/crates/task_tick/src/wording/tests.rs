@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{hand_in_refusal, refusal, started};
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 const SECTION: &str = "## T01 x\n\n#### T01 Decisions\n\n**Wording only.** the words\n";
 
@@ -21,6 +21,7 @@ fn start(root: &Path, utc: &serde_json::Value) {
     .unwrap();
 }
 
+// `rel` committed at the first second of 2030.
 fn commit_at(root: &Path, rel: &str, text: &str) {
     put(root, rel, text);
     git(root, &["add", "-A"]);
@@ -29,8 +30,8 @@ fn commit_at(root: &Path, rel: &str, text: &str) {
             .arg("-C")
             .arg(root)
             .args(["commit", "-qm", "c"])
-            .env("GIT_COMMITTER_DATE", "2030-01-01T00:00:00Z")
-            .env("GIT_AUTHOR_DATE", "2030-01-01T00:00:00Z"),
+            .env("GIT_COMMITTER_DATE", "@1893456000 +0000")
+            .env("GIT_AUTHOR_DATE", "@1893456000 +0000"),
     )
     .unwrap()
     .status;
@@ -40,7 +41,7 @@ fn commit_at(root: &Path, rel: &str, text: &str) {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
-    let dir = repo("wording");
+    let dir = held_repo("wording");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let ask = |section: Option<&str>| refusal(&root, &d, "T01", section).unwrap();
@@ -66,7 +67,7 @@ fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
 // A repository whose wording-only task T01 started before the commits the test makes. The cases of the commits since a start are tests of
 // their own, because one test holding them all is slow.
 fn started_before(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let dir = repo(tag);
+    let dir = held_repo(tag);
     let root = root_of(&dir);
     start(&root, &json!("2029-12-31T00:00:00Z"));
     (dir, root)
@@ -113,15 +114,26 @@ fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
     // a start after the commits reads none of them
     start(&root, &json!("2031-01-01T00:00:00Z"));
     assert_eq!(ask(Some(SECTION)), "");
-    // a start's time not text is read as Python's `str` of it
+    // a start's time not text is read as Python's `str` of it, `True`, a date git takes for the time it is asked: the commits of 2030 are
+    // after it
     start(&root, &json!(true));
-    assert!(ask(Some(SECTION)).contains("changed in what runs"));
+    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+        cmd.get_args().find(|a| *a == "--since=True")?;
+        let words = cmd.get_args().map(|a| match a.to_str() {
+            Some("--since=True") => "--since=2029-12-31T00:00:00Z".as_ref(),
+            _ => a,
+        });
+        l7r_gate_core::spawn::output(std::process::Command::new("git").args(words)).ok()
+    })));
+    let said = ask(Some(SECTION));
+    l7r_base::spawn::answering(was);
+    assert!(said.contains("changed in what runs"), "{said}");
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn what_python_raised_raises() {
-    let dir = repo("wording-raise");
+    let dir = held_repo("wording-raise");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::write(root.join(".git/task-starts.jsonl"), "[1]\n").unwrap();
@@ -137,7 +149,7 @@ fn what_python_raised_raises() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
-    let dir = repo("wording-hand-in");
+    let dir = held_repo("wording-hand-in");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -274,7 +286,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_briefed_task_never_started_is_read_from_its_brief() {
-    let dir = repo("wording-briefed");
+    let dir = held_repo("wording-briefed");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let brief = |detail: &str, utc: &serde_json::Value| {

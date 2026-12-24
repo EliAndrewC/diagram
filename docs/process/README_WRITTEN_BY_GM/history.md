@@ -1,9 +1,13 @@
 ## The rule and its guard (2026-08-24, commit 083fa70193)
 
-- **Weighed**: a README that a session may write like any file, or none at all; and a rule in words, or a hook that refuses.
+- **Weighed**: a README that a session may write like any file, or none at all; a rule in words, or a hook that refuses; and, for
+  the hook, any file name that begins with the word, or the whole name with at most one extension.
 - **Taken**: none at all, on the GM's words of that day (`docs/gm-rulings/part-12.md`, "A README is written by a human, for a human"):
-  `readme_refused`, `knowledge_home` and `wrong_readme_reported`, the first held by a hook. `why.md` has the reasons.
-- **Rejected**: an escape. Whatever a session would put in a README belongs where a session reads, so no case for one was seen.
+  `readme_refused`, `knowledge_home` and `wrong_readme_reported`, the first held by a hook that matches the whole name.
+  `why.md` has the reasons.
+- **Rejected**: an escape. Whatever a session would put in a README belongs where a session reads, so no case for one was seen. Any
+  name that begins with the word, the hook's first draft: it refused `scripts/readme-hooks.sh`, so the hook could not be edited
+  through the tools it guards.
 - **Reopens**: a README loaded into a session's context as a `CLAUDE.md` is.
 
 ## One escape, for an edit the GM hands over (2026-09-06, commit 723ecc63a7)
@@ -21,10 +25,13 @@
   project outside the main checkout, its path or what its directory is.
 - **Taken**: `destination_judged`, `tree_bounds` and `unresolved_refused`; `why.md` has the reasons. The pattern stays only for a place
   that cannot be told. Of 21 refusals logged from 2026-08-31 to 2026-11-21, 6 were a README written in the tree, and all 6 were still
-  refused; 10 only held the name, and those passed.
+  refused; 10 only held the name, and those passed; 1 was a README in a scratch repository of its own, and it passed. The other 4
+  were logged only in part and could not be run again: 3 were edits of the guard's own tests that only held the name, and 1 was cut
+  off before any write, so what it was is not known. These figures and those under Rejected are from 451 T67's plan section
+  (`specs/451-time-retro-and-efficiency/archive/plan-done/010-T67-T75.md`).
 - **Rejected**: the pattern alone, which refused a copy to `/tmp/t58/readme.keep` and let `rm docs/README.md` through. The path alone,
-  since builders write in work trees under `/tmp`. Every README refused in a command that makes a work tree, the first draft: over the
-  486 commands naming a README in the transcripts then kept, it refused 2 good ones, scratch clones of another repository.
+  since builders write in work trees under `/tmp`. Every README refused in a command that makes a work tree, the first draft: run
+  over the commands naming a README in the transcripts then kept, it refused 2 good ones, scratch clones of another repository.
 - **Reopens**: a refusal of a command that writes no README in the tree.
 
 ## A string that holds a quoted string is text (451 T75, built in 451 T67)
@@ -32,12 +39,16 @@
 - **Weighed**: every one-line string of a Python program read as a possible path, or the ones that hold a quoted string left out.
 - **Taken**: the second, under `destination_judged`, as a triple-quoted string already was.
 - **Rejected**: the first: it refused a program that wrote a test whose text writes a README.
+- **Reopens**: a README of the tree written through a string that was taken as text.
 
 ## A variable nothing sets (451 T79)
 
 - **Weighed**: a name that no part of the command assigns read as unknown, or as empty.
-- **Taken**: empty, as the shell reads it, so `unresolved_refused` keeps to a name read from input and its like.
-- **Rejected**: unknown, which called a place unresolved where the shell has a plain answer.
+- **Taken**: empty, under `unresolved_refused`; `why.md` has the reason.
+- **Rejected**: unknown, as the guard had it: bash reads such a name as empty, so `echo x > $UNSET/README.md` writes `/README.md`,
+  which is not the tree's, and the guard refused it. Decided in 451 T79's plan section
+  (`specs/451-time-retro-and-efficiency/archive/plan-done/012-T78-T85.md`) and built in commit d5e743e846.
+- **Reopens**: a README of the tree written through a variable that was read as empty and held a value when the command ran.
 
 ## The two homes of a session's knowledge, written here (496 T11)
 
@@ -46,6 +57,7 @@
 - **Taken**: written here, each kept as it stood; what the guard refuses did not change.
 - **Rejected**: leaving them there, since this decision gave the reason for the rule and did not say where the knowledge goes or what
   to do with a README found wrong.
+- **Reopens**: another process decision taking over where a session's knowledge goes, or what is done with a README found wrong.
 
 ## What git and a notebook still let through (523 T87)
 
@@ -53,6 +65,14 @@
   carries the name, or as it was decided, which covers any removal and the file a file tool names.
 - **Taken**: as it was decided. `why.md` names the two gaps as faults of the guard, and 524 T43 is filed to close them.
 - **Rejected**: the guard's reading as the rule: no ruling chose it.
+- **Reopens**: a ruling of the GM that a README may be removed or renamed by git, or written by a notebook edit.
 - **Measurements**:
   - 2026-12-24T15-25-03Z: no README tracked in the tree; 5 refusals kept in the log, each a README of the tree; no use of the escape;
     the two gaps shown on the built guard.
+
+## Where the code and the text disagreed at the close-out (523 T87, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `readme_hooks.rs` (524 T43): `hit` takes NotebookEdit but reads only `field(input, "file_path")`, so a notebook named as a README is never judged, and why.md itself calls this a fault of the guard. `decide` in `readme_hooks.rs` (524 T43): `decide` refuses only what `hit` finds among the walk's targets, and a README that git removes, renames or puts in place is not among them, as why.md states and calls a fault. `made_trees` in `readme_hooks.rs` (524 T88): the source is `at.unwrap_or(".")`, so the `--git-dir` that MAKES accepts is ignored, and CLONE_VALUED lacks `--filter` and `--shallow-since`. `program_writes` in `readme_hooks.rs` (524 T88): `named(p) && (here.is_none() || tree(p))` counts every README when the program's directory is unknown, an absolute path outside the tree included. `program_writes` in `readme_hooks.rs` (524 T88): `if reads(..named(p)).is_some() { return None; }` lets the whole program through once one README resolves outside the tree, so PY_WRITE is never asked about a second one on a computed base. `without_held` in `readme_hooks.rs` (524 T88): any string holding a quoted string is blanked as "never a path", but an f-string path holds one, so a real destination is erased before it is judged.
+- **Taken**: the text stands, decided before the conversion ("judges the file a file tool names"; "its removal too - is refused"; "a README under the new tree's resolved place is the tree's"; "a README outside the tree (a `/tmp` scratch file, a scratch repository of its own) are not"; "a destination the walk cannot resolve is judged by the old write-position rule on its segment, failing closed"; "a README written in the tree" "is refused", an unresolved destination "failing closed"), and the code is to follow, filed as 524 T43, 524 T88.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: NotebookEdit on a README.ipynb in the tree is let through; a wrong write passes: `git rm README.md` in the tree is let through; a wrong write passes: from /tmp, `git --git-dir=/diagram/.git worktree add wt && echo x > wt/README.md` is let through; good work is refused: after a `cd` the walk cannot resolve, a Python write to /tmp/x/README.md is blocked though its place is plain; a wrong write passes: a program that writes `Path('/tmp/x/README.md')` and also `Path(d) / 'README.md'`, d being in the tree, is let through; a wrong write passes: `Path(f"{cfg['dir']}/README.md").write_text(s)` is let through.
+- **Reopens**: the GM says a notebook named README.ipynb is a session's working file and not one of the READMEs he keeps for himself (524 T43); the GM says a README that `git rm` or `git mv` takes away is acceptable because git's history still holds his text (524 T43); a work tree added through `--git-dir`, or a repository copied down with `--filter`, is found to hold another project's files, so the READMEs refused under it were never the GM's (524 T88); a Python program started in an unknown directory writes an absolute README path that looked like scratch and it proves to be the GM's file in the tree (524 T88); programs that write one README to a literal scratch path are refused for a second on a computed base, and each of those bases proves to be scratch too (524 T88); the f-strings with a quoted key and a README name that sessions' Python programs hold prove to be test text or messages, never a path written to (524 T88).

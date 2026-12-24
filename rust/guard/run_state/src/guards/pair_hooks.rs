@@ -1,4 +1,5 @@
-// PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_ONE_UNIT_PER_DISPATCH`
+// PROCESS: `REVIEW_ON_GREEN_GATE`
+// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each
 // PROCESS: GLYPH_CHECK_HOURLY.early_refused
 //
 // `pair-hooks`: the gate, and the independent reviews that go with it. A gate invocation runs as typed, its engine key recorded. A
@@ -191,6 +192,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
             ))];
         }
     }
+    // PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed
     if gate {
         let key = state::engine_key(&cx.clone);
         if !key.is_empty() {

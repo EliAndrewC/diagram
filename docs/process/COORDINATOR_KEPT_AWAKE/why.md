@@ -100,6 +100,20 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   wake: it writes what it finds as the lane's owed lines, read at the next prompt or by the session's own watchdog, which takes
   its lock over. Its limit: an idle session is not woken by one. Do instead of leaving it down: end the turn, which starts
   the session's own.
+- **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence must be seen by something else.** On
+  2026-12-24 the session stopped it to take up new code, told the GM it would come back by itself, and it stood off until the GM
+  asked: "if the watchdog is ever not running for any length of time, then there should be a background service or something that
+  notifies you of that", "Because that watchdog is the way that we see whether other things are down". The stall watchdog's line
+  waits for a prompt and the status line wakes nobody. The container has no service manager, so the second waiter runs as the
+  watchdog does, by the session's start and Stop hooks, its exit the wake. It asks one thing, the watchdog's lock, every 60 s
+  (GUESS), so it stays small and shares none of the watchdog's faults. The stand-in counts as none, since it wakes no session.
+  The 3 minutes and the 10 are the coordinator's, unmeasured. After a wake the watchdog is off by design until the turn ends, so
+  the 3 minutes count from the session's last write, and from 10 minutes past the wake at the latest: counted from the wake, 109
+  of a week's 569 turns would have been interrupted. A stop is a decision for a time, not for good, so past that time the waiter
+  speaks. The stop's last line says that nothing starts it again. `make watchdog-restart` leaves no step to forget: the running
+  watchdog runs the kept tools' current build in its own place, so what started it is still woken by it. Its limits: each waiter
+  goes with the session, and both gone at once are seen by the stall watchdog alone; a session whose hooks were read before the
+  entry existed has none. Do instead: `make watchdog`, run in the background.
 - **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog that steps
   the same wait, adds no wake source and doubles each wake. `LANE_WAIT_OK="<why>"` in the command passes it, but no source names
   a case for it, so a session never uses it: where the running one is wrong, it stops that wait and starts one. Do instead:

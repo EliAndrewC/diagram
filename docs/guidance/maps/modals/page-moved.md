@@ -31,6 +31,7 @@ either says nothing about any modal.
 
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves -->
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 **A renamed question owes its inbound links:** `l7r-gate check entry-headings` (`rust/gate/crates/registry/src/headings.rs`) fails the gate and the push when a modal's
 `Entry:` resolves to no question (`make fragment-move` renames one with every pointer to it). A question deliberately not
 written is named in the declared form `research/contents.json#<section> (no dedicated entry - recorded as silent)`, which `make audit`

@@ -156,6 +156,8 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         // the coordinator's watchdog, run at session start and again at each Stop by `asyncRewake` hook entries, whose exit 2 wakes the
         // session
         Some("--watchdog-start") => guards::pool_idle_hooks::autostart::cli(stdin),
+        // its guard, which wakes the session where no watchdog runs, by the same entries
+        Some("--watchdog-guard") => guards::pool_idle_hooks::watchdog_guard::cli(stdin),
         // the status probe: each builder of an open task working or stalled, by the idle check's own reading
         Some("--builder-status") => {
             let transcript = std::path::Path::new(args.get(1).map_or("", String::as_str));
@@ -186,7 +188,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("messages") => suite_tools::messages::cli(&args[1..]),
         Some(event) => decide(event, stdin, all),
         None => say(
-            "l7r-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --watchdog-start | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),
+            "l7r-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --watchdog-start | --watchdog-guard | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),
             1,
         ),
     }
@@ -283,6 +285,16 @@ mod tests {
         l7r_base::env::unset("SET_DOWN_ROOT");
         l7r_base::env::unset("L7R_GUARD_TREE");
         assert_eq!(said.code, 2, "{}", said.stderr);
+    }
+
+    // The watchdog's start and its guard are asked by name and run for no session but the coordinator's: an input of none, exit 0.
+    #[test]
+    fn the_watchdog_s_two_entries_answer_an_input_of_no_session_with_nothing() {
+        for entry in ["--watchdog-start", "--watchdog-guard"] {
+            let said = cli(&args(&[entry]), "{}", &[]);
+            let got = (said.code, said.stdout.as_str(), said.stderr.as_str());
+            assert_eq!(got, (0, "", ""), "{entry}");
+        }
     }
 
     // Every guard has its suite: `make hooks-test` finds a guard by its link in `tests/hooks/`, so a guard with no link runs no suite

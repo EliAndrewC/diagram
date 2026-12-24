@@ -38,12 +38,14 @@ use crate::dispatch::run::refused;
 use crate::locks;
 
 pub mod find;
+pub mod guard;
 pub mod heal;
 pub mod judge;
 pub mod line;
 pub mod orphan;
 pub mod pick;
 pub mod progress;
+pub mod restart;
 pub mod stall;
 pub mod still;
 pub mod stray;
@@ -153,6 +155,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 // the trees that can be freed (`heal`), waking no one. The watch ends, giving the lines to print, where
 //
 // - a stop was recorded since it started;
+// - a restart was ([`restart`]), its first line then [`restart::TAKEN`] and the held lines after it;
 // - the wait's step wakes, its lines given at once ([`find::LANE`]);
 // - a session's own watchdog asks the stand-in for its lock; or
 // - a finding holds and the session has been inactive for `idle_s`. The stand-in hands such a finding on ([`hand_on`]) and
@@ -175,6 +178,10 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let now = (w.now)();
         if let Some(why) = stopped_since(w.common, started) {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
+        }
+        if restart::asked(w.common, started) {
+            held.insert(0, restart::TAKEN.to_owned());
+            return Ok(held);
         }
         if w.unattended && asked_since(w.common, started) {
             return Ok(vec![
@@ -273,7 +280,7 @@ fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
 pub const INFO_HEAD: &str = "lane: meanwhile, owing nothing: ";
 
 // A wake's last line, which tells the session what to do next.
-pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\"";
+pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\" FOR=<minutes>";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -418,7 +425,7 @@ pub fn cli(
     let tools = stray::tools(env);
     let seen = std::cell::RefCell::new(stray::Seen::default());
     let unattended = env(state::UNATTENDED_VAR).is_some_and(|v| !v.trim().is_empty());
-    let _held = match take(common, unattended, HANDOVER_S) {
+    let held = match take(common, unattended, HANDOVER_S) {
         Ok(f) => f,
         Err(r) => return r,
     };
@@ -455,6 +462,7 @@ pub fn cli(
         stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
     };
     // the same wait that `make lane-wait` waits by, stepped by the watch
+    let guarded = std::cell::Cell::new(now());
     let got = crate::wake::live(common, env, &mut |wait| {
         let waiter = std::cell::RefCell::new(crate::wake::step::Waiter::start(wait));
         let w = Watch {
@@ -468,7 +476,10 @@ pub fn cli(
                 if unattended {
                     find::standing(&readers)
                 } else {
-                    find::find(&readers)
+                    let mut found = find::find(&readers);
+                    let active = find::last_write(transcript.as_deref());
+                    found.extend(guard::gone(common, &guarded, now(), active));
+                    found
                 }
             },
             active: &|| find::last_write(transcript.as_deref()),
@@ -488,6 +499,9 @@ pub fn cli(
         watch(&w)
     });
     match got {
+        Ok(Ok(l)) if l.first().is_some_and(|f| f == restart::TAKEN) => {
+            restart::again(common, env, held, &l[1..], &restart::live)
+        }
         Ok(watched) => lines_reply(watched),
         Err(e) => reply(String::new(), e, 2),
     }
@@ -516,21 +530,39 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
     }
 }
 
-// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON=`): records at `now` the session's reason for being idle, on which a
-// running watchdog ends at its next poll. A reason of fewer than two words is refused (exit 2).
+// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON= [FOR=<minutes>]`): records at `now` the session's reason for being idle,
+// on which a running watchdog ends at its next poll, and till when its guard is quiet about it. A reason of fewer than two words, or
+// minutes that are none or past the most a stop may name, is refused (exit 2). Its last line says what happens next, since a stop
+// made to take up new code was once left standing.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn stop(common: &Path, reason: Option<&str>, now: f64) -> Reply {
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
+pub fn stop(common: &Path, reason: Option<&str>, minutes: Option<&str>, now: f64) -> Reply {
+    use state::guard::{AGAIN_S, QUIET_MIN, QUIET_MOST_MIN};
     let why = reason.unwrap_or_default().trim();
     if !l7r_base::escape::enough(why) {
-        let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\"\n";
+        let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\" [FOR=<minutes>]\n";
         return reply(String::new(), said.to_owned(), 2);
     }
-    let line = json!({"utc": stamp(now), "t": now, "event": "stop", "reason": why});
+    let given = minutes.map(str::trim).filter(|m| !m.is_empty());
+    let quiet = given.map_or(Some(QUIET_MIN), |m| m.parse().ok());
+    let Some(quiet) = quiet.filter(|m| *m > 0.0 && *m <= QUIET_MOST_MIN) else {
+        let said = format!("watchdog: FOR={} is no number of minutes from 1 to {QUIET_MOST_MIN}, the longest a stop is quiet; a longer one is stopped again when its guard speaks\n", given.unwrap_or_default());
+        return reply(String::new(), said, 2);
+    };
+    let until = now + quiet * 60.0;
+    let line = json!({"utc": stamp(now), "t": now, "event": "stop", "reason": why, "until": until});
     lines_reply(record(common, &line).map(|()| {
-        vec![format!(
-            "watchdog: stop recorded ({why}); a running watchdog ends at its next check"
-        )]
+        vec![
+            format!("watchdog: stop recorded ({why}); a running watchdog ends at its next check"),
+            format!(
+                "watchdog: IT STAYS OFF until you run `make watchdog` (run_in_background: true) - no turn's end starts it over a stop. \
+                 Its guard is quiet till {} ({quiet} min), then wakes you every {} min until one runs. To take up new code: make \
+                 watchdog-restart, not a stop",
+                stamp(until),
+                AGAIN_S / 60.0
+            ),
+        ]
     }))
 }
 

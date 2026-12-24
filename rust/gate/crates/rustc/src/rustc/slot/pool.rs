@@ -76,7 +76,6 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read as _, Write as _};
 use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::fs::OpenOptionsExt as _;
-use std::os::unix::io::AsRawFd as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -138,17 +137,9 @@ const QUIET: Duration = Duration::from_millis(250);
 const TOKEN: u8 = b'+';
 
 extern "C" {
-    fn flock(fd: i32, operation: i32) -> i32;
     fn mkfifo(path: *const std::ffi::c_char, mode: u32) -> i32;
 }
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_SH: i32 = 1;
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_EX: i32 = 2;
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_NB: i32 = 4;
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_UN: i32 = 8;
+pub(in crate::rustc) use l7r_base::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
 // Linux's `O_NONBLOCK` (the same on x86_64 and aarch64).
 // PROCESS: NONE
 const O_NONBLOCK: i32 = 0o4000;
@@ -440,8 +431,7 @@ pub(in crate::rustc) struct Wait<'a> {
 }
 
 pub(in crate::rustc) fn locked(file: &File, op: i32) -> bool {
-    // SAFETY: flock(2) on a descriptor this process holds open touches no memory
-    unsafe { flock(file.as_raw_fd(), op) == 0 }
+    l7r_base::os_lock::asked(file, op).unwrap_or(false)
 }
 
 // A call joined to the pool: its first token and its fifo's broker, which frees every token it holds and removes the fifo when

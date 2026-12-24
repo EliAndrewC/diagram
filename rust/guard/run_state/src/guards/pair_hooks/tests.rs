@@ -1,5 +1,5 @@
-// The decider against a fixture clone whose tools are a few lines of shell answering from files the test writes. Each test starts only
-// a handful of them, to stay under the tenth of a second a test is held to. `tests/hooks/test-pair-hooks.sh` runs the guard as a hook.
+// The decider against a fixture clone whose `git`, gate and `make` answer in memory (`l7r_base::testkit`), the gate from files the test
+// writes, so no test starts a process. `tests/hooks/test-pair-hooks.sh` runs the guard as a hook, on a real launcher.
 
 use std::path::{Path, PathBuf};
 
@@ -7,31 +7,57 @@ use serde_json::{json, Value};
 
 use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
 use l7r_base::session::Session;
+use l7r_base::testkit::{git, launcher, program, says};
+use l7r_base::tool::{Said, UNBUILT};
 use l7r_hooks::protocol::{Answer, Event};
 
-// The fake tools: a `bash` script in place of the gate launcher (`plan decided`, `reviews <tool>` and the stamp), each branch answering
-// from the clone's `.git/<file>`, and a `Makefile` for the engine key.
-const TOOLS: [(&str, &str); 2] = [
-    (
-        "scripts/gates/l7r-gate.sh",
-        "if [ \"$1\" = plan ]; then cat \"$3/.git/undecided\" 2>/dev/null; exit 0; fi\n\
-         if [ \"$1\" = reviews ]; then tool=$2; shift 2\n\
-         case $tool in\n\
-         checkpoint) cat \"$3/.git/due\" 2>/dev/null; exit 0 ;;\n\
-         prereq) if [ \"$1\" = content-key ]; then printf ck; exit 0; fi\n\
-           if [ \"$1\" = gate-state ]; then f=\"$3/.git/gate-state\"; [ -f \"$f-$5\" ] && f=\"$f-$5\"; cat \"$f\" 2>/dev/null; exit 0; fi\n\
-           if [ \"$1\" = named ]; then cat \"$3/.git/named\" 2>/dev/null; exit 0; fi\n\
-           [ -f \"$3/.git/problems\" ] || exit 0; cat \"$3/.git/problems\"; echo; echo 'on stderr' >&2; exit 1 ;;\n\
-         owed) c=$2\n\
-           if [ $# -eq 2 ]; then : > \"$c/.git/owed-asked\"; cat \"$c/.git/owed\" 2>/dev/null; exit 0; fi\n\
-           if [ \"$3\" = --glyph-gate ]; then [ -f \"$c/.git/early\" ] && { echo \"not due: $4\"; exit 1; }; exit 0; fi\n\
-           suffix=; [ $# -gt 4 ] && suffix=-escaped\n\
-           : > \"$c/.git/glyph-$4$suffix\" ;;\n\
-         esac; exit 0; fi\n\
-         [ -f .git/green ]\n",
-    ),
-    ("Makefile", "engine-key:\n\t@printf KEY\n"),
-];
+const GATE: &str = "scripts/gates/l7r-gate.sh";
+
+// What the gate launcher answers `words` for the clone `at`, each branch from the clone's `.git/<file>`: `plan decided`, `reviews <tool>`
+// and the stamp.
+fn gate(at: &Path, words: &[&str]) -> Said {
+    let git = at.join(".git");
+    let kept = |file: &str| {
+        let text = std::fs::read_to_string(git.join(file)).unwrap_or_default();
+        text.trim_end_matches('\n').to_owned()
+    };
+    let stands = |file: &str| git.join(file).is_file();
+    let mark = |file: &str| std::fs::write(git.join(file), "").unwrap();
+    match words {
+        ["plan", ..] => says(0, &kept("undecided")),
+        ["reviews", "checkpoint", ..] => says(0, &kept("due")),
+        ["reviews", "prereq", "content-key", ..] => says(0, "ck"),
+        ["reviews", "prereq", "gate-state", _, _, _, unit, ..]
+            if stands(&format!("gate-state-{unit}")) =>
+        {
+            says(0, &kept(&format!("gate-state-{unit}")))
+        }
+        ["reviews", "prereq", "gate-state", ..] => says(0, &kept("gate-state")),
+        ["reviews", "prereq", "named", ..] => says(0, &kept("named")),
+        ["reviews", "prereq", ..] if stands("problems") => Said {
+            err: "on stderr".to_owned(),
+            ..says(1, &kept("problems"))
+        },
+        ["reviews", "owed", _, _] => {
+            mark("owed-asked");
+            says(0, &kept("owed"))
+        }
+        ["reviews", "owed", _, _, "--glyph-gate", unit, ..] if stands("early") => {
+            says(1, &format!("not due: {unit}"))
+        }
+        ["reviews", "owed", _, _, "--glyph-gate", ..] | ["reviews", "prereq", ..] => says(0, ""),
+        ["reviews", "owed", _, _, _, unit] => {
+            mark(&format!("glyph-{unit}"));
+            says(0, "")
+        }
+        ["reviews", "owed", _, _, _, unit, ..] => {
+            mark(&format!("glyph-{unit}-escaped"));
+            says(0, "")
+        }
+        ["stamp", ..] => says(i32::from(!stands("green")), ""),
+        _ => panic!("a gate call this stand-in does not know: {words:?}"),
+    }
+}
 
 struct Fixture {
     clone: l7r_base::tempdir::TempDir,
@@ -42,12 +68,13 @@ impl Fixture {
     fn new(tag: &str, tool: &str, tool_input: &Value) -> Self {
         l7r_base::log::quiet();
         let clone = l7r_base::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
-        std::fs::create_dir_all(clone.join(".git")).unwrap();
-        for (path, body) in TOOLS {
-            let p = clone.join(path);
-            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
-            std::fs::write(p, body).unwrap();
-        }
+        git::run(&clone.to_string_lossy(), &["init", "-q"]);
+        let script = clone.join(GATE);
+        std::fs::create_dir_all(script.parent().unwrap()).unwrap();
+        std::fs::write(&script, "").unwrap();
+        let at = clone.to_path_buf();
+        launcher(&script, move |words| gate(&at, words));
+        program("make", |_, _| says(0, "KEY"));
         Self {
             input: json!({"tool_name": tool, "tool_input": tool_input, "session_id": "s"}),
             clone,
@@ -115,6 +142,7 @@ fn review(prompt: &str) -> Value {
     json!({"subagent_type": "settlement-review", "prompt": prompt})
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 #[test]
 fn a_gate_is_an_invocation_not_a_mention() {
     assert!(is_gate_invocation("make done"));
@@ -134,6 +162,7 @@ fn a_gate_is_an_invocation_not_a_mention() {
     ));
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.gate_as_typed.
 #[test]
 fn a_gate_runs_as_typed_with_its_key_kept() {
     let f = Fixture::new("gate", "Bash", &json!({"command": "make done"}));
@@ -194,6 +223,7 @@ fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     assert!(refusal(&short.judge()).contains("on its prompt"));
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each.
 #[test]
 fn one_unit_an_agent() {
     let f = Fixture::new("multi", "Agent", &review("two maps"));
@@ -231,8 +261,6 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
     assert!(due.judge().is_empty() && due.has("glyph-g1"));
 }
 
-// Apart from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under a tenth of a second, since each judgment
-// starts the fake tools.
 // Asserts GLYPH_CHECK_HOURLY.early_refused.
 // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
 #[test]
@@ -324,6 +352,8 @@ fn a_closed_unit_is_not_re_asked() {
     assert!(said.contains("the round arbiter closed"), "{said}");
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.green_first.
+// Asserts REVIEW_ON_GREEN_GATE.fallback_told.
 #[test]
 fn a_review_needs_a_green_gate_unless_pair_ok() {
     let f = Fixture::new("green", "Agent", &review("m1"));
@@ -347,9 +377,9 @@ fn a_review_needs_a_green_gate_unless_pair_ok() {
     );
 }
 
-// Apart from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under a tenth of a second, since each judgment starts the fake
-// tools.
 // Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
+// Asserts REVIEW_ON_GREEN_GATE.one_sided_escape.
+// Asserts REVIEW_ON_GREEN_GATE.green_first.
 #[test]
 fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
@@ -357,7 +387,7 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     assert!(ok.judge().is_empty());
     let unkeyed = Fixture::new("unkeyed", "Agent", &review("m1"));
     unkeyed.set("named", "m1\n").set("green", "");
-    std::fs::write(unkeyed.clone.join("Makefile"), "engine-key:\n\t@true\n").unwrap();
+    program("make", |_, _| says(0, ""));
     assert!(
         refusal(&unkeyed.judge()).contains("no green gate") && !unkeyed.has("pairing-state.json")
     );
@@ -365,6 +395,7 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
 
 // Judged by the clone's stamp, a snapshotted unit would be held whenever another builder's edit turned the clone red, its rounds counted
 // at the clone's key.
+// Asserts REVIEW_ON_GREEN_GATE.snapshot_judged.
 #[test]
 fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
     let f = Fixture::new("snap", "Agent", &review("m1"));
@@ -389,6 +420,7 @@ fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
     assert_eq!(super::state::snapshot_key(&f.clone, ""), None);
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.red_refused.
 #[test]
 fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
     let both = r#"m1 PAIR_OK REVIEW_PREREQ_OK="the earlier rounds were not reviewable""#;
@@ -425,6 +457,7 @@ fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
     assert!(refusal(&bare.judge()).contains("GATE_RED_OK needs a REASON"));
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded.
 #[test]
 fn owed_units_sent_together_are_logged_parallel_and_apart_serialized() {
     for (tag, gap, rule) in [("par", 5, "parallel"), ("ser", 500, "serialized")] {
@@ -569,11 +602,15 @@ fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
 // A gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review checks: the glyph hour,
 // the prerequisites, the clone's green stamp and a snapshot's gate. The units named still come from the lookup, so each check is reached.
 // Asserts GLYPH_CHECK_HOURLY.early_refused.
+// Asserts REVIEW_ON_GREEN_GATE.unbuilt_passes.
 #[test]
 fn a_gate_not_built_skips_the_review_checks() {
     let unbuilt = |f: &Fixture| {
-        let named = "[ \"$1 $2 $3\" = 'reviews prereq named' ] && { cat \"$5/.git/named\"; exit 0; }\nexit 75\n";
-        std::fs::write(f.clone.join("scripts/gates/l7r-gate.sh"), named).unwrap();
+        let at = f.clone.to_path_buf();
+        launcher(&f.clone.join(GATE), move |words| match words {
+            ["reviews", "prereq", "named", ..] => gate(&at, words),
+            _ => says(UNBUILT, ""),
+        });
     };
     let early = glyph("unbuilt-glyph", "check g1");
     early.set("early", "").set("problems", "stale");

@@ -6,7 +6,7 @@ use l7r_gate_core::delta_base;
 use super::super::{ASKED, DIR};
 use super::layouts::new_ident;
 use super::{refused, run};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 use crate::checks::Outcome;
 
 const TASKS: &str = "specs/483-some-feature/tasks.md";
@@ -72,7 +72,7 @@ fn a_change_that_reaches_more_is_given_the_whole_check() {
     // a path outside `specs/`, and one moved out of `docs/`: both its paths count
     put(&root, "docs/a.md", "A page, changed.\n");
     asks("docs");
-    git(&root, &["checkout", "-q", "docs/a.md"]);
+    git(&root, &["checkout", "-q", "--", "docs/a.md"]);
     git(&root, &["mv", "docs/a.md", "specs/483-some-feature/a.md"]);
     asks("moved");
     git(&root, &["reset", "-q", "--hard"]);
