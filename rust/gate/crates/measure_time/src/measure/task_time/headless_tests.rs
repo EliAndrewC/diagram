@@ -33,7 +33,7 @@ fn line(at: &str, ev: &str, tool: &str, id: &str) -> Value {
 }
 
 fn world(first: &Value) -> (l7r_base::tempdir::TempDir, String) {
-    let d = crate::checks::scratch("task-time-headless");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-time-headless");
     put(
         &d,
         "root/.git/l7r-events/477-x.jsonl",

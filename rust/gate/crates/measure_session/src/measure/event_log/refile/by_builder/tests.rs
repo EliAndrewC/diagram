@@ -112,7 +112,7 @@ fn run(d: &Path, extra: &[&str]) -> crate::Reply {
 
 #[test]
 fn a_builders_lines_on_the_mark_go_to_its_readings_task_once() {
-    let d = crate::checks::scratch("measure-refile-by-builder");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-by-builder");
     let log = world(&d);
     // the plain re-file re-tasks nothing within a log
     let plain = run(&d, &["--dry-run"]);

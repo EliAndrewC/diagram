@@ -1,0 +1,14 @@
+- 0268: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'beam end|carved beam|relief' l7r pool glossary entries on beam ends only; none decides a price
+- 0458: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'quarry|stonemason|paving stone' l7r pool
+- 0459: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'priced out|how far.*(stone|firewood)|great stone' l7r pool
+- 0464: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'quarry|stonemason|paving stone' l7r pool
+- 0467: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fresh fish|salted fish|perishable' l7r pool (one hit, the glossary's oshiokuri)
+- 0469: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fresh fish|salted fish|perishable' l7r pool (one hit, the glossary's oshiokuri)
+- 0470: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'brick|roof tile' l7r pool
+- 0471: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'lime|plaster|wall clay' l7r pool
+- 0472: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'timber price|price of timber|raft' l7r pool
+- 0473: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'incense|ginseng|far end' l7r pool (37 hits, glossary and pop-up prose, no price)
+- 0474: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'freight share|not traded|reach of a good' l7r pool (none)
+- 0475: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'Thunen|value-to-weight' l7r pool (none)
+- 0484: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'timber|fir log' l7r pool
+- 0512: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'timber|cedar post' l7r pool

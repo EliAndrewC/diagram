@@ -25,6 +25,7 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
   - diagram#39 Q2, fishermen and sailors: not written yet (504's T05).
   - **B and C may start without them.** What they hold waits under the handoff's `WAITS ON 504:`; before the reply on #41 or #45 is written, T04 or T06 puts the file's name in the question, or, where 504's question did not land or is silent on the part, has a page session write that part from 504's pass and searches (FR-009).
 - **The archive searches owed: all twelve** (observed 2026-12-22, method: the three passes' last files read; no pass ran one).
+  - **The word half ran 2026-12-24**: one pass of every key's TERMS over all 7,175 archived texts (a set's words within 120 characters of each other). The hits beside a sum of money in sources the pages do not cite were skimmed, two to a source; nothing was added; one lead, not written in: the build and repair allowances of state ferries and rescue boats (`daqing-huidian-zeli-135`), for 0399 to 0402. **The meaning half has not run**: the brief of this close forbade it, for memory (observed 2026-12-24, method: the pass's log and hit file).
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
   - **When it says OFF**: the queue's write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>` (the export stops a rebuild of the search program while the lock is held). It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
@@ -35,18 +36,18 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 508a-1 | #40 Q1 | owed |
-| A | 508a-2 | #40 Q2 | owed |
-| A | 508a-3 | #40 Q3 | owed |
-| A | 508a-4 | #40 Q4 | owed |
-| B | 508b-1 | #41 Q1 | owed |
-| B | 508b-2 | #41 Q2 | owed |
-| B | 508b-3 | #41 Q3 | owed |
-| B | 508b-4 | #41 Q4 | owed |
-| C | 508c-1 | #45 Q1 | owed |
-| C | 508c-2 | #45 Q2 | owed |
-| C | 508c-3 | #45 Q3 | owed |
-| C | 508c-4 | #45 Q4 | owed |
+| A | 508a-1 | #40 Q1 | word half read 2026-12-24; meaning half owed |
+| A | 508a-2 | #40 Q2 | word half read 2026-12-24; meaning half owed |
+| A | 508a-3 | #40 Q3 | word half read 2026-12-24; meaning half owed |
+| A | 508a-4 | #40 Q4 | word half read 2026-12-24; meaning half owed |
+| B | 508b-1 | #41 Q1 | word half read 2026-12-24; meaning half owed |
+| B | 508b-2 | #41 Q2 | word half read 2026-12-24; meaning half owed |
+| B | 508b-3 | #41 Q3 | word half read 2026-12-24; meaning half owed |
+| B | 508b-4 | #41 Q4 | word half read 2026-12-24; meaning half owed |
+| C | 508c-1 | #45 Q1 | word half read 2026-12-24; meaning half owed |
+| C | 508c-2 | #45 Q2 | word half read 2026-12-24; meaning half owed |
+| C | 508c-3 | #45 Q3 | word half read 2026-12-24; meaning half owed |
+| C | 508c-4 | #45 Q4 | word half read 2026-12-24; meaning half owed |
 
 **Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED; pass a wrote alternatives with `|`, which would find almost nothing. The words are the passes', set right and widened.
 

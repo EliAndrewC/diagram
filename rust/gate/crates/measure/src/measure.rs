@@ -237,19 +237,20 @@ mod tests {
     fn docs_audit_is_a_door_of_its_own() {
         let dir = crate::checks::scratch("measure-docs-audit-door");
         let git = |args: &[&str]| {
-            let done = std::process::Command::new("git")
-                .arg("-C")
-                .arg(&*dir)
-                .args(args)
-                .output()
-                .unwrap();
+            let done = l7r_base::spawn::output(
+                std::process::Command::new("git")
+                    .arg("-C")
+                    .arg(&*dir)
+                    .args(args),
+            )
+            .unwrap();
             let (ok, said) = (
                 done.status.success(),
                 String::from_utf8_lossy(&done.stderr).into_owned(),
             );
             assert!(ok, "{said}");
         };
-        git(&["init", "-q"]);
+        l7r_gate_core::ci::fixtures::held(&dir, &[]);
         std::fs::create_dir_all(dir.join("docs")).unwrap();
         std::fs::write(dir.join("docs/a.md"), "x\n").unwrap();
         git(&["add", "-A"]);

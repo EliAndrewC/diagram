@@ -29,3 +29,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0301's two fish sentences say no series was found and point to 0413, 0414 and 0420; the three sources read on images; checks answered
+- [x] T10 [kind: docs/map] The correction of the day counts on 0396 to 0399, found at queue B's merge and not yet checked by a reader: each divides a price in one silver by Kyoto's 1.19 monme of 1713, a wage in the poor current silver (about 1.50 g pure to the monme, 0287 and the money table's osaka-1712). By that table's grams: 0397, a lighter of 1674 in silver of 3.0 g, about 415 days and not 210, its price marked osaka-1695, a silver not yet struck, where 0400 to 0402 mark it osaka-1620; 0398, the Yakage due of 1698 at 2.40 g, about 5 and not 3; 0399, a ryo of 60 monme in 1719 or 1731 at 3.0 g, about 100 and not 50; 0396, the 52 mon of 1724, about 1.3 days and not two-thirds, its 0.86 of the 1740s (1.725 g) likewise. Source: briefs/qb-handoff-2.md
+      research: rendering
+      verify: DONE. the day counts of 0395 to 0399 reckoned in one silver, or in one cash (dfe24f02f4), the checks' edits applied (abe43251fc); make record-owed names none of them, 2026-12-24

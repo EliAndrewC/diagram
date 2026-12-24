@@ -171,7 +171,7 @@ fn the_hours_before_the_first_sweep_are_filled_in_from_the_oldest_transcript_on(
     );
     assert_eq!(fill(), 0);
     // a file far older opens no hour before the first message
-    wrote("old.jsonl", "", 1);
+    wrote("old.jsonl", "", NOW - 100 * 86_400);
     assert_eq!(afresh(), 2);
     // one whose time cannot be read (deleted as it was listed) is not the oldest: the other is, last written in the last hour
     wrote("old.jsonl", "", 0);

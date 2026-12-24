@@ -176,6 +176,7 @@
   for an end to the scratch in `/tmp`.
 - **Taken**: `swept_hourly` and its rules, beside the sweeps at a prompt. `old_versions` changes the earlier choice that no unit goes by
   age while the disk is not short (494 T97, 501 T89): it needs a later build of the same thing as well as the day.
+  The watchdog goes by the last sweep that ended, never by a process, and also says one that freed next to nothing on a filling disk.
 - **Rejected**: shortening `STALE_HOURS`, whose rule keeps each crate's newest whatever the age; and deleting scratch where it stands.
 - **Reopens**: builds slowed because a warm tree's units or incremental directories were taken; or the disk below the gate's floor with
   the hourly sweeps ending on time.

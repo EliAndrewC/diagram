@@ -172,12 +172,41 @@ fn get<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
 // come from one `git cat-file --batch-check`, the blobs from one `git cat-file --batch` kept open, and the last three parsed are
 // kept: a pair is looked up parent first, and the next commit's own blob is usually this one's parent's. A missing file, or text
 // that is no JSON, is `{}`.
-struct Index {
-    cat: Option<(ChildStdin, BufReader<ChildStdout>, Child)>,
+struct Index<'a> {
+    text: &'a mut dyn FnMut(&str) -> std::io::Result<String>,
     kept: Vec<(String, Rc<Value>)>,
 }
 
-impl Index {
+impl<'a> Index<'a> {
+    fn new(text: &'a mut dyn FnMut(&str) -> std::io::Result<String>) -> Self {
+        Self {
+            text,
+            kept: Vec::new(),
+        }
+    }
+
+    fn at(&mut self, blob: &str) -> Rc<Value> {
+        if let Some((_, v)) = self.kept.iter().find(|(b, _)| b == blob) {
+            return Rc::clone(v);
+        }
+        let text = if blob.is_empty() {
+            String::new()
+        } else {
+            (self.text)(blob).unwrap_or_default()
+        };
+        let v = Rc::new(serde_json::from_str(&text).unwrap_or_else(|_| Value::Object(Map::new())));
+        self.kept.push((blob.to_owned(), Rc::clone(&v)));
+        if self.kept.len() > 3 {
+            self.kept.remove(0);
+        }
+        v
+    }
+}
+
+// One `git cat-file --batch` kept open, none where git does not start.
+struct Batch(Option<(ChildStdin, BufReader<ChildStdout>, Child)>);
+
+impl Batch {
     fn new(root: &Path) -> Self {
         let cat = Command::new("git")
             .arg("-C")
@@ -192,15 +221,12 @@ impl Index {
                 let (stdin, stdout) = (child.stdin.take()?, child.stdout.take()?);
                 Some((stdin, BufReader::new(stdout), child))
             });
-        Self {
-            cat,
-            kept: Vec::new(),
-        }
+        Self(cat)
     }
 
     // One blob's text through the open `--batch`: its header line, then its size in bytes and a newline.
     fn text(&mut self, blob: &str) -> std::io::Result<String> {
-        let Some((stdin, stdout, _)) = self.cat.as_mut() else {
+        let Some((stdin, stdout, _)) = self.0.as_mut() else {
             return Ok(String::new());
         };
         stdin.write_all(format!("{blob}\n").as_bytes())?;
@@ -219,28 +245,11 @@ impl Index {
         body.truncate(size);
         Ok(String::from_utf8_lossy(&body).into_owned())
     }
-
-    fn at(&mut self, blob: &str) -> Rc<Value> {
-        if let Some((_, v)) = self.kept.iter().find(|(b, _)| b == blob) {
-            return Rc::clone(v);
-        }
-        let text = if blob.is_empty() {
-            String::new()
-        } else {
-            self.text(blob).unwrap_or_default()
-        };
-        let v = Rc::new(serde_json::from_str(&text).unwrap_or_else(|_| Value::Object(Map::new())));
-        self.kept.push((blob.to_owned(), Rc::clone(&v)));
-        if self.kept.len() > 3 {
-            self.kept.remove(0);
-        }
-        v
-    }
 }
 
-impl Drop for Index {
+impl Drop for Batch {
     fn drop(&mut self) {
-        if let Some((stdin, _, child)) = &mut self.cat {
+        if let Some((stdin, _, child)) = &mut self.0 {
             let _ = stdin.flush();
             let _ = child.kill();
             let _ = child.wait();
@@ -248,20 +257,13 @@ impl Drop for Index {
     }
 }
 
-// `git cat-file --batch-check` fed `input`, written beside the read so neither pipe fills.
+// `git cat-file --batch-check` fed `input`.
 fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
-    let mut child = Command::new("git")
-        .arg("-C")
+    let mut ask = Command::new("git");
+    ask.arg("-C")
         .arg(root)
-        .args(["cat-file", "--batch-check=%(objectname) %(objecttype)"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()?;
-    let (pipe, body) = (child.stdin.take(), input.to_owned());
-    let writer = std::thread::spawn(move || pipe.map(|mut p| p.write_all(body.as_bytes())));
-    let done = child.wait_with_output()?;
-    let _ = writer.join();
+        .args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
+    let done = l7r_base::spawn::fed(&mut ask, input.to_owned())?;
     Ok(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
@@ -289,6 +291,16 @@ fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
 // 2026-10-26, set against its first parent, it counts the claims re-judged after such a change: how many got a new finding and how
 // many kept their verdict, with those whose `rests` changed too counted apart.
 pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
+    let mut batch = Batch::new(root);
+    priced(root, &mut |blob| batch.text(blob), out)
+}
+
+// [`triage_price`], each blob's text read by `text`.
+fn priced(
+    root: &Path,
+    text: &mut dyn FnMut(&str) -> std::io::Result<String>,
+    out: &mut String,
+) -> Ran {
     let log = git_out(
         root,
         &[
@@ -308,7 +320,7 @@ pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
         .flat_map(|c| [c[1].to_owned(), c[0].to_owned()])
         .collect();
     let named = blobs(root, &revs);
-    let mut index = Index::new(root);
+    let mut index = Index::new(text);
     let (mut tally, mut found): (Vec<(String, usize)>, Vec<String>) = (Vec::new(), Vec::new());
     for (pair, commit) in named.chunks(2).zip(commits.iter().filter(|c| c.len() > 1)) {
         let (a, b) = (index.at(&pair[0]), index.at(&pair[1]));

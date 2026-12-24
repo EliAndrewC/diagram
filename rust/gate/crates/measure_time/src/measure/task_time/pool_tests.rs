@@ -101,7 +101,7 @@ fn report(name: &str) -> String {
 
 // The report with `extra` rows written after the pool log's two handouts.
 fn report_with(name: &str, extra: &str) -> String {
-    let d = crate::checks::scratch(name);
+    let d = l7r_gate_core::ci::fixtures::no_repo(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));

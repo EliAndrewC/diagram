@@ -69,7 +69,10 @@ goes only when space is short.
   does, so this one asks each tree by itself. A runner starts it because one stands and is restarted, where a prompt needs a session at
   work. The hour, the 40 GB, the 10 minutes between two starts on a short disk (`AGAIN_S`), the 15 minutes (`SECS`), the pause between
   trees (`PAUSE_MS`, half a second) and the watchdog's 3 hours (`STALE_S`) are GUESSES: the disk was once seen to lose 14 GB in 40
-  minutes, and 40 GB leaves over an hour of that before a gate is refused.
+  minutes, and 40 GB leaves over an hour of that before a gate is refused. A sweep on time can still free nothing, which its absence
+  would never show, so the watchdog judges what the last one freed too, and names the largest folders it passed over and why. The 1 GB
+  (`SWEEP_LITTLE_GB`), `/tmp`'s 20 (`TMP_LOW_GB`), the 10 (`FALL_GB`) over 3 sweeps (`PASSES`), the 5 folders named (`LISTED`) and the
+  2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes cost a walk of every folder.
 - **`busy_incremental`: the shorter age, by the clock.** `incremental_by_age` counts back from the profile's last build and keeps each
   crate's newest, so a tree at rest keeps gigabytes for good. The 6 h (`INCREMENTAL_HOURS`, a GUESS) outlasts a builder's pause; one
   wrongly taken costs one compile of its crate.

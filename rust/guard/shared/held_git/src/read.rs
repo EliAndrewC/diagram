@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher as _};
 use std::path::Path;
 
+use super::list::formatted;
 use super::runs::{runs, Run};
 use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
@@ -84,7 +85,12 @@ fn hunks(a: &str, b: &str, around: usize) -> String {
         let (from, to) = (first.0.start - above, last.0.end + below);
         let (start, end) = (first.1.start - above, last.1.end + below);
         let (was, now) = (side(from, to - from), side(start, end - start));
-        let _ = writeln!(out, "@@ -{was} +{now} @@");
+        // the last line above that begins as a function's does, which git names after the place
+        let opens =
+            |l: &&&str| l.starts_with(|c: char| c.is_ascii_alphabetic() || "_$".contains(c));
+        let named = a[..from].iter().rev().find(opens);
+        let named = named.map(|l| format!(" {}", l.trim_end()));
+        let _ = writeln!(out, "@@ -{was} +{now} @@{}", named.unwrap_or_default());
         let mut at = from;
         for (left, came) in hunk {
             let stands = a[at..left.start].iter().map(|l| (' ', l));
@@ -177,20 +183,27 @@ fn stat(found: &[Change], a: &Tree, b: &Tree) -> String {
             row.trim_end().to_owned()
         })
         .collect();
-    if !rows.is_empty() {
-        let came: usize = rows.iter().map(|(_, (came, _))| came).sum();
-        let left: usize = rows.iter().map(|(_, (_, left))| left).sum();
-        let many = |n: usize| if n == 1 { "" } else { "s" };
-        let mut sum = format!(" {} file{} changed", rows.len(), many(rows.len()));
-        if came > 0 || left == 0 {
-            sum += &format!(", {came} insertion{}(+)", many(came));
-        }
-        if left > 0 || came == 0 {
-            sum += &format!(", {left} deletion{}(-)", many(left));
-        }
-        out.push(sum);
-    }
+    out.extend(Some(summed(found, a, b)).filter(|s| !s.is_empty()));
     out.join("\n")
+}
+
+// The sum of the changes `found`, `--shortstat`'s whole answer; empty where there are none.
+fn summed(found: &[Change], a: &Tree, b: &Tree) -> String {
+    let rows: Vec<_> = found.iter().map(|c| turned(c, a, b)).collect();
+    if rows.is_empty() {
+        return String::new();
+    }
+    let came: usize = rows.iter().map(|(came, _)| came).sum();
+    let left: usize = rows.iter().map(|(_, left)| left).sum();
+    let many = |n: usize| if n == 1 { "" } else { "s" };
+    let mut sum = format!(" {} file{} changed", rows.len(), many(rows.len()));
+    if came > 0 || left == 0 {
+        sum += &format!(", {came} insertion{}(+)", many(came));
+    }
+    if left > 0 || came == 0 {
+        sum += &format!(", {left} deletion{}(-)", many(left));
+    }
+    sum
 }
 
 // One file's part of a patch, `around` lines shown on each side of a change.
@@ -368,6 +381,9 @@ impl Repo {
         if w.has("--quiet") {
             return fails(i32::from(!found.is_empty()));
         }
+        if w.has("--shortstat") {
+            return said(summed(&found, &a, &b));
+        }
         if w.has("--stat") {
             return said(stat(&found, &a, &b));
         }
@@ -412,8 +428,8 @@ impl Repo {
         let each = found.iter().map(|f| patch(f, &was, &c.tree, about(w)));
         let head = match format {
             "" => String::new(),
-            f if found.is_empty() => super::list::formatted(f, c, "t") + "\n",
-            f => super::list::formatted(f, c, "t") + "\n\n",
+            f if found.is_empty() => formatted(f, c, "t") + "\n",
+            f => formatted(f, c, "t") + "\n\n",
         };
         head + &each.collect::<String>()
     }
@@ -616,6 +632,15 @@ impl Repo {
         out
     }
 
+    // `cat-file --batch-check`'s answer to `asks`, each a file at a commit.
+    pub fn batch_sizes(&self, asks: &str) -> String {
+        let told = |ask: &str| match self.blob(ask) {
+            Some(text) => format!("{} blob {}\n", blob_id(&text), text.len()),
+            None => format!("{ask} missing\n"),
+        };
+        asks.lines().map(told).collect()
+    }
+
     // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one; the name alone where the
     // kind is not asked for (`kinds`).
     pub fn batch_check(&self, asks: &str, kinds: bool) -> String {
@@ -646,6 +671,19 @@ impl Repo {
             .iter()
             .map(|c| format!("{}\0{}\n\x1e\n", c.id, c.message));
         said(each.collect::<String>())
+    }
+
+    // `log --no-walk=unsorted --ignore-missing --stdin`: each commit named, once, in the order named; one not there passed over.
+    pub fn each_named(&self, w: &Words) -> Said {
+        let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let mut each: Vec<&Commit> = Vec::new();
+        for c in w.free.iter().filter_map(|r| self.commit_of(r)) {
+            if !each.iter().any(|e| e.id == c.id) {
+                each.push(c);
+            }
+        }
+        let rows = each.iter().map(|c| formatted(format.unwrap(), c, "t"));
+        said(rows.collect::<Vec<_>>().join("\n"))
     }
 
     pub fn cat_file(&self, w: &Words) -> Said {
@@ -715,7 +753,12 @@ impl Repo {
             }
         } else {
             let meant = |p: &str| specs.is_empty() || under(&specs, p);
+            // each directory gone down into is an entry too with -t
+            assert!(!w.has("-t") || (w.has("-r") && w.has("--name-only")));
             for (path, text) in tree.iter().filter(|(p, _)| meant(p)) {
+                for (at, _) in path.match_indices('/').filter(|_| w.has("-t")) {
+                    found.entry(&path[..at]).or_default().0 = true;
+                }
                 // without -r, `specs/` lists what stands in the directory, not what stands below it
                 let cut = Some(shown(&dirs, path)).filter(|_| !w.has("-r"));
                 let name = cut.unwrap_or(path);

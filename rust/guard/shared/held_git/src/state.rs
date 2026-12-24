@@ -285,6 +285,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--numstat",
             "--quiet",
             "--raw",
+            "--shortstat",
             "--src-prefix=a/",
             "--stat",
             "-M",
@@ -302,7 +303,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-z",
         ],
         "cat-file" => &["-e", "-p", "-s", "-t"],
-        "ls-tree" => &["--full-tree", "--name-only", "-d", "-r", "-z"],
+        "ls-tree" => &["--full-tree", "--name-only", "-d", "-r", "-t", "-z"],
         "merge-base" => &["--all", "--is-ancestor"],
         "ls-files" => &[
             "--cached",
@@ -356,6 +357,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--all-match",
             "--cherry-pick",
             "--date=unix",
+            "--diff-merges=first-parent",
             "--diff-filter=A",
             "--diff-filter=D",
             "--diff-filter=R",
@@ -376,8 +378,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--reverse",
             "--right-only",
             "--numstat",
-            "-1",
-            "-3",
+            "--stdin",
             "-E",
             "-F",
             "-G",
@@ -457,6 +458,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-E",
             "-F",
             "-I",
+            "-c",
             "-e",
             "-h",
             "-l",
@@ -543,11 +545,19 @@ impl Repo {
         };
         // every commit here is made as the test runs, so `log`'s window in days, unlike its day or its second, holds them all
         let worded = |f: &str| match *sub {
-            // `-<n>` of a reflog's entries
-            "log" if w.has("-g") && f[1..].parse::<usize>().is_ok() => true,
-            "log" => ["--since=", "--until=@", "--format=", "--grep=", "-G", "-S"]
-                .iter()
-                .any(|o| f.starts_with(o)),
+            "log" => {
+                let options = [
+                    "--since=",
+                    "--until=",
+                    "--max-age=",
+                    "--format=",
+                    "--grep=",
+                    "-G",
+                    "-S",
+                ];
+                // or how many commits to show, `-<n>`
+                options.iter().any(|o| f.starts_with(o)) || f[1..].parse::<usize>().is_ok()
+            }
             "rev-list" => f
                 .strip_prefix("--since=")
                 .is_some_and(super::list::of_a_day),
@@ -603,6 +613,7 @@ impl Repo {
             "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
                 self.names_of(w.free[0])
             }
+            "log" if w.has("--no-walk=unsorted") && w.has("--stdin") => self.each_named(w),
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
             "log" if w.has("-g") => self.last_moves(&w),

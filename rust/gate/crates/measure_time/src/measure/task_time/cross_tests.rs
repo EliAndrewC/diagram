@@ -145,7 +145,7 @@ fn fixture(name: &str) -> l7r_base::tempdir::TempDir {
 
 // [`fixture`] with `extra` lines added to its event log.
 fn fixture_with(name: &str, extra: &[Value]) -> l7r_base::tempdir::TempDir {
-    let d = crate::checks::scratch(name);
+    let d = l7r_gate_core::ci::fixtures::no_repo(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));

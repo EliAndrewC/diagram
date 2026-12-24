@@ -66,10 +66,10 @@ fn a_client_not_there_is_none_and_a_hang_is_unknown_on_time() {
     let slow = dir.join("slow");
     l7r_gate_core::write_executable(&slow, "#!/bin/sh\nsleep 30\n");
     env.host_diag = vec![slow.to_string_lossy().into_owned()];
-    env.host_timeout_ms = 200;
+    env.host_timeout_ms = 30;
     assert_eq!(
         super::super::host_reading(&env),
-        Err("timed out after 200 ms".to_owned())
+        Err("timed out after 30 ms".to_owned())
     );
 }
 
