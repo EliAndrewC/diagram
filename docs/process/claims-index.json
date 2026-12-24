@@ -405,6 +405,117 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/quote-check.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first -->",
+  "code": "c93623324948808b",
+  "note": "first WebFetch of a held page is refused with the text's path, which is Read",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/quote-check.md::(file)#ARCHIVE_READ_BEFORE_WEB@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live -->",
+  "code": "c93623324948808b",
+  "note": "says a second fetch gets the live page",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/research-pass.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "ef899f72d2e83417",
+  "note": "record and archive searched in one call before the web",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/settlement-review.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -631,6 +742,43 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/source-reader.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "ce193eb6a617f601",
+  "note": "saved pages, then the archive, grepped \"before you fetch anything\"",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::Draft (the first message)#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -3705,6 +3853,154 @@
   },
   "research": "395a560fd7e5a63b",
   "triage": "touched",
+  "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-doctrine/part-1.md::Every cited source is archived, privately (feature 309, GM 2026-10-02)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "bcfbcbec08ec4067",
+  "note": "dated account of the 2026-10-02 ruling, local look first",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "8a9961ce38749945",
+  "note": "row 34 starts a pass with `make archive-inbox` then `make archive-find` and never has the record searched; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a session following the row goes to the web for what a question page already answers; reopens: `make archive-find` is shown to return the matching question pages of the record as well as archived texts, so row 34's two commands already search both",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#ARCHIVE_READ_BEFORE_WEB@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told -->",
+  "code": "8a9961ce38749945",
+  "note": "row 34 says the hook tells a WebFetch of an archived page to use archive-find",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "338229ddb0cd4d63",
+  "note": "the bullet has the pass look in the ARCHIVE only (`make archive-inbox`, `make archive-find`), dropping the search of the record; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a session running its own pass from these rules re-researches on the web what the record already holds; reopens: passes that searched the record's question pages first are found to have gained no source or finding that the archive search alone had not already given them",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
  },
  "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md::(file)#SPEC_LINTED_BEFORE_REVIEW": {
@@ -13259,6 +13555,117 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/research/src/pages.rs::CachedPages.get#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts",
+  "code": "2b1d895d7499e042",
+  "note": "the archive is read only for `got.state == \"NOT-CHECKED\" || got.state == \"UNFETCHABLE\"`, so in cache-only mode (`Inner::NotCached`) a page the archive holds comes back NOT-CACHED (why.md admits it, as filed); decided: \"the live page first, the archive's text when it cannot be read\"; fix: code; effect: a check bundle's pages/ lacks text the archive holds, and the check agent is told to fetch it itself; reopens: a check bundle filled from the archive for an uncached page leads a check to pass a quotation that the live page, fetched by the agent, no longer carries",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/research/src/verbatim/judge.rs::best_of#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only",
+  "code": "538494c41a54731b",
+  "note": "`.unwrap_or(0)` takes the first page's verdict, so a first link read live without the passage and a later link read from the archive without it give NOT-ON-PAGE, where the reverse order gives NOT-CHECKED (why.md admits it, as filed); decided: \"a quotation confirmed there but never sunk\"; fix: code; effect: a good quotation whose words a PDF's extraction split is reported NOT-ON-PAGE and its footnote NOT-READABLE, with no check by hand asked; reopens: hand checks of two-link notes, passage missing from the live first link and the archived second, find it absent from the second work every time, never split by extraction",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/research/src/verbatim/judge.rs::readability#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only",
+  "code": "74d4ccc438f1775f",
+  "note": "archive-only confirmation is READABLE only where the live link answered, else `-",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/reviews/src/reviews/agent_sync.rs::(file)#AGENT_SHARED_PROMPT_IN_FILE": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file",
@@ -21944,6 +22351,43 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::judge#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told",
+  "code": "37677082d4f4ae18",
+  "note": "a notice naming `make archive-find URL=`, refusing nothing; several URLs cut as the card says",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
@@ -33439,6 +33883,117 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::(file)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first",
+  "code": "e5dad2d28dbb9e87",
+  "note": "first WebFetch refused with path and capture date, and logged",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::judge#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first",
+  "code": "fcb7277c2fac41ea",
+  "note": "actor is session plus agent id",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::seen_before#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live",
+  "code": "5a4b3cdbf6eb4770",
+  "note": "the same actor's second and later fetches of the URL pass",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -37309,6 +37864,43 @@
   "research": "22a51ab6f087339e",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "93af52f5494d078c",
+  "note": "the pass starts with `make archive-inbox` then `make archive-find` \"before searching or fetching\", with no search of the record; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a headless page session, which loads this file in place of the root CLAUDE.md, is never told to search the record and may research on the web what another question already found; reopens: page-session briefs are shown to list, for each item, the record's existing findings on it already searched out, so the session's own search of the record only repeats its brief",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
  },
  "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {
   "checked": "2026-12-20",

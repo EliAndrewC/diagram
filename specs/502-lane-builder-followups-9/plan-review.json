@@ -765,6 +765,17 @@
     "ruled": "ask:BUILDER_STOPS_READY_TO_LAND-format-close",
     "waived": []
    }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T02:46:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T61-ARCHIVE_READ_BEFORE_WEB-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
+    "ruled": "ask:ARCHIVE_READ_BEFORE_WEB-format-close",
+    "waived": []
+   }
   }
  },
  "blocks": {

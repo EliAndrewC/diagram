@@ -133,6 +133,8 @@
   "named_by": [
     ".claude/agents/message-check.md",
     "Makefile",
+    "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
+    "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
@@ -141,6 +143,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -510,11 +513,19 @@
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/why.md",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
