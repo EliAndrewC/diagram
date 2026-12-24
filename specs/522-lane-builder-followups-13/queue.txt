@@ -6,3 +6,4 @@
 T01 fix crates=- files=docs/process/FILE_LINE_CAP procedure=process-decision-conversion
 T02 fix crates=- files=docs/process/FINISHED_RUN_REPORTED procedure=process-decision-conversion
 T03 fix crates=- files=docs/process/GATE_RUNS_WHOLE_SUITE procedure=process-decision-conversion
+T04 fix crates=- files=docs/process/GATE_TIME_ATTRIBUTED procedure=process-decision-conversion
