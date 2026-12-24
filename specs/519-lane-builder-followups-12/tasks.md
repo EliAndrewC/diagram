@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T88 [kind: local/tooling] [procedure: process-decision-conversion] conversion 36 of the rollout: `CONCERN_NEEDS_OWN_IDENT` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T90 [kind: local/tooling] [procedure: process-decision-conversion] conversion 37 of the rollout: `CONTAINER_MISSING_PROGRAM_SUDO` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
