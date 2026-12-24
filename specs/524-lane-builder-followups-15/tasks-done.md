@@ -56,6 +56,9 @@
 - [x] T47 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T86, the conversion of `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T49 [kind: local/tooling] [procedure: process-decision-conversion] conversion 84 of the rollout: `REVIEWED_TREE_FROZEN` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T54 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T87, the conversion of `README_WRITTEN_BY_GM`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
@@ -67,3 +70,6 @@
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T78 [kind: local/tooling] land_hand_in staging's e2e tests can fail under load (found by 491 T46): same_as_the_walk and what_is_staged_is_what_add_all_stages (rust/gate/crates/land_hand_in/src/hand_in/staging/tests/e2e.rs) copy the index by std::fs::copy, whose newer mtime hides from git a same-size edit made in the clock tick the index was written in; a_path_git_refuses_by_name_is_staged_by_the_walk failed so in 1 of 14 serial passes on 2026-12-24 (case staging-ignored-edit); copy the index with its mtime kept, as kept_work.rs snapshot_by does Withdrawn 2026-12-24: mended inside 491 T46, which found it: the index is copied with its time kept
       research: rendering
+- [x] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T49, the conversion of `REVIEWED_TREE_FROZEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

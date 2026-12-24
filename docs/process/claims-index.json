@@ -26600,6 +26600,33 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/plan/src/plan/engine_edit.rs::cli#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits",
+  "code": "c1ec4af45a68f37f",
+  "note": "answers by path from the one engine list, comment edits included",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/plan/src/plan/history/index.rs::TEXTS_CAP#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
@@ -45219,6 +45246,168 @@
   },
   "research": "86afafe9c291088a",
   "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/engine_freeze_hooks.rs::(file)#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `REVIEWED_TREE_FROZEN`",
+  "code": "c1f57dda3c1d78bc",
+  "note": "known (526 T18): the `ROLLS` constant names three `l7r.diagram.tools.*` programs that why.md says no longer exist, so the roll half of the decision holds nothing; decided: \"so is one in a clone where a gate, cohort or work-budget roll runs\"; fix: code; effect: a wrong write passes, an engine edit lands in a tree while a roll runs there; reopens: an engine edit lands in a clone mid-roll and the maps still to come are shown to have rolled on the engine that roll began with",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/engine_freeze_hooks.rs::judge#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits",
+  "code": "4ca591ff8985c022",
+  "note": "refuses an engine edit while a listed review or roll holds its tree, with no escape",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/engine_freeze_hooks.rs::live_reviews#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEWED_TREE_FROZEN.review_unfinished",
+  "code": "5d53cc6eba037ae8",
+  "note": "lets go on finished, end_turn or ack only, never on age",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/engine_freeze_hooks.rs::live_rolls#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree",
+  "code": "cc808278789bf2e8",
+  "note": "known (526 T18): `ROLLS.iter().find(|r| cmd.contains(**r))` knows a roll only by three program names that why.md says no longer exist, so it finds no roll running today; decided: \"so is one in a clone where a gate, cohort or work-budget roll runs\"; fix: code; effect: a wrong write passes, an engine edit made mid-roll finds no live roll and is let through, changing the engine under the maps still to come; reopens: an engine edit lands in a clone mid-roll and the maps still to come are shown to have rolled on the engine that roll began with",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/engine_freeze_hooks.rs::refusal#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEWED_TREE_FROZEN.stalled_stopped_first",
+  "code": "259c3e29989fb0fd",
+  "note": "says TaskStop first, then prints the exact ack command for each stalled review",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/engine_freeze_hooks.rs::review_tree#REVIEWED_TREE_FROZEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: REVIEWED_TREE_FROZEN.own_tree_alone",
+  "code": "8ef9af9fa4c0a9bf",
+  "note": "reads the prompt's tree line; no usable worktree holds every tree",
+  "pages": {
+   "REVIEWED_TREE_FROZEN": {
+    "blocks": [
+     "b162bdaeaaeb4bb9",
+     "51762c0d62fcd995",
+     "5703f4545a7f5224",
+     "e99cecd0d47584e5",
+     "61016327e1320468",
+     "a0ffd26d49fac58b",
+     "1bd3ccb59d7908b4",
+     "86bc00d02c754cea",
+     "f161b89ad8c62b3f",
+     "45d6971a366623f5",
+     "ba9bc6eae8f319e2",
+     "9e11c0b9316746a4"
+    ],
+    "ident": "00325f6c7c7f0990"
+   }
+  },
+  "research": "809d1d2c69220f90",
+  "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::Ctx.stale#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
