@@ -29,3 +29,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. nothing to add: briefs/handoff.md says under For #27 Q1 none, no samurai house's live-in groom's wage was found
+- [x] T10 [kind: docs/map] 487 queue 2's leftovers from the round arbiter's 0364 ruling (c2-checks.md): quote the 同断 entries for the other four Iseya boys as a passage (each robe now rests on a comment); registry wording outside the change - isoda's 'Mimasaka' and 'western Japan' are not in the paper (done with 504 T08, 2026-12-24: the entry and 0361), fukui's 'one retired lord' and 'August 2021' are not on the sheet; a possible ニ after 半季奉公 on Morisada koma 41 (re-read the image)
+      research: rendering
+      verify: DONE. 0364 quotes the entries for the other four Iseya boys and the Fukui entry drops both phrases, on staging as 8f6dd4457e; koma 41 read again on its image: no particle after half-yearly service, the quotation stands
