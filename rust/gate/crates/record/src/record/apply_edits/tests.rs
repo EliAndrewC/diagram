@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::testkit::{put, record, PAGE};
+use l7r_gate_core::record::testkit::{held as record, put, PAGE};
 
 use super::{blocks, Block};
 

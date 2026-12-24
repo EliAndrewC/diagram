@@ -4,7 +4,7 @@
 
 use std::os::unix::fs::PermissionsExt as _;
 
-use l7r_gate_core::record::testkit::{put, record, NOTES, PAGE};
+use l7r_gate_core::record::testkit::{held as record, put, NOTES, PAGE};
 
 use super::{assemblable, edit, page, run, scratch};
 
