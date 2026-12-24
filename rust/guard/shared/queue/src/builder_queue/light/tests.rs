@@ -40,6 +40,7 @@ fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
 #[test]
 fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     let dir = TempDir::new("queue-light");
+    crate::testkit::no_repository(dir.path());
     let common = dir.join(".git");
     let spec = dir.join("specs/497-x");
     std::fs::create_dir_all(&common).unwrap();
@@ -77,6 +78,7 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
 #[test]
 fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
     let dir = l7r_base::tempdir::TempDir::new("queue-light-converts");
+    crate::testkit::no_repository(dir.path());
     let spec = dir.path().join("specs/9001-x");
     std::fs::create_dir_all(&spec).unwrap();
     std::fs::write(spec.join("tasks.md"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n- [ ] T03 [procedure: close-out] the close-out of 9001 T02\n").unwrap();
@@ -98,17 +100,7 @@ fn a_task_staging_alone_holds_is_read_there() {
     let spec = dir.join("specs/497-x");
     std::fs::create_dir_all(&spec).unwrap();
     std::fs::write(spec.join("tasks.md"), "- [ ] T1 [kind: docs/tooling] a\n").unwrap();
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(dir.path())
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(dir.path(), args);
     git(&["init", "-q"]);
     git(&["add", "-A"]);
     git(&["commit", "-qm", "filed onto staging"]);

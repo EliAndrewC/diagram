@@ -41,9 +41,9 @@ fn a_make_the_lane_runner_started_is_not_the_session_s() {
     assert!(w.procs().judge_runs(&w.clone).is_empty());
     let log = w.root.join("mine.log");
     std::fs::write(&log, "").unwrap();
-    w.add(100, "make", 1, &w.clone, &["make", "sleeper"], Some(&log));
+    w.add(100, "make", 1, &w.clone, &["make", "done"], Some(&log));
     let said = refused(&w.run("Stop"));
-    assert!(said.contains("pid 100 `make sleeper`") && !said.contains("pid 42"));
+    assert!(said.contains("pid 100 `make done`") && !said.contains("pid 42"));
 }
 
 // A headless builder the runner started is a harness of its own: its run is the harness's to wake, the runner above it

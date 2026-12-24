@@ -190,17 +190,7 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
         &clone.join("specs/9002-new/tasks.md"),
         "- [ ] T01 filed onto staging\n- [x] T02 ticked\n",
     );
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
     git(&["add", "specs/9002-new/tasks.md"]);
     git(&["commit", "-qm", "9002 filed onto staging"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
@@ -563,17 +553,7 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
 fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     let (_dir, clone) = world("run-ticked-on-staging", "");
     answered(&clone);
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
     // staging: T81 ticked and archived by another task's hand-in, T82 open with a done ref of its own (a hand-in owed its carry)
     let tasks = clone.join("specs/461-landing-lane/tasks.md");
     let open = std::fs::read_to_string(&tasks).unwrap();
@@ -613,17 +593,7 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
 fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     let (_dir, clone) = world("run-ticked-reads", "");
     answered(&clone);
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
     // staging: twelve of 461's boxes ticked and archived
     let ticked: Vec<String> = (40..52).map(|n| format!("461 T{n}")).collect();
     let done: String = (40..52).fold(String::new(), |mut folded, n| {
@@ -640,14 +610,15 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     );
     let starts = |list: &str| {
         run(&clone, list);
-        let before = l7r_base::spawn::SPAWNED.get();
+        let before = l7r_base::testkit::git::asked();
         let r = ranked(&clone, "");
-        let n = l7r_base::spawn::SPAWNED.get() - before;
+        let n = l7r_base::testkit::git::asked() - before;
         assert_eq!(r.run.unwrap().left, ["462 T533"], "{list}");
         n
     };
     let two = starts(&format!("{} 462 T533", ticked[..2].join(" ")));
     let twelve = starts(&format!("{} 462 T533", ticked.join(" ")));
+    assert!(two > 0);
     assert_eq!(twelve, two);
 }
 

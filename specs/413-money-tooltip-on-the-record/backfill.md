@@ -65,3 +65,6 @@ money-candidates` reads every part.
 - 0583-what-did-a-towns-night-soil-bring-in-china.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0584-what-did-night-soil-bring-in-kyoto-osaka-and-the-castle-towns | * | feature 521: averages and a load's price worked out from a farm's totals, an entry its historian quotes without a year, and a historian's undated figure for ten households restated as this page's reading
 - 0584-what-did-night-soil-bring-in-kyoto-osaka-and-the-castle-towns.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0576-what-did-lime-cost-in-china-and-how-much-went-into-a-wall.notes | * | feature 512: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0576-what-did-lime-cost-in-china-and-how-much-went-into-a-wall | 75 cash | feature 512: a laborer's day in the table's wage column, where the prices beside it are the marked amounts
+- 0579-what-did-lamp-oil-cost-in-china.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment

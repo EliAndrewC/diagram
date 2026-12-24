@@ -193,10 +193,8 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
         assert!(wakes(&json!({"why": why}), &yes), "{why}");
     }
     assert!(wakes(&json!({}), &yes));
-    for why in ["heartbeat", "frozen"] {
-        assert!(!wakes(&json!({"why": why}), &yes), "{why}");
-        assert!(wakes(&json!({"why": why}), &no), "{why}");
-    }
+    assert!(!wakes(&json!({"why": "heartbeat"}), &yes));
+    assert!(wakes(&json!({"why": "heartbeat"}), &no));
     // work a builder takes: held, whatever the lane does
     for l in [
         json!({"why": "check-red", "repair": "r479"}),
@@ -219,7 +217,7 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
     ));
     assert_eq!(asked.get(), 0);
     assert!(!owes(
-        &[json!({"why": "heartbeat"}), json!({"why": "frozen"})],
+        &[json!({"why": "heartbeat"}), json!({"why": "heartbeat"})],
         &q
     ));
     assert_eq!(asked.get(), 1);

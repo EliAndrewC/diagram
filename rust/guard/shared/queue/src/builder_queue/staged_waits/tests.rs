@@ -48,17 +48,7 @@ fn any_other_staged_line_leaves_the_queue_as_it_is() {
     assert_eq!(joined(foreign, &wait), foreign);
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-}
+use crate::testkit::git;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

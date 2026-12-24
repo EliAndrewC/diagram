@@ -535,7 +535,7 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
             // a run with no output file is held here, waited on by its pid, a line no suite renders
             assert!(
                 m.guard != "finished-run-hooks"
-                    || m.text.contains("  pid 950002 `make static`, no output file: wait on it in the background: while kill -0 950002"),
+                    || m.text.contains("  pid 950002 `make static`, no output file: wait on it in the background: tail --pid=950002"),
                 "{}",
                 m.text
             );

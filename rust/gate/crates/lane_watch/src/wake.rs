@@ -21,7 +21,7 @@
 // - A hold gone stale over waiting work ([`held_stale`]). While the lane is held, having no runner is no fault, so neither of the
 //   first two is said. But the Stop rule and the prompt speak only when the session takes a turn, so a forgotten hold would leave
 //   the work waiting with nothing to wake anyone.
-// - The promotion standing still ([`promotion`]): the correctness tier taking no snapshot, or a repair no builder holds.
+// - A repair no builder holds ([`promotion`]). Promotion idle is the watchdog's to say (`crate::watchdog::idle`).
 // - The heartbeat (`l7r_lane::lane_wake::heartbeat`), asked last: the lane's work has waited too long to reach `develop`, whatever
 //   the cause. It is said again each time the limit passes, for as long as the stall lasts.
 //
@@ -114,7 +114,7 @@ pub struct Wait<'a> {
     // Gives the `origin/main` tip the lane is idle over, none where it is not idle ([`drained::idle`]); none in a test that does not
     // ask it.
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
-    // The correctness tier frozen and the repairs no builder holds ([`promotion`]); none in a test that does not ask it.
+    // The repairs no builder holds ([`promotion`]); none in a test that does not ask it.
     pub promotion: Option<promotion::Watch<'a>>,
     // Set where the runner works a run list on its own ([`quiet::on`]): the wait then ends only for what the session owes, the list's
     // landing, or a stall that nothing alive is working on ([`quiet`]).
@@ -513,8 +513,8 @@ fn owe(common: &Path, fields: &serde_json::Value) -> Result<(), String> {
 
 // Writes the heartbeat's `owed` line where one is due; whether it did.
 fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Result<bool, String> {
-    // the frozen tier's line already wakes the session over the same work
-    if frozen_said(full) {
+    // the watchdog's line of promotion idle already wakes the session over the same work
+    if crate::watchdog::idle::said_since(w.common, full) {
         return Ok(false);
     }
     let Some(s) =
@@ -532,24 +532,11 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     Ok(true)
 }
 
-// Whether a deliberate stop stands under `common`: a recorded lane hold, which stops every runner. The heartbeat and the frozen
-// tier's lines are then written [`INFO`] and wake no one. A pause of the pool is not one, since it stops handouts and not the lane.
+// Whether a deliberate stop stands under `common`: a recorded lane hold, under which the lane rests by choice. The
+// heartbeat's and the unheld repairs' lines are then written [`INFO`] and wake no one. A pause of the pool is not one, since it stops handouts and not the lane.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(crate) fn stopped(common: &Path) -> bool {
     l7r_lane::deliberate::held(common)
-}
-
-// Whether the correctness tier's freeze has been said and still stands: `full` holds its `owed` line ([`promotion::FROZEN`]) with no
-// `snapshot` line of the tier after it. The heartbeat then stands back, because its own stall counts the same work and one freeze
-// would wake the session twice. It goes by the log's order and needs no clock.
-fn frozen_said(full: &[serde_json::Value]) -> bool {
-    full.iter()
-        .rev()
-        .find(|l| {
-            (l["event"] == "owed" && l["why"] == promotion::FROZEN)
-                || (l["event"] == "snapshot" && l["tier"] == crate::tier::TIER)
-        })
-        .is_some_and(|l| l["why"] == promotion::FROZEN)
 }
 
 // `l7r-gate lane wait`: [`wait`] over the live clone, its lines printed and exit 0. A knob that is no number is refused with exit 2,
@@ -597,7 +584,6 @@ pub fn live<R>(
             locks::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
             locks::knob(env, "LANE_APPEND_SETTLE_S", SETTLE_S)?,
             locks::knob(env, "LANE_OFFER_GRACE_S", offer::GRACE_S)?,
-            locks::knob(env, promotion::FROZEN_KNOB, promotion::FROZEN_S)?,
             locks::knob(env, promotion::UNHELD_KNOB, promotion::UNHELD_S)?,
         ))
     });
@@ -610,7 +596,6 @@ pub fn live<R>(
         heartbeat_s,
         settle_s,
         offer_grace_s,
-        frozen_s,
         unheld_s,
     ) = knobs?;
     // a supervisor holds its own lock while it waits to restart a dead runner, so no death is said beside its restart
@@ -618,7 +603,6 @@ pub fn live<R>(
     let waiting = || waiting_on(common);
     let pick = offer::pick(common);
     let idle_lane = || drained::idle(common, &pick);
-    let tier_alive = promotion::tier_alive_of(common);
     let unheld = promotion::unheld_of(common);
     let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(common));
     let working = || quiet::alive(common, &real::proc());
@@ -641,9 +625,7 @@ pub fn live<R>(
         }),
         drained: Some(&idle_lane),
         promotion: Some(promotion::Watch {
-            frozen_s,
             unheld_s,
-            tier_alive: &tier_alive,
             unheld: &unheld,
         }),
         quiet: quiet::on(common).then_some(quiet::Quiet { alive: &working }),

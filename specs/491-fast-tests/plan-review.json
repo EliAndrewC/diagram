@@ -1116,6 +1116,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T65 (the builder queue and its policy)": {
+   "sha256": "f6e605eb53a469873d8aabf88b65a8b9b1f63224f5d3d9029ab27b5bd1c4334f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "12eb088989ec5b9beb2b5a9266e7d870728d1cd54c863df568700fa80d280ca6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "bda17cd66a8f66a8b4a1a3671af6bfe7d4a428da815f1f0eeba2900b12c944c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7878,6 +7896,152 @@
      "why": "FR-006's serial seconds before and after; the work is removed and not moved, as the GM asked of slow tests."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T65 (the builder queue and its policy)",
+    "### T65 Approach (checklist part A)",
+    "### T65 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "2-git-in-memory",
+     "summary": "The tests ask a repository held in memory through l7r_base::spawn; the product code still asks git and is not restructured to decide on a description of the repository",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than FR-001's first clause (the module decides on a description). The GM's 2026-12-21 words ask that the slow tests be rewritten, and his 2026-12-16 words that they be far faster 'while still accomplishing the same thing'; neither asks for the product to be restructured. The cause named, a git process at every step, is removed, and FR-001's second clause (no git subprocess in unit tests) is met outside the kept e2e."
+    },
+    {
+     "id": "2-files-on-disk",
+     "summary": "Fixtures go on writing files and the ranking goes on reading them (performance checklist item 3), where the task line speaks of files taken as values",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words. His bars are times, and they still apply to these tests: one left over 10 ms needs its row and reason ('probably anything over 10ms if that seems doable')."
+    },
+    {
+     "id": "3-clock",
+     "summary": "ranked_by_as reads the time and hands it to ranked_at; the sleeping test asks at three times",
+     "class": "within",
+     "why": "Removes a sleep, keeps the assertions and the product's behavior (FR-004)."
+    },
+    {
+     "id": "4-lacking-questions",
+     "summary": "A question the in-memory git lacks is added with a step compared against the real git; an unknown one stops the test",
+     "class": "within",
+     "why": "Keeps the tests accomplishing the same thing; leaves out nothing asked."
+    },
+    {
+     "id": "5a-kept-real-git",
+     "summary": "A test whose subject is the real git stays on it in an e2e, within D4's cap, with its reason",
+     "class": "within",
+     "why": "FR-003 and D4 settle this, cap and reason included."
+    },
+    {
+     "id": "5b-real-flock",
+     "summary": "Tests of the runners' locks stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the real-git tests, since D4's cap does not cover it. The GM leaves room for 'extremely special circumstances', and a lock test on a stand-in would no longer test the lock. It exempts the means only, not the time: these tests are still held to the bars, with a row and reason over 10 ms."
+    },
+    {
+     "id": "5c-slow-with-reason",
+     "summary": "A test may stay over a bar only with its row, before and after times and reason; a claim that one cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The GM: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. The section names no test it leaves over 100 ms and sends a cannot-be-done claim to a ruling."
+    },
+    {
+     "id": "5d-none-removed",
+     "summary": "No test removed, no assertion dropped, none moved to a later tier",
+     "class": "within",
+     "why": "FR-004 met directly."
+    },
+    {
+     "id": "6-other-sites",
+     "summary": "The other shared guard crates were T63's; the gate crates' tests have their own tasks",
+     "class": "within",
+     "why": "T65's line is this crate; the remainder is said to be tasked, not dropped."
+    },
+    {
+     "id": "perf-measure",
+     "summary": "Serial seconds before and after, old and new binary in turn, host load beside them",
+     "class": "within",
+     "why": "The serial-seconds half of FR-006. The section is silent on the tier's test minutes and split, which exist only once it lands; it does not decide to leave them out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T65 (the builder queue and its policy)",
+    "### T65 Approach (checklist part A)",
+    "### T65 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "2-git-in-memory",
+     "summary": "The tests ask a repository held in memory through l7r_base::spawn; the product code still asks git and is not restructured to decide on a description of the repository",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001's first half asks for decisions made on a description. The GM's own words ask for fast tests that accomplish the same thing, and never for that structure; no git process starts in a test, which is the cost he named. Applying the form literally would add product change and no test speed."
+    },
+    {
+     "id": "2b-empty-repository",
+     "summary": "A fixture whose git directory holds no repository makes an empty one in memory beside it, so the real git is not started to say so",
+     "class": "within",
+     "why": "Removes one more git start from unit tests, as FR-001 and the bars ask; the fixture still stands for a place with no repository of its own content."
+    },
+    {
+     "id": "3-clock",
+     "summary": "ranked_by_as reads the time and hands it to a new ranked_at; the sleeping test asks at three times",
+     "class": "within",
+     "why": "The task line asks for the clock as a value; the assertions are kept and the end is held to the second."
+    },
+    {
+     "id": "4-missing-question",
+     "summary": "A git question the memory lacks is added with a step in e2e.rs compared with the real git; an unknown one stops the test",
+     "class": "within",
+     "why": "Keeps the stand-in answering as git does and fails loudly where it cannot."
+    },
+    {
+     "id": "5-count-questions",
+     "summary": "Tests that count git starts read the count of questions the git in memory answers, fixtures' own left out, and assert it is above zero",
+     "class": "within",
+     "why": "Without it those tests would pass whatever the code did; this keeps their decision checked (FR-004) and does not drop an assertion."
+    },
+    {
+     "id": "6-proc-constant",
+     "summary": "The place a live builder is looked for is one constant, /proc in every build but a test's own, where no process is; live-builder cases hand in their own table; no test holds that the product names /proc",
+     "class": "within",
+     "why": "Takes the host's processes out as an input handed in, as the task line asks of files; product behavior is unchanged. The unchecked path is disclosed and, by the plan's statement, was unchecked before, so no check is lost."
+    },
+    {
+     "id": "7-kept-tests",
+     "summary": "No test removed, no assertion dropped; each test over the lower bar has a row with times and reason; real-git tests in e2e within D4's cap",
+     "class": "within",
+     "why": "The GM's bars: over 100 ms definitely, over 10 ms where doable; a kept one named with its reason, by FR-003, FR-004 and D4."
+    },
+    {
+     "id": "7b-real-flock",
+     "summary": "Tests of the runners' locks stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The lock's exclusion between holders is the thing tested; a value in its place would check nothing, defeating his 'while still accomplishing the same thing'. FR-001 bars git and make only, and each over the lower bar still owes its row and reason."
+    },
+    {
+     "id": "8-other-sites",
+     "summary": "Other guard crates were done by T63; the gate crates' queue tests have their own tasks",
+     "class": "within",
+     "why": "The task line names this crate; the rest is assigned, not dropped."
+    },
+    {
+     "id": "A9-done",
+     "summary": "Done when the named tests pass, none is over the upper bar without a reason, every one over the lower bar has its row; baseline is a binary built before the first edit",
+     "class": "within",
+     "why": "Restates the task line's and the GM's bars, measured before and after."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -11097,6 +11261,76 @@
      "summary": "The before and after are timed one test at a time by the census's scripts, with load; no test moves to a later tier",
      "class": "within",
      "why": "FR-006's serial seconds before and after; the work is removed and not moved, as the GM asked of slow tests."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T65": {
+   "section_sha256": "8fa9d32dd2fae2c5e0dcdf28905535c849ccd9838f325e40455beb7cdfe90abe",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "2-git-in-memory",
+     "summary": "The tests ask a repository held in memory through l7r_base::spawn; the product code still asks git and is not restructured to decide on a description of the repository",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001's first half asks for decisions made on a description. The GM's own words ask for fast tests that accomplish the same thing, and never for that structure; no git process starts in a test, which is the cost he named. Applying the form literally would add product change and no test speed."
+    },
+    {
+     "id": "2b-empty-repository",
+     "summary": "A fixture whose git directory holds no repository makes an empty one in memory beside it, so the real git is not started to say so",
+     "class": "within",
+     "why": "Removes one more git start from unit tests, as FR-001 and the bars ask; the fixture still stands for a place with no repository of its own content."
+    },
+    {
+     "id": "3-clock",
+     "summary": "ranked_by_as reads the time and hands it to a new ranked_at; the sleeping test asks at three times",
+     "class": "within",
+     "why": "The task line asks for the clock as a value; the assertions are kept and the end is held to the second."
+    },
+    {
+     "id": "4-missing-question",
+     "summary": "A git question the memory lacks is added with a step in e2e.rs compared with the real git; an unknown one stops the test",
+     "class": "within",
+     "why": "Keeps the stand-in answering as git does and fails loudly where it cannot."
+    },
+    {
+     "id": "5-count-questions",
+     "summary": "Tests that count git starts read the count of questions the git in memory answers, fixtures' own left out, and assert it is above zero",
+     "class": "within",
+     "why": "Without it those tests would pass whatever the code did; this keeps their decision checked (FR-004) and does not drop an assertion."
+    },
+    {
+     "id": "6-proc-constant",
+     "summary": "The place a live builder is looked for is one constant, /proc in every build but a test's own, where no process is; live-builder cases hand in their own table; no test holds that the product names /proc",
+     "class": "within",
+     "why": "Takes the host's processes out as an input handed in, as the task line asks of files; product behavior is unchanged. The unchecked path is disclosed and, by the plan's statement, was unchecked before, so no check is lost."
+    },
+    {
+     "id": "7-kept-tests",
+     "summary": "No test removed, no assertion dropped; each test over the lower bar has a row with times and reason; real-git tests in e2e within D4's cap",
+     "class": "within",
+     "why": "The GM's bars: over 100 ms definitely, over 10 ms where doable; a kept one named with its reason, by FR-003, FR-004 and D4."
+    },
+    {
+     "id": "7b-real-flock",
+     "summary": "Tests of the runners' locks stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The lock's exclusion between holders is the thing tested; a value in its place would check nothing, defeating his 'while still accomplishing the same thing'. FR-001 bars git and make only, and each over the lower bar still owes its row and reason."
+    },
+    {
+     "id": "8-other-sites",
+     "summary": "Other guard crates were done by T63; the gate crates' queue tests have their own tasks",
+     "class": "within",
+     "why": "The task line names this crate; the rest is assigned, not dropped."
+    },
+    {
+     "id": "A9-done",
+     "summary": "Done when the named tests pass, none is over the upper bar without a reason, every one over the lower bar has its row; baseline is a binary built before the first edit",
+     "class": "within",
+     "why": "Restates the task line's and the GM's bars, measured before and after."
     }
    ],
    "verdict": "CLEAR"

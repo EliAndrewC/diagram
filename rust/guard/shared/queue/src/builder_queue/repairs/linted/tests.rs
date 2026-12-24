@@ -5,18 +5,7 @@ use serde_json::{json, Value};
 use super::*;
 use l7r_base::tempdir::TempDir;
 
-fn git(at: &Path, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(out.status.success(), "{args:?}");
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
-}
+use crate::testkit::git;
 
 fn line(repair: &str, commit: &str) -> Value {
     json!({"event": EVENT, "repair": repair, "batch": "lane-4", "commit": commit, "crates": ["rust/a", "rust/b"]})
