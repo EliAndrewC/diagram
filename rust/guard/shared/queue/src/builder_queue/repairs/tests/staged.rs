@@ -416,14 +416,7 @@ fn commit_tree(clone: &std::path::Path, tree: &str, parents: &[&str], m: &str) -
     for p in parents {
         args.extend(["-p", p]);
     }
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(&args),
-    )
-    .unwrap();
-    String::from_utf8(o.stdout).unwrap().trim().to_owned()
+    crate::testkit::git(clone, &args)
 }
 
 // The entry the lane's `unmerged` files (`lane_snapshot/src/run/snapshot/red.rs`) where develop's snapshot does not merge clean with

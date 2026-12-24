@@ -284,7 +284,7 @@ fn held_idle(
     trees: &[l7r_base::builder_pool::Tree],
     theirs: &[&l7r_base::builder_pool::Tree],
 ) -> usize {
-    crate::handout::idle::held_idle_in(read.common(), Path::new("/proc"), trees)
+    crate::handout::idle::held_idle_in(read.common(), Path::new(crate::handout::idle::PROC), trees)
         .into_iter()
         .filter(|(t, _)| !theirs.contains(t))
         .count()

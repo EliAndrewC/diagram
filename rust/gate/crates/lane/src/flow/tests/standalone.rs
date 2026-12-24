@@ -107,3 +107,46 @@ fn a_standalone_task_ejected_is_open_again() {
     let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open[0].tasks, ["S2"]);
 }
+
+// Catches S2's review looked for in a feature's record, or not asked at all: at review-tier `builder` its hand-in is refused while no CLEAR
+// stands for its section, and taken with one in the record beside its file, which the hand-in's one commit carries.
+#[test]
+fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
+    let w = World::new("flow-standalone-review");
+    let was = filed(&w);
+    w.review_by_builder();
+    put(&w.tree, WORK, "the flow's work\n");
+    let section = "\n### S2 (the flow's own task)\n\n- **Approach**: the flow's work, reviewed.\n";
+    put(&w.tree, OPEN, &format!("{OWN}{section}"));
+    let hand_in = || {
+        let var = |name: &str| match name {
+            "MSG" => "S2: the flow's work".to_owned(),
+            _ => String::new(),
+        };
+        l7r_gate_land::hand_in_with(&["S2".to_owned(), KEY.to_owned()], &w.tree, &var)
+    };
+    let refused = hand_in();
+    assert_ne!(refused.code, 0, "{}", refused.stdout);
+    let said = format!("{}{}", refused.stdout, refused.stderr);
+    // its own section is named, and no plan stage that the standalone tasks have not
+    let own = said.contains("### S2 (the flow's own task)") && said.contains("make plan-delta");
+    assert!(own && !said.contains("request.md"), "{said}");
+    assert_eq!(w.tip(STAGING), was);
+    // the CLEAR, recorded by the verb a reviewer's `make plan-verdict` runs
+    let plan = |words: &[&str]| {
+        let words: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
+        let said = l7r_gate_plan::plan::cli(&words, &w.tree);
+        assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+        said.stdout
+    };
+    let sha = plan(&["section-sha", KEY, "S2"]);
+    let verdict = serde_json::json!({"section_sha256": sha.trim(), "decisions": []}).to_string();
+    put(&w.common, "verdict.json", &verdict);
+    let at = w.common.join("verdict.json").display().to_string();
+    plan(&["record-task", KEY, "S2", &at, "--as", "spec-fidelity"]);
+    handed(&hand_in());
+    let changed = w.changed(&w.tip(STAGING));
+    let record = "specs/open/standalone-tasks/plan-review.json";
+    assert!(changed.iter().any(|p| p == record), "{changed:?}");
+    assert!(changed.iter().any(|p| p == CLOSED), "{changed:?}");
+}

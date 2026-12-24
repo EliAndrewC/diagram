@@ -2,7 +2,8 @@
 # test-l7r-gate.16.sh - the sixteenth shard of l7r-gate.sh's suite: THE LANE NEVER WAITS BEHIND A BACKGROUND REFRESH (502 T38;
 # scripts/hooks/lib/tool-refresh.sh's header). A repository with a `develop` branch and the tiers' record beside a fake cargo that builds
 # five crates one after another through RUSTC_WRAPPER, as cargo does, and keeps each finished one in its target: a refresh in the way of a
-# runner's query, and one develop has left, end at the next crate, and the build after goes on from the crates they finished.
+# runner's query, and one develop has left, end at the next crate, and the build after goes on from the crates they finished. Promotion's own
+# query waits for none of them.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -135,6 +136,33 @@ is "the wrapper: a question answered, a crate refused" "yes no" "$got"
 
 # 9. a build that fails with nothing asking it to give way is a failed one still
 fresh; BREAK=1 background; wait "$BG"; is "a failed build: stamped, exit 1" "1 $d4" "$? $(cat "$T/failed")"
+
+# 10. PROMOTION'S QUERY WAITS FOR NO BUILD (`tools_ahead`): the kept build that stands is named at once and the refresh runs apart from it, in a
+# runner's place
+ahead() { ( . "$LIB"; TOOLS=$T; L7R_GATE_TOOLS=1 tools_ahead "$C" l7r-gate; [ -z "$TOOLS_OWED" ] || TOOLS_OWED=owed; echo "${TOOLS_BIN#"$T"/} ${TOOLS_OWED:-settled}" ); }
+in_place() { ! flock -n -s "$T/lane-wait" true && [ "$(cat "$T/lane-wait")" = "$1 $at" ]; }  # a runner's wait stands, for <sha>
+free() { flock -n "$T/lane-wait" true; }
+fresh; is "no kept build to go on with: it waits" "good.$d4/l7r-gate settled 1" "$(ahead) $(runs)"
+d5=$(moved rust/gate/c5 v5); : > "$PAUSE.c5"; : > "$CALLS"
+is "develop's build to come: the one that stands, and owed" "good.$d4/l7r-gate owed" "$(ahead)"
+until_ called "c5 v5"; until_ in_place "$d5"; is "the refresh has a runner's place" 0 $?
+is "at the runner's own niceness" "run $at" "$(grep run "$CALLS")"
+is "asked again as it runs: owed still, no second build" "good.$d4/l7r-gate owed 1" "$(ahead) $(runs)"
+rm "$PAUSE.c5"; until_ free; is "once it ends: the new build, nothing owed" "good.$d5/l7r-gate settled" "$(ahead)"
+# a builder's refresh in the way, at a worse niceness, gives way to it as to a query that waits
+moved rust/gate/c4 v6 > /dev/null; d6=$(moved rust/gate/c5 v6); : > "$CALLS"; : > "$PAUSE.c4"; background nice -n 3; until_ called "c4 v6"
+is "a builder's refresh runs: owed" "good.$d5/l7r-gate owed" "$(ahead)"
+until_ test -e "$T/give-way"; rm "$PAUSE.c4"; wait "$BG"; is "it gives way" 75 $?
+until_ free; is "and promotion's builds on, at its own niceness" "good.$d6/l7r-gate settled run $at" "$(ahead) $(grep run "$CALLS" | tail -n 1)"
+# one cut short left no build and no stamp: asked for again. One that failed is stamped, its line said, and stands until develop moves
+d7=$(moved rust/gate/c5 v7); : > "$CALLS"
+exec 7<> "$T/lane-wait"; flock 7; is "another query's refresh is on its way: owed, none started" "good.$d6/l7r-gate owed 0" "$(ahead) $(runs)"
+exec 7>&-; export BREAK=1; is "that one gone with no build: asked for again" "good.$d6/l7r-gate owed" "$(ahead)"
+until_ test -e "$T/failed"; until_ free; unset BREAK
+is "it failed: the kept build stays, nothing owed" "good.$d6/l7r-gate settled 1" "$(ahead) $(runs)"
+is "its one line is kept for the next call" 1 "$(grep -c "develop's ${d7:0:10} did not build" "$T/notice")"
+d8=$(moved rust/gate/c5 v8); is "develop moved: asked for again" "good.$d6/l7r-gate owed" "$(ahead)"
+until_ test -e "$T/good.$d8/clone"; until_ free; is "and built" "good.$d8/l7r-gate settled" "$(ahead)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.16.sh: all passed"
 exit "$FAILED"

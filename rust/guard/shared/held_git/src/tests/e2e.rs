@@ -598,6 +598,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
         let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
         let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
         let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
+        let unknown = "0123456789abcdef0123456789abcdef01234567";
         let kinds = ["cat-file", "--batch-check=%(objectname) %(objecttype)"];
         let common = format!("{at}/.git");
         let said = [
@@ -663,6 +664,52 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             ),
             given(at, 1, &["for-each-ref", format, "refs/heads/dev"], ""),
             given(at, 1, &["for-each-ref"], ""),
+            given(
+                at,
+                1,
+                &["merge-base", "--is-ancestor", &ids[2][..10], "develop"],
+                "",
+            ),
+            given(
+                at,
+                1,
+                &["merge-base", "--is-ancestor", &ids[0][..10], "develop"],
+                "",
+            ),
+            given(
+                at,
+                1,
+                &["merge-base", "--is-ancestor", unknown, "develop"],
+                "",
+            ),
+            given(at, 1, &["merge-base", "--is-ancestor", &ids[2], "none"], ""),
+            given(
+                at,
+                1,
+                &[
+                    "rev-list",
+                    "--no-walk",
+                    "--ignore-missing",
+                    &ids[2][..10],
+                    unknown,
+                    &ids[0],
+                ],
+                "",
+            ),
+            given(
+                at,
+                1,
+                &[
+                    "rev-list",
+                    "--ignore-missing",
+                    "--not",
+                    "develop",
+                    "--not",
+                    &ids[2],
+                    unknown,
+                ],
+                "",
+            ),
             given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
         ];
         // the ids differ between the two gits: each is named by its commit

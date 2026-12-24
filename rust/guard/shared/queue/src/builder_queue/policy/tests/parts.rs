@@ -7,17 +7,7 @@ use std::fmt::Write as _;
 
 // 461's open tasks rolled into `n` parts on `staging`, at `hand-in-base` `staged`, the tree's own copy left whole.
 fn split(clone: &Path, n: usize) {
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(clone)
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(clone, args);
     let d = clone.join("specs/461-landing-lane");
     let whole = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     let _ = std::fs::remove_dir_all(d.join("tasks"));
@@ -47,13 +37,13 @@ fn split(clone: &Path, n: usize) {
     );
 }
 
-// The git starts one ranking of the clone makes, after its `n` parts are made; it asserts that each part's open task is offered and
+// The git commands one ranking of the clone asks, after its `n` parts are made; it asserts that each part's open task is offered and
 // its ticked one never.
 fn starts(clone: &Path, n: usize) -> usize {
     split(clone, n);
-    let before = l7r_base::spawn::SPAWNED.get();
+    let before = l7r_base::testkit::git::asked();
     let r = ranked(clone, "");
-    let spawned = l7r_base::spawn::SPAWNED.get() - before;
+    let asked = l7r_base::testkit::git::asked() - before;
     let offered = names(&r.work);
     for i in 0..n {
         let name = format!("461 T{}", 900 + i);
@@ -61,7 +51,7 @@ fn starts(clone: &Path, n: usize) -> usize {
         let ticked = format!("461 T{}", 800 + i);
         assert!(!offered.contains(&ticked), "{ticked} in {offered:?}");
     }
-    spawned
+    asked
 }
 
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
@@ -72,5 +62,6 @@ fn a_rolled_over_tasks_md_s_parts_start_no_git_of_their_own() {
     let (_dir, clone) = world("parts", &format!("461 all{WORDS}\n"));
     let two = starts(&clone, 2);
     let eight = starts(&clone, 8);
+    assert!(two > 0);
     assert_eq!(eight, two);
 }

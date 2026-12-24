@@ -75,6 +75,38 @@ pub(crate) fn owner(path: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
+// The runs a Stop is held for, by target, and the one list of them: the gate, what runs the gate, and the tests and checks a session
+// starts for their answer. Such a run ends green or red, and a red nobody reads is what the rule exists for. Any other make does a
+// job (`task-add`, `builder-brief`) or a wait, whose end the session owes nobody, so a target not named here passes, and a new test
+// or check target is held only once it is added.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
+pub(crate) const VERDICT_RUNS: &[&str] = &[
+    // the gate, and what runs it
+    "done",
+    "verify",
+    "idle-tests",
+    "land",
+    "land-batch",
+    // the checks and tests
+    "preflight",
+    "quick",
+    "doc-checks",
+    "closing-checks",
+    "static",
+    "builder-checks",
+    "crate-checks",
+    "lint-fix",
+    "lint-changed",
+    "rust-test",
+    "rust-changed",
+    "hooks-test",
+    "hooks-changed",
+    "counters-inert",
+    "parts-sweep",
+    "under-load",
+    "maps",
+];
+
 // A root run's status. Only `Unwatched` can go unread: any other run will wake the session, or is another session's to name.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Status {
@@ -106,6 +138,8 @@ pub(crate) enum Starter {
 pub(crate) struct Root {
     pub pid: u32,
     pub target: String,
+    // Whether one of its targets is of [`VERDICT_RUNS`], so that its end is the session's to report.
+    pub verdict: bool,
     pub status: Status,
 }
 
@@ -243,21 +277,21 @@ impl Procs {
                 matches!(self.comm(*p).as_str(), "make" | "gmake") && self.belongs(*p, &clone)
             })
             .map(|p| {
-                // its first target past its flags and a valued flag's value: `make -C <clone> -s lane-wait` is `lane-wait`
-                let argv: Vec<String> = self
-                    .read(p, "cmdline")
-                    .split('\0')
-                    .skip(1)
-                    .map(str::to_owned)
-                    .collect();
-                let target = make_targets(&argv)
-                    .first()
-                    .copied()
-                    .unwrap_or("make")
-                    .to_owned();
-                (p, target)
+                let first = self.targets(p).into_iter().next();
+                (p, first.unwrap_or_else(|| "make".to_owned()))
             })
             .collect()
+    }
+
+    // A make's targets, past its flags and a valued flag's value: `make -C <clone> -s lane-wait` is `lane-wait`.
+    fn targets(&self, pid: u32) -> Vec<String> {
+        let argv: Vec<String> = self
+            .read(pid, "cmdline")
+            .split('\0')
+            .skip(1)
+            .map(str::to_owned)
+            .collect();
+        make_targets(&argv).into_iter().map(str::to_owned).collect()
     }
 
     // Every file-watching loop outside this hook's own tree, and the files it names.
@@ -303,12 +337,17 @@ impl Procs {
                 continue; // the lane runner's own run
             }
             let status = self.status(pid, &anc, &loops, starter);
+            let verdict = self
+                .targets(pid)
+                .iter()
+                .any(|t| VERDICT_RUNS.contains(&t.as_str()));
             if self.gone(pid) {
                 continue;
             }
             out.push(Root {
                 pid,
                 target: target.clone(),
+                verdict,
                 status,
             });
         }

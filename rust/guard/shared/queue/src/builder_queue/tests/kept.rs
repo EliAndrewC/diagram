@@ -369,7 +369,9 @@ fn a_change_to_any_input_moves_the_print() {
     moved("a ref moved", &|| {
         git(&clone, &["commit", "-q", "--allow-empty", "-m", "two"]);
     });
-    moved("a ref made", &|| git(&clone, &["branch", "task/451-T3"]));
+    moved("a ref made", &|| {
+        git(&clone, &["branch", "task/451-T3"]);
+    });
     // a runner's lock held, then let go
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, t);
@@ -426,19 +428,18 @@ fn a_ranking_holding_a_task_off_till_a_time_is_kept_only_till_then() {
     );
     age(&clone);
     let file = clone.join(".git").join(policy::kept::FILE);
-    let soon = now() + 3;
+    let (then, soon) = (now(), now() + 3);
     let made = policy::kept::made();
     let rank = || {
         policy::kept::lapses_at(soon + 60);
         policy::kept::lapses_at(soon);
         policy::Ranking::default()
     };
-    let _ = policy::kept::ranked_by(&clone, rank);
+    let _ = policy::kept::ranked_at(&clone, false, then, rank);
     assert!(file.is_file());
-    let _ = policy::kept::ranked_by(&clone, rank);
+    let _ = policy::kept::ranked_at(&clone, false, soon - 1, rank);
     assert_eq!(policy::kept::made(), made + 1);
-    std::thread::sleep(std::time::Duration::from_secs(4));
-    let _ = policy::kept::ranked_by(&clone, rank);
+    let _ = policy::kept::ranked_at(&clone, false, soon, rank);
     assert_eq!(policy::kept::made(), made + 2);
 }
 

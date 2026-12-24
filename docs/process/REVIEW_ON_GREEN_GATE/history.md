@@ -79,6 +79,15 @@
   source records a reason for it.
 - **Reopens**: a snapshotted unit's gate or verdict moved by an edit outside its bundle.
 
+## A change-scoped verdict on a red gate does not carry (2026-11-23, 451 T199, commit 22eb592bad)
+
+- **Weighed**: what a clean change-scoped round needs before it carries the sheet's verdict to the sheet as edited. The commit brought in
+  the round and this condition together.
+- **Taken**: PASS, every finding minor, and a gate that is not red; anything else owes the full round. On a red gate the verdict is
+  recorded as given, the exception `red_voids` states. Neither the commit nor 451 T199's plan section gives a reason for the
+  gate condition or for keeping the verdict as given, or says that voiding it was weighed.
+- **Reopens**: a change-scoped verdict given on a red gate is read as one that stands.
+
 ## A probe that did not run is named (2026-12-01, 474 T02)
 
 - **Weighed**: a failed look for a live gate read as red, or as a state of its own.

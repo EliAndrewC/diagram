@@ -259,7 +259,7 @@ fi
 # THE TOOLS FROM DEVELOP (feature 464 T62;`../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
 # them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
-# its query, spawn and exec; with PRINT_FRESH that query waits for the refresh). A builder's, check or lane tree's own make, a
+# its query, spawn and exec; with PRINT_FRESH that query waits for the refresh, but promotion's, which has L7R_GATE_TOOLS_AHEAD). A builder's, check or lane tree's own make, a
 # print-fresh call (hooks-test), a fresh-binary call and the seams (tests; `L7R_TOOLS_DIR` opts one in) build their own tree, as before,
 # but where its sources match a kept good build (461 T213, T215: the stale arm below).
 # The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's. The develop build that does not pass is kept off.
@@ -271,8 +271,9 @@ if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ "${L7R_GATE_FRESH:-}" != "$BI
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"
   if [ -n "$TOOLS_CLONE" ] && { [ "$TREE" = "$TOOLS_CLONE" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; }; then
-    tools_check "$TOOLS_CLONE" ${L7R_GATE_PRINT_FRESH:+wait}
-    tools_use "$TOOLS_CLONE" "$SHARED"
+    TOOLS_OWED=
+    if [ -n "${L7R_GATE_PRINT_FRESH:+${L7R_GATE_TOOLS_AHEAD:-}}" ]; then tools_ahead "$TOOLS_CLONE" "$SHARED"  # promotion's query waits for no build
+    else tools_check "$TOOLS_CLONE" ${L7R_GATE_PRINT_FRESH:+wait}; tools_use "$TOOLS_CLONE" "$SHARED"; fi
     # THE SWITCH HOME'S CHECKOUT (477 T72): the coordinator's tree stands at staging or elsewhere, not develop, so where the crate that
     # runs this command differs there from the good build's commit, the tree's own build runs it - develop's reader judged staging's
     # re-keyed baseline and printed 8 false problems (479 T30, 2026-12-07). Its crate and the crates it builds on (477 T74: a reader
@@ -315,7 +316,7 @@ if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ "${L7R_GATE_FRESH:-}" != "$BI
     if [ -n "$TOOLS_BIN" ]; then
       # the failed build's one line, said once by the next call that runs the tools (not by a runner's query, whose stderr is kept)
       [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ -e "$TOOLS/notice" ] && { cat "$TOOLS/notice" >&2; rm -f "$TOOLS/notice"; }
-      [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
+      [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN" ${TOOLS_OWED:+owed}; exit 0; }
       L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
       export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
       export L7R_GATE_STARTED="$TOOLS_BIN"

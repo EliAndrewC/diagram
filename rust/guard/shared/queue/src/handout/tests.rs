@@ -55,6 +55,7 @@ fn owe(common: &Path) {
 #[test]
 fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     let dir = TempDir::new("handout-refusal");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -136,6 +137,7 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
 #[test]
 fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
     let dir = TempDir::new("handout-refusal-read");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -168,17 +170,7 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     let dir = TempDir::new("handout-fix-task");
     let clone = dir.join("c");
     let common = clone.join(".git");
-    let git = |args: &[&str]| {
-        let ran = l7r_base::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-                .args(args),
-        )
-        .unwrap();
-        assert!(ran.status.success(), "{args:?}");
-    };
+    let git = |args: &[&str]| crate::testkit::git(&clone, args);
     std::fs::create_dir_all(&clone).unwrap();
     git(&["init", "-q"]);
     put(
@@ -225,6 +217,7 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
 #[test]
 fn a_light_pick_meets_the_light_count_alone() {
     let dir = TempDir::new("handout-light");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();

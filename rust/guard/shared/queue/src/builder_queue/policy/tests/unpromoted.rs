@@ -4,18 +4,7 @@
 
 use super::*;
 
-fn git(clone: &Path, args: &[&str]) -> String {
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
-}
+use crate::testkit::git;
 
 const TASKS: &str = "specs/461-landing-lane/tasks.md";
 

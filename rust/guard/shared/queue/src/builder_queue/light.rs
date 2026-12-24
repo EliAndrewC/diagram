@@ -185,7 +185,7 @@ pub fn fresh(layout: &Layout, trees: &[Tree]) -> PathBuf {
 // would be made ([`fresh`]); none at the light count. The set starts with no tree, so an empty pool is room, as no Rust set's is.
 #[must_use]
 pub fn room(common: &Path, trees: &[Tree], lights: usize) -> Option<PathBuf> {
-    if held(common, Path::new("/proc"), trees).len() >= lights {
+    if held(common, Path::new(crate::handout::idle::PROC), trees).len() >= lights {
         return None;
     }
     let free = trees
