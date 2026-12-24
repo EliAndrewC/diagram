@@ -127,3 +127,4 @@ Stopped at a coordinating session's message that the GM is holding all research 
 
 - The best rhubarb's "now" looks like 370 on the image, but the red note beside it, "40 wari up" (400 percent) on 72, gives 360.
 - Koma 40 opens by saying Osaka's prices kept rising and Edo's selling prices became extraordinarily dear. The pass's "no Chinese ship in 1853" was not found on koma 40 to 44. Koma 45 on is headed as copies of letters from Osaka, not read.
+Session S4, which took up s4-write.md after the pause, is in qb-handoff-3.md beside this file; 2588705 and the source-reader round above are its continuation's.
