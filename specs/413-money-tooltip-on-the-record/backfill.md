@@ -120,3 +120,7 @@ money-candidates` reads every part.
 - 0581-what-did-farmers-pay-for-a-towns-night-soil.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0582-what-did-an-ox-cost-to-buy-keep-or-hire | * | feature 521: the opening's sums, marked again where the finding stands, second figures of a marked list or range, wages restated from 0250 and 0275, prices spread over the years an ox worked, and the paper strings of a Ming legal table, outside every era
 - 0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0583-what-did-a-towns-night-soil-bring-in-china | * | feature 521: a wage restated from 0275, and second figures of a marked list
+- 0583-what-did-a-towns-night-soil-bring-in-china.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0584-what-did-night-soil-bring-in-kyoto-osaka-and-the-castle-towns | * | feature 521: averages and a load's price worked out from a farm's totals, an entry its historian quotes without a year, and a historian's undated figure for ten households restated as this page's reading
+- 0584-what-did-night-soil-bring-in-kyoto-osaka-and-the-castle-towns.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
