@@ -1,5 +1,9 @@
 # 506-money-funerals-weddings-rites - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] S1+C1, queue A: funerals, graves, names and services, temple dues, diagram#34 Q1-Q4 (D1, D2, D4-D6; FR-001 to FR-010) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0387 to 0390 and 0416 on staging, their last checks at 8b03550775 and e973aea6f3; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [x] T05 [kind: docs/map] The standing silences of 0258, 0269, 0271 and 0274, once both queues have landed and outside them: read the source behind each figure first; where it bears it and a new question now gives the figure one of them says was not found, its sentence points to that question's file; nothing else in the four moves (D7; FR-007, FR-009)
       research: physical
       - [x] research pass  - [x] source passages read on the page images by the session (no source-reader unit was owed)  - [x] quote-check confirmed  - [x] source-applicability: no write-up changed, none owed  - [x] recorded and cited

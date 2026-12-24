@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T01 [kind: docs/map] S1+C1, queue A: funerals, graves, names and services, temple dues, diagram#34 Q1-Q4 (D1, D2, D4-D6; FR-001 to FR-010) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0387 to 0390 and 0416 on staging, their last checks at 8b03550775 and e973aea6f3; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T02 [kind: docs/map] The reply on diagram#34, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D2, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
       research: rendering
       verify: the reply is on diagram#34
