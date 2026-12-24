@@ -576,6 +576,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T36 (unit tests that read the live tree, found by 501 T26's grep)": {
+   "sha256": "17c64630f34d60dede1c44eaef700e5107edcbbb28889175fa682b9445f85bc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "2654642b900e44f6c9d2667b59b8767487fe09125fc469565f9a99489de31c6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4519,6 +4531,58 @@
      "why": "The task line's defect is a base question answered wrongly by kept greens; here no base question is asked, a different step. It is declared, filed as its own task and given an order, so not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T36 (unit tests that read the live tree, found by 501 T26's grep)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "ledger-readers-moved",
+     "summary": "The ledger-reader lint leaves land_carry's unit tests and becomes `l7r-gate check ledger-readers`, a row of the push's table, judging only the files a change touches",
+     "class": "within",
+     "why": "The task line offers exactly this: a check the filing or landing runs on the files it touches. That an untouched unlisted reader is not refused follows from those words."
+    },
+    {
+     "id": "what-is-refused",
+     "summary": "Refused: an unlisted reader the change edits, a listed file gone or no longer reading, and in a changed list a stale row or one with no reason",
+     "class": "within",
+     "why": "Keeps the list true in both directions at the change that alters it; the rule that no reader takes a row as a task's state is stated unchanged."
+    },
+    {
+     "id": "list-as-file",
+     "summary": "The list of readers becomes docs/settings/ledger-readers.jsonl, one reader a line",
+     "class": "within",
+     "why": "How the moved check holds its data; nothing asked for is dropped, the test's rows are carried over."
+    },
+    {
+     "id": "not-a-builder-step",
+     "summary": "The check is not a step of make builder-checks; it runs where the push's table is asked today",
+     "class": "within",
+     "why": "The task line asks for the filing or the landing, not builder-checks, and RN-232's words in request.md warn against slowing builders for a later stage."
+    },
+    {
+     "id": "keep-appended",
+     "summary": "carry/tests/appended.rs keeps reading the live .gitattributes, with its reason at the code",
+     "class": "within",
+     "why": "The task line allows keeping with a reason. The line's worry, an edit there turning a promotion red, is answered: an added comment or rule leaves it green, and only a dropped union rule, a real fault, turns it red."
+    },
+    {
+     "id": "keep-script-tests",
+     "summary": "bundle.rs and take_tip.rs keep running the live scripts, with their reasons at the code",
+     "class": "within",
+     "why": "The task line names both as the code under test, likely kept, and allows keeping with a reason."
+    },
+    {
+     "id": "class-scope",
+     "summary": "The grep is repeated over the land_* crates; land_hand_in's confirmed/tests.rs is found and kept with its reason; tests in other crates are not judged here",
+     "class": "within",
+     "why": "The task is bounded by its line to the land_* crates' grep; the plan covers all of that and adds the fifth site. Other crates were never in this task's line."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5696,6 +5760,56 @@
      "summary": "A red placed on one change by its files is still ejected with origin/main never asked; left to 519 T31, before 501 T85",
      "class": "within",
      "why": "The task line's defect is a base question answered wrongly by kept greens; here no base question is asked, a different step. It is declared, filed as its own task and given an order, so not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "ff36c9a4d474d9692ba1f9287384817e2dafb492c9aa2214d20e60fc05786b3b",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "ledger-readers-moved",
+     "summary": "The ledger-reader lint leaves land_carry's unit tests and becomes `l7r-gate check ledger-readers`, a row of the push's table, judging only the files a change touches",
+     "class": "within",
+     "why": "The task line offers exactly this: a check the filing or landing runs on the files it touches. That an untouched unlisted reader is not refused follows from those words."
+    },
+    {
+     "id": "what-is-refused",
+     "summary": "Refused: an unlisted reader the change edits, a listed file gone or no longer reading, and in a changed list a stale row or one with no reason",
+     "class": "within",
+     "why": "Keeps the list true in both directions at the change that alters it; the rule that no reader takes a row as a task's state is stated unchanged."
+    },
+    {
+     "id": "list-as-file",
+     "summary": "The list of readers becomes docs/settings/ledger-readers.jsonl, one reader a line",
+     "class": "within",
+     "why": "How the moved check holds its data; nothing asked for is dropped, the test's rows are carried over."
+    },
+    {
+     "id": "not-a-builder-step",
+     "summary": "The check is not a step of make builder-checks; it runs where the push's table is asked today",
+     "class": "within",
+     "why": "The task line asks for the filing or the landing, not builder-checks, and RN-232's words in request.md warn against slowing builders for a later stage."
+    },
+    {
+     "id": "keep-appended",
+     "summary": "carry/tests/appended.rs keeps reading the live .gitattributes, with its reason at the code",
+     "class": "within",
+     "why": "The task line allows keeping with a reason. The line's worry, an edit there turning a promotion red, is answered: an added comment or rule leaves it green, and only a dropped union rule, a real fault, turns it red."
+    },
+    {
+     "id": "keep-script-tests",
+     "summary": "bundle.rs and take_tip.rs keep running the live scripts, with their reasons at the code",
+     "class": "within",
+     "why": "The task line names both as the code under test, likely kept, and allows keeping with a reason."
+    },
+    {
+     "id": "class-scope",
+     "summary": "The grep is repeated over the land_* crates; land_hand_in's confirmed/tests.rs is found and kept with its reason; tests in other crates are not judged here",
+     "class": "within",
+     "why": "The task is bounded by its line to the land_* crates' grep; the plan covers all of that and adds the fifth site. Other crates were never in this task's line."
     }
    ],
    "verdict": "CLEAR"

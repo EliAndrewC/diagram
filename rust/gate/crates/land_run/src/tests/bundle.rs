@@ -153,6 +153,7 @@ fn closes_as_one(root: &Path) {
     let gate = root.join(".git/stub-gate");
     write_executable(&gate, STUB_GATE);
     let mut asked = split_answered(root, &events);
+    // the live script, since it is the code tested; all it reads is the fixture's
     let script =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/gates/closing-checks.sh");
     let closed = Command::new("bash")

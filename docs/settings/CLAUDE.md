@@ -26,5 +26,7 @@ their own make target, named in each entry.
   only shrinks.
 - `tested-behaviors-baseline.jsonl` - each file's tests of code citing a new-layout ident that name no card rule when 485 T131
   made `tested_behaviors_stated` checked, or when 490 T98's reading of a guard suite first reached them, counted by ident and file; it only shrinks (`check process-idents`).
+- `ledger-readers.jsonl` - each source under `rust/` that reads the review ledger and what it reads the rows for, never a task's
+  state (`l7r-gate check ledger-readers`, at the push); a new reader adds its line.
 - `md-rolling.jsonl` - the `.md` files a tool appends to, each declared as rolling over at the 20,000-byte bar (`check
   md-size`).
