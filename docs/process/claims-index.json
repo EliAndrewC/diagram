@@ -3388,6 +3388,37 @@
   "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
+ "Makefile::# PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing#RECIPE_COMMENT_NEVER_RUNS": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing",
+  "code": "4305e94739f4481f",
+  "note": "the header states the hazard and where comments go",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::.PHONY#BUILDER_BRIEF_FROM_TOOLING": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first",
@@ -36196,6 +36227,36 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::(file)#RECIPE_COMMENT_NEVER_RUNS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS",
+  "code": "a3b3d2e0605d3e9b",
+  "note": "the right decision for the file; its header states the rule, any Makefile and no escape",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/guard_file_hooks.rs::MAKEFILE_MARKER#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only",
@@ -36433,6 +36494,37 @@
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::hazard_text#RECIPE_COMMENT_NEVER_RUNS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape",
+  "code": "df65883deba5d56f",
+  "note": "names the safe forms and says there is no escape token",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/guard_file_hooks.rs::held#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
@@ -36531,6 +36623,67 @@
    }
   },
   "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#RECIPE_COMMENT_NEVER_RUNS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing",
+  "code": "7525feaf12b624c4",
+  "note": "known (524 T87): `recipe_hazards(&body)` reads only `new_string`/`content`, so an Edit whose new text is a fragment inside an existing `: \"...\"` comment is not judged as part of it; decided: \"an edit adding one is refused before the marker escape\"; fix: code; effect: a wrong write passes: an Edit putting a backticked `make test-full` mid-comment holds no `: \"` line, so the guard lets it through and it can run before the tree scan sees it; reopens: a fragment Edit is refused for a backtick that the finished Makefile holds outside any recipe comment, because the guard misplaced the fragment in the file",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#RECIPE_COMMENT_NEVER_RUNS@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape",
+  "code": "7525feaf12b624c4",
+  "note": "the hazard refusal comes before any marker or permit is read",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -36633,6 +36786,97 @@
   },
   "research": "8eb05ec045fcc422",
   "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::recipe_hazards#RECIPE_COMMENT_NEVER_RUNS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing",
+  "code": "f1e916ac8761dcf8",
+  "note": "known (524 T44): `text.split('\\n')` with RECIPE_COMMENT needing its closing quote on the same line skips a comment that closes on a later line, and its `^\\t\\s*@?\\s*:` skips one behind make's `-` or `+` or after `;` or `&&` (why.md names both as faults of the code; the bundle does not show T44's words, so check that it covers the second); decided: \"A `: \"...\"` recipe comment in any Makefile holds no unescaped backtick or `$$(`\"; fix: code; effect: a wrong write passes: a backticked target in a `: \"` comment continued onto a second line, or in a `-: \"...\"` one, is seen by neither the guard nor the tree scan, and runs; reopens: a `: \"` comment continued by a backslash onto later lines, or behind a `-` prefix, is shown not to run a backticked name in it when make runs the recipe",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::recipe_hazards#RECIPE_COMMENT_NEVER_RUNS@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass",
+  "code": "f1e916ac8761dcf8",
+  "note": "escaped, single-quoted, `#` and command lines pass",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::recipe_hazards#RECIPE_COMMENT_NEVER_RUNS@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned",
+  "code": "f1e916ac8761dcf8",
+  "note": "this is the detector the tree scan shares",
+  "pages": {
+   "RECIPE_COMMENT_NEVER_RUNS": {
+    "blocks": [
+     "cd74d0eea7c2730d",
+     "3c125198e1ee4249",
+     "5a7abbb925139e9e",
+     "a6fb737947d5bf8f",
+     "bbfa818af32aa1a3",
+     "c89bf5f2b6fd7e55",
+     "b838151bc1043fda",
+     "8bb14576584c093e",
+     "6968aaf2f3f69e88",
+     "a63baf35a764d98d",
+     "bb9353bed5d24624",
+     "cbaa7740bb57a654",
+     "79a620edab3b3399",
+     "bc64b3ba99f09474",
+     "5e36ad817e6ff29f"
+    ],
+    "ident": "e33d0e120522e2d4"
+   }
+  },
+  "research": "be8fe240e68e8109",
+  "verdict": "IN-STEP"
  },
  "rust/guard/command_rules/src/guards/guard_file_hooks.rs::scratch#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
