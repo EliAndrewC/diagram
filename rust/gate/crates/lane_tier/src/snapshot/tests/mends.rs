@@ -1,0 +1,190 @@
+// A red mended on `staging` by a commit that names nothing and has no `done` line, as `make file-staged` files one: its red tests
+// passing on the tip end the search, nothing ejected, and no later snapshot is cut between the red and the mend (`red/tip.rs`'s
+// `mends`, `mended.rs`).
+
+use std::cell::Cell;
+
+use super::direct::{handed_in, BLOCKING};
+use super::*;
+
+const BAD: &str = "crate_b/m.rs";
+const FIX: &str = "crate_b/fix.rs";
+
+// One step whose `rust-test` is red wherever the tree holds `BAD` and not `FIX`, `meanwhile` told each whole run's number as it starts;
+// how many whole runs there were.
+fn stepped(w: &World, meanwhile: &dyn Fn(usize)) -> usize {
+    let checks = vec!["rust-test".to_owned()];
+    let clock = || 100.0;
+    let t = |c: &str| tree(&w.common, c);
+    let n = Cell::new(0);
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        if target == "rust-test" {
+            n.set(n.get() + 1);
+            meanwhile(n.get());
+        }
+        let mut m = ByFile::new(&[BAD]);
+        m.phase = Some(("crate_b", w.common.clone()));
+        if tree.join(FIX).exists() {
+            m.bad.clear();
+        }
+        // the stand-in writes the event log anew at each red, where a real one keeps the snapshot's line too
+        let log = w.common.join("l7r-events/_unassigned.jsonl");
+        let before = std::fs::read_to_string(&log).unwrap_or_default();
+        let code = m.run(tree, target, attempt);
+        if code != 0 {
+            let now = std::fs::read_to_string(&log).unwrap_or_default();
+            std::fs::write(&log, format!("{before}{now}")).unwrap();
+        }
+        code
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &clock,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+    };
+    step(&tier, &mut None).unwrap();
+    n.get()
+}
+
+// Four changes, the third red, two of `crate_b`: searched, the prefix of two green, then of three red.
+fn chain(tag: &str) -> (World, Vec<String>) {
+    let w = World::new(tag);
+    let files = ["a.txt", "crate_b/l.rs", BAD, "d.txt"];
+    let shas = files.iter().map(|f| w.hand_in(f)).collect();
+    (w, shas)
+}
+
+// Nothing ejected or filed, one line that owes nothing; then `staging` whole, green.
+fn ended(w: &World) {
+    assert!(of(w, "eject").is_empty());
+    assert!(crate::repairs::read(&w.common).is_empty());
+    let ran = of(w, "recheck");
+    assert_eq!(ran.len(), 1, "{ran:?}");
+    assert_eq!(ran[0]["code"], 0);
+    let owed = of(w, "owed").pop().unwrap();
+    assert_eq!(
+        (&owed["fixed"], &owed["info"]),
+        (&ran[0]["staging"], &true.into())
+    );
+    let said = owed["line"].as_str().unwrap();
+    assert!(said.contains("pass on staging's tip"), "{said}");
+    assert_eq!(stepped(w, &|_| {}), 1);
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    assert!(holds(w, DEVELOP, BAD) && holds(w, DEVELOP, FIX));
+}
+
+// During the prefix of two, asked before the next prefix; during the prefix of three, asked before the charge.
+#[test]
+fn a_fix_filed_with_no_name_ends_the_search_at_the_next_prefix_or_before_the_charge() {
+    for at in [2, 3] {
+        let (w, shas) = chain(&format!("check-mends-{at}"));
+        let ran = stepped(&w, &|n| {
+            if n == at {
+                w.hand_in(FIX);
+            }
+        });
+        assert_eq!(ran, at);
+        assert_eq!(develop_tips(&w), shas[1..2]);
+        ended(&w);
+    }
+}
+
+// A red the record places on its change at once is asked too.
+#[test]
+fn a_placed_change_mended_since_is_not_ejected() {
+    let w = World::new("check-mends-placed");
+    w.hand_in(BAD);
+    stepped(&w, &|n| {
+        if n == 1 {
+            w.hand_in(FIX);
+        }
+    });
+    assert_eq!(of(&w, "attribute")[0]["how"], "record");
+    ended(&w);
+}
+
+// A commit of the red's crate that mends nothing is tried once, and the search goes on to its charge; an unrelated commit after it,
+// or one alone, asks nothing.
+#[test]
+fn a_fix_that_mends_nothing_is_tried_once_and_an_unrelated_commit_never() {
+    let (w, shas) = chain("check-mends-not");
+    stepped(&w, &|n| match n {
+        2 => drop(w.hand_in("crate_b/other.rs")),
+        3 => drop(w.hand_in("crate_c/x.rs")),
+        _ => {}
+    });
+    let ran = of(&w, "recheck");
+    assert_eq!(ran.len(), 1, "{ran:?}");
+    assert_eq!(ran[0]["code"], 2);
+    assert_eq!(of(&w, "eject")[0]["change"], shas[2].as_str());
+
+    let (w, shas) = chain("check-mends-unrelated");
+    stepped(&w, &|n| {
+        if n == 2 {
+            w.hand_in("crate_c/x.rs");
+        }
+    });
+    assert!(of(&w, "recheck").is_empty());
+    assert_eq!(of(&w, "eject")[0]["change"], shas[2].as_str());
+}
+
+// check-3782: a `[blocking]` hand-in between the red and its mend is taken first by no snapshot, which would lack the mend.
+#[test]
+fn the_next_snapshot_is_not_cut_at_a_blocking_hand_in_short_of_the_mend() {
+    let (w, _) = chain("check-mends-blocking");
+    stepped(&w, &|n| {
+        if n == 2 {
+            handed_in(&w, "T01", BLOCKING, "b.txt");
+            w.hand_in(FIX);
+        }
+    });
+    assert_eq!(stepped(&w, &|_| {}), 1);
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps.len(), 2, "{snaps:?}");
+    assert_eq!(snaps[1]["snapshot"], w.tip(STAGING).as_str());
+    assert!(snaps[1]["first"].is_null());
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+}
+
+// A cut is carried to the tip the red passed at, and no further; past a change whose repair was answered moot by hand, to `staging`'s.
+#[test]
+fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
+    let w = World::new("check-mends-cut");
+    let d = w.tip(DEVELOP);
+    let c: Vec<String> = ["a", "b", "c", "d", "e"]
+        .iter()
+        .map(|f| w.hand_in(f))
+        .collect();
+    let line =
+        serde_json::json!({"event": "recheck", "snapshot": c[1], "staging": c[3], "code": 0});
+    let past = |own: &[Value], to: &String| {
+        super::super::mended::past(&w.common, &w.root, own, (&d, &c[4]), to)
+    };
+    let own = [line];
+    assert_eq!(past(&own, &c[2]), Some(c[3].clone()));
+    // before the red snapshot, or with the mend held
+    assert_eq!((past(&own, &c[0]), past(&own, &c[3])), (None, None));
+    assert_eq!(past(&own, &d), None);
+
+    let entry = serde_json::json!({"utc": "2026-12-24T01:21:11Z", "repair": "r7", "feature": "", "tasks": [], "kind": "integrate",
+        "ejected": [c[1]], "batch": "check-1", "why": "on-top", "units": ["rust-test"], "attempt": "/a"});
+    let file = crate::repairs::path(&w.common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, format!("{entry}\n")).unwrap();
+    assert_eq!(past(&[], &c[2]), None);
+    let moot = serde_json::json!({"event": "moot", "repair_of": "r7", "moot": "mended by hand"});
+    std::fs::write(
+        w.common.join(l7r_base::names::POOL_LOG),
+        format!("{moot}\n"),
+    )
+    .unwrap();
+    assert_eq!(past(&[], &c[2]), Some(c[4].clone()));
+    assert_eq!((past(&[], &c[0]), past(&[], &c[4])), (None, None));
+}

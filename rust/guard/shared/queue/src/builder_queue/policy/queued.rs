@@ -34,12 +34,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::super::repairs::Aside;
-use super::super::{elsewhere, facts, gm, lined, states, Entry, Facts, Reads, State};
+use super::super::{elsewhere, facts, gm, lined, staged_waits, states, Entry, Facts, Reads, State};
 use super::on_main::{self, Left};
 use super::{blocked, boxes, dir_of, refusal, run};
 use crate::builder_queue::readings;
 use l7r_base::builder_pool::Tree;
-use l7r_base::names::QUEUE_FILE;
 use l7r_lane::pool_hold;
 
 // One feature as the count reads it.
@@ -105,7 +104,7 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         clone,
         trees: l7r_base::builder_pool::read(common),
         listed: list.tasks.iter().cloned().collect(),
-        holds: pool_hold::read(common)
+        holds: super::passed::holds(common)
             .into_iter()
             .chain(pool_hold::reviewer::read(clone))
             .map(|h| h.name)
@@ -152,7 +151,7 @@ impl Walk<'_> {
             .to_string_lossy()
             .into_owned();
         let mut facts = facts::facts_in(self.clone, dir, &self.trees, &self.reads);
-        let text = std::fs::read_to_string(dir.join(QUEUE_FILE)).unwrap_or_default();
+        let text = staged_waits::read(dir).unwrap_or_default();
         let entries = super::super::parse(&text).unwrap_or_default();
         facts.gm_asked = gm::all(self.clone, &facts.key, &entries);
         let entries = elsewhere::resolved(self.clone, &facts.key, lined::joined(&entries, &facts));
@@ -195,6 +194,9 @@ impl Walk<'_> {
         let holds = self.holds.clone();
         let f = self.feature(key)?;
         let title = f.facts.open.get(id)?;
+        if readings::until_waits(title).is_some() {
+            return None;
+        }
         let mut step = l7r_lane::builder_brief::tick_only(&format!("- [ ] {id} {title}"));
         let entry = if f.named(id) {
             let e = f.current(id)?;

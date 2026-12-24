@@ -33,8 +33,11 @@ decided to let off.
 - A marker moves the number and not the coverage.
 - The Rust build's one such form, `#[cfg(not(coverage))]`, is for a test too slow or too time-bound when instrumented, whose lines
   other tests run. There are 2 such uses, both on tests: `make rust-test` runs one, and the other, a time bar, is run by hand.
-- No check refuses the form on other code, so nothing fires and there is no escape: the author holds it, the review reads it. A
-  check is filed.
+- `check coverage-marks`, a step of `make static`, refuses the form on any other code, naming its file and line. It has no escape: the
+  attribute comes off and the lines are tested, or they are deleted. A left-out test's helper says `#[cfg(all(test, not(coverage)))]`.
+- It works the condition out and does not match its spelling, so `all(unix, not(coverage))` is refused and `any(test, not(coverage))`,
+  which the coverage build keeps, is not.
+- It does not read `#[cfg(not(test))]`, which leaves code out of the same build under another name: the author holds that one.
 
 ## `exempt_record`
 
@@ -81,8 +84,8 @@ decided to let off.
   brief's block has a `REPAIR` line naming a coverage red, or a `CHECKS:` line that opens with `make crate-checks`. A lint
   repair's note is held as any other. The guard reads the notes above and below the brief's own block and not the block, which
   names coverage in telling the builder what not to run. An ask in words outside its verb list (a GUESS) passes.
-  A fault of the code, its task in `history.md`: a sentence holding a negation word anywhere (no, not, never, without, skip)
-  passes even where the word does not negate the ask.
+  A note that only declines a run passes, since a negation (no, not, never, without, skip) excuses the words it governs. It excuses
+  no others: "Run coverage before you hand in, do not skip it" is refused. How far it reaches in a sentence is a GUESS too.
 
 ## `direct_route_unasked`
 

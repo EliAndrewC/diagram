@@ -16,5 +16,5 @@ Label `CONVENTION`: the row quotes the GM on keeping tasks in flight, not on the
 
 | knob (where) | value | label | the data that retunes it |
 |---|---|---|---|
-| `BUILDERS`, the default of the setting `builders` (shared `builder_queue.rs`) | 4 | GUESS, interim | memory and CPU stall by builder count (the sampler, 2026-11-28) and throughput through the lane (461 T35) |
+| `BUILDERS`, the default of the setting `builders` (shared `builder_auto.rs`) | 4 | GUESS, interim | memory and CPU stall by builder count (the sampler, 2026-11-28) and throughput through the lane (461 T35) |
 | `CAP`, the builders in the pool's cap where none is recorded (shared `builder_pool.rs`) | 4 trees | GUESS (451 T285) | the builder count worth running (451 T284) and each tree's cache, about 9 GB |

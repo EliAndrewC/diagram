@@ -22,6 +22,14 @@
       "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked -->"
     },
     {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first -->"
+    },
+    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->"
     },
@@ -43,6 +51,10 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
       "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
     },
     {
@@ -50,16 +62,36 @@
       "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
     },
     {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
     },
     {
       "file": "scripts/sync-with-main.sh",
@@ -111,6 +143,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED"
     }
   ],
@@ -136,6 +172,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.land.sh",
@@ -160,7 +197,19 @@
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "463 T100"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "464 T106"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "477 T184"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "477 T452"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
@@ -235,12 +284,8 @@
       "name": "500 T50"
     },
     {
-      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
-      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
-    },
-    {
-      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
-      "name": "scripts/sync-with-main.sh"
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements/results/2026-12-24T00-28-01Z/commands.txt",
+      "name": "500 T70"
     }
   ],
   "rules": [
@@ -297,6 +342,14 @@
       "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
     },
     {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
+    {
       "file": "docs/process/worktrees/part-3.md",
       "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
     },
@@ -326,6 +379,10 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
       "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
     },
     {
@@ -333,8 +390,36 @@
       "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
       "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
     },
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",
@@ -346,6 +431,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
     },
     {
@@ -369,12 +458,20 @@
       "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
     },
     {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
+    },
+    {
       "file": "tests/hooks/sync-with-main-cases.land.sh",
       "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
     },
     {
       "file": "tests/hooks/sync-with-main-cases.land.sh",
       "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate"
     },
     {
       "file": "tests/hooks/sync-with-main-cases.sync.sh",
@@ -399,6 +496,10 @@
     {
       "file": "tests/hooks/sync-with-main-cases.sync.sh",
       "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop"
     }
   ]
 }

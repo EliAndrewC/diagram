@@ -134,3 +134,26 @@ fn a_waiter_holds_back_no_call_of_another_kind() {
     drop(older);
     assert!(long.take_first(None).0.is_some());
 }
+
+// The shell's builds stand in the same line, so they name a kind in the same words: `tests/hooks/test-l7r-gate.18.sh` holds these four.
+#[test]
+fn a_kind_is_named_as_the_shell_names_it() {
+    let dir = scratch("ticket-shell");
+    let limited = |p: Pool| Pool {
+        cgroup: Some(dir.to_path_buf()),
+        ..p
+    };
+    let long = limited(Pool::of(&none, &dir, false).unwrap());
+    assert_eq!(long.kind(), "wait-0-4-2-8-111-");
+    assert_eq!(long.lane().kind(), "wait-1-4-2-8-111-");
+    let critical = limited(Pool::of(&none, &dir, true).unwrap());
+    assert_eq!(critical.kind(), "wait-2-0-0-8-111-");
+    let by_hand = |k: &str| match k {
+        "L7R_BUILD_TOKENS" => Some("4".to_owned()),
+        "L7R_BUILD_TOKENS_RESERVED" => Some("9".to_owned()),
+        "L7R_BUILD_POLICY" => Some("places".to_owned()),
+        _ => None,
+    };
+    let set = Pool::of(&by_hand, &dir, false).unwrap();
+    assert_eq!(set.kind(), "wait-0-3-0-4-000-");
+}

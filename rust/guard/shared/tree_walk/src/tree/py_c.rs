@@ -33,14 +33,25 @@ fn re(pattern: &str) -> Regex {
 
 // Each pattern is built only for a text that could match it (`Lazy`): its gate is the literals one of which every match holds, or none
 // (`|_| true`) where a match needs none.
-// A call or module that can write, read as a substring, so a near miss (`.copy()`, `list.remove`) is a write.
+// A call or module that can write, read as a substring, so a near miss (`.copy()`, `list.remove`) is a write. It holds no word boundary:
+// with one the whole alternation is tried at every byte of the program by backtracking, and without one it is a single pass. The names
+// that need a boundary are `WRITES_WORD`'s.
 static WRITES: Lazy = Lazy::new(
     |_| true,
     || {
         re(
-            r"write|\.touch\(|mkdir|makedirs|unlink|remove|rmdir|rmtree|rename|shutil|subprocess|system\(|popen|spawn|exec|\beval\(|__import__|importlib|runpy|\.dump\(|\bsave\w*\(|\bto_[a-z]+\(|tofile|chmod|chown|symlink|link_to|hardlink|\blink\(|truncate|os\.open|fdopen|sqlite3|dbm|shelve|tarfile|zipfile|tempfile|copy|move|sys\.path|setattr|getattr\(|vars\(|globals\(|__builtins__|__dict__|\bcompile\(|urlretrieve|FileIO|GzipFile|fileinput|utime|mknod|mkfifo|ctypes",
+            r"write|\.touch\(|mkdir|makedirs|unlink|remove|rmdir|rmtree|rename|shutil|subprocess|system\(|popen|spawn|exec|__import__|importlib|runpy|\.dump\(|tofile|chmod|chown|symlink|link_to|hardlink|truncate|os\.open|fdopen|sqlite3|dbm|shelve|tarfile|zipfile|tempfile|copy|move|sys\.path|setattr|getattr\(|vars\(|globals\(|__builtins__|__dict__|urlretrieve|FileIO|GzipFile|fileinput|utime|mknod|mkfifo|ctypes",
         )
     },
+);
+// The writers whose name must start a word: `my_eval(` and `unsave(` are none.
+static WRITES_WORD: Lazy = Lazy::new(
+    |t| {
+        ["eval(", "save", "to_", "link(", "compile("]
+            .iter()
+            .any(|w| t.contains(w))
+    },
+    || re(r"\b(?:eval\(|save\w*\(|to_[a-z]+\(|link\(|compile\()"),
 );
 // `re.compile(` builds a pattern, never code, so it is read past before the writers are sought; the builtin `compile` and any other
 // name's `.compile(` stay a write.
@@ -162,6 +173,9 @@ const QUOTES: [&str; 4] = ["\"\"\"", "'''", "\"", "'"];
 // Whether any of the offsets `at` stands outside a Python string literal of `program` (in code or a comment), where the
 // shell's expansion becomes code.
 fn outside_literals(program: &str, at: &[usize]) -> bool {
+    if at.is_empty() {
+        return false;
+    }
     let (mut inside, mut quote, mut i) = (Vec::new(), None::<&str>, 0);
     let bytes = program.as_bytes();
     while i < bytes.len() {
@@ -319,7 +333,10 @@ fn call_reads(text: &str, from: usize) -> bool {
 
 // The program with each `subprocess` the reader accounts for renamed, so the writers are sought past it: a plain import of
 // the module, a constant, a call `call_reads` judges a read. Any other mention stays, and is a write.
-fn subprocess_masked(program: &str) -> String {
+fn subprocess_masked(program: &str) -> Cow<'_, str> {
+    if !program.contains("subprocess") {
+        return Cow::Borrowed(program);
+    }
     let mut at = Vec::new();
     for c in IMPORT.captures_iter(program).map_while(Result::ok) {
         let Some(g) = c.get(1) else { continue };
@@ -352,7 +369,7 @@ fn subprocess_masked(program: &str) -> String {
         last = a + "subprocess".len();
     }
     out.push_str(&program[last..]);
-    out
+    Cow::Owned(out)
 }
 
 // A literal's content, or None where the argument is not one string literal.
@@ -445,10 +462,11 @@ pub(super) fn reads(body: &str, quote: char, dir: Option<&str>) -> bool {
 fn only_reads(program: &str, dir: Option<&str>) -> bool {
     // `replace(` writes only as `os.replace` or a `Path`'s (`str.replace`, the common read, cannot reach either without these
     // names); a literal, sought without a pattern
-    if found(
-        &WRITES,
-        &subprocess_masked(&RE_COMPILE.replace_all(program, "re.pattern(")),
-    ) || (program.contains("replace(") && found(&PATHS, program))
+    let compiled = RE_COMPILE.replace_all(program, "re.pattern(");
+    let masked = subprocess_masked(&compiled);
+    if found(&WRITES, &masked)
+        || found(&WRITES_WORD, &masked)
+        || (program.contains("replace(") && found(&PATHS, program))
     {
         return false;
     }
@@ -627,6 +645,9 @@ fn argv_masked(program: &str) -> Option<(String, Vec<usize>)> {
 // The N of each `sys.argv[N]` the program writes, where it writes nowhere else (`only_reads` holds with those writes read
 // past, run in `dir`); None where it writes otherwise, writes none so, or writes `sys.argv[0]`, the `-c` itself.
 fn argv_writes(body: &str, quote: char, dir: Option<&str>) -> Option<Vec<usize>> {
+    if !body.contains("argv") {
+        return None;
+    }
     let (masked, ns) = argv_masked(&received(body, quote)?)?;
     (ns.first().is_some_and(|n| *n > 0) && only_reads(&masked, dir)).then_some(ns)
 }

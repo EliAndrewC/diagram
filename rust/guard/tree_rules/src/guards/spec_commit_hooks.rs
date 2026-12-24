@@ -298,7 +298,7 @@ pub(crate) fn strays(paths: &[String], feature: Option<&str>, extra: &[&str]) ->
         .collect()
 }
 
-// The feature's directory as the clone names it (`specs/467-guard-hook-correctness`), else a pattern.
+// The feature's directory where the clone holds it, else words for it.
 fn dir_named(repo: &str, feature: &str) -> String {
     let root = lines(repo, &["rev-parse", "--show-toplevel"])
         .into_iter()
@@ -306,7 +306,7 @@ fn dir_named(repo: &str, feature: &str) -> String {
         .unwrap_or_else(|| repo.to_owned());
     let found = l7r_records::features::spec_dir::matching(Path::new(&root), feature);
     found.first().map_or_else(
-        || format!("specs/{feature}-*/"),
+        || format!("<the directory of feature {feature}>/"),
         |d| format!("{}/", l7r_records::features::lookup::place_of(d).1),
     )
 }
@@ -440,7 +440,7 @@ git -C {} commit -m {} -- {}\n",
             )
         }
         None => "No feature: open the message with it (`-m \"<feature>: ...\"`) and limit the commit to its paths:\n  \
-git -C <clone> commit -m \"<feature>: ...\" -- specs/<feature dir>/\n"
+git -C <clone> commit -m \"<feature>: ...\" -- <the directory of the feature>/\n"
             .to_owned(),
     };
     let ledger = if agent == "spec-cycle"

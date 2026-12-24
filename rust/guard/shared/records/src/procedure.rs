@@ -220,10 +220,16 @@ pub const FEATURE_RECORD_DIRS: [&str; 3] = [
     crate::features::archive::DIR,
 ];
 
-// A conversion's own records outside its feature: the process claims triage's index and the blocks file its save writes beside it.
-pub const PROCESS_RECORDS: [&str; 2] = [
+// A conversion's own records outside its feature, each written by the checks a builder passes before its hand-in: the process claims
+// triage's index and the blocks file its save writes beside it, then the research claims triage's index, the pages and the procedure
+// sections' words it judged at, and the triages it skipped.
+pub const PROCESS_RECORDS: [&str; 6] = [
     "docs/process/claims-index.json",
     "docs/process/claims-blocks.json",
+    "docs/generated/claims-index.json",
+    "docs/generated/claims-pages.json",
+    "docs/records/claims-section-words.jsonl",
+    "docs/records/claims-triage-skips.jsonl",
 ];
 
 // Every own record of a conversion in feature directory `feature`, as paths from the tree's root under `specs/<feature>/`;

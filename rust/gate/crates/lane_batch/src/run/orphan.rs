@@ -171,6 +171,7 @@ fn take(
         n,
         attempt: at,
         units,
+        reds: Vec::new(),
         one_pass: Vec::new(),
         verdict: Verdict::Unplaced,
         review: Vec::new(),

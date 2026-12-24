@@ -214,7 +214,7 @@ struct Row(
     &'static str,
 );
 
-const CHECKS: [Row; 29] = [
+const CHECKS: [Row; 31] = [
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a source file is past the ~1,000-line bar (above) - docs/process/FILE_LINE_CAP/, gated since feature 173", false, ""),
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/generated/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/generated/make-targets.html"),
@@ -234,8 +234,11 @@ const CHECKS: [Row; 29] = [
     Row("spec-lint selftest", Tool::Gate, &["check", "spec-lint", "--selftest"], "spec-lint selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/spec_lint.rs before pushing", true, ""),
     // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
     Row("spec-lint", Tool::Gate, &["check", "spec-lint", "--delta", "{root}"], "spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply", false, ""),
+    Row("spec-paths", Tool::Gate, &["check", "spec-paths", "--delta", "{root}"], "spec-paths found a new reference to a feature or a task by its path (above) - 498 FR-007; write each by its number, as its line says", false, ""),
     Row("audit-register selftest", Tool::Gate, &["check", "audit-register", "--selftest"], "audit-register selftest failed - the check itself is broken; fix rust/gate/crates/checks/src/checks/audit_register.rs before pushing", true, "docs/process/audits"),
     Row("audit-register", Tool::Gate, &["check", "audit-register", "--delta", "{root}"], "a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (docs/process/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)", false, "docs/process/audits"),
+    // an eject keeps the review ledger's rows, harmless while no reader takes one for a task's state
+    Row("ledger-readers", Tool::Gate, &["check", "ledger-readers", "{root}"], "a reader of the review ledger is not listed, or a listed one reads it no longer (above) - each line above says the fix", false, "docs/settings/ledger-readers.jsonl"),
     Row("open-features check", Tool::Gate, &["open-features", "--root", "{root}", "--check"], "an open feature does not say what it affects (above): add its **Affects** line - make open-features CHECK=1 re-checks", false, ""),
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
     Row("conflict selftest", Tool::Gate, &["check", "conflict", "--selftest"], "conflict-marker selftest failed - the guard itself is broken; fix rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs before pushing", true, ""),
@@ -320,10 +323,15 @@ fn holds(root: &Path, needs: &str) -> bool {
     }
 }
 
+// What a row asked in process holds while it runs, by its command form: one of the machine's places where that command is one of the
+// record's heavy ones (`record::places::held_in_push`, which the caller hands in, since this crate builds on no `record`).
+pub type Hold = fn(&[&str]) -> Option<std::fs::File>;
+
 // Where the tools are, for this run.
 struct Tools {
     tree: PathBuf,
     off: bool,
+    hold: Hold,
     // The gate binary the Rust self-tests run, this process's own: what a passed one is kept against.
     binary: Option<PathBuf>,
 }
@@ -349,6 +357,7 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     let tools = Tools {
         tree: tree.to_owned(),
         off: false,
+        hold: |_| None,
         binary: None,
     };
     let mut whole = Command::new(tree.join("scripts/gates/l7r-gate.sh"));
@@ -368,6 +377,7 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
 // start.
 fn run_row(tools: &Tools, row: &Row, root: &Path) -> Option<std::process::Output> {
     if let Tool::InProcess(check) = row.1 {
+        let _place = (tools.hold)(row.2);
         let said = check(root);
         return Some(std::process::Output {
             status: std::os::unix::process::ExitStatusExt::from_raw((said.code & 0xff) << 8),
@@ -561,7 +571,7 @@ fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {
 }
 
 // `l7r-gate push-checks <root> [--skip <name> ...] [--every] [--list]`.
-pub fn checks_cli(args: &[String], tree: &Path, off: bool) -> Reply {
+pub fn checks_cli(args: &[String], tree: &Path, off: bool, hold: Hold) -> Reply {
     let usage = |text: String| Reply {
         stdout: String::new(),
         stderr: text,
@@ -587,6 +597,7 @@ pub fn checks_cli(args: &[String], tree: &Path, off: bool) -> Reply {
                         &Tools {
                             tree: tree.to_owned(),
                             off,
+                            hold,
                             binary: std::env::current_exe().ok(),
                         },
                         &CHECKS,

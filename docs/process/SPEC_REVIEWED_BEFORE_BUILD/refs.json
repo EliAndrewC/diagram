@@ -1,0 +1,200 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused -->"
+    },
+    {
+      "file": "docs/process/reviews/spec-fidelity-mode-2.md",
+      "citation": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/spec-cycle.md",
+    ".claude/agents/spec-fidelity.md",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/agents-process-judges.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/feature-work/part-1.md",
+    "docs/process/feature-work/part-4.md",
+    "docs/process/reviews/spec-fidelity-mode-2.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/arbiter/src/arbiter.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+    "scripts/gates/review-gate.sh",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-review-gate.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "438 T02"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "498 T05"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "519 T56"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "519 T66"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter.rs"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+      "name": "scripts/gates/review-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "docs/process/reviews/spec-fidelity-mode-2.md",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.independent_review"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    }
+  ]
+}

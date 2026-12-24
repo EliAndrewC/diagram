@@ -11,7 +11,7 @@ use std::path::Path;
 
 use super::{facts, Entry, Facts};
 use l7r_base::builder_pool::Tree;
-use l7r_base::py_text::is_task;
+use l7r_lane::queue_line::qualified;
 
 // Another feature as a wait reads it: its facts, and how many of each task's entries are ended ([`super::through`]).
 type Other = (Facts, BTreeMap<String, usize>);
@@ -22,13 +22,6 @@ type Other = (Facts, BTreeMap<String, usize>);
 pub(super) struct Unmet {
     pub why: BTreeMap<String, String>,
     pub unlanded: BTreeMap<String, String>,
-}
-
-// `477:T5` read as a qualified wait: its feature's number and its task.
-pub(super) fn qualified(word: &str) -> Option<(&str, &str)> {
-    let (feature, task) = word.split_once(':')?;
-    let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
-    (digits && is_task(task)).then_some((feature, task))
 }
 
 // `entries` with each qualified wait resolved through the map under `clone`: one now the feature keyed `key`'s its bare id,
@@ -113,7 +106,7 @@ fn read(clone: &Path, trees: &[Tree], reads: &facts::Reads, key: &str) -> Option
     let dir = super::policy::feature_dir(clone, key)?;
     let mut f = facts::facts_in(clone, &dir, trees, reads);
     f.promoted = facts::promoted(clone, &dir, &f.ticked, true);
-    let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
+    let queue = super::staged_waits::read(&dir).unwrap_or_default();
     let ended = super::through(&super::parse(&queue).unwrap_or_default(), &f);
     Some((f, ended))
 }

@@ -4,9 +4,9 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
 
 - **`full_gate_calls`**: the cheap checks are free because they are the loop the guard sends a session to. The gate is read from what
   the command runs, so text that only names it is not held. The guard reads only a session's own command, so a gate started
-  inside `make land` or the lane is never held; no source gives a reason for that. A fault of the code, its task in `history.md`: the streak goes
-  by the words `done FULL=1` outside quotes and heredocs, so `make -n done FULL=1` counts as a run and `make FULL=1 done` does not. The rule says what is
-  held and refuses nothing itself.
+  inside `make land` or the lane is never held; no source gives a reason for that. Each call
+  of a command is read by its own words, so `FULL=1` counts wherever it stands in the call, and a dry run frees itself alone, not
+  the gate beside it. The rule says what is held and refuses nothing itself.
 - **`streak_refused_once`**: only the `FULL=1` form counts, the one that runs every crate afresh. The plain gate is left to
   `green_gate_cadence`. `MEASURE_BUDGET`, how many runs a streak is allowed, is 1 by the GM's ruling and can be set in the
   environment, so it can be moved on evidence. The refusal empties the count, so the same command again runs and is a first
@@ -18,9 +18,9 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
   the recorded median time of such a run, or no figure where the record has none, and comes once a streak because a repeated
   reminder is skimmed. It refuses nothing, so it needs no escape.
 - **`streak_reset`**: these are the changes that make the last figures stale. A test edit is left out on purpose: writing one test
-  and measuring again is the loop being stopped. A fault of the code, its task in `history.md`: it knows an engine edit by a `.py` path
-  under `l7r/`, and the engine is Rust now, so until it is mended an engine edit does not restart the streak; a commit, a refusal
-  or an escape does. The commit is looked for in
+  and measuring again is the loop being stopped. An engine edit is one of a `.rs` file
+  or a `Cargo.toml` under `rust/`, by the Edit tools or from the shell, test code (`tests.rs`, a `tests/` directory) left out: the
+  gate measures every crate there, so an edit of any makes the figures stale. A refusal or an escape restarts it too. The commit is looked for in
   the rest of the call's input too, so `git commit` in a call's description also restarts it. A command holding `git commit` is
   judged no further, so a gate chained after one runs. No source gives a reason for that. The rule refuses nothing and has no
   escape.
@@ -31,12 +31,12 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
   does not spend both: a second `make done FULL=1` in a row, within the 3 hours of a green first one, is refused here, refused by
   `streak_refused_once` when given again, and runs the third time. That once is kept for each session, so another session
   starts its own; no source gives a reason for that. The gate that counts
-  is this tree's own, as decided. Two faults of the code, its task in `history.md`: it reads the last gate
-  from the run records every tree of the repository writes to one place, so a green gate in another tree holds this one; and a
-  record reading `already-verified`, a verdict reused without a run, is not green to it, so one written after a green gate lifts
-  the hold.
+  is this tree's own, this tree being the one the command gates (`cd <tree> && make done`, `make -C <tree> done`). Every tree of the
+  repository writes its run records to one place, so each names its tree. A record that names none, as the older ones do,
+  counts for no tree, and a command that does not tell its tree (`make -C $X done`) is held for no gate. A record reading
+  `already-verified` is a verdict reused without a run: it neither lifts the hold nor starts it again.
 - **`red_rerun_free`**: a gate after a red one checks the fix, which is the work asked for. A gate stopped at preflight writes no run
-  record, so `make done` leaves the file `gate-preflight-red` in the tree's own git directory, and one newer than the last green gate
+  record, so `make done` leaves the file `gate-preflight-red` in the gated tree's own git directory, and one newer than the last green gate
   counts as red. One older changes nothing. It concerns the cadence alone: a second `make done FULL=1` in a row after a
   red one is refused, and passes on the same command again or under `reasoned_escape`. No source gives a reason for that difference.
 - **`reasoned_escape`**: some repeats are worth their time and only the session knows which. It also restarts the streak. What

@@ -15,7 +15,9 @@
 //   builder-tree-release` named), since its builder may be at work on it;
 // - one already ticked, or not filed;
 // - one whose code the clone carries: a commit since `origin/main` whose subject opens with the feature's number and the task (`451
-//   T359: ...`) and that changes more than records ([`code_subjects`]), so that a filing or a move leaves the task withdrawable;
+//   T359: ...`) and that changes more than records ([`code_commits`]), so that a filing or a move leaves the task withdrawable. A
+//   builder that closes its own task as already built is refused only where `staging` lacks such a commit, or the newest leaves
+//   the task open by its message ([`carried`]): the commit is then the evidence, and the box names it;
 // - one with an open box under its line (a `research: physical` task's), since a ticked task holding one is never archived;
 // - the feature's last open boxes, since the last tick runs the closing check and this does not.
 //
@@ -30,6 +32,7 @@ use l7r_base::escape::enough;
 use l7r_base::py_text::strip;
 use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_gate_plan::plan::template::without_stub;
+use l7r_queue::builder_queue::policy::completes;
 use l7r_records::features::archive::{plan_parts, tasks_parts};
 use l7r_records::features::{marks, task_view, tasks as archive};
 use serde_json::{json, Value};
@@ -42,6 +45,7 @@ const USAGE: &str = "usage: make task-withdraw F=<feature> T=<task(s)> WHY=\"<tw
 
 // What the refusals read, once for every task asked.
 struct Read {
+    root: PathBuf,
     name: String,
     number: String,
     tasks: String,
@@ -50,7 +54,8 @@ struct Read {
     review: Value,
     marks: Vec<Value>,
     pool: Vec<builder_pool::Tree>,
-    subjects: String,
+    // The commits that carry code, newest first: those since `origin/main`, or for a builder's own closing the feature's own.
+    commits: Vec<Commit>,
     // The builder's own pool tree, whose hold and start are the withdrawer's own (`make builder-done ALREADY_BUILT=`).
     own: Option<PathBuf>,
 }
@@ -70,10 +75,17 @@ fn names(subject: &str, number: &str, task: &str) -> bool {
     words.next() == Some(number) && words.any(|w| w == task)
 }
 
-// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`. A commit that changes only paths under
-// `specs/` or `docs/process/audits/` and the review ledger's files is a filing, a move or a record, whatever task its subject
-// names; one that lists no path, as a merge, carries none either.
-fn code_subjects(log: &str) -> String {
+// A commit's sha and subject.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Commit {
+    sha: String,
+    subject: String,
+}
+
+// The commits that carry code, from `git log --format=%x01%H %s --name-only`. A commit that changes only paths under `specs/` or
+// `docs/process/audits/` and the review ledger's files is a filing, a move or a record, whatever task its subject names; one that
+// lists no path, as a merge, carries none either.
+fn code_commits(log: &str) -> Vec<Commit> {
     let record = |p: &str| {
         p.starts_with("specs/")
             || p.starts_with("docs/process/audits/")
@@ -82,12 +94,70 @@ fn code_subjects(log: &str) -> String {
     log.split('\u{1}')
         .filter_map(|commit| {
             let mut lines = commit.lines();
-            let subject = lines.next()?;
-            lines
-                .any(|p| !p.is_empty() && !record(p))
-                .then(|| format!("{subject}\n"))
+            let (sha, subject) = lines.next()?.split_once(' ')?;
+            lines.any(|p| !p.is_empty() && !record(p)).then(|| Commit {
+                sha: sha.to_owned(),
+                subject: subject.to_owned(),
+            })
         })
         .collect()
+}
+
+// The shas, newest first, of the commits that carry `task`'s code, none where it has none, or why they refuse its closing. A
+// withdrawal is refused by any. A builder closing its own task as already built (`Read::own`) is refused by one `staging` does not
+// hold, and where the newest leaves the task open by its message (`Leaves open:`, [`completes::ticked`]), since that box waits on
+// its rest.
+fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
+    let Read { root, number, .. } = read;
+    let code: Vec<&Commit> = read
+        .commits
+        .iter()
+        .filter(|c| names(&c.subject, number, task))
+        .collect();
+    let staged = |c: &Commit| {
+        let ask = ["merge-base", "--is-ancestor", &c.sha, "refs/heads/staging"];
+        read.own.is_some() && git(root, &ask).0 == Some(0)
+    };
+    if let Some(Commit { subject, .. }) = code.iter().find(|c| !staged(c)) {
+        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since origin/main): a task with code closes by a landing - make land F={number} T={task}"));
+    }
+    if let Some(Commit { sha, subject }) = code.first() {
+        let message = git(root, &["log", "-1", "--format=%B", sha]).1;
+        let message = String::from_utf8_lossy(&message);
+        if completes::ticked(number, &[task.to_owned()], &message).is_empty() {
+            return Err(format!("{task} is left open by its own commit {} \"{subject}\" (its `Leaves open:` or `Completes:` line): it closes with what is left of it - build that and hand it in: make builder-done T={task} F={number} MSG=\"<subject>\"; where nothing is left, its tick is the session's (make tick): report it", short(sha)));
+        }
+    }
+    Ok(code.iter().map(|c| c.sha.clone()).collect())
+}
+
+// A sha as a box names it.
+fn short(sha: &str) -> &str {
+    sha.get(..10).unwrap_or(sha)
+}
+
+// `why` with each of `shas` it does not name already (by eight characters or more) named after it.
+fn naming(why: &str, shas: &[String]) -> String {
+    let unnamed: Vec<&str> = shas
+        .iter()
+        .filter(|s| !why.contains(s.get(..8).unwrap_or(s)))
+        .map(|s| short(s))
+        .collect();
+    if unnamed.is_empty() {
+        why.to_owned()
+    } else {
+        format!("{why} (its code: {})", unnamed.join(", "))
+    }
+}
+
+// Whether `task`'s plan section carries a review verdict.
+fn reviewed(read: &Read, task: &str) -> bool {
+    read.review["tasks"].get(task).is_some()
+}
+
+// Whether `task`'s plan section is more than its unfilled stub.
+fn filled(read: &Read, task: &str) -> bool {
+    without_stub(&read.plan, task).is_err()
 }
 
 // Why `task` is not withdrawn, or none.
@@ -130,13 +200,13 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     if let Some(tree) = pooled {
         return Some(format!("{task} is held by a builder's pool tree ({}, held for {} since {}): its builder may be working it - free the tree first: make builder-tree-release T={task} F={number}", tree.tree.display(), tree.holder(), tree.since));
     }
-    if let Some(subject) = read.subjects.lines().find(|s| names(s, number, task)) {
-        return Some(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since origin/main): a task with code closes by a landing - make land F={number} T={task}"));
+    if let Err(why) = carried(read, task) {
+        return Some(why);
     }
-    if read.review["tasks"].get(task).is_some() {
+    if reviewed(read, task) {
         return Some(format!("{task}'s plan section carries a review verdict ({name}/plan-review.json): a reviewed task is no withdrawal but a landing - make land F={number} T={task}"));
     }
-    if without_stub(&read.plan, task).is_err() {
+    if filled(read, task) {
         return Some(format!("{task}'s plan section has been filled in ({name}/plan.md): it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
     }
     None
@@ -161,13 +231,13 @@ fn ticked(tasks: &str, task: &str, date: &str, why: &str) -> String {
 // Writes who and why, a line a task, in the feature's event log (the hooks' writer gives each its time and the session's id). It
 // gives the words the last line of the output ends with: where they were written, "" where no log could be made, or, where git
 // could not name the tree, that nothing was written.
-fn record(root: &Path, name: &str, tasks: &[String], why: &str, env: Env) -> String {
+fn record(root: &Path, name: &str, tasks: &[(String, String)], env: Env) -> String {
     let top = match crate::toplevel_or_dot(root) {
         Ok(top) => top,
         Err(e) => return format!("; not recorded in the event log - {e}"),
     };
     let mut log = None;
-    for t in tasks {
+    for (t, why) in tasks {
         let row = json!({"ev": "TaskWithdrawn", "src": "task-withdraw", "task": t, "why": why, "tree": top.to_string_lossy()});
         let row = row.as_object().cloned().unwrap_or_default();
         log = append_row_with(root, Some(name), row, env).or(log);
@@ -202,6 +272,15 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     } else {
         String::new()
     };
+    // A withdrawal asks the commits not on main yet. A builder closing its own task asks every one of the feature's in the history,
+    // since a commit is what the task was built by whether or not main has it already.
+    let subjects = format!("--grep=^{number}[^0-9]");
+    let mut log = vec!["log", "--format=%x01%H %s", "--name-only"];
+    if own.is_some() {
+        log.push(&subjects);
+    } else {
+        log.push("origin/main..HEAD");
+    }
     Ok(Read {
         // the whole open tasks, those in a rolled-over part too, where such a box is ticked
         tasks: crate::open_tasks::whole(d)?,
@@ -212,13 +291,8 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
             .unwrap_or(Value::Null),
         marks: started(&common),
         pool: builder_pool::read(&common),
-        subjects: code_subjects(&String::from_utf8_lossy(
-            &git(
-                root,
-                &["log", "--format=%x01%s", "--name-only", "origin/main..HEAD"],
-            )
-            .1,
-        )),
+        root: root.to_path_buf(),
+        commits: code_commits(&String::from_utf8_lossy(&git(root, &log).1)),
         plan,
         name,
         number,
@@ -266,6 +340,14 @@ fn withdraw(
             2,
         )));
     }
+    // each task with why it is closed, the commits of its code named
+    let tasks: Vec<(String, String)> = tasks
+        .iter()
+        .map(|t| {
+            let shas = carried(&read, t).unwrap_or_default();
+            (t.clone(), naming(why, &shas))
+        })
+        .collect();
     let date = &utc_text(now_secs())[..10];
     let mut text = read.tasks.clone();
     // each file a stub may stand in, plan.md and its rolled-over parts, with its text and whether a stub was taken from it
@@ -278,7 +360,7 @@ fn withdraw(
     let rel = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
     let mut holders: Vec<PathBuf> = Vec::new();
     let files = task_view::of_dir(&d);
-    for t in tasks {
+    for (t, why) in &tasks {
         text = ticked(&text, t, date, why);
         let own = task_view::holding(&files, t).filter(|f| f.open);
         // a task that is a file of its own is closed as a tick closes it
@@ -301,12 +383,10 @@ fn withdraw(
         }
     }
     crate::open_tasks::write(&d, crate::open_tasks::lists(&text))?;
-    let said = format!(
-        "{date}: {}",
-        why.split_whitespace().collect::<Vec<_>>().join(" ")
-    );
-    for file in tasks.iter().filter_map(|t| task_view::holding(&files, t)) {
-        if file.open {
+    for (t, why) in &tasks {
+        if let Some(file) = task_view::holding(&files, t).filter(|f| f.open) {
+            let why = why.split_whitespace().collect::<Vec<_>>().join(" ");
+            let said = format!("{date}: {why}");
             task_view::close(&d, file, &[(task_view::WITHDRAWN, &said)])?;
         }
     }
@@ -316,7 +396,7 @@ fn withdraw(
         let _ = write!(changed, " {}", rel(path));
     }
     let _ = plan_parts::tidy(&d);
-    let recorded = record(&root, name, tasks, why, env);
+    let recorded = record(&root, name, &tasks, env);
     let _ = writeln!(
         out,
         "task-withdraw: changed {changed} - nothing staged or committed{recorded}"
@@ -374,9 +454,49 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, why: &str, env: Env) -> Repl
     }
 }
 
+// A task its builder closes as already built (`make builder-done ALREADY_BUILT=`), as `staging` holds it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Built {
+    pub task: String,
+    // The reason given, the commits of its code named after it.
+    pub why: String,
+    // Its plan section is filled in or reviewed while `staging` holds its code: a decision that landed with its box left open. It is
+    // closed by a tick, which keeps the section and asks the plan gate of it, since a withdrawal is of a task that decided nothing.
+    pub decided: bool,
+}
+
+// How each of `tasks` of `feature` closes from its builder's tree `own` with the reason `why`. A task whose commit refuses its
+// closing ([`carried`]) is read as undecided with no commit named, and [`in_own_tree`] says the refusal.
+//
+// # Errors
+// A file that could not be read. No single feature directory is none: the closing's own refusal says so.
+pub fn built(own: &Path, feature: &str, tasks: &[String], why: &str) -> Result<Vec<Built>, String> {
+    let plain = |t: &String| Built {
+        task: t.clone(),
+        why: why.to_owned(),
+        decided: false,
+    };
+    let root = repo_root(own);
+    let Some(d) = spec_dir(&root, feature).filter(|d| d.join("tasks.md").is_file()) else {
+        return Ok(tasks.iter().map(plain).collect());
+    };
+    let raise = |r: String| raised("task-withdraw", String::new(), "", &r).stderr;
+    let read = read_of(&root, &d, Some(own)).map_err(raise)?;
+    let one = |t: &String| {
+        let shas = carried(&read, t).unwrap_or_default();
+        Built {
+            task: t.clone(),
+            why: naming(why, &shas),
+            decided: !shas.is_empty() && (reviewed(&read, t) || filled(&read, t)),
+        }
+    };
+    Ok(tasks.iter().map(one).collect())
+}
+
 // THE WITHDRAWAL A BUILDER MAKES OF ITS OWN TASK (`make builder-done ALREADY_BUILT=`): the tasks withdrawn in the tree `own` as
 // `make task-withdraw` withdraws them, except that a hold and a start of that same tree refuse nothing, since the hand-in releases
-// and ends them after. Every other refusal stands. It gives what was printed.
+// and ends them after, and that a commit of the task's own that `staging` holds is what it was built by, named in the box
+// ([`carried`]). Every other refusal stands. It gives what was printed.
 //
 // # Errors
 // The refusal's text, nothing written, or a step that failed.

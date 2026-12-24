@@ -60,16 +60,21 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
                 .any(|w| !w.starts_with('-') && to_main(w));
         return writes.then(|| c.map_or_else(|| dir.to_owned(), |c| joined(dir, c)));
     }
-    let at = spelled::command_at(words);
-    let word = *words.get(at)?;
-    if spelled::names(word, "sync-with-main.sh") {
-        if !matches!(words.get(at + 1), Some(&("done" | "push"))) {
+    // the script as the command itself, or as the file a shell is given
+    let run = &words[spelled::script_at(words)..];
+    if let Some(script) = run
+        .first()
+        .filter(|w| spelled::names(w, "sync-with-main.sh"))
+    {
+        if !matches!(run.get(1), Some(&("done" | "push"))) {
             return None;
         }
-        let script = joined(dir, word);
+        let script = joined(dir, script);
         let clone = Path::new(&script).parent().and_then(Path::parent);
         return Some(clone.map_or_else(String::new, |c| c.to_string_lossy().into_owned()));
     }
+    let at = spelled::command_at(words);
+    let word = *words.get(at)?;
     if spelled::names(word, "make") && words[at + 1..].contains(&"land-tooling") {
         let c = words[at + 1..]
             .windows(2)

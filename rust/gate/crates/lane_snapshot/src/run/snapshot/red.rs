@@ -4,7 +4,8 @@
 //   candidate's ref is the batch's ref, so the builder's tree starts at the candidate, and its hand-in is one commit on
 //   `refs/l7r/batch/<id>`. The next attempt is that ref's tip, nothing carried. A batch gets one fix-up: a red that the fix-up's
 //   own gate repeats is placed and ejected (`Fix::spent`).
-// - Any other placed red, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are ejected
+// - Any other placed red is asked of `origin/main` alone first ([`base`]), and a red the base has too files main's repair and
+//   blames no change. What is left of it, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are ejected
 //   ([`eject_twice`]). The change is held out of the candidate with those built on it (`out::hold_out`), and the rest run again, so
 //   an ejection never ends the batch. Nothing is reverted (`eject_revert::eject`): `develop` holds every change of a landing batch,
 //   and a revert on `staging` of what `develop` holds would turn the correctness tier's every snapshot red until a repair put it
@@ -18,7 +19,8 @@
 //   of the first red prefix is the failing one, but where that prefix ends a chain of repairs, it is the change of the chain that
 //   the red is read on (`bisect::step`). A change is ejected as above; a merge that took main files one `integrate` repair, `why`
 //   `main`; a commit that cannot be ejected (an earlier ejection, a revert) is said on the batch's line and ends it. Where the
-//   first change's prefix is red, `origin/main` is gated alone before anything is blamed (`bisect::base_red`).
+//   first change's prefix is red, or the red's crates and suites run afresh answer it whole, `origin/main` is asked alone before
+//   anything is blamed (`bisect::base_red`).
 // - A red that names no unit is never bisected ([`whole`]): cargo could not load the workspace, or a preflight refused, so no
 //   change is named, and halving the batch cannot find a fault that no change holds alone. It files one `integrate` repair, `why`
 //   `develop`, on the whole candidate, nothing ejected. The batch ends with nothing landed, and no snapshot batch forms until that
@@ -41,6 +43,7 @@ use super::super::{git, spec_of, HandIn, Lane, Redden};
 use crate::log;
 use crate::tripwire;
 
+mod base;
 mod bisect;
 pub(in crate::run) mod candidate;
 pub(in crate::run) mod step;
@@ -387,7 +390,7 @@ fn main_repair(
 ) -> Result<String, String> {
     let first = todo.first().map_or("", |h| h.feature.as_str());
     let entry = crate::repairs::Entry {
-        feature: spec_of(s.tree, s.id, first)?,
+        feature: spec_named(s.tree, s.id, first)?,
         tasks: Vec::new(),
         kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
@@ -416,6 +419,28 @@ fn main_repair(
         ", {}",
         if built.is_some() { STARTED } else { APART }
     )))
+}
+
+// The feature's spec directory's name in `tree`, or, where the tree stands at an `origin/main` that has none, as for a feature whose
+// first work is in batch `id`, its name in the batch's candidate: a base's run and main's repair are filed under it all the same.
+fn spec_named(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
+    let of = ["ls-tree", "-r", "-d", "--name-only", &ref_of(id)];
+    spec_of(tree, id, feature).or_else(|e| named_in(&git(tree, &of).1, feature).ok_or(e))
+}
+
+// The one spec directory of `feature`, its number or its whole name, among a tree's directories `dirs`, in either layout
+// (`specs/461-x`, `specs/open/features/461-x`): its name.
+fn named_in(dirs: &str, feature: &str) -> Option<String> {
+    let name = |path: &str| {
+        let parts: Vec<&str> = path.split('/').collect();
+        let (["specs", n] | ["specs", _, _, n]) = parts[..] else {
+            return None;
+        };
+        let slug = n.strip_prefix(feature)?;
+        (slug.is_empty() || slug.starts_with('-')).then(|| n.to_owned())
+    };
+    let mut found = dirs.lines().filter_map(name);
+    found.next().filter(|_| found.next().is_none())
 }
 
 // The lane log's event of a batch ended by [`whole`]: `batch`, `snapshot` (the tip it froze) and `repair`, which the next snapshot

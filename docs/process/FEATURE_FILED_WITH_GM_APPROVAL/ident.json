@@ -14,7 +14,6 @@
   "self_assessment": [{"kind": "tool", "what": "measurements/results/<run>/count.sh counts the guard's refusals by day and the specs by the approval line they carry"}],
   "untested_by_design": [
     {"tests": "rust/gate/crates/author/src/claim/tests.rs", "why": "how a claim takes and moves a number, apart from the approval line it prints"},
-    {"tests": "rust/gate/crates/author/src/trial/tests.rs", "why": "the trial review's bundle, apart from the approval line the brief carries"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs", "why": "the lint's other checks and its command line, apart from the approval line's check"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs", "why": "the lint's other checks and its command line, apart from the approval line's check"}
   ]

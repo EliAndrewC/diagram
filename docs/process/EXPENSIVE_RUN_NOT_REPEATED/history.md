@@ -123,3 +123,13 @@
 - **Weighed**: the refusal alone, against a record of each run that can be read later.
 - **Taken**: `every_run_recorded`. The GM asked for it: `specs/503-top-level-tidy/rulings-2026-08-24.md`.
 - **Reopens**: a full run found that left no record.
+
+## 2026-12-23: the guard mended to the decision's text (500 T68, with 500 T83)
+
+- **Weighed**: how the guard tells this tree's gate in a store every tree writes: the tree named in each record, against the pointer to
+  its last run that each tree keeps in its own git directory.
+- **Taken**: the tree named in each record. No rule's words change; the code follows `full_gate_calls`, `streak_reset`,
+  `green_gate_cadence` and `red_rerun_free` as they stand: each `make done` of a command is read by its own words and in the tree it
+  gates, a Rust edit restarts the streak, and a reused verdict is no gate.
+- **Rejected**: the pointer: it names the last run of any target, so a `make quick` after a green gate hides the gate.
+- **Reopens**: a gate held for another tree's, or a Rust edit after which a session is told that nothing changed.

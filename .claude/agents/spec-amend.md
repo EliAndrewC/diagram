@@ -20,6 +20,7 @@ You write one amendment and keep it true to the GM's words. You are the DRAFTER,
 
 **Tier: Opus at high effort, both pinned in the frontmatter (the tier table in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** Writing a specification from the GM's words is the judgment `spec-fidelity` checks, so it runs on that agent's tier; no lower tier has been tried (a GUESS, to be measured against the rounds each amendment takes).
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Everything you read, run and write is in the TREE the dispatch names (a worktree under `/diagram/.worktrees/`), never in `/diagram`, the one checkout, which holds landed `main` only and may not carry this session's work. Use absolute paths under that tree - a Bash call keeps no working directory - and write every git call as `git -C <tree>`. Send the reads and greps you already know you need in ONE message.
 
 ## Draft (the first message)

@@ -1,5 +1,6 @@
-// The quiet wait. Where the clone's `run-dispatch` knob is `runner` and a run list stands ([`on`]), the lane's runner briefs the
-// list's tasks, dispatches its fix-ups and repairs and says the list's end itself (`crate::dispatch::run`). Reports of that work
+// The quiet wait. Where the clone's `run-dispatch` knob is `runner` ([`on`]), the runner that starts the builders briefs the run
+// list's tasks, or the ranking's where no list stands, dispatches the fix-ups and repairs and says a list's end itself
+// (`crate::dispatch::run`). Reports of that work
 // would only cost the session turns, so `make lane-wait` then ends only for these:
 //
 // - What is owed the session: every `owed` line but a stall that something alive works on and a line of a repair that a builder
@@ -18,7 +19,7 @@
 // landing is said.
 //
 // A line of a kind not named here wakes, because most of the lane's other lines ask something of the session itself. A session
-// that hands out work by hand has no run list, so it is woken for everything.
+// that hands out work by hand has the knob at `session`, so it is woken for everything.
 
 use std::path::Path;
 
@@ -64,10 +65,12 @@ pub fn owes(unread: &[Value], q: &Quiet) -> bool {
     unread.iter().any(|l| wakes(l, &asked))
 }
 
-// Whether the wait on `common` is quiet: the clone's `run-dispatch` knob `runner` and a run list standing (`make pool-run`).
+// Whether the wait on `common` is quiet: the clone's `run-dispatch` knob is `runner`, and a run list (`make pool-run`) or its
+// stand-in, the policy's ranking, is worked.
 #[must_use]
 pub fn on(common: &Path) -> bool {
-    l7r_lane::tiers::run_dispatches(common) && l7r_lane::pool_hold::run::read(common).is_some()
+    l7r_lane::tiers::run_dispatches(common)
+        && l7r_lane::pool_hold::run::dispatching(common).is_some()
 }
 
 // Whether anything alive works the lane of `common`: the lane's runner, the correctness tier's, a supervisor about to start

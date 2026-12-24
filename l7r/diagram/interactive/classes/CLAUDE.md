@@ -45,7 +45,7 @@ Drawing: research/questions/0045-chickens-and-chicken-coops.drawing.html
 - **Shown only on some maps**: a paragraph, a bullet or a page's path may carry `[knob=value|value]`
   (`rust/gate/crates/registry/src/conditions.rs`; the knobs are in `l7r/diagram/knobs.json`).
 
-How a kind differs from one easily taken for it is in `../assets/siblings.json`; the page's fixed lists are in
+How a hamlet's kind differs from one easily taken for it is in `../assets/siblings.json`; the page's fixed lists are in
 `../assets/page-text.json`.
 
 **When a research page a modal was written from changes**, the modal owes the modal checks and the push refuses until

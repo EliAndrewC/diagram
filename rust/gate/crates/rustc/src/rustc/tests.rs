@@ -29,9 +29,9 @@ mod critical;
 mod critical_repair;
 mod critical_wait;
 mod dead_across;
-mod dependents;
 mod drain;
 mod failed;
+mod first;
 mod fmtfile;
 mod fn_length;
 mod fn_split;
@@ -65,7 +65,6 @@ mod prewarm_late_red;
 mod prewarm_pool;
 mod prewarm_slow;
 mod prewarm_stranded;
-mod prewarm_tool;
 mod prewarm_yield;
 mod reach;
 mod reaching;
@@ -76,6 +75,7 @@ mod side;
 mod slot;
 mod stale;
 mod start;
+mod stay;
 mod stood;
 mod target_lock;
 mod test_only;
@@ -122,6 +122,8 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         target: target.to_path_buf(),
         only: Vec::new(),
         each: BTreeMap::new(),
+        beside: Vec::new(),
+        stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),
@@ -663,6 +665,8 @@ fn the_real_cargo_tests_a_real_crate() {
         target: target.to_path_buf(),
         only: Vec::new(),
         each: BTreeMap::new(),
+        beside: Vec::new(),
+        stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),

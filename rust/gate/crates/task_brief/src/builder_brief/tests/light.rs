@@ -28,6 +28,59 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     assert!(n < 2000, "{n}");
 }
 
+// The make targets `text` names as commands, in backticks.
+fn named(text: &str) -> Vec<String> {
+    let target = l7r_base::regex::build(r"`(?:[^`]* )?make ([a-z][\w-]*)").unwrap();
+    let all = target.captures_iter(text).map_while(Result::ok);
+    all.map(|c| c[1].to_owned()).collect()
+}
+
+// Would catch a brief, the builder's rules for a light tree or a procedure's checklist naming a target the guard refuses there: the
+// check it names then runs on no light hand-in, though the builder was told to run it.
+#[test]
+fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
+    let (dir, root) = world("brief-light-commands");
+    let mut e = env(&dir);
+    let line = "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n";
+    put(&root, "specs/9001-x/tasks.md", line);
+    e.lights = 1;
+    let brief = checked(&dir, &root, &e, &["T01", "9001", "fix"]).stdout;
+    assert!(brief.contains(super::super::LIGHT_LINE), "{brief}");
+    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let common = std::fs::read_to_string(top.join("scripts/container/builder/common.md")).unwrap();
+    let rules = common
+        .split("\n\n")
+        .find(|p| p.starts_with("A LIGHT TREE ("))
+        .unwrap();
+    let mut sent = vec![
+        ("the brief".to_owned(), brief),
+        ("common.md".to_owned(), rules.to_owned()),
+    ];
+    for name in l7r_records::procedure::check(&top).unwrap() {
+        let read = l7r_records::procedure::find(&top, &name).unwrap().unwrap();
+        let [_, checklist, _] = read.parts;
+        sent.push((name, checklist));
+    }
+    for (by, text) in &sent {
+        for target in named(text) {
+            let refused = l7r_base::light_builds::BUILDS.contains(&target.as_str());
+            assert!(
+                !refused,
+                "{by} sends a light tree to `make {target}`, which it refuses"
+            );
+        }
+    }
+    let all: Vec<String> = sent.iter().flat_map(|(_, text)| named(text)).collect();
+    for target in [
+        "builder-checks",
+        "guard-messages",
+        "builder-done",
+        "doc-checks",
+    ] {
+        assert!(all.iter().any(|t| t == target), "{target}: {all:?}");
+    }
+}
+
 // Catches a documents task refused for a Rust task above it that the free light tree cannot take. Each set of builders ranks its
 // own work, so a light task departs from no Rust pick, nor a Rust one from a light pick; within a set the first still stands, and
 // at a light count of 0 the two are one ranking.

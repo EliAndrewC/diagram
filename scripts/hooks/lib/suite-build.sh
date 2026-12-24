@@ -15,7 +15,8 @@ suite_engine() {
 
 # suite_kept <tree> <name> <stamp> <seams> <path>...: SUITE_BIN, the kept build of <name> nearest HEAD that HEAD holds, for a call under a
 # tests/hooks/test-*.sh; false where the launcher builds: the tree's own work is under the <path>s <name> is built from (an
-# uncommitted edit, or a commit on neither staging nor develop), the correctness tier's tree, whose snapshot is what it judges, or
+# uncommitted edit, or a commit on neither staging nor develop) - in a builder's tree, under the tool's OWN code for the call's words
+# (SUITE_WORDS, the launcher's; `tools_own`) alone, an edit of a crate it only builds on being promotion's to try -, the correctness tier's tree, whose snapshot is what it judges, or
 # none kept. The answer is kept in <stamp> for the suite's later calls. L7R_SUITE_OTHER, a file made where the build is of other code
 # than the tree's, tells hookrun.sh to stamp nothing: a stamp would hold the suite green for the run that judges the tree's own.
 # SUITE_RUN is set for any suite's call: the launcher then takes no kept build that leaves out the tree's edits (489 T66).
@@ -23,8 +24,7 @@ suite_kept() {
   local tree=$1 name=$2 stamp=$3 seams=$4 p=$$ s a key= was= bin=
   shift 4
   SUITE_BIN=
-  [ -z "$seams" ] || [ "${L7R_SUITE_BUILD:-}" = kept ] || return 1
-  case ${L7R_SUITE_BUILD:-} in own) SUITE_RUN=1; return 1 ;; kept) p=1 ;; esac
+  case ${L7R_SUITE_BUILD:-} in own) SUITE_RUN=1; return 1 ;; kept) p=1 ;; *) [ -z "$seams" ] || return 1 ;; esac
   # the outermost suite above this process, by its pid and start
   while [ "$p" -gt 1 ] && read -r s 2>/dev/null < "/proc/$p/stat"; do
     read -r -a s <<< "${s##*) }"; a=(); mapfile -d '' -n 2 a 2>/dev/null < "/proc/$p/cmdline"
@@ -35,11 +35,15 @@ suite_kept() {
   SUITE_RUN=1 # PROCESS: NONE
   declare -F tools_newest > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
   tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$tree"
+  local own=("$@")
+  if tools_builder_tree "$tree"; then
+    tools_own "$name" "${SUITE_WORDS[@]}"; own=("${TOOLS_OWN_IN[@]}"); s=${own[0]}; stamp=$stamp.${s//[!a-z0-9_]/-}
+  fi
   [ -z "$key" ] || { [ -r "$stamp" ] && read -r was bin < "$stamp" && [ "$was" = "$key" ]; } || bin=
   if [ -z "$bin" ]; then
     bin=own
-    if [ -n "$TOOLS_CLONE" ] && ! tools_check_tree "$tree" && tools_unedited "$tree" HEAD "$@" \
-      && [ -z "$(git -C "$tree" rev-list -n 1 HEAD --not '--branches=develo[p]' '--branches=stagin[g]' -- "$@")" ] \
+    if [ -n "$TOOLS_CLONE" ] && ! tools_check_tree "$tree" && tools_unedited "$tree" HEAD "${own[@]}" \
+      && [ -z "$(git -C "$tree" rev-list -n 1 HEAD --not '--branches=develo[p]' '--branches=stagin[g]' -- "${own[@]}")" ] \
       && { tools_newest "$tree" "$name" "$TOOLS_CLONE" || suite_engine "$name"; }; then
       bin=$TOOLS_BIN
       [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$tree" "$TOOLS_SHA" "$@" || : > "$L7R_SUITE_OTHER"

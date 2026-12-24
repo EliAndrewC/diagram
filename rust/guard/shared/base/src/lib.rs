@@ -10,7 +10,6 @@ pub mod cited_url;
 pub mod difflib;
 pub mod env;
 pub mod escape;
-pub mod guard_files;
 pub mod held;
 
 pub mod harness;
@@ -18,6 +17,7 @@ pub mod html_text;
 pub mod iso;
 pub mod kept_file;
 pub mod layout;
+pub mod light_builds;
 pub mod listed;
 pub mod log;
 pub mod make;

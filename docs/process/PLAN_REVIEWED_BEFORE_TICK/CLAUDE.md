@@ -19,6 +19,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   rest is named, never refused on;
 - `push_scope`: each task it ticks, as its tick does, and each block it changes that a ticked task or no task owns; nothing
   where it ticks no task, changes no plan section and takes no review record away, a feature with no `plan-review.json` included;
+  a withdrawn task's tick is none;
 - `blocks_judged`: a verdict per block at its digest, given to the code handed in with it: a repair of an ejected change
   whose section is unchanged owes it again (a procedure task its close-out); none for a section whose filing checklist is
   answered, on work that lands no code;

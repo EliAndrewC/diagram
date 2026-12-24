@@ -129,7 +129,7 @@ fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
 
 #[test]
 fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
-    // a hand-in kept on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
+    // a hand-in on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
     let (_dir, root, _e, tree) = held("done-off-branch", "T09");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/e.py", "v = 1\n");
@@ -140,6 +140,8 @@ fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
         &root,
         &["update-ref", "refs/heads/task/9001-T01+T02", &lost],
     );
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T01,T02", "commit": lost, "handed_in": true, "base": "staged"});
+    builder_tree::log_in(&common_of(&root), &line);
     assert_eq!(
         super::super::off_staging(&root),
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/heads/task/9001-T01+T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
@@ -152,6 +154,37 @@ fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
         "{}",
         super::super::off_staging(&root)
     );
+}
+
+#[test]
+fn work_kept_on_the_branch_of_an_open_task_is_named_for_its_next_handout_never_lost() {
+    // a builder stopped at its context cap leaves its work committed on its task's branch, no hand-in logged: called lost, each
+    // later hand-in would print a carry of unreviewed work onto staging
+    let (_dir, root, _e, tree) = held("done-off-kept", "T09");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/g.py", "t = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T02 WIP: kept"]);
+    let kept = git(&tree, &["rev-parse", "HEAD"]);
+    let at = |task: &str| {
+        let branch = format!("refs/heads/task/9001-{task}");
+        git(&root, &["update-ref", &branch, &kept]);
+        let said = super::super::off_staging(&root);
+        git(&root, &["update-ref", "-d", &branch]);
+        said
+    };
+    assert_eq!(
+        at("T02"),
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/heads/task/9001-T02 {} - kept, not handed in: the next handout of 9001 T02, still open, builds on it\n", &kept[..10])
+    );
+    // the open task of a branch of two, the other in no tasks.md
+    assert!(at("T77+T02").contains("the next handout of 9001 T02, still open"));
+    // no open task holds it: lost
+    assert!(at("T77").contains("NEVER REACHED STAGING (lost work)"));
+    // handed in, so its tick went with it and its box is open still: lost
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T02", "commit": kept, "handed_in": true, "base": "staged"});
+    builder_tree::log_in(&common_of(&root), &line);
+    assert!(at("T02").contains("NEVER REACHED STAGING (lost work)"));
 }
 
 #[test]

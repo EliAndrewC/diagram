@@ -13,12 +13,13 @@ Independent adjudication of whether a specification implements what the GM actua
 
 <!-- One-sentence description: every session sees it each turn (250 R4); when to dispatch: here -->
 
-<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD -->
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
 
 # Spec Fidelity Review
 
 You decide one thing: **does this match what the GM actually asked for?**
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 

@@ -65,13 +65,52 @@ impl Side {
 }
 
 // Whether a push from `then` to `now` asks the feature's plan review: it ticks a task, changes a section of the plan, or takes the
-// review's record away. An open task's line reworded, and text moved unchanged between plan.md, its parts and the archive, ask none.
+// review's record away. A task withdrawn (or closed built inside another's section) decides nothing, so it asks none; nor does an open
+// task's line reworded, or text moved unchanged between plan.md, its parts and the archive.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
 pub(super) fn asks(now: &Side, then: &Side) -> bool {
-    let ticked = |side: &Side| scope_of(&side.tasks, &[]).tasks;
+    let ticked = |side: &Side| {
+        let scope = scope_of(&side.tasks, &[]);
+        &scope.tasks - &scope.withdrawn
+    };
     !ticked(now).is_subset(&ticked(then))
         || now.written() != then.written()
         || (now.review.is_none() && then.review.is_some())
+}
+
+// A block as the gate names it, without the mark of one the plan no longer holds.
+fn stands(block: &str) -> &str {
+    block
+        .strip_prefix(super::super::status::REMOVED)
+        .unwrap_or(block)
+}
+
+// Each feature a move of a branch from commit `from` to `to` would bring the push gate to refuse, with the gate's reason:
+// its row at `to` against main's merge base (`from`, where the clone knows no main), as the landing asks it, where the row at `from` does not hold
+// the same: another rule, or a block it does not list, is the move's own. What is held at `from` already is refused there whatever
+// this move does, and the move may be part of its cure. At a review tier past `builder` the gate's procedure close-outs alone, as [`super::super::procedure::push_rows`] keeps.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
+#[must_use]
+pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
+    let builder = l7r_lane::tiers::review_tier_at(root).at_builder();
+    let row = |at: &str, feature: &str| {
+        let base = range_base(root, &format!("origin/main...{at}"))
+            .or_else(|| range_base(root, &format!("{from}..{at}")));
+        super::held_row(root, base.as_deref(), at, feature)
+            .filter(|(rule, ..)| builder || *rule == "procedure-close-owed")
+    };
+    touched_features(root, &format!("{from}..{to}"))
+        .into_iter()
+        .filter_map(|feature| {
+            let (rule, reason, blocks) = row(to, &feature)?;
+            let stood = row(from, &feature).is_some_and(|(was, _, had)| {
+                // a section the move archives is the same block, said as removed
+                let had: Vec<&str> = had.iter().map(|b| stands(b)).collect();
+                was == rule && blocks.iter().all(|b| had.contains(&stands(b)))
+            });
+            (!stood).then_some((feature, reason))
+        })
+        .collect()
 }
 
 // Each feature the push of `range` touches that has a ticked task and no plan review at `reference`, with the gate's reason where it would

@@ -566,6 +566,16 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
         "{}",
         out.stdout
     );
+    // in a feature's file named by its number, an item kept there too
+    put(&root, "specs/498-x/request.md", MOVED);
+    put(&root, NOTES, &notes.replace(MOVED_TO, "F498/request.md"));
+    let kept = |file: &str| ledger(&rows).replace("docs/x.md", file);
+    put(&root, LEDGER, &kept("F498/request.md"));
+    let out = run(&root);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    put(&root, LEDGER, &kept("F498/gone.md"));
+    refused(&run(&root), "source F498/gone.md does not exist");
+    put(&root, NOTES, &notes);
     // a child's anchor is looked for in the words where they now stand, not in the pointer line
     let mut bad = rows.clone();
     bad[4] = bad[4].replace("reviews repeat", "reviews rerun");
@@ -632,7 +642,7 @@ fn a_malformed_pointer_is_refused_by_its_part_and_not_by_its_id_line() {
         let out = run(&root);
         refused(&out, &format!("{NOTES}:10: the line after RN-001's id line opens as a pointer to the GM's words but does not parse: "));
         refused(&out, why);
-        refused(&out, "write it as The GM's words: `<path from the root>`, \"<the heading's text>\", from \"<the words' opening>\".");
+        refused(&out, "write it as The GM's words: `<path from the root, or F498/request.md>`, \"<the heading's text>\", from \"<the words' opening>\".");
         refused(&out, "1 problem(s)");
     }
 }

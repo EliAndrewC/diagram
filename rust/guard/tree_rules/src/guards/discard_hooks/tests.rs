@@ -41,6 +41,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 #[test]
 fn every_spelling_that_discards_a_modified_file_is_refused() {
     let at = repo("block");
@@ -67,6 +68,7 @@ fn every_spelling_that_discards_a_modified_file_is_refused() {
     );
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
 #[test]
 fn what_discards_nothing_passes() {
     let at = repo("allow");
@@ -87,6 +89,8 @@ fn what_discards_nothing_passes() {
     }
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
 #[test]
 fn an_unclosed_quote_falls_back_to_whitespace() {
     let at = repo("quote");
@@ -98,6 +102,7 @@ fn an_unclosed_quote_falls_back_to_whitespace() {
     assert!(run("git checkout -- new.txt", &at).is_empty());
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
 #[test]
 fn a_side_of_a_merge_is_resolution_only_during_a_merge() {
     let at = repo("merge");
@@ -112,6 +117,7 @@ fn a_side_of_a_merge_is_resolution_only_during_a_merge() {
     assert!(run("git checkout --ours -- dirty.py", "/no/such/repo").is_empty());
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 #[test]
 fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     let at = repo("esc");
@@ -133,6 +139,7 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
 
 // A `git checkout .` names every modified file of the tree; the refusal names the first few and `git status --short`.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 #[test]
 fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the_rest() {
     let at = repo("many");
@@ -151,6 +158,7 @@ fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the
 }
 
 // Git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     let at = repo("spelled");
@@ -206,6 +214,7 @@ fn trees(tag: &str) -> l7r_base::tempdir::Held<String> {
 }
 
 // `git worktree remove` (forced or not) of a worktree that holds modified or untracked files is refused, both kinds named.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
 #[test]
 fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
     let at = trees("block");
@@ -245,6 +254,8 @@ fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
     }
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 #[test]
 fn removing_a_worktree_that_holds_nothing_uncommitted_passes() {
     let at = trees("allow");
@@ -262,6 +273,8 @@ fn removing_a_worktree_that_holds_nothing_uncommitted_passes() {
     }
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
 #[test]
 fn a_checkout_and_a_worktree_removal_in_one_command_are_both_named() {
     let at = trees("both");

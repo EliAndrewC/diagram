@@ -4,6 +4,8 @@
 
 A pointer to the research - in a code comment, a doc, a spec or a modal's `Entry:` - names the source the record's pages are built from (a question's file, or a section of `research/contents.json`), never a built page, which is not committed and so names nothing in the repository; every such pointer resolves, and a retired form is refused with its replacement named. The GM, 2026-10-01. The record of his words: `specs/301-record-site/request.md`.
 
+Not asked: the records a feature's sessions write as they work, `specs/*/briefs/` and `specs/*/arbiter.jsonl`. They truly name a page still in its checks, which lands later (511 T63). A feature's spec, plan and tasks are asked.
+
 ## Its guards
 
 | rule | mechanism |

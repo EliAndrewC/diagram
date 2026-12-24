@@ -7,11 +7,11 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::events::ts;
-use super::super::feature_report::tests::{git, put};
 use super::beside::{group, GROUPS};
 use super::sized::{class_of, inline_tests, named, parse, renamed_to, Class};
 use super::tests::{args, world};
 use super::*;
+use l7r_gate_core::ci::fixtures::{git_at as git, put};
 
 #[test]
 fn a_subject_names_its_tasks_in_the_builders_and_the_repairs_forms() {

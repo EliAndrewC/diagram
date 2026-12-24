@@ -1,7 +1,7 @@
-// A FILTERED RUN'S OWN GREEN. A filtered run (`--only`; each crate of a `test --dependents` run) keeps its green under the crate's own
+// A FILTERED RUN'S OWN GREEN. A filtered run (`--only`, and the picks of `test --reaching`) keeps its green under the crate's own
 // test key and its filter words (`rust-checks/part-<crate>`), never as the crate's: the same words over unmoved inputs stand before any
 // build is asked, and any other words, a moved input or a fresh run (`L7R_RUST_FRESH`) run. Without it a second `make builder-checks`
-// over an unchanged tree would ask cargo again for every dependent's build and run its filtered tests again.
+// over an unchanged tree would ask cargo again for each crate's build and run its filtered tests again.
 //
 // A WHOLE RUN LEFT TO THE COVERAGE AFTER IT: `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1` (off by default: the
 // whole run is then the crate's only one, and runs), end in `rust cover` over the same crates, which runs every test of a crate whose
@@ -14,7 +14,7 @@ use std::path::Path;
 
 use l7r_base::sha256;
 
-use super::super::dependents::first_three;
+use super::super::only::first_three;
 use super::stood::{keep_line, kept_lines, line, line_of, now, when};
 use super::{kept_path, unit_tests_only, Kept, Verdict, World};
 

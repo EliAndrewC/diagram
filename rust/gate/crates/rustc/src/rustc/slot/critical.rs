@@ -87,10 +87,14 @@ pub(in crate::rustc) fn reader<'a>(
 // The slots a run of `make` in `root` takes from, by its environment as [`reader`] reads it: the wide, the small lane's, the critical.
 pub(in crate::rustc) fn sets(root: &Rooted, make: &str, home: &Path) -> [Slots; 3] {
     let env = reader(root, make);
+    let mut wide = Slots::of(&env, home)
+        .with_room(&env)
+        .with_limit(&env, Path::new(super::CGROUP));
+    if let Some(p) = wide.pool.as_mut() {
+        p.first = super::first::goes(&env, &p.dir, root.path(), make);
+    }
     [
-        Slots::of(&env, home)
-            .with_room(&env)
-            .with_limit(&env, Path::new(super::CGROUP)),
+        wide,
         Slots::small(&env, home).with_pool_limit(&env, Path::new(super::CGROUP)),
         Slots::critical(&env, home),
     ]

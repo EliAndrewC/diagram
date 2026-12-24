@@ -349,6 +349,19 @@ fn what_is_not_a_stall() {
     assert!(judge(&w.p, &json!({"sessionId": "q"}), now()).is_none());
 }
 
+// A session silent for hours whose workflow's agent wrote a moment ago is at work.
+#[test]
+fn a_session_whose_workflow_writes_is_not_stalled() {
+    let w = world("workflow");
+    let e = w.session("s", &json!({}), 7200);
+    w.dirty();
+    assert!(judge(&w.p, &e, now()).is_some());
+    let run = w.root.join("projects/p/s/subagents/workflows/wf_1");
+    std::fs::create_dir_all(&run).unwrap();
+    std::fs::write(run.join("agent-1.jsonl"), "").unwrap();
+    assert!(judge(&w.p, &e, now()).is_none());
+}
+
 #[test]
 fn the_input_line_must_be_the_bare_prompt() {
     let w = world("input");

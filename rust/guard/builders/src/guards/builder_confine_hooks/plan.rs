@@ -1,35 +1,33 @@
-// A BUILDER READS ITS PLAN BY `make plan-section` (472 T23): its Read of a plan file, its Grep tool's content search of one, and a
-// shell reader's (grep, rg, sed, awk, cat, head, tail) file operand naming one are refused, naming the `make plan-section` command
-// for its own task. A plan file is `plan.md`, `plan-done.md`, a file under `archive/plan-done/` (451's split, 2026-11-28) or a rolled-over part under `plan/` (477 T238, T329).
-// 477 T139: a glob that may name one (`specs/481-x/*.md`), a recursive search of a feature's directory or of `specs/` (grep `-r`,
-// rg, the Grep tool), and a heading grep any of whose alternatives opens elsewhere (`'^### D20\|D20\b.*:'`) read it too - 481
-// T14's and T17's reads of 2026-12-07 passed so. A recursive search of a feature's `archive` or `archive/plan-done` reads its
-// archived plans (477 T141), a Grep tool search there under any glob not ruling out `.md` (`013-*`, 477 T142). A recursive search of the whole tree (`grep -rn x .`) stays unrefused.
+// A BUILDER READS ITS PLAN BY `make plan-section`: that prints its task's sections alone, where a direct read brings in much of a long
+// file it does not need. Refused, naming the command for its own task, are its Read of a plan file, its Grep tool's content search of one,
+// and a shell reader (grep, rg, sed, awk, cat, head, tail) given one as a file operand. A plan file is `plan.md`, `plan-done.md`, a file
+// under `archive/plan-done/` or a rolled-over part under `plan/`.
 //
-// WHY: the brief says "plan-section only" and builders still read around it - on 2026-12-01 direct reads returned 337 KB of plan
-// lines to 249 builders (Read 192,117, grep 77,463, sed 67,011; 463 T001 alone Read 463's plan.md twice at 35,513 bytes), where
-// `make plan-section` prints a task's sections alone (472 T05, `docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md`).
+// These read a plan file too, though none names it plainly:
+// - a glob that may name one (`specs/481-x/*.md`);
+// - a recursive search of a feature's directory or of `specs/` (grep `-r`, rg, the Grep tool);
+// - a recursive search of a feature's `plan/`, `archive` or `archive/plan-done`; where the Grep tool gives a glob, any that does not rule
+//   out `.md` (`013-*`).
+// A recursive search of the whole tree (`grep -rn x .`) is not refused.
 //
-// ONLY WHERE `make plan-section` SERVES: the file is the builder's own feature's and one of its tasks has a heading there (`served`).
-// WHY (the replay of 2026-12-01's 249 builders before it landed): of the 88 calls the first cut refused, 63 were 463's builders,
-// whose tasks are units of a plan's `### Step <n>` sections with no task heading - plan-section printed "no section of its own"
-// (463 T024 tried `T="Step 2"` first) - and 9 searched another feature's archived plan for an earlier task's figure.
-// And the file read must hold a task's section (497 T80): a plan.md that is only its map, a design or decisions part, is read freely.
-// WHY: 16 of the 103 plan reads refused over 2026-12-19 01:35Z-13:35Z were of a file with no task section, the command named
-// printing nothing of it (`docs/records/measurements/2026-12-20/494-t88-recovery-causes/results.md`). A builder's own unfilled stub
-// stays refused: `make plan-section` prints it, with the lines to Read for the Edit.
+// ONLY WHERE `make plan-section` SERVES (`served`), or the refusal names a command that prints nothing of what the builder looks for: the
+// file is its own feature's, one of its tasks has a heading in that feature's plan, and the file read holds some task's section. So a
+// builder whose tasks are units of `### Step <n>` sections, or who searches another feature's plan for an earlier figure, is not refused,
+// and a plan.md that is only its map, a design or a decisions part is read freely. A builder's own unfilled stub stays refused:
+// `make plan-section` prints it, with the lines to Read for the Edit.
 //
-// NOT REFUSED: a grep that prints no line (`-c`, `-l`, `-L`, `-q`), only its matches (`-o`) or only headings (every pattern opening
-// `^#`, no context option); a `head` or `tail` of at most 5 lines or 1,000 bytes; a plan file holding a conflict's markers, which a
-// builder resolving its hand-in reads and plan-section cannot print. WHY: the replay of 2026-12-01 under the `served` cut left 9
-// refusals, among them 463 T92's two reads mid-resolution and 462 T645's `tail -c 300` and `grep -nE '^### T(326|...) '` after a
-// filing - correct reads, the reason T23 was parked on 2026-12-01. A Read with a `limit` while the review tier is `builder` (`make tiers`): a builder then writes its own plan section
-// with the Edit tool, which needs a Read of the file first - on 2026-11-28, at that tier, 214 of builders' Edits were of plan.md,
-// each after such a Read. A pattern, a sed script or an awk program naming a plan file (`grep -n plan.md`), a write (`sed -i`), a
-// heredoc body or a program's text, and git's own reads (`git diff -- plan.md`) read no plan lines here. The escapes, each
-// recorded (`make guard-log GUARD=builder-confine`): `PLAN_READ_OK="<reason>"` in a Bash command; a brief line `PLAN_READ_OK:
-// <reason>` for the Read and Grep tools - for a section `make plan-section` cannot print.
-// GUARD_EDIT_OK: 472 T23 - a builder's plan reads go through make plan-section
+// NOT REFUSED EITHER:
+// - a grep that prints no line (`-c`, `-l`, `-L`, `-q`), only its matches (`-o`) or only headings (every alternative of every pattern
+//   opening `^#`, no context option; `'^### D20\|D20\b.*:'` is refused, since its second alternative matches any line);
+// - a `head` or `tail` of at most 5 lines or 1,000 bytes, which shows the shape of a file just changed;
+// - a plan file that holds a conflict's markers, which a builder resolving its hand-in must read and plan-section cannot print;
+// - a Read with a `limit` while the review tier is `builder` (`make tiers`): a builder then writes its own plan section with the Edit
+//   tool, which needs a Read of the file first;
+// - a plan file named where no plan line is read: by a pattern, a sed script or an awk program (`grep -n plan.md`), a write (`sed -i`), a
+//   heredoc's body or a program's text, and git's own reads (`git diff -- plan.md`).
+//
+// The escapes, each recorded (`make guard-log GUARD=builder-confine`), are for a section `make plan-section` cannot print:
+// `PLAN_READ_OK="<reason>"` in a Bash command, and a brief line `PLAN_READ_OK: <reason>` for the Read and Grep tools.
 
 use std::path::Path;
 
@@ -47,8 +45,8 @@ use l7r_tree_walk::tree::{commands, glob_is, shown};
 // The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "PLAN_READ_OK";
 
-// Whether `path` names a plan file, or a glob its last part holds may name one (`specs/481-x/*.md`, 477 T139): a rolled-over part
-// of the open plan (`specs/<feature>/plan/*.md`, 477 T238) is one (477 T329).
+// Whether `path` names a plan file, a rolled-over part of the open plan (`specs/<feature>/plan/*.md`) among them, or is a glob whose last
+// part may name one (`specs/481-x/*.md`).
 pub(crate) fn is_plan(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     glob_is(name, "plan.md")
@@ -57,10 +55,11 @@ pub(crate) fn is_plan(path: &str) -> bool {
         || is_part(path)
 }
 
-// The plan files a recursive search of the directory `dir` reaches (477 T139), a last `**` every file at any depth (497 T80: the
-// parts and the archive, where plan.md is only their map): `<dir>/**` for a feature's directory under `specs/` or a glob taking its
-// `plan/`, `<dir>/*/**` for `specs/` itself, and `<feature>/archive/plan-done/*` for a feature's `archive` or its
-// `archive/plan-done` (477 T141); None for any other, so a search of the whole tree (`grep -rn x .`) is no read.
+// The plan files a recursive search of the directory `dir` reaches, as a path whose last `**` is every file at any depth (the parts and
+// the archive too, where plan.md is only their map): `<dir>/**` for a feature's directory under `specs/` or a glob that takes its `plan/`,
+// `specs/*/**`, in today's layout, for `specs/` itself or a folder of features (`specs/open/features`), `<dir>/*` for a feature's `plan/`
+// or `archive/plan-done`, and `<dir>/plan-done/*` for its `archive`. None for any other directory, so a search of the whole tree
+// (`grep -rn x .`) is no read.
 fn reached(dir: &str) -> Option<String> {
     let dir = dir.trim_end_matches('/');
     let today = l7r_records::features::spec_dir::as_today(dir);
@@ -75,7 +74,7 @@ fn reached(dir: &str) -> Option<String> {
     if under(&["archive"]) {
         Some(format!("{dir}/plan-done/*"))
     } else if under(&["archive", "plan-done"]) || under(&[plan_parts::DIR]) {
-        // the archive's parts, or the open plan's (477 T329)
+        // the archive's parts, or the open plan's
         Some(format!("{dir}/*"))
     } else if last == "specs" {
         Some(format!("{today}/*/**"))
@@ -88,7 +87,7 @@ fn reached(dir: &str) -> Option<String> {
     }
 }
 
-// A regular expression's top-level alternatives: split at a `|` or `\|` outside a group or a bracket (477 T139).
+// A regular expression's top-level alternatives: split at a `|` or `\|` outside a group or a bracket.
 fn alternatives(pattern: &str) -> Vec<String> {
     let (mut out, mut cur, mut depth) = (Vec::new(), String::new(), 0usize);
     let mut chars = pattern.chars();
@@ -123,9 +122,9 @@ fn alternatives(pattern: &str) -> Vec<String> {
     out
 }
 
-// Whether the file-name glob `glob` (ripgrep's: a `{a,b}` set, a leading `!` excluding) may take a name ending `.md`, an
-// archived plan's (477 T142): any glob naming one archived file (`013-*`, `*T17*`) does, `*.rs` does not. Ruled from the
-// literal tail after its last wildcard, so `*.m?` counts: a doubt is a read.
+// Whether the file-name glob `glob` (ripgrep's: a `{a,b}` set, a leading `!` excluding) may take a name ending `.md`, an archived plan's.
+// Any glob that names one archived file (`013-*`, `*T17*`) does; `*.rs` does not. It is judged by the literal tail after its last
+// wildcard, so `*.m?` counts: a doubt is a read.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "a glob fragment, not a path: ripgrep matches its `.md` case-sensitively, and a bare tail `.md` has no extension to Path"
@@ -174,11 +173,11 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
             if field(input, "output_mode") != "content" {
                 return Vec::new();
             }
-            // a search of a spec directory reaches its plan where the glob, if any, takes plan.md (477 T139)
+            // a search of a spec directory reaches its plan where the glob, if any, takes plan.md
             let found = if is_plan(path) {
                 Some(path.to_owned())
             } else if let Some(plan) = reached(path) {
-                // over the archive, a glob that does not rule out `.md` (477 T141, T142)
+                // over the archive or the plan's parts, a glob that does not rule out `.md`
                 let last = glob.rsplit('/').next().unwrap_or(glob);
                 let taken = if plan.ends_with("/*") {
                     takes_md(last)
@@ -186,7 +185,7 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
                     is_plan(glob)
                 };
                 (glob.is_empty() || taken).then(|| match plan.strip_suffix("**") {
-                    // a glob naming one file reaches no other (497 T80)
+                    // a glob naming one file reaches no other
                     Some(under) if matches!(last, "plan.md" | "plan-done.md") => {
                         format!("{under}{last}")
                     }
@@ -232,9 +231,8 @@ fn headed(text: &str) -> Vec<&str> {
         .collect()
 }
 
-// Whether `make plan-section` prints what `path` reads for a builder of `tasks`: `path` takes a plan file of the feature's own
-// directory under `home`'s `specs/` that holds a task's section (497 T80), and a heading of the feature's plan, plan-done or
-// archive opens with one of `tasks`.
+// Whether `make plan-section` prints what `path` reads for a builder of `tasks`: `path` takes a plan file of the feature's own directory
+// under `home`'s `specs/` that holds a task's section, and a heading of the feature's plan, plan-done or archive opens with one of `tasks`.
 pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> bool {
     // a conflict mid-resolution: its lines are what the builder must read, and no section plan-section prints shows them
     let file = if path.starts_with('/') {
@@ -252,7 +250,7 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
         return false;
     };
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    // a part `specs`, then one naming (or a glob matching, 477 T139) the feature's directory, then a file under it
+    // a part `specs`, then one naming the feature's directory or a glob that matches it, then a file under it
     let today = l7r_records::features::spec_dir::as_today(path);
     let parts: Vec<&str> = today
         .split('/')
@@ -272,7 +270,7 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
             .flatten()
             .map(|e| e.path())
     };
-    // plan.md, its rolled-over parts (477 T329) and the archived plan
+    // plan.md, its rolled-over parts and the archived plan
     let (mut read, mut own) = (false, false);
     for f in ["plan.md", "plan-done.md"]
         .map(|f| dir.join(f))
@@ -383,7 +381,7 @@ fn operands(words: &[String]) -> Vec<String> {
     // a grep's patterns, and whether it prints context lines under a match
     let mut patterns: Vec<&str> = Vec::new();
     let mut context = false;
-    // a recursive search, whose spec directory operand reaches its plan (477 T139): rg always, grep by `-r`, `-R` or the long form
+    // a recursive search, whose spec directory operand reaches its plan: rg always, grep by `-r`, `-R` or the long form
     let mut recursive = program == "rg";
     let mut pattern_given = given.contains(&"");
     let mut options_end = false;
@@ -426,7 +424,7 @@ fn operands(words: &[String]) -> Vec<String> {
             patterns.push(w);
         }
     }
-    // its headings alone: every alternative of every pattern anchored at a heading's `#`, no line of context under one (477 T139)
+    // its headings alone: every alternative of every pattern anchored at a heading's `#`, no line of context under one
     let heading = |p: &&str| alternatives(p).iter().all(|a| a.starts_with("^#"));
     if grep && !context && !patterns.is_empty() && patterns.iter().all(heading) {
         return Vec::new();

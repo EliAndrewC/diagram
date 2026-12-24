@@ -510,7 +510,9 @@ fn the_bands_answers_and_records() {
         };
         answer(&e, &Session::from_input(&e.input), Path::new("/"), &none)
     };
-    assert!(ask(f.bash("builder", "make claims-owed")).is_empty());
+    assert!(ask(f.bash("builder", "make task-add")).is_empty());
+    // 516 T19: the claims are the promotion's to ask, no step of a builder's stop point
+    assert!(!ask(f.bash("builder", "make claims-triage")).is_empty());
     let handoff = f.handoffs().join(format!("{AID}.md"));
     let text = band_refusal(320_000, &handoff, "make quick");
     assert_eq!(
@@ -520,7 +522,7 @@ fn the_bands_answers_and_records() {
     let kept = [
         "BLOCKED: this builder's context is 320000 tokens, past the cap of 300000: in its wrap-up band, up to 340000",
         "Refused: make quick.\nStill allowed:",
-        "make decide, plan-delta, wait-reply, plan-verdict, claims-triage, claims-owed, task-add, task-withdraw, builder-checks, builder-done",
+        "make decide, plan-delta, wait-reply, plan-verdict, task-add, task-withdraw, builder-checks, builder-done",
         "git status or git diff",
         "MODE 4: PLAN REVIEW",
         &handoff.display().to_string(),

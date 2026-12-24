@@ -335,7 +335,7 @@ fn filed(
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: l7r_lane::repair_type::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch,
             why: "main".to_owned(),

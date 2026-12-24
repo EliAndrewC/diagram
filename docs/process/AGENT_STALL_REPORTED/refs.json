@@ -27,6 +27,14 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
     },
     {

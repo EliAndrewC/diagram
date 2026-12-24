@@ -1,6 +1,6 @@
 // The container's process slots: the cgroup's `pids.current` against its `pids.max`, and the command names that hold the most of
 // them. At the limit every fork in the container fails, and whatever is running breaks part way. So the sampler records both with
-// each sample and steps the builder count down past [`DOWN_FRAC`] (`measure_time`'s `sampler/adjust.rs`, in the gate's crates), and
+// each sample and steps the builder count down past [`DOWN_FRAC`] (`measure_sampler`'s `sampler/adjust.rs`, in the gate's crates), and
 // `make builder-tree` hands out no new tree past [`REFUSE_FRAC`] (`task_tree`'s `builder_tree/pids.rs`).
 // `docs/process/audits/builder-count-auto.md` holds both settings.
 //

@@ -5,7 +5,7 @@
 // `request.md` or a `docs/gm-rulings` part - with one line in the notes, read by both readers as the block it points to:
 //
 // ```text
-// The GM's words: `<path from the root>`, "<a heading's text>", from "<the words' opening>".
+// The GM's words: `<path from the root, or F498/request.md>`, "<a heading's text>", from "<the words' opening>".
 // ```
 //
 // [`words`] finds the heading (any level) in that file, then within its section (to the next heading of its level or above) the
@@ -41,7 +41,7 @@ pub struct Pointer<'a> {
 }
 
 // The form a pointer line is written in, for a refusal's fix.
-pub const FORM: &str = "The GM's words: `<path from the root>`, \"<the heading's text>\", from \"<the words' opening>\".";
+pub const FORM: &str = "The GM's words: `<path from the root, or F498/request.md>`, \"<the heading's text>\", from \"<the words' opening>\".";
 
 // The pointer a line writes, where it is one.
 #[must_use]

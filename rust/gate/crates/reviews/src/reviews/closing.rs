@@ -13,7 +13,7 @@
 // built on this one ask the same check. It is not in `core`, where an edit would rebuild every gate crate.
 //
 // The implementation check lives in the `claims` crate, which is built on this one, so each caller hands it in as a function
-// ([`ImplCheck`]).
+// ([`ImplCheck`]): the binary for `l7r-gate close-check` and `l7r-gate gm-review`, and `task`, which builds on `claims`, for the tick.
 
 pub mod landing;
 #[cfg(test)]
@@ -197,19 +197,23 @@ pub fn fix_hold(d: &Path) -> String {
 // in `rust/` (such a fix lands with its task, by `LANDING=`) and a builder commits nothing by hand in its pool tree (`make builder-done
 // ... ARBITER_FIX=`); and a fourth way, to decline a fix that would overhaul a process.
 fn hold_of(fixes: &[(String, String)]) -> String {
-    hold_made(fixes, &|_| None)
+    hold_made(fixes, &|_| None, &|_| None)
 }
 
 // [`hold_of`], with what `made` says of a fix that is made and pending on another task written under it. Where every fix is so, the hold
-// asks for none to be made: that other task's hand-in carries it.
-fn hold_made(fixes: &[(String, String)], made: &dyn Fn(&str) -> Option<String>) -> String {
+// asks for none to be made: that other task's hand-in carries it. What `lacks` says of a fix not made is written under it the same way.
+fn hold_made(
+    fixes: &[(String, String)],
+    made: &dyn Fn(&str) -> Option<String>,
+    lacks: &dyn Fn(&str) -> Option<String>,
+) -> String {
     if fixes.is_empty() {
         return String::new();
     }
     let listed = fixes
         .iter()
         .map(|(t, fix)| {
-            made(t).map_or_else(
+            made(t).or_else(|| lacks(t)).map_or_else(
                 || format!("    {t}: {fix}"),
                 |m| format!("    {t}: {fix}\n      {m}"),
             )

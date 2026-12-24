@@ -1,0 +1,29 @@
+1348 commits 150 red 699 refs
+195 specs/…/sN-write.md [('8f2180d2e6', 'specs/514-money-debt-and-clothing-care/briefs/s
+117 specs/…/cN-check.md [('8f2180d2e6', 'specs/514-money-debt-and-clothing-care/briefs/c
+62 docs/…/part-N.md [('5f3b50eebf', 'docs/process/reviewer-notes/part-20.md', 'specs/519
+25 specs/…/launch.md [('d23c5434e7', 'ney-brokers-rewards-farm-inputs-and-animals/briefs
+23 specs/…/pN-search.md [('d23c5434e7', '-brokers-rewards-farm-inputs-and-animals/briefs
+18 specs/…/tasks.md [('e4763a7cc5', 'specs/519-lane-builder-followups-12/tasks.md', 'spe
+14 specs/…/N-TN-TN.md [('2cf1bd312f', '02-lane-builder-followups-9/archive/plan-done/036
+14 research/…/source-attempts.jsonl [('8392b9997e', 'research/source-attempts.jsonl', 's
+13 specs/…/decisions-N-dN-to-dN.md [('d23c5434e7', 'ewards-farm-inputs-and-animals/plan/
+12 specs/…/shared.md [('d23c5434e7', 'ney-brokers-rewards-farm-inputs-and-animals/briefs
+8 specs/…/spec.md [('2cf1bd312f', 'specs/456-feature-size-friction/spec.md', 'specs/495-
+8 specs/…/cN-checks.md [('b70cefeb72', 'specs/507-money-dues-upkeep-services/briefs/c3-c
+7 docs/…/builder-steps.json [('444ba2d41a', 'docs/settings/builder-steps.json', 'specs/4
+7 specs/…/plan.md [('06484a017a', 'specs/516-lane-builder-followups-11/plan.md', 'specs/
+6 specs/…/TN.md [('207958be39', 'specs/509-code-comments-2/batches/T58.md', 'specs/*/**'
+6 specs/…/N-N-to-N.md [('3af06706a2', '/413-money-tooltip-on-the-record/backfill/17-0447
+6 rust/…/take_tip.rs [('04f72e355e', 'rust/gate/crates/land_run/src/take_tip.rs', 'specs
+5 specs/…/qc-handoff.md [('20cc6b1cdc', 'specs/507-money-dues-upkeep-services/briefs/qc-
+5 specs/…/qb-handoff.md [('6478a0bc6e', 's/513-money-europe-and-complete-servant/briefs/
+4 specs/…/N-tN-to-tN.md [('7376ddc121', 'specs/501-lane-builder-followups-8/plan/16-t46-
+4 specs/…/sNf-write.md [('42cf0cd697', 'specs/507-money-dues-upkeep-services/briefs/s3f-
+4 specs/…/sNe-write.md [('277f399754', 'specs/507-money-dues-upkeep-services/briefs/s3e-
+4 rust/…/task_view.rs [('834a9cc696', 'rust/guard/shared/records/src/features/task_view.
+4 specs/…/mN-check.md [('604f81897f', 'specs/512-money-materials-and-reach/briefs/m1-che
+4 specs/…/mN-merge.md [('604f81897f', 'specs/512-money-materials-and-reach/briefs/m1-mer
+4 specs/…/sNb-write.md [('55f6427326', 'specs/514-money-debt-and-clothing-care/briefs/s2
+4 rust/…/spec_dir.rs [('04f72e355e', 'rust/guard/shared/records/src/features/spec_dir.rs
+3 specs/…/sNc-write.md [('9e094ad2a4', 'specs/514-money-debt-and-clothing-care/briefs/s2

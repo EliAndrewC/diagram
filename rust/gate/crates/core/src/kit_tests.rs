@@ -11,6 +11,10 @@ use crate::record::units::{Keyed, Record};
 #[test]
 fn the_fixtures_build_a_repository_and_a_record_s_edits() {
     let dir = crate::ci::fixtures::repo("kit");
+    let at = "2026-11-01T10:00:00+00:00";
+    crate::ci::fixtures::git_at(&dir, at, &["commit", "-q", "--allow-empty", "-m", "dated"]);
+    let said = crate::ci::fixtures::git(&dir, &["log", "-1", "--format=%an %aI %cI"]);
+    assert_eq!(said.replace('Z', "+00:00"), format!("a {at} {at}"));
     assert!(dir.join(".git").is_dir());
     let root = crate::record::testkit::record("kit-record");
     crate::record::testkit::edit_everything(&root);

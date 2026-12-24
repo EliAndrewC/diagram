@@ -96,6 +96,7 @@ pub fn held(text: &str, file: &str) -> Vec<Held> {
                             "held for the process reviewer in {file} (the note's line holds it; edit it there to lift)"
                         ),
                         utc: String::new(),
+                        until: None,
                     });
                 }
             }

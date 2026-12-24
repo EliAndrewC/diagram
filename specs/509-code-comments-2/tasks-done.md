@@ -99,6 +99,12 @@
 - [x] T33 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T33 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
+      research: rendering
+      verify: DONE. built in a light tree, filed by hand; the 36 guard files left are T58
 - [x] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T58 [kind: docs/tooling] (waits: T34 lands) the last batch of 505 and 509: the comments of the 36 Rust files under rust/guard that no record of the two names as read (the builder-confine and builder-stop guards, moved to rust/guard/builders after their row was packed, and files other features added since) to the comment standard of spec 505, comments alone: its row of batch-files.tsv, and every .rs file no record names as done by then, so that it closes FR-001 of 505 (FR-002, held to T34's measure)
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

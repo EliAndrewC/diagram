@@ -1,6 +1,6 @@
 // What changes comments and documents alone: each file's change by its kind, and the paths of a tree's delta that are more.
 
-use super::{comments_only, more_than};
+use super::{comments_only, more_than, same_code};
 use crate::ci::fixtures::{commit, git, put, repo};
 
 #[test]
@@ -53,40 +53,24 @@ fn each_file_s_change_is_read_by_its_kind() {
         "#!/usr/bin/env perl\n",
         "#!/usr/bin/env perl\n# c\n"
     ));
+    // a blank line beside a comment is none either, but it ends a continued command
+    assert!(comments_only("s/x.sh", "a\nb\n", "a\n\n# c\nb\n"));
+    assert!(!comments_only("s/x.sh", "a \\\nb\n", "a \\\n\nb\n"));
     assert!(!comments_only("x.json", "{}", "{ }"));
 }
 
+// ONE RULE FOR EVERY RECORD: a data file under `docs/` or `specs/` is a document wherever it stands there and whatever its name. The
+// first group is every kind the conversion trials met as code, one at a time; the second, kinds no trial had met.
 #[test]
-fn a_process_decision_s_own_files_are_read_as_its_md_is() {
-    // a process decision's own records, which a conversion writes beside its comment lines and documents
-    for name in ["ident.json", "refs.json", "measurements.jsonl"] {
-        let path = format!("docs/process/BUILDER_SCHEDULING_POLICY/{name}");
-        assert!(comments_only(&path, "{}", "{\"a\": 1}"), "{path}");
-        // new, then gone
-        assert!(comments_only(&path, "", "{}") && comments_only(&path, "{}", ""));
-    }
+fn a_data_file_of_the_documents_is_read_as_a_md_is() {
     for path in [
-        "docs/process/ident.json",
-        "docs/process/NO_POLLING/calibration.json",
-        "docs/process/NO_POLLING/assessments/2026-12-15/run.json",
-        "docs/process/NO_POLLING/assessments/ident.json",
-        "docs/process//ident.json",
-        "docs/settings/X/ident.json",
-        "a/docs/process/X/refs.json",
-        "docs/process/measurements.jsonl",
-        "docs/process/NO_POLLING/assessments/measurements.jsonl",
-        "docs/process/NO_POLLING/other.jsonl",
-        "docs/settings/X/measurements.jsonl",
-        "ident.json",
-    ] {
-        assert!(!comments_only(path, "{}", "{\"a\": 1}"), "{path}");
-    }
-}
-
-#[test]
-fn the_stop_point_s_own_records_are_read_as_its_md_is() {
-    // the records a builder's checks write before its hand-in, its feature's plan-review.json among them
-    for path in [
+        "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+        "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+        "docs/process/BUILDER_SCHEDULING_POLICY/measurements.jsonl",
+        "docs/process/NO_POLLING/measurements/results/2026-12-19T01-00-39Z/commands.txt",
+        "docs/process/NO_POLLING/measurements/results/2026-12-19T01-00-39Z/counts.tsv",
+        "docs/process/NO_POLLING/measurements/a.log",
+        "docs/records/measurements/2026-12-01/levers/rows.csv",
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
         "docs/records/claims-section-words.jsonl",
@@ -97,64 +81,68 @@ fn the_stop_point_s_own_records_are_read_as_its_md_is() {
         "specs/495-x/arbiter.jsonl",
         "specs/495-x/archive/index.json",
         "specs/495-x/archive/plan-review/001-T2.json",
-    ] {
-        assert!(comments_only(path, "{}", "{\"a\": 1}"), "{path}");
-        assert!(comments_only(path, "", "{}"), "{path}");
-    }
-    // another record, the same name elsewhere, and code in a records directory
-    for path in [
-        "docs/generated/other.json",
+        "docs/process/coverage.jsonl",
+        "docs/process/NO_POLLING/assessments/2026-12-15/run.json",
+        "docs/records/guard-messages.tsv",
         "docs/records/deferred-reviews.jsonl",
-        "docs/settings/claims-deferred.json",
-        "a/docs/generated/claims-index.json",
-        "specs/plan-review.json",
-        "specs/495-x/found.jsonl",
-        "specs/495-x/sub/plan-review.json",
-        "plan-review.json",
-        "specs/495-x/archive/a.py",
+        "specs/495-x/queue.txt",
     ] {
-        assert!(!comments_only(path, "{}", "{\"a\": 1}"), "{path}");
+        assert!(comments_only(path, "a\n", "b\n"), "{path}");
+        // new, then gone
+        assert!(comments_only(path, "", "b") && comments_only(path, "a", ""));
+    }
+    // a setting, the same data anywhere else, and code or a page that stands among the documents
+    for path in [
+        "docs/settings/claims-deferred.json",
+        "docs/settings/X/ident.json",
+        "a/docs/process/X/refs.json",
+        "rust/x/measurements/rows.tsv",
+        "plan-review.json",
+        "rows.tsv",
+        "specs/495-x/archive/a.py",
+        "docs/generated/make-targets.html",
+        "docs/records/measurements/2026-12-01/levers/main.rs",
+        "docs/records/measurements/2026-12-01/levers/Cargo.toml",
+        "docs/records/measurements/2026-12-01/levers/rows",
+    ] {
+        assert!(!comments_only(path, "a\n", "b\n"), "{path}");
     }
 }
 
 #[test]
-fn a_saved_measurement_is_read_as_its_md_is() {
-    // a measurement's saved data
+fn a_script_a_saved_measurement_ran_is_read_as_a_md_is() {
     let run = "docs/process/BUILDER_TREES_FROM_POOL/measurements/results/2026-12-19T01-00-39Z";
     for path in [
-        format!("{run}/commands.txt"),
-        format!("{run}/counts.tsv"),
-        "docs/process/NO_POLLING/measurements/quiz/2026-12-15T08-51-59Z/run.json".to_owned(),
-        "docs/process/NO_POLLING/measurements/a.log".to_owned(),
-        "docs/records/measurements/2026-12-01/levers/rows.csv".to_owned(),
-        "docs/records/measurements/2026-12-01/loose.txt".to_owned(),
-        // the scripts it ran
         format!("{run}/class.py"),
         format!("{run}/probe.sh"),
         "docs/records/measurements/2026-12-01/levers/run.py".to_owned(),
     ] {
         assert!(comments_only(&path, "a", "b"), "{path}");
-        // new, then gone
-        assert!(comments_only(&path, "", "b") && comments_only(&path, "a", ""));
     }
-    // a Rust source or a manifest there is code, and so is the same data or script anywhere else
     for path in [
         "docs/records/other/run.py",
         "docs/process/NO_POLLING/probe.sh",
+        "docs/process/NO_POLLING/assessments/measurements/run.py",
+        "docs/process/measurements/run.py",
+        "docs/process//measurements/run.py",
         "scripts/measurements/probe.sh",
-        "docs/records/measurements/2026-12-01/levers/main.rs",
-        "docs/records/measurements/2026-12-01/levers/Cargo.toml",
-        "docs/records/measurements/2026-12-01/levers/rows",
-        "docs/records/other/rows.tsv",
-        "docs/process/NO_POLLING/rows.tsv",
-        "docs/process/NO_POLLING/assessments/measurements/rows.tsv",
-        "docs/process/measurements/rows.tsv",
-        "docs/process//measurements/rows.tsv",
-        "a/docs/records/measurements/rows.tsv",
-        "rust/x/measurements/rows.tsv",
-        "rows.tsv",
     ] {
         assert!(!comments_only(path, "a\n", "b\n"), "{path}");
+    }
+}
+
+// What a conversion's close-out asks of a file it may touch by its comments: a document's change is no comment there.
+#[test]
+fn the_code_alone_is_compared_where_a_document_is_no_comment() {
+    assert!(same_code("a.rs", "fn f() {}\n", "fn f() {} // why\n"));
+    assert!(same_code("x.sh", "a\n", "# why\na\n"));
+    assert!(!same_code("a.rs", "fn f() {}\n", "fn g() {}\n"));
+    for path in [
+        "docs/a.md",
+        "docs/records/rows.tsv",
+        "docs/records/measurements/x/run.txt",
+    ] {
+        assert!(!same_code(path, "a\n", "b\n"), "{path}");
     }
 }
 
@@ -175,7 +163,7 @@ fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
     ] {
         assert!(!comments_only(path, old, new), "{old:?} to {new:?}");
     }
-    // no other list is read so
+    // no other setting is read so
     for other in [
         "docs/settings/md-size-baseline.jsonl",
         "a/docs/settings/process-citation-baseline.jsonl",

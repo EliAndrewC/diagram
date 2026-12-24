@@ -14,7 +14,7 @@ use super::LIST;
 // PROCESS: GUESS
 const GROWN: u64 = 1_000;
 
-// What every row that stands says, each in words.
+// What every row says, each in words.
 const SAID: [&str; 6] = ["does", "catches", "seen", "measured", "later", "approved"];
 
 // Whether a builder waits on the step, does other work beside it, or nobody has measured which. Time is a reason against a step only
@@ -83,7 +83,8 @@ fn row<'a>(rows: &'a [Value], step: &str) -> Option<&'a Value> {
     rows.iter().find(|r| name(r) == step)
 }
 
-// The step a part's line of the log or a refused ask belongs to is its own row; a listed step nothing runs is one to take out.
+// The listed steps that nothing runs any more, whose rows are to be taken out. A step the GM had taken out keeps its row, and one marked
+// `logged_only` is known by the log's lines alone, so neither is among them.
 pub(super) fn idle(rows: &[Value], ran: &Ran) -> Vec<String> {
     let logged = |r: &Value| r["logged_only"] == true;
     let gone = |r: &&Value| {
@@ -182,7 +183,8 @@ fn unwhole(r: &Value) -> Option<String> {
     (!lacks.is_empty()).then(|| format!("{:?} does not say its {}", name(r), lacks.join(", ")))
 }
 
-// A row added since `before`, or one that now asks more of a builder, without a reader's `adopt` on the answers it holds.
+// A row added or brought back since `before`, one that now asks more of a builder, or one whose `waited` changed, without a reader's
+// `adopt` on the answers it holds.
 fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
     let more = before.is_none_or(|b| {
         let grown = !words(r, "commands").is_subset(&words(b, "commands"));

@@ -148,11 +148,27 @@ fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next
     git(&w.root, &["cat-file", "-e", &format!("{DEVELOP}:{MENDED}")]);
 }
 
+// The one walk of an ejected task's repair, each way it can be handed in asked in turn: no tree holds the task, a tree holds it briefed
+// with no repair, and a tree holds it briefed with the repair, whose hand-in ticks the task.
 #[test]
-fn an_ejected_task_s_repair_built_in_a_tree_held_as_the_task_hands_in_and_ticks_it() {
+fn an_ejected_task_s_repair_is_refused_by_name_until_its_tree_is_briefed_with_it_and_ticks_the_task(
+) {
     let w = World::new("flow-repair");
     let repair = ejected(&w);
+    refused_with_no_tree(&w, &repair);
+    // a hold with no repair named builds on no ejected change: its done ref is the carry's, gone as a landing leaves it
+    let done = "refs/l7r/done/900-T01";
+    let kept = w.tip(done);
+    git(&w.root, &["update-ref", "-d", done]);
+    held_as_task(&w, None);
+    refused_unbriefed(&w, &repair);
+    git(&w.root, &["update-ref", done, &kept]);
     held_as_task(&w, Some(&repair));
+    let there = format!(
+        "{} is held as 900 T01, its last brief naming REPAIR={repair}: make builder-done T=T01 F=900 there is {repair}'s hand-in",
+        w.tree.display()
+    );
+    refused_by_id(&w, &repair, &there);
     let said = hand_in_as(&w, "T01", FEATURE);
     handed(&said);
     assert!(
@@ -163,14 +179,23 @@ fn an_ejected_task_s_repair_built_in_a_tree_held_as_the_task_hands_in_and_ticks_
     );
 }
 
-#[test]
-fn a_tree_briefed_with_no_repair_is_refused_naming_the_commands_that_land_it() {
-    let w = World::new("flow-repair-unbriefed");
-    let repair = ejected(&w);
-    // a hold with no repair named builds on no ejected change: its done ref is the carry's, gone as a landing leaves it
-    git(&w.root, &["update-ref", "-d", "refs/l7r/done/900-T01"]);
-    held_as_task(&w, None);
-    let said = hand_in_as(&w, "T01", FEATURE);
+// `T=<the repair> F=main` refused, its refusal holding `words`.
+fn refused_by_id(w: &World, repair: &str, words: &str) {
+    let said = hand_in_as(w, repair, "main");
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    assert!(said.stderr.contains(words), "{}", said.stderr);
+}
+
+// The repair's id, where no tree holds its task, names the handout.
+fn refused_with_no_tree(w: &World, repair: &str) {
+    let handout = format!("{repair} is 900 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/900-T01, then make builder-done T=T01 F=900 from it");
+    refused_by_id(w, repair, &handout);
+}
+
+// The tree held as the task with no repair in its brief is refused, naming the commands that land it, and the repair's own id names the
+// tree that holds its task, and the hand-in to run there.
+fn refused_unbriefed(w: &World, repair: &str) {
+    let said = hand_in_as(w, "T01", FEATURE);
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     let brief = format!("make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}");
     assert!(said.stderr.contains(&brief), "{}", said.stderr);
@@ -181,33 +206,11 @@ fn a_tree_briefed_with_no_repair_is_refused_naming_the_commands_that_land_it() {
         said.stderr
     );
     assert!(!w.ticked_at(STAGING, "T01"));
-    // the repair's own id names the tree that holds its task, and the hand-in to run there
-    let by_id = hand_in_as(&w, &repair, "main");
-    assert_eq!(by_id.code, 2, "{}\n{}", by_id.stdout, by_id.stderr);
     let there = format!(
         "{} is held as 900 T01: brief it with REPAIR={repair} (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), then make builder-done T=T01 F=900 there",
         w.tree.display()
     );
-    assert!(by_id.stderr.contains(&there), "{}", by_id.stderr);
-}
-
-#[test]
-fn the_repair_s_id_names_the_handout_where_no_tree_holds_its_task_and_the_hand_in_where_one_is_briefed(
-) {
-    let w = World::new("flow-repair-by-id");
-    let repair = ejected(&w);
-    let none = hand_in_as(&w, &repair, "main");
-    assert_eq!(none.code, 2, "{}\n{}", none.stdout, none.stderr);
-    let handout = format!("{repair} is 900 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/900-T01, then make builder-done T=T01 F=900 from it");
-    assert!(none.stderr.contains(&handout), "{}", none.stderr);
-    held_as_task(&w, Some(&repair));
-    let briefed = hand_in_as(&w, &repair, "main");
-    assert_eq!(briefed.code, 2, "{}\n{}", briefed.stdout, briefed.stderr);
-    let there = format!(
-        "{} is held as 900 T01, its last brief naming REPAIR={repair}: make builder-done T=T01 F=900 there is {repair}'s hand-in",
-        w.tree.display()
-    );
-    assert!(briefed.stderr.contains(&there), "{}", briefed.stderr);
+    refused_by_id(w, repair, &there);
 }
 
 // DEVELOP'S OWN RED THAT A KEPT GREEN HIDES: the stand-in answers a run of one crate from its kept green unless it is asked fresh, as the
@@ -228,4 +231,26 @@ fn develop_s_own_red_is_found_by_a_fresh_probe_and_no_hand_in_is_blamed() {
     assert_eq!(repairs.len(), 1, "{repairs:?}");
     assert_eq!(repairs[0]["why"], "develop");
     assert_eq!(w.tip(STAGING), staged, "nothing ejected");
+}
+
+// DEVELOP'S OWN RED MENDED BEFORE ITS REPAIR IS FILED: the mend reaches `staging` while `develop` is probed, so the repair's red test
+// passes on `staging`'s tip, and the repair is answered with no builder.
+#[test]
+fn a_repair_whose_red_staging_already_mended_is_closed_with_no_builder() {
+    let w = World::new("flow-repair-mended");
+    handed(&w.hand_in());
+    assert!(w.promote());
+    onto_staging(&w, "notes/one.txt");
+    let mended = std::cell::Cell::new(false);
+    assert!(w.promote_by(&|tree, target| {
+        let code = notes_red(&w, tree, target);
+        if target.contains("CRATE=") && !mended.replace(true) {
+            onto_staging(&w, MENDED);
+        }
+        code
+    }));
+    let repairs = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
 }

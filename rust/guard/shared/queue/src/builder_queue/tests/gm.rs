@@ -19,19 +19,6 @@ fn board_of(clone: &Path) -> Board {
 
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
-fn a_gm_wait_names_its_question_by_id_or_by_none() {
-    let q = parse("T3 fix files=a waits=GM:468#2,T1\nT4 fix files=b waits=GM\n").unwrap();
-    assert_eq!(q[0].text(), "T3 fix crates=- files=a waits=T1,GM:468#2");
-    assert!(q[0].gm && q[1].gm);
-    assert_eq!(q[1].text(), "T4 fix crates=- files=b waits=GM");
-    for bad in ["GM:468", "GM:#2", "GM:x#2", "GM:468#"] {
-        let why = parse(&format!("T3 fix files=a waits={bad}\n")).unwrap_err();
-        assert!(why.contains("is no field of an entry"), "{bad}: {why}");
-    }
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
-#[test]
 fn a_gm_wait_with_no_open_question_holds_nothing_and_is_flagged() {
     let (_d, clone) = world("gm-none", "T3 fix files=a waits=GM\n", POOL);
     let b = board_of(&clone);

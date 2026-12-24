@@ -269,7 +269,7 @@ fn a_missing_file_or_directory_is_named() {
     assert_eq!(problems(&dir, &[]), [
         "Makefile cannot be read - the check reads its targets there",
         "docs/process/measurement.md cannot be read - the measurement document the check holds the targets and modules to",
-        "rust/gate/crates/measure/src/measure and rust/gate/crates/measure_lane/src/measure and rust/gate/crates/measure_session/src/measure and rust/gate/crates/measure_time/src/measure hold no module - re-point MODULES in rust/gate/crates/checks/src/checks/measurement_doc.rs",
+        "rust/gate/crates/measure/src/measure and rust/gate/crates/measure_lane/src/measure and rust/gate/crates/measure_sampler/src/measure and rust/gate/crates/measure_session/src/measure and rust/gate/crates/measure_time/src/measure and rust/gate/crates/measure_usage/src/measure and rust/gate/crates/measure_where/src/measure hold no module - re-point MODULES in rust/gate/crates/checks/src/checks/measurement_doc.rs",
     ]);
 }
 

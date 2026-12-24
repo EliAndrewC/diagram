@@ -162,3 +162,16 @@
 - **Taken**: the second, in `departure_refused` (`rust/guard/shared/queue/src/sched_escape.rs`),
   for a prioritized pick as for any; the runner's own text is asked no earlier use, since its walk makes it for each pick.
 - **Reopens**: a pick that truly cannot run held a start back, no text of this form serving it.
+
+## A prioritized task that waited everywhere but in the ranking (2026-12-23, 511 T22)
+
+- **Weighed**: the list read by the ranking alone, against by every other wait too. 502 T44, filed 2:19 PM ET on 2026-12-22, waited for a
+  promotion of its filing until 4:43 PM, and private scripts then moved its builds and hand-ins ahead by pausing others. The GM (RN-239):
+  "it will literally not even get worked".
+- **Taken**: `first_at_every_wait`: the start's base and the compile places. The hand-in's line, the third wait, had gone (516 T01).
+- **Rejected**: every name on the list, over a hundred: a class everyone is in puts nobody first; the 8 is a GUESS. A compile class of its
+  own: 30 of 494 waits had another build to pass (`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`).
+- **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from his "hopefully that one
+  can be like a high priority to fix" on a line that neither quoted nor named him.
+- **Taken**: `priority_asked`.
+- **Reopens**: a prioritized task found behind work off the list that could have waited, or its hand-in losing a swap to another's.

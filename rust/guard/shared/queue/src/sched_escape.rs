@@ -1,10 +1,9 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
-// THE SCHEDULING POLICY'S ESCAPE, `SCHED_OK`, WHICH SERVES ONE START (511 T23): its text names the task it starts and the pick it passes,
-// each as `<feature> T<n>`, and why that pick cannot run - `SCHED_OK="511 T40 past 511 T04: T04 waits on the GM"`. One rule for
+// THE SCHEDULING POLICY'S ESCAPE, `SCHED_OK`, WHICH SERVES ONE START: its text names the task it starts and the pick it passes, each as
+// `<feature> T<n>`, and why that pick cannot run - `SCHED_OK="511 T40 past 511 T04: T04 waits on the GM"`. One rule holds for
 // `make builder-brief` and `make task-start` ([`check`]), whatever put the pick first, and a brief by hand passes on one text once
-// ([`used`]). WHY: a ground of any two words, exported in a shell, passed every later pick too - 135 of 287 briefs from 2026-12-22T04:00Z to
-// 12-23T13:30Z, 132 of them under two standing texts, while a prioritized task waited.
-// GUARD_EDIT_OK: feature 511 T23 - a new operation, the one form of the scheduling policy's escape
+// ([`used`]). A ground that named no task could be exported in a shell once and would then pass every later pick too, while a prioritized
+// task waited.
 
 use std::path::Path;
 

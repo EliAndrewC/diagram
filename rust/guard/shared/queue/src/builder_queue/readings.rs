@@ -10,6 +10,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
+use crate::builder_queue::common_of;
 use crate::builder_queue::perf::performance;
 use crate::builder_queue::policy::{self, Ranked, Ranking};
 use l7r_base::state::field;
@@ -72,17 +73,18 @@ pub fn now() -> i64 {
 // task in its `tasks` (a batch lands several), else its `task`. A task the log holds no such line for has none, and reads as landed
 // long ago.
 pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> {
-    // the event log grows at every tool call, so a ranking that reads it is never kept for a later one
-    crate::builder_queue::policy::kept::unkept();
     let log = l7r_base::layout::log_path(root, feature);
     let mut out = HashMap::new();
+    // a ranking that reads these is kept only while they read the same: said before a missing log returns, or the first landing it is
+    // made for would move no print
+    let text = crate::builder_queue::policy::kept::land_lines(&common_of(root), &log);
     if !log.is_file() {
         return Ok(out);
     }
-    let text = read(&log)?;
+    readable(&log)?;
     for row in text
         .lines()
-        .filter(|l| l.contains(r#""src":"land""#) && l.contains(r#""step":"end""#))
+        .filter(|l| l.contains(r#""step":"end""#))
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|r| r.get("landed").and_then(Value::as_bool) == Some(true))
     {
@@ -148,6 +150,9 @@ fn waits(
         on.retain(|t| seen.insert(*t));
         return Ok(Some(on.join(", ")));
     }
+    if let Some(at) = until_waits(title) {
+        return Ok(Some(format!("the time its line gives, {at}")));
+    }
     if asks_the_gm(root, feature, id)? {
         return Ok(Some(GM_ANSWER.to_owned()));
     }
@@ -209,6 +214,10 @@ pub struct OpenTask {
     pub id: String,
     // The rest of its line.
     pub title: String,
+}
+
+fn readable(path: &Path) -> Result<(), String> {
+    std::fs::File::open(path).map_or_else(|e| Err(format!("{}: {e}", path.display())), |_| Ok(()))
 }
 
 fn read(path: &Path) -> Result<String, String> {
@@ -431,7 +440,7 @@ fn open_where(
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let builders = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE))
+        let builders = crate::builder_queue::staged_waits::read(&dir)
             .is_ok_and(|t| crate::builder_queue::parse(&t).is_ok());
         if builders && !order.iter().any(|(f, _)| *f == name) {
             order.push((name, String::new()));
@@ -506,8 +515,8 @@ fn asks_the_gm(root: &Path, feature: &str, id: &str) -> Result<bool, String> {
 }
 
 mod day;
-pub use day::day_after_waits;
 use day::within_day;
+pub use day::{day_after_waits, until_waits};
 pub use l7r_records::features::waits::landing;
 mod gm_ready;
 pub use gm_ready::{ready_for_gm, Ready};

@@ -14,6 +14,7 @@ use l7r_gate_core::Reply;
 
 use crate::snapshot::{self, Tier};
 
+mod accepted;
 mod archive_rollover;
 mod bisect;
 mod briefing;
@@ -24,39 +25,38 @@ mod dispatch;
 mod draft;
 mod eject;
 mod ends;
-mod filed_red;
 mod filing;
 mod fix;
 mod fixup_merge;
 mod hand_in;
+mod hand_in_build;
 mod hand_in_green;
 mod held_idle;
-mod held_out;
+mod host_red;
 // promotion's runner starts the pool's builders at `staged`
 mod in_promotion;
-mod landing;
 mod last_check;
 mod light;
 mod lock_wait;
 mod merge_back;
 mod moved;
 mod onto_staging;
-mod parked;
+mod priority;
 mod promotion;
+mod relaid;
 mod repair;
 mod replay;
-mod restart;
 mod rows_again;
 mod run_dry;
-mod run_repair;
 mod run_stop;
 mod soft_cap;
-mod stop_one;
+// the world's repository, made once
+mod start;
 // a stopped builder's task briefed again first
 mod stopped;
 mod stray;
 mod tick;
-mod unreviewed;
+mod waits;
 mod withdrawn;
 
 const STAGING: &str = "refs/heads/staging";
@@ -101,49 +101,11 @@ pub(super) struct World {
 impl World {
     pub fn new(tag: &str) -> Self {
         let dir = TempDir::new(tag);
+        start::write_to(dir.path());
         let root = dir.join("clone");
-        std::fs::create_dir_all(&root).unwrap();
-        git(&root, &["init", "-q", "-b", "main"]);
-        git(&root, &["config", "user.email", "t@t"]);
-        git(&root, &["config", "user.name", "t"]);
-        put(&root, &format!("{SPEC}/tasks.md"), TASKS);
-        put(&root, &format!("{SPEC}/plan.md"), PLAN);
-        put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
-        put(&root, "a.txt", "a\n");
-        // the gate's tools a stand-in that passes
-        std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-        l7r_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");
-        git(&root, &["add", "-A"]);
-        git(&root, &["commit", "-qm", "the flow's start"]);
-        let origin = dir.join("origin.git");
-        let bare = origin.to_string_lossy().into_owned();
-        git(&root, &["init", "-q", "--bare", "-b", "main", &bare]);
-        git(&root, &["remote", "add", "origin", &bare]);
-        git(&root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
-        git(&root, &["fetch", "-q", "origin", "main"]);
-        for r in [STAGING, DEVELOP] {
-            git(&root, &["update-ref", r, "HEAD"]);
-        }
         let common = root.join(".git");
-        let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(&root);
-        let by = l7r_lane::tiers::By {
-            why: "the flow test hands in onto staging",
-            who: "t",
-            utc: "2026-12-13T00:00:00Z",
-        };
-        let clone = l7r_lane::tiers::clone_of(&common);
-        l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+        let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(&root);
         let tree = dir.join("t01");
-        let at = tree.to_string_lossy().into_owned();
-        git(&root, &["worktree", "add", "-q", "--detach", &at, STAGING]);
-        let mut trees = builder_pool::read_all(&common);
-        trees.push(builder_pool::Tree {
-            tree: tree.clone(),
-            feature: FEATURE.to_owned(),
-            tasks: vec!["T01".to_owned()],
-            since: String::new(),
-        });
-        builder_pool::write(&common, &trees).unwrap();
         Self {
             _dir: dir,
             root,
@@ -157,18 +119,23 @@ impl World {
         git(&self.root, &["rev-parse", name])
     }
 
-    // T01's builder writes its work and runs `make builder-done T=T01 F=900 MSG=...`: the real hand-in, its variables its own.
-    pub fn hand_in(&self) -> Reply {
-        self.hand_in_guarded("")
+    // Review-tier `builder`: a task's tick asks its plan review.
+    pub fn review_by_builder(&self) {
+        let by = l7r_lane::tiers::By {
+            why: "the flow test asks the plan review",
+            who: "t",
+            utc: "2026-12-14T00:00:00Z",
+        };
+        let clone = l7r_lane::tiers::clone_of(&self.common);
+        l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
     }
 
-    // [`World::hand_in`] with `GUARD=` given: a hand-in whose work edits a guard file (the Makefile).
-    pub fn hand_in_guarded(&self, guard: &str) -> Reply {
+    // T01's builder writes its work and runs `make builder-done T=T01 F=900 MSG=...`: the real hand-in, its variables its own.
+    pub fn hand_in(&self) -> Reply {
         put(&self.tree, WORK, "the flow's work\n");
         let args = ["T01".to_owned(), FEATURE.to_owned()];
         let var = |name: &str| match name {
             "MSG" => MSG.to_owned(),
-            "GUARD" => guard.to_owned(),
             _ => String::new(),
         };
         l7r_gate_land::hand_in_with(&args, &self.tree, &var)
@@ -392,16 +359,6 @@ impl World {
         self.root.parent().unwrap().join("tools/pushes")
     }
 
-    // The script a case stands in for the landing's gate binary with ([`World::push_checks`]), where it does.
-    fn own_push_checks(&self) -> PathBuf {
-        self.root.parent().unwrap().join("push-checks.sh")
-    }
-
-    // `script` stands in for the gate binary each landing after it runs, its `push-checks` with it.
-    pub fn push_checks(&self, script: &str) {
-        std::fs::write(self.own_push_checks(), script).unwrap();
-    }
-
     // The gate tree's `scripts/` the landing runs: each gate a stand-in that passes, and `sync-with-main.sh` one that logs its
     // call for [`World::push`] to run after.
     fn tools(&self) -> PathBuf {
@@ -412,9 +369,6 @@ impl World {
                 &scripts.join("gates").join(gate),
                 "#!/bin/sh\nexit 0\n",
             );
-        }
-        if let Ok(own) = std::fs::read_to_string(self.own_push_checks()) {
-            l7r_gate_core::write_executable(&scripts.join("gates").join(GATES[0]), &own);
         }
         let push = format!("#!/bin/sh\necho \"$1\" >> '{}'\n", self.pushes().display());
         l7r_gate_core::write_executable(&scripts.join("sync-with-main.sh"), &push);
@@ -434,21 +388,4 @@ const GATES: [&str; 5] = [
 // A hand-in that ended with its commit: exit 0.
 fn handed(said: &Reply) {
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-}
-
-// The world's own pieces: the hand-in moves `staging` by one commit holding the work, and the promotion moves `develop` to it, which every
-// other case builds on.
-#[test]
-fn the_world_hands_in_onto_staging_and_promotes_onto_develop() {
-    let w = World::new("flow-world");
-    let was = w.tip(STAGING);
-    handed(&w.hand_in());
-    let tip = w.tip(STAGING);
-    assert_eq!(w.tip(&format!("{tip}^")), was);
-    let changed = w.changed(&tip);
-    assert!(changed.contains(&WORK.to_owned()), "{changed:?}");
-    assert!(w.promote());
-    let develop = w.tip(DEVELOP);
-    let holds = ["merge-base", "--is-ancestor", &tip, &develop];
-    assert_eq!(git(&w.root, &holds), "");
 }

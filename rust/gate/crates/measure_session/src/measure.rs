@@ -15,6 +15,6 @@ pub mod tool_yield;
 pub mod turn_time;
 pub mod wave_report;
 
-pub use l7r_gate_measure_time::measure::{events, task_time};
+pub use l7r_gate_measure_where::measure::{events, shared};
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::{commas, model_trial};

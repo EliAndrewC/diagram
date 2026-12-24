@@ -10,8 +10,7 @@ use l7r_queue::builder_queue::light;
 
 use super::start::{cold_at, Start};
 use super::{
-    build_guard, builders, credentials, keep, last_handout, note, refused, release, save, Env, How,
-    Lock, Pool,
+    builders, credentials, keep, last_handout, note, refused, release, save, Env, How, Lock, Pool,
 };
 use crate::{git, reply};
 
@@ -92,8 +91,8 @@ pub(super) fn finished(
 pub(super) const NO_CACHE: &str =
     "a LIGHT tree: no build cache, nothing compiles there (documents and comments alone)";
 
-// The handout with no tree free and the cap not in its way: one more tree, made cold and said to be - a `light` one `light<N>`, with no
-// guard binary built in it.
+// The handout with no tree free and the cap not in its way: one more tree, made cold and said to be - a `light` one `light<N>`. No
+// guard is built in it: a builder's tree runs a kept one (`tools_kept_any`, `scripts/hooks/lib/tool-source.sh`).
 // PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 pub(super) fn make_cold(
     p: &Pool,
@@ -147,11 +146,6 @@ pub(super) fn make_cold(
         return reply(format!("{tree_text}\n"), notes, 0);
     }
     let _ = writeln!(notes, "builder-tree: {tree_text} is NEW and held by {}: COLD - its build cache is empty, so its first closing checks compile everything (14-30 minutes measured 2026-11-26); no pool tree was free ({} of {} now)", trees[trees.len() - 1].holder(), builders(&trees), env.cap);
-    if build_guard(&tree, &env.guard_secs) {
-        notes.push_str("builder-tree: its guard binary is built\n");
-    } else {
-        let _ = writeln!(notes, "builder-tree: its guard binary did NOT build (see {}/build.log): the disk floor of its first `make closing-checks`, `make done` or `make land` builds it, waiting up to L7R_GUARD_COLD_SECS (600 s) for another call's build", builder_pool::cache(&env.cache, &tree).display());
-    }
     reply(format!("{tree_text}\n"), notes, 0)
 }
 

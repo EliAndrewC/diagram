@@ -347,15 +347,15 @@ fn the_helpers_name_their_parts() {
 fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     let dir = crate::checks::scratch("tier-counts");
     std::fs::create_dir_all(dir.join("l7r-lane")).unwrap();
-    std::fs::create_dir_all(dir.join(crate::measure::sampler::DIR)).unwrap();
+    std::fs::create_dir_all(dir.join(crate::measure::shared::samples::DIR)).unwrap();
     std::fs::write(
         dir.join("l7r-lane/lane.jsonl"),
         "torn\n{\"utc\":\"2026-11-29T00:00:00Z\",\"event\":\"x\"}\n",
     )
     .unwrap();
     std::fs::write(
-        dir.join(crate::measure::sampler::DIR)
-            .join(crate::measure::sampler::FILE),
+        dir.join(crate::measure::shared::samples::DIR)
+            .join(crate::measure::shared::samples::FILE),
         "{\"utc\":\"2026-11-29T00:10:00Z\",\"load1\":4.0}\n{\"utc\":\"2026-11-29T00:11:00Z\"}\n",
     )
     .unwrap();

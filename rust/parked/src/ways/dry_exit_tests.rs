@@ -1,4 +1,4 @@
-// The dry exit's unit tests (feature 444 T30).
+// The dry exit's unit tests.
 //
 // Research:
 //     the dry exit's tests - NONE: fixtures and assertions, deciding nothing about the place

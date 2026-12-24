@@ -58,7 +58,8 @@ use std::path::{Path, PathBuf};
 use l7r_lane::lane_wake::silent::repair_of;
 use l7r_lane::lane_wake::{agent, INFO};
 use l7r_lane::pool_hold::run::Run;
-use l7r_queue::builder_queue::{Idle, Verdict};
+use l7r_queue::builder_queue::{policy, Idle, Verdict};
+use l7r_queue::handout::idle::stopped::Stopped;
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
@@ -97,9 +98,41 @@ pub const RESUMES: usize = l7r_queue::handout::idle::stopped::RESUMES;
 // `keyed`, for builders on an API key with budget left, walks past a soft cap's pause (`crate::offer::runner_pause`).
 #[must_use]
 pub fn pick(common: &Path, back: &[String], keyed: bool) -> Option<(String, String)> {
+    pick_as(common, back, keyed, l7r_lane::lane_log::tail::on())
+}
+
+// [`pick`], its walk kept where `kept`: the runner, which keeps its logs in memory, keeps its walk so too, and a poll that finds nothing
+// changed walks nothing.
+fn pick_as(common: &Path, back: &[String], keyed: bool, kept: bool) -> Option<(String, String)> {
     let run = l7r_lane::pool_hold::run::dispatching(common)?;
     let held = |p: &l7r_queue::handout::Pick| holds(back, p);
-    of_verdict(crate::offer::free_verdict(common, &held, keyed), &run)
+    let walk = || crate::offer::free_verdict(common, &held, keyed);
+    let verdict = if kept {
+        let tree = crate::git::pool_tree(common);
+        policy::kept::verdict(&tree, &ground(common, back, keyed), walk)
+    } else {
+        walk()
+    };
+    of_verdict(verdict, &run)
+}
+
+// The name the runner's kept walk picks, for the offer's tests.
+#[cfg(test)]
+pub(crate) fn pick_kept(common: &Path, back: &[String]) -> Option<String> {
+    pick_as(common, back, false, true).map(|(n, _)| n)
+}
+
+// What a walk holding `back` back reads that the ranking's print does not hold (`policy::kept::verdict`): those names, whether the pool
+// is paused for the runner, the builder count, which a living sampler lowers and raises, which trees stand on disk, and what the
+// processes alive say, the trees held idle and the stopped builders to brief again. All else it reads is a file or a ref of the print.
+fn ground(common: &Path, back: &[String], keyed: bool) -> String {
+    let trees = l7r_base::builder_pool::read(common);
+    let there: Vec<bool> = trees.iter().map(|t| t.tree.is_dir()).collect();
+    let idle = l7r_queue::handout::idle::held_idle_in(common, Path::new("/proc"), &trees);
+    let due: Vec<String> = stopped::due(common).iter().map(Stopped::name).collect();
+    let paused = crate::offer::runner_pause(common, keyed);
+    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    format!("{back:?} {paused:?} {keyed} {builders} {there:?} {idle:?} {due:?}")
 }
 
 // Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own
@@ -419,15 +452,21 @@ fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> 
 
 // The [`DISPATCHED`] moves of `lines` no [`ENDED`] move answers (by its output file).
 fn open(lines: &[Value]) -> Vec<&Value> {
-    let is = |l: &Value, m: &str| l["event"] == moves::MOVE && l["move"] == m;
+    unanswered(lines, DISPATCHED, ENDED)
+}
+
+// The `asked` moves of `lines` that no `answer` move answers, by the output file both name. The answers are gathered in one pass: the
+// runner asks this several times a poll, and a search of the whole log for each move asked cost it seconds a time, more as the log grew.
+fn unanswered<'a>(lines: &'a [Value], asked: &str, answer: &str) -> Vec<&'a Value> {
+    let is = |l: &&Value, m: &str| l["event"] == moves::MOVE && l["move"] == m;
+    let answered: std::collections::HashSet<Option<&str>> = lines
+        .iter()
+        .filter(|l| is(l, answer))
+        .map(|l| l["agent_log"].as_str())
+        .collect();
     lines
         .iter()
-        .filter(|l| is(l, DISPATCHED))
-        .filter(|d| {
-            !lines
-                .iter()
-                .any(|e| is(e, ENDED) && e["agent_log"] == d["agent_log"])
-        })
+        .filter(|l| is(l, asked) && !answered.contains(&l["agent_log"].as_str()))
         .collect()
 }
 
@@ -536,7 +575,7 @@ pub fn ended(
             owes(text.as_deref())
         };
         // what it owes may start a builder again, or its reviewer: left unread, so that the next sweep asks again
-        if owed.is_some() && !room(env) {
+        if owed.is_some() && !room(common, env) {
             continue;
         }
         // a repair's builder that ends with its entry still open handed nothing in, whatever its report says
@@ -715,12 +754,10 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
 // The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
 // `builder_done/withdrawn.rs`).
 fn withdrawals(common: &Path) -> Vec<Value> {
-    std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG))
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|l| l["event"] == "withdrawn")
-        .collect()
+    let log = common.join(l7r_base::names::POOL_LOG);
+    let mut lines = l7r_lane::lane_log::lines_with(&log, &["\"withdrawn\""]);
+    lines.retain(|l| l["event"] == "withdrawn");
+    lines
 }
 
 // When the task of dispatch line `d` was withdrawn in its tree, in epoch seconds: the last of `pool`'s withdrawals there since
@@ -769,22 +806,37 @@ pub fn ends(
     }
     made.extend(outlived(common, now, proc, super::reap::grace(env)));
     // the restart reviews asked before this sweep are read first, then the ends that ask new ones
-    if room(env) {
+    if room(common, env) {
         made.extend(restart::sweep(restart::At { common, env, now }, proc));
     }
     made.extend(ended(common, env, now, proc));
     made
 }
 
-// The handouts ([`with_beside`]'s second thread) at `now`, where the `run-dispatch` knob is `runner`: the landing said, then the
-// listed tasks dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
+// The handouts ([`with_beside`]'s second thread) at `now`. First, whatever `run-dispatch` says, the correctness tier's repairs that
+// memory held back are briefed (`super::builder::tier::unheld`), ahead of any pick. Then, where that knob is `runner`, the landing is
+// said and the listed tasks dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
 // may brief it again.
 #[must_use]
 pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
+    handouts_until(common, env, now, &|| false)
+}
+
+// [`handouts`] until `stopping`, asked before each brief: the runner goes on as a moved tool only once its sweeps end ([`beside`]).
+#[must_use]
+pub fn handouts_until(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    stopping: &dyn Fn() -> bool,
+) -> Vec<Value> {
+    // develop's shared tools that do not build open one repair, ahead of the picks below; a look that fails is made again next time
+    let _ = tools_red::look(common, env, now);
+    let mut made = super::builder::tier::unheld(common, env);
     if !l7r_lane::tiers::run_dispatches(common) {
-        return Vec::new();
+        return made;
     }
-    let mut made = landed(common, now);
+    made.extend(landed(common, now));
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     // at the weekly soft cap the runner pauses the pool itself, once
     made.extend(soft_cap::at_cap(common, env, now));
@@ -796,16 +848,19 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     }
     made.extend(room_said(common, env, now));
     // a stopped builder's task is briefed again before any new pick
-    made.extend(stopped::again(common, env, (now, retry_s), keyed));
+    made.extend(stopped::again(common, env, (now, retry_s), keyed, stopping));
     // the light builders' places too, whose trees are made as they are first taken
     let most = l7r_base::builder_pool::read(common).len() + l7r_lane::tiers::lights(common);
     made.extend(dispatch_all(
         common,
         env,
         (now, retry_s),
-        &|back| pick(common, &[back, &unread(common)].concat(), keyed),
+        &|back| (!stopping()).then(|| pick(common, &[back, &unread(common)].concat(), keyed))?,
         most,
     ));
+    if stopping() {
+        return made;
+    }
     // a listed task the brief refuses as built, passed over by the walk, is said once
     made.extend(built::said(common, now));
     // what is left to start is read once the free trees are filled
@@ -823,12 +878,16 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
 pub const CGROUP: &str = "LANE_RUN_CGROUP";
 
-// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`). Its cgroup is read in the
-// gate's own program alone, or a test would pass or fail by what else the machine does.
-fn room(env: &dyn Fn(&str) -> Option<String>) -> bool {
+// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`), by the figures the clone of
+// `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
+// would pass or fail by what else the machine does.
+pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
     let cgroup = env(CGROUP).or_else(own);
-    cgroup.is_none_or(|c| l7r_base::mem_limit::start_room(Path::new(&c)))
+    cgroup.is_none_or(|c| {
+        let asks = l7r_lane::tiers::start_room(common);
+        l7r_base::mem_limit::start_room(Path::new(&c), asks)
+    })
 }
 
 // The moves the lane's log takes as memory begins to refuse the starts and as it ends: with them the starts refused can be set beside the
@@ -845,7 +904,7 @@ fn room_said(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> 
         .rev()
         .find(said)
         .is_some_and(|l| l["move"] == NO_ROOM);
-    let mv = match (refusing, room(env)) {
+    let mv = match (refusing, room(common, env)) {
         (false, false) => json!({"move": NO_ROOM}),
         (true, true) => json!({"move": ROOM}),
         _ => return Vec::new(),
@@ -868,9 +927,8 @@ pub fn unread(common: &Path) -> Vec<String> {
 // A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
 pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
 
-// Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) again and again while
-// it dispatches and there is [`room`], at most `most` times (the pool's trees). A refusal, or no pick, ends it, and the next sweep
-// goes on.
+// Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) while it dispatches and
+// there is [`room`], at most `most` times (the pool's trees). A refusal, or no pick, ends it until the next sweep.
 #[must_use]
 pub fn dispatch_all(
     common: &Path,
@@ -885,7 +943,7 @@ pub fn dispatch_all(
     let at = l7r_base::iso::parse(now).unwrap_or(0.0);
     let mut made = Vec::new();
     for _ in 0..most {
-        if !room(env) {
+        if !room(common, env) {
             break;
         }
         let back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
@@ -932,6 +990,8 @@ pub mod resume;
 pub mod stopped;
 // the pool paused by the runner at the weekly soft cap
 pub mod soft_cap;
+// develop's shared tools that do not build, one repair opened
+pub mod tools_red;
 // the run list's landing said
 pub mod landing;
 pub use landing::{landed, lists, ticked_on};

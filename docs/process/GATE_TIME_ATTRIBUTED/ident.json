@@ -6,7 +6,7 @@
       "value": 1,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/gate/crates/measure_time/src/measure/where_time/columns/ran.rs:NOOP_BELOW_S"
+      "at": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs:NOOP_BELOW_S"
     }
   ],
   "triggers": [
@@ -18,7 +18,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/measure_time/src/measure/where_time/columns/ran.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

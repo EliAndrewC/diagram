@@ -82,6 +82,46 @@ fn quotations_source_blocks_and_exempt_files_are_not_read() {
     );
 }
 
+// The records a feature's sessions write name a page still in its checks: on 2026-12-23 one line of 513's handoff turned a correctness
+// batch red. A feature's own documents, and a file of the same name elsewhere, are still asked.
+#[test]
+fn a_features_briefs_and_arbiter_rows_may_name_a_page_not_landed() {
+    let dir = repo("records");
+    record(&dir);
+    let pending = "see research/questions/0456-london-1820s.html\n";
+    for path in [
+        "specs/513-x/briefs/qa-handoff.md",
+        "specs/510-x/arbiter.jsonl",
+        "specs/open/features/513-y/briefs/deeper/c3-checks.md",
+        "specs/closed/features/510-y/arbiter.jsonl",
+    ] {
+        put(&dir, path, pending);
+    }
+    commit(&dir);
+    assert_eq!(run(&dir).stderr, "");
+    let asked = [
+        "docs/briefs/a.md",
+        "docs/arbiter.jsonl",
+        "specs/513-x/plan.md",
+        "specs/513-x/spec.md",
+        "specs/513-x/briefs.md",
+        "specs/513-x/audit/arbiter.jsonl",
+        "specs/open/standalone-tasks/S9.md",
+    ];
+    for path in asked {
+        put(&dir, path, pending);
+    }
+    commit(&dir);
+    let refused = run(&dir).stderr;
+    for path in asked {
+        assert!(refused.contains(&format!("{path}:1: ")), "{path}");
+    }
+    assert_eq!(
+        refused.matches("no such question file").count(),
+        asked.len()
+    );
+}
+
 #[test]
 fn a_long_list_is_cut_at_sixty() {
     let dir = repo("many");

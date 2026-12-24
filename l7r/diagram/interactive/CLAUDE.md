@@ -14,7 +14,7 @@ Under `assets/` here:
 | file | look here when |
 |---|---|
 | `modals/<hamlet\|sheet\|choice>/<kind>.md` | you change what a pop-up says: [`classes/CLAUDE.md`](classes/CLAUDE.md) has the form |
-| `siblings.json` | how a kind differs from one easily taken for it |
+| `siblings.json` | how a hamlet's kind differs from one easily taken for it |
 | `choices.json` | the title card's choices: what was chosen for this settlement, each value a pop-up |
 | `place.json` | the title card's words for a tier, and what the card rests on |
 | `page-text.json` | the broad kinds that keep the arrow cursor (`plain_cursor`); what was ruled not highlighted, by whom, and what was later let back in |
@@ -95,8 +95,10 @@ place is enough to change it downstream."*
   those rects into their building (`rooms_folded`, `rust/mode_a/src/parse/shapes.rs`).
 - What a building type must have is in `l7r/diagram/buildings/types.json`, which names these kinds and states no reason of its own.
 
-A new kind also needs its modal file, and a row where it could be taken for another. `place` is no row of either registry: it is the
-reserved key of the title placard, whose pop-up `place.rs` builds for each map. The scale bar beside it stays `"-"`.
+A new kind also needs its modal file. A row in `siblings.json` is for a hamlet's kind alone: one naming a sheet's kind is refused.
+
+`place` is no row of either registry: it is the reserved key of a settlement's title placard, whose pop-up is the title card `place.rs`
+builds. No page has one now, since a hamlet has no page: a sheet's title and scale bar are tagged `"-"`.
 
 **The blue plot is its own kind**, `wet paddy` and not `paddy` (the GM, 2026-08-29: *"that is its own type of
 thing, and it deserves its own explanation"*): the shitsuden, against the kanden
@@ -132,7 +134,8 @@ stays off, with no inference that it is probably fine.
 - **garden**: A sentence true of THIS map's garden, shown under "On this map".
 ```
 
-`### Place` feeds the title card, and those seven keys are all it understands (`PLACE_KEYS`, `place.rs`). `### Features` takes the key of any
+`### Place` feeds the title card of a settlement's page, and those seven keys are all it understands (`PLACE_KEYS`, `place.rs`); a
+building or compound map's page has no title card and shows none of it. `### Features` takes the key of any
 kind (GM: *"in general, the kind of thing that we want to be able to do for any kind of map feature"*), and its sentence appears in that
 kind's pop-up on that map alone.
 

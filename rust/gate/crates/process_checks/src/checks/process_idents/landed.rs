@@ -12,7 +12,7 @@
 // Only the task files are read: a diff of all of `specs/` takes over five times as long. A run reads from a trigger's day (`--since`):
 // main's whole history takes half a minute.
 //
-// `measure_time`'s `task_time/ticked.rs` reads the same boxes on the first parents of `develop` and HEAD, for the task time report.
+// `measure_where`'s `shared/ticked.rs` reads the same boxes on the first parents of `develop` and HEAD, for the task time report.
 
 use std::collections::BTreeSet;
 

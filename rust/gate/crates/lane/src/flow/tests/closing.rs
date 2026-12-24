@@ -51,7 +51,7 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
     handed(&hand_in(
         &w.tree,
         "T01",
-        "900 T01: X_Y converted\n\nLeaves open: T01\n\nDecisions: none",
+        "900 T01: X_Y converted\n\nLeaves open: T01\n\nDecisions:\n- a code fault left, filed as T02",
     ));
     let tip = w.tip(STAGING);
     let own = close_out::task_for(&w.tasks_at(&tip), FEATURE, "T01").unwrap();

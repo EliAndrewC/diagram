@@ -453,6 +453,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         own: read.own,
         stray: read.stray,
         lint: fixup::head::of(&reds),
+        reds,
     };
     // a refusal of the gate lock or the disk floor is no red; a first-pass refusal is read as `make land`'s is
     match gate::after(code, &output, &read.refused) {

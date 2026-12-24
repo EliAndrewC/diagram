@@ -403,13 +403,14 @@ fn closed_out(o: &Of, id: &str) -> bool {
 }
 
 // Whether `text` is a process-format reply on `id` that the stopping rule ends by `new_ground_fixed` with its fix standing: a third
-// run or later on the ident's newest bundle, every finding new ground (`l7r_gate_plan::plan::new_ground_run`, the class `make
+// run or later on the ident's newest bundle, every finding new ground (`l7r_gate_plan_procedure::procedure::new_ground_run`, the class `make
 // procedure-close` passes), and each finding's file changed at the tree's base by a commit authored after that bundle was written.
 // That ending has no further run, so no 0-finding reply is ever written for it. The author's time is read, which a cherry-pick or a
 // merge keeps, so an earlier round's fix filed late is none. A commit is held to its file, never to the words found: a fix that
 // adds a missing bullet leaves them standing.
 fn new_ground_stands(o: &Of, text: &str, id: &str) -> bool {
-    let Some((run, files)) = l7r_gate_plan::plan::new_ground_run(o.common, id, text) else {
+    let Some((run, files)) = l7r_gate_plan_procedure::procedure::new_ground_run(o.common, id, text)
+    else {
         return false;
     };
     let Some(bundled) = run_seconds(&run) else {

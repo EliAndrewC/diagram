@@ -48,7 +48,6 @@
 {"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_S","kind":"rust","init":"3600"}
 {"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_COMMITS","kind":"rust","init":"20"}
 {"file":"rust/gate/crates/land/src/land/backup.rs","name":"LOCK_WAIT_S","kind":"rust","init":"1.0"}
-{"file":"rust/gate/crates/land/src/land/hand_in/staged.rs","name":"HAND_IN_TRIES","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_RESERVE_MB","kind":"rust","init":"3500"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"ROLL_MB","kind":"rust","init":"500"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_WORKERS","kind":"rust","init":"6"}
@@ -423,7 +422,6 @@
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"SHARED","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/finished_run_hooks/runs.rs","name":"SCRIPT_BYTES","kind":"rust","init":"256 * 1024"}
 {"file":"rust/guard/src/guards/gate_write_hooks.rs","name":"STRING","kind":"rust","init":"1"}
-{"file":"rust/guard/src/guards/guard_file_hooks.rs","name":"PERMIT_SECONDS","kind":"rust","init":"3600.0"}
 {"file":"rust/guard/src/guards/make_only_hooks/interp.rs","name":"DEPTH","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}

@@ -5,7 +5,7 @@
 # no slot, no token and no Phase line, cargo's own -j (22) beside the pool's 8 compilers.
 #
 # ITS LINE AND START MARK ARE THE LANE TREE'S: the carry check runs it in a scratch repository (`lane_batch`'s `fixup_carry.rs`), whose
-# event log goes with it, so `L7R_COMPILES_ROOT` names the tree they are booked to. The step is `check`, as `check --dependents`'.
+# event log goes with it, so `L7R_COMPILES_ROOT` names the tree they are booked to. The step is `check`, a compile alone.
 # `L7R_GATE_CARGO` is a test's cargo, `L7R_GATE_TARGET` its target directory, as `l7r-gate.sh` reads them.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -5,15 +5,13 @@
 // - `comments`: every change is a comment or a document. For each kind of file (`comment_form::only`, in the gate's core):
 //   - a `.rs` file is the same once its comments are taken out, `//`, `/* */` and the doc forms alike, the white space between two tokens
 //     read as one space;
-//   - in a shell, Makefile, Python, TOML or YAML file, each changed line is a `#` comment (core's `comment_form::opener`);
+//   - in a shell, Makefile, Python, TOML or YAML file, each changed line is blank or a `#` comment (core's `comment_form::opener`);
 //   - a `.md` file, any line;
-//   - a process decision's own `ident.json`, `refs.json` or `measurements.jsonl`, any line, since check process-idents reads
-//     them and runs whatever this says;
-//   - a saved measurement's data or scripts, under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`, any line,
-//     since no crate builds on them and no test runs them;
-//   - the citation baseline, where the change only takes rows out, as `check process-idents --prune` does;
-//   - a record that a builder's own closing steps write, such as the claims triage's or a feature's `plan-review.json`: without these
-//     a tree of documents would read as code because it had been reviewed.
+//   - a data file (.json, .jsonl, .txt, .tsv, .csv, .log) under `docs/` or `specs/`, any line: a record or a saved measurement that no
+//     crate compiles in. Told by its place and never by its name, or a tree of documents would read as code for each record its own
+//     checks write that no list yet names. A setting under `docs/settings/` is code, since the tools are configured by it;
+//   - a script a saved measurement ran, under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`, any line;
+//   - the citation baseline, where the change only takes rows out, as `check process-idents --prune` does.
 //
 //   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red
 //   there; the correctness tier tests no crate for its own comments (`changed::pick`).
@@ -43,7 +41,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     let code = more_than(root, &from, files.iter().map(String::as_str));
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json, refs.json and measurements.jsonl, a saved measurement's data or scripts, the claims triage's and the plan review's records or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, data files under docs/ (not docs/settings/) or specs/, a saved measurement's scripts or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
     }
     let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
     let more = if code.len() > 3 { " ..." } else { "" };

@@ -16,6 +16,7 @@ use crate::guards::guard_file_hooks::{held, named};
 use l7r_base::escape::{escape_or_refuse, used, Escape};
 use l7r_base::log;
 use l7r_base::make::{POS, PY};
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
 use l7r_base::state::field;
@@ -33,8 +34,10 @@ pub const GUARD: Guard = Guard {
 
 // The guard files by name, for the patterns over a command's text: the guards' own sources (every file there but a test file), the
 // dispatcher and the hook entries' launcher among them. Those last two are whole names: were a word or a dash allowed before
-// `l7r-guard.sh`, the dispatcher's own suite, `tests/hooks/test-l7r-guard.sh`, would count as a guard file.
-const GUARD_FILE: &str = r"[\w./-]*(?:Makefile|[\w-]*-hooks\.sh|settings\.json|tests/rolls\.py|docs/settings/(?:switches|work-budget)\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
+// `l7r-guard.sh`, the dispatcher's own suite, `tests/hooks/test-l7r-guard.sh`, would count as a guard file. It is the name's end alone: a
+// pattern that must cross the path before it writes `[\w./-]*` itself, and one that needs no path does not, since that run, tried again
+// from each byte of a path, is most of what a search costs.
+const GUARD_FILE: &str = r"(?:Makefile|-hooks\.sh|settings\.json|tests/rolls\.py|docs/settings/(?:switches|work-budget)\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
 // its directory (`cd docs/settings && cat > switches.json`) still names it.
 const GUARD_NAMES: [&str; 6] = [
@@ -141,36 +144,63 @@ lazy!(
     RECIPE_ARG,
     r"\$\(ARGS\)|\$\(or \$\((\w+)\),([^)]*)\)|\$\(if \$\((\w+)\),([^,]*),\)|(\S+)"
 );
-lazy!(TARGET_LINE, r"^([a-z][\w-]*):(?!=)");
 lazy!(RUN_LINE, r"^\$\(RUN\)\.([\w.]+)\s*(.*)$");
 lazy!(LABEL_MODULE, r"-m\s+(l7r\.diagram\.[\w.]+)");
 lazy!(LABEL_TARGET, r"\bmake\s+([a-z][\w-]*(?:\s+[A-Z_]+=\S*)*)");
 
 // The patterns over the text, for what the shell walk cannot see (a write inside `find -exec`) or cannot place. A name ends at a space,
-// the end or a separator, so `do sed -i s/a/b/ Makefile; done` is caught too.
-static SHELL_WRITES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
-    [
-        re(&format!(r"(?<![-\w])>>?\s*{GUARD_FILE}(?:[\s;&|)]|$)")),
-        re(&format!(r"sed\s+-i\b[^;|&]*?{GUARD_FILE}(?:[\s;&|)]|$)")),
-        re(&format!(r"tee\s+(?:-a\s+)?{GUARD_FILE}(?:[\s;&|)]|$)")),
-    ]
-});
-static PY_WRITES: LazyLock<[Regex; 2]> = LazyLock::new(|| {
-    [
-        re(&format!(r#"{GUARD_FILE}["']\s*\)?\s*\)?\s*\.write_text"#)),
-        re(&format!(
-            r#"open\(\s*["'][^"']*{GUARD_FILE}["']\s*,\s*(?:mode\s*=\s*)?["'][wax]"#
-        )),
-    ]
-});
-static BINDS: LazyLock<[Regex; 2]> = LazyLock::new(|| {
-    [
+// the end or a separator, so `do sed -i s/a/b/ Makefile; done` is caught too. Each is searched only in a text holding the word every
+// match of it holds (`Lazy`), since a guard file's name can start anywhere: on a long text a search costs milliseconds.
+static SHELL_WRITES: [Lazy; 3] = [
+    Lazy::new(
+        |t| t.contains('>'),
+        || {
+            re(&format!(
+                r"(?<![-\w])>>?\s*[\w./-]*{GUARD_FILE}(?:[\s;&|)]|$)"
+            ))
+        },
+    ),
+    Lazy::new(
+        |t| t.contains("sed"),
+        || re(&format!(r"sed\s+-i\b[^;|&]*?{GUARD_FILE}(?:[\s;&|)]|$)")),
+    ),
+    Lazy::new(
+        |t| t.contains("tee"),
+        || {
+            re(&format!(
+                r"tee\s+(?:-a\s+)?[\w./-]*{GUARD_FILE}(?:[\s;&|)]|$)"
+            ))
+        },
+    ),
+];
+static PY_WRITES: [Lazy; 2] = [
+    Lazy::new(
+        |t| t.contains(".write_text"),
+        || re(&format!(r#"{GUARD_FILE}["']\s*\)?\s*\)?\s*\.write_text"#)),
+    ),
+    Lazy::new(
+        |t| t.contains("open("),
+        || {
+            re(&format!(
+                r#"open\(\s*["'][^"']*{GUARD_FILE}["']\s*,\s*(?:mode\s*=\s*)?["'][wax]"#
+            ))
+        },
+    ),
+];
+// Whether a text holds one of the two writes `write_via_name` ties a bound name to; without one no binding matters.
+fn writes_a_name(text: &str) -> bool {
+    text.contains(".write_text") || text.contains("open(")
+}
+static BINDS: [Lazy; 2] = [
+    Lazy::new(writes_a_name, || {
         re(&format!(
             r#"(\w+)\s*=\s*(?:pathlib\.)?Path\(\s*["'][^"']*{GUARD_FILE}["']\s*\)"#
-        )),
-        re(&format!(r#"(\w+)\s*=\s*["'][^"']*{GUARD_FILE}["']"#)),
-    ]
-});
+        ))
+    }),
+    Lazy::new(writes_a_name, || {
+        re(&format!(r#"(\w+)\s*=\s*["'][^"']*{GUARD_FILE}["']"#))
+    }),
+];
 
 // Whether a name is bound to a guard file's path and that same name is then written through: the two stand apart in the text, and only
 // the name ties them.
@@ -256,29 +286,18 @@ pub(crate) fn classify(cmd: &str) -> String {
     classify_at(cmd, "/")
 }
 
-// Whether a Python program that the command runs and that writes, one from a script file included, names a guard file in its text
-// (`names`), so that a command naming none in its own text is still judged.
-fn script_names(cmd: &str, here: &str, names: &dyn Fn(&str) -> bool) -> bool {
-    let home = std::env::var("HOME").unwrap_or_default();
-    walk_scripts(cmd, Some(here), "", &home)
-        .targets
-        .iter()
-        .any(|t| t.program.as_deref().is_some_and(names))
-}
-
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
 // What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through the command's
-// own `cd`s - judged by the one guard file list (`guard_file_hooks::held`). Three answers:
+// own `cd`s - judged by the one guard file list (`guard_file_hooks::held`): None where the shell writes a guard file, else the Python
+// programs the walk (`targets`) read, each marked where the guard files it names all land in scratch. The Python patterns skip a marked
+// one and read the rest as code alone.
 //
-// - whether a write lands on a guard file;
-// - whether the hits of the patterns over the text may be overruled. The walk reads a command at its head, so those patterns still judge
-//   what it cannot see (`find -exec sed -i`), and they hit too much: a `settings.json` in a scratch directory, a suite written after a
-//   `cd` into `tests/hooks`, a guard file's name written in scratch;
-// - the Python programs it read, each marked where the guard files it names all land in scratch. The Python patterns skip a marked one
-//   and read the rest as code alone.
-fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
-    let home = std::env::var("HOME").unwrap_or_default();
-    // a Python program that writes is a write where the shell stands, whether it comes from `-c`, from stdin or from a script file
-    let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
+// The shell writes one where a write of the walk lands on it, or where a pattern over `clean` (the command, its quotes and heredoc
+// bodies blanked) hits a write the walk did not place in scratch. The walk reads a command at its head, so those patterns still judge
+// what it cannot see (`find -exec sed -i`), and they hit too much: a `settings.json` in a scratch directory, a suite written after a
+// `cd` into `tests/hooks`, a guard file's name written in scratch.
+fn walked_write(cmd: &str, clean: &str, targets: &[Target]) -> Option<Vec<(String, bool)>> {
     let text_tool = |seg: &str| {
         let head = seg.split_whitespace().next().unwrap_or_default();
         seg.contains('>') || !NOT_TEXT.contains(&head.rsplit('/').next().unwrap_or(head))
@@ -313,7 +332,9 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
     // never for the whole command: a write beside it that the walk cannot place or see is still caught, as in
     // `cp Makefile /tmp/q/Makefile; find . -name x -exec sed -i s/a/b/ Makefile \;` or
     // `printf x > web/settings.json; F=$(ls); sed -i s/a/b/ $F/.claude/settings.json`.
-    let c = replace_suites(&strip_quotes(&strip_heredocs(cmd)));
+    if on_guard || !scratch_hits_placed(&replace_suites(clean), targets, kept) {
+        return None;
+    }
     let programs = targets
         .iter()
         .filter_map(|t| {
@@ -324,7 +345,7 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
             })
         })
         .collect();
-    (on_guard, scratch_hits_placed(&c, &targets, kept), programs)
+    Some(programs)
 }
 
 // Whether each hit of the text patterns in `c` (the command, its quotes and heredoc bodies blanked) is a write the walk placed in
@@ -335,6 +356,14 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
 // freed segment. A name like a guard file's on a file that is none (a `GUARD_NAMES` suffix, not `named`: `web/settings.json`) frees its
 // segment too, even where `kept` leaves a guard file's own name in scratch to be judged by its name.
 fn scratch_hits_placed(c: &str, targets: &[Target], kept: bool) -> bool {
+    let hits: Vec<(usize, usize)> = SHELL_WRITES
+        .iter()
+        .flat_map(|p| p.find_iter(c).map_while(Result::ok))
+        .map(|m| (m.start(), m.end()))
+        .collect();
+    if hits.is_empty() {
+        return true;
+    }
     let like = |p: &str| !named(p) && GUARD_NAMES.iter().any(|n| p.ends_with(n));
     let mut segments: Vec<(&str, bool, bool)> = Vec::new();
     for t in targets.iter().filter(|t| t.how != "read") {
@@ -353,19 +382,12 @@ fn scratch_hits_placed(c: &str, targets: &[Target], kept: bool) -> bool {
         .into_iter()
         .map(|(s, free, name)| (pair_words(&replace_suites(s)), free && name))
         .collect();
-    SHELL_WRITES
-        .iter()
-        .flat_map(|p| {
-            p.find_iter(c)
-                .map_while(Result::ok)
-                .map(|m| (m.start(), m.end()))
-        })
-        .all(|(at, end)| {
-            let (from, to) = statement(c, at);
-            let said = pair_words(&c[from..to]);
-            let pairs = |freed: bool| segments.iter().any(|(w, f)| *f == freed && holds(w, &said));
-            end <= to + 1 && pairs(true) && !pairs(false)
-        })
+    hits.into_iter().all(|(at, end)| {
+        let (from, to) = statement(c, at);
+        let said = pair_words(&c[from..to]);
+        let pairs = |freed: bool| segments.iter().any(|(w, f)| *f == freed && holds(w, &said));
+        end <= to + 1 && pairs(true) && !pairs(false)
+    })
 }
 
 // The stretch of `c` holding byte `at`, between two separators, as byte offsets. A separator is `;`, a newline, `|`, `(`, `)`, a
@@ -457,7 +479,8 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     if used(cmd, "GUARD_EDIT_OK") {
         return "guard-edit-ok".to_owned();
     }
-    let clean = strip_quotes(&strip_heredocs(cmd));
+    let bare = strip_heredocs(cmd);
+    let clean = strip_quotes(&bare);
     // each pattern below is compiled only for a command holding what it must name: compiling them all took 11 ms of every `make` call
     let names_a_file = cmd.split_whitespace().any(|w| {
         w == "-f" || w.starts_with("-f=") || w.starts_with("--file") || w.starts_with("--makefile")
@@ -477,7 +500,7 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     }
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
     if (cmd.contains("l7r-") || cmd.contains("hamlet"))
-        && (hit(&BINARY, &clean) || bound_run(&clean, &strip_heredocs(cmd)))
+        && (hit(&BINARY, &clean) || bound_run(&clean, &bare))
     {
         return "bare-binary".to_owned();
     }
@@ -493,7 +516,7 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     {
         return "inline-override".to_owned();
     }
-    if guard_write(cmd, here, 0) {
+    if guard_write(cmd, &clean, here, 0) {
         return "guard-write".to_owned();
     }
     "ok".to_owned()
@@ -502,20 +525,32 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
 // Whether the command writes a guard file from the shell: by the walk's writes, by the patterns over the text, or through an
 // interpreter - a shell's body judged as a command of its own, another's by the files it names - with a `for` loop's variable read once
 // for each word. `depth` counts the bodies and loops already entered.
-fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
+fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     let names = |text: &str| {
         GUARD_NAMES
             .iter()
             .chain(&SOURCE_NAMES)
             .any(|n| text.contains(n))
     };
-    // a script file's guard files are named in its text, not in the command, so a Python command that names none is walked for them
-    if !(names(cmd) || (cmd.contains("python") && script_names(cmd, here, &names))) {
+    // a script file's guard files are named in its text, not in the command, so a Python command that names none is walked for them; the
+    // one walk is read for both questions, since it is the dearest reading of the command
+    let named_here = names(cmd);
+    if !named_here && !cmd.contains("python") {
         return false;
     }
-    let c = replace_suites(&strip_quotes(&strip_heredocs(cmd)));
-    let (on_guard, cleared, programs) = walked_write(cmd, here);
-    let shell = on_guard || (!cleared && SHELL_WRITES.iter().any(|p| hit(p, &c)));
+    let home = std::env::var("HOME").unwrap_or_default();
+    // a Python program that writes is a write where the shell stands, whether it comes from `-c`, from stdin or from a script file
+    let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
+    if !named_here
+        && !targets
+            .iter()
+            .any(|t| t.program.as_deref().is_some_and(names))
+    {
+        return false;
+    }
+    let Some(programs) = walked_write(cmd, clean, &targets) else {
+        return true;
+    };
     // A program the walk placed in scratch is no Python write of a guard file, and any other it read is read as its code alone, so a
     // call or a binding quoted in its strings is none. Each is replaced only where its text stands once; the patterns read the rest.
     let raw = programs
@@ -533,19 +568,19 @@ fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
             }
         });
     let raw = replace_suites(&raw);
+    let inner =
+        |body: &str| guard_write(body, &strip_quotes(&strip_heredocs(body)), here, depth + 1);
     let deeper = || {
         depth < interp::DEPTH
             && (interp::bodies(cmd).iter().any(|(shell, body)| {
                 if *shell {
-                    guard_write(body, here, depth + 1)
+                    inner(body)
                 } else {
                     interp::program_names_guard(body, Some(here), false)
                 }
-            }) || interp::loop_expansions(cmd)
-                .iter()
-                .any(|e| guard_write(e, here, depth + 1)))
+            }) || interp::loop_expansions(cmd).iter().any(|e| inner(e)))
     };
-    shell || PY_WRITES.iter().any(|p| hit(p, &raw)) || write_via_name(&raw) || deeper()
+    PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || deeper()
 }
 
 // `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.
@@ -669,18 +704,28 @@ fn recipes(text: &str) -> Vec<(String, Vec<String>)> {
             {
                 out[at].1.push(body.to_owned());
             }
-        } else if let Some(name) = group(&TARGET_LINE, line).filter(|_| !line.contains(": export"))
-        {
+        } else if let Some(name) = target_name(line).filter(|_| !line.contains(": export")) {
             let at = out.iter().position(|(t, _)| *t == name);
             current = Some(at.unwrap_or(out.len()));
             if at.is_none() {
-                out.push((name, Vec::new()));
+                out.push((name.to_owned(), Vec::new()));
             }
         } else if !line.starts_with('#') {
             current = None;
         }
     }
     out
+}
+
+// The target a Makefile line opens, as the pattern `^([a-z][\w-]*):(?!=)` finds it. It is a scan because the Makefile's every line is
+// asked, over a thousand of them for each entry point judged.
+fn target_name(line: &str) -> Option<&str> {
+    let (name, rest) = line.split_once(':')?;
+    let word = |c: char| c.is_alphanumeric() || matches!(c, '_' | '-');
+    (name.starts_with(|c: char| c.is_ascii_lowercase())
+        && name.chars().all(word)
+        && !rest.starts_with('='))
+    .then_some(name)
 }
 
 fn group(pattern: &Regex, text: &str) -> Option<String> {
@@ -910,6 +955,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             Err(why) => refuse(&verdict, &format!("an engine entry point run outside make - {why}."), "make <target>   (make help lists the operations)"),
         },
         "inline-override" => refuse(&verdict, "an override supplied on the command line, which skips the prompt whose default answer is CANCEL. That prompt is the whole mechanism: it exists to be answered, not pre-empted.", "make <target>   without the override, and answer the prompt if it appears"),
+        // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
+        // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
         // This text gives the escape itself, as a trailing comment, so it takes no "If this fired" line from `block`, which would give it
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {

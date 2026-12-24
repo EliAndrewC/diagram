@@ -11,7 +11,7 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::{args, scratch, state};
-use crate::record::testkit::put;
+use crate::record::testkit::{commit, git, put};
 
 fn feature(root: &Path) {
     put(
@@ -531,4 +531,25 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
         trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T9@3"),
         None
     );
+}
+
+// The ruling ask:501-T32-third-plan-round: a builder's staged edit was left out, so a changed plan section was recorded CLEAR unread.
+#[test]
+fn a_staged_edit_and_an_unstaged_one_are_both_in_the_edits_between_rounds() {
+    let root = scratch("arbiter-bundle-staged");
+    put(&root, "plan.md", "the plan\n");
+    put(&root, "notes.md", "the notes\n");
+    git(&root, &["add", "-A"]);
+    commit(&root, "the plan");
+    put(&root, "plan.md", "the plan, a decision reversed\n");
+    git(&root, &["add", "-A"]);
+    put(&root, "notes.md", "the notes, longer\n");
+    let files = ["plan.md".to_owned(), "notes.md".to_owned()];
+    let out = root.join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    edits_part(&root, &out, &files, &mut Vec::new()).unwrap();
+    let edits = std::fs::read_to_string(out.join("edits.diff")).unwrap();
+    for line in ["+the plan, a decision reversed", "+the notes, longer"] {
+        assert!(edits.contains(line), "{line}\n{edits}");
+    }
 }

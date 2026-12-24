@@ -1,8 +1,8 @@
 // A repeat round's cap: where a unit's rounds are ruled, what restarts the count in a later batch, and the refusal.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use super::super::{arbiter, git_stdout, map_mut, text};
 use super::{open_round, subject_of_path, subject_of_unit, Dispatch, ROUND_CAP, UNIT_FP};
@@ -11,7 +11,7 @@ use l7r_base::pyjson::falsy;
 // The feature directory a unit's rounds are filed and ruled in: that of the feature its count began in (`round_home`, else the state's),
 // so a ruling is read there whatever feature is active. It is looked for in this tree, then in the home tree, where every ruling is
 // recorded (`arbiter::home_root`); None where neither has it.
-fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<std::path::PathBuf> {
+fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<PathBuf> {
     let home = state
         .get("round_home")
         .and_then(|m| m.get(unit))
@@ -20,6 +20,34 @@ fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<std::path::PathBuf
     [root.to_path_buf(), arbiter::home_root(root)]
         .into_iter()
         .find_map(|r| l7r_records::features::lookup::dir_named(&r, home))
+}
+
+// A unit's home directory ([`home_dir`]) and the rulings recorded there; None where no tree has the directory.
+pub(in crate::checks) fn home_rulings(
+    state: &Value,
+    root: &Path,
+    unit: &str,
+) -> Option<(PathBuf, Map<String, Value>)> {
+    home_dir(state, root, unit).map(|d| {
+        let ruled = arbiter::rulings_at(root, &d);
+        (d, ruled)
+    })
+}
+
+// Every ruling that can speak to a record check's `unit`: the active feature's, `env` its environment, joined with those of the unit's
+// home, whose row wins a trigger both hold. Read in the active feature alone, a round ruled `continue` under the home stays refused.
+#[must_use]
+pub fn unit_rulings(
+    state: &Value,
+    root: &Path,
+    unit: &str,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Map<String, Value> {
+    let mut out = arbiter::rulings_in(root, "", env);
+    if let Some((_, ruled)) = home_rulings(state, root, unit) {
+        out.extend(ruled);
+    }
+    out
 }
 
 // The batch a round is counted in: the `origin/main` the clone stands on.
@@ -161,10 +189,9 @@ pub(super) fn cap_refusal(
 ) -> String {
     let unit = format!("{}|{s}", ask.check);
     let prefix = format!("round:{unit}@");
-    let home = home_dir(state, root, &unit);
-    let rulings = home.as_deref().map_or_else(
-        || arbiter::rulings(root, &prefix),
-        |d| arbiter::rulings_at(root, d),
+    let (home, rulings) = home_rulings(state, root, &unit).map_or_else(
+        || (None, arbiter::rulings(root, &prefix)),
+        |(d, ruled)| (Some(d), ruled),
     );
     let shut = arbiter::closed_of(&rulings, &prefix, None);
     let moved = if shut.is_empty() {

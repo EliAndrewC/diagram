@@ -54,6 +54,9 @@ fn noticed(got: &[Answer]) -> bool {
     matches!(got, [Answer::Notice(t)] if t.contains("BATCHING NOTICE"))
 }
 
+// Asserts TOOL_CALLS_BATCHED.run_refused.
+// Asserts TOOL_CALLS_BATCHED.notice_first.
+// Asserts TOOL_CALLS_BATCHED.bar_rearmed.
 #[test]
 fn a_run_of_bare_reads_is_noticed_then_refused_and_the_window_clears() {
     let d = dir("run");
@@ -65,6 +68,7 @@ fn a_run_of_bare_reads_is_noticed_then_refused_and_the_window_clears() {
     assert_eq!(history(&d), "");
 }
 
+// Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 #[test]
 fn what_is_not_a_bare_read_does_not_count() {
     let d = dir("shapes");
@@ -93,6 +97,7 @@ fn what_is_not_a_bare_read_does_not_count() {
     assert_eq!(history(&d), "000111");
 }
 
+// Asserts TOOL_CALLS_BATCHED.bare_read_counted.
 #[test]
 fn a_batched_or_a_slow_turn_is_one_zero() {
     let d = dir("batched");
@@ -106,6 +111,7 @@ fn a_batched_or_a_slow_turn_is_one_zero() {
     assert_eq!(history(&d), "00");
 }
 
+// Asserts TOOL_CALLS_BATCHED.bar_rearmed.
 #[test]
 fn the_bar_doubles_after_a_refusal_and_decays_as_turns_batch() {
     let d = dir("backoff");
@@ -119,6 +125,7 @@ fn the_bar_doubles_after_a_refusal_and_decays_as_turns_batch() {
     assert!(std::fs::read_to_string(&state).unwrap().contains(" 5 "));
 }
 
+// Asserts TOOL_CALLS_BATCHED.run_refused.
 #[test]
 fn the_window_keeps_its_length_and_a_stray_state_is_harmless() {
     let d = dir("window");
@@ -167,6 +174,7 @@ fn a_fixture_s_clock_file_is_its_time_and_nothing_else_s() {
     assert_eq!(Config::from_env(&with(&clock), 9).now_ms, 9);
 }
 
+// Asserts TOOL_CALLS_BATCHED.window_per_session.
 #[test]
 fn each_session_keeps_its_own_window() {
     let d = dir("sessions");

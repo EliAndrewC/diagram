@@ -1,12 +1,17 @@
 // The bisection of a red snapshot (`red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop` moved on each green one outside a
 // span, and the first red change charged. Two things end the search early. One is a hand-in on `staging` that mends the red
-// (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. The other is a
+// (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. A fix that names
+// nothing is asked for before each prefix and before the charge, by its green (`tip.rs`'s `mends`). The other is a
 // prefix red on another case of the snapshot's hook suite (`stray.rs`): then the snapshot's red checks are run once more.
 //
 // A prefix red only in other tests is not red for the search (`lane_base`'s `attribute/another.rs`). Where none of the tests it
 // fails is one the snapshot fails, a later change cured them, so the search goes on past it as past a green one; `develop` is not
 // moved to it, and its `run` line says `another`. Read as red, such a prefix would end the search on a change that has nothing to
 // do with the snapshot's red.
+//
+// A prefix that adds nothing to a tree the search holds an answer for, or only a spec-only filing to a green one, takes that answer
+// and is not run (`known.rs`). Its `run` line names the commit answered for it (`same`), with no check, and `develop` moves to it
+// as to any green prefix.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -18,10 +23,11 @@ use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
 use super::fixed::{self, Fixed};
+use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
 use super::{
-    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, Repair, Snap, Span, Tier,
+    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, tip, Repair, Snap, Span, Tier,
     REPORTED, REPORTED_STEPS,
 };
 use crate::attribute::{self, cases};
@@ -58,12 +64,14 @@ fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
 
 // The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures, its dependents' repairs, the red units, and
 // the checks it runs. A fix on `staging` may name one of the units, and those that are hook suites are run by name (`named.rs`).
+// `known` holds the answers of the trees already run with these units and checks.
 struct With<'a> {
     spans: &'a [Span],
     cures: &'a [(usize, String)],
     repairs: &'a [Repair],
     units: &'a [String],
     checks: &'a [String],
+    known: &'a Runs,
 }
 
 // `develop` as the search moves it: its tip, and the last green prefix it took. The two differ where a spec-only filing was
@@ -84,12 +92,14 @@ pub(super) fn bisect(
 ) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
     let cures = cures(snap, lane, hand_ins);
+    let known = Runs::of(snap);
     let with = With {
         spans: &spans,
         cures: &cures,
         repairs,
         units,
         checks: t.checks,
+        known: &known,
     };
     let mut develop = Develop {
         tip: snap.d.to_owned(),
@@ -123,7 +133,12 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut strayed = None;
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
-        let (ran, tree, repaired) = match prefix(t, snap, with, k, Run::Search) {
+        // asked between prefixes, since it takes the tier's tree
+        if let Some(f) = tip::mends(t, snap)? {
+            mended = Some(f);
+            return Err(String::new());
+        }
+        let (ran, tree, repaired, at) = match prefix(t, snap, with, k, Run::Search) {
             Ok(ran) => ran,
             Err(End::Failed(e)) => return Err(e),
             Err(End::Fixed(f)) => {
@@ -148,7 +163,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
             && lacking(with.cures, k).is_empty()
             && wanting(with.repairs, k - 1).is_empty()
         {
-            take(t, snap, &tree, k, develop)?;
+            take(t, snap, &tree, (k, &at), develop)?;
         }
         Ok(ran != Ran::Red)
     });
@@ -161,6 +176,9 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     let found = found?;
     // asked once more since the last prefix ended
     if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
+        return Err(End::Fixed(f));
+    }
+    if let Some(f) = tip::mends(t, snap)? {
         return Err(End::Fixed(f));
     }
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
@@ -179,8 +197,15 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     Ok(Found::Red(found, None))
 }
 
-// `develop` moved to the green prefix of length `k`, run in `tree`; kept where it stands over a conflict.
-fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> Result<(), String> {
+// `develop` moved to the green prefix of length `k`, whose tree was run at the commit `at`, in `tree`; kept where it stands over a
+// conflict.
+fn take(
+    t: &Tier,
+    snap: &Snap,
+    tree: &Path,
+    (k, at): (usize, &str),
+    develop: &mut Develop,
+) -> Result<(), String> {
     let (p, d) = (&snap.chain[k - 1], develop.tip.clone());
     let now = branches::tip(tree, DEVELOP)?.unwrap_or_else(|| d.clone());
     let to = match promote(tree, p, &develop.base, &now)? {
@@ -213,8 +238,9 @@ fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> 
     line(
         t.common,
         "moved",
-        // `ran`, the prefix run green: `to` differs from it where a filing's merge took it, which the filings batch reads
-        &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k, "ran": p}),
+        // `ran`, the commit run green: `to` differs from it where a filing's merge took it, or where the prefix is that commit with
+        // filings no check ran, which the filings batch reads
+        &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k, "ran": at}),
     )?;
     (t.refresh)(t.common);
     crate::snapshot::direct::after(t, tree, snap.id, &d, &to)?;
@@ -274,15 +300,15 @@ fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
 }
 
 // One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a), as `run` says
-// ([`Run`]): what it came to ([`Ran`]), the tier's tree, left clean at the prefix, and the repairs applied. Length 0 is `develop`, run with
-// every repair `with` holds.
+// ([`Run`]), or answered without a run (`known.rs`): what it came to ([`Ran`]), the tier's tree, left clean at the prefix, the
+// repairs applied, and the commit its tree was run at. Length 0 is `develop`, run with every repair `with` holds.
 fn prefix(
     t: &Tier,
     snap: &Snap,
     with: &With,
     k: usize,
     run: Run,
-) -> Result<(Ran, PathBuf, Vec<String>), End> {
+) -> Result<(Ran, PathBuf, Vec<String>, String), End> {
     let With {
         spans,
         cures,
@@ -328,19 +354,48 @@ fn prefix(
     }
     let attempt = attempt_of(snap, k, run);
     std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
-    let t0 = now_stamp(SystemTime::now());
-    let Checked {
-        code,
-        red,
-        ran,
-        silent,
-    } = checked(t, snap, with, &tree, &attempt)?;
-    let t1 = now_stamp(SystemTime::now());
-    let came = match code {
-        0 => Ran::Green,
-        _ if !silent && other(t, snap, with, (&tree, &attempt), (&t0, &t1)) => Ran::Another,
-        _ => Ran::Red,
+    let id = git(&tree, &["write-tree"])
+        .unwrap_or_default()
+        .trim()
+        .to_owned();
+    let answer = with.known.answer(&tree, &id);
+    let same = answer.as_ref().map(|k| k.sha.clone());
+    // a prefix with the very tree of a run is as good as run; one that adds filings to it is not
+    let at = answer
+        .as_ref()
+        .filter(|k| k.tree != id)
+        .map_or(p, |k| k.sha.as_str())
+        .to_owned();
+    let (came, checked) = if let Some(k) = answer {
+        // the charge reads the red prefix's own attempt file
+        std::fs::write(&attempt, &k.output)
+            .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+        (
+            k.came,
+            Checked {
+                ran: Vec::new(),
+                ..k.checked
+            },
+        )
+    } else {
+        let t0 = now_stamp(SystemTime::now());
+        let c = checked(t, snap, with, &tree, &attempt)?;
+        let t1 = now_stamp(SystemTime::now());
+        let came = match c.code {
+            0 => Ran::Green,
+            _ if !c.silent && other(t, snap, with, (&tree, &attempt), (&t0, &t1)) => Ran::Another,
+            _ => Ran::Red,
+        };
+        with.known.add(Known {
+            tree: id,
+            sha: p.to_owned(),
+            came,
+            checked: c.clone(),
+            output: std::fs::read_to_string(&attempt).unwrap_or_default(),
+        });
+        (came, c)
     };
+    let Checked { code, red, ran, .. } = checked;
     let _ = git(&tree, &["reset", "-q", "--hard"]);
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     line(
@@ -348,15 +403,15 @@ fn prefix(
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
                 "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked,
-                "alone": run == Run::Alone, "before": run == Run::Before, "another": came == Ran::Another}),
+                "alone": run == Run::Alone, "before": run == Run::Before, "another": came == Ran::Another, "same": same}),
     )?;
-    Ok((came, tree, repaired))
+    Ok((came, tree, repaired, at))
 }
 
 // What a prefix's run came to: green, red in the snapshot's red (or in what its output does not settle), or red in another test
 // alone (the module's doc).
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Ran {
+pub(super) enum Ran {
     Green,
     Red,
     Another,
@@ -410,12 +465,25 @@ fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
 }
 
 // What a prefix's checks came to ([`checked`]).
-struct Checked {
+#[derive(Clone)]
+pub(super) struct Checked {
     code: i32,
     red: Vec<String>,
     ran: Vec<Value>,
     // whether a red check's own output named no failing case
     silent: bool,
+}
+
+impl Checked {
+    // One known without a prefix's run: its exit and red checks alone.
+    pub(super) fn said(code: i32, red: &[String]) -> Self {
+        Self {
+            code,
+            red: red.to_vec(),
+            ran: Vec::new(),
+            silent: false,
+        }
+    }
 }
 
 // `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (`named.rs`): the first red
@@ -493,6 +561,7 @@ pub(super) fn stands_before(
         repairs,
         units: &suites,
         checks: &hooks,
+        known: &Runs::default(),
     };
     match prefix(t, snap, &with, k, Run::Before) {
         Ok(_) => {}

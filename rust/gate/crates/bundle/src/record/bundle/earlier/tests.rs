@@ -326,3 +326,25 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
     let scoped = !changed.contains("451 T249") && changed.contains("The change since round 2");
     assert!(scoped, "{changed}");
 }
+
+// A unit's ruling is filed in the feature its count began in: the next round's check is shown it while another feature is active.
+#[test]
+fn a_ruling_in_the_unit_s_home_feature_is_shown_under_another() {
+    let root = scratch("bundle-earlier-home");
+    put(&root, "specs/500-f/spec.md", "spec");
+    commit(&root, "the feature");
+    put(
+        &root,
+        ".tooling/feature.json",
+        "{\"feature_directory\": \"specs/500-f\"}",
+    );
+    let ruled = json!({"trigger": "round:quote-check|q:0094@3", "ruling": "continue", "why": "more", "what": "the notes"});
+    put(&root, "specs/451-home/arbiter.jsonl", &format!("{ruled}\n"));
+    state(
+        &root,
+        &json!({"round_home": {"quote-check|q:0094": "451-home"}}),
+    );
+    let manifest = "owed-checks: quote-check\nunit: quote-check:0094#k fp\n";
+    let text = section(&root, &root.join("out"), manifest).unwrap();
+    assert!(text.contains("the round arbiter on `round:quote-check|q:0094@3`: **continue**"));
+}

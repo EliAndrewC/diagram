@@ -1,4 +1,4 @@
-// What the coordinator's watchdog reads of the line (511 T21): the line's own fields, a stage named only where it is at work.
+// What the coordinator's watchdog reads of the status line: the line's own fields, a stage named only where it is at work.
 
 use l7r_gate_core::ci::fixtures::repo;
 use serde_json::json;

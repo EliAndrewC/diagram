@@ -190,7 +190,7 @@ fn the_first_dispatch_snapshots_and_a_history_says_so() {
     assert_eq!(o.rule, "history-without-snapshot");
     assert!(rewrite_of(&o).is_none());
     assert!(
-        matches!(&o.answer[..], [Answer::Notice(t), Answer::OnPass(_)] if t.contains("no earlier snapshot"))
+        matches!(&o.answer[..], [Answer::Notice(t), Answer::OnPass(_)] if t.contains("review-round: feature 302-y already records a review round") && t.contains("no earlier snapshot"))
     );
     assert_eq!(
         std::fs::read_to_string(round_file(&d, "302-y")).unwrap(),
@@ -235,6 +235,9 @@ fn a_later_round_is_rewritten_with_the_diff_and_the_verdict() {
     let v = rewritten(&o);
     let sent = v["prompt"].as_str().unwrap();
     assert!(sent.starts_with("MODE 3 (VERIFY) - round 2 of feature 301-x"));
+    assert!(sent.contains("=== What changed in feature 301-x since that round"));
+    let told = |a: &Answer| matches!(a, Answer::Notice(t) if t.contains("MODE 3 round 2 of feature 301-x and ROUTED"));
+    assert!(o.answer.iter().any(told), "{:?}", o.answer);
     assert!(
         sent.contains("+FR-002 added.")
             && sent.contains("--- a/spec.md")
@@ -335,6 +338,10 @@ fn an_old_value_refuses_the_round_before_it_is_spent() {
     let o = spec("MODE 3 of specs/301-x", &d, &c);
     assert_eq!(o.rule, "stale-terms");
     assert!(refused(&o, "the rendered lines") && refused(&o, "then dispatch again"));
+    assert!(refused(
+        &o,
+        "BLOCKED: feature 301-x still carries the OLD value"
+    ));
     assert_eq!(
         std::fs::read_to_string(round_file(&d, "301-x")).unwrap(),
         "1\n"
@@ -409,7 +416,7 @@ fn past_the_spec_cap_the_arbiter_rules() {
     let o = spec("MODE 2 of specs/301-x", &d, &c);
     assert_eq!(o.rule, "spec-round-cap");
     assert!(
-        refused(&o, "BLOCKED: round 6 of specs/301-x's spec review")
+        refused(&o, "BLOCKED: round 6 of feature 301-x's spec review")
             && refused(
                 &o,
                 "make arbiter-bundle TRIGGER=\"round:spec-fidelity|301-x#1@6"

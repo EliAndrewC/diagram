@@ -47,6 +47,7 @@ pub enum Lines {
 
 // `sha` picked onto `root`'s HEAD (the module's doc), `lines_of` whether a task line the base holds is dropped.
 pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
+    let sha = &*super::relaid::onto(root, sha, "HEAD")?;
     if lines_of == Lines::Dropped {
         if let Some(kept) = taken::picked(root, sha)? {
             return Ok(Picked::Done {

@@ -1,6 +1,6 @@
-// 499 T20, 501 T84: a builder's call whose reads of files pass the bar together (the knob `builder-read-bar`, 8,000 bytes) - a Read,
-// what each `cat`, `nl`, `sed`, `head` and `tail` shows - is refused naming each file's bytes and the ranged read; a call under it,
-// an image, a file the brief names, a read piped on or written away, the escapes, the main session and a bar of 0 pass.
+// A builder's call whose reads of files pass the bar together (the knob `builder-read-bar`, 8,000 bytes) - a Read, what each `cat`, `nl`,
+// `sed`, `head` and `tail` shows - is refused naming each file's bytes and the ranged read; a call under it, an image, a file the brief
+// orders read, a read piped on or written away, the escapes, the main session and a bar of 0 pass.
 
 use serde_json::json;
 

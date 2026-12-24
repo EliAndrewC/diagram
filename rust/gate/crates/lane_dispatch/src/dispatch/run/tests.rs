@@ -280,8 +280,8 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
         std::fs::read_to_string(&lock).unwrap(),
         format!("{} the lane's runner's brief of it", std::process::id())
     );
-    let f = std::fs::File::open(&lock).unwrap();
-    assert!(l7r_base::tool::flock(&f, "-n"));
+    // let go; waited for, since it reads held a moment longer while a child another test's thread forked holds its file
+    assert!(l7r_base::tool::flock_within(&lock, 10.0).unwrap().is_some());
 }
 
 // A brief whose task's lock another command still holds past the wait (a hand brief running) is not run.
@@ -578,12 +578,14 @@ mod early;
 mod empty;
 mod finished;
 mod launch;
+mod open;
 mod owed;
 mod resume;
 mod retry;
 // what is asked before a start with no run list standing
 mod room;
 mod sized;
+mod tools_red;
 mod twice;
 mod withdrawn;
 // an account refused before the brief

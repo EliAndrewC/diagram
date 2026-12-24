@@ -416,6 +416,35 @@ pub fn prioritize(
     Ok(Some(r))
 }
 
+// `name` put at the end of the priority at `utc`: the run list's own where one stands, behind the last prioritized task on it, else the
+// standing one. A name that is prioritized already is not moved. Its place, from 1.
+//
+// # Errors
+// The file's path and the write's error, where it cannot be written.
+pub fn last(common: &Path, name: &str, utc: &str) -> Result<usize, String> {
+    let run = read(common);
+    let mut names = run
+        .as_ref()
+        .map_or_else(|| standing_priority(common), |r| r.priority.clone());
+    if let Some(at) = names.iter().position(|n| n == name) {
+        return Ok(at + 1);
+    }
+    names.push(name.to_owned());
+    let place = names.len();
+    let Some(mut r) = run else {
+        return write_priority(common, &names, utc).map(|()| place);
+    };
+    r.tasks.retain(|t| t != name);
+    let at = r
+        .tasks
+        .iter()
+        .rposition(|t| r.priority.contains(t))
+        .map_or(0, |i| i + 1);
+    r.tasks.insert(at, name.to_owned());
+    r.priority = names;
+    super::write_run(common, Some(&r)).map(|()| place)
+}
+
 // The pause `z` recorded as the one the standing run lifted, put back when `make pool-run CLEAR=1` ends it; nothing where no run
 // stands.
 //

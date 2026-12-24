@@ -38,8 +38,13 @@ fn each_verb_is_dispatched_to_its_own_piece() {
     let stubs = asked(&["--pull-stubs", &head], &root);
     let none = (0, String::new(), String::new());
     assert_eq!((stubs.code, stubs.stdout, stubs.stderr), none);
-    // a merge to finish where none stands, and git's two merge drivers given no files
-    for verb in ["--merge-archive", "--merge-union", "--merge-tasks"] {
+    // a merge to finish where none stands, and git's three merge drivers given no files
+    for verb in [
+        "--merge-archive",
+        "--merge-union",
+        "--merge-tasks",
+        "--merge-plan",
+    ] {
         assert_ne!(asked(&[verb], &root).code, 0, "{verb}");
     }
     // no verb: a landing, its own usage refusal

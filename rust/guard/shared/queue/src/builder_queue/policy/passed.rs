@@ -37,7 +37,7 @@ pub(super) fn held_over(
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
-    let mut holds = l7r_lane::pool_hold::read(&common);
+    let mut holds = holds(&common);
     // a ticked task's hold is lifted, or it would stand though the work is done
     let done: Vec<String> = holds
         .iter()
@@ -90,7 +90,7 @@ pub(super) fn held_over(
                 .find_map(|t| l7r_lane::pool_hold::holding(&reviewer, &format!("{} {t}", w.key)))
         };
         let why = if let Some(h) = found {
-            format!("{GM_HELD} ({}; make pool-hold CLEAR=1 lifts it)", h.reason)
+            h.said("held for the GM's go", "")
         } else if let Some(h) = noted() {
             h.reason.clone()
         } else {
@@ -114,10 +114,20 @@ pub(super) fn held_over(
     });
 }
 
-// How the reason of a piece `make pool-hold` holds opens ([`held_over`]), which [`gm_held`] reads it by.
+// The hold `make pool-hold` set under `common`, each one until a time telling the kept ranking when it lifts itself
+// ([`super::kept::lapses_at`]): every reader of the hold in the queue asks this.
+pub(in crate::builder_queue) fn holds(common: &std::path::Path) -> Vec<l7r_lane::pool_hold::Held> {
+    let held = l7r_lane::pool_hold::read(common);
+    for at in held.iter().filter_map(|h| h.until) {
+        super::kept::lapses_at(at);
+    }
+    held
+}
+
+// How the reason of a piece `make pool-hold` holds for the GM's go opens ([`l7r_lane::pool_hold::Held::said`]), which [`gm_held`] reads it by.
 const GM_HELD: &str = "held for the GM's go, make pool-hold";
 
-// How many pieces of `passed` the GM's go holds (`make pool-hold`; a reviewer's note or a `SCHED_OK`'s pass is none of his). A
+// How many pieces of `passed` the GM's go holds (`make pool-hold`; a reviewer's note, a `SCHED_OK`'s pass or a hold until a time is none of his). A
 // piece that overlaps a held tree is not among them, since the overlap is asked first, except an unlisted blocking or detection
 // task, which no overlap holds back.
 #[must_use]
