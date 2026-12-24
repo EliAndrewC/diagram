@@ -1,8 +1,25 @@
 {
   "label": "RULED",
+  "summary": "A wide timing comparison of two engines waits for a quick one of the same pair",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": {"none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"},
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"},
-  "retired": {"date": "2026-11-07", "replaced_by": null, "why": "make perf-ab and perf_ab.py, which held it, were deleted with the Python engine (feature 444 T39, ea5638968e; 449 T223, T225); no comparison of the kind runs now"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a command that times two engines against each other is built"
+    }
+  ],
+  "enforcement": {
+    "none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"
+  },
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "whether a make target, code or a document still names the command, and the guard log's firings, by the commands in a run's commands.txt; recorded under measurements/results/"
+    }
+  ],
+  "retired": {
+    "date": "2026-11-07",
+    "replaced_by": null,
+    "why": "make perf-ab and perf_ab.py, which held it, were deleted with the Python engine (feature 444 T39, ea5638968e; 449 T223, T225); no comparison of the kind runs now"
+  }
 }

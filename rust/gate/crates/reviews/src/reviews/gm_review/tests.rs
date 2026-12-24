@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::super::tests::{commit, dir, put, repo};
+use super::super::tests::{commit, dir, put, real_repo};
 use super::py::Raised;
 use super::{
     add_row, cli, cli_in, ensure_box, escalated, feature, name, num, question, rows, Ctx, USAGE,
@@ -768,7 +768,7 @@ mod e2e {
     // Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
     #[test]
     fn the_push_reads_its_delta_the_base_named_and_a_refs_queue() {
-        let d = repo("gm-owed-hand-in");
+        let d = real_repo("gm-owed-hand-in");
         let owed = |q: &str| jl(&[json!({"kind": "question", "status": "owed", "question": q})]);
         put(&d, "specs/540-a/gm-review.jsonl", &owed("staged"));
         commit(&d, "another task's staged batch");

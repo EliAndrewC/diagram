@@ -140,10 +140,15 @@
     ".claude/agents/modal-research.md",
     ".claude/agents/modal-triage.md",
     "docs/guidance/maps/modals/page-moved.md",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/audits/citation-trials/523-T10.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+    "docs/records/review-ledger/2026-12-115.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
     "rust/gate/crates/bundle/src/record/bundle/modal.rs",
@@ -175,6 +180,10 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "docs/process/audits/triage-text-rules.md"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "rust/gate/crates/owed/src/record/owed.rs"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
@@ -214,11 +223,23 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
-      "name": "481 T12"
+      "name": "523 T10"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
-      "name": "523 T10"
+      "name": "524 T14"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "524 T15"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "524 T16"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "524 T18"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
@@ -337,6 +358,62 @@
     {
       "file": "docs/guidance/maps/modals/page-moved.md",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.silence_declared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.agent_judges"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.explanation_compared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.findings_compared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.silence_declared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first"
     },
     {
       "file": "research/editing-the-record.md",

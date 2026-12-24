@@ -174,6 +174,23 @@ const SCRIPT: &[Step] = &[
     Git("commit -q --allow-empty -F words/m.txt"),
     Git("log -1 --format=%s"),
     Git("log -1 --format=%B"),
+    // each of a commit's messages, a paragraph apiece
+    Git("commit -q --allow-empty -m first -m second"),
+    Git("log -1 --format=%B"),
+    // files kept out by their ending, in the clone's own list, and a clean of the paths named alone
+    Write(".git/info/exclude", "*.made\n"),
+    Write("kept/n.md", "n\n"),
+    Write("kept/one.made", "n\n"),
+    Write("kept/deep/two.made", "n\n"),
+    Write("swept/n.md", "n\n"),
+    Git("status --porcelain -uall"),
+    Git("clean -fdq swept docs"),
+    Git("status --porcelain -uall"),
+    Git("add -A"),
+    Git("ls-files"),
+    // the directory asked from, as a path from the top
+    Git("rev-parse --show-prefix"),
+    Git("-C kept/deep rev-parse --show-prefix"),
 ];
 
 #[test]

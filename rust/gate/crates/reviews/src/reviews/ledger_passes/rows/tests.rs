@@ -210,27 +210,25 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     assert!(!in_the_record(&p(blocks, None), &repo).unwrap());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a search whose time grows with the square of its text, or a scan over an error
-// it repeats, must fail the test rather than hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// A plan review's record named after a line of many `recorded` words. A pattern that tries each of them to its line's end takes
-// many seconds here or meets `fancy_regex`'s limit and reads as unrecorded; `PLAN_RECORDED` starts at the line's first.
+// A plan review's record named after a line of many `recorded` words. Both patterns are searched under `fancy_regex`'s default limit of
+// a million steps, which `l7r_base::regex` lifts, so the test counts steps and waits on no clock: `each`, which tries every such word
+// to its line's end, meets the limit, and `PLAN_RECORDED`, which starts at the line's first, answers.
 #[test]
 fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
     let reply = format!(
         "{}\nI ran make plan-verdict and it stored the verdict",
-        "recorded x ".repeat(30_000)
+        "recorded x ".repeat(3_000)
     );
-    assert_eq!(
-        within(move || super::PLAN_RECORDED.is_match(&reply).ok()),
-        Some(true)
-    );
+    let search = |pattern: &str| {
+        let mut b = l7r_base::regex::builder(pattern);
+        b.backtrack_limit(1_000_000)
+            .build()
+            .unwrap()
+            .is_match(&reply)
+    };
+    let each = r"make plan-verdict\b[^\n]*\b(?:recorded|stored)\b|\b(?:recorded|stored)\b[^\n]*make plan-verdict\b";
+    assert!(search(each).is_err());
+    assert_eq!(search(super::PLAN_RECORDED.as_str()).ok(), Some(true));
 }
 
 // A check-wave unit whose run returned text, not structured output: the journal's result is its reply, the subject its place, and

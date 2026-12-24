@@ -35,10 +35,11 @@
 
 ## The About form owes its own checks (2026-10-03, 319 T06)
 
-- **Weighed**: which check a rewritten modal owes when its page moves (319's plan, D6).
-- **Rejected**: `entry-drift` for it as well: it asks only whether the modal agrees with its pages, and `modal-research` asks that and
-  more.
-- **Taken**: `about_form_checks`, for that form alone; the older form keeps `agent_judges`.
+- **Weighed**: which check a rewritten modal owes when its page moves, and what an edit of its own text owes (319's plan, D6).
+- **Rejected**: `entry-drift` for it as well: 319's plan, D6, replaced it for this form and gave no reason.
+- **Rejected**: an edit of the modal's own text clearing the unit, as it does in the older form.
+- **Taken**: `about_form_checks`, for that form alone: a moved page owes `modal-research`, and changed `About:`, `Guesses:` or `Entry:`
+  text owes `modal-form` too. The older form keeps `agent_judges`.
 - **Reopens**: a modal written in a form that is neither.
 
 ## A moved page is triaged first (2026-10-10, 375 T08; 2026-10-11, 375 T27)
@@ -66,7 +67,10 @@
   had moved word for word.
 - **Rejected**: clearing a changed quotation in its original language with the rest: a correction there changes what the page says a source
   says (T186's plan section).
-- **Taken**: `tool_clears_first`, before `moved_page_triaged`'s agent.
+- **Taken**: `tool_clears_first`, before `moved_page_triaged`'s agent. Its first filter sends a changed block on only where a cited note
+  has left the page, or the modal repeats the changed words, or the page gains a new finding and the modal holds one of three phrases
+  of absence (replaced by the next entry): 56 of 114 pop-ups go on, where all 114 did without it, and 0 of the 17 page-caused
+  corrections are missed (T186's plan section).
 - **Reopens**: a modal the tool cleared and a later check finds wrong on the same change.
 
 ## A new sentence is read against what the modal states (2026-11-24, 451 T209, T212)
@@ -86,21 +90,24 @@
 - **Taken**: `new_label_owes_form`, through `moved_page_triaged`.
 - **Reopens**: a labeled item the map draws that no check brought to its modal.
 
-## Moved out of the guard table (2026-12-07, 481 T12)
-
-- **Weighed**: one row of `docs/process/guards/06-guard-table.md` recorded this decision and `RECORD_CHECKS_OWED_BY_WORDS` together.
-- **Taken**: the row copied into both directories, unchanged.
-- **Reopens**: nothing of its own; the conversion below divides the row.
-
 ## Converted, a rule a line (2026-12-24, 523 T10)
 
 - **Weighed**: which half of the shared row is this decision's, and what stands where the code does less than it says.
-- **Rejected**: the record gate's other checks and `RECORD_CHECKS_OK` stated here: they are owed for changes that touch no modal, so they
-  stay `RECORD_CHECKS_OWED_BY_WORDS`'s.
+- **Rejected**: the record gate's other checks, `RECORD_CHECKS_OK`, and the refusal of a check nothing owes (by `make check-bundle`,
+  escape `NOT_OWED_OK`, and by `check-bundle-hooks`, escape `CHECK_NOT_OWED_OK`) stated here: they are owed or refused for changes that
+  touch no modal, so they stay `RECORD_CHECKS_OWED_BY_WORDS`'s.
 - **Rejected**: `page_check_reports` dropped because `make page-check` prints nothing now: 449 T78 removed the lines with the Python
-  tests and no ruling asked for it. The rule stands and the code is the fault, to be filed in 523's successor, 523 being at its cap.
-- **Taken**: the row's rules as they were decided, with those that later features added.
+  tests and no ruling asked for it. The rule stands and the code is the fault, filed as 524 T18.
+- **Taken**: the row's rules as they were decided, with those that later features added. The move of every record file that `why.md`
+  gives as a case under `about_form_checks` is feature 329's (329 research R8).
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-24T12-52-25Z/` - no modal in the older form of 299; `ENTRY_DRIFT_OK` used 9 times, all on 2026-10-25 and
     -26; the record gate refused 28 times in 30 days, for all its checks together.
 - **Reopens**: a rule of the old row that neither directory holds.
+
+## Where the code and the text disagreed at the close-out (523 T10, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `When a research page a modal was written FROM changes (GM 2026-09-12, feature 234; feature 319)` in `page-moved.md` (524 T14): decided: "is named by `rust/gate/crates/owed/src/record/owed.rs` from the WORDS that changed". `When a research page a modal was written FROM changes (GM 2026-09-12, feature 234; feature 319)` in `page-moved.md` (524 T14): decided: "`RECORD_CHECKS_OK` discharges all, `ENTRY_DRIFT_OK` the modal units". `unit_changes` in `triage.rs` (524 T15): decided: "a move or a merge owes nothing". `if [ -n {RECORD_CHECKS_OK:-} ]; then` in `entry-gate.sh` (524 T16): decided: "`RECORD_CHECKS_OK` discharges all, `ENTRY_DRIFT_OK` the modal units".
+- **Taken**: the text stands, decided before the conversion ("is named by `rust/gate/crates/owed/src/record/owed.rs` from the WORDS that changed"; "`RECORD_CHECKS_OK` discharges all, `ENTRY_DRIFT_OK` the modal units"; "a move or a merge owes nothing"), and the code is to follow, filed as 524 T14, 524 T15, 524 T16.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a session reading it expects or dispatches a modal-form check that nothing owes; a session on a maintenance sweep is sent to the escape that discharges every other record check too; a pop-up is sent to the triage, and perhaps its checks, for text that only moved; with every modal in the About form, `ENTRY_DRIFT_OK` discharges nothing and the push still refuses a maintenance sweep, leaving a triage or `RECORD_CHECKS_OK`, which waives every other record check too.
+- **Reopens**: a moved Entry page is found to have left an unedited modal breaking a form rule that only modal-form would have caught (524 T14); a sweep reason given for About-form modals is found to have covered a modal whose page's finding had really moved (524 T14); a block moved with no pointer left behind is found to have cut a modal's reader off from the text it rests on (524 T15); one `ENTRY_DRIFT_OK` sentence, once it answers About-form units, lands a modal contradicting its moved page that the triage would have named (524 T16).

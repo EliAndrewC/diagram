@@ -129,6 +129,8 @@
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/why.md",
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
     "docs/process/NO_LOCAL_BRANCHES/history.md",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
