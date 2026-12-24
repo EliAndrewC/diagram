@@ -7,7 +7,7 @@ use super::*;
 #[test]
 fn a_waiver_names_its_task_as_a_whole_word() {
     let root = repo();
-    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let ruled = |asked: &str| {
         let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": asked, "ruling": "accept", "what": "rust/d.rs"});
         std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
@@ -25,7 +25,7 @@ fn a_waiver_names_its_task_as_a_whole_word() {
 #[test]
 fn a_waiver_reads_its_task_bare_or_under_its_feature() {
     let root = repo();
-    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let ruled = |asked: &str| {
         let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": asked, "ruling": "accept", "what": "rust/d.rs"});
         std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
@@ -65,7 +65,7 @@ fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
         since: String::new(),
     };
     l7r_base::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
-    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let top = root.display().to_string();
     let names = |what: &str| {
         let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": "375 T06", "ruling": "accept", "what": what});
@@ -93,7 +93,7 @@ fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
     }
     // a root no repository holds is its own main checkout, its trees under its own `.worktrees`
     let bare = l7r_base::tempdir::TempDir::new("485-t126-bare");
-    let dir = feature_at(bare.path(), Some(PLAN_TASKS), "375-x");
+    let dir = feature_at(bare.path(), Some(PLAN_TASKS), None, "375-x");
     let top = bare.path().display().to_string();
     let what = format!("{top}/docs/e.md and {top}/.worktrees/b1/rust/d.rs");
     let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": "375 T06", "ruling": "accept", "what": what});
@@ -109,7 +109,7 @@ fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
 #[test]
 fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {
     let root = repo();
-    let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     std::fs::write(root.join("t"), "TOUCHES a.rs::f#X_Y - its rule\n").unwrap();
     let reply = r#"{"ruling": "accept", "why": "the fixes stand", "what": "no fourth run"}"#;
     std::fs::write(root.join("f"), reply).unwrap();

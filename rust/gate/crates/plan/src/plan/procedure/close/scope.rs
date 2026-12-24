@@ -44,7 +44,7 @@ use l7r_gate_core::ident_scope::{self, cites};
 use l7r_queue::builder_queue;
 use l7r_records::ledger::{self, folder};
 
-use l7r_gate_plan::plan::HAND_IN_MARK;
+use super::super::HAND_IN_MARK;
 
 // Whether `path` is paperwork a session writes about its tasks: any feature's specs (a queue entry, a request, a task line) or a
 // reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.

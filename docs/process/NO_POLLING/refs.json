@@ -191,7 +191,7 @@
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
     "rust/gate/crates/pages/src/runner.rs",
-    "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
+    "rust/gate/crates/plan/src/plan/procedure/apply/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/tree/src/lock.rs",

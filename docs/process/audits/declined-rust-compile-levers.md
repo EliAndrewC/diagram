@@ -120,14 +120,6 @@ Decided, 5.9% together: six crates stop naming `shared/queue`, so 27 stand above
 `tiers.rs` becomes a settings file (4.38M, T27); `coordinator`, `behind` and `guard_files` make one small crate (1.59M, T28). What would
 reopen it: `modules.txt` rerun over a later week, showing a module edited often with few crates above it. Compile hours are modeled.
 
-The `plan` cut is built (501 T96, 2026-12-22): `procedure-close`, `procedure-take` and `procedure-apply` are the crate
-`plan_procedure` (4.2k lines), above `plan` (24.2k). It answers `l7r-gate plan <verb>` for its three verbs and hands every other to
-`plan`'s own command line. T90's `replay.py` run again on `7694d380ca` (707 commits, 89 of them to `plan`; its cut of `reviews`, by
-then built, left out) still names the cut: 6.26M lines a week not recompiled, a commit to either crate rebuilding 243.1k lines against
-286.1k. Declined: parting the bundle, the record and the approach gate from `plan` as well (1.11M lines more, with 13 references to
-mend). Run once more at `97db32cab0` before the hand-in, the replay still names it: 6.03M lines over the 821 commits since 2026-12-16 18:00
--0500, 73 of them to `plan`, and 1.02M more for the further parting (measured 2026-12-23, replay.py). Compile seconds after the cut were not measured.
-
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::super::tests::{git, repo, run};
+use super::super::super::tests::{git, repo, run};
 
 // A new-layout ident `id` under `root`: its card and why.md.
 fn ident(root: &Path, id: &str) {

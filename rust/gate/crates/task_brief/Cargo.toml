@@ -21,7 +21,6 @@ readers = [
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
-l7r_gate_plan_procedure = { path = "../plan_procedure" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_tree = { path = "../task_tree" }

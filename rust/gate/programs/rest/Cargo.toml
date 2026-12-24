@@ -23,7 +23,6 @@ l7r_gate_core = { path = "../../crates/core" }
 l7r_gate_diffrun = { path = "../../crates/diffrun" }
 l7r_gate_pages = { path = "../../crates/pages" }
 l7r_gate_plan = { path = "../../crates/plan" }
-l7r_gate_plan_procedure = { path = "../../crates/plan_procedure" }
 l7r_gate_pool = { path = "../../crates/pool" }
 l7r_gate_program = { path = "../common" }
 l7r_gate_record = { path = "../../crates/record" }

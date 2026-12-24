@@ -23,7 +23,7 @@ static BOX: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
 
 // The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
-pub const AS: &str = "procedure";
+pub(super) const AS: &str = "procedure";
 
 // The tree a spec directory (`<root>/specs/<feature>`) stands in.
 pub(super) fn root_of(spec_dir: &Path) -> &Path {
@@ -144,13 +144,7 @@ pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) 
 
 // Whether `task` of `spec_dir` runs a procedure that replaces the plan review, recorded or not.
 pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
-    procedure_of(spec_dir, task).is_some()
-}
-
-// The procedure `task` of `spec_dir` runs in the plan review's place, by its name; none where its line tags no such one.
-#[must_use]
-pub fn procedure_of(spec_dir: &Path, task: &str) -> Option<String> {
-    replacing_in(spec_dir).tasks.remove(task)
+    replacing_in(spec_dir).tasks.contains_key(task)
 }
 
 // The rows the push of `range` owes, each its file, rule and reason (`l7r-gate plan push`). At a review tier past the builder's no
@@ -170,6 +164,11 @@ pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, 
     rows.extend(super::tier_review_owed(root, range, tier));
     rows
 }
+
+pub(super) mod apply;
+pub(super) mod close;
+pub use close::{ident_of, new_ground_run, scope_at_hand_in};
+pub(super) mod take;
 
 #[cfg(test)]
 mod tests;
