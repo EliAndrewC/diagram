@@ -188,3 +188,43 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T36 (524 T51's close-out left the format findings history_on_change and scope_and_reason, accepted by the arbiter)
+
+- **Approach**: documents alone, in `docs/process/REVIEW_ON_GREEN_GATE/`. The card's `red_voids` says what `SCOPE=change`
+  marks; `history.md` gains the entry for 451 T199, commit 22eb592bad; `why.md` says why such a verdict is kept as given is unexplained.
+  Read 2026-12-24 with `git show 22eb592bad`: `scoped.rs` opens there with `gate != "red"` in the test of a clean round and the
+  verdict written as given; neither its message nor 451 T199's plan section gives a reason for either.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the three texts | n/a - no code | n/a | none | n/a |
+
+### T36 Approach (checklist part A)
+
+1. **The goal, in the world.** No map changes. A reader of the decision finds what the exception is, where it came from and that its reason is not recorded.
+2. **The constraints.** `docs/process/process-format.md`; the arbiter's accept `ask:REVIEW_ON_GREEN_GATE-format-close`: no origin or reason written that no source gives.
+3. **Where each comes from.** O: the commit, the plan section and the code as it stands.
+4. **Do they describe the world here?** Yes: `record` in `scoped.rs` read today still does what the commit did.
+5. **The order.** Nothing waits for it.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The entry names the task and commit, and the ident checks pass.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The format findings named in the heading.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T36 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** no figure; the commit and reason come from git log of rust/gate/crates/reviews/src/reviews/prereq/scoped.rs
+2. **The population and the share sampled.** the one exception, SCOPE=change on a red gate
+3. **What it must run before.** nothing waits for it
+4. **What is left and where filed.** Nothing left.
+

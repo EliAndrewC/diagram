@@ -57,5 +57,8 @@ costs minutes, and reading the gate costs seconds.
 - `red_voids`: it holds where the reviewer forgets. It stops at `red`: by `reviewer_rereads` no PASS or NEEDS-WORK is to be written
   beside a running gate, but `make review-verdict` records one as given, and no source says why. The findings of the verdict before
   are carried into the voided one, so none is lost.
+  - A `SCOPE=change` verdict is written into the record of the full verdict it answers and replaces nothing there, so on a red gate
+    that full verdict stays, for the sheet as it was before the edit. Why the change-scoped one is kept as given, and not
+    turned to NOT-REVIEWABLE as a full one is, is unexplained: no source gives a reason.
 - `state_named`: the reading looks for a live run when there is no green stamp. A look that failed leaves the state unknown, and unknown
   is neither red nor running.
