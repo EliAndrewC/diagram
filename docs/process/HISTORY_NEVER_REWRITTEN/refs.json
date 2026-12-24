@@ -101,7 +101,9 @@
     ".claude/agents/verdict-apply.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/audits/citation-trials/522-T62.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
     "docs/process/worktrees/part-5.md",
@@ -111,6 +113,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+    "docs/records/review-ledger/2026-12-107.md",
     "rust/gate/crates/land_base/src/unfinished.rs",
     "rust/gate/crates/land_base/src/unfinished/tests.rs",
     "rust/gate/crates/land_carry/src/carry/tests/overlap.rs",
@@ -133,6 +137,10 @@
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/036-T281-T292.md"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
       "name": "178 T34"
     },
     {
@@ -150,6 +158,10 @@
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
       "name": "523 T20"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "523 T45"
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
@@ -187,6 +199,30 @@
     },
     {
       "file": ".claude/agents/verdict-apply.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HISTORY_NEVER_REWRITTEN.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HISTORY_NEVER_REWRITTEN.no_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {

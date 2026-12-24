@@ -34,17 +34,20 @@
 ## A standing rebase can be taken back (2026-11-26, 451 T292)
 
 - **Weighed**: the refusal of a landing over an unfinished rebase, which prints `git rebase --abort`, against this guard, which refused
-  that command.
-- **Taken**: `rebase_abort_passes`, for the abort alone, since it rewrites nothing; every other form stays refused.
+  that command. The plan review of T292 found it; its plan section records it (T292-D7,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/036-T281-T292.md`), and the task's line does not.
+- **Taken**: `rebase_abort_passes`, for the abort alone, for `why.md`'s reason.
 - **Reopens**: a landing's refusal that prints a command this guard refuses.
 
 ## Git read however it is spelled (2026-11-26 and 2026-11-27, 451 T295, T306, T453)
 
 - **Weighed**: which spellings of git to read: by its path, behind a backslash or a wrapper, run by `xargs`, in quotes, inside `sh -c`, or
   a name the shell builds.
-- **Taken**: `git_however_spelled`, through the one reader the tree guards share, a quoted `"git"` among them though no call in a week had
-  used it.
-- **Rejected**: reading a name the shell builds, accepted as a limit (T306).
+- **Taken**: `git_however_spelled`, through the one reader the tree guards share: a path, a leading backslash and a wrapper (T295), `xargs` as
+  one more wrapper (T306), and a quoted `"git"` (T453), though no call in a week had used the last.
+- **Rejected**: reading a name the shell builds (`$GIT`), accepted as a limit (T306), whose line records no reason.
+- **Rejected**: reading the string of `sh -c`, since one call in a week's 71,565 ran git that way, a probe under `/tmp`
+  (T453).
 - **Reopens**: a rewrite that reached a shared branch through a spelling the guard does not read.
 
 ## The conversion (2026-12-24, 522 T62)
@@ -59,3 +62,10 @@
 - **Measurements**: the guard's recorded firings
   - `measurements/results/2026-12-24T09-24-05Z/`: 9 refusals since 2026-11-26: 6 amends, 2 aborts of a rebase from before the
     abort was let through, 1 force push; 5 of the 9 were in throwaway repositories
+
+## Where the code and the text disagreed at the close-out (522 T62, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `REWRITE` in `repo_safety_hooks.rs` (523 T20): decided: "no rebase, `pull --rebase`, `merge --squash`, `commit --amend`". `FORCE` in `repo_safety_hooks.rs` (523 T45): decided: "No session rewrites git history or force-pushes". `at_pos` in `repo_safety_hooks.rs` (523 T45): decided: "No session rewrites git history or force-pushes". `sanitized` in `repo_safety_hooks.rs` (523 T45): decided: "No session rewrites git history or force-pushes".
+- **Taken**: the text stands, decided before the conversion ("no rebase, `pull --rebase`, `merge --squash`, `commit --amend`"; "No session rewrites git history or force-pushes"), and the code is to follow, filed as 523 T20, 523 T45.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by the short flag, or by a `-c` setting that turns on the rebase or stands before it; a wrong write passes, by a `+` refspec, a bundled `-f` or `--mirror` overwriting a remote branch; a wrong write passes, by standing after a backgrounded command on the same line; a wrong write passes, by quoting the flag or the subcommand.
+- **Reopens**: a GM ruling that a session may replay its own unpushed commits onto main when it pulls, the record of tested commits surviving the replay (523 T20); a GM ruling that a session may overwrite a remote branch by a `+` refspec or a mirror push, only the spelled-out force flags being barred (523 T45); the guard log shows harmless commands holding a lone `&` before the word git refused with no way on, while no rewrite was ever typed after one (523 T45); commit messages or search strings that merely name a rewrite are refused because their quoted words are read as git's own arguments (523 T45).

@@ -193,6 +193,35 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/close-out-runner.md::What you do NOT do#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "ce9a3ef68751963b",
+  "note": "forbids rewriting history",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/coverage-check.md::When to dispatch this agent#AGENT_WAVE_THROUGH_WORKFLOW": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->",
@@ -1957,6 +1986,35 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::What you do NOT do#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "55e223ce29770b18",
+  "note": "forbids rewriting history",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-cycle.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -2393,6 +2451,35 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/tier-cycle.md::What you do NOT do#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "cb071932d0a9a0f2",
+  "note": "forbids rewriting history",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/translation-check.md::(file)#CHECKS_DECIDE_THEN_FREEZE": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen -->",
@@ -2574,6 +2661,35 @@
   },
   "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/verdict-apply.md::What you do NOT do#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "e30d988a836aaf73",
+  "note": "forbids rewriting history",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
  "Makefile::.PHONY#BUILDER_BRIEF_FROM_TOOLING": {
@@ -8928,6 +9044,35 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused -->",
+  "code": "4887809e69c29952",
+  "note": "a rejected push takes another pull and push, never force",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
@@ -9171,6 +9316,64 @@
   "research": "94d63b22acbdda24",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-3.md::The tree rules in full#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused -->",
+  "code": "d229c1b55bea3473",
+  "note": "no force push",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-3.md::The tree rules in full#HISTORY_NEVER_REWRITTEN@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "d229c1b55bea3473",
+  "note": "names the same four rewrites and the guard",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-3.md::The tree rules in full#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
@@ -9205,6 +9408,35 @@
   },
   "research": "026929fb6d6dd9a7",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-5.md::The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "e058a56fb6bbeca8",
+  "note": "the same rule, kept as history",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-5.md::The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04#LANDING_ONLY_IN_LANE": {
@@ -11950,6 +12182,35 @@
   },
   "research": "80ee0b6ffa9a7f50",
   "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_base/src/unfinished.rs::standing#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes",
+  "code": "c6f4701a1675e2ba",
+  "note": "an unfinished rebase is given `rebase --abort`, never a continue",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_carry/src/carry/union.rs::tasks_union#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
@@ -24175,6 +24436,35 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task_brief/src/builder_brief.rs::block#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
+  "code": "f9f00c5f0ad88e8a",
+  "note": "the block's end says never rewrite history",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task_brief/src/builder_brief.rs::block#WHO_MAY_WRITE_WHERE": {
@@ -45034,6 +45324,180 @@
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::(file)#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.no_escape",
+  "code": "b90e1d956eecff19",
+  "note": "HOST_GIT_OK opens the mount rule alone",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::FORCE#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused",
+  "code": "e1d431e19b1f6565",
+  "note": "decided: \"No session rewrites git history or force-pushes\"; FORCE reads only `--force`, `--force-with-lease` and a lone `-f`, so `git push origin +main`, `git push -fu` and `git push --mirror` pass, and its second pattern refuses a harmless `git worktree remove --force <path holding the word push>`; fix: code; effect: a wrong write passes, by a `+` refspec, a bundled `-f` or `--mirror` overwriting a remote branch; reopens: a GM ruling that a session may overwrite a remote branch by a `+` refspec or a mirror push, only the spelled-out force flags being barred",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::REWRITE#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
+  "code": "102e58c089641087",
+  "note": "decided: \"no rebase, `pull --rebase`, `merge --squash`, `commit --amend`\"; `git pull -r`, `git -c pull.rebase=true pull` and `git -c <key>=<value> rebase` match no pattern, and the harmless `git pull --rebase=false` is refused; fix: code; effect: a wrong write passes, by the short flag, or by a `-c` setting that turns on the rebase or stands before it; reopens: a GM ruling that a session may replay its own unpushed commits onto main when it pulls, the record of tested commits surviving the replay",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::REWRITE#HISTORY_NEVER_REWRITTEN@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes",
+  "code": "102e58c089641087",
+  "note": "`rebase --abort` with nothing after it passes",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::at_pos#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled",
+  "code": "80a320a5c0613575",
+  "note": "decided: \"No session rewrites git history or force-pushes\"; POS starts a command at a line start, `;`, `|`, `&&` or `||` but not after a single `&`, so git in `sleep 1 & git rebase main` is not read, and why.md's \"Two spellings are not read\" does not list it; fix: code; effect: a wrong write passes, by standing after a backgrounded command on the same line; reopens: the guard log shows harmless commands holding a lone `&` before the word git refused with no way on, while no rewrite was ever typed after one",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::sanitized#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes",
+  "code": "59e32c0aab24b3be",
+  "note": "decided: \"No session rewrites git history or force-pushes\"; every quoted string but git's own name is blanked, so a quoted flag or subcommand of a real git command (`git push \"--force\"`, `git \"rebase\" main`) is lost, where mention_passes frees only a string that \"only names one of these commands\"; fix: code; effect: a wrong write passes, by quoting the flag or the subcommand; reopens: commit messages or search strings that merely name a rewrite are refused because their quoted words are read as git's own arguments",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature",
@@ -48857,6 +49321,35 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "a5103f06f823847f",
+  "note": "no rebase, squash, amend or force push",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->",
@@ -49178,6 +49671,35 @@
    }
   },
   "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Working in the tree#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "7fab33866529de92",
+  "note": "no rebase, amend, squash or force",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
@@ -51085,6 +51607,64 @@
   "research": "4eb15d29fc637d6b",
   "verdict": "IN-STEP"
  },
+ "scripts/pages/pull-queue.sh::GENERATED='(^|/)research/[^/]+\\.html$|(^|/)research/site/|(^|/)research/SOURCES\\.html$|(^|/)assets/glossary\\.(json|js)$|(^|/)research/assets/glossary'#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
+  "code": "ae19c2037b520738",
+  "note": "pulls with `--no-rebase`, a real merge",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "scripts/state-sync.sh::set -uo pipefail#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused",
+  "code": "e2a5aa9e8b9d922a",
+  "note": "a moved branch is fetched, merged and pushed on top, never forced",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  "scripts/sync-with-main.sh::ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die \"not inside a git checkout\"#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded",
@@ -51485,6 +52065,35 @@
   },
   "research": "1994beb36282b27b",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
+  "code": "8940f173ea3c83a1",
+  "note": "`pull --no-rebase`, then a plain push",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#LANDING_TAKES_FINISHED_WORK": {
@@ -51896,6 +52505,35 @@
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
+ "scripts/sync-with-main.sh::sync_in() { # [--hook]#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
+  "code": "15d7304696b3b619",
+  "note": "`pull --no-rebase` or `merge --no-edit",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
  "scripts/sync-with-main.sh::sync_in() { # [--hook]#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip",
@@ -52002,6 +52640,35 @@
   },
   "research": "026929fb6d6dd9a7",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/take-tip.sh::def take(root, tip):#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
+  "code": "67e6b0b1975946e5",
+  "note": "a two-parent merge, and its refusal names `pull --no-rebase",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
  }
 }
