@@ -21,3 +21,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T12 [perf] [kind: speed/tooling] [benefit: 82 min/day, tool-rebuilds measurement 2026-12-24] the kept tools are not rebuilt for a move that changes only comments and tests: the comment-only shortcut (scripts/hooks/lib/tool-source.sh, tool-refresh.sh) compares test files and the test-only crate held_git too, so 31 of 96 develop compiles in 36 hours, 123 minutes, gave the same program; compare what the binary compiles
       research: rendering
+- [ ] T13 [kind: structural/tooling] the drawing programs (l7r-mode-a, hamlet) are built once, for develop, and every tree runs that copy: scripts/gates/l7r-gate.sh builds them in whichever tree runs them, with no reason written, against the rule that tools are compiled in one place (RN-259); taken up when map work resumes
+      research: rendering
