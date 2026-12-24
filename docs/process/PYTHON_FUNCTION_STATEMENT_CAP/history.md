@@ -1,15 +1,39 @@
-# PYTHON_FUNCTION_STATEMENT_CAP: history
+## 2026-12-24: a retired decision keeps its rules as decided (523 T84)
 
-Append-only: one dated entry a change.
+- **Weighed**: the check these rules named is gone. Either the card says only that the decision is retired, or it keeps each rule as it
+  was decided, under the word that nothing fires. And whether the cap on a Rust function's length replaces this one.
+- **Taken**: the rules are kept: `statements_capped`, `suppression_reasoned` and `root_config_pinned` say what a check would hold if
+  Python came back. The Rust cap is not named as the replacement, since no decision owns it; giving it one is filed as 524 T34.
+- **Rejected**: the bare notice, which would lose the old decision's reach, its refused suppressions and its escape.
+- **Reopens**: a Python file is added under one of the five trees.
+- **Measurements**:
+  - `results/2026-12-24T15-04-19Z/` - whether the retirement holds: no Python file in the five trees and no check script; the path table in
+    `rust/gate/crates/tree/src/checks.rs` still names the check, an arm nothing runs, its removal filed as 524 T35.
 
-## 2026-12-07
+## 2026-11-10: retired with the Python checks (449 T78)
 
-Made by feature 481 T12 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/06-guard-table.md` at 4a1c5b85e1, its relative links rewritten for this directory: the row opening "a function past **100 statements** (ruff's count, `PLR0915`)" (line 8). Cited by no file (plan D12's exception, class (a): its guard's files are gone and its check has no successor).
+- **Weighed**: which static checks go with the Python: those whose only subject is Python source, or none until the last Python file has
+  gone (449 FR-001b, 449 T78's plan section).
+- **Taken**: those whose only subject is Python go at once, this one among them (commit ad8097a50b), by the GM's words in 449 FR-001b. All
+  three rules stopped firing with it.
+- **Rejected**: keeping it until the last file was ported: the Python was no longer being changed, except to be deleted.
+- **Reopens**: a Python file is added under one of the five trees.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-10-10: the reach of the cap and its one escape (370 T03)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 19 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-19: sorted: "the gate" names no file; the checks it states.
+- **Weighed**: whether the cap stops at the folders the lint reads, and whether any suppression of the rule passes (370 D2, D3).
+- **Taken**: it is held over all five trees, at the gate and at every push, by one script that prints both ways out
+  (`statements_capped`), reading the root settings alone (`root_config_pinned`); a suppression passes only with its reason
+  (`suppression_reasoned`).
+- **Rejected**: leaving `pool/` and `tests/hooks/` out, on the belief that they were frozen: only the old hand-drawn pool is. Turning on
+  the lint's general rule against bare suppressions (`PGH004`): it reaches past the function cap, which is all that was asked.
+- **Reopens**: a kept-whole function has a sound reason that the escape cannot carry.
 
-| guard | what it does | escape |
-|---|---|---|
-| the gate | the PREFLIGHT first (`make preflight`: the derived files, the record, its pointers, `make quick`, the changed engine lines a quick test runs; feature 375), the 100% floor, the 1,000-line bar, the 100-statement function cap (`check-function-cap.py`, first in `static` and `quick` and at the push - feature 370), `ratchet.py` (a target that gets slower fails), `rust/gate/crates/checks/src/checks/documents/agent_models.rs` (the pinned tiers, and `omitClaudeMd` on every agent file but the one the test names) | `FILE_SIZE_OK` in the file, `PREFLIGHT_OK`; no green when the tree moved during the run |
+## 2026-10-10: 100 statements (370 T02)
+
+- **Weighed**: the number, 50 or 100, and the unit, statements, lines or expressions (370 research R1, R2 and R3).
+- **Taken**: 100 of ruff's statements, for `why.md`'s reasons under `statements_capped`; the GM's words are in feature 370's
+  `request.md`. Twelve functions were over it.
+- **Rejected**: 50: 61 functions were over it, and as the default, written into every generated settings file, its 638 repositories are in
+  many cases a template copied and not a choice. Expressions: the count is inflated by every attribute and name.
+- **Reopens**: the GM reconsiders the number; the survey's table stands in 370 research R1.

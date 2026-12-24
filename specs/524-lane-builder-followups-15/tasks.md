@@ -54,3 +54,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T30 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T82, the conversion of `PORT_DEFERRED_REVIEWS_RECORDED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T34 [kind: local/tooling] the cap on a Rust function's length (100 lines; the GM 2026-10-10, feature 370) is held by no process decision: rust/gate/crates/rustc/src/rustc/fn_length.rs, the workspace's lint table and docs/guidance/engine/rust-code.md (Functions) carry it, while PYTHON_FUNCTION_STATEMENT_CAP, its Python form, is retired; place it by docs/process/placement-checklist.md and cite its sites
+      research: rendering
+- [ ] T35 [kind: local/tooling] the duplicate-defs and function-cap arms of reads() in rust/gate/crates/tree/src/checks.rs (lines 116-131) read Python that is gone and only the crate's own tests ask for them (checks/tests.rs, 7 places): take both arms out and move those tests to a live check's name
+      research: rendering
+- [ ] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T84, the conversion of `PYTHON_FUNCTION_STATEMENT_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
