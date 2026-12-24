@@ -27170,5 +27170,12 @@
    "shell lime",
    "stone lime"
   ]
+ },
+ "trivet": {
+  "def": "An iron stand, often on three legs, set over the coals of a brazier to hold a kettle or pot.",
+  "variants": [
+   "trivet",
+   "trivets"
+  ]
  }
 }

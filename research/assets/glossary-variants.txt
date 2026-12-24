@@ -6711,6 +6711,8 @@ trifoliate orange	trifoliate orange
 trifoliate oranges	trifoliate orange
 trigram	eight trigrams
 trigrams	eight trigrams
+trivet	trivet
+trivets	trivet
 troy ounce	troy ounce
 troy ounces	troy ounce
 troy oz	troy ounce
