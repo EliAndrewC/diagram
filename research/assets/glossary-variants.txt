@@ -597,6 +597,7 @@ burial societies	burial society
 burial society	burial society
 burn lime	lime burner
 burning lime	lime burner
+burnt lime	lime
 bursaries	rent bursary
 bursary	rent bursary
 burthen	burthen
@@ -3721,6 +3722,7 @@ lighters	lighters
 lijia	lijia
 lijin	lijin
 likin	likin
+lime	lime
 lime burner	lime burner
 lime burners	lime burner
 limner	limner
@@ -3848,6 +3850,7 @@ lumen	lumen
 lumen-hour	lumen-hour
 lumen-hours	lumen-hour
 lumens	lumen-hour
+lump lime	lime
 lump sugar	loaf sugar
 lump village	kaison
 lump villages	kaison
@@ -4868,6 +4871,7 @@ postilions	postillion
 postillion	postillion
 postillions	postillion
 pound troy	troy pound
+powdered lime	lime
 poyang	Lake Poyang
 ppp	PPP
 ppps	PPP
@@ -5654,6 +5658,7 @@ shekel	shekel
 shekels	shekel
 shell keep	shell keep
 shell keeps	shell keep
+shell lime	lime
 shell white	shell white
 shell-bent nail	shell-bent nail
 shell-bent nails	shell-bent nail
@@ -6070,6 +6075,7 @@ stone fish weir	fish weir
 stone fish weirs	fish weir
 stone lantern	stone lantern
 stone lanterns	stone lantern
+stone lime	lime
 stone pitching	stone pitching
 stone weir	fish weir
 stone weirs	fish weir

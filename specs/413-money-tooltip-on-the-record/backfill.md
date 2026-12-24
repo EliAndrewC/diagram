@@ -112,3 +112,6 @@ money-candidates` reads every part.
 - 0551-what-did-a-marriage-go-between-get.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0552-what-did-a-broker-take-for-placing-a-servant | * | feature 521: wages restated from 0250 and 0275, the wage that the marked 750 mon is taken from, the legal rate and the fees of Morioka in 1680 and dollars at Suzhou in 1896, both outside every era; the sums of 1842 and 1692 are marked
 - 0552-what-did-a-broker-take-for-placing-a-servant.notes | * | feature 521: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0576-what-did-lime-cost-in-china-and-how-much-went-into-a-wall.notes | * | feature 512: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0576-what-did-lime-cost-in-china-and-how-much-went-into-a-wall | 75 cash | feature 512: a laborer's day in the table's wage column, where the prices beside it are the marked amounts
+- 0579-what-did-lamp-oil-cost-in-china.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment

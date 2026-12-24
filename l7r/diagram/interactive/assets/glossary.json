@@ -27159,5 +27159,16 @@
   "variants": [
    "stipend rice"
   ]
+ },
+ "lime": {
+  "def": "Stone or oyster shell burned in a kiln, sold in lumps or as powder. Sifted and mixed with water it binds bricks and stone; mixed with paper or other fiber it makes plaster and whitens walls.",
+  "variants": [
+   "lime",
+   "lump lime",
+   "powdered lime",
+   "burnt lime",
+   "shell lime",
+   "stone lime"
+  ]
  }
 }
