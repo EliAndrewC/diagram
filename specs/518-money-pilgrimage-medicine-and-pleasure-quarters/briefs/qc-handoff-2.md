@@ -51,7 +51,7 @@ Run on the evening of 2026-12-23. No earlier session had begun it: the tree held
 ### S6: canon beside the history (never in a fragment)
 
 - Q3: estimate E0427, "buying out a middle-ranked courtesan's contract", 5,000-30,000 sen, "her remaining debt and the house's profit". At `wage-unskilled-year`, 3,120 sen, that is 1.6 to 9.6 laborer-years. The lowest Yoshiwara buy-out found, 40 ryo, is about 13 (some 40,000 sen); 110 ryo is 31 years, or 10 at the tobi's wage; the named courtesans' 350 to 500 are 38 to 141, or 46. History stands ABOVE the estimate's top. Only the post-town woman's last weeks (1.1 years, some 3,500 sen) are under its floor. No source names a middle rank.
-- Q4: estimate E0428, "the price paid to a poor family for a daughter's ten-year indenture", 1,500-6,000 sen, "a few ryo, an advance against her labor": 120 to 480 laborer-days. Two contracts fall in or near it: 3½ ryo for thirteen years (280 days) and 8 for fifteen (543 days, or 181). The rest stand above it: 8 ryo for four years 557 days, 13 for six 1,045, 18 for four 1,254, 45 for under seven 3,135, 126 for ten 8,848. A usual post-town bond paid 140 to 470 days for each YEAR.
+- Q4: estimate E0428, "the price paid to a poor family for a daughter's ten-year indenture", 1,500-6,000 sen, "a few ryo, an advance against her labor": 120 to 480 laborer-days. Two contracts fall in or near it: 3½ ryo for thirteen years (280 days) and 8 for fifteen (543 days, or 181). The rest stand above it: 8 ryo for four years 557 days, 13 for six 1,045, 18 for four 1,254, 45 for under seven 3,135, 126 for nine 8,848. A usual post-town bond paid 140 to 470 days for each YEAR.
 - The setting: `budgets.md` l. 261, 262, 306 and 307 count indentured servants of samurai and merchant households, none a brothel's. No contradiction.
 
 ### S6: search hits sorted
@@ -72,9 +72,20 @@ Run on the evening of 2026-12-23. No earlier session had begun it: the tree held
 - The *Umemotoki* PDF's text layer runs its columns out of order. S6 read every passage on the page image but those of p. 2.
 - Three Ming stories, not two: 160 taels in the tenth tale of the Gutenberg text.
 
+### S6: checks run and owed
+
+- Run: source-reader on every sourced note of 0546 and 0547 (three readers, bundles `/tmp/l7r-check/518c-0546-source-reader` and `518c-0547-source-reader`, replies in `/tmp/claude-518c/s6/replies.md`): 69 notes, 68 READ, 1 CONTRADICTED (the diary with the 7 ryo is Kohina's, not Sakuragi's as the pass has it); 52 edits applied in one call. S6 then wrote or changed by hand, from the page images it had read: note `kagai-3000` of 0546 (no reader has seen it), a clause each in `usugumo-deed` and `shikido-debts`, and one sentence on *mizukin* in 0547.
+- OWED: quote-check, translation-check, record-format and intro-check on both questions; source-applicability on the ten new write-ups and on the four this session widened (`edo-kagai-enkakushi-987826`, `koji-ruien-yujo-897840`, `kanbayashi-1927-kakuresato`, `jingu-qiguan-pg24230`); on 0530, only what its new link re-owes.
+- `make quote-verbatim` not run. Every NDL note is a scan and will stand NOT-CHECKED.
+- New keys, ten: `taisha-shirabegaki-2572602`, `yoshiwara-kosho-2589614`, `yokohama-fuzoku-1213723`, `okinagusa-772579`, `bakhvalova-2024-kinu`, `shenbao-1887-11-11`, `nakayama-aiyoku-1460486`, `umemotoki-yokoyama-2016`, `hodogaya-kyodoshi-1258019`, `tokugawa-kinreiko-787015`. No new glossary term.
+
 ### S6: scans, for the checks
 
 Every NDL note, and the *Umemotoki*'s, stands on a page image: `/tmp/claude-518c/s6/byk/<key>/`, each file named by pid and frame, R the right-hand page and L the left. Archive copies: the rows of `research/archive/` made on 2026-12-24 (UTC), found with `make archive-find KEY=<key>`. Texts of the Gutenberg stories, the Shenbao item and Bakhvalova: `/tmp/l7r-check/518c-texts/`.
+
+### S6: archive searches
+
+- The hold came off while S6 worked. KEY=518c-3 was started once, about 11:33 PM Eastern on 2026-12-23, and the memory guard killed it; 518c-4 stood behind it in the same command and never ran. The coordinating session then asked for no search before 1:05 AM Eastern on 2026-12-24.
 
 ### IMPLEMENTATION-CHECK LINES: (S6)
 
