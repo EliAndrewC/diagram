@@ -1,10 +1,11 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::pick::{pick, Lines, Picked};
-use super::onto;
+use super::{onto, store};
+use crate::held::begun;
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 [kind: docs/tooling] two\n      research: rendering\n- [ ] T03 three\n";
 const PLAN: &str = "# Plan\n\nhead\n\n### T01 (one)\n\nfirst\n\n### T02 (two)\n\nstub\n";
@@ -29,7 +30,7 @@ fn task(id: &str, fields: &str, text: &str) -> String {
 
 // A repository whose base has feature 498, open, and 312, closed, in the old layout.
 fn world(tag: &str) -> (TempDir, PathBuf, String) {
-    let dir = repo(tag);
+    let dir = begun(tag);
     let root = dir.path().to_path_buf();
     let base = commit(
         &root,
@@ -48,7 +49,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, String) {
 // The move, by hand: T01 becomes a standalone task, T02 and T03 files of their own.
 fn moved(root: &Path, base: &str) -> String {
     git(root, &["checkout", "-q", "--detach", base]);
-    git(root, &["rm", "-qr", "specs"]);
+    git(root, &["rm", "-rq", "specs"]);
     let two = task(
         "F498.T02",
         "title: two\ntype: chore\nkind: docs/tooling\nresearch: rendering",
@@ -97,8 +98,8 @@ fn carried(root: &Path, base: &str, work: &[(&str, &str)]) -> String {
     let tip = moved(root, base);
     let picked = pick(root, &sha, Lines::Dropped).unwrap();
     assert!(matches!(picked, Picked::Done { .. }));
-    let flat = git(root, &["ls-tree", "-d", "--name-only", "HEAD", "specs/"]);
-    assert_eq!(flat, "specs/closed\nspecs/open", "a path in the old layout");
+    let flat = git(root, &["ls-tree", "--name-only", "HEAD", "specs/"]);
+    assert_eq!(flat, "specs/closed\nspecs/open\nspecs/task-map.tsv");
     assert_eq!(git(root, &["log", "-1", "--format=%s"]), "the work");
     git(
         root,
@@ -126,7 +127,7 @@ fn a_tip_without_the_move_or_work_cut_after_it_is_picked_as_it_is() {
     assert_ne!(laid, sha);
     assert_eq!(onto(&root, &sha, "HEAD").unwrap(), laid);
     assert_eq!(onto(&root, &laid, "HEAD").unwrap(), laid);
-    let said = |c: &str| git(&root, &["show", "-s", "--format=%an %ae %at %cn %ct %B", c]);
+    let said = |c: &str| git(&root, &["show", "-s", "--format=%an %at %ct %B", c]);
     assert_eq!(said(&laid), said(&sha));
 }
 
@@ -404,11 +405,24 @@ fn two_features_of_one_number_keep_their_names_and_a_line_the_move_left_stays() 
 #[test]
 fn a_git_that_fails_is_said() {
     let (_dir, root, base) = world("relaid-git");
-    let store = super::store::Store::new(&root);
+    let store = store::Store::new(&root);
     let err = store
         .line(&["rev-parse", "--verify", "no-such"])
         .unwrap_err();
     let want = "git rev-parse --verify no-such failed: ";
     assert!(err.starts_with(want), "{err}");
     assert_eq!(store.text(&base, "none"), None);
+}
+
+// Would catch: an author, a time, an encoding or a message lost, or a signature kept that no longer signs the commit.
+#[test]
+fn a_commit_written_again_keeps_all_but_its_tree_its_parent_and_its_signature() {
+    let head = b"tree 1\nparent 2\nauthor A <a@b> 5 +0100\ncommitter C <c@d> 6 +0000\n";
+    let rest = b"encoding ISO-8859-1\ngpgsig -----BEGIN\n author x\n -----END\n\nun \xe9t\xe9\n\nauthor y\n";
+    let raw = [&head[..], rest].concat();
+    let kept = b"tree 8\nparent 9\nauthor A <a@b> 5 +0100\ncommitter C <c@d> 6 +0000\nencoding ISO-8859-1\n\n";
+    let own = [&kept[..], b"un \xe9t\xe9\n\nauthor y\n"].concat();
+    assert_eq!(store::again(&raw, "8", "9", None), own);
+    let given = [&kept[..], b"why\n"].concat();
+    assert_eq!(store::again(&raw, "8", "9", Some("why\n")), given);
 }

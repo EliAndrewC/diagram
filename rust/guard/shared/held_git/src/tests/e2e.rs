@@ -11,6 +11,7 @@ mod carries;
 mod picks;
 mod pool;
 mod remotes;
+mod store;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.
 enum Step {

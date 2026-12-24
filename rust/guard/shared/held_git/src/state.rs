@@ -46,6 +46,10 @@ pub(super) struct Repo {
     pub moved: BTreeMap<String, u64>,
     // the trees `write-tree` and `merge-tree` wrote, each by its id
     pub written: BTreeMap<String, Arc<Tree>>,
+    // the files `hash-object -w` wrote, each by its id
+    pub files: BTreeMap<String, String>,
+    // each index of a command's own (`GIT_INDEX_FILE`) that a `read-tree` filled, by its path
+    pub aside: BTreeMap<String, Tree>,
     pub config: BTreeMap<String, String>,
     // whether the refs and HEAD are written in the git directory too (`mirrored`)
     pub mirrored: bool,
@@ -432,6 +436,8 @@ impl Repo {
             index: Tree::new(),
             stages: BTreeMap::new(),
             written: BTreeMap::new(),
+            files: BTreeMap::new(),
+            aside: BTreeMap::new(),
             config: BTreeMap::new(),
             mirrored: false,
             failing: Vec::new(),

@@ -774,6 +774,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T96 (the carry's tests of a commit cut before the features moved)": {
+   "sha256": "8076251a77240bf84ef6d65a854a0f1668d888ef20ce2c8df7cd27ea7b83b39e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "b0cd72fa310c51e0b6443df1e8a7a7e792ac5cf4d2081f2ae755184ab1c21b22",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "94a04fa3e6d64d2ff757efd2d46d567a0215dfeb10fee5281a1fdad99af9684f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5423,6 +5441,65 @@
      "why": "The GM's stopping point rests on measurements, and the saving comes from work removed, not moved."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T96 (the carry's tests of a commit cut before the features moved)",
+    "### T96 Approach (checklist part A)",
+    "### T96 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "product-seam",
+     "summary": "l7r_base::spawn gains fed_bytes; the relaid store asks through it and output, same commands in the same order, its stdin file gone; the commit text is written by a function of values",
+     "class": "within",
+     "why": "FR-001 asks that a module's decisions be made on a description of the state with no git subprocess in its unit tests; FR-004 asks that behavior stay unchanged, and the same commands are run."
+    },
+    {
+     "id": "held-object-store",
+     "summary": "held_git gains the object store and scratch-index answers the store's commands need, rather than the store being given its answers directly",
+     "class": "within",
+     "why": "One of the two routes the task line offers; it makes the slow tests start no git, which is the GM's 'fixing anything over 100ms and probably anything over 10ms'."
+    },
+    {
+     "id": "read-tree-without-own-index",
+     "summary": "A read-tree that names no index of its own still goes to the real git, as today; anything else not held stops the test",
+     "class": "within",
+     "why": "It leaves today's behavior for commands the relaid store does not issue. The exit still requires that the relaid tests start no git, so nothing asked of this module is carved out; other modules are begun in turn (FR-005)."
+    },
+    {
+     "id": "other-sites-named",
+     "summary": "Other sites of spawn::spawn and read-tree are searched for and named in the report; task_tree's pin.rs is answered by the same change where its test holds a repository in memory",
+     "class": "within",
+     "why": "The GM wants slow tests beyond any top-N fixed too, and FR-005 begins modules one at a time; naming the others keeps them visible and does not declare them exempt."
+    },
+    {
+     "id": "tests-kept-two-reworded",
+     "summary": "No test is removed; the specs/ listing is asked without -d, and the author's email and committer's name are checked on the commit's text by the new test of values",
+     "class": "within",
+     "why": "FR-004 asks that each moved check be named against the test that now makes it, and the section does so. The listing without -d shows files as well as directories, so it checks no less."
+    },
+    {
+     "id": "e2e-against-real-git",
+     "summary": "The new answers are held to the real git's by one script in held_git's tests/e2e; no real-git test is kept in relaid",
+     "class": "within",
+     "why": "FR-003 sets a maximum of kept real-git tests, not a minimum, and the in-memory answers are still checked against real git."
+    },
+    {
+     "id": "time-exit",
+     "summary": "Green when the relaid tests start no git and each is under the upper bar at its least pass; each still over the lower bar is listed in kept-slow/T96.tsv with why",
+     "class": "within",
+     "why": "The GM's words are 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'; the upper bar is binding and the lower is answered with a reason per test. The least pass is a way of measuring on a shared host."
+    },
+    {
+     "id": "red-exit",
+     "summary": "On failure the result is recorded and the task set down, and a claim that it cannot be done is ruled through arbiter-ask",
+     "class": "within",
+     "why": "It does not let the session drop the work on its own word."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7262,6 +7339,62 @@
      "summary": "Done is measured by the census's scripts before and after, side by side; no test is moved to a later tier.",
      "class": "within",
      "why": "The GM's stopping point rests on measurements, and the saving comes from work removed, not moved."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T96": {
+   "section_sha256": "0bb0333d1d3f0472470c76c0016ee926fcacd427938dcfee76ec2d11c914b315",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "product-seam",
+     "summary": "l7r_base::spawn gains fed_bytes; the relaid store asks through it and output, same commands in the same order, its stdin file gone; the commit text is written by a function of values",
+     "class": "within",
+     "why": "FR-001 asks that a module's decisions be made on a description of the state with no git subprocess in its unit tests; FR-004 asks that behavior stay unchanged, and the same commands are run."
+    },
+    {
+     "id": "held-object-store",
+     "summary": "held_git gains the object store and scratch-index answers the store's commands need, rather than the store being given its answers directly",
+     "class": "within",
+     "why": "One of the two routes the task line offers; it makes the slow tests start no git, which is the GM's 'fixing anything over 100ms and probably anything over 10ms'."
+    },
+    {
+     "id": "read-tree-without-own-index",
+     "summary": "A read-tree that names no index of its own still goes to the real git, as today; anything else not held stops the test",
+     "class": "within",
+     "why": "It leaves today's behavior for commands the relaid store does not issue. The exit still requires that the relaid tests start no git, so nothing asked of this module is carved out; other modules are begun in turn (FR-005)."
+    },
+    {
+     "id": "other-sites-named",
+     "summary": "Other sites of spawn::spawn and read-tree are searched for and named in the report; task_tree's pin.rs is answered by the same change where its test holds a repository in memory",
+     "class": "within",
+     "why": "The GM wants slow tests beyond any top-N fixed too, and FR-005 begins modules one at a time; naming the others keeps them visible and does not declare them exempt."
+    },
+    {
+     "id": "tests-kept-two-reworded",
+     "summary": "No test is removed; the specs/ listing is asked without -d, and the author's email and committer's name are checked on the commit's text by the new test of values",
+     "class": "within",
+     "why": "FR-004 asks that each moved check be named against the test that now makes it, and the section does so. The listing without -d shows files as well as directories, so it checks no less."
+    },
+    {
+     "id": "e2e-against-real-git",
+     "summary": "The new answers are held to the real git's by one script in held_git's tests/e2e; no real-git test is kept in relaid",
+     "class": "within",
+     "why": "FR-003 sets a maximum of kept real-git tests, not a minimum, and the in-memory answers are still checked against real git."
+    },
+    {
+     "id": "time-exit",
+     "summary": "Green when the relaid tests start no git and each is under the upper bar at its least pass; each still over the lower bar is listed in kept-slow/T96.tsv with why",
+     "class": "within",
+     "why": "The GM's words are 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'; the upper bar is binding and the lower is answered with a reason per test. The least pass is a way of measuring on a shared host."
+    },
+    {
+     "id": "red-exit",
+     "summary": "On failure the result is recorded and the task set down, and a claim that it cannot be done is ruled through arbiter-ask",
+     "class": "within",
+     "why": "It does not let the session drop the work on its own word."
     }
    ],
    "verdict": "CLEAR"

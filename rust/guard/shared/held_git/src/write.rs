@@ -4,7 +4,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use super::read::{blob_id, id_of, tree_id};
+use super::read::{blob_id, id_of};
 use super::state::{changes, under, Commit, Repo, Tree, Words};
 use super::{dates, fails, refused, said};
 use crate::Said;
@@ -205,10 +205,7 @@ impl Repo {
         if !self.stages.is_empty() {
             return refused(128, "fatal: git-write-tree: error building trees");
         }
-        let id = tree_id(&self.index);
-        self.written
-            .insert(id.clone(), Arc::new(self.index.clone()));
-        said(id)
+        self.kept(self.index.clone())
     }
 
     pub fn move_head(&mut self, id: String) {
