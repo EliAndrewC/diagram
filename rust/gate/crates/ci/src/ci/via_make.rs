@@ -128,6 +128,7 @@ pub fn compute(procs: &dyn Procs, repo: &Path) -> (bool, &'static str) {
     }
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // The refusal for `operation`, or None under this project's make; a refusal that does not say what to run instead is a bug.
 pub fn refusal(procs: &dyn Procs, repo: &Path, operation: &str, target: &str) -> Option<String> {
     let (ok, why) = compute(procs, repo);

@@ -1,0 +1,15 @@
+Every engine run, check and tool is started through its make target
+
+- `run_by_target`: an operation is started by its `make` target, never by its entry point, a bare cargo or a binary. A command that
+  goes round the target is refused before it runs, and the refusal names what to run instead.
+- `entry_point_rewritten`: `python3 -m l7r.diagram.<module>` becomes the target whose one-line recipe wraps it, and the session is
+  told; one no target wraps, or whose arguments the recipe cannot carry, is refused, the first naming what is wrapped.
+- `cargo_refused`: a bare `cargo` build, test, run, clippy, check, fmt, llvm-cov, bench or nextest, and a bare `rustfmt`.
+- `binary_refused`: a Rust binary of the project run by its path, or by a name bound to it. The wrapper scripts pass.
+- `makefile_own`: `make -f`, `--file` or `--makefile`. `make -C <directory>` passes.
+- `prompt_answered`: `REF_OK=`, `REF_WHY=` or `GATE_OK=` given with a make call. Run the target without it and answer its prompt.
+- `variable_once`: one variable set twice in one make call. Give one quoted list, `Q="<a> <b>"`, or one call a value.
+- `mention_passes`: a command that only names one of these, in a quoted string, a heredoc or an argument, is no run.
+- `run_under_make`: an operation itself refuses, exit 2, when no make of this repository stands above it in the process tree.
+- `fault_escaped`: `GUARD_EDIT_OK: <reason>` in the command passes a refusal that fired on correct work, and is logged.
+- `shell_guard_write`: a guard file written from a shell is `GUARD_EDIT_STATES_REASON`'s; the same guard refuses it.

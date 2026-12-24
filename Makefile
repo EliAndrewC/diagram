@@ -1793,6 +1793,7 @@ closing-checks:  ## [tests] make static, make hooks-test and make quick at once,
 	$(DISK_FLOOR)
 	@CLOSING_TASK="$(T)" CLOSING_FEATURE="$(F)" "$$(git rev-parse --show-toplevel)/scripts/gates/closing-checks.sh"
 
+# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered
 bypass-audit:    ## [project] every escape token taken, with the reason its user gave   (the FULL prompt reads this)
 	@why="$$REF_WHY"; \
 	if [ -n "$$why" ] && [ ! -t 0 ]; then \

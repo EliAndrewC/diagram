@@ -1,4 +1,4 @@
-// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target
 // PROCESS: WHO_MAY_WRITE_WHERE.make_only
 // `make-only-hooks`: every operation goes through its make target, so an expensive run can first ask whether a cheaper one would do.
 // An engine entry point, a bare cargo or rustfmt, a Rust binary of ours run directly, a foreign makefile, a variable set twice in one
@@ -224,6 +224,7 @@ fn write_via_name(raw: &str) -> bool {
         })
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.variable_once
 // The variable one make invocation assigns twice, else "".
 fn doubled_var(clean: &str) -> String {
     for m in MAKE_ARGS.captures_iter(clean).map_while(Result::ok) {
@@ -286,8 +287,8 @@ pub(crate) fn classify(cmd: &str) -> String {
     classify_at(cmd, "/")
 }
 
-// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write
 // What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through the command's
 // own `cd`s - judged by the one guard file list (`guard_file_hooks::held`): None where the shell writes a guard file, else the Python
 // programs the walk (`targets`) read, each marked where the guard files it names all land in scratch. The Python patterns skip a marked
@@ -476,21 +477,25 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     if cmd.is_empty() {
         return "ok".to_owned();
     }
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped
     if used(cmd, "GUARD_EDIT_OK") {
         return "guard-edit-ok".to_owned();
     }
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.mention_passes
     let bare = strip_heredocs(cmd);
     let clean = strip_quotes(&bare);
     // each pattern below is compiled only for a command holding what it must name: compiling them all took 11 ms of every `make` call
     let names_a_file = cmd.split_whitespace().any(|w| {
         w == "-f" || w.starts_with("-f=") || w.starts_with("--file") || w.starts_with("--makefile")
     });
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own
     if cmd.contains("make") && names_a_file && hit(&FOREIGN, &clean) {
         return "foreign-makefile".to_owned();
     }
     if cmd.contains("l7r") && hit(&ENTRY_MODULE, &clean) {
         return "engine-entry-point".to_owned();
     }
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused
     if cmd.contains("cargo") && hit(&CARGO, &clean) {
         return "bare-cargo".to_owned();
     }
@@ -498,6 +503,7 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     if cmd.contains("rustfmt") && hit(&RUSTFMT, &RUSTFMT_INFO.replace_all(&clean, " ")) {
         return "bare-rustfmt".to_owned();
     }
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
     if (cmd.contains("l7r-") || cmd.contains("hamlet"))
         && (hit(&BINARY, &clean) || bound_run(&clean, &bare))
@@ -510,6 +516,7 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
             return format!("make-dup-var:{name}");
         }
     }
+    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered
     if (cmd.contains("REF_") || cmd.contains("GATE_OK"))
         && hit(&OVERRIDE, &clean)
         && (hit(&AT_MAKE, &clean) || hit(&AT_OVERRIDE, &clean))
@@ -828,6 +835,7 @@ fn makefile_for(cwd: &str, tree: &Path) -> String {
     std::fs::read_to_string(found.unwrap_or_else(|| tree.join("Makefile"))).unwrap_or_default()
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten
 // The make target an engine entry point becomes, or why not.
 pub fn wrapped(cmd: &str, makefile: &str) -> Result<String, String> {
     let view = masked(cmd);
@@ -955,8 +963,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             Err(why) => refuse(&verdict, &format!("an engine entry point run outside make - {why}."), "make <target>   (make help lists the operations)"),
         },
         "inline-override" => refuse(&verdict, "an override supplied on the command line, which skips the prompt whose default answer is CANCEL. That prompt is the whole mechanism: it exists to be answered, not pre-empted.", "make <target>   without the override, and answer the prompt if it appears"),
-        // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
         // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+        // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write
         // This text gives the escape itself, as a trailing comment, so it takes no "If this fired" line from `block`, which would give it
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {

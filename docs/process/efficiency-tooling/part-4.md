@@ -39,6 +39,7 @@ definition.
 The machinery in one picture, with the GM's rulings and the measurements: `docs/process/efficiency-tooling.md`.
 
 <!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->
+<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - Everything runs through `make`; the hooks refuse or rewrite anything else. The ladder in the skill:
   `make quick` while iterating (testmon selects by change; `ALL=1` runs every quick test), `make done`
   once at the end (the whole gate: lint, the static checks, the pool roll, 100% coverage - but `docs/settings/coverage-exempt.json`, feature 448 - over the

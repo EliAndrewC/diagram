@@ -67,3 +67,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T42 [kind: docs/tooling] both links on every download-list entry (drafts() in rust/gate/crates/downloads/src/record/downloads/add.rs; 242 D6) has no rule on any process card: find the card that owns it, or give it its own (519 T92's report, 2026-12-24)
       research: rendering
+- [ ] T33 [detection] [bugfix] [kind: local/tooling] the make-only guard lets the gate's area programs run outside make: BINARIES in rust/guard/command_rules/src/guards/make_only_hooks.rs names l7r-gate alone, so l7r-gate-checks, -land, -lane, -measure, -rest, -reviews, -task (499 T38) and l7r-pool pass where l7r-gate is refused (probed 2026-12-24: /x/tool/l7r-gate-land and /x/tool/l7r-pool let through; found by 519 T93, EVERYTHING_RUNS_THROUGH_MAKE.binary_refused)
+      research: rendering
+- [ ] T34 [bugfix] [kind: local/tooling] only ci-status and the switches ask whether they run under this project's make: rust/gate/crates/ci/src/ci/via_make.rs is called by gated.rs and switches.rs alone, where EVERYTHING_RUNS_THROUGH_MAKE.run_under_make holds every operation (127 FR-002); the gate's other verbs run bare through scripts/gates/l7r-gate.sh, and docs/process/efficiency-tooling/part-3.md still says the engine refuses in-process calls (found by 519 T93)
+      research: rendering
+- [ ] T44 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T93, the conversion of `EVERYTHING_RUNS_THROUGH_MAKE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
