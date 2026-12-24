@@ -62,3 +62,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T75 [blocking] [bugfix] [kind: local/tooling] a check round trips the round arbiter once, not once a footnote: hold (rust/guard/shared/check_rounds/src/checks/fixloop.rs) lists every flagged footnote of the unit and round in one trigger, and one ruling clears them all (the round arbiter's own fix, round:quote-check|q:0486@4, specs/514-money-debt-and-clothing-care/arbiter.jsonl). Until it is recorded as filed, make tick refuses every task of feature 514: T04, T06 and T09, done and on staging on 2026-12-24, stand unticked
       research: rendering
+- [ ] T80 [bugfix] [kind: local/tooling] a builder the runner resumes counts against the builder count: at 20:42:39 UTC on 2026-12-24 491 T68's builder ended without a report, the runner briefed it again in b7 and in the same pass handed 491 T70 out in b3, so nine ran beside a count of eight until one ended (the watchdog, 18 minutes later). The pass takes a resume's place off the free places before it hands out a new task, by one test
+      research: rendering
