@@ -145,12 +145,12 @@ fn write_grandfathered(tools: &Tools, specs: &Path) -> Result<usize, String> {
 }
 
 // The range `--push` asks: the one named; else at a hand-in the base it names (`l7r_gate_core::delta_base`), whose diff is the
-// working tree's, since the work applied on that base is not committed yet; else `origin/main...HEAD`.
+// working tree's, since the work applied on that base is not committed yet; else the branch work is compared with, to HEAD.
 fn push_range(args: &[String], root: &Path) -> String {
     args.get(1)
         .cloned()
         .or_else(|| l7r_gate_core::delta_base::named(root))
-        .unwrap_or_else(|| "origin/main...HEAD".to_owned())
+        .unwrap_or_else(|| l7r_gate_core::delta_base::range(root))
 }
 
 // What the command prints and its exit, or the error it ended in.

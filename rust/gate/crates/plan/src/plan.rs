@@ -767,9 +767,12 @@ fn answer(
         },
         ("push", 1 | 2) => {
             // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
-            let range = words.get(1).map_or("origin/main...HEAD", String::as_str);
+            let range = words
+                .get(1)
+                .cloned()
+                .unwrap_or_else(|| l7r_gate_core::delta_base::range(root));
             // The builder's plan reviews, or past its tier the tier's review and the procedure close-outs.
-            let found = procedure::push_rows(root, range);
+            let found = procedure::push_rows(root, &range);
             let lines: Vec<String> = found
                 .iter()
                 .map(|(f, rule, reason)| format!("{f}\t{rule}\t{reason}\n"))

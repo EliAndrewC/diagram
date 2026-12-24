@@ -117,7 +117,7 @@ impl Unit {
     }
 }
 
-// `(ref, description)`: the merge base of HEAD with origin/main; HEAD without origin/main; "" with no commits. At a hand-in, the base
+// `(ref, description)`: the merge base of HEAD with the branch work is compared with; HEAD where there is none; "" with no commits. At a hand-in, the base
 // it names (`l7r_gate_core::delta_base`), so the work applied on it is judged and not every staged batch below it.
 // PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 // PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
@@ -131,15 +131,13 @@ pub fn base_of(root: &Path) -> (String, String) {
     if head.is_empty() {
         return (String::new(), "no commits yet".to_owned());
     }
-    if git(root, &["rev-parse", "--verify", "-q", "origin/main"]).is_some_and(|o| !o.is_empty()) {
-        if let Some(mb) =
-            git(root, &["merge-base", "HEAD", "origin/main"]).filter(|m| !m.is_empty())
-        {
-            let desc = format!("origin/main (merge base {})", head8(&mb));
-            return (mb, desc);
-        }
+    let against = l7r_gate_core::delta_base::against(root);
+    let branch = l7r_base::work_base::word(against);
+    if let Some(mb) = git(root, &["merge-base", "HEAD", against]).filter(|m| !m.is_empty()) {
+        let desc = format!("{branch} (merge base {})", head8(&mb));
+        return (mb, desc);
     }
-    let desc = format!("HEAD ({}; no origin/main)", head8(&head));
+    let desc = format!("HEAD ({}; no {branch})", head8(&head));
     (head, desc)
 }
 

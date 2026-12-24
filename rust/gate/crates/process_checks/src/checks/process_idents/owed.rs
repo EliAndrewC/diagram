@@ -42,16 +42,14 @@ fn last_base(root: &Path, name: &str) -> Option<String> {
     held.then(|| base.to_owned())
 }
 
-// The tasks landed on `origin/main` since `base`: in its range, exact to the landing whatever the day.
+// The tasks landed on `develop` (`l7r_base::work_base`) since `base`: in its range, exact to the landing whatever the day.
 fn landed_after(root: &Path, base: &str) -> usize {
-    landed(
-        &log(root, &args(&format!("{base}..origin/main"), None)),
-        None,
-    )
+    let range = format!("{base}..{}", l7r_base::work_base::of(root));
+    landed(&log(root, &args(&range, None)), None)
 }
 
-// The tree whose triggers a run reads, and the diff of `origin/main`'s task files. The diff is kept for the rest of the run, because
-// each `git log` of main takes more than a second: it starts at the day of the first landings trigger that asks for it, and is read
+// The tree whose triggers a run reads, and the diff of `develop`'s task files. The diff is kept for the rest of the run, because
+// each such `git log` takes more than a second: it starts at the day of the first landings trigger that asks for it, and is read
 // again only for an earlier day. A trigger counted from its last measurement's base reads its own range instead, so it never draws
 // the log back to its older `since` day.
 pub(super) struct Main<'a> {
@@ -68,7 +66,7 @@ impl<'a> Main<'a> {
     }
 }
 
-// The tasks landed on `origin/main` since the start of `since` (none where there is no `origin/main`).
+// The tasks landed on `develop` since the start of `since` (none where there is neither it nor `origin/main`).
 fn landed_since(main: &Main<'_>, since: &str) -> usize {
     let mut kept = main.log.borrow_mut();
     if kept.as_ref().is_none_or(|(from, _)| from.as_str() > since) {
@@ -76,7 +74,10 @@ fn landed_since(main: &Main<'_>, since: &str) -> usize {
         super::asked("log");
         *kept = Some((
             since.to_owned(),
-            log(main.root, &args("origin/main", Some(since))),
+            log(
+                main.root,
+                &args(l7r_base::work_base::of(main.root), Some(since)),
+            ),
         ));
     }
     // each commit's own day, compared too: the log may run from an earlier trigger's day
@@ -136,8 +137,8 @@ pub(super) fn due(
                 ));
             }
             // A landings trigger is read only where no base is named, as in `make process-owed` and `make quick`. A run with a named
-            // base (a filing, a hand-in, `make builder-checks`) judges one change: what main's landings owe is no part of it and is not
-            // printed, and the `git log -p` of main costs seconds of processor time.
+            // base (a filing, a hand-in, `make builder-checks`) judges one change: what the landings owe is no part of it and is not
+            // printed, and that `git log -p` costs seconds of processor time.
             "landings" if l7r_gate_core::delta_base::named(main.root).is_none() => {
                 let since = words(t, "since");
                 // a count of 0 or less is refused by `ident.rs`, and never due here
@@ -160,7 +161,8 @@ pub(super) fn due(
                 )]
                 if n as f64 >= count {
                     owed.push(format!(
-                        "{name}: {n} task(s) landed on origin/main since {from}, its trigger {} - measure it again",
+                        "{name}: {n} task(s) landed on {} since {from}, its trigger {} - measure it again",
+                        l7r_base::work_base::word(l7r_base::work_base::of(main.root)),
                         t.get("count").map_or(String::new(), Value::to_string)
                     ));
                 }

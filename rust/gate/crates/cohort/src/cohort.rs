@@ -239,15 +239,16 @@ impl<'a> Repo<'a> {
         self.same_by_key(a, b) || self.counter_only(a, b)
     }
 
-    // Was `commit` rolled on main's engine?
+    // Was `commit` rolled on the engine of the branch work is compared with (`l7r_gate_core::delta_base`), main's at a landing?
     pub fn same_engine(&self, commit: &str) -> bool {
         self.same_key(commit, self.main_ref())
     }
 
     fn main_ref(&self) -> &'static str {
         self.main.get_or_init(|| {
-            if git(self.root, &["rev-parse", "-q", "--verify", "origin/main"]).0 {
-                "origin/main"
+            let against = l7r_gate_core::delta_base::against(self.root);
+            if git(self.root, &["rev-parse", "-q", "--verify", against]).0 {
+                against
             } else {
                 "main"
             }
@@ -485,9 +486,10 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
 }
 
 fn rust_landing(root: &Path) -> bool {
-    let (_, base) = git(root, &["merge-base", "HEAD", "origin/main"]);
+    let against = l7r_gate_core::delta_base::against(root);
+    let (_, base) = git(root, &["merge-base", "HEAD", against]);
     let base = if base.trim().is_empty() {
-        "origin/main"
+        against
     } else {
         base.trim()
     };
@@ -571,7 +573,14 @@ fn needs_baseline(repo: &Repo<'_>) -> bool {
 }
 
 fn counter_only_delta(repo: &Repo<'_>) -> bool {
-    let (_, base) = git(repo.root, &["merge-base", "HEAD", "origin/main"]);
+    let (_, base) = git(
+        repo.root,
+        &[
+            "merge-base",
+            "HEAD",
+            l7r_gate_core::delta_base::against(repo.root),
+        ],
+    );
     !base.trim().is_empty() && repo.counter_only(base.trim(), "HEAD")
 }
 

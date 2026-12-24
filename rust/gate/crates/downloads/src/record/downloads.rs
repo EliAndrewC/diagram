@@ -243,7 +243,14 @@ fn run(args: &[String], ctx: &Ctx) -> Result<Reply, String> {
             )))
         }
         ("add", [draft]) => run_add(ctx, draft),
-        ("check", []) => Ok(run_check(ctx, &option(&found, "base", "origin/main"))),
+        ("check", []) => Ok(run_check(
+            ctx,
+            &option(
+                &found,
+                "base",
+                l7r_gate_core::delta_base::against(&ctx.root),
+            ),
+        )),
         ("ingest", []) => run_ingest(ctx, &found),
         _ => Ok(usage()),
     }

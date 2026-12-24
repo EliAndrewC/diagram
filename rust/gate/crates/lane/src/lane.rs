@@ -340,7 +340,7 @@ fn status(cwd: &Path, asks: &dyn Asks) -> Reply {
 // [`status`] of the clone `common`, its refs and tasks as `asks` gives them.
 fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
     let mut r = Reading::read(common, asks);
-    let repairs = l7r_queue::builder_queue::repairs::open_with(common, &mut r.texts);
+    let repairs = l7r_queue::builder_queue::repairs::open(common);
     // a standing hold first, with its age and reason
     let held = hold::status_line(common, hold::now());
     // the validation switch off, said beside the hold: main not moving is then deliberate, no stall
