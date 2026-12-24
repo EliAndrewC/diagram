@@ -13,6 +13,7 @@
 use std::path::Path;
 
 use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND, RECORDS};
+use l7r_records::features::shelf;
 
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::carry;
@@ -84,9 +85,15 @@ fn features(changed: &str) -> Vec<String> {
     out
 }
 
+// Whether `path` is of a feature that stands in `specs/open/features/` or `specs/closed/features/`.
+fn in_folder(path: &str) -> bool {
+    l7r_gate_core::spec_dir::feature_of(path).is_some()
+        && l7r_gate_core::spec_dir::as_today(path) != path
+}
+
 // `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes and leaves something to settle
-// in ([`owed`]) archived and rolled over, and each part of the review ledger it brings past the md-size bar rolled over, in the scratch
-// tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
+// in ([`owed`]) archived and rolled over, and each part of the review ledger it brings past the md-size bar rolled over, and each
+// feature it closes or reopens moved to the folder of its state (`features::shelf`, 498 FR-012), in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
 // and "" where nothing did. A roll-over of a plan or of the ledger that fails is the filing's error, `staging` unmoved; an archive move or
 // a roll-over of tasks.md that fails is said in the line, and the filing goes on.
 // PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
@@ -99,7 +106,9 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         .lines()
         .filter(|p| l7r_records::ledger::folder::is_ledger(p) && size(aside, to, p) > MD_BOUND)
         .collect();
-    if features.is_empty() && ledgers.is_empty() {
+    // the features that have a folder, each of which may have closed or reopened
+    let shelved: Vec<&str> = changed.lines().filter(|p| in_folder(p)).collect();
+    if features.is_empty() && ledgers.is_empty() && shelved.is_empty() {
         return Ok((to.to_owned(), String::new()));
     }
     must(aside, &["checkout", "-q", "--detach", to])?;
@@ -128,17 +137,24 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         }
         must(aside, &["add", "-A", "--", &home])?;
     }
+    let moved = shelf::settle(aside, shelved)?;
     let rolled = carry::ledger::rolled(aside, &ledgers)?;
     if !rolled.is_empty() {
         features.push("the review ledger".to_owned());
         said.extend(rolled);
     }
+    let mut did = Vec::new();
+    if !features.is_empty() {
+        did.push(format!("{} archived and rolled over", features.join(", ")));
+    }
+    did.extend(moved.iter().cloned());
+    said.extend(moved);
     if must(aside, &["diff", "--cached", "--name-only"])?.is_empty() {
         return Ok((to.to_owned(), String::new()));
     }
     let subject = format!(
-        "file-staged: {} archived and rolled over on the merged commit, its one writer (477 T588)",
-        features.join(", ")
+        "file-staged: {} on the merged commit, its one writer (477 T588)",
+        did.join("; ")
     );
     must(aside, &["commit", "-q", "-m", &subject])?;
     let at = must(aside, &["rev-parse", "HEAD"])?;

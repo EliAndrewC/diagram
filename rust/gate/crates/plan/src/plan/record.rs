@@ -304,6 +304,7 @@ pub(super) fn record(
 
 // (task, block key) for each task's Decisions block re-reviewed after an earlier CLEAR on it and changed by more than a typo, but
 // for a task whose Approach block, re-answered, is among those reviewed.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
 fn redecided_tasks(
     plan: &Path,
     before: &Value,

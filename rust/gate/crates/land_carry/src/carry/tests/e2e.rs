@@ -19,6 +19,7 @@ macro_rules! side {
 
 #[test]
 fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, sha) = met_in(
         trees_in(repo("claims-rows")),
         [
@@ -50,6 +51,7 @@ fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
 
 #[test]
 fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, sha) = met_in(
         trees_in(repo("claims-rows-stop")),
         [

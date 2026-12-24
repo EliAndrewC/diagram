@@ -21,6 +21,7 @@ mod briefing;
 mod claims_owed;
 mod closing;
 mod cut_call;
+mod develop_fix;
 mod dispatch;
 mod draft;
 mod eject;
@@ -51,6 +52,7 @@ mod replay;
 mod rows_again;
 mod run_dry;
 mod run_stop;
+mod shelved;
 mod soft_cap;
 mod standalone;
 // the world's repository, made once

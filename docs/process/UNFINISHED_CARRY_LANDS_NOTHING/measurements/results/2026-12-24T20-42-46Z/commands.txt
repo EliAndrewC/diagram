@@ -1,0 +1,10 @@
+# run in the repository; the event log is in the common git directory and not versioned
+grep -ahE '"src":"overlap","step":"carry"' "$(git rev-parse --path-format=absolute --git-common-dir)"/l7r-events/*.jsonl | grep -oE '"t":"[^"]*"|"form":"[^"]*"|"outcome":"[^"]*"' | paste - - - | sort -u > /tmp/carry.tsv
+cut -f2,3 /tmp/carry.tsv | sort | uniq -c; cut -f1 /tmp/carry.tsv | sort | sed -n '1p;$p'
+# rows from 2026-12-02T02:01Z to 2026-12-24T20:32Z
+#      23 "form":"commit"	"outcome":"clean"
+#       3 "form":"commit"	"outcome":"resolved"
+#      16 "form":"commit"	"outcome":"stopped"
+#    2400 "form":"no-commit"	"outcome":"clean"
+#    1737 "form":"no-commit"	"outcome":"resolved"
+#     684 "form":"no-commit"	"outcome":"stopped"

@@ -4,9 +4,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   `staging` holds and it lacks, which a builder writes there for its own task (`make builder-done WAITS=`), its tree freed.
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
-- `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and
-  `make builder-next` first each task whose builder stopped in the tree it holds, and each task of the run list
-  above the pick, or of the priority, left out, with why.
+- `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command (none to a builder the runner
+  started, where the runner briefs), and `make builder-next` first each task whose builder stopped in the tree it holds, and
+  each task of the run list above the pick, or of the priority, left out, with why.
 - `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made, its set's count, Rust or light, is
   unreached (at it, only for a pick that passes it) and a pick stands; no Stop is held over it.
 - `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by

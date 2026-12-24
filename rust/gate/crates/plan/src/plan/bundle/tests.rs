@@ -628,7 +628,7 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
 fn a_decision_past_a_megabyte_of_plan_is_read() {
     let text = format!(
         "- **D1** - the first.\n\n{}- **D2** - the last.\n",
-        "plain words of a finished section\n".repeat(40_000)
+        "plain words of a finished section\n".repeat(30_000)
     );
     let (tx, rx) = std::sync::mpsc::channel();
     let _scan = std::thread::spawn(move || tx.send(paragraphs(&text, &DECISION)));

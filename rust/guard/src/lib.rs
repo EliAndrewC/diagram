@@ -212,6 +212,7 @@ fn decide(event: &str, stdin: &str, guards: &[Guard]) -> Reply {
         }
         // An input that is not JSON is nothing to judge: no guard runs and the call goes on. A guard run on a guessed empty input
         // would act on it, as the event log would write a line for a call nobody can name.
+        // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes
         Err(_) => Reply {
             stdout: String::new(),
             stderr: String::new(),
@@ -376,6 +377,7 @@ mod tests {
 
     #[test]
     fn the_command_line_answers_each_form() {
+        // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes.
         let g = [Guard {
             name: "x-hooks",
             events: &["PreToolUse"],

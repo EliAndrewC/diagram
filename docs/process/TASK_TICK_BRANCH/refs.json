@@ -155,6 +155,7 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
     "rust/gate/crates/land_carry/src/carry/union.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/untick_plan.rs",
     "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
@@ -423,6 +424,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/contested.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -777,6 +782,10 @@
       "name": "526 T34"
     },
     {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "526 T46"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-no-history.md",
       "name": "477 T198"
     },
@@ -1076,6 +1085,10 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
+      "rule": "TASK_TICK_BRANCH.eject_unticks"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick_plan.rs",
       "rule": "TASK_TICK_BRANCH.eject_unticks"
     },
     {

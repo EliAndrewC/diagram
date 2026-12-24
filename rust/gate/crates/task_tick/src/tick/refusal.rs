@@ -489,11 +489,13 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     } = *ask;
     // a task built inside another's section is judged by its host's: the plan gate is asked of the host, no Approach block of its own is
     // asked, and [`inside_refusal`] is asked beside the rest
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let host = l7r_gate_plan::plan::built_inside(dir, task);
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
     // the plan gate's ask of the task, and its Approach block's, are put off where its section is owed later. They are not asked either at
     // a review tier past the builder's, where no task owes a section and the tier's batched review stands in their place
     // (`l7r_gate_plan::plan::tier_review_owed`). The tier is the one the task's brief carried, not the one in force now
+    // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let later =
         ask.section == Section::Closing || !super::briefed::tier(root, dir, gated).at_builder();
     // a task whose procedure replaces the plan review is held on its close-out record at every tier, asked here in place of the plan gate
@@ -561,6 +563,8 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
         },
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
+        // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+        // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,
             None if later || procedure => String::new(),

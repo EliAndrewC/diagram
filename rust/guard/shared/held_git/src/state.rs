@@ -389,6 +389,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         ],
         "rev-list" => &[
             "--all",
+            "--ancestry-path",
             "--cherry-pick",
             "--right-only",
             "--count",

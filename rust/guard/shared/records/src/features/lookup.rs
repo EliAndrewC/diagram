@@ -294,6 +294,11 @@ pub enum Kind<'a> {
     Task(&'a Feature),
 }
 
+// The folder the features of `state` stand in, in the new layout, from the root.
+pub(super) fn features_in(state: Folder) -> String {
+    format!("{SPECS}/{}/{FEATURES}", state.name())
+}
+
 // The directory, from the root, a new feature or task is written in. A feature goes where the tree keeps its features: the new
 // layout as soon as one stands there. A standalone task has one place in either layout, since the flat one has none for it.
 //

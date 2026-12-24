@@ -80,6 +80,7 @@ fn minute_of(utc: &str) -> String {
 }
 
 // The checklist every plan's tasks are worked under; None in a tree without it.
+// PROCESS: TASK_APPROACH_ANSWERED.one_checklist
 pub(super) fn checklist(root: &Path) -> Option<PathBuf> {
     Some(root.join(DEFAULT)).filter(|p| p.is_file())
 }
@@ -104,6 +105,7 @@ fn part_items(list: &str, part: &str) -> Vec<u32> {
 }
 
 // (the items every section of `part` owes, the items asked only where a section writes them).
+// PROCESS: TASK_APPROACH_ANSWERED.asked_where_written
 fn split_items(list: &str, part: &str) -> (Vec<u32>, Vec<u32>) {
     let asked: Vec<u32> = ASKED
         .captures_iter(part_text(list, part))
@@ -119,6 +121,7 @@ fn split_items(list: &str, part: &str) -> (Vec<u32>, Vec<u32>) {
 
 // The asked-where-written items a section writes but leaves empty: nothing after the number and its bold heading, or only a
 // `<...>` placeholder.
+// PROCESS: TASK_APPROACH_ANSWERED.asked_where_written
 fn left_empty(body: &str, asked: &[u32]) -> Vec<u32> {
     WRITTEN
         .captures_iter(body)
@@ -172,6 +175,7 @@ fn future_stamps(plan: &str, now: &str) -> Vec<String> {
 
 // The refusal for a plan with a heading stamped in the future, or None: a stamp typed ahead of the clock would let "written after its
 // trigger" pass without being so.
+// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead
 pub(super) fn future_refusal(plan: &str, now: Option<&str>) -> Option<String> {
     let clock = now.map_or_else(rfc3339_now, str::to_owned);
     let ahead = future_stamps(plan, &clock);
@@ -212,6 +216,7 @@ fn best(
 // Where `approach-owed.json` lives: the repository's common git directory, which every worktree shares, so a block owed in a builder's pool
 // tree is still owed where the task lands. It is read from the files by the layout resolver, no git spawned; `<root>/.git` outside a
 // repository.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
 fn git_dir(root: &Path) -> PathBuf {
     layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
@@ -243,6 +248,7 @@ pub(super) fn owe(
 
 // Record that each of `tasks` owes `part` after `trigger`; the message naming the one block that answers for them all - a bundle heading,
 // `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's - or "" where `tasks` is empty.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
 fn owe_all(
     root: &Path,
     feature: &str,
@@ -289,6 +295,7 @@ static PART_B_HEAD: LazyLock<Regex> =
 
 // Why `make decide` refuses `tasks`: a part B section of theirs stands apart from its task's other sections ([`PLACE`]), the `### T<n>`
 // heading before it naming another task or there being none (a bundle's part B is its first task's). None where none does.
+// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
 pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
     let first = |r: &Regex, line: &str| {
         r.captures(line)
@@ -320,6 +327,8 @@ pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
 
 // Why `make tick` may not tick `task`: a heading is stamped in the future, its Approach block is missing or leaves an item unanswered, or a
 // trigger's block is still owed. None where nothing holds it, or the tree has no checklist.
+// PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
 pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String> {
     let text = super::once::text(&spec_dir.join("plan.md"));
     let path = checklist(root)?;
@@ -392,6 +401,7 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
 
 // Every task a trigger charges: the active task, and each open task of the feature started since its last tick, since the work that
 // resisted may be any of them.
+// PROCESS: TASK_APPROACH_ANSWERED.every_task_in_flight
 fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
     // Read whole, a rolled-over tasks.md's parts too.
     let tasks = super::once::tasks(dir);
@@ -457,6 +467,8 @@ pub(super) fn owe_in_flight(
 // red's failing steps alone (`result: failed: static`, no test or file), so its failures cannot be tied to a task's files, and a section a
 // task would give the same answers over and over. A task a `Built here:` line names is left out, judged by its host: a heading naming it
 // would fill its stub.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
+// PROCESS: TASK_APPROACH_ANSWERED.one_section_a_gate
 pub(super) fn ruled(root: &Path, trigger: &str, now: Option<&str>) -> Option<String> {
     if !RULED_PREFIXES.iter().any(|p| trigger.starts_with(p)) {
         return None;
@@ -475,6 +487,7 @@ pub(super) fn ruled(root: &Path, trigger: &str, now: Option<&str>) -> Option<Str
 // [`ruled`] for a ruling filed in `home`: a red gate's naming its landing's `tasks` owes one part B section, in `home`, for those still
 // open there and not built inside another's - nothing where all have landed. It charges no task of the tree's active feature, which
 // [`flight`] would find and which may have nothing to do with that landing. A ruling naming no tasks is [`ruled`]'s.
+// PROCESS: TASK_APPROACH_ANSWERED.one_section_a_gate
 pub(super) fn ruled_for(
     root: &Path,
     trigger: &str,
@@ -504,6 +517,7 @@ pub(super) fn ruled_for(
 // Whether the ruling of `trigger` still stands for `task` of feature `name`: a ruling row of `dir`'s arbiter.jsonl for the trigger names
 // the task in its `tasks`, or the trigger is an hour ruling of that feature. A red gate's ruling naming no tasks cannot be told to stand
 // for any one task - whichever task was active was charged - so only the withdrawal's recorded reason vouches for it.
+// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
 fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
     if trigger.starts_with(&format!("hour:{name}@")) {
         return true;
@@ -522,6 +536,7 @@ fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
 // Withdraw the part B `task` of `dir`'s feature owes after `trigger`, an owing a misfiled ruling charged. The message names the row, or why
 // not: no such owing, a trigger no round arbiter's ruling owes (answered by its part B), or a ruling that still stands for the task
 // ([`stands`]).
+// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
 pub(super) fn withdraw(
     root: &Path,
     dir: &Path,

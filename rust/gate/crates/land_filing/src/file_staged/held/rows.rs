@@ -16,7 +16,7 @@ use l7r_gate_checks::checks::{spec_rows_brought, SPEC_ROWS_RECORD};
 use l7r_gate_reviews::reviews::gm_review::questions_owed;
 
 use super::super::must_raw;
-use super::{number_of, write_at, written, Held};
+use super::{number_of, write_at, written, written_before, Held};
 
 // The question files of the record, whose names alone the pointers' row reads.
 const QUESTIONS: &str = "research/questions/";
@@ -34,7 +34,7 @@ pub fn held(
     }
     let scratch = TempDir::new("file-staged-held-from");
     let then = scratch.path();
-    written(tree, from, dirs, &SPEC_ROWS_RECORD, then)?;
+    written_before(tree, from, dirs, &SPEC_ROWS_RECORD, then)?;
     record_names(tree, from, then)?;
     written(tree, to, &[], &SPEC_ROWS_RECORD, now)?;
     record_names(tree, to, now)?;

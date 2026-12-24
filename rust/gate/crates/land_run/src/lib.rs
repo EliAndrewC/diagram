@@ -372,6 +372,7 @@ impl Land {
     fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
         self.landing_tasks.replace(groups::asked(groups));
         self.landing_feature.replace(name_of(&groups[0].d));
+        // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
         // A cherry-pick that stopped lands nothing ([`unfinished`]): asked before the first pass, since a landing over one would
         // push a HEAD that lacks the pick's code
         let unfinished = unfinished::refusals(&self.root)?;

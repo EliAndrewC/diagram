@@ -10,20 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: funerals, graves, names and services, temple dues, diagram#34 Q1-Q4 (D1, D2, D4-D6; FR-001 to FR-010) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; each question names its empty periods and classes
-- [ ] T02 [kind: docs/map] The reply on diagram#34, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D2, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
-      research: rendering
-      verify: the reply is on diagram#34
-- [ ] T03 [kind: docs/map] S2+C2, queue B: weddings, dowries, the other rites, prayers and amulets and divination, diagram#35 Q1-Q4 (D1, D3-D6; FR-001 to FR-010) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; each question names its empty periods and classes
-- [ ] T04 [kind: docs/map] The reply on diagram#35, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; the midwife's fee named as answered on diagram#38 Q1 (D3, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
-      research: rendering
-      verify: the reply is on diagram#35
 - [ ] T06 [kind: docs/map] The close, after T05, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the two handoffs' lines, with a line for each question T05 changed, and make impl-check F=506 reports nothing missing (D6; FR-005)
       research: rendering
       verify: `make impl-check F=506` reports nothing missing

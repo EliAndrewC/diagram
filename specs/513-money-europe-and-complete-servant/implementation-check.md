@@ -1,0 +1,14 @@
+- 0453: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sedan|hackney|waterman|postage' l7r pool
+- 0454: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'perquisite|board wages|livery' l7r pool
+- 0455: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE "dismiss.*servant|month.?s warning|house of correction" l7r pool
+- 0456: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'shilling|sterling|welfare ratio' l7r pool
+- 0457: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price index|inflation|splice' l7r pool
+- 0461: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gallons of milk|hay a day|curing|still-room' l7r pool
+- 0462: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'heriot|indenture|steward' l7r pool
+- 0463: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gallons of milk|hay a day|curing|still-room' l7r pool
+- 0465: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gallons of milk|hay a day|curing|still-room' l7r pool
+- 0466: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'price index|inflation|splice' l7r pool
+- 0468: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'shilling|sterling|welfare ratio' l7r pool
+- 0508: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'florin|soldo|soldi|toulon|gros' l7r pool (its one hit is the glossary entry `31870-sols.json`)
+- 0509: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'grosz|zloty' l7r pool (no hit)
+- 0510: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'maravedi|Toledo' l7r pool (no hit)

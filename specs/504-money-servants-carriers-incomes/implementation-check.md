@@ -1,5 +1,23 @@
+- 0279: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'charcoal' l7r pool (glossary, pop-up prose, map captions and one magistracy's notes; none decides a price)
+- 0357: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'coasting|coastal ship|kitamae|sengoku-bune|cargo ship' l7r pool (no hit outside the glossary and the pop-ups; none decides a price or a crew's pay); the change is feature 504 T09's crew pay of 1844
+- 0361: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'manservant|chugen|wakato|zoritori' l7r pool (map notes, glossary and pop-up prose on their quarters; none decides a wage)
+- 0363: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'clerk|steward|yonin|banto' l7r pool (the clerks' room of the office hall, map notes and glossary; none decides a wage)
+- 0364: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'perquisite|gratuit' l7r pool (no hit outside the glossary and the pop-ups; none decides a wage)
 - 0380: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hokonin|kayoi|live-in|servant' l7r pool (hits are modal prose, map notes and glossary on servants' rooms and quarters; none decides a share or a price)
 - 0381: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kayoi|live-out|board wage' l7r pool (one hit, the glossary)
 - 0382: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hitoyado|kuchiire|chugen' l7r pool (hits are modal prose, map notes and glossary; none decides a price)
+- 0383: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'porter|ninsoku|kumosuke' l7r pool
+- 0384: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'palanquin|kago|norimono|sedan' l7r pool
+- 0385: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'courier|hikyaku|letter' l7r pool
+- 0386: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ferry|ferryman|boatman|river crossing' l7r pool
 - 0407: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'jiantou|hitoyado|servant.*broker' l7r pool (hits are glossary and modal prose; none decides a price)
 - 0408: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sankin|procession.*(hired|cost)|through-hired' l7r pool (hits are the glossary's alternate attendance alone; none decides a price)
+- 0409: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sedan|chair-bearer' l7r pool
+- 0410: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ferry|ferryman|boatman|passage boat' l7r pool
+- 0418: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'letter house|courier fare|postage|letter bureau' l7r pool
+- 0419: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'porter' l7r pool
+- 0424: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'peddler|furiuri|shopkeeper' l7r pool
+- 0425: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fisherman|fishermen|sailor|net owner' l7r pool
+- 0426: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'miner|woodcutter|charcoal burner' l7r pool
+- 0427: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'piecework|spinning|weaving|reeling|sewing' l7r pool
+- 0445: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'woodcutter|sawyer|charcoal burner' l7r pool (two glossary entries; neither decides a pay)

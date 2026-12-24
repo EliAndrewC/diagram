@@ -1,6 +1,7 @@
 // The correctness tier: a snapshot of `staging` checked and `develop` moved to it ([`snapshot`]), a commit carried past on a
-// ruling ([`tier_carry`]), and the settings of the three branches with the switch between them ([`tiers`]).
+// ruling ([`tier_carry`]), a fix put onto `develop` at once ([`develop_fix`]), and the settings of the three branches with the switch between them ([`tiers`]).
 
+pub mod develop_fix;
 pub mod snapshot;
 pub mod tier_carry;
 pub mod tiers;

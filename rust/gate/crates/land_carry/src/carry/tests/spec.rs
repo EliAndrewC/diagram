@@ -60,6 +60,7 @@ fn a_plan_is_merged_by_section_the_builders_filled_stub_taken_and_the_clones_wit
 
 #[test]
 fn a_plan_section_both_sides_changed_stops() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, builder) = trees("carry-plan-both");
     commit(
         &root,
@@ -141,6 +142,7 @@ fn request(days: &[&str]) -> String {
 
 #[test]
 fn a_request_both_sides_added_a_dated_section_to_keeps_both() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // this test catches a carry with no rule for a request.md
     let (_dir, root, builder) = trees("carry-request");
     commit(&root, "the request", &[(REQUEST, &request(&["one"]))]);
@@ -158,6 +160,7 @@ fn a_request_both_sides_added_a_dated_section_to_keeps_both() {
 
 #[test]
 fn a_request_section_both_sides_wrote_differently_stops_and_one_both_hold_is_not_doubled() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, builder) = trees("carry-request-same");
     commit(&root, "the request", &[(REQUEST, &request(&["one"]))]);
     git(&builder, &["merge", "-q", "--ff-only", "main"]);

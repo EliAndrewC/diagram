@@ -89,6 +89,8 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 # PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
+# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
+# PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -250,6 +252,7 @@ maps:           ## [maps] draw and check the pool, picking its own scope from ho
 maps-moved:     ## [maps] which live maps' drawings (the generation cache's artifacts) moved against HEAD's - the mirror's render-sync drawing, wherever HEAD's inputs for a map are the mirror's; else NOT COMPARED with why, never unchanged (feature 429; 449 T230)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure maps-moved --root "$$(git rev-parse --show-toplevel)"
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing
 backup:         ## [project] save this tree's commits to backup/<its directory's name> on GitHub without landing them - no gate runs (the GM 2026-11-07: "stop landing things until we've gotten this time down")
 	@"$$(git rev-parse --show-toplevel)/scripts/sync-with-main.sh" backup
 
@@ -801,6 +804,7 @@ where-time:     ## [project] where a feature's time went, by task: the time by b
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure where-time "$(F)" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(filter tick,$(BY)),--by-tick,)
 
 set-down: export SET_DOWN_WHY = $(WHY)
+# PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling
 set-down:       ## [project] set a feature's work down, so a turn may end with tasks open (feature 385 T70); refused while an open task's part B has no arbiter ruling since (405), or while the 7-day usage is under the weekly soft cap (a goal's, where one is still armed) unless the arbiter ruled a set-down ask (GM 2026-10-23, 10-24): F=385 WHY="awaiting the GM on the cohort trend" [SET_DOWN_OK="<reason>"]
 	@if [ -z "$(F)" ]; then printf 'make set-down: F=<feature> is required\n' >&2; exit 2; fi
 	$(if $(SET_DOWN_OK),$(LOGESCAPE) SET_DOWN_OK "$$SET_DOWN_OK",@:)
@@ -1205,6 +1209,9 @@ restart-reviews: ## [project] COUNT THE RESTART REVIEWS (feature 489 T98): how m
 tier-carry:     ## [project] CARRY THE CORRECTNESS TIER PAST A COMMIT on the round arbiter's ruling (feature 477 T500; ask:tier-dcd61d460b-stuck said carry the tier on dcd61d460b's head and no target did, check-2527 to check-2536 re-running the same cut): one carried-past line of the tier's, and from its next step a snapshot a waiting hand-in would cut at or before that commit runs whole, to staging's tip; refused, nothing written, without a REASON naming an ask:<trigger> that a specs/*/arbiter.jsonl row (this tree's or the coordinator's tree's) rules on and that names the commit's short sha, for a commit not on staging over develop, or one already carried past   C=<commit> REASON="<why, naming the ruling: ask:<trigger>>"
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane tier-carry
 
+develop-fix:    ## [project] PUT A FIX THAT STANDS ON STAGING ONTO DEVELOP AT ONCE where its fault turns promotion's batches red for no change's fault, a chance test above all (feature 526 T42; the GM 2026-12-24: "can we expedite getting the changes actually on to develop when they are critical showstopper bugs"): the fix picked alone onto develop in a scratch tree, the tests of CRATE= run there afresh and then promotion's own checks, all at the critical compile place, promotion going on meanwhile; then promotion's runner stopped at once, staging and develop moved, and the runner started again; one develop-fix line of the lane's log; refused, nothing moved, where a check is red, BATCH= names a snapshot with no red run, or the commit is not on staging, was ejected there, is on develop already or does not apply without changes ahead of it   C=<the fix's commit on staging> BATCH="<check-n> ..." CRATE="<crate dir> ..." REASON="<why the red is no change's fault>"
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane develop-fix
+
 tier-review:    ## [project] the tier review of a batch at the tier review-tier names (feature 464 T06; FR-012 as amended 2026-11-28): DO=bundle writes l7r-lane/reviews/<batch>.md in the git common directory - the class rubric and the reply's form, then each change's feature and tasks, its Decisions: list and its diff - and names the ONE spec-fidelity dispatch over it; DO=record records the reply's findings in l7r-lane/findings.jsonl, each with its class (edge, redo, interface, scope, prose), dependent and occurred, a reply with any finding unclassified refused whole, and an edge finding carried there as a task tied to its commit, holding nothing (468 T165, a trial), a prose finding fixed in place while the trial's guard reads tripped (review f239); DO=fixed COMMIT= bundles the fix-up check (l7r-lane/reviews/<batch>-fixup.md: the open findings, then the fix-up's Decisions list and diff) and names its ONE dispatch, exit 3, and with REPLY= records that check - each open finding ANSWERED or OPEN, an OPEN one still red (feature 464 T28), and each finding on the fix-up's own commit stops: yes|no - yes only for a wrong outcome on main, red; the batch green where every such finding is stops: no, each then filed as a task (464 T64, the round arbiter's ask:lane-24-fixup); DO=state says owed (exit 3), red with its units (exit 1) or green (exit 0) - main moves only on green; DO=reply OUTPUT=<the reviewer's output_file> REPLY=<file> waits up to 160 s a call for the reviewer's final reply and saves it whole, exit 3 while owed - the tier-cycle's wait in its own turn (468 T26); the commits are the batch line's changes unless COMMITS= names them   DO=bundle|record|fixed|state|reply BATCH=<id> [REPLY=<file>] [COMMIT=<sha>] [COMMITS="<sha> ..."] [OUTPUT=<file>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane review $(DO) $(if $(filter reply,$(DO)),$(OUTPUT) $(REPLY),$(BATCH)) $(if $(filter record,$(DO)),$(REPLY),) $(if $(filter fixed,$(DO)),$(COMMIT) $(REPLY),) $(if $(filter bundle record,$(DO)),$(COMMITS),)
 
@@ -1237,6 +1244,7 @@ file-staged:     ## [project] the coordinator's filing under the tiers (feature 
 file-pages:     ## [project] each pages tree with no queue running (pages, pages2, pages3; 501 T97) filed onto staging by hand, its page-session queue's end run again (477 T147): l7r-gate land --file-pages in that tree, wherever this is run - its HEAD filed, nothing committed, the tree synced to staging's tip; a tree whose runner's mark (page-queue.running in the tree's own git directory) names a live queue is named and left, its queue's own end filing it (477 T154), and with no tree idle nothing is done, exit 2 - as after a stopped filing merged by hand there, which make file-staged refuses
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; idle=$$("$$gate" page-session --idle) || exit 2; rc=0; for t in $$idle; do echo "file-pages: $$t"; (cd "$$t" && "$$gate" land --file-pages) || rc=$$?; done; exit $$rc
 
+# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command
 # A BUILDER'S WORK REACHES THIS TREE BY ONE COMMAND (451 T292): three landings ran over a hand cherry-pick left unfinished on a
 # conflict (451 T235, T262, T270), which `make land` now refuses; this carries the commit, keeps both sides of the conflicts every
 # parallel carry-over met (a tasks.md list line each side added, plan-review.json), stops on any other, and verifies its end.
@@ -1287,6 +1295,7 @@ task-tag:       ## [project] rank an EXISTING open box in the scheduling policy'
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-tag "$(F)" "$(T)" "$(TAG)"
 
 approach-withdraw: export APPROACH_WHY = $(WHY)
+# PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
 approach-withdraw: ## [project] withdraw a part B owing a misfiled round arbiter's ruling charged: the one row of approach-owed.json in the repository's common git directory named by feature, task and trigger removed, the reason recorded in the guard log and .git/l7r-records/bypass-log/; refused for no such row, a trigger no ruling owes, or a ruling that still stands for the task (its tasks name it, or an hour ruling of that feature) (461 T87)   F=462 T=T22 TRIGGER="red-gate@2026-11-28T03:47:58Z" WHY="<two words or more>"
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TRIGGER)" ]; then printf 'make approach-withdraw: F=<feature>, T=<task id>, TRIGGER="<trigger>" and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan approach withdraw "$(F)" "$(T)" "$(TRIGGER)"
@@ -1732,6 +1741,7 @@ sources-consulted: ## [project] every earlier read of a source page, with its ou
 sources-import: ## [project] ONE TIME, idempotent: seed the sources-consulted ledger from the 2026-09-29 measurement and import the /tmp/l7r-check saves into the page cache (feature 288)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record sources import
 
+# PROCESS: STALE_TERMS_SEARCHED.searched_by_hand
 stale-terms:    ## [project] after a value changed in a feature's spec, where does the OLD value still stand - look BEFORE a later review round   F=253 [AGAINST=<git ref>]
 ##  F=<feature>    the feature number or directory name under specs/
 ##  AGAINST=<ref>  compare with the feature directory at this git ref (default: what the previous review round saw)

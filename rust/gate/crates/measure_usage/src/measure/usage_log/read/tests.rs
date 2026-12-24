@@ -51,6 +51,31 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
         index.briefed(),
         [("494".to_owned(), "T90".to_owned())].into()
     );
+    // one task's transcripts last written since a time: a builder's workflow is read whole, an agent done before it among them
+    let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW - 9000);
+    for path in [flow("a"), dir.join("-diagram/old.jsonl")] {
+        put(&path, &std::fs::read_to_string(&path).unwrap_or_default());
+        let file = std::fs::File::options().append(true).open(&path).unwrap();
+        file.set_modified(old).unwrap();
+    }
+    put(
+        &dir.join("-diagram/new.jsonl"),
+        &brief_at(NOW, "494", "T91"),
+    );
+    #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+    let since = (NOW - 5000) as f64;
+    for n in ["b", "c", "d", "e", "f"] {
+        let file = std::fs::File::options().append(true).open(flow(n));
+        let now = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW);
+        file.unwrap().set_modified(now).unwrap();
+    }
+    assert_eq!(Index::new(&dir, since).fix_round_of(&flow("b")), None);
+    let of_task = Index::of_task(&dir, since);
+    assert_eq!(of_task.fix_round_of(&flow("b")), mended);
+    assert!(of_task.all.iter().all(|(p, _)| !p.ends_with("old.jsonl")));
+    assert!(of_task.all.is_sorted_by(|a, b| a.0 < b.0));
+    std::fs::remove_file(dir.join("-diagram/old.jsonl")).unwrap();
+    std::fs::remove_file(dir.join("-diagram/new.jsonl")).unwrap();
     // none written since, and the oldest
     assert!(Index::new(&dir, f64::MAX)
         .of("494", &tasks(&["T86"]))

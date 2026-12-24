@@ -1,19 +1,94 @@
 {
   "label": "RULED",
-  "values": [],
+  "summary": "Unlanded work is backed up on GitHub: a stop pushes its commits, the tools push `staging` and `develop` when stuck",
+  "values": [
+    {
+      "name": "SYNC_BACKUP_SECS",
+      "value": 120,
+      "date": "2026-12-01",
+      "measurement": null,
+      "at": "scripts/sync-with-main.sh:SYNC_BACKUP_SECS"
+    },
+    {
+      "name": "STAGE_BACKUP_S",
+      "value": 3600,
+      "date": "2026-11-28",
+      "measurement": null,
+      "at": "rust/gate/crates/land_base/src/backup.rs:STAGE_BACKUP_S"
+    },
+    {
+      "name": "STAGE_BACKUP_COMMITS",
+      "value": 20,
+      "date": "2026-11-28",
+      "measurement": null,
+      "at": "rust/gate/crates/land_base/src/backup.rs:STAGE_BACKUP_COMMITS"
+    },
+    {
+      "name": "LOCK_WAIT_S",
+      "value": 1.0,
+      "date": "2026-11-29",
+      "measurement": null,
+      "at": "rust/gate/crates/land_base/src/backup.rs:LOCK_WAIT_S"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "committed work is lost that no branch on GitHub held"
+    },
+    {
+      "kind": "event",
+      "case": "a stop is held or lengthened noticeably by its backup step, or a backup push is cut at SYNC_BACKUP_SECS"
+    },
+    {
+      "kind": "event",
+      "case": "a move of staging or develop is held or slowed by its backup push, or the pushes of the two are found to cost more than they are worth"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/sync-with-main.sh pushes HEAD to its remote-only backup branch at every done or push"
+      "what": "scripts/sync-with-main.sh pushes HEAD to its backup branch on GitHub at every done or push, and deletes the backups main holds"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_base/src/backup.rs, asked after each move of staging or develop, starts l7r-gate backup-push where the branch is past its bound"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the backup branches standing on GitHub, each asked whether main holds it and how old it is, by the commands in a run's commands.txt"
+    },
+    {
+      "kind": "tool",
+      "what": "the lane log's backup-push lines: how many a branch, how many failed, their seconds, and how many came under STAGE_BACKUP_S after the last, which the count bound fired"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_base/src/backup/tests.rs",
+      "why": "the push's own workings - its lock, kept entry, credential, cause line and command line - asserting no rule of this card but where a test names one"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/backup/tests/e2e.rs",
+      "why": "a history git cannot read, a corner of the bound's reading, asserting no rule of this card but where a test names one"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+      "why": "the lane's reading of an attempt's end and its run lines, asserting no rule of this card but where a test names the landing's environment"
+    },
+    {
+      "tests": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "why": "the guard's own refusals of branches made, moved or pushed by hand, their escape and their wording, asserting no rule of this card but where a test names the backup"
+    },
+    {
+      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "why": "the refusals of force pushes, history rewrites and writes at the host's repository, other decisions' rules; the backup's passing is held by the case table"
+    },
+    {
+      "tests": "tests/hooks/test-no-branch-hooks.sh",
+      "why": "the guard's own refusals of branches made, moved or pushed by hand, their escape and their wording, asserting no rule of this card but where a test names the backup"
+    }
+  ]
 }

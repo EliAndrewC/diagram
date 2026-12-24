@@ -10,6 +10,7 @@ session) and `lane_tier` (promotion: `staging` to `develop`), `lane_batch` and `
 | `lane` | a `make lane...` verb, the status line, the flow test | `Cargo.toml` |
 |  | `lane.rs`: every verb's dispatch, and what `make lane` prints; `lane/ticked_ejected.rs` its line of ticked tasks whose work is ejected |  |
 |  | `lane/stop.rs`: `make lane-stop`, one runner or both |  |
+|  | `lane/develop_fix.rs`: `make develop-fix`'s words read, and promotion's runner stopped and started around it |  |
 |  | `hold.rs`: `make lane-hold`, `make lane-release`, and the hold a landing by hand places |  |
 |  | `end.rs`, `end/fixup_tree.rs`: `make lane-end`, and the fix-up's tree it frees |  |
 |  | `detection.rs`, `validation.rs`: `make lane`'s lines of the open detection tasks and of validation switched off |  |
