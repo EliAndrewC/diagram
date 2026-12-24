@@ -6,13 +6,14 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 use std::time::Duration;
 
-use super::super::own_writes::{own, own_in, stands, state, state_but, BESIDE, STATE};
+use super::super::own_writes::{own, own_in, stands, state, BESIDE, STATE};
 use super::super::run::Ran;
 use super::super::slot::{take, Slots};
 use super::slot::{quiet, telling};
 use super::{dispatch, fmtfile::fake_rustfmt, kept_crates, scratch, two_crates, world_with};
 use l7r_base::spawn::{answering, Answers};
-use l7r_gate_core::ci::fixtures::git;
+
+mod e2e;
 
 // This thread's `last-run.sh --state` answered in place of the script, till it is dropped (`l7r_base::spawn::answering`).
 struct Told(Option<Rc<Answers>>);
@@ -138,11 +139,6 @@ fn followed(words: &[&str], cargo: &str) {
     assert_eq!(said, state(&world));
 }
 
-#[test]
-fn the_builder_s_format_is_followed() {
-    followed(&["format", "--changed", "--crate", "rust/a"], "exit 0");
-}
-
 // Its format's rewrite and its clippy pass's, each another text.
 #[test]
 fn the_lint_s_fix_is_followed() {
@@ -198,28 +194,4 @@ fn a_fix_pass_vouches_for_no_edit_made_in_its_wait() {
         assert_eq!(run.join().unwrap().code, 0);
     });
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "");
-}
-
-// The real `last-run.sh --state`, over a real repository, leaves out the paths it is told to and no other.
-#[test]
-fn the_real_script_leaves_out_a_crate_s_sources_and_no_other_file() {
-    let (root, ..) = two_crates();
-    let script = include_str!("../../../../../../../scripts/gates/last-run.sh");
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    std::fs::write(root.join("scripts/gates/last-run.sh"), script).unwrap();
-    for words in [
-        &["init", "-q"][..],
-        &["add", "-A"],
-        &["commit", "-q", "-m", "base"],
-    ] {
-        git(&root, words);
-    }
-    let world = world_with(&root, "exit 0");
-    let beside = || state_but(&world, "rust/a/src\nrust/a/build.rs");
-    let began = beside();
-    assert!(!began.is_empty());
-    std::fs::write(root.join("rust/a/src/new.rs"), "// new\n").unwrap();
-    assert_eq!(beside(), began);
-    std::fs::write(root.join("rust/b/src/lib.rs"), "// edited\n").unwrap();
-    assert_ne!(beside(), began);
 }

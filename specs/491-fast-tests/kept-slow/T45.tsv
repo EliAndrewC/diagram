@@ -1,15 +1,15 @@
 # 491 T45: this task's tests at 10 ms or more, with why, and where each removed or folded one's decision is checked now. Milliseconds: libtest's own, one test at a time, by the census's run-binaries.sh command, 2026-12-24 - before, the least of five passes of the old binary at load 53 to 91; after, the least of four of the new. The census's pre-warm tests went with the pre-warm itself (519 T77)
 test	ms before	ms after	why it is kept, or checked by
-own_writes::the_real_script_leaves_out_a_crate_s_sources_and_no_other_file	new	1671	real git, end to end: the real `last-run.sh --state` leaves out the paths it is told to and no other; the one case of five kept on it
-left::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended	new	821	real processes, end to end: one whole run that leaves a process holding its output and one that holds none; the drain's own 300 ms is the run's
+own_writes::e2e::the_real_script_leaves_out_a_crate_s_sources_and_no_other_file	new	1671	real git, end to end: the real `last-run.sh --state` leaves out the paths it is told to and no other; one of the two cases kept on it
+left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended	new	821	real processes, end to end: one whole run that leaves a process holding its output and one that holds none; the drain's own 300 ms is the run's
 own_writes::the_lint_s_fix_is_followed	new	511	the whole `lint --fix` over a fake cargo, a start for each of its passes; the script's answer is told, not run
 slot::a_test_run_holds_no_build_slot_while_its_binaries_run	5190	280	three whole test steps over a fake cargo that asks the slot's lock from outside: a start for each call
 own_writes::a_fix_pass_vouches_for_no_edit_made_in_its_wait	new	236	the whole `lint --fix` waiting in the lane, over a fake cargo: that the slot is taken before the code is read is the order of the whole call
 runlock::the_run_is_the_outermost_make_above_the_process	147	221	not one of the census's: the process's first use of the make reader's patterns, compiled once
 slot::a_run_under_a_holder_takes_no_slot_and_the_cargo_a_holder_starts_carries_its_mark	73	219	four calls of a fake cargo that asks the slot's lock from outside
-orphan::a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory	76	195	a real process ended by a real SIGTERM, found by two reads of the machine's own `/proc`
+orphan::e2e::a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory	76	195	a real process ended by a real SIGTERM, found by two reads of the machine's own `/proc`
 runlock::a_check_holds_the_directory_while_its_cargo_runs	new	170	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
-own_writes::the_builder_s_format_is_followed	new	156	the whole `format --changed`: git's list of what changed and the fake rustfmt; the script's answer is told, not run
+own_writes::e2e::the_builder_s_format_is_followed	new	156	real git, end to end: the whole `format --changed`, over git's own list of what changed, and the fake rustfmt; the script's answer is told, not run
 runlock::a_one_file_format_takes_no_lock_and_never_waits_on_another_run	26	123	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
 slot::a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not	135	106	nothing slept; slot files written and locked, a second thread where the test is of a wait
 runlock::a_refusal_is_the_checks_reply_and_a_usage_error_takes_no_lock	44	83	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
@@ -56,10 +56,10 @@ slot::a_build_waiting_ahead_is_given_the_next_counted_wide_slot	26	13	nothing sl
 runlock::a_check_of_the_same_run_joins_without_waiting	4	13	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
 slot::the_call_past_the_count_waits_and_goes_on_when_a_holder_lets_go	30	12	nothing slept; slot files written and locked, a second thread where the test is of a wait
 hung::past_the_ceiling_a_call_waits_while_a_live_compile_holds_and_runs_without_once_it_is_gone	136	11	a `/proc` of its own written
-drain::a_run_ends_at_the_exit_though_a_process_it_left_holds_the_pipe	359	removed	left::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended (the run ends at the exit), drain::a_pipe_another_process_holds_is_cut_and_its_holder_named (what was read is kept)
-drain::a_crate_whose_run_left_a_holder_names_it_and_is_red	1718	removed	left::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended
+drain::a_run_ends_at_the_exit_though_a_process_it_left_holds_the_pipe	359	removed	left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended (the run ends at the exit), drain::a_pipe_another_process_holds_is_cut_and_its_holder_named (what was read is kept)
+drain::a_crate_whose_run_left_a_holder_names_it_and_is_red	1718	removed	left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended
 drain::a_late_reader_is_not_cut_for_a_child_of_this_process_between_its_fork_and_its_exec	1007	removed	drain::a_child_of_this_process_between_its_fork_and_its_exec_is_no_holder, over a /proc of its own, and drain::a_late_reader_with_no_holder_is_waited_for_not_cut
-left::a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ended	1178	removed	left::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended
+left::a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ended	1178	removed	left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended
 left::a_test_run_that_waits_on_its_child_is_green	110	removed	left::the_left_processes_are_read_from_proc_by_the_run_s_tmpdir (one that ended is not named), and every green test run over the fake cargo, itself a child waited on
 own_writes::a_fix_pass_vouches_for_its_own_crate_s_rewrite_and_for_no_edit_made_in_its_wait_or_beside_it	4873	removed	own_writes::a_pass_stands_for_its_own_crate_s_rewrite_and_a_red_one_for_no_edit (each case), a_fix_pass_vouches_for_no_edit_made_in_its_wait, the_lint_s_fix_is_followed, the_real_script_leaves_out_a_crate_s_sources_and_no_other_file
-own_writes::the_builder_s_format_and_the_lint_s_fix_are_followed	369	removed	own_writes::the_builder_s_format_is_followed, own_writes::the_lint_s_fix_is_followed
+own_writes::the_builder_s_format_and_the_lint_s_fix_are_followed	369	removed	own_writes::e2e::the_builder_s_format_is_followed, own_writes::the_lint_s_fix_is_followed

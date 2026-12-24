@@ -11,10 +11,8 @@ use super::pool::pool_at;
 use super::procs::{holds, link, process};
 use crate::checks::scratch;
 use crate::rustc::slot::orphan::{idle, swept};
-use crate::rustc::slot::pool::Wait;
 
-const FIVE_S: Duration = Duration::from_secs(5);
-const LOOK: Duration = Duration::from_millis(1);
+mod e2e;
 
 // A child of this test holding `token` under `dir`, its working directory `cwd`, running `then` with the lock open. It says itself that
 // it holds: the token found taken may be another's, as a probe's own descriptor is for the instant a child another test starts holds
@@ -36,46 +34,9 @@ fn holder(dir: &Path, token: &str, cwd: &Path, then: &str) -> Child {
     child
 }
 
-fn world(dir: &Path) -> PathBuf {
-    let at = dir.join("world");
-    std::fs::create_dir_all(&at).unwrap();
-    at
-}
-
 fn ended(mut child: Child) {
     let _ = child.kill();
     let _ = child.wait();
-}
-
-// Without the taking back, the waiter waits to its ceiling and the token is held for good.
-#[test]
-fn a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory() {
-    let dir = scratch("orphan-taken");
-    let at = world(&dir);
-    let mut child = holder(&dir, "token-0", &at, "exec sleep 60");
-    std::fs::remove_dir(&at).unwrap();
-    let said = Mutex::new(Vec::new());
-    let say = |l: &str| said.lock().unwrap().push(l.to_owned());
-    let w = Wait {
-        ceiling: FIVE_S,
-        notice: Duration::from_millis(1),
-        poll: LOOK,
-        say: &say,
-    };
-    let (got, _) = pool_at(&dir, 1, 0).take_first(Some(&w));
-    let _ = child.kill();
-    let status = child.wait().unwrap();
-    assert!(got.is_some());
-    // ended by the waiter's SIGTERM, not by this test's kill
-    assert_eq!(
-        std::os::unix::process::ExitStatusExt::signal(&status),
-        Some(15)
-    );
-    let lines = said.lock().unwrap().join("");
-    assert!(
-        lines.contains("a compiler token taken back: pid "),
-        "{lines}"
-    );
 }
 
 // A token found taken may be another's for an instant; a holder believed too soon would let the waiter take a token that no holder had.

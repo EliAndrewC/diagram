@@ -642,6 +642,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T98 (the tests T45 kept end to end stand where the `e2e::` filter selects them)": {
+   "sha256": "8124a592ec71c7f124e836b0410eef098030e8abc4e87c532a601fc6b9ef9ed5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "da7c1bb11075fb202350df1b4be7c8f3c6c3855ca55a60dd43617b48145843a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4639,6 +4651,52 @@
      "why": "FR-006's serial seconds with their load. The section does not set aside the rest of FR-006 or FR-002, which still bind at landing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T98 (the tests T45 kept end to end stand where the `e2e::` filter selects them)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T98-move",
+     "summary": "The four tests the task line names move, bodies unchanged, into own_writes/e2e.rs, left/e2e.rs and orphan/e2e.rs; a helper only they use goes with them, a shared one stays in the parent.",
+     "class": "within",
+     "why": "It is what D4 and the task line ask: a kept test stands in its module's e2e, where the filter e2e:: selects it. At most two a module, under FR-003's cap of 5. No test is dropped or weakened."
+    },
+    {
+     "id": "T98-comment",
+     "summary": "Each e2e file's opening comment says why no description stands in for its tests, rather than a comment on each test.",
+     "class": "within",
+     "why": "D4 asks that each kept test have a comment naming why; an opening comment that gives the reason for the file's one or two tests does that. Each test's own row in T45.tsv also carries its reason (SC-002)."
+    },
+    {
+     "id": "T98-rows",
+     "summary": "The rows of T45.tsv for these tests, and removed tests' rows naming them as the check now, take the new paths; the figures stand; the format test's reason is corrected to name real git.",
+     "class": "within",
+     "why": "Keeps FR-004's and SC-002's map true after the move. The bodies are unchanged, so nothing new is owed a measurement under FR-006."
+    },
+    {
+     "id": "T98-ident",
+     "summary": "own_writes/, left/ and orphan/ are added to untested_by_design in COVERAGE_FLOOR_FULL's ident.json with their parents' reasons.",
+     "class": "within",
+     "why": "These directories hold test code moved out of files already listed there, under the crate's tests/ tree, so the exemption follows the same code to its new path and reaches no decision code."
+    },
+    {
+     "id": "T98-sc001-run",
+     "summary": "T45's modules run with --skip e2e:: on a PATH lacking git, git-* and make; a test red for want of git is moved or described in this task.",
+     "class": "within",
+     "why": "This is SC-001's own condition, both programs absent and only the kept end-to-end tests left out, and a failure found is fixed here rather than carried. Item 9 makes the modules passing with both absent the measure of done, so a test red for want of make is caught too."
+    },
+    {
+     "id": "T98-others-stay",
+     "summary": "The under_load tests and a few of drain's and orphan's that start real processes, but neither git nor make, stay where they are.",
+     "class": "within",
+     "why": "FR-001, FR-003 and D4 speak of git and make subprocesses and real-git tests, and SC-001's run lacks those two alone, so these are not asked to move; the task line names four tests and all four move. Whether they start git or make is tested by the SC-001 run this task makes. Nothing about their speed is settled or excused here."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5991,6 +6049,50 @@
      "summary": "Before and after are the modules' tests one at a time, old and new binaries in turn, on the loaded host, with each run's load given.",
      "class": "within",
      "why": "FR-006's serial seconds with their load. The section does not set aside the rest of FR-006 or FR-002, which still bind at landing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T98": {
+   "section_sha256": "5e542fecfc25f3d3ec4b32439e8b6d06c9138b74142b606f9353a1ebabe94558",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T98-move",
+     "summary": "The four tests the task line names move, bodies unchanged, into own_writes/e2e.rs, left/e2e.rs and orphan/e2e.rs; a helper only they use goes with them, a shared one stays in the parent.",
+     "class": "within",
+     "why": "It is what D4 and the task line ask: a kept test stands in its module's e2e, where the filter e2e:: selects it. At most two a module, under FR-003's cap of 5. No test is dropped or weakened."
+    },
+    {
+     "id": "T98-comment",
+     "summary": "Each e2e file's opening comment says why no description stands in for its tests, rather than a comment on each test.",
+     "class": "within",
+     "why": "D4 asks that each kept test have a comment naming why; an opening comment that gives the reason for the file's one or two tests does that. Each test's own row in T45.tsv also carries its reason (SC-002)."
+    },
+    {
+     "id": "T98-rows",
+     "summary": "The rows of T45.tsv for these tests, and removed tests' rows naming them as the check now, take the new paths; the figures stand; the format test's reason is corrected to name real git.",
+     "class": "within",
+     "why": "Keeps FR-004's and SC-002's map true after the move. The bodies are unchanged, so nothing new is owed a measurement under FR-006."
+    },
+    {
+     "id": "T98-ident",
+     "summary": "own_writes/, left/ and orphan/ are added to untested_by_design in COVERAGE_FLOOR_FULL's ident.json with their parents' reasons.",
+     "class": "within",
+     "why": "These directories hold test code moved out of files already listed there, under the crate's tests/ tree, so the exemption follows the same code to its new path and reaches no decision code."
+    },
+    {
+     "id": "T98-sc001-run",
+     "summary": "T45's modules run with --skip e2e:: on a PATH lacking git, git-* and make; a test red for want of git is moved or described in this task.",
+     "class": "within",
+     "why": "This is SC-001's own condition, both programs absent and only the kept end-to-end tests left out, and a failure found is fixed here rather than carried. Item 9 makes the modules passing with both absent the measure of done, so a test red for want of make is caught too."
+    },
+    {
+     "id": "T98-others-stay",
+     "summary": "The under_load tests and a few of drain's and orphan's that start real processes, but neither git nor make, stay where they are.",
+     "class": "within",
+     "why": "FR-001, FR-003 and D4 speak of git and make subprocesses and real-git tests, and SC-001's run lacks those two alone, so these are not asked to move; the task line names four tests and all four move. Whether they start git or make is tested by the SC-001 run this task makes. Nothing about their speed is settled or excused here."
     }
    ],
    "verdict": "CLEAR"
