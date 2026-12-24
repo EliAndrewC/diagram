@@ -81,7 +81,7 @@ mod rest;
 mod reverts;
 mod review;
 mod unreverted;
-pub mod waits;
+mod waits;
 
 pub use rest::{polled, Rest};
 pub use reverts::REVERTS;

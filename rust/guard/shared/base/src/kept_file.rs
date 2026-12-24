@@ -50,11 +50,26 @@ struct Index {
 // extended over only the bytes appended since. Empty for a missing file.
 #[must_use]
 pub fn text_kept(file: &Path, common: &Path, tokens: &[&str]) -> String {
+    text_kept_without(file, common, tokens, None)
+}
+
+// [`text_kept`] with each kept line's list `field` left empty (`"<field>":[]`), where `field` names one: its bytes stand in no kept
+// span, so a later reading never reads them from disk. For a flat list of plain strings, whose first `]` ends it.
+#[must_use]
+pub fn text_kept_without(
+    file: &Path,
+    common: &Path,
+    tokens: &[&str],
+    field: Option<&str>,
+) -> String {
     let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
     let Ok((mut f, meta)) = opened else {
         return String::new();
     };
-    let stamp = stamp(tokens);
+    // the list left out is a token of the stamp's alone, so each form keeps an index of its own
+    let key = field.map(|f| format!("\"{f}\":"));
+    let of: Vec<&str> = tokens.iter().copied().chain(field).collect();
+    let stamp = stamp(&of);
     let at = index_path(file, common, &stamp);
     let old = read_index(&at, &stamp)
         .filter(|i| i.dev == meta.dev() && i.ino == meta.ino() && i.len <= meta.len())
@@ -75,9 +90,9 @@ pub fn text_kept(file: &Path, common: &Path, tokens: &[&str]) -> String {
     // the complete lines appended are kept; an unended last one is read now and scanned again next time
     let whole = memchr::memrchr(b'\n', &appended).map_or(0, |i| i + 1);
     let (ended, unended) = appended.split_at(whole);
-    index
-        .spans
-        .extend(spans(ended, tokens).map(|(s, e)| (grown + s as u64, grown + e as u64)));
+    index.spans.extend(
+        cut(ended, tokens, key.as_deref()).map(|(s, e)| (grown + s as u64, grown + e as u64)),
+    );
     index.len = grown + whole as u64;
     if fresh || index.len != grown {
         index.tail = tail_of(&f, index.len);
@@ -90,7 +105,7 @@ pub fn text_kept(file: &Path, common: &Path, tokens: &[&str]) -> String {
             text.extend_from_slice(&part);
         }
     }
-    for (s, e) in spans(unended, tokens) {
+    for (s, e) in cut(unended, tokens, key.as_deref()) {
         text.extend_from_slice(&unended[s..e]);
     }
     String::from_utf8_lossy(&text).into_owned()
@@ -205,6 +220,27 @@ fn spans<'a>(bytes: &'a [u8], tokens: &[&str]) -> impl Iterator<Item = (usize, u
         .zip(keep)
         .filter(|(_, k)| *k)
         .map(|(span, _)| span)
+}
+
+// [`spans`], each line that holds the list `key` (`"built_on":`) as two: up to its `[`, and from its `]` on.
+fn cut<'a>(
+    bytes: &'a [u8],
+    tokens: &[&str],
+    key: Option<&'a str>,
+) -> impl Iterator<Item = (usize, usize)> + 'a {
+    spans(bytes, tokens).flat_map(move |(s, e)| {
+        let line = &bytes[s..e];
+        let list = key.and_then(|k| {
+            let open = memchr::memmem::find(line, k.as_bytes())? + k.len();
+            let open = open + usize::from(line.get(open) == Some(&b' '));
+            let from = (line.get(open) == Some(&b'[')).then_some(open + 1)?;
+            Some((from, from + memchr::memchr(b']', &line[from..])?))
+        });
+        let (from, to) = list.unwrap_or((line.len(), line.len()));
+        [(s, s + from), (s + to, e)]
+            .into_iter()
+            .filter(|(s, e)| s < e)
+    })
 }
 
 // `spans` with each run of touching spans made one, so a run is one read.

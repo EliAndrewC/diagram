@@ -14,11 +14,12 @@
 
 use std::collections::{BTreeSet, VecDeque};
 
+use l7r_lane::lane_log::built::built_on;
 use l7r_lane::lane_log::tail::Rows;
 use l7r_lane::lane_log::{names, HandIn, Mentions};
 use serde_json::Value;
 
-use super::waits::{built_on, repair_of, revert_of};
+use super::waits::{repair_of, revert_of};
 use crate::log;
 
 // What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
@@ -135,9 +136,18 @@ impl<'a> Logs<'a> {
             .collect()
     }
 
-    // What each change of `chain` was built on, and those of them all ejected since, each asked once.
-    pub fn built(&self, chain: &[String]) -> (Vec<Vec<&'a str>>, BTreeSet<&'a str>) {
-        let built: Vec<Vec<&str>> = chain.iter().map(|c| built_on(self.pool, c)).collect();
+    // What each change of `chain` was built on, the lists set apart from the pool's log in `apart`, and those of them all ejected since,
+    // each asked once.
+    pub fn built<'b>(
+        &self,
+        apart: &'b Rows,
+        chain: &[String],
+    ) -> (Vec<Vec<&'b str>>, BTreeSet<&'b str>)
+    where
+        'a: 'b,
+    {
+        let on = |c: &String| built_on(self.pool, apart, c);
+        let built: Vec<Vec<&str>> = chain.iter().map(on).collect();
         let all: BTreeSet<&str> = built.iter().flatten().copied().collect();
         let ejected = all
             .into_iter()

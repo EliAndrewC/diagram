@@ -258,7 +258,7 @@ fn released_rows_are_dropped_unless_held_or_another_directory_s() {
 #[test]
 fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
     let t = TempDir::new("tail-whole");
-    let [lane, pool] = super::KEPT_LOGS.map(|n| t.path().join(n));
+    let [lane, pool, _] = super::KEPT_LOGS.map(|n| t.path().join(n));
     let of = |file: &Path| -> Vec<u64> {
         super::rows(file)
             .iter()
