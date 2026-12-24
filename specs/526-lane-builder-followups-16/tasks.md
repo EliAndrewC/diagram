@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [kind: structural/tooling] the drawing programs (l7r-mode-a, hamlet) are built once, for develop, and every tree runs that copy: scripts/gates/l7r-gate.sh builds them in whichever tree runs them, with no reason written, against the rule that tools are compiled in one place (RN-259); taken up when map work resumes
       research: rendering
+- [ ] T14 [kind: mechanism/tooling] task-tag takes [perf] and [benefit: <n> min/day, <source>] on a standing task's line, so a task that turns out to save time can be ranked by it (RN-256); 524 T10 and T33 are tagged by it
+      research: rendering
