@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::super::super::tests::{put, sh};
+use super::super::super::tests::{gits, put};
 use super::super::cli;
 use super::super::tests::{args, pass, world, HEAD};
 use super::still_owed;
@@ -29,7 +29,7 @@ fn a_row_filed_onto_staging_answers_a_landing_s_and_a_filing_s_refusal_and_not_a
         "docs/records/review-ledger/2026-11.md",
         &format!("{HEAD}{ROW}"),
     );
-    sh(&env.cwd, "git add docs/records/review-ledger && git -c user.email=t@t -c user.name=t commit -qm rows && git update-ref refs/heads/staging HEAD");
+    gits(&env.cwd, "git add docs/records/review-ledger && git commit -qm rows && git update-ref refs/heads/staging HEAD");
     let got = cli(&landing, &env);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     // the session's filing takes the row there too

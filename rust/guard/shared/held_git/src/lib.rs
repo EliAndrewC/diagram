@@ -350,6 +350,8 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         | ["hash-object", "-w", "--stdin"]
         | ["hash-object", "-t", "commit", "-w", "--stdin"]
         | ["mktree", "-z"]
+        | ["update-index", "--add", "--cacheinfo", _]
+        | ["commit-tree", _, "-p", _, "-F", "-"]
         | ["update-index", "-z", "--index-info"] => placed_in(dir, words, |repos, at, words| {
             let Some(repo) = innermost(repos, at) else {
                 return outside();

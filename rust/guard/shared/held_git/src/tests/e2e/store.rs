@@ -98,6 +98,26 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
         "{}",
         asked(at, &["cat-file", "commit", made], "").1 == text
     ));
+
+    // a file of the store at a path of the index apart, and the commit made of it moved onto HEAD where HEAD is as it was read
+    asked(at, &["read-tree", "HEAD"], "");
+    let row = format!("100644,{new},d/x.md");
+    let add = ["update-index", "--add", "--cacheinfo", &row];
+    said.push(format!("{:?}", asked(at, &add, "")));
+    let (_, tree) = asked(at, &["write-tree"], "");
+    let words = ["commit-tree", tree.trim(), "-p", head.trim(), "-F", "-"];
+    let made = asked(at, &[&who[..], &words].concat(), "from its stdin").1;
+    let swap = |new: &str, old: &str| {
+        let words = ["update-ref", "-m", "why", "HEAD", new.trim(), old.trim()];
+        asked(at, &words, "").0
+    };
+    said.push(format!(
+        "{:?}",
+        [swap(&made, &made), swap("none", &head), swap(&made, &head)]
+    ));
+    for words in [&["log", "--format=%s"][..], &["show", "HEAD:d/x.md"]] {
+        said.push(asked(at, words, "").1);
+    }
     said
 }
 
