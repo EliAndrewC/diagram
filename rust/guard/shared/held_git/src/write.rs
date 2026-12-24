@@ -1,11 +1,26 @@
 // What a fixture does to its repository in memory: `add`, `commit`, `update-ref`, `rm --cached`, `checkout`, `reset --hard`,
-// `restore --staged`, `symbolic-ref`, `worktree add`.
+// `restore --staged`, `symbolic-ref`, `worktree add`, `commit-tree`.
 
 use std::path::Path;
+use std::rc::Rc;
 
 use super::state::{changes, under, Commit, Repo, Tree, Words};
 use super::{fails, said};
-use crate::tool::Said;
+use crate::Said;
+
+// The value after each `flag` of `args`, and the words left.
+pub(super) fn valued<'a>(args: &[&'a str], flag: &str) -> (Vec<&'a str>, Vec<&'a str>) {
+    let (mut values, mut rest) = (Vec::new(), Vec::new());
+    let mut words = args.iter();
+    while let Some(word) = words.next() {
+        if *word == flag {
+            values.push(*words.next().unwrap());
+        } else {
+            rest.push(*word);
+        }
+    }
+    (values, rest)
+}
 
 impl Repo {
     // `add`, and its `--dry-run`, which names what it would stage and stages nothing.
@@ -50,6 +65,16 @@ impl Repo {
 
     // `commit`: the index, with `-a` the tracked files as they stand, or the paths named alone.
     pub fn commit(&mut self, from: &str, args: &[&str]) -> Said {
+        // `-C <commit>`: its message and its author's time, kept; `--amend`: HEAD's, and HEAD's parents in place of HEAD
+        let (kept, args) = valued(args, "-C");
+        let amended = args
+            .contains(&"--amend")
+            .then(|| self.commit_of("HEAD").unwrap().clone());
+        let kept = kept.first().map(|rev| self.commit_of(rev).unwrap());
+        let kept = kept
+            .or(amended.as_ref())
+            .map(|c| (c.message.clone(), c.authored));
+        let args = &args[..];
         // a message is the word after the flags that end in `m`
         let message = args
             .iter()
@@ -66,6 +91,7 @@ impl Repo {
         }
         let (merging, words_of) = (self.own.join("MERGE_HEAD"), self.own.join("MERGE_MSG"));
         let given = message.map(|m| args[m + 1].to_owned());
+        let given = given.or_else(|| kept.as_ref().map(|(words, _)| words.clone()));
         let said = given.or_else(|| std::fs::read_to_string(&words_of).ok());
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
         let specs = self.specs(from, &words).unwrap();
@@ -84,37 +110,66 @@ impl Repo {
             self.index.retain(|p, _| !under(&specs, p));
             self.index.extend(named(tree.clone()));
         }
-        if !w.has("--allow-empty")
-            && !merging.exists()
-            && changes(&self.head_tree(), &tree).is_empty()
-        {
+        let sides = ["HEAD", "MERGE_HEAD"]
+            .iter()
+            .filter_map(|r| self.commit_of(r));
+        let parents: Vec<String> = match amended {
+            Some(c) => c.parents,
+            None => sides.map(|c| c.id.clone()).collect(),
+        };
+        // what the commit is made on: one that changes nothing of it is refused, a merge's aside
+        let onto = parents.first().and_then(|p| self.commit_of(p));
+        let onto = onto.map_or_else(Tree::new, |c| c.tree.clone());
+        let joins = merging.exists() || parents.len() > 1;
+        if !w.has("--allow-empty") && !joins && changes(&onto, &tree, false).is_empty() {
             return fails(1);
         }
-        let sides = ["HEAD", "MERGE_HEAD"].iter();
-        let parents = sides
-            .filter_map(|r| self.commit_of(r))
-            .map(|c| c.id.clone())
-            .collect();
-        for gone in [merging, words_of] {
-            let _ = std::fs::remove_file(gone);
-        }
+        self.quit();
         self.committed(parents, tree, said.unwrap_or_default());
+        if let Some((_, authored)) = kept {
+            let made = self.commits.last_mut().unwrap();
+            Rc::make_mut(made).authored = authored;
+        }
         fails(0)
     }
 
     // A commit of `tree` on `parents`, made now and saying `message`, HEAD moved to it.
     pub fn committed(&mut self, parents: Vec<String>, tree: Tree, message: String) {
+        let id = self.made(parents, tree, message);
+        self.move_head(id);
+    }
+
+    // A commit of `tree` on `parents`, no ref moved: its id.
+    fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
         let since = std::time::SystemTime::UNIX_EPOCH.elapsed();
         let id =
             crate::sha1::hex(format!("{} {parents:?} {tree:?}", self.commits.len()).as_bytes());
-        self.commits.push(Commit {
+        let when = since.unwrap().as_secs();
+        self.commits.push(Rc::new(Commit {
             id: id.clone(),
             parents,
-            when: since.unwrap().as_secs(),
+            when,
+            authored: when,
             message,
             tree,
-        });
-        self.move_head(id);
+        }));
+        id
+    }
+
+    // `commit-tree <rev>^{tree} -p <parent>... -m <message>`.
+    pub fn commit_tree(&mut self, args: &[&str]) -> Said {
+        let (parents, rest) = valued(args, "-p");
+        let (words, rest) = valued(&rest, "-m");
+        let whole = rest[0].strip_suffix("^{tree}").unwrap();
+        let ids = parents.iter().map(|p| Some(self.commit_of(p)?.id.clone()));
+        let made = self
+            .commit_of(whole)
+            .map(|c| c.tree.clone())
+            .zip(ids.collect::<Option<Vec<_>>>());
+        let Some((tree, parents)) = made else {
+            return fails(128);
+        };
+        said(self.made(parents, tree, words[0].to_owned()))
     }
 
     pub fn move_head(&mut self, id: String) {
@@ -136,9 +191,22 @@ impl Repo {
             self.refs.remove(w.free[0]);
             return fails(0);
         }
+        // git's rule for a ref's name, the part a fixture breaks
+        if w.free[0].contains("..") {
+            return fails(128);
+        }
         let Some(id) = self.commit_of(w.free[1]).map(|c| c.id.clone()) else {
             return fails(128);
         };
+        // a third word is what the ref must hold now, all zeros where it must not stand
+        let holds = self.refs.get(w.free[0]);
+        let swap = w.free.get(2).is_none_or(|old| match holds {
+            Some(now) => now == old,
+            None => old.bytes().all(|b| b == b'0'),
+        });
+        if !swap {
+            return fails(128);
+        }
         self.refs.insert(w.free[0].to_owned(), id);
         fails(0)
     }
@@ -167,7 +235,24 @@ impl Repo {
         }
     }
 
-    pub fn reset_hard(&mut self) -> Said {
+    // `reset --hard <rev>`: whatever a merge or a revert left is gone.
+    pub fn reset_to(&mut self, rev: &str) -> Said {
+        let Some(id) = self.commit_of(rev).map(|c| c.id.clone()) else {
+            return fails(128);
+        };
+        self.quit();
+        // the files a stop alone put in the tree
+        for path in self.stages.keys() {
+            let _ = std::fs::remove_file(self.top.join(path));
+        }
+        for path in self.index.keys() {
+            let _ = std::fs::remove_file(self.top.join(path));
+        }
+        self.move_head(id);
+        self.reset_hard()
+    }
+
+    fn reset_hard(&mut self) -> Said {
         for path in self.index.keys() {
             let _ = std::fs::remove_file(self.top.join(path));
         }
@@ -180,9 +265,15 @@ impl Repo {
     // `checkout -- <paths>` from the index, or a side's with `--ours` or `--theirs`; `checkout --detach <rev>`; `checkout <branch>`, the
     // branch made first with `-b`.
     pub fn checkout(&mut self, from: &str, w: &Words) -> Said {
+        if !w.free.is_empty() && !w.paths.is_empty() {
+            return self.from_rev(from, w);
+        }
         if w.has("--detach") {
-            self.head = self.commit_of(w.free[0]).unwrap().id.clone();
-            return self.reset_hard();
+            let Some(c) = self.commit_of(w.free[0]) else {
+                return fails(128);
+            };
+            let (id, next) = (c.id.clone(), c.tree.clone());
+            return self.moved(id, next, w.has("-f"));
         }
         if let Some(branch) = w.free.first() {
             if w.has("-b") {
@@ -200,16 +291,34 @@ impl Repo {
         fails(0)
     }
 
+    // `checkout <rev> -- <paths>`: each path as `rev` has it, staged and on disk.
+    fn from_rev(&mut self, from: &str, w: &Words) -> Said {
+        let specs = self.specs(from, &w.paths).unwrap();
+        let Some(mut back) = self.commit_of(w.free[0]).map(|c| c.tree.clone()) else {
+            return fails(128);
+        };
+        back.retain(|p, _| under(&specs, p));
+        if back.is_empty() {
+            return fails(1);
+        }
+        self.write(&back);
+        self.stages.retain(|p, _| !back.contains_key(p));
+        self.index.extend(back);
+        fails(0)
+    }
+
     // `worktree add <path>`: the new tree, a repository of its own here that stands where this one's HEAD does, on a branch of the
     // directory's name unless `--detach` is given.
     pub fn linked(&self, at: &Path, words: &[&str]) -> Self {
-        let path = at.join(words.last().unwrap());
+        let free = Words::of(&words[2..]).free;
+        let path = at.join(free[0]);
+        let commit = free.get(1).unwrap_or(&"HEAD");
         std::fs::create_dir_all(&path).unwrap();
         let mut tree = self.clone();
         tree.top = path.canonicalize().unwrap();
         let id = tree.top.file_name().unwrap().to_string_lossy().into_owned();
-        crate::testkit::worktree(&self.common, &tree.top, &id);
-        tree.head = self.commit_of("HEAD").unwrap().id.clone();
+        crate::worktree(&self.common, &tree.top, &id);
+        tree.head = self.commit_of(commit).unwrap().id.clone();
         if !words.contains(&"--detach") {
             let branch = format!("refs/heads/{id}");
             let at = std::mem::replace(&mut tree.head, branch.clone());

@@ -11,6 +11,7 @@ use crate::tempdir::{Held, TempDir};
 use crate::tool::{ask, Said};
 
 pub mod git;
+pub use l7r_held_git::worktree;
 
 // What a stand-in launcher answers the words it is run with.
 type Says = dyn Fn(&[&str]) -> Said;
@@ -81,20 +82,6 @@ fn clone_by(name: &str, init: impl Fn(&Path) -> Said) -> Held<PathBuf> {
     .unwrap();
     std::fs::create_dir_all(root.join("specs/999-x")).unwrap();
     d.hold(root)
-}
-
-// A worktree at `tree` of the repository whose common directory is `common`, made from files alone (no git): its `.git` file names
-// `common/worktrees/<id>`, whose `commondir` is `../..`, as git writes them.
-//
-// # Panics
-//
-// Where a write fails: a test's setup.
-pub fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
 // The develop branch layout under a fresh directory, made from files alone: the checkout `<dir>/diagram` holding the common directory,

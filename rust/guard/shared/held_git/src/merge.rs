@@ -4,20 +4,9 @@
 use std::path::Path;
 
 use super::fails;
-use super::read::runs;
 use super::state::{under, Repo, Tree, Words};
-use crate::tool::Said;
-
-// Whether git would join two sides' lines by itself: no run of lines the one changed touches one the other did.
-fn joins(base: &str, ours: &str, theirs: &str) -> bool {
-    let base: Vec<&str> = base.lines().collect();
-    let changed = |side: &str| runs(&base, &side.lines().collect::<Vec<_>>());
-    let (mine, incoming) = (changed(ours), changed(theirs));
-    !mine.iter().any(|(m, _)| {
-        let meets = |i: &std::ops::Range<usize>| m.start <= i.end && i.start <= m.end;
-        incoming.iter().any(|(i, _)| meets(i))
-    })
-}
+use super::write::valued;
+use crate::Said;
 
 // Whether `tree` is the linked tree `worktree remove`'s words name; where it is, its files and its own git directory are removed.
 pub(super) fn let_go(tree: &Repo, words: &[&str]) -> bool {
@@ -50,7 +39,7 @@ impl Repo {
     }
 
     // The index and its files made `next`: what `next` lacks removed, with each directory left empty, and what differs written.
-    fn stand_at(&mut self, next: Tree) {
+    pub fn stand_at(&mut self, next: Tree) {
         let left = self.index.keys().chain(self.stages.keys());
         for path in left.filter(|p| !next.contains_key(*p)) {
             self.take_off(path);
@@ -62,7 +51,37 @@ impl Repo {
         self.stages.clear();
     }
 
-    fn take_off(&self, path: &str) {
+    // HEAD's branch or commit made `head`, and the tree `next`, that commit's. What is changed and not committed is carried where the two
+    // trees agree on it, and refused where they do not, as git does; `force` throws it away.
+    pub fn moved(&mut self, head: String, mut next: Tree, force: bool) -> Said {
+        if force {
+            self.head = head;
+            return self.reset_to("HEAD");
+        }
+        let was = self.head_tree();
+        let every: std::collections::BTreeSet<&String> =
+            self.index.keys().chain(was.keys()).collect();
+        let mut staged: Vec<String> = every.into_iter().cloned().collect();
+        staged.retain(|p| self.index.get(p) != was.get(p));
+        let apart = |p: &String| next.get(p) != was.get(p) && next.get(p) != self.index.get(p);
+        if !self.stages.is_empty() || staged.iter().any(apart) {
+            return fails(1);
+        }
+        for path in staged {
+            match self.index.get(&path) {
+                Some(text) => next.insert(path, text.clone()),
+                None => next.remove(&path),
+            };
+        }
+        if self.blocked(&next) {
+            return fails(1);
+        }
+        self.stand_at(next);
+        self.head = head;
+        fails(0)
+    }
+
+    pub fn take_off(&self, path: &str) {
         let _ = std::fs::remove_file(self.top.join(path));
         let above = Path::new(path).ancestors().skip(1);
         for dir in above.filter(|d| !d.as_os_str().is_empty()) {
@@ -71,80 +90,70 @@ impl Repo {
         }
     }
 
-    // `checkout <branch>`: a file changed and not committed is carried where the two trees agree on it, as git does.
+    // `checkout <branch>`.
     pub fn switch(&mut self, branch: &str) -> Said {
         let name = format!("refs/heads/{branch}");
         let Some(next) = self.commit_of(&name).map(|c| c.tree.clone()) else {
             return fails(1);
         };
-        self.stand_at(next);
-        self.head = name;
-        fails(0)
+        self.moved(name, next, false)
     }
 
-    // `merge <rev>`: a fast forward, a merge commit, or where both sides changed a file its three stages, git's marks around the two texts
-    // on disk, and exit 1. Lines git would join by itself stop the test, since that is not worked out here.
-    pub fn merge(&mut self, rev: &str) -> Said {
+    // `merge <rev>`: a fast forward, a merge commit, or where both sides changed the same lines the three stages, git's marks around the
+    // two texts on disk, and exit 1. With `--no-commit` the merge is left to be committed, and `-s ours` keeps this side's tree whole.
+    pub fn merge(&mut self, args: &[&str]) -> Said {
+        let (words, rest) = valued(args, "-m");
+        let (strategy, rest) = valued(&rest, "-s");
+        let w = Words::of(&rest);
+        let rev = w.free[0];
         let sides = self.commit_of("HEAD").zip(self.commit_of(rev));
         let Some((ours, theirs)) = sides else {
-            return fails(128);
+            return fails(1);
         };
         let (mine, incoming) = (ours.id.clone(), theirs.id.clone());
         if self.within(theirs, ours) {
             return fails(0);
         }
-        if self.within(ours, theirs) {
+        if self.within(ours, theirs) && !w.has("--no-ff") {
             let next = theirs.tree.clone();
+            if self.blocked(&next) {
+                return fails(1);
+            }
             self.stand_at(next);
             self.move_head(incoming);
             return fails(0);
         }
+        if w.has("--ff-only") || self.index != ours.tree || self.own.join("MERGE_HEAD").exists() {
+            return fails(128);
+        }
         let base = self
             .shared(ours, theirs)
             .map_or_else(Tree::new, |c| c.tree.clone());
-        let (ours, theirs) = (ours.tree.clone(), theirs.tree.clone());
-        let mut next = Tree::new();
-        let mut stopped = Vec::new();
-        let paths: std::collections::BTreeSet<&String> = base
-            .keys()
-            .chain(ours.keys())
-            .chain(theirs.keys())
-            .collect();
-        for path in paths {
-            let [b, o, t] = [&base, &ours, &theirs].map(|side| side.get(path));
-            if o == t || b == t {
-                next.extend(o.map(|text| (path.clone(), text.clone())));
-            } else if b == o {
-                next.extend(t.map(|text| (path.clone(), text.clone())));
-            } else {
-                let lone = b.zip(o).zip(t);
-                let joined = lone.is_some_and(|((b, o), t)| joins(b, o, t));
-                assert!(!joined, "the test's git in memory joins no lines of {path}");
-                stopped.push((path.clone(), [b, o, t].map(Option::<&String>::cloned)));
-            }
+        let theirs = if strategy == ["ours"] {
+            &base
+        } else {
+            &theirs.tree
+        };
+        let union = self.union([&base, &ours.tree, theirs], ["HEAD", rev]);
+        let stopped: Vec<String> = union.stopped.keys().cloned().collect();
+        if !self.take(union) {
+            return fails(2);
         }
-        self.stand_at(next);
         let message = match self.head.strip_prefix("refs/heads/") {
             Some("main") => format!("Merge branch '{rev}'"),
             on => format!("Merge branch '{rev}' into {}", on.unwrap_or("HEAD")),
         };
-        if stopped.is_empty() {
+        let mut message = words.first().map_or(message, |m| (*m).to_owned());
+        if stopped.is_empty() && !w.has("--no-commit") {
             self.committed(vec![mine, incoming], self.index.clone(), message);
             return fails(0);
         }
-        let mut stops = "\n\n# Conflicts:".to_owned();
-        for (path, stages) in &stopped {
-            stops += &format!("\n#\t{path}");
-            let text = match stages {
-                [_, Some(o), Some(t)] => format!("<<<<<<< HEAD\n{o}=======\n{t}>>>>>>> {rev}\n"),
-                [_, o, t] => o.clone().or_else(|| t.clone()).unwrap(),
-            };
-            self.write(&Tree::from([(path.clone(), text)]));
+        if !stopped.is_empty() {
+            message += &format!("\n\n# Conflicts:\n#\t{}", stopped.join("\n#\t"));
         }
-        self.stages.extend(stopped);
         std::fs::write(self.own.join("MERGE_HEAD"), format!("{incoming}\n")).unwrap();
-        std::fs::write(self.own.join("MERGE_MSG"), message + &stops).unwrap();
-        fails(1)
+        std::fs::write(self.own.join("MERGE_MSG"), message).unwrap();
+        fails(i32::from(!stopped.is_empty()))
     }
 
     pub fn merge_abort(&mut self) -> Said {
@@ -178,12 +187,12 @@ impl Repo {
         let mut unmerged: Vec<String> = self.stages.keys().cloned().collect();
         unmerged.retain(|p| under(&specs, p));
         if named.is_empty() && unmerged.is_empty() {
-            return fails(128);
+            return fails(if w.has("--ignore-unmatch") { 0 } else { 128 });
         }
         let kept = |(p, text): (&String, &String)| {
             head.get(p) == Some(text) && disk.get(p).is_none_or(|d| d == text)
         };
-        if !named.iter().all(kept) {
+        if !w.has("-f") && !named.iter().all(kept) {
             return fails(1);
         }
         for path in named.keys().chain(&unmerged) {

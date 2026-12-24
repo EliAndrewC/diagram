@@ -2,9 +2,12 @@
 
 use std::path::Path;
 
+use l7r_base::tool::ask;
+
 use super::top;
-use crate::testkit::git::run;
-use crate::tool::{ask, Said};
+use crate::{output, run, Said};
+
+mod picks;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.
 enum Step {
@@ -281,9 +284,24 @@ fn is_commit(id: &str) -> bool {
     id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+// `git <words>` in `at`, started.
+fn real_git(at: &str, words: &[&str]) -> Said {
+    let said = ask(Path::new(at), "git", words, "");
+    Said {
+        code: said.code,
+        out: said.out,
+        err: said.err,
+    }
+}
+
 // The tests here start git, since nothing else can say what git answers.
 #[test]
 fn it_answers_as_the_real_git_does() {
+    compared(SCRIPT);
+}
+
+// Every step of `script` made under the real git and under the one in memory, and each answer held to the other.
+fn compared(script: &[Step]) {
     let (real, held) = (top("real"), top("held"));
     let set = [
         "-c",
@@ -293,17 +311,10 @@ fn it_answers_as_the_real_git_does() {
         "-c",
         "commit.gpgsign=false",
     ];
-    let git = |words: &[&str]| {
-        ask(
-            Path::new(real.as_str()),
-            "git",
-            &[&set[..], words].concat(),
-            "",
-        )
-    };
+    let git = |words: &[&str]| real_git(&real, &[&set[..], words].concat());
     assert!(git(&["init", "-q", "-b", "main"]).ok());
     let mut real_said = Vec::new();
-    for step in SCRIPT {
+    for step in script {
         match step {
             Write(path, text) => {
                 let at = Path::new(real.as_str()).join(path);
@@ -319,7 +330,7 @@ fn it_answers_as_the_real_git_does() {
     }
     assert!(run(&held, &["init", "-q", "-b", "main"]).ok());
     let (mut wrong, mut asked) = (Vec::new(), real_said.iter());
-    for step in SCRIPT {
+    for step in script {
         match step {
             Write(path, text) => {
                 let at = Path::new(held.as_str()).join(path);
@@ -331,7 +342,10 @@ fn it_answers_as_the_real_git_does() {
                 let mut ours = run(&held, &words.split(' ').collect::<Vec<_>>());
                 let theirs = asked.next().unwrap();
                 // why a commit was refused, or where a merge stopped, is prose no guard reads
-                if words.starts_with("commit") || words.starts_with("merge ") {
+                if ["commit -", "merge ", "revert ", "cherry-pick "]
+                    .iter()
+                    .any(|w| words.contains(w))
+                {
                     ours.out.clone_from(&theirs.out);
                 }
                 let same = plain(&ours, &held) == plain(theirs, &real);
@@ -353,11 +367,11 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     let given = |at: &str, words: &[&str], asks: Option<&str>| {
         let mut cmd = Command::new("git");
         cmd.arg("-C").arg(at).args(words);
-        let done = match asks {
-            Some(asks) => crate::spawn::fed(&mut cmd, asks.to_owned()),
-            None => crate::spawn::output(&mut cmd),
-        };
-        let done = done.unwrap();
+        let done = output(&cmd, asks.unwrap_or_default());
+        let done = done.unwrap_or_else(|| match asks {
+            Some(asks) => l7r_base::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+            None => l7r_base::spawn::output(&mut cmd).unwrap(),
+        });
         let text = String::from_utf8(done.stdout).unwrap();
         (done.status.code(), text.replace(at, "<top>"))
     };
@@ -376,11 +390,7 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     };
     let mut said = Vec::new();
     for (at, git) in [
-        (
-            &real,
-            &(|a: &str, w: &[&str]| ask(Path::new(a), "git", w, ""))
-                as &dyn Fn(&str, &[&str]) -> Said,
-        ),
+        (&real, &real_git as &dyn Fn(&str, &[&str]) -> Said),
         (&held, &run),
     ] {
         assert!(git(at, &["init", "-q", "-b", "main"]).ok());

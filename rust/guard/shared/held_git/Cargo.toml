@@ -1,0 +1,32 @@
+# Git in memory for the tests of the guards and of the gate (491 T37): a repository whose commits, refs and index are values, held to the
+# real git's answers by its own tests. Out of `l7r_base`'s testkit, because a gate crate's tests build the base without `test-env`
+# (`checks`' `guard_deps/feature_sets.rs`, `APART`) and could not reach it there. It names no crate of ours, so the base can build on it.
+[package]
+name = "l7r_held_git"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "l7r_held_git"
+
+# the tests alone: the scratch directory, and the real git its answers are held to
+[dev-dependencies]
+l7r_base = { path = "../base", features = ["test-env"] }
+
+# the base's SHA-1, one file compiled into both
+[package.metadata.l7r]
+reads = ["rust/guard/shared/base/src/sha1.rs"]
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

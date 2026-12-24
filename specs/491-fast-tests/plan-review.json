@@ -528,6 +528,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T37 (land_carry's eject_revert, take_main, keep and pull_archive)": {
+   "sha256": "51538028297200e8d52aa21cf39b48994f6738c6a8d5d6c2617760f45a3c8e02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "1eb92fe85ca1527cf03fefa65e2e20064ef1a7660554dc030b615dfcf92ab7e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "4c996c2eb4608528ff9c88abfa606ee8261efcf1ffb7e7f4c8b4ca71fce02d37",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3758,6 +3776,80 @@
      "why": "The GM's two bars and FR-006's before and after. The block does not state SC-001's branch-coverage half, but does not waive it: FR-002 stands as written."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T37 (land_carry's eject_revert, take_main, keep and pull_archive)",
+    "### T37 Approach (checklist part A)",
+    "### T37 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-in-memory-git",
+     "summary": "The tests keep their fixture's shape, but the fixture becomes a git repository held in values, answered through l7r_base::spawn::answering, instead of each module being recast to take a description as an argument.",
+     "class": "within",
+     "why": "The GM asked for fast tests and named no code shape. The task line asks for git output taken as values and FR-001 for unit tests that start no git subprocess; both are met, and the serial time falls from about 90 s to under 8 s, which is the thing asked for and not a lookalike."
+    },
+    {
+     "id": "2-held_git-crate",
+     "summary": "The in-memory git moves whole out of l7r_base's testkit into a test-only crate, l7r_base's testkit keeping every name.",
+     "class": "within",
+     "why": "A means of reaching it from a gate crate; nothing asked for is reduced and no guard test changes."
+    },
+    {
+     "id": "3-fidelity-to-git",
+     "summary": "The in-memory git is held to real git by two compared command scripts; an unknown command stops the test; a tree's own id, a changed move's score and a directory rename carried to new files are not modeled.",
+     "class": "within",
+     "why": "The unmodeled cases are declared in the code or stopped by an assertion, so no test passes on a wrong answer unseen. A difference from git that no test relies on is not a defect."
+    },
+    {
+     "id": "4-kept-hook-tests",
+     "summary": "Four tests stay on real git, over 100 ms: eject_revert 1, pull_archive 1 and two of take_main's, because a hook of the clone's must run.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'definitely fixing anything over 100ms'. A git hook is a process git itself starts, so a repository in values cannot run it and the test's subject would be lost. The GM allowed that not every test will be that quick, and FR-003 grants up to five a module, each with its reason."
+    },
+    {
+     "id": "5-kept-refs-json-test",
+     "summary": "take_main's third kept test stays on real git because process_idents starts git grep by a bare Command, outside the seam.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the hook tests, since its reason is weaker: it is not impossible to fix, only outside the seam. It stands on the allowance and not on that difficulty: FR-003 grants a module up to five named end-to-end tests, take_main uses three, and the GM's own words are that not every test need be made fast and that most of the benefit for part of the work is the aim. One test of 119 does not defeat that purpose."
+    },
+    {
+     "id": "6-between-the-bars",
+     "summary": "44 tests stay between 10 and 100 ms, each with a row and reason in kept-slow/T37.tsv; what remains in them is the files a fixture writes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words make this bar conditional: 'probably anything over 10ms if that seems doable'. The task line carries it as 'where the fix is mechanical, a kept one named with its reason', which the section does for every one; 115 fell to 49, the five real-git tests included."
+    },
+    {
+     "id": "7-no-product-change",
+     "summary": "No product code is changed.",
+     "class": "within",
+     "why": "FR-004 asks that the module's behavior be unchanged and the GM asked for faster tests, not for product changes. Its one cost, the refs.json test, is ruled on as decision 5."
+    },
+    {
+     "id": "8-no-test-removed",
+     "summary": "No test is removed; the kept ones move into e2e modules with names and assertions kept, so no map of removed tests is owed.",
+     "class": "within",
+     "why": "FR-004 asks a map only of removed tests, and D4 asks for the e2e module. Assertions and product code both unchanged, no decision loses its check."
+    },
+    {
+     "id": "9-carry-to-T40",
+     "summary": "land_carry's carry tests, on the same fixture, are left to T40.",
+     "class": "within",
+     "why": "They are another task's by the census's division and T37's line does not name them; nothing is dropped."
+    },
+    {
+     "id": "10-two-gits-T92",
+     "summary": "task_tree's told and held_git stay two in-memory gits; merging them is filed as T92, landing before T73.",
+     "class": "within",
+     "why": "Duplication and not a wrong outcome, so no defect is left, and it is filed with an order. The GM did not ask for one helper."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4577,6 +4669,77 @@
      "summary": "Done is: all pass, none but the kept past 100 ms by least run, those past 10 ms rowed, old and new binaries run in turn, none starts git or make",
      "class": "within",
      "why": "The GM's two bars and FR-006's before and after. The block does not state SC-001's branch-coverage half, but does not waive it: FR-002 stands as written."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "36eb7842d18fb3a1dba920dee74af0d9948c056d4244d916566f30aa7af4043f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-in-memory-git",
+     "summary": "The tests keep their fixture's shape, but the fixture becomes a git repository held in values, answered through l7r_base::spawn::answering, instead of each module being recast to take a description as an argument.",
+     "class": "within",
+     "why": "The GM asked for fast tests and named no code shape. The task line asks for git output taken as values and FR-001 for unit tests that start no git subprocess; both are met, and the serial time falls from about 90 s to under 8 s, which is the thing asked for and not a lookalike."
+    },
+    {
+     "id": "2-held_git-crate",
+     "summary": "The in-memory git moves whole out of l7r_base's testkit into a test-only crate, l7r_base's testkit keeping every name.",
+     "class": "within",
+     "why": "A means of reaching it from a gate crate; nothing asked for is reduced and no guard test changes."
+    },
+    {
+     "id": "3-fidelity-to-git",
+     "summary": "The in-memory git is held to real git by two compared command scripts; an unknown command stops the test; a tree's own id, a changed move's score and a directory rename carried to new files are not modeled.",
+     "class": "within",
+     "why": "The unmodeled cases are declared in the code or stopped by an assertion, so no test passes on a wrong answer unseen. A difference from git that no test relies on is not a defect."
+    },
+    {
+     "id": "4-kept-hook-tests",
+     "summary": "Four tests stay on real git, over 100 ms: eject_revert 1, pull_archive 1 and two of take_main's, because a hook of the clone's must run.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'definitely fixing anything over 100ms'. A git hook is a process git itself starts, so a repository in values cannot run it and the test's subject would be lost. The GM allowed that not every test will be that quick, and FR-003 grants up to five a module, each with its reason."
+    },
+    {
+     "id": "5-kept-refs-json-test",
+     "summary": "take_main's third kept test stays on real git because process_idents starts git grep by a bare Command, outside the seam.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the hook tests, since its reason is weaker: it is not impossible to fix, only outside the seam. It stands on the allowance and not on that difficulty: FR-003 grants a module up to five named end-to-end tests, take_main uses three, and the GM's own words are that not every test need be made fast and that most of the benefit for part of the work is the aim. One test of 119 does not defeat that purpose."
+    },
+    {
+     "id": "6-between-the-bars",
+     "summary": "44 tests stay between 10 and 100 ms, each with a row and reason in kept-slow/T37.tsv; what remains in them is the files a fixture writes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words make this bar conditional: 'probably anything over 10ms if that seems doable'. The task line carries it as 'where the fix is mechanical, a kept one named with its reason', which the section does for every one; 115 fell to 49, the five real-git tests included."
+    },
+    {
+     "id": "7-no-product-change",
+     "summary": "No product code is changed.",
+     "class": "within",
+     "why": "FR-004 asks that the module's behavior be unchanged and the GM asked for faster tests, not for product changes. Its one cost, the refs.json test, is ruled on as decision 5."
+    },
+    {
+     "id": "8-no-test-removed",
+     "summary": "No test is removed; the kept ones move into e2e modules with names and assertions kept, so no map of removed tests is owed.",
+     "class": "within",
+     "why": "FR-004 asks a map only of removed tests, and D4 asks for the e2e module. Assertions and product code both unchanged, no decision loses its check."
+    },
+    {
+     "id": "9-carry-to-T40",
+     "summary": "land_carry's carry tests, on the same fixture, are left to T40.",
+     "class": "within",
+     "why": "They are another task's by the census's division and T37's line does not name them; nothing is dropped."
+    },
+    {
+     "id": "10-two-gits-T92",
+     "summary": "task_tree's told and held_git stay two in-memory gits; merging them is filed as T92, landing before T73.",
+     "class": "within",
+     "why": "Duplication and not a wrong outcome, so no defect is left, and it is filed with an order. The GM did not ask for one helper."
     }
    ],
    "verdict": "CLEAR"

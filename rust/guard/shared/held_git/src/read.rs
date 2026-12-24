@@ -1,4 +1,4 @@
-// The questions a repository in memory answers: `rev-parse`, `diff`, `status`, `show`, `log`, `cat-file`, `ls-tree`, `merge-base`,
+// The questions a repository in memory answers: `rev-parse`, `diff`, `status`, `show`, `cat-file`, `ls-tree`, `merge-base`,
 // `ls-files`, `hash-object`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -8,11 +8,16 @@ use std::path::Path;
 
 use super::state::{changes, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, said};
-use crate::tool::Said;
+use crate::Said;
 
 // A text's id as git's object store names it.
-fn blob_id(text: &str) -> String {
+pub(super) fn blob_id(text: &str) -> String {
     crate::sha1::hex(format!("blob {}\0{text}", text.len()).as_bytes())
+}
+
+// An id for a directory's files: alike for two that hold the same, though not the one git gives it.
+fn tree_id(files: &Tree) -> String {
+    crate::sha1::hex(format!("tree {files:?}").as_bytes())
 }
 
 // One side of a hunk's place: the line it starts at and its count, the count left out where it is one.
@@ -25,7 +30,7 @@ fn side(at: usize, count: usize) -> String {
 }
 
 // Names as a command prints them: a line each, or with `-z` each ended by a NUL.
-fn listed(w: &Words, each: &[String]) -> Said {
+pub(super) fn listed(w: &Words, each: &[String]) -> Said {
     if w.has("-z") {
         return said(each.iter().map(|e| format!("{e}\0")).collect::<String>());
     }
@@ -140,6 +145,12 @@ impl Repo {
                     Some(text) => blob_id(&text),
                     None => return fails(1),
                 },
+                rev if rev.ends_with("^{tree}") => {
+                    match self.commit_of(rev.trim_end_matches("^{tree}")) {
+                        Some(c) => tree_id(&c.tree),
+                        None => return fails(1),
+                    }
+                }
                 rev => match self.commit_of(rev) {
                     Some(c) => c.id.clone(),
                     None => return fails(1),
@@ -154,6 +165,7 @@ impl Repo {
         let tree = |rev: &str| self.commit_of(rev).map(|c| c.tree.clone());
         Some(match w.free[..] {
             [] if w.has("--cached") => (self.head_tree(), self.index.clone()),
+            [rev] if w.has("--cached") => (tree(rev)?, self.index.clone()),
             [] => (self.index.clone(), self.tracked()),
             [range] if range.contains("...") => {
                 let (a, b) = range.split_once("...")?;
@@ -169,16 +181,39 @@ impl Repo {
         if w.has("--diff-filter=U") {
             return listed(w, &self.stages.keys().cloned().collect::<Vec<_>>());
         }
-        self.settled("diff");
+        // the index against a commit names an unmerged path `U`, and no text of it is known here
+        let named = w.has("--name-only") || w.has("--name-status");
+        let revs = w.free.len() > 1 || w.free.iter().any(|r| r.contains("..."));
+        if !revs && !(w.has("--cached") && named) {
+            self.settled("diff");
+        }
         let sides = self.sides(w).zip(self.specs(from, &w.paths));
         let Some(((mut a, mut b), specs)) = sides else {
             return fails(128);
         };
         a.retain(|p, _| specs.is_empty() || under(&specs, p));
         b.retain(|p, _| specs.is_empty() || under(&specs, p));
-        let mut found = changes(&a, &b);
-        if w.has("--diff-filter=D") {
-            found.retain(|c| c.how == 'D');
+        let unmerged: Vec<String> = self.stages.keys().filter(|_| !revs).cloned().collect();
+        a.retain(|p, _| !unmerged.contains(p));
+        let mut found = changes(&a, &b, !w.has("--no-renames"));
+        found.extend(
+            unmerged
+                .iter()
+                .filter(|p| specs.is_empty() || under(&specs, p))
+                .map(|p| Change {
+                    how: 'U',
+                    old: p.clone(),
+                    path: p.clone(),
+                }),
+        );
+        found.sort_by(|x, y| x.path.cmp(&y.path));
+        for (flag, how) in [("--diff-filter=D", 'D'), ("--diff-filter=A", 'A')] {
+            if w.has(flag) {
+                found.retain(|c| c.how == how);
+            }
+        }
+        if w.has("--quiet") {
+            return fails(i32::from(!found.is_empty()));
         }
         let each: Vec<String> = found
             .iter()
@@ -237,7 +272,7 @@ impl Repo {
     // The untracked files, a directory that holds no tracked file named once for all of its own, unless each is asked for or the
     // paths asked lie inside it.
     fn untracked(&self, work: &Tree, specs: &[String], each: bool) -> BTreeSet<String> {
-        let new = work.keys().filter(|p| !self.index.contains_key(*p));
+        let new = work.keys().filter(|p| !self.holds(p));
         new.map(|p| {
             let dirs = p.match_indices('/').map(|(i, _)| &p[..=i]);
             let whole = |d: &&str| specs.is_empty() || under(specs, d.trim_end_matches('/'));
@@ -255,7 +290,6 @@ impl Repo {
     }
 
     pub fn status(&self, from: &str, w: &Words) -> Said {
-        self.settled("status");
         let Some(specs) = self.specs(from, &w.paths) else {
             return fails(128);
         };
@@ -266,7 +300,7 @@ impl Repo {
         head.retain(|p, _| taken(p));
         index.retain(|p, _| taken(p));
         let mut rows: std::collections::BTreeMap<String, (char, char, String)> =
-            changes(&head, &index)
+            changes(&head, &index, true)
                 .into_iter()
                 .flat_map(|c| match c.how {
                     'R' if w.has("--no-renames") => vec![
@@ -283,6 +317,18 @@ impl Repo {
                 None => 'D',
             };
             rows.entry(p.clone()).or_insert((' ', ' ', p.clone())).1 = disk;
+        }
+        for (path, stages) in self.stages.iter().filter(|(p, _)| taken(p)) {
+            let (ours, theirs) = match stages.each_ref().map(Option::is_some) {
+                [true, true, true] => ('U', 'U'),
+                [false, true, true] => ('A', 'A'),
+                [true, false, true] => ('D', 'U'),
+                [true, true, false] => ('U', 'D'),
+                [_, true, _] => ('A', 'U'),
+                [_, _, true] => ('U', 'A'),
+                _ => ('D', 'D'),
+            };
+            rows.insert(path.clone(), (ours, theirs, path.clone()));
         }
         let mut each = Vec::new();
         for (path, (staged, disk, old)) in rows {
@@ -340,42 +386,10 @@ impl Repo {
         said(each.collect::<String>())
     }
 
-    // `log`, and `show -s` of one commit: each commit's time in the format's words, and with `--name-only` the files it changed from its
-    // parent.
-    pub fn log(&self, w: &Words) -> Said {
-        let asked = w.free.first().unwrap_or(&"HEAD");
-        let (past, tip) = asked.split_once("..").unwrap_or(("", asked));
-        let Some(tip) = self.commit_of(tip) else {
-            return fails(128);
-        };
-        let past = self.commit_of(past).map(|c| self.history(c));
-        let mut seen: BTreeSet<&str> = past.iter().flatten().map(|c| c.id.as_str()).collect();
-        let mut each = self.history(tip);
-        each.retain(|c| seen.insert(c.id.as_str()));
-        if w.has("-1") || w.has("-s") {
-            each.truncate(1);
-        }
-        let mark = if w.has("--format=@%ct") { "@" } else { "" };
-        let mut out = String::new();
-        for c in each {
-            let _ = writeln!(out, "{mark}{}", c.when);
-            let was = c.parents.first().and_then(|p| self.commit_of(p));
-            let came = changes(&was.map_or_else(Tree::new, |p| p.tree.clone()), &c.tree);
-            // git names no file of a merge
-            if w.has("--name-only") && c.parents.len() < 2 && !came.is_empty() {
-                let names: Vec<&str> = came.iter().map(|c| c.path.as_str()).collect();
-                let _ = writeln!(out, "\n{}", names.join("\n"));
-            }
-        }
-        said(out)
-    }
-
     pub fn cat_file(&self, w: &Words) -> Said {
-        fails(if self.blob(w.free[0]).is_some() {
-            0
-        } else {
-            128
-        })
+        let named = w.free[0];
+        let there = self.blob(named).is_some() || self.commit_of(named).is_some();
+        fails(if there { 0 } else { 128 })
     }
 
     pub fn ls_tree(&self, w: &Words) -> Said {
@@ -391,6 +405,15 @@ impl Repo {
             .iter()
             .map(|d| d.trim_end_matches('/').to_owned())
             .collect();
+        if w.has("-d") {
+            let rows = specs.iter().filter_map(|dir| {
+                let mut below = c.tree.clone();
+                below.retain(|p, _| p.starts_with(&format!("{dir}/")));
+                let id = tree_id(&below);
+                (!below.is_empty()).then(|| format!("040000 tree {id}\t{dir}"))
+            });
+            return listed(w, &rows.collect::<Vec<_>>());
+        }
         let mut out = BTreeMap::new();
         for (path, text) in c.tree.iter().filter(|(p, _)| under(&specs, p)) {
             // without -r, `specs/` lists what stands in the directory, not what stands below it
@@ -413,7 +436,7 @@ impl Repo {
     }
 
     // `c` and every commit it descends from, the nearest first.
-    fn history<'a>(&'a self, c: &'a Commit) -> Vec<&'a Commit> {
+    pub fn history<'a>(&'a self, c: &'a Commit) -> Vec<&'a Commit> {
         let mut out = vec![c];
         let mut at = 0;
         while at < out.len() {
@@ -429,6 +452,16 @@ impl Repo {
         };
         if w.has("--is-ancestor") {
             return fails(i32::from(!self.within(a, b)));
+        }
+        if w.has("--all") {
+            let mut both = self.history(a);
+            both.retain(|c| self.within(c, b));
+            let nearest = |c: &&&Commit| !both.iter().any(|o| o.id != c.id && self.within(c, o));
+            let ids: BTreeSet<&str> = both.iter().filter(nearest).map(|c| c.id.as_str()).collect();
+            return match ids.is_empty() {
+                true => fails(1),
+                false => said(ids.into_iter().collect::<Vec<_>>().join("\n")),
+            };
         }
         self.shared(a, b).map_or_else(|| fails(1), |c| said(&c.id))
     }

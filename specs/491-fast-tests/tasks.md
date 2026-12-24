@@ -85,3 +85,7 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
       research: rendering
 - [ ] T90 [kind: local/tooling] the five tests T34 kept on real git stand outside an e2e module, so the e2e:: filter of plan D4 and SC-001's --skip e2e do not select them: under rust/gate/crates/task_tree/src/builder_tree/tests/, filed.rs (at_staged_a_handout_waits_on_staging_not_on_origin_main, at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused, at_staged_from_origin_a_held_spec_draft_refuses_no_handout), held_filing.rs (its one test) and rehanded.rs (a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge) - move each into its file's mod e2e and rename its row of specs/491-fast-tests/kept-slow/T34.tsv
       research: rendering
+- [ ] T92 [kind: structural/tooling] One git in memory for the gate's tests: rust/gate/crates/task_tree/src/told (T36, a described repository, 82 tests on it) and rust/guard/shared/held_git (T37, a repository that commits, merges and picks) answer the same questions twice; move told's tests onto held_git where it answers them and drop told's own answers
+      research: rendering
+- [ ] T94 [kind: local/tooling] process_idents/refs.rs:126 starts git grep -w -E by a bare Command::output, outside l7r_base::spawn: start it through spawn::output and answer grep -w -E in rust/guard/shared/held_git, so take_main::tests::e2e's refs.json test (219 ms) leaves the real git and take_main::tests::untested starts none (3 now)
+      research: rendering
