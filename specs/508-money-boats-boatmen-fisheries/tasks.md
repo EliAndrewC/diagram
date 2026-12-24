@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T03 [kind: docs/map] S2+C2, queue B: boatmen and river passage, diagram#41 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0395 to 0398 on staging, last checked at abe43251fc; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T04 [kind: docs/map] The reply on diagram#41, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on feature 504's ferries and sailors questions named by file or answered here first (D3, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
       research: rendering
       verify: the reply is on diagram#41
