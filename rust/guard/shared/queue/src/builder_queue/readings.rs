@@ -111,6 +111,7 @@ const GM_ANSWER: &str = "the GM's answer to a question naming it";
 // `lands before` it, or where an open GM question names it. The scheduling policy, its class pick ([`policy_pick`]) and the Stop
 // all ask this one reading, so none names a task that another would not start. `boxes` are the feature's open boxes; the event log
 // is read only for a clause that names a day after a landing.
+// PROCESS: SESSION_SET_DOWN_CHECKED.waiting_unnamed
 fn waits(
     root: &Path,
     feature: &str,

@@ -45,6 +45,7 @@ fi
 h=$m/scripts/hooks/l7r-guard.sh; [ -x "$h" ] || h=$d/l7r-guard.sh
 export L7R_GUARD_HOOK=1
 # Idle: the Stop's background idle check (451 T183), an asyncRewake entry - its exit 2 wakes an idle session
+# PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
 [ "${1:-}" = Idle ] && exec bash "$h" --idle-check
 # Watchdog: the coordinator watchdog started at session start (477 T488), an asyncRewake entry routed as Idle is (477 T498)
 [ "${1:-}" = Watchdog ] && exec bash "$h" --watchdog-start

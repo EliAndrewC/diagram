@@ -1,19 +1,67 @@
-# SESSION_SET_DOWN_CHECKED: history
+## A turn that ends quietly, or one held until the feature is set down (2026-10-18, 385 T70)
 
-Append-only: one dated entry a change.
+- **Weighed**: a check every ten minutes, a guard at each Stop, and a turn that ends on a question as a second way out.
+- **Taken**: `open_work_told` and `read_error_passes`, by a guard at the Stop, since a check on a timer would only sample what a Stop sees
+  every time (385 T70, D89, D90). The GM asked for the check in 385 amendment 8.
+- **Rejected**: the question as a way out: the plan review showed that it passes the quiet turn the guard exists for.
+- **Reopens**: a set-down given for a wait on the GM in more than 10 of the last 50 landed tasks (a GUESS).
 
-## 2026-12-07
+## Launches and notices as two sets, or in order (2026-11-21, 451 T65)
 
-Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `GUESS`. Moved verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`IDLE_SECS`, `L7R_IDLE_CHECK_SECS` (shared `guards/set_down_hooks/idle.rs`)" (line 17). Cited by `rust/guard/shared/src/guards/set_down_hooks/idle.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
+- **Weighed**: launched and notified ids held as two sets; an interim notice that never ends anything; the agent's own transcript asked.
+- **Taken**: `running_read_in_order`, with the agent's transcript asked after an interim notice.
+- **Rejected**: the two sets, which read a builder resumed by a message as finished.
+- **Rejected**: an interim notice that never ends anything: 8 of the 58 agents that gave one never notified again, and would have run for
+  good.
+- **Reopens**: a running agent read as finished, or an ended one that keeps the check silent.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16, copied on by 481 T25)
+## A task that waits, named as the next (2026-11-21, 451 T102)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 13 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-13: sorted by T16 to LIVE_RUN_NOT_ABANDONED, ROUND_ARBITER_RULES_AT_TRIPWIRE and TASK_APPROACH_ANSWERED, this ident not yet written; copied on by T25, the row standing in each: set_down_hooks.rs cites no ident, its `idle.rs` this one, and the row states the idle check.
+- **Weighed**: every open task as a candidate, against a clause on its line that says what it waits on.
+- **Taken**: `waiting_unnamed`. The Stop had named tasks that waited on a measured day or night.
+- **Rejected**: a bare date as a wait: it would hide a task with no landing behind it and no reason recorded.
+- **Reopens**: a waiting task named as the next, or one hidden whose wait was met.
 
-| guard | what it does | escape |
-|---|---|---|
-| `set_down_hooks.rs` (Stop) + `make set-down` | a turn ends with a started feature's tasks open only once the feature is set down (feature 385 T70); a refusal repeated unchanged is said in one line until its text changes, a Stop passes without it, or a SessionStart after a compaction, a clear or a resume forgets it (`shared/src/once.rs`, 451 T171); "nothing is running" is read from the transcript in order (451 T65): an agent runs when its last launch or SendMessage resume (`resumedAgentId`) comes after its last final notice, and an interim notice ("is waiting on its own background work") ends nothing while the agent's own transcript (`<session>/subagents/agent-<id>.jsonl`) holds its own work running or a wake since its last turn's end - read literally, an interim notice never ending anything left 8 of a session's 58 interim agents running for good (measured 2026-11-21) - and a request blob's replayed history is not read; THE BLOCK IS THE IDLE CHECK'S, NEVER A STOP'S (451 T183, the GM 2026-11-23: "does nothing and adds nothing to the context if we are still active"): `l7r-guard --idle-check`, a second Stop entry run with `asyncRewake`, is silent for a sub-agent's stop or anything the harness's `background_tasks` names, waits `L7R_IDLE_CHECK_SECS` (a GUESS of 300), is silent if the transcript gained a turn meanwhile, and only then says the block, its exit 2 waking the session; a feature the newest `ask:set-down-<N>` ruling holds (`holds.rs`) is never named, nor a task its do-not-start clause names, and with only those open the check is silent; a free builder slot is named by nothing while a builder runs (T183's MODE 4, D10: 451 T88's rolling-dispatch block and its report-back notice retired; the open-task block names the next once the session is idle); A TASK THAT WAITS IS NEVER NAMED (451 T102: the free slot, retired since, named T22, which waits on a measured day, in each of its 4 refusals of 2026-11-21 18:48-19:39Z, measured 2026-11-21 from the session transcript, and T98, waiting on a night, was the next it would name) - its line's `(waits: <when>)` right after its tags, unmet: a landing (`T88 lands`, no task it names open) or `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, by the event log's land `end` lines; a task ticked before the log carried them landed long ago), a clause that does not parse no wait, failing toward a start the session sees named, one only quoted in a line's prose none, and a bare date deliberately not a form (T102's plan review: the clock against a typed date, with no landing behind it, would be an FR-013 escape with no reason recorded); or `after T<n>` an open task; or an open task's line saying it `lands before` it - one reading, `waits`, which the nothing-running refusal names its next by and `make task-start`'s performance-first picker (`next_performance`) shares, so FR-013's "a performance task waiting on another task's landing" is read, not escaped; in every below-three minute of 2026-11-21 07:50-17:30Z such a task was open (389 of 389, `/tmp/t88/occupancy.py`); `make set-down` is refused while an open task owes a part B (`approach-owed.json`) and the round arbiter has ruled on nothing since, naming `make arbiter-ask` - work that resisted is set down on the arbiter's ruling, which asks first whether more room within the research settles it (feature 405, the GM 2026-10-21: T26 set down "for the GM to see T107 first" when wider farms were the checklist's own route). A trigger's part B is charged to every open task started since the feature's last tick, not only the last one started (`approach_gate.in_flight`). It is refused too while the 7-day figure is under the account's weekly soft cap (`usage_cap.py cap`, 90% by default; a goal's cap where one is still armed - the GM retired goal caps 2026-10-24), unless the arbiter has ruled on an `ask:set-down-*` since the feature's last task-start (the GM 2026-10-23: 405 was set down at 69% of an 80% cap "past the usage left", its turn ending on a question at 1:53am with the GM asleep) | `SET_DOWN_OK` (the usage cap's wind-down) |
+## The same block again and again (2026-11-23, 451 T171)
 
-## 2026-12-19: the runner's builders count as running (494 T46)
+- **Weighed**: the block in full at each Stop, against once while its words are unchanged.
+- **Taken**: `said_once`: most of the repeats told the session nothing new. A compaction, a clear or a resume forgets what was said.
+- **Reopens**: a session that lost the block by another way than those three and was not told again.
 
-The check read only the session's own transcript for what runs, and a builder the lane's runner starts is a process of its own. At 01:08Z the coordinator's Stop was refused as "nothing is running" on 496 T01's start, made in a pool tree, while five runner builders held trees. A held pool tree whose launch record names a live process now counts as running.
+## A block at the Stop, or a check once idle (2026-11-23, 451 T183)
+
+- **Weighed**: the block at each Stop, a cron, a notification hook, and a background Stop hook that can wake the session.
+- **Taken**: `idle_check_says`, `active_silent` and `held_unnamed`. The GM proposed the shape and approved it (451 request.md, 2026-11-23).
+  Replayed on that day's Stops, the session's 69 blocks came to 4, none of them this decision's.
+- **Taken**: an unchanged block is not repeated even as one line, `said_once`.
+- **Rejected**: the block at the Stop: it fired while the session rightly waited, and under rulings that held new work.
+- **Rejected**: a cron, which always submits a prompt, and a notification hook, which cannot reach the session.
+- **Reopens**: a builder's slot that stands free while others run, found to cost more than the turns saved.
+
+## Which sessions are checked (2026-12-04, 468 T81 and 470 T110; 2026-12-21, 500 T29)
+
+- **Weighed**: every session's Stop, against the coordinating session's alone.
+- **Taken**: `coordinator_only`, in three steps: a session the lane's runner started (468 T81), a headless `claude -p`, held some 300 s
+  after its last word by the check (470 T110), and a session another session started, read until then as the coordinator (500 T29).
+- **Reopens**: a coordinator run headless.
+
+## An answered question that still held its tasks (2026-12-13, 477 T507)
+
+- **Weighed**: a question to the GM as a hold until its row's status moves, against until the GM has reviewed it.
+- **Taken**: `waiting_unnamed` ends once the GM has reviewed the question: tasks named in answered rows were being passed over.
+- **Reopens**: a task started on an answer that did not settle it.
+
+## The runner's builders (2026-12-19, 494 T46)
+
+- **Weighed**: what the session's transcript shows, against the lane's own record of its builders as well.
+- **Taken**: `runner_counted`. The coordinator was told that nothing ran while five of the runner's builders held trees.
+- **Reopens**: a dead builder whose tree and record keep the check silent.
+
+## What the card takes from the check's code (2026-12-24, 524 T53)
+
+- **Weighed**: a rule here for all that the idle check does, against the rules this decision recorded.
+- **Taken**: the recorded rules alone. The naming of a stalled builder and the block for parked stages were never placed in a decision, and
+  524 T96 is filed to place them.
+- **Reopens**: 524 T96 placing them here.
+- **Measurements**: how often the check spoke
+  - `2026-12-24T17-22-54Z`: the firings since 2026-11-23, by kind

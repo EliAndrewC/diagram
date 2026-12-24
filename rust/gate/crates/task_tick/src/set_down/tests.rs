@@ -19,6 +19,7 @@ fn down(root: &Path, env: &[(&str, &str)]) -> crate::Reply {
     cli_with(&words(&["9001"]), root, &env_of(&pairs))
 }
 
+// Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 #[test]
 fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
     let dir = held_repo("set-down");

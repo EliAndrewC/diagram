@@ -76,6 +76,7 @@ fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
 
 // A builder that the runner launched into a held tree counts as running while its process lives, so the session is not told that
 // nothing runs. One that has ended, or whose tree was given back, does not count.
+// Asserts SESSION_SET_DOWN_CHECKED.runner_counted.
 #[test]
 fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
     use l7r_base::builder_pool::{self, Tree};
