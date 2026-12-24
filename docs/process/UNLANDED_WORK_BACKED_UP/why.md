@@ -6,8 +6,8 @@ a damaged disk or a deleted directory.
 being the case that most needs it. The step runs as the script's exit trap, so that it follows every way a stop can end and hands the
 exit code on unchanged. It stops at commits because the stop-work procedure commits first: an uncommitted change is on no
 backup. It reaches only a tree that runs one of these commands. Under the staged tiers a session files with `make file-staged` and a
-builder hands in with `make builder-done`, neither of which runs this step: that work stands on `staging`, whose own backup push
-belongs to no decision yet.
+builder hands in with `make builder-done`, neither of which runs this step: that work stands on `staging`, which
+`staged_pushed_when_stuck` covers.
 
 `saved_without_landing`: for a time when landings are held back and the work should still be off the machine, without paying for the
 landing's tests. It ends with exit code 0 even where the backup failed, so its line is the only sign; no source gives a reason for that.
@@ -36,6 +36,18 @@ the bound is what ended the call.
 `off_in_tool_trees`: those landings run in a tree of the tool's own, whose commits are a session's, backed up at that session's stop.
 Such a tree also keeps one fixed name for unrelated landings, so the tip a refused one leaves is `fast_forward_only`'s case for every
 landing after it. It is no way out for a session's own tree.
+
+`staged_pushed_when_stuck`: the two branches stand only in the repository on this machine, so work stuck on them would be lost with the
+disk; while it flows on to main, main is the backup, and a push at every move would only add pushes. Hence a bound: time for work that
+stands still, a count for a burst, whichever comes first. The moves themselves ask it, so no timer has to be kept alive, and a branch
+that stops moving is not asked again: its last commits, under a bound's worth, wait for the next move. Main is read as last fetched. Both
+bounds are GUESSES. 3600 s follows the GM's rough figure of an hour. 20 was about three hours of hand-ins when it was set, so that time
+would fire as a rule and the count only in a burst; at today's pace the count fires first most of the time (`history.md`), and the
+bound is filed to be weighed again. The copy on GitHub is left because the next push only moves it forward.
+
+`staged_push_holds_nothing`: a hand-in and a check tier move these branches all day, and none should wait on the network for a safeguard.
+A failed push counts as the bound's so that a GitHub that is down is not tried at every move. The child waits `LOCK_WAIT_S` (1.0 s, a
+GUESS) for the lock two pushes share before it leaves the work to a later move: a lock can read as held a moment after it is let go.
 
 `guards_pass_it`: both guards watch for shapes near these, a branch being made and a push being forced, so test cases hold that the
 plain forms pass. A delete typed with `--force-with-lease` is refused, as `HISTORY_NEVER_REWRITTEN` says; only the script's own run

@@ -87,6 +87,8 @@
     "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+    "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",

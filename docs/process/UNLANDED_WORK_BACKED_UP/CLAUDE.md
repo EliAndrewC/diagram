@@ -1,4 +1,4 @@
-Unlanded work is backed up off the machine: each stop pushes its commits to a branch on GitHub until main has them
+Unlanded work is backed up on GitHub: a stop pushes its commits, the tools push `staging` and `develop` when stuck
 
 **At a stop**, by `scripts/sync-with-main.sh`:
 
@@ -14,10 +14,18 @@ Unlanded work is backed up off the machine: each stop pushes its commits to a br
   the reason; the stop ends as it would have. Instead: `make backup` once GitHub answers.
 - `off_in_tool_trees`: `SYNC_BACKUP=off`, set by `make land-tooling` and the lane for their own landings, skips the step.
 
+**When `staging` or `develop` moves**, by the tools (`rust/gate/crates/land_base/src/backup.rs`):
+
+- `staged_pushed_when_stuck`: the branch is pushed to GitHub under its own name only where it has stood ahead of main past a bound: its
+  oldest commit main lacks is `STAGE_BACKUP_S` old (3600 s), or it holds more than `STAGE_BACKUP_COMMITS` such commits (20), both
+  GUESSES; again only after another bound's worth. Never forced; the copy on GitHub is not deleted.
+- `staged_push_holds_nothing`: the push runs apart from the move, which never waits on it. One that fails, or finds no credential, is one
+  `backup-push` line on the lane's log and counts as that bound's push. By hand: `l7r-gate backup-push <branch>`, under the same bound.
+
 **Passes the guards**:
 
 - `guards_pass_it`: the backup's push and its plain delete, typed by hand, are refused by neither the branch guard nor the
   repository-safety guard.
 
 No rule here has an escape: none refuses a command. Owners: local branches `NO_LOCAL_BRANCHES`; force pushes
-`HISTORY_NEVER_REWRITTEN`. The backup push of `staging` and `develop` belongs to no decision yet.
+`HISTORY_NEVER_REWRITTEN`.

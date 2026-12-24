@@ -63,3 +63,18 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T20-48-06Z/`: 3 backups stood on GitHub, none held by main, 1 or 2 commits ahead of it each: two
     of `make land-tooling`'s tree from before its landings were left out, and one of a `-land` tree of 2026-11-25.
+
+## The push of `staging` and `develop` is this decision's (2026-12-24, 526 T67)
+
+- **Weighed**: which decision owns the push 461 T145 built, by `docs/process/placement-checklist.md`. Its rule: a branch of the tools that
+  stands ahead of main past a bound is pushed to GitHub; its reason: stuck work would be lost with the disk. The idents asked: this one,
+  `NO_LOCAL_BRANCHES`, `HISTORY_NEVER_REWRITTEN`, `LANDING_TAKES_FINISHED_WORK`, and an ident of its own.
+- **Taken**: this one, by the first question: the same rule for the same reason at another moment, a move of the branch in place of a stop.
+  Two rules, `staged_pushed_when_stuck` and `staged_push_holds_nothing`, saying what the code does; no behavior and no figure changed.
+- **Rejected**: `NO_LOCAL_BRANCHES`, which says who may make or move a branch, not what is saved off the machine;
+  `HISTORY_NEVER_REWRITTEN`, whose no-force this push only keeps; `LANDING_TAKES_FINISHED_WORK`, which says what may reach main, where
+  this push acts on what has not. An ident of its own: it would state this decision's reason a second time.
+- **Reopens**: `STAGE_BACKUP_COMMITS` weighed again (filed, 526 T89): the count fired more often than the time it was meant to back up.
+- **Measurements**:
+  - `measurements/results/2026-12-24T21-27-44Z/`: 1535 pushes of the two branches from 2026-11-29, 48 failed, median 2.49 s each; since main
+    last moved, the count bound fired 199 of 212 repeat pushes of `staging` and 109 of 137 of `develop`.

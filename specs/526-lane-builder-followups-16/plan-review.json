@@ -190,6 +190,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "47f5215accbbbc3e3660d66782c3c72d75aa04da66c6feaa102215003412395d",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T67-owner",
+     "summary": "The backup push of staging and develop is placed under UNLANDED_WORK_BACKED_UP as two card rules, not under an ident of its own or one of three other idents",
+     "class": "within",
+     "why": "The task line offers exactly this choice (a rule of UNLANDED_WORK_BACKED_UP or an ident of its own); the GM's purpose for the push, a backup out of an abundance of caution, is that decision's subject."
+    },
+    {
+     "id": "T67-two-rules",
+     "summary": "The rules are staged_pushed_when_stuck and staged_push_holds_nothing",
+     "class": "within",
+     "why": "The first is the GM's 2026-11-28 word (a push only when something has kept work from progressing for some commits or time); the second is accepted D16 (a failed push holds nothing, said once). The plan attributes the first to the GM and the rest to D16 and the code."
+    },
+    {
+     "id": "T67-docs-only",
+     "summary": "Documents, comments and citations alone; STAGE_BACKUP_S, STAGE_BACKUP_COMMITS and LOCK_WAIT_S are recorded in ident.json and no value moves",
+     "class": "within",
+     "why": "The task is docs/tooling and asks for a placement; it asks for no change of behavior, and D16's bounds stand as accepted."
+    },
+    {
+     "id": "T67-comment",
+     "summary": "The STAGE_BACKUP_COMMITS comment (fires only in a burst) is corrected to what the log shows, the value left",
+     "class": "within",
+     "why": "Restating a claim the measurement contradicts reduces nothing asked."
+    },
+    {
+     "id": "T67-count-bound",
+     "summary": "The count bound causing about three staging pushes an hour is not changed here; filed as T89, to land before T88",
+     "class": "within",
+     "why": "The GM allowed a bound of commits or of time and named an hour as plenty, not as a limit; the value is a GUESS knob in D16. T67 asks only for the owner, and the finding is stated openly, measured and filed with an order, not dropped."
+    },
+    {
+     "id": "T67-done",
+     "summary": "Done when the settings stand in ident.json, backup.rs cites the rules and a test's Asserts line names each",
+     "class": "within",
+     "why": "This is the placement the task asks for, made checkable."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -285,6 +329,18 @@
   },
   "### T42 Approach (checklist part A)": {
    "sha256": "9c30dd22fb0ed666f6c3176833838a0f4d29e579b96491e0845a6897defd0cc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (the backup push of `staging` and `develop` had no owner; found by 526 T54)": {
+   "sha256": "05a3920a99ff40a849e9ee70fa24c95392f49d2e012ebc0a7bc4ebdb0db57734",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "7f7f56310fb1b6330488d819b02cefba39c719d8c12451340df835261dee3119",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -920,6 +976,52 @@
      "summary": "EXPEDITE_BYPASSES_FULL_GATE gains develop_for_chance_red and develop_tests_first; its rules for main are unchanged",
      "class": "within",
      "why": "It records develop's case as built in D-a and D-c."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T67 (the backup push of `staging` and `develop` had no owner; found by 526 T54)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-owner",
+     "summary": "The backup push of staging and develop is placed under UNLANDED_WORK_BACKED_UP as two card rules, not under an ident of its own or one of three other idents",
+     "class": "within",
+     "why": "The task line offers exactly this choice (a rule of UNLANDED_WORK_BACKED_UP or an ident of its own); the GM's purpose for the push, a backup out of an abundance of caution, is that decision's subject."
+    },
+    {
+     "id": "T67-two-rules",
+     "summary": "The rules are staged_pushed_when_stuck and staged_push_holds_nothing",
+     "class": "within",
+     "why": "The first is the GM's 2026-11-28 word (a push only when something has kept work from progressing for some commits or time); the second is accepted D16 (a failed push holds nothing, said once). The plan attributes the first to the GM and the rest to D16 and the code."
+    },
+    {
+     "id": "T67-docs-only",
+     "summary": "Documents, comments and citations alone; STAGE_BACKUP_S, STAGE_BACKUP_COMMITS and LOCK_WAIT_S are recorded in ident.json and no value moves",
+     "class": "within",
+     "why": "The task is docs/tooling and asks for a placement; it asks for no change of behavior, and D16's bounds stand as accepted."
+    },
+    {
+     "id": "T67-comment",
+     "summary": "The STAGE_BACKUP_COMMITS comment (fires only in a burst) is corrected to what the log shows, the value left",
+     "class": "within",
+     "why": "Restating a claim the measurement contradicts reduces nothing asked."
+    },
+    {
+     "id": "T67-count-bound",
+     "summary": "The count bound causing about three staging pushes an hour is not changed here; filed as T89, to land before T88",
+     "class": "within",
+     "why": "The GM allowed a bound of commits or of time and named an hour as plenty, not as a limit; the value is a GUESS knob in D16. T67 asks only for the owner, and the finding is stated openly, measured and filed with an order, not dropped."
+    },
+    {
+     "id": "T67-done",
+     "summary": "Done when the settings stand in ident.json, backup.rs cites the rules and a test's Asserts line names each",
+     "class": "within",
+     "why": "This is the placement the task asks for, made checkable."
     }
    ]
   }
