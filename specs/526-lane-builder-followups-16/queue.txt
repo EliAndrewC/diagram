@@ -11,3 +11,4 @@ T52 fix crates=- files=docs/process/TASK_APPROACH_ANSWERED procedure=process-dec
 T53 fix crates=- files=docs/process/UNFINISHED_CARRY_LANDS_NOTHING procedure=process-decision-conversion
 T54 fix crates=- files=docs/process/UNLANDED_WORK_BACKED_UP procedure=process-decision-conversion
 T55 fix crates=- files=docs/process/UNRELATED_HISTORY_REFUSED procedure=process-decision-conversion
+T56 fix crates=- files=docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP procedure=process-decision-conversion
