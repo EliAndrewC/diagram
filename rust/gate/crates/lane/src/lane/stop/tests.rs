@@ -38,6 +38,7 @@ fn last_line(s: &str) -> &str {
     s.lines().last().unwrap_or("")
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.outcome_said_last.
 #[test]
 fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_stop() {
     let dir = repo("lane-stop-last-line");
@@ -72,6 +73,7 @@ fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_sto
 }
 
 // Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
+// Asserts LANE_STOPPED_BY_COMMAND.outcome_said_last.
 #[test]
 fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     let dir = repo("lane-stop-both");
@@ -99,6 +101,7 @@ fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     );
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.outcome_said_last.
 #[test]
 fn each_outcome_reads_as_its_runner_s_state() {
     assert_eq!(
@@ -121,6 +124,7 @@ fn each_outcome_reads_as_its_runner_s_state() {
     );
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.outcome_said_last.
 #[test]
 fn the_last_stop_is_each_tier_s_own_and_short_whys_are_quoted_whole() {
     let dir = repo("lane-stop-last");
@@ -159,6 +163,7 @@ fn the_last_stop_is_each_tier_s_own_and_short_whys_are_quoted_whole() {
 // The one runner `TIER=` names ends; the other's process, its check in flight and its lines of the log are untouched. Ending both would
 // throw away the other's work in flight.
 // Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
+// Asserts LANE_STOPPED_BY_COMMAND.outcome_said_last.
 #[test]
 fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
     let dir = repo("lane-stop-one");

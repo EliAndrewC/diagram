@@ -9,7 +9,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/03-t38-to-t47.md`
 - `tasks/04-t37-to-t59.md`
 - `tasks/05-t64-to-t67.md`
-- `tasks/06-t71.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T72 [kind: docs/tooling] settle by the code and sources what the round arbiter left of `HOOK_EVENTS_LOGGED` (ask:HOOK_EVENTS_LOGGED-format-close, 522 T64 close-out; ruling .git/l7r-close-out/522-T64-HOOK_EVENTS_LOGGED-format-close-ruling.md), in docs/process/HOOK_EVENTS_LOGGED/why.md and history.md: (1) line_fields: whether the 2026-12-07 entry (477 T93, T98) covered a failure anywhere or only the shapes verdict_of reads; (2) program_writes_named: whether the reader was meant from 451 T96 on to count a bound literal and a glob, against that entry leaning to too few names; (3) whether an element of a bound list only run counts as written (display_run in rust/guard/shared/tree_walk/src/tree/program/uses.rs, whose test names none, says it does not): restate, or where it lets a file pass unjudged fix the code with a test; and the 3 text drifts of effect none still recorded DRIFTED in claims-index.json: event_log_hooks.rs tree_of, event_log_hooks/filed.rs filed and pool_task (.git/l7r-close-out/522-T64-drift1.md gives each fix)

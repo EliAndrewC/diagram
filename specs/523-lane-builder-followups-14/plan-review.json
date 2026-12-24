@@ -411,6 +411,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T71 (the last line of `make lane-stop` stood under no named rule; found by 522 T72)": {
+   "sha256": "1b926892524b49694407adc7e5608001c2260e76f12475fa8421927f8e5a5bff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "5e2189083d5dd524f4ba7e66e04720bc485e63a85fca0deb2372a20208897506",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -697,6 +709,40 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "It is a real defect against 295 FR-007, not a mere difference, so it may not be dropped. It is not: it has its own task, a landing order and a stated limit in why.md. Mending it is outside T25's line, which asks only that built behavior be documented, and 523 FR-001 has each task worked as its own line says. The ruling rests on that and on the filing, not on the plan's reason that this tree compiles nothing, which is convenience."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T71 (the last line of `make lane-stop` stood under no named rule; found by 522 T72)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-D1",
+     "summary": "The owner of the last-line behavior is LANE_STOPPED_BY_COMMAND, rejected idents recorded in the history entry",
+     "class": "within",
+     "why": "The task line offers this ident first (or another ident's by ruling); the plan takes the first and gives its reason."
+    },
+    {
+     "id": "T71-D2",
+     "summary": "One rule, outcome_said_last, on the card, with its why, limits and the 80-character GUESS in why.md; no behavior change",
+     "class": "within",
+     "why": "The task asks for the existing behavior's rule to be named with its why; the rule states the whole behavior the task describes, and no code change was asked for."
+    },
+    {
+     "id": "T71-D3",
+     "summary": "History entry, reopening case, Asserts lines on the tests, the untested_by_design entry removed, WHY_CHARS left to its existing audit",
+     "class": "within",
+     "why": "The task asks for the history entry and citation; the test assertions and the dropped entry follow from the rule being tested, and nothing asked for is left out."
+    },
+    {
+     "id": "T71-cause",
+     "summary": "outcome(), stop() and last_stop() cite the new rule; the bare ident citation in runner.rs's header stays",
+     "class": "within",
+     "why": "The task names outcome() and last_stop(), both cited; stop() is an addition at the same behavior. The runner.rs header is outside the task and is not this behavior, its file's rules being cited below it."
     }
    ]
   }
