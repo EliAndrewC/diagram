@@ -45,6 +45,7 @@ use super::usage_log::after;
 use crate::Reply;
 
 pub mod adjust;
+pub mod off_pool;
 pub mod others;
 pub mod pss;
 pub mod report;
@@ -216,20 +217,17 @@ fn stalled(text: &str, kind: &str) -> Option<u64> {
         .find_map(|w| w.strip_prefix("total=")?.parse().ok())
 }
 
-// The processes whose command name is `rustc`.
-fn rustc(proc: &Path) -> usize {
+// The pids of the processes whose command name is `rustc`.
+fn rustc(proc: &Path) -> Vec<u32> {
     std::fs::read_dir(proc)
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .bytes()
-                .all(|b| b.is_ascii_digit())
+        .filter_map(|e| {
+            let pid = e.file_name().to_string_lossy().parse().ok()?;
+            (read(&e.path().join("comm")).trim() == "rustc").then_some(pid)
         })
-        .filter(|e| read(&e.path().join("comm")).trim() == "rustc")
-        .count()
+        .collect()
 }
 
 // The command names of the builds' own processes: the compiler, cargo, and the linkers it runs.
@@ -332,7 +330,7 @@ fn now() -> u64 {
 // `mem_use` counts as well, and page cache, which is given back. The stall totals are in microseconds. `held` names who holds each
 // held pool tree but the light ones. `top` and the fields beside it are the largest process outside the builds ([`largest`]),
 // `pids` and `pid_top` the process slots in use and the command names holding the most threads, and `tree_pss` each held tree's
-// memory ([`pss`]).
+// memory ([`pss`]). `off_pool` names the cargo whose compilers are outside the token pool, in a sample past its count ([`off_pool`]).
 //
 // A figure its file does not give is left out (`max` where the limit is the word `max`, `cpu_some_us` where `/proc/pressure/cpu` is
 // not there).
@@ -352,19 +350,21 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         .split_whitespace()
         .next()
         .and_then(|w| w.parse().ok());
+    let compilers = rustc(&env.proc);
+    let limit = cg("memory.max").trim().parse::<u64>().ok();
     let mut row = json!({
         "utc": utc(secs),
         "anon": keyed(&cg("memory.stat"), "anon"),
         "cur": cg("memory.current").trim().parse::<u64>().ok(),
         "peak": cg("memory.peak").trim().parse::<u64>().ok(),
-        "max": cg("memory.max").trim().parse::<u64>().ok(),
+        "max": limit,
         "mem_some_us": stalled(&pressure, "some"),
         "mem_full_us": stalled(&pressure, "full"),
         "cpu_some_us": stalled(&read(&env.proc.join("pressure/cpu")), "some"),
         "load1": load1,
         "cores": env.cores,
         "oom_kill": keyed(&cg("memory.events"), "oom_kill"),
-        "rustc": rustc(&env.proc),
+        "rustc": compilers.len(),
         "held": held,
     });
     if let (Some(top), Some(fields)) = (largest(&env.proc), row.as_object_mut()) {
@@ -384,6 +384,10 @@ pub fn sample(env: &Env, secs: u64) -> Value {
             pids.insert("max".to_owned(), Value::from(max));
         }
         fields.insert("pids".to_owned(), Value::Object(pids));
+    }
+    let outside = off_pool::of(&env.proc, &env.slots, limit, &compilers);
+    if let (false, Some(fields)) = (outside.is_empty(), row.as_object_mut()) {
+        fields.insert("off_pool".to_owned(), Value::from(outside));
     }
     // each held tree's own memory, a light one's too
     let trees = pss::of(&env.proc, &busy);

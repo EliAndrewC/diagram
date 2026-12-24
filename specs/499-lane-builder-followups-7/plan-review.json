@@ -744,6 +744,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T53 (497 T69: 110 samples of 2026-12-20 held 10 to 12 rustc over a pool of 9, and nothing recorded says whose)": {
+   "sha256": "987822bd41a0dabdbb103aeb990f183a4d46cee0eb0f623f03c829dc0e77c41c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "03e525eb46ed19f45ee2b334fa8f9722a41f693e3cb1c25d6f18a46d79514bd0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5253,6 +5265,59 @@
      "summary": "The orphan case's one timeout is not fixed here; filed as 519 T58, to land before 519 T57",
      "class": "within",
      "why": "It is a different case with a different cause, outside T87's line. Under FR-001 a task is worked as its own line says. It is recorded with its effect, filed and ordered, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T53 (497 T69: 110 samples of 2026-12-20 held 10 to 12 rustc over a pool of 9, and nothing recorded says whose)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-D1",
+     "summary": "off_pool is one entry per cargo with a count of its out-of-pool rustc, not one entry per rustc",
+     "class": "within",
+     "why": "The task line asks for each such rustc's cargo args, target dir and jobserver; every such rustc is counted under its cargo and all three are kept."
+    },
+    {
+     "id": "T53-D2",
+     "summary": "The threshold is the pool's current token count, lowered by the sample's memory limit, without token-quick",
+     "class": "within",
+     "why": "The line says 'over the pool's count'. Leaving the ninth token out and following the lowered limit makes the check run on more samples, never fewer."
+    },
+    {
+     "id": "T53-D3",
+     "summary": "Pool membership is judged by the fifo alone, so a -j 1 cargo holding a token is named too",
+     "class": "within",
+     "why": "It is the task line's own test, and it records more, not less."
+    },
+    {
+     "id": "T53-D4",
+     "summary": "A rustc gone or unreadable before its environment is read is left out of the field",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for each rustc whose CARGO_MAKEFLAGS names no pool fifo; with the environment unreadable that cannot be known, so recording it as out of the pool would be a guess. The sample's total rustc count still holds."
+    },
+    {
+     "id": "T53-D5",
+     "summary": "With no cargo above it a rustc is named by its parent or itself; with no CARGO_TARGET_DIR its --out-dir stands in; the last --jobserver-auth counts",
+     "class": "within",
+     "why": "Fallbacks that keep a name in the record where the asked-for source is absent."
+    },
+    {
+     "id": "T53-D6",
+     "summary": "The command line is cut at the sampler's ARGS_CAP, and only CARGO_MAKEFLAGS and CARGO_TARGET_DIR are read out of an environment",
+     "class": "within",
+     "why": "The args are recorded, at the sampler's own cap; the target dir and jobserver are separate fields a cut does not reach, so the cargo can still be named, which is the task's purpose. The two variables are all the line needs."
+    },
+    {
+     "id": "T53-D7",
+     "summary": "make sampler-report gains no column; memory-sampler.md gains a paragraph on reading the field",
+     "class": "within",
+     "why": "The task line asks that the sampler record it, not that a report show it."
     }
    ]
   }

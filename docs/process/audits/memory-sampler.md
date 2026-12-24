@@ -57,6 +57,12 @@ hook's launch lookup scans the most recently written first, `make task-time` and
 builder may be reading, waiting on a review or gone, so a row is "at most N builders at work"; the `rustc` column and the load
 say how much was compiling. A count certified from a row needs the batch to have been at work for the window it names.
 
+**Who compiles outside the token pool** (499 T53). A sample with more rustc than the pool has tokens (`compiler-places`, fewer under a
+lowered memory limit) holds `off_pool`: for each cargo running a rustc that was named no fifo of the pool, its pid, how many such rustc,
+its command line, target directory and jobserver (`sampler/off_pool.rs`). 497 T69 found 110 samples over the count on 2026-12-20 and could
+not say whose, the count alone being kept. Read it with `grep '"off_pool"' <git common dir>/l7r-events/samples/mem-samples*.jsonl`. A
+sample over the count without the field had every rustc still there to be read in the pool (the ninth token's, or a token held past a lowered count).
+
 **What the sampler does not write.** No `Phase` line and no event-log line: it is in no task's time and `make task-time` shows
 none of it, which is the falsifier's first clause read the other way - if it ever does show there, something started it per
 sample.
