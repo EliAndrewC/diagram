@@ -156,10 +156,6 @@ pub(super) fn cli_with(
     if !var("ALREADY_BUILT").trim().is_empty() {
         return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
     }
-    // a task its builder found must wait on another frees its tree, the wait written on its queue line (`waiting.rs`)
-    if !var(waiting::VAR).trim().is_empty() {
-        return waiting::run(args, cwd, &var(waiting::VAR), &base(cwd));
-    }
     // each task `ALSO=` names, built in full by this hand-in, is written into the message as its `Built here:` line
     let msg = match builder_done::also(&msg, &var("ALSO")) {
         Ok(msg) => msg,
@@ -911,7 +907,6 @@ mod since_base;
 mod staged;
 mod unreviewed;
 mod used;
-mod waiting;
 mod waived;
 mod wording;
 

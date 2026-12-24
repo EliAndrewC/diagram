@@ -37,8 +37,3 @@ a move of `staging` in `specs/` alone, outside the features the work touches, co
 
 `HAND_IN_TRIES` = 10 since 516 T01, a GUESS. The higher bound declined above would have cost the builder minutes a try; a carry is a median
 3 s now, 9.6 s at the 90th percentile over 670 of them, and a stop costs its builder a whole run again.
-
-A STOP WHOSE BUILDER HAS ENDED IS NOT RUN AGAIN BY THE LANE, left for more data (501 T81, 2026-12-24). With T91 live one hand-in of 24 that
-lost four swaps in a row had no builder left to run it again, and reached `staging` some 4 hours on; after 516 T01 none was seen
-(`docs/records/measurements/2026-12-23/501-t81-lost-swap-stops/results.md`). 519 T41 counts again over two days of 516 T01's hand-in and
-builds the second run only if such stops still happen.

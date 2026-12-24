@@ -8,10 +8,6 @@
 // The Rust builder starts with that work ([`applied`]): the tasks' next handout applies the commit onto its start uncommitted. The done
 // commits a handout applies are left out, since the commit holds them already; each is logged `builds-on` again, so the hand-in
 // supersedes their refs. A conflict is left unmerged for the builder. A task handed in after that log line starts as any other.
-//
-// A TASK THAT WAITS ON ANOTHER ([`waiting`], `make builder-done WAITS=`): its builder's work is kept the same way, at
-// `refs/l7r/keep/<feature>-<tasks>-waits`, by a [`WAIT_BACK`] line, and its next handout starts with it. That line is not the light
-// trees': a light task that waits is still a light builder's.
 
 use std::path::Path;
 
@@ -23,9 +19,6 @@ use l7r_queue::builder_queue::light::BACK;
 
 use super::{git, keep, log_line, pin, release, some, Env, Pool, LOG};
 use crate::dones::{apply_one, builds_on, built_on, rest};
-
-// The event of the pool's log's line for a task that waits on another, its work kept.
-pub const WAIT_BACK: &str = "wait-back";
 
 // `held`'s tree turned back, its work measured from commit `since`, for the `code` paths that are more than comments: what was said, or
 // why its work could not be kept - the tree then as it stood and still held.
@@ -39,8 +32,26 @@ pub fn turned_back(
     let (tree, holder) = (&held.tree, held.holder());
     let message =
         format!("{holder}'s work in a light tree, turned back to a Rust builder (497 T09)");
-    let (name, commit) = kept(p, held, since, (BACK, "light", &message), env)?;
-    let freed = cleared(p, held, since, env);
+    let (name, commit) = pin::keep_work(tree, &format!("{holder}-light"), since, &message)?;
+    let on = built_on(p, tree, &holder);
+    // a repair spanning features names another's task `<feature>:<task>`: a line for each feature, as the reader asks
+    let mut features: Vec<(String, Vec<String>)> = Vec::new();
+    for t in &held.tasks {
+        let (key, task) = t.split_once(':').unwrap_or((&held.feature, t));
+        match features.iter_mut().find(|(k, _)| k == key) {
+            Some((_, ts)) => ts.push(task.to_owned()),
+            None => features.push((key.to_owned(), vec![task.to_owned()])),
+        }
+    }
+    for (feature, tasks) in features {
+        log_line(
+            p,
+            &json!({"utc": env.now, "event": BACK, "tree": tree, "detail": holder, "feature": feature, "tasks": tasks, "commit": commit, "ref": name, "on": on}),
+        );
+    }
+    git(tree, &["checkout", "-q", "-f", "--detach", since]);
+    git(tree, &["clean", "-fdq"]);
+    let freed = release(p, &held.tasks, &held.feature, env);
     let short = commit.get(..10).unwrap_or(&commit);
     Ok(Reply {
         stderr: format!(
@@ -56,72 +67,11 @@ pub fn turned_back(
     })
 }
 
-// `held`'s tree freed because its task waits on another, its work measured from commit `since`: what was kept, "" where the tree holds
-// no change, then the release's reply; or why the work could not be kept - the tree then as it stood and still held.
-pub fn waiting(p: &Pool, held: &Tree, since: &str, env: &Env) -> Result<(String, Reply), String> {
-    let tree = &held.tree;
-    let clean = git(tree, &["status", "--porcelain"]).1.is_empty()
-        && git(tree, &["diff", "--quiet", since, "HEAD"]).0 == Some(0);
-    let mut said = String::new();
-    if !clean {
-        let message = format!(
-            "{}'s work, kept while its task waits (501 T81)",
-            held.holder()
-        );
-        let (name, commit) = kept(p, held, since, (WAIT_BACK, "waits", &message), env)?;
-        let short = commit.get(..10).unwrap_or(&commit);
-        said = format!("its work kept at {name} ({short}), which its next tree starts with");
-    }
-    Ok((said, cleared(p, held, since, env)))
-}
-
-// The work of `held`'s tree since commit `since` kept as one commit at a ref of `label`, and an `event` line logged for each feature its
-// tasks are of: the ref and the commit.
-fn kept(
-    p: &Pool,
-    held: &Tree,
-    since: &str,
-    (event, label, message): (&str, &str, &str),
-    env: &Env,
-) -> Result<(String, String), String> {
-    let (tree, holder) = (&held.tree, held.holder());
-    let (name, commit) = pin::keep_work(tree, &format!("{holder}-{label}"), since, message)?;
-    let on = built_on(p, tree, &holder);
-    // a repair spanning features names another's task `<feature>:<task>`: a line for each feature, as the reader asks
-    let mut features: Vec<(String, Vec<String>)> = Vec::new();
-    for t in &held.tasks {
-        let (key, task) = t.split_once(':').unwrap_or((&held.feature, t));
-        match features.iter_mut().find(|(k, _)| k == key) {
-            Some((_, ts)) => ts.push(task.to_owned()),
-            None => features.push((key.to_owned(), vec![task.to_owned()])),
-        }
-    }
-    for (feature, tasks) in features {
-        log_line(
-            p,
-            &json!({"utc": env.now, "event": event, "tree": tree, "detail": holder, "feature": feature, "tasks": tasks, "commit": commit, "ref": name, "on": on}),
-        );
-    }
-    Ok((name, commit))
-}
-
-// `held`'s tree put back at commit `since`, its work kept, and freed: the release's reply.
-fn cleared(p: &Pool, held: &Tree, since: &str, env: &Env) -> Reply {
-    git(&held.tree, &["checkout", "-q", "-f", "--detach", since]);
-    git(&held.tree, &["clean", "-fdq"]);
-    release(p, &held.tasks, &held.feature, env)
-}
-
-// Whether the log's line `l` says a task's work was kept for its next handout.
-fn keeps(l: &Value) -> bool {
-    l["event"] == BACK || l["event"] == WAIT_BACK
-}
-
-// The last line that [`keeps`] the work of one of `tasks` of `feature`, and its commit; none where the task was handed in since.
+// The last [`BACK`] line naming one of `tasks` of `feature` and the commit it kept, none where the task was handed in since.
 fn back_of(p: &Pool, tasks: &[String], feature: &str) -> Option<Value> {
     let log = std::fs::read_to_string(p.common.join(LOG)).unwrap_or_default();
     let names = |l: &Value| -> Vec<String> {
-        if keeps(l) {
+        if l["event"] == BACK {
             let key = l["feature"].as_str().unwrap_or_default();
             let ts = l["tasks"].as_array().into_iter().flatten();
             return ts
@@ -136,12 +86,12 @@ fn back_of(p: &Pool, tasks: &[String], feature: &str) -> Option<Value> {
     log.lines()
         .rev()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|l| keeps(l) || l["event"] == "done")
+        .filter(|l| l["event"] == BACK || l["event"] == "done")
         .find(|l| {
             let named = names(l);
             tasks.iter().any(|t| named.contains(&whole(feature, t)))
         })
-        .filter(|l| keeps(l) && l["commit"].is_string())
+        .filter(|l| l["event"] == BACK && l["commit"].is_string())
 }
 
 // A task's name with its feature, `<feature>:<task>`.
@@ -153,8 +103,8 @@ fn whole(feature: &str, task: &str) -> String {
     }
 }
 
-// The kept work of `tasks` ([`back_of`]) applied onto `tree`, held for `holder`, uncommitted, then each change of a repair's `keep=pick:...`
-// it does not hold: what was said, or the refusal with the tree clean at its start. None where no work was kept, or `keep`
+// The turned-back work of `tasks` applied onto `tree`, held for `holder`, uncommitted, then each change of a repair's `keep=pick:...`
+// it does not hold: what was said, or the refusal with the tree clean at its start. None where the tasks were not turned back, or `keep`
 // is another form: the handout then applies what it would have.
 pub fn applied(
     p: &Pool,
@@ -176,15 +126,7 @@ pub fn applied(
         .flatten()
         .filter_map(Value::as_str)
         .collect();
-    let whose = if line["event"] == WAIT_BACK {
-        "the builder whose task waited"
-    } else {
-        "the light builder turned back"
-    };
-    let said = format!(
-        "builder-tree: it starts with the work of {whose} ({name}, {}), applied uncommitted",
-        commit.get(..10).unwrap_or(commit)
-    );
+    let said = format!("builder-tree: it starts with the work of the light builder turned back ({name}, {}; 497 T09), applied uncommitted", commit.get(..10).unwrap_or(commit));
     let left = match apply_one(tree, commit, false, env) {
         None => Vec::new(),
         Some(why) => match keep::conflict_kept(tree, commit, env) {
@@ -192,7 +134,7 @@ pub fn applied(
             Err(how) => {
                 git(tree, &["reset", "-q", "--hard"]);
                 git(tree, &["clean", "-fdq"]);
-                return Some(Err(format!("builder-tree: refused - no tree handed out: the work of {whose} at {name} could not be applied in {} - {}{how}\n", tree.display(), why.trim_end())));
+                return Some(Err(format!("builder-tree: refused - no tree handed out: the light builder's work at {name} could not be applied in {} - {}{how}\n", tree.display(), why.trim_end())));
             }
         },
     };

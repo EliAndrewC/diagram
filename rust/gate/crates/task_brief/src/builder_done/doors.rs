@@ -44,8 +44,6 @@ pub(super) struct Doors {
     pub release_merge: Box<dyn Fn(&Pool, &Path, Hold, &Env) -> Reply>,
     // A tree turned back to the Rust builders.
     pub turn_back: Box<dyn Fn(&Pool, Back, &Env) -> Result<Reply, String>>,
-    // A tree freed because its task waits on another, its work since a commit kept.
-    pub wait: Box<dyn Fn(&Pool, (&Tree, &str), &Env) -> Result<(String, Reply), String>>,
     // Whether a fix-up's merge into `staging` is owed in a tree.
     pub owed: Box<dyn Fn(&Path) -> bool>,
     // The refusal in a tree its batch's next fix-up moved on from.
@@ -81,7 +79,6 @@ impl Doors {
             turn_back: Box::new(|p, (held, since, code), env| {
                 builder_tree::turned_back(p, held, since, code, env)
             }),
-            wait: Box::new(|p, (held, since), env| builder_tree::waiting(p, held, since, env)),
             owed: Box::new(|tree| stopped_merge::of(tree).is_some()),
             moved_on: Box::new(stopped_merge::moved_on),
             next: Box::new(crate::builder_queue::dispatch),

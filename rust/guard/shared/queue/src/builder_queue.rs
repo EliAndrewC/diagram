@@ -80,8 +80,6 @@ mod flags;
 mod lined;
 // the start at `staging`'s tip, asked by the ranking as by the handout
 pub mod staging_start;
-// the waits staging alone holds, joined to a queue's text
-pub mod staged_waits;
 // the queryable task index: a feature's spec facts, kept by its generation
 pub mod task_index;
 pub use facts::{facts, filed_in, Reads};
@@ -457,16 +455,11 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
     }
 }
 
-// The feature directories of `clone` that hold a queue, in number order, then those whose only one is `staging`'s, holding a wait
-// ([`staged_waits`]).
+// The feature directories of `clone` that hold a queue, in number order.
 #[must_use]
 pub fn queues(clone: &Path) -> Vec<PathBuf> {
     let mut dirs = l7r_records::features::spec_dir::all(clone);
     dirs.retain(|d| d.join(QUEUE_FILE).is_file());
-    let named = |d: &PathBuf| d.file_name().map(ToOwned::to_owned);
-    let here: BTreeSet<_> = dirs.iter().map(named).collect();
-    let staged = staged_waits::dirs(clone).into_iter();
-    dirs.extend(staged.filter(|d| !here.contains(&named(d))));
     dirs
 }
 
@@ -504,7 +497,7 @@ pub fn board_in(
         .unwrap_or(&path)
         .display()
         .to_string();
-    let text = staged_waits::read(dir).map_err(|e| format!("{at}: {e}"))?;
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{at}: {e}"))?;
     let entries = parse(&text)
         .map_err(|e| e.replace(&format!("{QUEUE_FILE} line "), &format!("{at} line ")))?;
     let mut facts = facts::facts_in(clone, dir, trees, reads);
@@ -565,7 +558,7 @@ pub struct Unlisted {
 // The tasks some line of the queue at `dir` names, any state; none where it holds no file, and `None` where its file cannot be
 // parsed (another feature's file of that name - a page session's - says nothing of the tasks it lists, so its tasks are not named).
 fn listed_in(dir: &Path) -> Option<BTreeSet<String>> {
-    let Ok(text) = staged_waits::read(dir) else {
+    let Ok(text) = std::fs::read_to_string(dir.join(QUEUE_FILE)) else {
         return Some(BTreeSet::new());
     };
     let entries = parse(&text).ok()?;

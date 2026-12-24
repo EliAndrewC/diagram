@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::{common_of, layout_world, pool_of, words};
-use crate::builder_tree::back::{turned_back, waiting};
+use crate::builder_tree::back::turned_back;
 use crate::builder_tree::{log_in, pool, run, Env};
 use crate::world::staged;
 
@@ -117,7 +117,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     assert_eq!(no.code, 2, "{}", no.stderr);
     assert!(
         no.stderr.contains(&format!(
-            "the work of the light builder turned back at {KEPT} could not be applied in "
+            "the light builder's work at {KEPT} could not be applied in "
         )),
         "{}",
         no.stderr
@@ -193,48 +193,5 @@ fn a_spanning_repair_turned_back_names_each_feature_s_tasks() {
         last[1].contains("\"9002\"") && last[1].contains("[\"T05\",\"T06\"]"),
         "{}",
         last[1]
-    );
-}
-
-// A task that waits on another: its work kept for its next tree, which starts with it, no light task turned a Rust builder's; a tree with
-// no change keeps nothing, and work that cannot be kept leaves the tree held.
-#[test]
-fn a_waiting_task_s_next_tree_starts_with_its_work() {
-    let (dir, root) = layout_world("pool-waits");
-    let p = pool(&root).unwrap();
-    let e = Env {
-        develop: false,
-        staged: false,
-        origin: false,
-        ..staged(&dir)
-    };
-    let tree = PathBuf::from(take(&root, &e).stdout.trim());
-    let since = git(&tree, &["rev-parse", "HEAD"]);
-    let held = || pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
-    let (said, freed) = waiting(&p, &held(), &since, &e).unwrap();
-    assert_eq!((said.as_str(), freed.code), ("", 0));
-    assert!(held().free());
-    take(&root, &e);
-    commit(&tree, "docs/guide.md", "a guide\n");
-    assert!(waiting(&p, &held(), "no-such-commit", &e).is_err());
-    assert!(!held().free());
-    let (said, freed) = waiting(&p, &held(), &since, &e).unwrap();
-    assert!(
-        said.contains("kept at refs/l7r/keep/9001-T01-waits ("),
-        "{said}"
-    );
-    assert_eq!(freed.code, 0, "{}", freed.stderr);
-    assert!(held().free() && !tree.join("docs/guide.md").exists());
-    let r = take(&root, &e);
-    let whose =
-        "starts with the work of the builder whose task waited (refs/l7r/keep/9001-T01-waits, ";
-    assert!(r.stderr.contains(whose), "{}", r.stderr);
-    assert!(PathBuf::from(r.stdout.trim())
-        .join("docs/guide.md")
-        .is_file());
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(
-        !log.contains(l7r_queue::builder_queue::light::BACK),
-        "{log}"
     );
 }

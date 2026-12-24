@@ -95,7 +95,6 @@ blame --line-porcelain -- specs/9001-x/queue.txt
 blame --line-porcelain -- specs/9001-x/tasks.md
 grep -I -F held~for refs/heads/staging -- docs/process
 grep -I -F no~such~words HEAD -- docs/process
-grep -I -F ~crates= origin/main -- :(glob)specs/**/queue.txt
 config --local --get feature.manyFiles
 hash-object -- scripts/n.py";
 

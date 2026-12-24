@@ -199,7 +199,6 @@ impl World {
             }
         };
         let (release, merge) = (freed(acts(), "release"), freed(acts(), "release-merge"));
-        let (w, wa) = (says(), acts());
         let (g, ga, gd, d, u, un, b, o, m, t, da) = (
             says(),
             acts(),
@@ -240,11 +239,6 @@ impl World {
                     .back
                     .clone()
                     .map_or_else(|| Ok(reply(FREED, 0)), Err)
-            }),
-            wait: Box::new(move |_, (held, since), _| {
-                act(wa.clone(), format!("wait {} {since}", held.holder()));
-                let kept = |()| ("its work kept".to_owned(), reply(FREED, 0));
-                w.borrow().back.clone().map_or(Ok(()), Err).map(kept)
             }),
             owed: Box::new(move |_| o.borrow().owed),
             moved_on: Box::new(move |_, _, _| {

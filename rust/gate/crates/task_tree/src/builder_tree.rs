@@ -903,7 +903,7 @@ pub mod stopped_merge;
 pub mod task_branch;
 mod turn;
 
-pub use back::{turned_back, waiting};
+pub use back::turned_back;
 pub use base::record_crates;
 use cold::{make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};

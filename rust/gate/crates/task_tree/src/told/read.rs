@@ -286,15 +286,9 @@ impl Repo {
                 &format!("fatal: unable to resolve revision: {rev}"),
             );
         };
-        // a directory, or every file of one name at any depth under one (`:(glob)specs/**/queue.txt`)
-        let glob = under
-            .strip_prefix(":(glob)")
-            .and_then(|g| g.split_once("/**/"));
-        let (dir, name) = glob.map_or((under, None), |(d, n)| (d, Some(n)));
-        let named = |path: &str| name.is_none_or(|n| path.rsplit('/').next() == Some(n));
         let mut out = String::new();
         for (path, text) in &self.commits[&c].files {
-            if path.starts_with(&format!("{dir}/")) && named(path) {
+            if path.starts_with(&format!("{under}/")) {
                 for line in text.lines().filter(|l| l.contains(words)) {
                     out += &format!("{rev}:{path}:{line}\n");
                 }

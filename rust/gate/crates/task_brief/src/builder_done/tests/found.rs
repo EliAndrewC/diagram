@@ -165,18 +165,3 @@ fn a_tree_whose_work_cannot_be_kept_is_not_turned_back() {
     w.says.borrow_mut().back = Some("not kept".to_owned());
     assert_eq!(f.turned_back(HEAD, &code).err().unwrap(), "not kept");
 }
-
-// A waiting task's tree is freed with its work kept, or stays held where the work cannot be kept.
-#[test]
-fn a_waiting_task_s_tree_is_freed_with_its_work_kept() {
-    let w = world("done-found-waits", "T01");
-    let f = w.found("T01", "x").ok().unwrap();
-    let (kept, freed) = f.freed_to_wait(HEAD).unwrap();
-    assert_eq!(
-        (kept.as_str(), freed.stdout.as_str()),
-        ("its work kept", FREED)
-    );
-    assert_eq!(w.acts(), [format!("wait 9001 T01 {HEAD}")]);
-    w.says.borrow_mut().back = Some("not kept".to_owned());
-    assert_eq!(f.freed_to_wait(HEAD).err().unwrap(), "not kept");
-}

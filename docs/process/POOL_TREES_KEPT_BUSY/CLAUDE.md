@@ -1,7 +1,6 @@
 A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it
 
-- `queue_file`: the queue is `specs/<feature>/queue.txt`, an entry a line, its state computed; the coordinator's file is read with the waits
-  `staging` holds and it lacks, which a builder writes there for its own task (`make builder-done WAITS=`), its tree freed.
+- `queue_file`: the queue is `specs/<feature>/queue.txt`, an entry a line, its state computed.
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and

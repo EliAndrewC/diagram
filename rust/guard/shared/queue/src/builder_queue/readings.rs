@@ -440,7 +440,7 @@ fn open_where(
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let builders = crate::builder_queue::staged_waits::read(&dir)
+        let builders = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE))
             .is_ok_and(|t| crate::builder_queue::parse(&t).is_ok());
         if builders && !order.iter().any(|(f, _)| *f == name) {
             order.push((name, String::new()));
