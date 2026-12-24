@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T03 [kind: docs/map] S3+S4+C3, queue C: The Complete Servant's tariffs, pay beyond the wage and the law of service, household quantities, estate accounts and the trades, diagram#49 Q1-Q4 (D1, D4, D5-D7; FR-001, FR-003, FR-004, FR-006, FR-007, FR-009, FR-011) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree beside queue A (continuations and their checks where a split or the still-room sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty places, dates and kinds; every new question is tagged `subject=comparative,money` and gives no sum in sen, zeni or koku
 - [ ] T04 [kind: docs/map] The reply on diagram#48, after queues A and B land: each part and figure of Q1-Q4, its fragment file, verdict, the cities, dates and kinds found and empty, and what is still open; basket, laborer's day, coin content and rent handed over, nothing converted; the canon beside (D2, D3, D7; FR-001, FR-002, FR-006 to FR-010)
       research: rendering
       verify: the reply is on diagram#48
