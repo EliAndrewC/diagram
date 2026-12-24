@@ -46936,6 +46936,237 @@
   "research": "80ee0b6ffa9a7f50",
   "verdict": "DRIFTED"
  },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::(file)#GM_ASSISTANT_TREE_UNWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `GM_ASSISTANT_TREE_UNWRITTEN`",
+  "code": "1e205f6a34fb47dd",
+  "note": "the file is this decision's guard",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::TREE#GM_ASSISTANT_TREE_UNWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write",
+  "code": "a350171ba734c528",
+  "note": "the decided tree",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::judge#GM_ASSISTANT_TREE_UNWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only",
+  "code": "5b5fcad76d3bcfff",
+  "note": "Bash-only escape, a reason required",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::judge#GM_ASSISTANT_TREE_UNWRITTEN@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.two_routes",
+  "code": "5b5fcad76d3bcfff",
+  "note": "the refusal (lines 123-124) spells out `git clone ... /host-l7r-repo/gm-assistant/.clones/<name>`, a layout why.md says gm-assistant retired on 2026-12-22; decided: \"a clone of gm-assistant made by that repository's own procedure (its layout, not this repository's)\"; fix: code; effect: a refused session that follows the first route makes a copy whose scripts/sync-with-main.sh stops at once, so its edit cannot land that way; reopens: a copy made by gm-assistant's own current procedure is refused by its sync, while one cloned into `.clones/<name>` as the refusal spells it lands",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::offending#GM_ASSISTANT_TREE_UNWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass",
+  "code": "588eebff7f7a9108",
+  "note": "separate trees and the rest of the host repo pass",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::offending#GM_ASSISTANT_TREE_UNWRITTEN@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing",
+  "code": "588eebff7f7a9108",
+  "note": "judged by the interpreter's write targets, reads pass",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::offending#GM_ASSISTANT_TREE_UNWRITTEN@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left",
+  "code": "588eebff7f7a9108",
+  "note": "`program_of(&t.head) != \"git\"` (line 51) drops every target of a git command, the shell's redirect file included, though only git's own writes are left to the other guard; decided: \"a Bash write found by the main-tree interpreter (`l7r_records::tree`: redirections, tee, sed -i, cp/mv destinations), is refused\"; fix: code; effect: a wrong write passes: `git show HEAD:a.md > /host-l7r-repo/gm-assistant/a.md` leaves the main tree dirty, and the git-write guard refuses only git's writing verbs; reopens: the git-write guard is found already refusing a git command's shell redirect into gm-assistant's main tree, so that a refusal here only repeats it",
+  "pages": {
+   "GM_ASSISTANT_TREE_UNWRITTEN": {
+    "blocks": [
+     "1dd976fb7bea32f6",
+     "e047b6e815429d4d",
+     "cde50844540ae728",
+     "b8f54c31c9c750ca",
+     "b2cfb5070f71cf29",
+     "43309acfb49f2a51",
+     "48c46e53dfc1f2cb",
+     "fc08ff8fb9d08026",
+     "05b2dde659dc6c68",
+     "d5a8810211b7e5c1",
+     "e16fba9976a9dcfe",
+     "3c63552285b25ee8",
+     "735d577cbeb14b75",
+     "923ca0970c0488a8",
+     "8a1c0720ada80ee4",
+     "0442c894c3b8bb8b",
+     "f054e44c42f3a2e2",
+     "fbc4c51136064c66"
+    ],
+    "ident": "307e5d8c75d1acd6"
+   }
+  },
+  "research": "25946985b85abc2c",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told",

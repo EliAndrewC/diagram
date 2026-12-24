@@ -30,8 +30,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T75 [detection] [kind: local/tooling] a git command's redirect into gm-assistant's main tree passes every guard, against GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write: gm_tree_hooks.rs's offending() drops each walk target whose program is git, its redirect's file with it, and repo_safety_hooks.rs refuses git's writing verbs alone, so 'git show HEAD:a.md > /host-l7r-repo/gm-assistant/setting/a.md' is let through (rc 0 from tests/hooks/gm-tree-hooks.sh, 2026-12-24, where 'echo x >' to the same tree gives 2) - exempt git's own writes and keep its redirect's target, with a test; found by 522 T06
       research: rendering
-- [ ] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T06, the conversion of `GM_ASSISTANT_TREE_UNWRITTEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T87 [bugfix] [kind: local/tooling] a CLOSE_OK whose reason is under the floor is ignored without a word, by the push (scripts/sync-with-main.sh, where GATE_STAMP_OK just above it dies naming the floor) and by make land (rust/gate/crates/land_run/src/cheap.rs push_refusal): say the reason was too short, as GATE_STAMP_OK does (522 T51's report, 2026-12-24)
       research: rendering
 - [ ] T90 [bugfix] [kind: local/tooling] the status line calls promotion stuck while the runner is at work on a red snapshot: from 2:47 to about 2:55 AM ET on 2026-12-24 it said 'stuck' with a check-tier probe of check-3811 running under the runner, where 'finding bad commit' was so; say stuck only where no process of the runner's is on the snapshot

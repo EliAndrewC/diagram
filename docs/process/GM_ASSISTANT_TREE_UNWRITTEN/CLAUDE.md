@@ -4,8 +4,9 @@ No session of this repository writes in gm-assistant's main working tree.
   that writes there, is refused.
 - `two_routes`: the refusal names what to do instead: make the edit in a separate copy of gm-assistant, made by that repository's
   own procedure and in its layout, or hand the wording over on an issue there.
-- `judged_by_landing`: a Bash command is judged by the files it would write (a redirection, `tee`, `sed -i`, what `cp` or `mv`
-  writes), never by a mention; a read, a search or a copy out of the tree passes. An inline Python program is judged by its code.
+- `judged_by_landing`: a Bash command is judged by the files it would write, never by a mention: a redirection, `tee`, `sed -i`,
+  the destination of `cp`, both ends of `mv`, a deletion, and the other forms why.md lists, which are the only ones read. A
+  read, a search or a copy out of the tree passes. An inline Python program is judged by its code.
 - `other_places_pass`: gm-assistant's separate trees, under its `.worktrees/` or its older trees' directory, and the rest of
   `/host-l7r-repo` are not this rule's.
 - `git_writes_left`: a git write there is `docs/process/HOST_REPO_NO_GIT_WRITES/`'s to refuse.

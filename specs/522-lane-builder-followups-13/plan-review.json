@@ -247,6 +247,24 @@
     "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
     "waived": []
    }
+  },
+  "T06": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T06-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T84": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T06-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
   }
  }
 }
