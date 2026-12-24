@@ -13,3 +13,6 @@ T14 fix crates=- files=docs/process/PAID_CI_RUN_CONDITIONS procedure=process-dec
 T15 fix crates=- files=docs/process/PERF_AB_QUICK_FIRST procedure=process-decision-conversion
 T16 fix crates=- files=docs/process/PERF_BOOKENDS_REQUIRED procedure=process-decision-conversion
 T18 fix crates=- files=docs/process/PERF_CALL_COUNTS_GATED procedure=process-decision-conversion
+T78 fix crates=- files=docs/process/PLAN_READ_BY_SECTION procedure=process-decision-conversion
+T79 fix crates=- files=docs/process/POOL_TREE_PREWARMED procedure=process-decision-conversion
+T82 fix crates=- files=docs/process/PORT_DEFERRED_REVIEWS_RECORDED procedure=process-decision-conversion
