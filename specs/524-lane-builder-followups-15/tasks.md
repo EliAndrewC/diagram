@@ -54,3 +54,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T29 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T79, the conversion of `POOL_TREE_PREWARMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T30 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T82, the conversion of `PORT_DEFERRED_REVIEWS_RECORDED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

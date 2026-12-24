@@ -725,6 +725,7 @@ pub fn owed_discharged(root: &Path) -> (String, Vec<Unit>, Vec<String>, Vec<Disc
     };
     // The reviews set aside at rust-only are owed once the port switch is thrown back, from the record the review gate kept when it set
     // them aside (`deferred.rs`): once the push has landed, the delta no longer holds them.
+    // PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
     if crate::cohort::port_mode(root) != "rust-only" {
         for u in deferred::standing(&tree, &deferred::rows(root)) {
             if !seen.iter().any(|p| p.slug() == u.slug()) {
