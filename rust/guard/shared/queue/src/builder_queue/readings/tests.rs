@@ -317,6 +317,12 @@ fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
     tasks.sort_unstable();
     assert_eq!(tasks, ["T02", "T03"]);
     assert_eq!(got["T02"] - got["T03"], super::DAY_MICROS);
+    // a log that cannot be opened is an error, never no landing
+    let shut = std::os::unix::fs::PermissionsExt::from_mode(0o000);
+    std::fs::set_permissions(&log, shut).unwrap();
+    assert!(super::landings(&dir, "385-x")
+        .unwrap_err()
+        .contains("385-x"));
 }
 
 // The newest of a feature's set-down rulings is the one that holds it: a later `restart` lifts an earlier `continue`.

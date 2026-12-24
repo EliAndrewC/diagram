@@ -58,7 +58,8 @@ use std::path::{Path, PathBuf};
 use l7r_lane::lane_wake::silent::repair_of;
 use l7r_lane::lane_wake::{agent, INFO};
 use l7r_lane::pool_hold::run::Run;
-use l7r_queue::builder_queue::{Idle, Verdict};
+use l7r_queue::builder_queue::{policy, Idle, Verdict};
+use l7r_queue::handout::idle::stopped::Stopped;
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
@@ -97,9 +98,41 @@ pub const RESUMES: usize = l7r_queue::handout::idle::stopped::RESUMES;
 // `keyed`, for builders on an API key with budget left, walks past a soft cap's pause (`crate::offer::runner_pause`).
 #[must_use]
 pub fn pick(common: &Path, back: &[String], keyed: bool) -> Option<(String, String)> {
+    pick_as(common, back, keyed, l7r_lane::lane_log::tail::on())
+}
+
+// [`pick`], its walk kept where `kept`: the runner, which keeps its logs in memory, keeps its walk so too, and a poll that finds nothing
+// changed walks nothing.
+fn pick_as(common: &Path, back: &[String], keyed: bool, kept: bool) -> Option<(String, String)> {
     let run = l7r_lane::pool_hold::run::dispatching(common)?;
     let held = |p: &l7r_queue::handout::Pick| holds(back, p);
-    of_verdict(crate::offer::free_verdict(common, &held, keyed), &run)
+    let walk = || crate::offer::free_verdict(common, &held, keyed);
+    let verdict = if kept {
+        let tree = crate::git::pool_tree(common);
+        policy::kept::verdict(&tree, &ground(common, back, keyed), walk)
+    } else {
+        walk()
+    };
+    of_verdict(verdict, &run)
+}
+
+// The name the runner's kept walk picks, for the offer's tests.
+#[cfg(test)]
+pub(crate) fn pick_kept(common: &Path, back: &[String]) -> Option<String> {
+    pick_as(common, back, false, true).map(|(n, _)| n)
+}
+
+// What a walk holding `back` back reads that the ranking's print does not hold (`policy::kept::verdict`): those names, whether the pool
+// is paused for the runner, the builder count, which a living sampler lowers and raises, which trees stand on disk, and what the
+// processes alive say, the trees held idle and the stopped builders to brief again. All else it reads is a file or a ref of the print.
+fn ground(common: &Path, back: &[String], keyed: bool) -> String {
+    let trees = l7r_base::builder_pool::read(common);
+    let there: Vec<bool> = trees.iter().map(|t| t.tree.is_dir()).collect();
+    let idle = l7r_queue::handout::idle::held_idle_in(common, Path::new("/proc"), &trees);
+    let due: Vec<String> = stopped::due(common).iter().map(Stopped::name).collect();
+    let paused = crate::offer::runner_pause(common, keyed);
+    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    format!("{back:?} {paused:?} {keyed} {builders} {there:?} {idle:?} {due:?}")
 }
 
 // Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own
@@ -721,12 +754,10 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
 // The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
 // `builder_done/withdrawn.rs`).
 fn withdrawals(common: &Path) -> Vec<Value> {
-    std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG))
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|l| l["event"] == "withdrawn")
-        .collect()
+    let log = common.join(l7r_base::names::POOL_LOG);
+    let mut lines = l7r_lane::lane_log::lines_with(&log, &["\"withdrawn\""]);
+    lines.retain(|l| l["event"] == "withdrawn");
+    lines
 }
 
 // When the task of dispatch line `d` was withdrawn in its tree, in epoch seconds: the last of `pool`'s withdrawals there since

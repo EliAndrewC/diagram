@@ -52,6 +52,11 @@ pub(super) fn within_day(
         .filter(|(t, _)| named(t))
         .map(|(_, at)| *at)
         .max();
-    let now = now();
-    Ok(last.is_some_and(|at| now < at + DAY_MICROS))
+    let Some(ends) = last.map(|at| at + DAY_MICROS).filter(|end| now() < *end) else {
+        return Ok(false);
+    };
+    // the ranking under way is kept no later than the day's end
+    let secs = u64::try_from(ends / 1_000_000).unwrap_or_default();
+    crate::builder_queue::policy::kept::lapses_at(secs);
+    Ok(true)
 }
