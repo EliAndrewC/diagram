@@ -1230,6 +1230,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T86 (a guard process builds each pattern anew: 491 T76's finding)": {
+   "sha256": "b7235e32cb23ec9a8ba2f6473b4659e97ec5fbec5cd1414fb41b50e5431a25ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "86862922b2dfdaeca2078df5196579026a6530a609fb69804942c4d9140ba6da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "76af9483c1e05346653d11d158762a7623f145e67c2f8c9af90e59ce67620949",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8700,6 +8718,106 @@
      "why": "The task line names these seven crates; the rest have their own tasks."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T86 (a guard process builds each pattern anew: 491 T76's finding)",
+    "### T86 Approach (checklist part A)",
+    "### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "regex::builder, the one door for every pattern of the Rust tools, sets the state table's size limit to 0, so states are worked out as a search reaches them",
+     "class": "within",
+     "why": "The task asks to find why the patterns are dear and make them cheap with no guard reading a command differently. This removes the measured cause and changes no pattern's text. It reaches the gate's tools too, and the section times a long-text search with and without the table for that."
+    },
+    {
+     "id": "D2",
+     "summary": "CARGO in builder_confine_hooks/light.rs and RUNNER and STARTER in no_poll_hooks.rs become Lazy, asked only of a text holding a word every match holds",
+     "class": "within",
+     "why": "Same waste, same finding: a pattern built for a command it cannot match. The screen is a word every match must hold, so no match is lost, and a test pins each."
+    },
+    {
+     "id": "D3",
+     "summary": "POS is not rewritten to split less or to use ASCII classes",
+     "class": "within",
+     "why": "The task line names POS's lookahead only as an unmeasured candidate cause. The measurement put the cost in the tables, which D1 removes, and the task forbids a guard reading a command differently, which a rewrite could cause. No asked outcome is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "make.rs, leak.rs and make_only_hooks.rs are left as they are, their patterns being screened already",
+     "class": "within",
+     "why": "Their patterns still get D1's saving through the shared builder, including the nine the task line names; only a second screen is not added."
+    },
+    {
+     "id": "D5",
+     "summary": "Sameness is shown by a test comparing matches with and without the table over POS and each pattern shape the guards use, on short, long and non-ASCII texts",
+     "class": "within",
+     "why": "It checks the task's own condition that no guard reads a command differently, that is, that the guards still do their job. It is not an exactness standard on a port's output."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is the same calls counted before and after on builds of one profile, plus the long-text search timing, in the task's report, in one landing",
+     "class": "within",
+     "why": "The task says to measure the live call first, and the GM wants the speed work judged by measurement. No target is set that would excuse a smaller result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T86 (a guard process builds each pattern anew: 491 T76's finding)",
+    "### T86 Approach (checklist part A)",
+    "### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T86-D1",
+     "summary": "The live call is measured first; its cost is put to patterns split at lookarounds and word boundaries",
+     "class": "within",
+     "why": "The task line asks to measure the live call first and then find why the patterns are dear; both are done, with labeled figures."
+    },
+    {
+     "id": "T86-D2",
+     "summary": "The library's own table limit is dropped, and a later fancy_regex version is not taken",
+     "class": "within",
+     "why": "The limit was measured to save nothing on split patterns, and the later version changes what some patterns match, which the task forbids. Dropping a means that does not work narrows nothing asked."
+    },
+    {
+     "id": "T86-D3",
+     "summary": "POS and the patterns built on it are rewritten with no lookaround and no word boundary, invoked going on from the end of make itself",
+     "class": "within",
+     "why": "This is the task's own ask, making the patterns cheap by the named cause. It replaces the earlier text's choice not to rewrite POS, so it reaches further than the round judged before."
+    },
+    {
+     "id": "T86-D4",
+     "summary": "Old and new patterns are compared once over 168,004 texts and the comparison is taken out; tests of the readings a rewrite could lose, and of each pattern being whole, stay",
+     "class": "within",
+     "why": "The task asks that no guard read a command differently: the one comparison is the evidence and the kept tests pin it. Nothing asks for a standing copy of the old patterns."
+    },
+    {
+     "id": "T86-D5",
+     "summary": "Every use of the shared POS is rewritten or made whole; repo_safety_hooks.rs, which has a POS of its own, is left",
+     "class": "within",
+     "why": "The task line names the shared POS of make.rs and the patterns holding it, and all of those are covered. The other is a separate pattern that neither the request, the spec nor the task line names."
+    },
+    {
+     "id": "T86-D6",
+     "summary": "CARGO, RUNNER and STARTER become Lazy, built only for a text holding a word every match holds",
+     "class": "within",
+     "why": "It removes builds from live calls with no reading changed, since a text without the word cannot match."
+    },
+    {
+     "id": "T86-D7",
+     "summary": "Done is shown by one test of invoked counted before and after, and by the live calls counted again on the built guard, those figures in the task's report",
+     "class": "within",
+     "why": "The live call is measured before and after, as asked. The green exit requires its count to fall, and no part of the measurement is given up."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -12434,6 +12552,56 @@
      "summary": "Other crates' fixtures are left to the census's other tasks",
      "class": "within",
      "why": "The task line names these seven crates; the rest have their own tasks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T86": {
+   "section_sha256": "81b1389ae8b6f826625d1bde2623b364a6e47d8419a348b8c4d494bd211c0254",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T86-D1",
+     "summary": "The live call is measured first; its cost is put to patterns split at lookarounds and word boundaries",
+     "class": "within",
+     "why": "The task line asks to measure the live call first and then find why the patterns are dear; both are done, with labeled figures."
+    },
+    {
+     "id": "T86-D2",
+     "summary": "The library's own table limit is dropped, and a later fancy_regex version is not taken",
+     "class": "within",
+     "why": "The limit was measured to save nothing on split patterns, and the later version changes what some patterns match, which the task forbids. Dropping a means that does not work narrows nothing asked."
+    },
+    {
+     "id": "T86-D3",
+     "summary": "POS and the patterns built on it are rewritten with no lookaround and no word boundary, invoked going on from the end of make itself",
+     "class": "within",
+     "why": "This is the task's own ask, making the patterns cheap by the named cause. It replaces the earlier text's choice not to rewrite POS, so it reaches further than the round judged before."
+    },
+    {
+     "id": "T86-D4",
+     "summary": "Old and new patterns are compared once over 168,004 texts and the comparison is taken out; tests of the readings a rewrite could lose, and of each pattern being whole, stay",
+     "class": "within",
+     "why": "The task asks that no guard read a command differently: the one comparison is the evidence and the kept tests pin it. Nothing asks for a standing copy of the old patterns."
+    },
+    {
+     "id": "T86-D5",
+     "summary": "Every use of the shared POS is rewritten or made whole; repo_safety_hooks.rs, which has a POS of its own, is left",
+     "class": "within",
+     "why": "The task line names the shared POS of make.rs and the patterns holding it, and all of those are covered. The other is a separate pattern that neither the request, the spec nor the task line names."
+    },
+    {
+     "id": "T86-D6",
+     "summary": "CARGO, RUNNER and STARTER become Lazy, built only for a text holding a word every match holds",
+     "class": "within",
+     "why": "It removes builds from live calls with no reading changed, since a text without the word cannot match."
+    },
+    {
+     "id": "T86-D7",
+     "summary": "Done is shown by one test of invoked counted before and after, and by the live calls counted again on the built guard, those figures in the task's report",
+     "class": "within",
+     "why": "The live call is measured before and after, as asked. The green exit requires its count to fall, and no part of the measurement is given up."
     }
    ],
    "verdict": "CLEAR"
