@@ -34,3 +34,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T51 [kind: local/tooling] the lane's runner leaks its build pool's pipes: a make builder-brief it started held about 30 inherited pipe pairs (its fds 3 to 63, 2026-12-24T02:42Z, the runner 5 hours old), one pair or more a restart, since the runner's exec onto a moved tool keeps its process and the pipes are not closed on exec. Every child inherits them, and at the open-file limit the runner can start nothing. Find what opens them, close them on exec, and pin it with a test that counts a child's fds after two restarts
       research: rendering
+- [ ] T53 [kind: local/tooling] [procedure: process-decision-conversion] conversion 29 of the rollout: `TOOL_CALLS_BATCHED` (the GM, 2026-12-22, approving the full rollout: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering

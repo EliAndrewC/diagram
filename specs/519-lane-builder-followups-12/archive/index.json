@@ -74,6 +74,9 @@
       ],
       "T29": [
         "tasks-done/009-T29-T29.md"
+      ],
+      "T40": [
+        "tasks-done/012-T40-T40.md"
       ]
     }
   },
@@ -99,7 +102,8 @@
       "tasks-done/006-T28-T28.md",
       "tasks-done/007-T37-T37.md",
       "tasks-done/008-T31-T31.md",
-      "tasks-done/009-T29-T29.md"
+      "tasks-done/009-T29-T29.md",
+      "tasks-done/012-T40-T40.md"
     ]
   },
   "bound": 20000
