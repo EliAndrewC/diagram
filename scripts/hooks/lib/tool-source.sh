@@ -11,9 +11,10 @@
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
-# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it (but a builder's
-# l7r-rust, whatever it edited, `tools_kept_rust`, and its paperwork commands beside an edit of a crate they only build on, 489 T65, `tools_beside`). A builder's command whose own crates and all they
-# build on match one runs that build too, whatever else the tree edited (489 T64, `tools_command_same`). A tree whose
+# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. BUT A BUILDER'S TREE
+# RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
+# `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
+# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
 # which names it as the run's fresh build (461 T215). Under `origin` nothing here acts: the record off, every call as before.
 #
@@ -488,26 +489,49 @@ tools_builder_tree() {
   return 1
 }
 
-# tools_kept_rust <tree> <clone> <word>...: TOOLS_BIN, a kept l7r-rust for the command <word>... in a builder's tree that no answer above
-# served - it edited the program's own crates, or no kept build holds its base's: the kept build nearest HEAD that HEAD holds, else
-# develop's good one. WHY (the GM, 2026-12-23: "we *never* recompile or retest our tooling unless there's a strong reason"): ten builds,
-# 39 minutes in three hours. The program only runs cargo over the tree; a change of it is compiled and tried by its crates' own tests,
-# and promotion runs a build of the change (the check tree is no builder's).
-# THE ONE CASE THAT BUILDS: the command or a flag of it is named in the tree's crates and not in the kept build's - a task that adds one and
-# the recipe that calls it - since the older program answers a usage refusal and runs no test at all.
+# tools_own <name> [<word>...]: TOOLS_OWN_IN, the pathspecs of the tool's OWN code for the command <word>...: the crate that runs it
+# (`tools_crate_of`), those named for it (`task_brief` for task) and the dispatch; for l7r-guard a named guard's own files, else its crates.
+# Tests left out. Every other crate it is built from - core, rust/guard/shared - is one it only builds on.
+tools_own() {
+  case $1:${2:-} in
+    l7r-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
+    l7r-guard:messages|l7r-guard:deps|l7r-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
+    hamlet:*) TOOLS_OWN_IN=(rust/phases) ;;  # the engines, asked by a suite alone (`suite_kept`)
+    l7r-mode-a:*) TOOLS_OWN_IN=(rust/mode_a) ;;
+    l7r-embed:*|l7r-browser:*) TOOLS_OWN_IN=("rust/${1#l7r-}") ;;
+    l7r-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
+    *) tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
+      [ "$1" = l7r-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
+      [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks) ;;
+  esac
+  TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')
+}
+
+# tools_kept_any <tree> <name> <clone> <word>...: TOOLS_BIN, a kept <name> - l7r-gate (its areas' programs too), l7r-rust or l7r-guard -
+# for the command <word>... in a builder's tree, whatever it edited: the kept build nearest HEAD that HEAD holds, else develop's good one.
+# WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
+# Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
+# rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
+# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests, and promotion runs a build of it (the check tree
+# is no builder's).
+# THE ONE CASE THAT BUILDS: the command, its subcommand or a flag is named in the tool's OWN code (`tools_own`) and not in the kept
+# build's - a task that adds one and calls it - since the older program only answers a usage refusal.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
 # PROCESS: NONE
-tools_kept_rust() {
-  local tree=$1 sha w in=(rust/gate/crates/rustc/src rust/gate/crates/rustc_base/src)
+tools_kept_any() {
+  local tree=$1 name=$2 sha w n=0
   tools_builder_tree "$tree" || return 1
-  tools_newest "$tree" l7r-rust "$2" || tools_use "$2" l7r-rust
+  tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
   [ -n "$TOOLS_BIN" ] || return 1
   tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
-  shift 2
+  shift 3
+  tools_own "$name" "$@"
   for w in "$@"; do
-    case $w in "$1"|--*) w="\"${w%%=*}\"" ;; *) continue ;; esac
-    git -C "$tree" grep -qF -e "$w" "$sha" -- "${in[@]}" 2>/dev/null && continue
-    git -C "$tree" grep -qF --untracked -e "$w" -- "${in[@]}" 2>/dev/null || continue
+    n=$((n + 1))
+    case $w in --*) ;; *[!a-z-]*|'') continue ;; *) [ "$n" -le 2 ] || continue ;; esac
+    w="\"${w%%=*}\""
+    git -C "$tree" grep -qF -e "$w" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
+    git -C "$tree" grep -qF --untracked -e "$w" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null || continue
     TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $w"
     return 1
   done

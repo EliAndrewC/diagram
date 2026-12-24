@@ -61,8 +61,8 @@ is "the log says served" "l7r-gate served" "$(last)"
 # dropped; another branch by its name, a detached HEAD `-`
 two() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f6,7 | tr '\t' ' '; }
 is "no make, a plain branch: its name" "- $(git -C "$B" symbolic-ref --short HEAD)" "$(two)"
-a0=$(git -C "$A" symbolic-ref --short HEAD); git -C "$A" checkout -q -b task/499-T33; rm -rf "$TMP/t-a"; L7R_MAKE_GOAL=builder-checks run "$A" x > /dev/null
-is "a task branch under a make" "l7r-gate served builder-checks 499-T33" "$(last) $(two)"
+a0=$(git -C "$A" symbolic-ref --short HEAD); git -C "$A" checkout -q -b task/499-T33; rm -rf "$TMP/t-a"; L7R_MAKE_GOAL=builder-checks run "$A" hamlet x > /dev/null
+is "a task branch under a make: its engines alone ask the store" "hamlet built builder-checks 499-T33" "$(last) $(two)"
 git -C "$A" checkout -q --detach; rm -rf "$TMP/t-a"; run "$A" x > /dev/null
 is "a detached HEAD" "- -" "$(two)"
 git -C "$A" checkout -q "$a0"; git -C "$A" branch -q -D task/499-T33
@@ -71,14 +71,6 @@ is "its id names its own commit" "$(git -C "$B" rev-parse HEAD)" "$(sed 's/.*"co
 n=$(wc -l < "$TMP/tools/store/asks.log"); run "$B" x > /dev/null
 is "fresh now: the store is not asked" "$n" "$(wc -l < "$TMP/tools/store/asks.log")"
 is "print-fresh names the tree's own binary" "$TMP/t-b/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 run "$B")"
-
-# 1b. A POOL TREE'S PRE-WARM (499 T56): its print-fresh call builds the tree's own binary where the store served it, since cargo's
-# state there is older than that binary, writes no Phase line (the pre-warm's own books it), and builds none once it is fresh
-built > /dev/null; P="$TMP/phase-gate"; printf '#!/bin/sh\necho phase >> "%s"\n' "$TMP/phases" > "$P"; chmod +x "$P"
-prewarm() { L7R_TOOL_PHASE_GATE="$P" L7R_GATE_PRINT_FRESH=1 L7R_GATE_PREWARM=1 run "$B"; }
-is "pre-warm: the served binary is built in its own tree" "$TMP/t-b/tool/l7r-gate,b l7r-gate," "$(prewarm),$(built)"
-is "its served mark gone, no Phase line" "no,no" "$([ -e "$TMP/t-b/tool/l7r-gate.served" ] && echo yes || echo no),$([ -e "$TMP/phases" ] && echo yes || echo no)"
-is "pre-warm: fresh, none built" "$TMP/t-b/tool/l7r-gate," "$(prewarm),$(built)"
 
 # 2. every program: an engine (with the file it compiles in from outside its crate), l7r-rust, the guard
 run "$A" hamlet x > /dev/null; run "$A" embed x > /dev/null; run "$A" rust x > /dev/null; guard "$A" > /dev/null; built > /dev/null

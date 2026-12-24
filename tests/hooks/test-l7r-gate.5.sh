@@ -789,7 +789,7 @@ held_build 0 x
 is "an awaited repair: critical-0 taken with both wide slots held" critical "$(taken)"
 is "an awaited repair: asked of this tree" "critical $C" "$(last "$ASKED")"
 held_build 1 x
-is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(last "$ASKED")"
+is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(head -n 1 "$ASKED")"
 held_build 2 x
 is "a build too old to know the word: critical-0 never taken" none "$(taken)"
 held_build 0 rust prewarm --since x

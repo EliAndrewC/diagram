@@ -823,11 +823,11 @@ _build_slot_holders() {
 }
 
 # _build_slot_class <signature>: the holder's class, as `slot.rs`'s `class` reads it - `pre-warm` (its signature's `, pre-warm)`), `tool
-# build` (`cargo build --profile tool`), else `check` (a run of the checks: a builder's, the tier's, the gate's)
+# build` (`cargo build --profile tool`, or `dev` for a builder's cheap one), else `check` (a run of the checks: a builder's, the tier's, the gate's)
 _build_slot_class() {
   case $1 in
     *", pre-warm)"*) printf 'pre-warm' ;;
-    *"cargo build --profile tool"*) printf 'tool build' ;;
+    *"cargo build --profile "*) printf 'tool build' ;;
     *) printf 'check' ;;
   esac
 }

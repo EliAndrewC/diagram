@@ -65,7 +65,6 @@ mod prewarm_late_red;
 mod prewarm_pool;
 mod prewarm_slow;
 mod prewarm_stranded;
-mod prewarm_tool;
 mod prewarm_yield;
 mod reach;
 mod reaching;

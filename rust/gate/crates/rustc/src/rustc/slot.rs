@@ -422,12 +422,12 @@ fn holders(slots: &Slots) -> String {
 }
 
 // A holder's class by its signature, as `build-slot.sh`'s `_build_slot_class` reads it: `pre-warm` (`prewarm.rs` signs
-// `, pre-warm)`), `tool build` (the launchers' `cargo build --profile tool`), else `check` - a run of the checks, a builder's, the
+// `, pre-warm)`), `tool build` (the launchers' `cargo build --profile tool`, or `dev`), else `check` - a run of the checks, a builder's, the
 // tier's or the gate's, its tree the signature's first word.
 fn class(signature: &str) -> &'static str {
     if signature.contains(", pre-warm)") {
         "pre-warm"
-    } else if signature.contains("cargo build --profile tool") {
+    } else if signature.contains("cargo build --profile ") {
         "tool build"
     } else {
         "check"

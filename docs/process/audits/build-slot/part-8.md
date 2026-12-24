@@ -36,3 +36,32 @@ twice as long. Memory's own line (`mem_limit.rs`) holds 13 at 10 GiB, so a count
 The default stays eight and is a GUESS, as is any count tried. Judge one after a day by `make task-time`'s compile and waiting minutes together.
 Falsifier: the two together no lower than at the count before, or memguard killing a compiler (GUESS); then set the old count back. A tree
 reads the setting once it holds this commit and its tools are built from it; until then its builds count eight.
+
+## A builder's tree runs kept tools
+
+Adopted 2026-12-23, by hand on the GM's expedited route. Their words: "if we change a shared library that our tools use, then we should not
+rebuild the tools in the builder. ... Because if there are bugs, then we will catch them at promotion. ... So let's just literally skip them in
+builders in the same way that we skip linting in builders. Unless we are modifying the code for a tool itself, we do not rebuild the tool in a
+builder." And: "We should **definitely** not have builders use the same fast-running slow-to-build version we all use for tools".
+
+Earlier that day `l7r-rust` alone stopped being built there (ten builds, 39 minutes, in three hours). In the 92 minutes after, builders' trees
+built the other tools nine times, 48 minutes.
+
+- **What runs.** `l7r-gate`, `l7r-rust` and `l7r-guard` in a builder's tree run the kept build whose commit HEAD holds and that is nearest to it,
+  whatever the tree edited, waiting for none being made (`tools_kept_any`, `scripts/hooks/lib/tool-source.sh`). One line says it lacks the edits.
+- **What still builds.** A command, subcommand or flag that the tool's own code (`tools_own`) names and the kept build's does not; a hook suite
+  over an edit of the code it runs; and what a builder asks for by hand: `bench`, a print-fresh call, and `L7R_GATE_OWN_BUILD=1` or
+  `L7R_GUARD_OWN_BUILD=1`, which the line names (158 s for `l7r-gate` after an edit of its own crate, load 36 to 41, 2026-12-24 01:49Z). A word
+  added only in a shared crate builds nothing. The whole `make hooks-test` builds too, and a builder's brief forbids it.
+- **A suite's fixture.** A copy of the scripts with no `rust/`, handed its real tree's target, runs the newest guard at hand and builds none:
+  `test-pair-hooks.sh`'s began a tool-profile build, and the failure it stamped sent the builder's own calls through unguarded.
+- **No green owed.** A suite run on a kept build of other code stamps nothing, and `make builder-done` asks for no suite's green: it reads
+  `make builder-checks`' alone (`rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs`). Promotion runs the suite.
+- **How.** The `dev` profile, copied to `<target>/cheap/` or `l7r-guard.cheap`. No store keeps it and no other tree runs it.
+- **No tool at a handout.** The pre-warm builds no `l7r-gate`, and a cold tree no guard: one took 17 minutes in b14.
+- **As before.** The coordinator's, check, land and review trees, the runners, and the engines, whose run is the work; a suite alone runs a
+  kept engine over an edit of a crate it is only built on.
+
+Price: a red from a kept tool may be a rule the tree has already changed, and a changed rule is first run at promotion; the crates' own tests try it
+before. Falsifier: builders' `tool-build` minutes in `make tool-builds` not near nothing after a day, or promotions red on a tool's own edit
+more often than they were.

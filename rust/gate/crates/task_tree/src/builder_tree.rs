@@ -211,18 +211,6 @@ fn some(paths: &[String]) -> String {
     }
 }
 
-// The new tree's guard binary, built before the tree is handed out by the tree's own hook wrapper, with a limit a cold build fits: under
-// load a cold build outlasts the wrapper's own limit, and the tree's first closing checks would fail on it. A print-fresh call waits
-// within that limit for another call's build, then builds, so no `L7R_GUARD_COLD_SECS` is set: it would add a second wait before that one.
-fn build_guard(tree: &Path, secs: &str) -> bool {
-    Command::new(tree.join("scripts/hooks/l7r-guard.sh"))
-        .env("L7R_GUARD_PRINT_FRESH", "1")
-        .env("L7R_GUARD_BUILD_SECS", secs)
-        .stdin(Stdio::null())
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 // Every task holding `tree` is ticked in its feature's `tasks.md` or archived in `tasks-done.md`, by whatever route. Such a tree is
 // named with its release at each handout and left held: its builder may still be working, and its hand-in needs the tree. A hold naming
 // no feature never reads as landed.

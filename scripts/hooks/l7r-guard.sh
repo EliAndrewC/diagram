@@ -29,8 +29,13 @@ HERE=${BASH_SOURCE[0]%/*}
 case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # settings call it by its absolute path; a relative call, or one through `..` (451 T61: writer-alive.sh reached it as lib/../, read `..` as the tree and ran a stale build), resolves
 TREE=${HERE%/scripts/hooks}
 TARGET=${L7R_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TREE##*/}}
-GOOD="$TARGET/l7r-guard.good"
+GOOD="$TARGET/l7r-guard.good" CHEAP= PROFILE=tool OUT=tool
+# a builder's own guard, the cheap profile's (below, where it is stale): the detached build is told so, a run's fresh guard named so
+[ -z "${L7R_GUARD_CHEAP:-}" ] && [ "${L7R_GUARD_FRESH:-}" != "$TARGET/l7r-guard.cheap" ] || CHEAP=1; unset L7R_GUARD_CHEAP
+# (its failure stamped apart: `guard.failed` would hold every other call of the tree on its last own guard, however old)
+cheap() { CHEAP=1 PROFILE=dev OUT=debug GOOD="$TARGET/l7r-guard.cheap" FAILED="$TARGET/guard.cheap-failed"; }
 FAILED="$TARGET/guard.failed"
+[ -z "$CHEAP" ] || cheap
 HEALED="$TARGET/guard.healed"  # a link failure's heal tried (451 T449), cleared by a good build
 LOG="$TARGET/build.log"
 SOURCES=("$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
@@ -45,6 +50,10 @@ PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/l7r-dev-env.stamp"
 # good build holds a guard, runs that guard - not this tree's (the mirror's, main's) - and builds nothing here. Two stats, no
 # process: every hook call pays it. Not a print-fresh call, a call that sets its build limit, or one with the target or cargo seam
 # (tests; `L7R_TOOLS_DIR` opts a test in): those ask for THIS tree's build, or no tier would ever run a guard edit.
+# L7R_GUARD_OWN_BUILD=1 builds and runs this tree's own guard, as `L7R_GATE_OWN_BUILD=1` does the gate: a builder's way to try the guard
+# they are changing, the build waited for. No hook's call takes it.
+OWN=; [ -n "$HOOK" ] || OWN=${L7R_GUARD_OWN_BUILD:-}
+[ -z "$OWN" ] || [ -n "${L7R_GUARD_BUILD_SECS:-}" ] || L7R_GUARD_BUILD_SECS=600  # PROCESS: NONE
 if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
   tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
@@ -144,7 +153,17 @@ failed_since() { [ -e "$FAILED" ] && ! newer "$FAILED" && ! [ "$PROVISIONED" -nt
 light=${TREE##*/}; light=${light##*-}; case ${light#light} in "$light"|''|*[!0-9]*) light= ;; esac
 [ -z "${L7R_TOOLS_DIR:-}" ] && [ -n "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ] && light=
 if [ -n "$light" ]; then GOOD=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-guard; fi
-stale() { [ -z "$light" ] && newer "$GOOD" && ! failed_since; }
+# A SUITE'S FIXTURE WITH NO CRATE OF ITS OWN BUILDS NOTHING: it holds a copy of these scripts and is handed its real tree's target. It runs the newest
+# of that tree's own guards and the kept one. A build could only fail there: `test-pair-hooks.sh` began one of the tool profile, 71.5 s, once
+# a builder's tree built no guard, and its `guard.failed` sent the tree's own calls through unguarded (2026-12-24)
+crateless=
+case $TARGET in */.cache/l7r-cargo-target/*) [ -e "$TREE/rust/Cargo.toml" ] || crateless=${L7R_TOOLS_DIR:-${TARGET%/l7r-cargo-target/*}/l7r-tools}/good/l7r-guard ;; esac
+[ -z "$crateless" ] || for f in "$TARGET/l7r-guard.cheap" "$crateless"; do [ ! -x "$f" ] || [ ! "$f" -nt "$GOOD" ] || GOOD=$f; done
+stale() { [ -z "$light$crateless" ] && newer "$GOOD" && ! failed_since; }
+# a failed build stamped in a builder's target, by an older wrapper or a fixture, holds back no kept guard
+failed_builder() {
+  [ -z "$light$crateless" ] && failed_since && newer "$GOOD" && [ -r "$HERE/lib/tool-source.sh" ] && . "$HERE/lib/tool-source.sh" && tools_builder_tree "$TREE"
+}
 
 # BOUNDED, AND NEVER WAITED ON (T004, measured 2026-11-07): a clone's first build took 5.7 s idle and 19.1 s with every core busy,
 # past the 10 s most hook entries allow - and a hook killed by its timeout stamps nothing and logs nothing, so every call would go
@@ -200,7 +219,7 @@ build() {
   flock $lock 9 && stale || { exec 9>&-; return 0; }  # another call is building, or built it since this one looked
   : > "$LOG"  # truncated under the lock: a second call never truncates the log of the build it skipped
   # the build, detached, inherits fd 9 and so the lock; this call lets its own copy go and waits on the lock for what is left of its limit
-  L7R_GUARD_DETACHED=$secs setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null >> "$LOG" 2>&1 &
+  L7R_GUARD_DETACHED=$secs L7R_GUARD_CHEAP=$CHEAP setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null >> "$LOG" 2>&1 &
   exec 9>&-
   wait=$secs
   # what the wait for the lock left of a cold call's bound (451 T286); a hook's call never waited, so its limit stands whole
@@ -248,22 +267,22 @@ detached_build() {
     build_slot_ahead_of "$TREE"
     build_slot_critical_of "$TREE"  # GUARD_EDIT_OK: 494 T58 - a repair promotion waits for builds on the critical slot
     BUILD_SLOT_WHY="the guard's build is never told"  # its Phase line's `wide` (497 T46)
-    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
+    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   }
   # GUARD_EDIT_OK: 497 T90 - A GUARD BUILT FROM THE SAME SOURCES BY ANOTHER TREE (`lib/tool-store.sh`) is copied in place of a build, and
   # one being built is waited for inside this build's ceiling; it passes the self-check below as a build does. The same code, no guard
   # weakened. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store
   local served=
   . "$HERE/lib/tool-store.sh"
-  tools_at "$BUILD_SLOT_HOME"; tool_store_none "$TREE" "$TARGET/tool" l7r-guard
-  if [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; then
-    L7R_TOOLS_WAIT_SECS=${secs%.*} tool_store_open "$TREE" "$TARGET/tool" l7r-guard
+  tools_at "$BUILD_SLOT_HOME"; tool_store_none "$TREE" "$TARGET/$OUT" l7r-guard
+  if [ -z "$CHEAP" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
+    L7R_TOOLS_WAIT_SECS=${secs%.*} tool_store_open "$TREE" "$TARGET/$OUT" l7r-guard
   fi
   if tool_store_turn take_slot; then tool_store_serve l7r-guard && served=1 || tool_store_turn take_slot; fi
   left=$(left); rc=124
   if [ -n "$served" ]; then rc=0
   elif [ "$left" != 0 ]; then
-    CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
+    CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile "$PROFILE" --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
     rc=$?
   fi
   # A LINK FAILURE IS HEALED ONCE (feature 451 T449): from 2026-11-27T05:47Z the clone's l7r_guard rlib held ten `.llvm.<n>` symbols no
@@ -276,7 +295,7 @@ detached_build() {
   # real linker fault, or a rebuild that a cut re-broke, costs one heal, never the ceiling on every call. The lock is waited on within
   # the ceiling and the time left taken after it (detached, a gate build holding the profile is waited out, 451 T452).
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -q -e 'undefined hidden symbol' -e 'linking with' "$LOG"; then
-    local tool="$TARGET/tool" stale=() c
+    local tool="$TARGET/$OUT" stale=() c
     for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_paths l7r_event_log l7r_queue l7r_set_down; do
       stale+=("$tool"/deps/*"$c"* "$tool"/.fingerprint/"$c"-* "$tool"/incremental/"$c"-*)
     done
@@ -284,10 +303,10 @@ detached_build() {
       echo "l7r-guard: the link failed again, and its heal was tried since the sources last changed: stamped failed (feature 451 T449)" >&2
     elif mkdir -p "$tool" && flock -w "$(left)" "$tool/.cargo-lock" rm -rf "${stale[@]}" 9>&-; then
       touch -r "$started" "$HEALED"
-      echo "l7r-guard: the link failed (rust-lld: undefined hidden symbol, or the link line); dropped tool/deps, tool/.fingerprint and tool/incremental of l7r_guard, its families and the shared crates, rebuilding once (feature 451 T449)" >&2
+      echo "l7r-guard: the link failed (rust-lld: undefined hidden symbol, or the link line); dropped $OUT/deps, $OUT/.fingerprint and $OUT/incremental of l7r_guard, its families and the shared crates, rebuilding once (feature 451 T449)" >&2
       left=$(left); rc=124
       if [ "$left" != 0 ]; then
-        CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
+        CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile "$PROFILE" --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
         rc=$?
       fi
       [ "$rc" -eq 0 ] && echo "l7r-guard: rebuilt and linked" >&2
@@ -307,8 +326,8 @@ detached_build() {
     echo "l7r-guard: the build passed its $secs s limit; the next call carries it on" >&2
   elif [ "$rc" -ne 0 ]; then
     touch -r "$started" "$FAILED"
-  elif "$TARGET/tool/l7r-guard" --self-check > /dev/null 9>&-; then
-    cp "$TARGET/tool/l7r-guard" "$GOOD.tmp" && touch -r "$started" "$GOOD.tmp" && mv -f "$GOOD.tmp" "$GOOD" && rm -f "$FAILED" "$HEALED"
+  elif "$TARGET/$OUT/l7r-guard" --self-check > /dev/null 9>&-; then
+    cp "$TARGET/$OUT/l7r-guard" "$GOOD.tmp" && touch -r "$started" "$GOOD.tmp" && mv -f "$GOOD.tmp" "$GOOD" && rm -f "$FAILED" "$HEALED"
     [ -n "$served" ] || tool_store_put l7r-guard  # kept past its self-check alone
   else
     echo "l7r-guard: the build compiled and failed its --self-check" >&2
@@ -331,15 +350,35 @@ if [ -n "${L7R_GUARD_FRESH:-}" ] && [ "$L7R_GUARD_FRESH" = "$GOOD" ] && [ -x "$G
   if [ -n "${L7R_TEST_DEP_LOG:-}" ]; then
     for p in "${SOURCES[@]}"; do printf '%s\tc-tree\t%s\n' "${L7R_TEST_DEP_FILE:-}" "$p"; done >> "$L7R_TEST_DEP_LOG"
   fi
-elif stale; then
+elif stale || failed_builder; then
   # A SHELL SUITE'S CALL RUNS A KEPT GUARD (516; `lib/suite-build.sh`). The shim's target and cargo are this tree's own: no fixture's seam
   seams=${L7R_TOOLS_DIR:-} SUITE_BIN=
   case ${L7R_GUARD_TARGET:-} in ''|*/.cache/l7r-cargo-target/"${TREE##*/}") ;; *) seams=1 ;; esac
   case ${L7R_GUARD_CARGO:-} in ''|*/.cargo/bin/cargo) ;; *) seams=1 ;; esac
-  if [ -z "$HOOK" ] && [ -r "$HERE/lib/suite-build.sh" ] && . "$HERE/lib/suite-build.sh" && suite_kept "$TREE" l7r-guard "$TARGET/.suite.l7r-guard" "$seams" "${SOURCES[@]}"; then
+  SUITE_WORDS=("$@")
+  if [ -z "$HOOK$OWN" ] && [ -r "$HERE/lib/suite-build.sh" ] && . "$HERE/lib/suite-build.sh" && suite_kept "$TREE" l7r-guard "$TARGET/.suite.l7r-guard" "$seams" "${SOURCES[@]}"; then
     [ -z "${L7R_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$SUITE_BIN"; exit 0; }
     GOOD=$SUITE_BIN
-  else mkdir -p "$TARGET" && build; fi
+  else
+    # IN A BUILDER'S TREE NO CALL BUILDS THE GUARD (`tools_kept_any`, lib/tool-source.sh) but for a command its own code adds, and a suite
+    # or a print-fresh call after an edit of that code: they are to test it. That build is the cheap one, of a name of its own
+    # (`l7r-guard.cheap`), which no store keeps and no other tree runs. `bench` times this tree's guard, so it too builds.
+    # L7R_GUARD_OWN_BUILD=1, which the line names, asks for it by hand.
+    # PROCESS: NONE
+    kept=
+    if [ -n "$seams" ] && [ -z "${L7R_TOOLS_DIR:-}" ]; then :
+    elif [ -r "$HERE/lib/tool-source.sh" ] && . "$HERE/lib/tool-source.sh" && tools_builder_tree "$TREE"; then
+      tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$TREE"
+      case "${SUITE_RUN:-}${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}:$EVENT" in
+        :bench|:--version|:--self-check) ;;
+        :*) tools_kept_any "$TREE" l7r-guard "$TOOLS_CLONE" "$@" && kept=${TOOLS_BIN%/*} GOOD=$TOOLS_BIN ;;
+      esac
+      [ -n "$kept" ] || cheap
+    fi
+    if [ -n "$kept" ]; then
+      [ -n "$HOOK" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change, and promotion builds it); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
+    elif stale; then mkdir -p "$TARGET" && build; fi
+  fi
 fi
 # L7R_GUARD_PRINT_FRESH=1 (T205): the good binary, built above when stale, printed where no source is newer than it (exit 1 where
 # one is: a failed build, a build past its limit, none ever built). With none named, its stderr is ONE line, the reason (feature 451 T449):

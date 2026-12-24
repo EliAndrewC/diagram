@@ -19,11 +19,6 @@ case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # a hook reach
 # a hook's query (489 T01, `L7R_GATE_HOOK`, set by the guards' `tool.rs`): read here and passed no further, so a command the binary
 # runs in turn builds as it would
 HOOK=${L7R_GATE_HOOK:-}; unset L7R_GATE_HOOK
-# A POOL TREE'S PRE-WARM (499 T56, `rust/gate/crates/rustc/src/rustc/prewarm/tool.rs`): a print-fresh call with `L7R_GATE_PREWARM=1`
-# builds the tree's OWN binary where it is stale or the tool store served it - never develop's shared build or the store's copy, which
-# leave cargo's state here as old as it was - and writes no Phase line, the pre-warm's own `prewarm` line booking it; read here and
-# passed no further
-PREWARM=; [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && PREWARM=${L7R_GATE_PREWARM:-}; unset L7R_GATE_PREWARM
 TREE=${HERE%/scripts/gates}
 # the account's own home, read in this shell (a fixture may set HOME): `getent passwd "$(id -u)" | cut` cost three processes,
 # about 4.4 ms of every call (feature 449, observed 2026-11-12); getent stays the fallback for an account /etc/passwd does not hold
@@ -136,6 +131,8 @@ if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
     tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; SOURCES=("${TOOLS_PATHS[@]}")
   fi
 fi
+# the run's fresh binary (`L7R_GATE_FRESH`) in a builder's tree is its cheap one, below
+[ "${L7R_GATE_FRESH:-}" != "$TARGET/cheap/${BIN##*/}" ] || BIN=$L7R_GATE_FRESH
 # gate_like: true for l7r-gate and its areas' programs
 gate_like() { [ "$SHARED" = l7r-gate ]; }
 # shared_build <name> <stamp>: TOOLS_BIN, the kept shared build of <name> for a tree that builds none, run as it stands: the one this
@@ -161,7 +158,7 @@ run_shared() {
 # `l7r-rust` are the build a light tree runs (`shared_build`), and the coordinator's tree's own only where none is kept. Nothing rebuilds
 # the coordinator's when develop moves, so a close-out run on it can miss a rule that landed the day before; the run says so. Where
 # that is missing too, the tree's own make builds as any tree's. `L7R_GATE_TARGETS` (the per-tree targets' directory) is the test seam.
-if { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -f "$TREE/.git" ]; then
+if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ -f "$TREE/.git" ]; then
   IFS= read -r paper < "$TREE/.git"; paper=${paper#gitdir: }
   case $paper in /*) ;; *) paper=$TREE/$paper ;; esac
   if [ -e "$paper/l7r-paperwork" ]; then
@@ -249,7 +246,7 @@ fi
 # The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's. The develop build that does not pass is kept off.
 # A fresh-binary call is hooks-test's naming of THIS tree's build (`L7R_GATE_FRESH` equal to it); the tools' own run exports theirs, so a
 # gate process's later calls (the guard library's `tool.rs` seeds the variable only where none is exported) stay on the tools.
-if { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ "${L7R_GATE_FRESH:-}" != "$BIN" ] \
+if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ "${L7R_GATE_FRESH:-}" != "$BIN" ] \
   && { [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; } \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
   . "$HERE/../hooks/lib/tool-source.sh"
@@ -391,7 +388,7 @@ run_it() {
 }
 case ${L7R_GATE_FRESH:-} in
   "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
-    { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -x "$L7R_GATE_FRESH" ] \
+    { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$SHARED" = l7r-rust ]; } && [ -x "$L7R_GATE_FRESH" ] \
       && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && RUN=$L7R_GATE_FRESH ;;
 esac
 # L7R_GATE_AS_BUILT=1 runs a build there is, waiting for none and making none: the tree's own where it is current, else the newest kept
@@ -399,7 +396,7 @@ esac
 # It is `make builder-checks`' ask for the checks that compile nothing. They stood minutes behind a shared build of the tools, or made
 # the tree's own, to answer in seconds; a rule of theirs the tree itself edits is judged at promotion.
 # So does L7R_GATE_STALE_OK in a tree with no binary: every make's first line in a new tree compiled one to log its goals (516).
-if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ ! -x "$BIN" ]; }; } && [ "$RUN" = "$BIN" ] && { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
+if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ ! -x "$BIN" ]; }; } && [ "$RUN" = "$BIN" ] && { gate_like || [ "$SHARED" = l7r-rust ]; } \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && stale; then
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
@@ -422,11 +419,11 @@ elif [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
   :
 elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ] && [ -z "$HOOK" ]; then
   echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
-elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
+elif stale; then
   # A SHELL SUITE'S CALL RUNS A KEPT BUILD (516, `../hooks/lib/suite-build.sh`), before any wait for a shared one below
-  if [ -z "$PREWARM${L7R_GATE_OWN_BUILD:-}" ] && [ -r "$HERE/../hooks/lib/suite-build.sh" ]; then
+  if [ -z "${L7R_GATE_OWN_BUILD:-}" ] && [ -r "$HERE/../hooks/lib/suite-build.sh" ]; then
     . "$HERE/../hooks/lib/suite-build.sh"
-    suite_kept "$TREE" "$SHARED" "$TARGET/tool/.suite.$SHARED$TAG" "${L7R_TOOLS_DIR:-}${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" \
+    SUITE_WORDS=("$@"); suite_kept "$TREE" "$SHARED" "$TARGET/tool/.suite.$SHARED$TAG" "${L7R_TOOLS_DIR:-}${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" \
       "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" && { RUN=$SUITE_BIN; run_it "$@"; }
   fi
   # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
@@ -437,7 +434,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   # in `../hooks/lib/tool-source.sh`.
   # A PRINT-FRESH CALL (hooks-test's naming of the run's build) asks too and names the match (461 T215): its keys and the recorder's
   # c-tree lines are this tree's sources, whichever build of them runs.
-  if [ -z "$PREWARM" ] && { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
+  if { gate_like || [ "$SHARED" = l7r-rust ]; } \
     && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
     . "$HERE/../hooks/lib/tool-source.sh"
     tools_at "$real"; tools_clone_of "$TREE"
@@ -456,8 +453,8 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
       # repeats it under a refusal (`rust/gate/crates/core/src/own_tool.rs`). `L7R_GATE_OWN_BUILD=1` builds and runs the tree's own. A
       # print-fresh call names the tree's own: what a suite is to test. No L7R_GATE_FRESH is handed on: a later call asks again, so an
       # edit made meanwhile is seen.
-      # AN EDIT OF l7r-rust'S OWN CRATES BUILDS NONE EITHER (`tools_kept_rust`): the nearest kept build runs, its line saying so, but for a
-      # command or flag the kept one lacks.
+      # NOR DOES ANY OTHER EDIT, OF ANY TOOL (`tools_kept_any`): the nearest kept build runs, its line saying so, but for a command or
+      # flag the tool's own code adds. A suite is to test an edit of that code, so its call builds.
       # A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64, `tools_command_same`) goes before it: a kept build that holds them
       # runs, nothing said, being the same code. Both kept answers are asked before any compare, or each call would hold every kept
       # build's sources against the tree again; no L7R_GATE_FRESH here either, another command's crates being perhaps the edited ones.
@@ -465,7 +462,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
       # dispatch; an edit beneath them no longer rebuilds the whole gate to answer it.
       own=("$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml") stamp=
       cmd=${1:-} how=
-      if [ "$BIN" = "$TARGET/tool/l7r-rust" ]; then
+      if [ "$SHARED" = l7r-rust ]; then
         stamp="$TARGET/tool/.tools-same.beside-l7r-rust"; own+=("${SOURCES[@]}")
         kept=("l7r-rust is" "the crates it builds on (the checks it runs compile them)" T66)
       elif tools_paperwork "$@"; then
@@ -481,12 +478,30 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
       [ -n "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] && TOOLS_BESIDE_WHY="own build asked"
       [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] || TOOLS_BESIDE_WHY="tools off"
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ]; then
-        if mine kept; then how=mine
+        # THE LAST ANSWER OF ALL IS KEPT TOO, a stamp a command line: the compares before it took 0.8 to 1.6 s a call (load 60, 2026-12-23).
+        # It stands while no source, HEAD or kept build moved. The key is what `tools_kept_any` reads of the words
+        any= key=
+        if [ -z "${SUITE_RUN:-}" ] && tools_builder_tree "$TREE"; then
+          key="$cmd ${2:-}"; for w in "${@:3}"; do case $w in --*) key+=" ${w%%=*}" ;; esac; done
+          any=${key//[!A-Za-z0-9]/_}; any="$TARGET/tool/.tools-any.$SHARED$TAG.${any:0:120}"
+          if [ -r "$any" ] && ! [ "$TOOLS" -nt "$any" ] && [ "$(sed -n 4p "$any")" = "$key" ] && tools_beside_kept "$TREE" "$SHARED" "$any" "${from[@]}"; then how=any any=
+          else mkdir -p "$TARGET/tool" && : > "$any.$$"; fi
+        fi
+        if [ -n "$how" ]; then :
+        elif mine kept; then how=mine
         elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "$SHARED" "$stamp" "${own[@]}"; then how=beside
         elif same; then :
         elif mine; then how=mine
         elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside
-        elif [ -n "$stamp" ] && [ "$SHARED" = l7r-rust ] && tools_kept_rust "$TREE" "$TOOLS_CLONE" "$@"; then how=any; fi
+        elif [ -z "${SUITE_RUN:-}" ] && tools_kept_any "$TREE" "$SHARED" "$TOOLS_CLONE" "$@"; then how=any; fi
+        if [ -n "$any" ]; then
+          # (written into the file made before the compares, so an edit made during them is newer than its time)
+          if [ "$how" = any ]; then
+            touch -r "$any.$$" "$any.$$.t"; sha=${TOOLS_BIN%/*}
+            printf '%s\n%s\n\n%s\n' "${sha##*/good.}" "$(git -C "$TREE" rev-parse HEAD)" "$key" > "$any.$$"; touch -r "$any.$$.t" "$any.$$"; mv -f "$any.$$" "$any"
+          fi
+          rm -f "$any.$$" "$any.$$.t"
+        fi
       fi
       if [ "$how" = mine ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
@@ -496,9 +511,9 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
       elif [ -n "$how" ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         older=; [ -n "${TOOLS_OLDER:-}" ] && older=" (of an older commit than this tree's ${TOOLS_OLDER:0:10}, its own crates the same)"
-        L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
-        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: l7r-rust is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change, and promotion builds it); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
-        [ -n "${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
+        [ "$how" = any ] || L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
+        [ "$how" = beside ] || L7R_GATE_KEPT="l7r-gate: $SHARED is a kept build, ${sha:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change, and promotion builds it); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
+        [ -n "$HOOK${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"
         exec "$TOOLS_BIN" "$@"
@@ -518,7 +533,17 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   # tree's own target, so it is this tree's build from here on. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store.
   STORE_PLAIN=1  # PROCESS: NONE - the build below clears the compiler flags itself (`plain`)
   . "$HERE/../hooks/lib/tool-store.sh"
-  if [ -z "$PREWARM" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
+  # A BUILDER'S OWN BUILD IS THE CHEAP ONE (the GM, 2026-12-23: "We should **definitely** not have builders use the same fast-running
+  # slow-to-build version we all use for tools"): the dev profile, whose crates the tree's own test builds have mostly compiled
+  # (`<target>/debug`), copied to `<target>/cheap/`, never `tool/`: so no store keeps it, and nothing that shares or adopts a build
+  # looks there. The engines keep the tool profile: a map's engine id is its binary's, and their run is the work.
+  # PROCESS: NONE
+  CHEAP= PROFILE=tool OUT=tool
+  if [ -n "${TOOLS_CLONE:-}" ] && { gate_like || [ "$SHARED" = l7r-rust ]; } && tools_builder_tree "$TREE"; then
+    CHEAP=1 PROFILE=dev OUT=debug BIN="$TARGET/cheap/${BIN##*/}"; RUN=$BIN; mkdir -p "$TARGET/cheap"
+    stale || run_it "$@"
+  fi
+  if [ -z "$CHEAP" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
     tools_at "$real"; tool_store_open "$TREE" "${BIN%/*}" "${BIN##*/}"
     tool_store_serve "${BIN##*/}" && { build_id; run_it "$@"; }
   else tool_store_none "$TREE" "${BIN%/*}" "${BIN##*/}"; fi
@@ -553,7 +578,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   # flags come from `.cargo/config.toml`, as outside a cover run.
   plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
-  build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile tool --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; }
+  build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
   # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test's stand-in cargo (`build_slot_cargo`) takes the machine's slots
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
@@ -574,7 +599,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
     # a binary the store served says nothing of how old cargo's own state here is, so its next build is told wide (497 T90)
     if [ -e "$BIN.served" ]; then BUILD_SLOT_TOLD= BUILD_SLOT_WHY="the last build was another tree's"
     else HOME=$real build_slot_tell "$BIN.began" "$TREE" "$own" "$BIN"; fi
-    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
+    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   }
   COMMAND=${1:-}
   if tool_store_turn take_slot; then
@@ -599,13 +624,13 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
     for u in $(grep -o '[A-Za-z0-9_]*-[0-9a-f]\{16\}\.[a-z0-9]\{1,\}\.rcgu\.o' "$err" | sort -u); do
       crate=${u%%-*} rest=${u#*-}; meta=${rest%%.*} cgu=${rest#*.}; cgu=${cgu%.rcgu.o}
       units+=("$crate's unit $cgu")
-      for o in "$TARGET"/tool/incremental/"$crate"-*/s-*/"$cgu".o; do [ -e "$o" ] && dropped+=("${o%/*/*}"); done
-      [ -d "$TARGET/tool/.fingerprint/$crate-$meta" ] && dropped+=("$TARGET/tool/.fingerprint/$crate-$meta")
+      for o in "$TARGET/$OUT"/incremental/"$crate"-*/s-*/"$cgu".o; do [ -e "$o" ] && dropped+=("${o%/*/*}"); done
+      [ -d "$TARGET/$OUT/.fingerprint/$crate-$meta" ] && dropped+=("$TARGET/$OUT/.fingerprint/$crate-$meta")
     done
     if [ "${#units[@]}" -gt 0 ]; then
       mapfile -t dropped < <(printf '%s\n' "${dropped[@]}" | awk 'NF && !seen[$0]++')
       rm -f "$BIN.began"  # the dropped units are to compile again, whatever moved
-      [ "${#dropped[@]}" -gt 0 ] && flock "$TARGET/tool/.cargo-lock" rm -rf "${dropped[@]}"
+      [ "${#dropped[@]}" -gt 0 ] && flock "$TARGET/$OUT/.cargo-lock" rm -rf "${dropped[@]}"
       what=$(printf '%s\n' "${dropped[@]}" | sed "s|^$TARGET/||" | awk 'NF' | paste -sd'\t' - | sed 's/\t/ and /g')
       echo "l7r-gate: the link failed on stale incremental state (rust-lld: undefined hidden symbol, referenced from $(IFS=,; echo "${units[*]}" | sed 's/,/, /g')): dropped ${what:-nothing (no session holds that unit)}, rebuilding once (feature 451 T142)" >&2
       build; rc=$?
@@ -621,9 +646,9 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   if [ -z "$phase_gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
   fi
-  # none under a pre-warm, whose own `prewarm` line books the build (499 T56); what cargo compiled, its JSON lines on stdout (the
+  # what cargo compiled, its JSON lines on stdout (the
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
-  [ -n "$PREWARM" ] || BUILD_SLOT_KEPT_WHY=${TOOLS_BESIDE_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
+  BUILD_SLOT_KEPT_WHY=${TOOLS_BESIDE_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is
@@ -640,6 +665,12 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
     exit 1
   fi
   rm -f "$err"
+  # whole or not at all, and never cargo's own file: the stamp below moves this one's time
+  if [ -n "$CHEAP" ]; then
+    built=$TARGET/debug/${BIN##*/}
+    [ ! -e "$built.d" ] || cp "$built.d" "$BIN.d"
+    cp "$built" "$BIN.new" && mv -f "$BIN.new" "$BIN" || exit 1
+  fi
   # NEVER LEFT INSTRUMENTED (T247): a binary that carries LLVM's profile counters (`__llvm_prf_cnts`, a section only an instrumented build
   # has: 0 of the 19 tool binaries in every clone's target, 2026-11-25) is removed, not run, whatever put the flag in - read here, at a
   # build, never on a call
