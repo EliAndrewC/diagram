@@ -18,7 +18,13 @@
     {"name": "EVERY_S", "value": 3600, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:EVERY_S"},
     {"name": "LOW_GB", "value": 40, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:LOW_GB"},
     {"name": "AGAIN_S", "value": 600, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:AGAIN_S"},
-    {"name": "STALE_S", "value": 10800, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk.rs:STALE_S"}
+    {"name": "STALE_S", "value": 10800, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk.rs:STALE_S"},
+    {"name": "SWEEP_LITTLE_GB", "value": 1, "date": "2026-12-24", "measurement": null, "at": "rust/guard/shared/base/src/names.rs:SWEEP_LITTLE_GB"},
+    {"name": "SIZING_SECS", "value": 120, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs:SIZING_SECS"},
+    {"name": "LISTED", "value": 5, "date": "2026-12-24", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs:LISTED"},
+    {"name": "TMP_LOW_GB", "value": 20, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs:TMP_LOW_GB"},
+    {"name": "FALL_GB", "value": 10, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs:FALL_GB"},
+    {"name": "PASSES", "value": 3, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs:PASSES"}
   ],
   "triggers": [
     {"kind": "event", "case": "a gate refused for want of disk space while the low-disk removals were on, or a live build rebuilt because a sweep took it"}
@@ -30,6 +36,7 @@
     {"kind": "tool", "what": "measurements/results/<run>/count.sh sums what the sweeps removed by the reason logged, and reads the disk's free share"}
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/base/src/names/tests.rs", "why": "the names the crates share; the sweep's bound there is asserted where it is read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs::the_environment_sets_the_paths_and_the_command_line_its_modes", "why": "how the paths, the knobs and the modes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs::a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp", "why": "how the paths, the knobs and the modes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_and_the_scratch_trees", "why": "the floor of free space, which is not this decision's"},

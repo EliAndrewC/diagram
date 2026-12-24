@@ -9,6 +9,8 @@ use serde_json::{json, Value};
 
 use super::{stall, Finding};
 
+pub mod filling;
+
 // GUESS knob (`LANE_WATCHDOG_DISK_S`): three hours, so three sweeps missed.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub const STALE_S: f64 = 10_800.0;
@@ -16,14 +18,22 @@ pub const STALE_KNOB: &str = "LANE_WATCHDOG_DISK_S";
 // The finding's kind in the watchdog's log.
 pub const KIND: &str = "disk-unswept";
 
+// The lines of the sweeps' record under `common` that read, in order; none where there is no record.
+fn record(common: &Path) -> Vec<Value> {
+    let record = l7r_base::names::lane_dir(common).join(l7r_base::names::DISK_SWEEP);
+    let text = std::fs::read_to_string(record).unwrap_or_default();
+    text.lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect()
+}
+
 // When the last sweep under `common` ended, by its record's last line that gives a time; None where none does.
 fn ended(common: &Path) -> Option<f64> {
-    let record = l7r_base::names::lane_dir(common).join(l7r_base::names::DISK_SWEEP);
-    let text = std::fs::read_to_string(record).ok()?;
-    text.lines().rev().find_map(|l| {
-        let line: Value = serde_json::from_str(l).ok()?;
-        l7r_base::iso::parse(line["utc"].as_str()?)
-    })
+    let lines = record(common);
+    lines
+        .iter()
+        .rev()
+        .find_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
 }
 
 // The finding at `now`, where `bound` seconds have passed since the last sweep's end and `log`, the watchdog's, has not said it in this

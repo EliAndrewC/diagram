@@ -21,6 +21,12 @@ covers: EVERY_S
 covers: LOW_GB
 covers: STALE_S
 covers: CHECK_S
+covers: SWEEP_LITTLE_GB
+covers: SIZING_SECS
+covers: LISTED
+covers: TMP_LOW_GB
+covers: FALL_GB
+covers: PASSES
 ---
 
 Built in `rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs` and `old.rs`, started by

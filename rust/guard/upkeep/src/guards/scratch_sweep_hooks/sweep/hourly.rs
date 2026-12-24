@@ -26,12 +26,15 @@ use std::process::Command;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use l7r_base::builder_pool;
+use l7r_base::names;
 use l7r_base::tool::flock_within;
 use l7r_hooks::protocol::Reply;
 use serde_json::json;
 
-use super::{cargo, children, dead, idle, leftovers, live_paths, old, prune, tmp, walk};
+use super::{cargo, children, idle, leftovers, live_paths, old, prune, tmp, walk};
 use super::{Config, Item};
+
+mod passed;
 
 // How long an incremental directory goes unwritten before it goes (GUESS, a knob: `L7R_SWEEP_INCREMENTAL_HOURS`): longer than a builder's
 // pause between two builds of a crate. One wrongly taken costs one compile of its crate from scratch.
@@ -69,6 +72,9 @@ pub(crate) struct Knobs {
     pub kept: Duration,
     pub within: Duration,
     pub pause: Duration,
+    // Under this many bytes freed of a disk, what the sweep passed over there is sized, for at most `sizing`.
+    pub little: u64,
+    pub sizing: Duration,
 }
 
 impl Knobs {
@@ -84,6 +90,13 @@ impl Knobs {
             ),
             within: Duration::from_secs_f64(knob("L7R_SWEEP_SECS", SECS)),
             pause: Duration::from_secs_f64(knob("L7R_SWEEP_PAUSE_MS", PAUSE_MS) / 1000.0),
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a finite, non-negative knob"
+            )]
+            little: (knob(names::SWEEP_LITTLE_KNOB, names::SWEEP_LITTLE_GB) * 1e9) as u64,
+            sizing: Duration::from_secs_f64(knob("L7R_SWEEP_SIZING_SECS", passed::SIZING_SECS)),
         }
     }
 }
@@ -190,6 +203,8 @@ struct Round<'a> {
     lines: Vec<String>,
     // The build directories passed over because their own build runs.
     skipped: Vec<String>,
+    // The build directories come to before the time ran out, those passed over among them.
+    reached: Vec<String>,
     // Whether the time ran out with something left.
     cut: bool,
 }
@@ -214,6 +229,12 @@ impl Round<'_> {
 
     fn freed(&self) -> u64 {
         self.sums.iter().map(|(_, bytes)| bytes).sum()
+    }
+
+    // The bytes freed of the image, less the scratch moved onto it, and of `/tmp`'s disk ([`passed::DISKS`]).
+    fn by_disk(&self) -> [u64; 2] {
+        let (_, moved) = self.sums[Part::Moved as usize];
+        [(self.freed() - moved).saturating_sub(moved), moved]
     }
 
     // Removes `path`, which stands under `root`, or only counts it: whether it went.
@@ -296,6 +317,7 @@ impl Round<'_> {
             if self.late(2.0 / 3.0) {
                 return;
             }
+            self.reached.push(name.clone());
             let was = self.freed();
             let builder = builders
                 .iter()
@@ -558,6 +580,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
             sums: [(0, 0); PARTS.len()],
             lines: Vec::new(),
             skipped: Vec::new(),
+            reached: Vec::new(),
             cut: false,
         };
         let before = super::super::disk::free(&c.cargo);
@@ -566,7 +589,9 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
         round.scratch(&live);
         let took = round.began.elapsed();
         let written = if act {
-            let ended = now + took;
+            let freed = round.by_disk();
+            let over = passed::over(&round, &live, freed);
+            let ended = now + round.began.elapsed();
             let line = json!({
                 "utc": l7r_lane::owed_due::stamp(ended.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()),
                 "secs": took.as_secs(),
@@ -575,6 +600,9 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
                 "cut": round.cut,
                 "free_before": before,
                 "free_after": super::super::disk::free(&c.cargo),
+                "tmp_free_after": super::super::disk::free(&c.tmp),
+                "freed": json!({(passed::DISKS[0]): freed[0], (passed::DISKS[1]): freed[1]}),
+                "passed": over,
             });
             record(c, &line)
         } else {
@@ -601,12 +629,12 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
 
 // The sweep's line added to its record.
 fn record(c: &Config, line: &serde_json::Value) -> std::io::Result<()> {
-    let dir = l7r_base::names::lane_dir(&c.mirror.join(".git"));
+    let dir = names::lane_dir(&c.mirror.join(".git"));
     std::fs::create_dir_all(&dir)?;
     let mut file = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(dir.join(l7r_base::names::DISK_SWEEP))?;
+        .open(dir.join(names::DISK_SWEEP))?;
     writeln!(file, "{line}")
 }
 
