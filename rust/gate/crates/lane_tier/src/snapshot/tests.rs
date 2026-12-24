@@ -473,6 +473,10 @@ impl ByFile {
 }
 
 fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
+    tried(w, m, seen).unwrap()
+}
+
+fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String> {
     let checks = checks();
     let clock = || 100.0;
     let t = |c: &str| tree(&w.common, c);
@@ -489,7 +493,7 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         refresh: &refreshed,
         env: &no_env,
     };
-    step(&tier, seen).unwrap()
+    step(&tier, seen)
 }
 
 fn of(w: &World, event: &str) -> Vec<Value> {
@@ -799,6 +803,7 @@ mod edges;
 mod first;
 mod hand_ins;
 mod joined;
+mod known;
 mod mended;
 mod on_top;
 mod pin;

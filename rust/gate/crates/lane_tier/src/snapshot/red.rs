@@ -835,6 +835,7 @@ mod bisect;
 mod contested;
 mod fixed;
 mod hand_ins;
+mod known;
 mod named;
 mod on_top;
 mod stands;
