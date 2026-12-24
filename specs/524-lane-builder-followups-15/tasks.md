@@ -68,3 +68,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T82 [bugfix] [kind: local/tooling] the pair guard's cached engine key never refreshes: engine_key (rust/guard/run_state/src/guards/pair_hooks/state.rs) keeps <tree git dir>/pairing-key until a .py under l7r/ or pool/ is newer, and git ls-files counts 0 such files (2026-12-24), so a review of a unit with no snapshot is recorded at an old key; ask the engine's Rust sources and specs instead
       research: rendering
+- [ ] T83 [kind: docs/tooling] two texts still say neither the gate nor the review runs alone, against REVIEW_ON_GREEN_GATE.gate_as_typed (383 FR-003): the printf opening make verify's recipe (Makefile) and docs/guidance/engine/loop.md, The paired gate
+      research: rendering
