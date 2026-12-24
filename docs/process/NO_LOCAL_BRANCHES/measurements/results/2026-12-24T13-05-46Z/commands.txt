@@ -1,0 +1,4 @@
+# at 5105b71c18
+make guard-log GUARD=no-branch FULL=1    # 2026-11-29 to 2026-12-24: 8 blocked/branch-creation, 4 blocked/task-branch-creation
+# read by hand, branch-creation: 6 in a repository just made by git init in a scratch directory; 2 quoted words (both 2026-11-30, before 464 T125)
+# read by hand, task-branch-creation: 3 a builder's branch moved onto another commit in its pool tree; 1 in a scratch repository

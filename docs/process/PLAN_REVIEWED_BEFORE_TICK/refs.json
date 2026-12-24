@@ -399,6 +399,7 @@
     "rust/gate/crates/plan/src/plan/tests/withdrawn.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/told.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/tests.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/tests/runs.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/tests/waivers.rs",
@@ -1916,6 +1917,10 @@
     {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/told.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close/tests.rs",

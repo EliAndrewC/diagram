@@ -95,6 +95,7 @@ fn hand_in_tasks(command: &str) -> Vec<String> {
 // many builders has one last started task, which says nothing of which task a call is for. For a line written before the field,
 // `make task-time` asks this same function of the transcript's call. It is asked of the main session's calls only, since a
 // builder's `make plan-section T=<another>` reads another task's section for its own.
+// PROCESS: HOOK_EVENTS_LOGGED.line_fields
 #[must_use]
 pub fn session_names(tool: &str, input: &Value) -> Vec<String> {
     let field = |k: &str| text_of(input.get(k));
@@ -164,6 +165,7 @@ fn edit_lines(out: &mut Map<String, Value>, ti: &Map<String, Value>, payload: &V
 }
 
 // The fields a tool's own call adds to its line.
+// PROCESS: HOOK_EVENTS_LOGGED.line_fields
 pub(super) fn tool_fields(
     out: &mut Map<String, Value>,
     tool: &str,
@@ -320,6 +322,8 @@ pub(super) fn run_fields(out: &mut Map<String, Value>, ev: &str, payload: &Value
 //
 // No other guard's walk can be reused, since each hook event is a process of its own and those guards run on `PreToolUse`. It adds
 // about 1 ms to a Bash call's end, nearly all of it the walk's patterns compiled at first use.
+// PROCESS: HOOK_EVENTS_LOGGED.writes_named
+// PROCESS: HOOK_EVENTS_LOGGED.program_writes_named
 fn bash_writes(out: &mut Map<String, Value>, payload: &Value) {
     if text_of(payload.get("tool_name")) != "Bash" {
         return;
@@ -354,6 +358,7 @@ const REPLY_POLL: Duration = Duration::from_millis(5);
 //
 // The reply's row is waited for ([`REPLY_WAIT`]). The transcript is the payload's `agent_transcript_path`, else the one beside the
 // session's. Where none is readable, or it holds no call, nothing is written: the hook never refuses.
+// PROCESS: HOOK_EVENTS_LOGGED.line_fields
 pub(super) fn agent_cost(out: &mut Map<String, Value>, payload: &Value) {
     agent_cost_within(out, payload, REPLY_WAIT);
 }

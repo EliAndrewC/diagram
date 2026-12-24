@@ -10,6 +10,7 @@ use crate::builder_tree::{pool, run};
 const TASKS: &str = "# Tasks\n\n- [ ] T01 [kind: local/tooling] code\n- [ ] T02 [kind: docs/tooling] a guide\n- [ ] T03 [kind: docs/tooling] another\n- [ ] T04 [kind: local/tooling] more code\n";
 
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does() {
     let (dir, root) = layout_world("pool-light");
@@ -23,7 +24,7 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
         assert_eq!(r.code, 0, "{}", r.stderr);
         assert_eq!(r.stdout, format!("{}\n", at(name).display()));
     };
-    // the Rust set full: the docs task gets a light tree, made with no guard binary and said to hold no cache
+    // the Rust set full: the docs task gets a light tree, said to hold no cache
     handed(&take("T01", &e), "b1");
     let light = take("T02", &e);
     handed(&light, "light1");
@@ -34,7 +35,6 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
         "{}",
         light.stderr
     );
-    assert!(!at("light1.guard-built").exists());
     // the light count reached: the next docs task is refused by it, naming its holder; code by the Rust count, which the light
     // tree is no place of
     let full = take("T03", &e);
@@ -77,6 +77,7 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
 }
 
 // The handout's count leaves the light builders out; `make builder-next`'s line is `task_brief`'s `tree_tests/in_flight.rs`.
+// Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn the_take_s_count_leaves_the_light_trees_out() {
     let (dir, root) = layout_world("pool-light-count");

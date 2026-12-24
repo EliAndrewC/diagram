@@ -16,6 +16,7 @@
 
 **Gotcha (harness behavior)**: agent definitions are snapshotted when the session registers them - mid-session edits to `.claude/agents/*.md` do NOT reach agents launched by type, which silently invalidates the TDD run. When iterating on an agent definition, launch a `general-purpose` agent instructed to Read the definition file and adopt it; the registered type picks up the changes next session.
 
+<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->
 **Where feature work is committed**: inside the session's own worktree (`/diagram/.worktrees/coordinator`; [`worktrees.md`](worktrees.md), "The layout"), where committing is the session's job - never in the checkout `/diagram` or `/host-l7r-repo`.
 
 ---

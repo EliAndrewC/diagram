@@ -16,6 +16,7 @@ pub mod harness;
 pub mod html_text;
 pub mod iso;
 pub mod kept_file;
+pub mod kept_text;
 pub mod layout;
 pub mod light_builds;
 pub mod listed;

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T20:16:30+00:00",
+ "final_url": "https://web.archive.org/web/20240910211407id_/https://rekihaku.repo.nii.ac.jp/record/1794/files/kenkyuhokoku_155_11.pdf",
+ "first": "29/292dd6a6830d/20261223T201623Z",
+ "gm_copies": [],
+ "keys": [
+  "nishigai-2010-dochu-nikki"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "29/292dd6a6830d/20261223T201623Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "813a08ffd365d617e0e60f91dbbe0811ac0d792d1c8d656f93c7df494ddeecf9",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/1794/files/kenkyuhokoku_155_11.pdf"
+}

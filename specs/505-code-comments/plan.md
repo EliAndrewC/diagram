@@ -160,6 +160,40 @@ A possible bug (FR-009) is filed with `make task-add` in the open follow-ups fea
 3. **What it must run before.** Nothing stands behind it yet: it files what comes after.
 4. **What is left and where filed.** Nothing is left once its batches are filed.
 
+### T13 repair r709 (snapshot check-3854 red in rust/guard/shared/tree_walk test, develop red there alone)
+
+- **Approach**: `the_walk_judges_a_python_program_a_read_or_a_write` (`rust/guard/shared/tree_walk/src/tree/tests.rs`, last changed by T13, comments
+  alone; the case itself is 451 T31's, 565aff20cf) failed on `python3 -c 'print(1)' && cat p.py | python3 -u`: "read" where "shell" was expected.
+  **The cause**: the case means a file that is missing, but the test walks with the real `/tmp` as the shell's directory, and the walk
+  rightly reads the file a `cat p.py` names. A session's scratch script stood at `/tmp/p.py` from 2026-12-24 07:38 (a program that
+  only reads), so the walk judged it a read. No code of develop or staging is at fault, and the walk is unchanged.
+  **The fix**: the test's commands are walked from its own mirror's main directory, a temporary directory that holds no `p.py`; both
+  assertions stay as they are.
+  **Every other site**: observed 2026-12-24, method: each `/tmp` directory in that file read with its command. The one other relative file
+  named there is `python3 x.py`, in the same test, moved too; the others walk git verbs, a `touch` and a
+  `python3 -c 'x'`, which read no file by a relative name. The stdin cases further down the file already walk from their mirror.
+
+### T13 Approach (checklist part A)
+
+1. **The goal, in the world.** The crate's tests give one answer whatever stands in `/tmp`, so no session's scratch file reddens develop.
+2. **The constraints.** The two assertions and the walk's behavior stay.
+3. **Where each comes from.** O: the gate's output (`check-3854.log`, `check-3854-develop.log`) and the file found at `/tmp/p.py`.
+4. **Do they describe the world here?** Yes: the file was read where it stood, and its text is a program that only reads.
+5. **The order.** At once: the promotion to develop waits on it.
+6. **The exits.** Green: the crate's tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared/tree_walk"` green.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** It breaks a check: the correctness tier's test of this crate, on develop and staging alike.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
 <!-- plan-archive: T13 to T99 moved to plan-done.md, 2026-12-23 (feature 375 FR-044) -->
 ## Review history
 

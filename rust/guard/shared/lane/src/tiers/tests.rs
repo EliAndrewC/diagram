@@ -472,6 +472,7 @@ fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
 
 // The builder count is a knob of the record, the pool's default cap by default, read from any tree of the clone. A count it does
 // not take, or a tree with no git directory, reads none, so each reader keeps its own default.
+// Asserts MEASURED_MAX_BUILDERS.count_recorded.
 #[test]
 fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let k = built_in(BUILDER_COUNT);
@@ -540,6 +541,7 @@ fn the_size_of_a_step_up_is_a_knob_of_the_record() {
 
 // The light builders' count is a knob of the record - 2 by default, the pool's own `LIGHT`, 0 taken - read from any tree of
 // the clone and whatever the environment says, its default where the record does not read or there is no clone.
+// Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn the_light_count_is_the_record_s() {
     let light = l7r_base::builder_pool::LIGHT;

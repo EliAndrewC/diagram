@@ -17,6 +17,7 @@ expect_out "route DIRECT"
 
 case_06() {  # 7 s measured 2026-10-11
 echo "5. GATED route, refused: nothing lands, the work stays in the clone"
+# Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
 D=$(topology e)
 ( cd "$D/main/.worktrees/c" && echo 'def a(): return 2' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 gh_before=$(git -C "$D/github.git" rev-parse main)
@@ -45,6 +46,7 @@ expect_out "route GATED"
 
 case_09() {
 echo "7b. An unknown route word is not a free push"
+# Asserts PAID_CI_RUN_CONDITIONS.undecided_refused.
 D=$(topology gl)
 ( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED-LOCAL\nwork-budget-review:\n\t@true\n' > Makefile && echo 'def a(): return 5' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
 OUT=$(syncmain "$D" push); check "an unknown route refuses the push" 1 $?
@@ -53,6 +55,7 @@ expect_out "could not decide the route"
 
 case_10() {  # 8 s measured 2026-10-11
 echo "7c. THE SEAMS ARE IGNORED IN A REAL-SHAPED TREE (feature 132): CI_ROUTE=DIRECT cannot skip the gated route"
+# Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
 D=$(topology gs)
 ( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@false\nwork-budget-review:\n\t@true\n' > Makefile && echo 'def a(): return 6' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="true" syncmain "$D" push); check "a real-shaped tree with CI_ROUTE=DIRECT does not push" 1 $?

@@ -2147,7 +2147,8 @@
   "def": "A large glazed storage jar, the brewery's fermenting and storage vessel; heavy and cheap by weight, so made near where it is used.",
   "variants": [
    "kame"
-  ]
+  ],
+  "cased": true
  },
  "kami-yashiki": {
   "def": "A domain lord's upper mansion in Edo, the principal compound of their household there; a small lord's ran 2,500-7,000 tsubo.",
@@ -2325,7 +2326,9 @@
    "flophouse",
    "flophouses",
    "wood-fee lodging",
-   "wood-fee lodgings"
+   "wood-fee lodgings",
+   "wood-money inn",
+   "wood-money inns"
   ]
  },
  "kido": {
@@ -2712,7 +2715,8 @@
   "def": "Pine; the black pine (kuromatsu) is the windbreak pine of coasts and homestead groves.",
   "variants": [
    "matsu"
-  ]
+  ],
+  "cased": true
  },
  "meander": {
   "def": "A loop a channel cuts in its own floodplain; how tight it turns scales with the channel's width.",
@@ -5589,7 +5593,8 @@
  "Kinai": {
   "def": "The capital region of old Japan around Kyoto and Nara, including Osaka and the Yodo river basin; the home provinces.",
   "variants": [
-   "Kinai"
+   "Kinai",
+   "home provinces"
   ]
  },
  "Ieyasu": {
@@ -6585,7 +6590,8 @@
   "variants": [
    "Tenjin",
    "Tenjin shrine"
-  ]
+  ],
+  "cased": true
  },
  "plinth": {
   "def": "The block or low stone base that a pillar, post or wall stands on, keeping the timber or earth above it off the wet ground.",
@@ -6888,7 +6894,9 @@
   "def": "A house that rented private rooms by the evening, where guests met entertainers or lovers; in Japanese a machiai, one of the customer trades of the Edo-period towns.",
   "variants": [
    "assignation house",
-   "assignation houses"
+   "assignation houses",
+   "house of assignation",
+   "houses of assignation"
   ]
  },
  "Suzaku-oji": {
@@ -8037,7 +8045,8 @@
    "mitsuke",
    "gate-mound",
    "gate-mounds"
-  ]
+  ],
+  "cased": true
  },
  "through-passage plan": {
   "def": "A townhouse plan with an earth-floored passage running from the street door to the back of the lot, the rooms beside it; the busy post towns built their inns this way.",
@@ -8516,7 +8525,9 @@
    "meshimori",
    "meshimori women",
    "meshimori-onna",
-   "meshimori onna"
+   "meshimori onna",
+   "meal-serving",
+   "meal-selling"
   ]
  },
  "bakuhan": {
@@ -9110,7 +9121,9 @@
    "ko",
    "pilgrimage confraternities",
    "pilgrimage confraternity",
-   "confraternities"
+   "confraternities",
+   "pilgrimage club",
+   "pilgrimage clubs"
   ]
  },
  "two-grave": {
@@ -10667,7 +10680,7 @@
   ]
  },
  "Iyo": {
-  "def": "An old province of Japan on the island of Shikoku, the land of the modern Ehime prefecture.",
+  "def": "An old province of Japan on the island of Shikoku, the land of the modern Ehime prefecture. Iyo was also a woman's name.",
   "variants": [
    "Iyo"
   ]
@@ -11724,7 +11737,8 @@
   "def": "In the Rites of Zhou's scheme for laying out the countryside, the channel serving a hundred farmers' allotments; it has a lane on it.",
   "variants": [
    "xu"
-  ]
+  ],
+  "cased": true
  },
  "kuai": {
   "def": "In the Rites of Zhou's scheme for laying out the countryside, the channel serving a thousand farmers' allotments; it has a road on it. Above it only the river remains.",
@@ -15165,7 +15179,7 @@
   ]
  },
  "hashi": {
-  "def": "Japanese for a bridge; in this record, the bridge that carries a road, street or lane over a river, canal or ditch.",
+  "def": "Japanese for a bridge; in this record, the bridge that carries a road, street or lane over a river, canal or ditch. Also a rank of courtesan in Kyoto's Shimabara quarter, below the tenjin.",
   "variants": [
    "hashi"
   ]
@@ -15456,7 +15470,7 @@
   ]
  },
  "servitude": {
-  "def": "In law, a right to use land that belongs to someone else for a set purpose, such as crossing it to reach the road or drawing water from a well on it.",
+  "def": "Two senses. Of a person, being bound to serve another without freedom to leave, for a time or for life. In land law, a right to use land that belongs to someone else for a set purpose, such as crossing it to reach the road or drawing water from a well on it.",
   "variants": [
    "servitude",
    "servitudes"
@@ -16973,7 +16987,8 @@
   "def": "A Japanese unit of weight, 160 monme or 16 ryo of weight. Today's legal kin is 600 g (~1.3 lb); the Edo-period kin was somewhat lighter. A hundred kin made a picul. In older European books on China, kin is the Chinese catty (jin).",
   "variants": [
    "kin"
-  ]
+  ],
+  "cased": true
  },
  "liang": {
   "def": "A Chinese unit of weight, a sixteenth of a jin. Used as a weight of silver, the same unit is the tael.",
@@ -20770,7 +20785,11 @@
   "def": "One year in the repeating cycle of twelve, each named for an animal, by which East Asian calendars counted. It comes round every twelfth year, so a paper dated only by it could belong to any of several.",
   "variants": [
    "year of the dragon",
-   "years of the dragon"
+   "years of the dragon",
+   "dragon year",
+   "rat year",
+   "snake year",
+   "monkey year"
   ]
  },
  "Board of War": {
@@ -21769,7 +21788,8 @@
    "hare year",
    "year of the dog",
    "dog year",
-   "year of the boar"
+   "year of the boar",
+   "rooster year"
   ]
  },
  "Matsumae sanbutsu taigai kagami": {
@@ -23140,7 +23160,8 @@
   "def": "A money of account in Edo-period Japan, used to state sums smaller than a gold ryo: 1,000 mon of ei made one ryo, and a fun was a tenth of a mon.",
   "variants": [
    "ei"
-  ]
+  ],
+  "cased": true
  },
  "hour of the sheep": {
   "def": "One of the twelve two-hour divisions of the old Japanese day, about 1 to 3 in the afternoon.",
@@ -24302,7 +24323,8 @@
   "variants": [
    "Zhoushan",
    "Chusan"
-  ]
+  ],
+  "cased": true
  },
  "Akashi": {
   "def": "A castle town and its domain on the Inland Sea west of Osaka, in what is now Hyogo prefecture.",
@@ -26005,6 +26027,18 @@
    "swallow's nests"
   ]
  },
+ "cho-han": {
+  "def": "A Japanese dice game: two dice are shaken in a cup, and the players bet on whether their total is even (cho) or odd (han).",
+  "variants": [
+   "cho-han"
+  ]
+ },
+ "terasen": {
+  "def": "\"Temple money\": the coins the keeper of a gambling place in Edo-period Japan took from the players as the house's share.",
+  "variants": [
+   "terasen"
+  ]
+ },
  "water oil": {
   "def": "The Edo oil dealers' name for ordinary lamp oil. Their price lists set it apart from sesame, perilla and fish oil.",
   "variants": [
@@ -26435,6 +26469,93 @@
    "croton bean"
   ]
  },
+ "tea money": {
+  "def": "A tip a guest left at an inn, a lodge or a teahouse, over and above the price of the bed or the meal.",
+  "variants": [
+   "tea money"
+  ]
+ },
+ "six-road money": {
+  "def": "A fee taken from pilgrims at Omiya, on Mount Fuji's southern road: 32 mon in 1823. The six roads are the six states into which Buddhists hold that the dead are reborn.",
+  "variants": [
+   "six-road money"
+  ]
+ },
+ "Three Mountains of Dewa": {
+  "def": "Haguro, Gassan and Yudono, three neighboring holy mountains in the old province of Dewa, in the north of Japan, climbed by pilgrims and mountain ascetics.",
+  "variants": [
+   "Three Mountains of Dewa",
+   "Mount Yudono",
+   "Gassan",
+   "Mount Gassan",
+   "Haguro",
+   "Mount Haguro"
+  ]
+ },
+ "blood-bowl sutra": {
+  "def": "A short Buddhist scripture promising women rescue from a hell of blood, to which childbirth and menstruation were held to condemn them. Copies were sold to pilgrims as charms, notably at Mount Tateyama.",
+  "variants": [
+   "blood-bowl sutra"
+  ]
+ },
+ "Fuji club": {
+  "def": "A lay society whose members joined to make the pilgrimage up Mount Fuji, a pilgrimage confraternity (kō) devoted to that mountain.",
+  "variants": [
+   "Fuji club",
+   "Fuji clubs"
+  ]
+ },
+ "back guard post": {
+  "def": "A lesser guard post on a side or back way, apart from the main barrier station of a highway, where travelers were checked and might be charged.",
+  "variants": [
+   "back guard post",
+   "back guard posts"
+  ]
+ },
+ "Shonai": {
+  "def": "A domain of northern Japan on the Sea of Japan coast, now in Yamagata prefecture, held by the Sakai lords from their castle at Tsuruoka.",
+  "variants": [
+   "Shonai",
+   "Shonai domain"
+  ]
+ },
+ "wood money": {
+  "def": "The charge at a kichin-yado, the cheapest kind of inn: it paid for a place to sleep and the use of the fire, and the traveler bought or brought the rice apart.",
+  "variants": [
+   "wood money"
+  ]
+ },
+ "Lotus Sutra": {
+  "def": "One of the most revered scriptures of East Asian Buddhism; some pilgrims walked the provinces of Japan leaving a copy at the leading temples and shrines of each.",
+  "variants": [
+   "Lotus Sutra"
+  ]
+ },
+ "nukemairi": {
+  "def": "A runaway pilgrimage to Ise in the Edo period, made without leave and often without money, so that the pilgrim lived on gifts along the road.",
+  "variants": [
+   "nukemairi"
+  ]
+ },
+ "proxy pilgrim": {
+  "def": "A member whom a pilgrimage club sent to a distant temple or shrine on behalf of the rest, with club money toward the journey.",
+  "variants": [
+   "proxy pilgrim",
+   "proxy pilgrims"
+  ]
+ },
+ "seventh hour": {
+  "def": "An hour of the old Japanese clock, about four in the afternoon, or about four in the morning when the night's hours are meant.",
+  "variants": [
+   "seventh hour"
+  ]
+ },
+ "Kazusa no suke": {
+  "def": "A court title, \"vice-governor of Kazusa province\", often borne as an honor by someone who did not govern the province.",
+  "variants": [
+   "Kazusa no suke"
+  ]
+ },
  "hangontan": {
   "def": "A Japanese ready-made medicine in pills, one of those the peddlers of Toyama left in country houses by the packet.",
   "variants": [
@@ -26454,6 +26575,39 @@
    "red-lead pills"
   ]
  },
+ "grand dance": {
+  "def": "A costly sacred dance offered to the gods at the Ise shrines on behalf of visiting pilgrims, arranged through the guide who served them there. Some pilgrimage clubs saved for years to pay for one.",
+  "variants": [
+   "grand dance",
+   "grand dances"
+  ]
+ },
+ "Oyama": {
+  "def": "A holy mountain in Sagami province. Villages around Edo had clubs that sent members there on pilgrimage each year.",
+  "variants": [
+   "Oyama"
+  ]
+ },
+ "divided spirit": {
+  "def": "A share of a shrine's god, enshrined at another place so that the god can be worshiped there as well as at the main shrine.",
+  "variants": [
+   "divided spirit",
+   "divided spirits"
+  ]
+ },
+ "scattered coins": {
+  "def": "Coins thrown at a shrine as an offering, or strewn during a sacred dance.",
+  "variants": [
+   "scattered coins"
+  ]
+ },
+ "Putuo": {
+  "def": "A small mountainous island off the coast of Zhejiang, in the sea east of Ningbo: one of China's great Buddhist pilgrimage places, sacred to Kannon (in Chinese, Guanyin) and reached by boat.",
+  "variants": [
+   "Putuo",
+   "Mount Putuo"
+  ]
+ },
  "foot-masseur": {
   "def": "A masseur of old Japan who worked on the customer with the feet as well as the hands; the name is for how they worked, not for massage of the feet.",
   "variants": [
@@ -26465,6 +26619,295 @@
   "def": "A Chinese name for the Catholic faith and the teaching its missionaries brought, used in the late Ming and early Qing. A brother of the Heavenly Learning was a member of a Catholic religious order.",
   "variants": [
    "Heavenly Learning"
+  ]
+ },
+ "Anhui": {
+  "def": "A province of eastern China, inland of Jiangsu and Zhejiang. The Yangzi river runs through its southern half.",
+  "variants": [
+   "Anhui",
+   "Anhwei"
+  ]
+ },
+ "yin-yang diviner": {
+  "def": "A diviner who judged lucky days and directions by the lore of yin and yang. In Japan such diviners also held rites when a household moved; in China a yin-yang master might pick the days of a funeral and set the coffin by the compass.",
+  "variants": [
+   "yin-yang diviner",
+   "yin-yang diviners",
+   "yin-yang master",
+   "yin-yang masters"
+  ]
+ },
+ "joss-stick": {
+  "def": "A thin stick of incense, burned in China before gods and ancestors and in telling fortunes.",
+  "variants": [
+   "joss-stick",
+   "joss-sticks",
+   "joss stick",
+   "joss sticks"
+  ]
+ },
+ "palankeen": {
+  "def": "An older spelling of palanquin: a covered chair or litter carried on poles by bearers.",
+  "variants": [
+   "palankeen",
+   "palankeens"
+  ]
+ },
+ "mekuri": {
+  "def": "A card game played for money in Edo-period Japan. Court judgments record it at stakes from a few copper mon up to small gold coins.",
+  "variants": [
+   "mekuri",
+   "mekuri cards"
+  ]
+ },
+ "Fung-shui": {
+  "def": "An older spelling of feng shui, the Chinese practice of siting graves, houses and villages by the lie of hills, water and wind; also the good fortune that a well-chosen site was held to bring.",
+  "variants": [
+   "Fung-shui"
+  ]
+ },
+ "kakoi": {
+  "def": "A rank of courtesan in Kyoto's Shimabara quarter: the third rank in 1678, at 18 monme, and the cheapest on the price list of 1801.",
+  "variants": [
+   "kakoi",
+   "kakoi's"
+  ]
+ },
+ "step-money": {
+  "def": "A name for a geomancer's fee, used in a Chinese novel set in 1726, where 5 taels are offered for reading a house and the family's graves.",
+  "variants": [
+   "step-money",
+   "step money"
+  ]
+ },
+ "false mother": {
+  "def": "In China, the woman who kept a courtesan and was called her mother, though she had not borne her. She had usually bought the girl, and it was she who was paid when a client redeemed her.",
+  "variants": [
+   "false mother",
+   "false mothers"
+  ]
+ },
+ "Wu Sangui": {
+  "def": "A Chinese general who rebelled against the Qing dynasty at the end of 1673, so a tale set as he was about to rebel belongs to about that year.",
+  "variants": [
+   "Wu Sangui"
+  ]
+ },
+ "Zeng Wenzheng": {
+  "def": "The posthumous name of Zeng Guofan, a famous minister of the late Qing dynasty, who died in 1872.",
+  "variants": [
+   "Zeng Wenzheng"
+  ]
+ },
+ "segment house": {
+  "def": "A brothel of the lowest class in Edo, found in the Yoshiwara and also outside it, as at Nezu.",
+  "variants": [
+   "segment house",
+   "segment houses"
+  ]
+ },
+ "Li Wenzhong": {
+  "def": "The posthumous name of Li Hongzhang, a famous minister of the late Qing dynasty, who died in 1901.",
+  "variants": [
+   "Li Wenzhong"
+  ]
+ },
+ "jisi year": {
+  "def": "The sixth year in the cycle of sixty by which Chinese calendars counted. In the reign of Jiaqing it was 1809.",
+  "variants": [
+   "jisi year"
+  ]
+ },
+ "mizukin": {
+  "def": "The part of a courtesan's advance wage that the brothel kept back when it took her on. Some said that it paid for her clothes, others that the name meant money the parents never saw.",
+  "variants": [
+   "mizukin"
+  ]
+ },
+ "Mount Song": {
+  "def": "A mountain in Henan, in north China. In one late Qing tale a geomancer picks a grave site on its north side.",
+  "variants": [
+   "Mount Song"
+  ]
+ },
+ "Guizhou": {
+  "def": "A mountainous province of southwestern China, west of Hunan and south of Sichuan.",
+  "variants": [
+   "Guizhou",
+   "Kweichow"
+  ]
+ },
+ "Tomimoto": {
+  "def": "A style of song sung to the shamisen in Edo Japan. Women teachers taught it to girls in Edo.",
+  "variants": [
+   "Tomimoto",
+   "Tomimoto-bushi"
+  ]
+ },
+ "Xuantong": {
+  "def": "The last reign of the Qing dynasty in China, 1909 to 1912. Its second year was 1910.",
+  "variants": [
+   "Xuantong",
+   "Xuantong era"
+  ]
+ },
+ "Shikibu-shoyu": {
+  "def": "A Japanese court title, junior assistant in the ministry of ceremonies. In the Edo period lords and their heirs bore such titles as an honor and were called by them in place of a personal name, without doing the work.",
+  "variants": [
+   "Shikibu-shoyu"
+  ]
+ },
+ "Dragon Boat festival": {
+  "def": "A Chinese festival on the fifth day of the fifth lunar month, in early summer. It was one of the year's customary days for settling debts, and some teachers were paid their fees by the festival.",
+  "variants": [
+   "Dragon Boat festival",
+   "Dragon Boat",
+   "Dragon Boat festivals"
+  ]
+ },
+ "Mid-Autumn": {
+  "def": "A Chinese festival on the fifteenth day of the eighth lunar month, at the full moon of early autumn. Like the Dragon Boat festival it was a customary day for settling debts, and some teachers were paid their fees by the festival.",
+  "variants": [
+   "Mid-Autumn",
+   "Mid-Autumn festival",
+   "Mid-Autumn festivals"
+  ]
+ },
+ "standard trees": {
+  "def": "The four trees planted at the corners of a kickball court, which marked out the ground for play. A pupil needed a license from the head houses of kickball to set them up.",
+  "variants": [
+   "standard trees",
+   "standard tree",
+   "four standard trees",
+   "four-tree court"
+  ]
+ },
+ "horse money": {
+  "def": "A formal gift of silver or gold given in place of a horse, often together with a sword. In Edo Japan it was a set form of present between people of rank.",
+  "variants": [
+   "horse money",
+   "horse-money"
+  ]
+ },
+ "duck shoes": {
+  "def": "The leather shoes worn to play courtly kickball in Japan, named for their rounded toe, which was likened to a duck's bill.",
+  "variants": [
+   "duck shoes",
+   "duck shoe"
+  ]
+ },
+ "Sen houses": {
+  "def": "The families descended from the tea master Sen no Rikyu, who are the head houses of the best-known schools of tea in Japan. Their schools taught ordinary pupils in seven grades, with a license at the end of each.",
+  "variants": [
+   "Sen houses",
+   "Sen house",
+   "Sen houses'"
+  ]
+ },
+ "full transmission": {
+  "def": "The last grade in a Japanese school of an art, when a pupil had been handed everything the school taught by license. In the Ikenobo school of flowers it came with the last of the school's scrolls.",
+  "variants": [
+   "full transmission"
+  ]
+ },
+ "zato": {
+  "def": "A blind musician of the blind men's guild in Edo Japan, below its two highest classes, the kengyo and the kōtō. Some zato taught the shamisen for thanks-money.",
+  "variants": [
+   "zato"
+  ]
+ },
+ "kōtō": {
+  "def": "The second-highest class of rank in the blind musicians' guild of Edo Japan, next below the kengyo. Its holders shared in the money that members paid for their ranks. It is a rank, not the instrument called the koto.",
+  "variants": [
+   "kōtō"
+  ]
+ },
+ "demon-queller": {
+  "def": "Shoki, a bearded, sword-bearing figure of Chinese legend who drives off demons. His picture was painted on screens, flags and scrolls to keep sickness and evil away.",
+  "variants": [
+   "demon-queller",
+   "demon-quellers"
+  ]
+ },
+ "brush-money": {
+  "def": "The fee paid to a painter or a calligrapher for a piece of work, called after the wetting of the brush.",
+  "variants": [
+   "brush-money"
+  ]
+ },
+ "curtain-stand": {
+  "def": "A low wooden stand with a crossbar from which cloth panels hang (kicho), set up in the rooms of palaces, mansions and shrines as a movable screen.",
+  "variants": [
+   "curtain-stand",
+   "curtain-stands"
+  ]
+ },
+ "name-board": {
+  "def": "A framed board or sheet of large writing (hengaku), hung high on a gate, a hall or a room wall, often giving the building's name or a motto.",
+  "variants": [
+   "name-board",
+   "name-boards"
+  ]
+ },
+ "fan-paper": {
+  "def": "The curved sheet of paper made to cover a folding fan. It could be painted or written on and kept as a picture, without ever being put on ribs.",
+  "variants": [
+   "fan-paper",
+   "fan-papers"
+  ]
+ },
+ "poem slip": {
+  "def": "A tall, narrow strip of stiff paper (tanzaku) on which a single short poem is written.",
+  "variants": [
+   "poem slip",
+   "poem slips"
+  ]
+ },
+ "poem sheet": {
+  "def": "A sheet of paper (kaishi) on which verses are written out, as at a poetry gathering. It is larger than a poem slip.",
+  "variants": [
+   "poem sheet",
+   "poem sheets"
+  ]
+ },
+ "arhat": {
+  "def": "In Buddhism, a disciple of the Buddha who has reached enlightenment. Arhats were often painted, singly or in sets, for temples to hang.",
+  "variants": [
+   "arhat",
+   "arhats"
+  ]
+ },
+ "glossed silk": {
+  "def": "Silk that has been boiled or worked to take out its natural gum, which leaves it soft and shiny.",
+  "variants": [
+   "glossed silk"
+  ]
+ },
+ "handscroll": {
+  "def": "A long scroll of writing or pictures that is unrolled sideways, a stretch at a time, on a table or the floor. It is not hung on a wall as a hanging scroll is.",
+  "variants": [
+   "handscroll",
+   "handscrolls"
+  ]
+ },
+ "Three Treasures": {
+  "def": "The three things a Buddhist reveres: the Buddha, his teaching, and the community of monks and nuns.",
+  "variants": [
+   "Three Treasures"
+  ]
+ },
+ "torinoko": {
+  "def": "A fine, smooth Japanese paper of a pale cream color. The name means \"hen's egg\", after the color of the shell.",
+  "variants": [
+   "torinoko",
+   "torinoko paper"
+  ]
+ },
+ "hall scroll": {
+  "def": "In China, a large upright scroll made to hang in the middle of the wall of a house's main room.",
+  "variants": [
+   "hall scroll",
+   "hall scrolls"
   ]
  },
  "Kogen Itto": {
@@ -26559,6 +27002,53 @@
   "variants": [
    "three-shuttle cloth",
    "three-shuttle white cloth"
+  ]
+ },
+ "fifth station": {
+  "def": "One of the stages into which the path up a holy mountain such as Mount Fuji is divided, counted from the foot, with the summit as the tenth. Huts and small halls stood at them.",
+  "variants": [
+   "fifth station",
+   "second station",
+   "ninth station",
+   "five and a half stations"
+  ]
+ },
+ "En no Gyoja": {
+  "def": "A holy man of the 7th century, honored as the founder of the mountain ascetics. Halls and images of him stood on the mountains that pilgrims climbed.",
+  "variants": [
+   "En no Gyoja"
+  ]
+ },
+ "Bando round": {
+  "def": "A pilgrimage round of thirty-three temples of Kannon in the provinces around Edo, the eastern counterpart of the round in the western provinces. Its first temple is Sugimoto-dera at Kamakura.",
+  "variants": [
+   "Bando round"
+  ]
+ },
+ "Suwa shrine": {
+  "def": "A shrine to the god of Suwa, whose chief shrine stands by Lake Suwa in central Japan. Many places far from there had one of their own, among them Karatsu in Kyushu.",
+  "variants": [
+   "Suwa shrine",
+   "Suwa shrines"
+  ]
+ },
+ "Shiba Shinmei": {
+  "def": "A Shinto shrine in the Shiba quarter of Edo, one of the city's famous sights.",
+  "variants": [
+   "Shiba Shinmei"
+  ]
+ },
+ "Benzaiten": {
+  "def": "A Japanese goddess of music, eloquence and good fortune, also called Benten. She is often painted holding a lute.",
+  "variants": [
+   "Benzaiten"
+  ]
+ },
+ "standing flowers": {
+  "def": "A tall, formal style of Japanese flower arrangement, in which many branches and flowers are set upright in one vase. The Ikenobo school taught it by stages, from lesser permissions up to the handing on of its scrolls.",
+  "variants": [
+   "standing flowers",
+   "standing flower"
   ]
  }
 }

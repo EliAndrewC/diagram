@@ -32,7 +32,9 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::super::{cite, place, DIR};
-use super::{assemble, names, new_layout, paths_of, text, whole, Named, Scan, FILE, SPECS};
+use super::{
+    assemble, held as words, named_paths, names, new_layout, paths_of, text, Scan, FILE, SPECS,
+};
 use crate::checks::git_z;
 
 // The tree's new-layout idents, by name.
@@ -115,8 +117,10 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
         .filter(|f| !f.starts_with(SPECS))
         .filter_map(|f| std::fs::read(root.join(f)).ok())
         .collect();
-    idents(root)
-        .into_iter()
+    let all = idents(root);
+    let known: BTreeSet<&str> = all.iter().map(String::as_str).collect();
+    let named: BTreeSet<&str> = texts.iter().flat_map(|t| words(t, &known)).collect();
+    all.iter()
         .filter(|name| {
             let own = place(name);
             let stored = std::fs::read_to_string(root.join(&own).join(FILE))
@@ -127,9 +131,10 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
             changed
                 .iter()
                 .any(|f| f.starts_with(&own) || listed.contains(f))
-                || texts.iter().any(|t| whole(t, name))
+                || named.contains(name.as_str())
                 || names_one(root, name, &paths)
         })
+        .cloned()
         .collect()
 }
 
@@ -145,9 +150,8 @@ fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
     let own = place(name);
     own_files(&root.join(&own)).iter().any(|f| {
         let text = std::fs::read_to_string(f).unwrap_or_default();
-        names(&text, paths, &own)
-            .iter()
-            .any(|n| matches!(n, Named::Path(_)))
+        let mut found = named_paths(&text, paths, &own);
+        found.next().is_some()
     })
 }
 

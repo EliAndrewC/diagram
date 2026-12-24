@@ -3,14 +3,10 @@
 use std::path::Path;
 
 use super::super::cli;
-use l7r_base::tool::ask;
+use l7r_base::testkit::git::run;
 
 fn git(at: &str, args: &[&str]) {
-    let all: Vec<&str> = ["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"]
-        .into_iter()
-        .chain(args.iter().copied())
-        .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok(), "{args:?}");
+    assert!(run(at, args).ok(), "{args:?}");
 }
 
 // `files` committed and each of `refs` moved there.
@@ -73,10 +69,16 @@ fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
     assert_eq!(owed(&at), line);
     // the same where develop holds the feature under `specs/open/features/`
     std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
-    git(&at, &["mv", "specs/496-x", "specs/open/features/496-x"]);
+    git(
+        &at,
+        &["mv", "--", "specs/496-x", "specs/open/features/496-x"],
+    );
     commit(&at, &[], &[DEVELOP, STAGING]);
     assert_eq!(owed(&at), line);
-    git(&at, &["mv", "specs/open/features/496-x", "specs/496-x"]);
+    git(
+        &at,
+        &["mv", "--", "specs/open/features/496-x", "specs/496-x"],
+    );
     commit(&at, &[], &[DEVELOP, STAGING]);
     // the list's own items stand first
     l7r_base::env::set("L7R_OWED_NOW", "86400");

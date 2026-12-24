@@ -1,4 +1,12 @@
-use super::cli;
+use std::path::Path;
+
+use serde_json::json;
+
+use crate::Reply;
+
+fn cli(args: &[String]) -> Reply {
+    super::cli(args, Path::new("/nonexistent"))
+}
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -53,4 +61,63 @@ fn it_refuses_no_transcript_a_flag_and_a_missing_path() {
             "measure spent: no transcript at /nonexistent/484-t09.jsonl\n"
         )
     );
+}
+
+// One conversion's transcripts among others: a builder's own session, a fix round's, stages of a defined type, a stand-in's and one with
+// no type on record. Catches one found by a mention further down, by an id that opens alike, or outside the checkout's own.
+#[test]
+fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
+    let home = crate::checks::scratch("measure-spent-task");
+    let light = "-diagram--worktrees-light1/s/subagents/workflows/wf_1";
+    let fix = "BUILDER-BRIEF 523 T7 KIND=fix\nread the source notes (/g/l7r-handoffs/522-T5-sources.md) first";
+    let stood_in =
+        "Read .claude/agents/process-drift.md and act as that agent.\nCLOSE-OUT 522 T5 X drift1";
+    let runner = "close-out-runner";
+    let brief = "BUILDER-BRIEF 522 T5 KIND=fix\nBlocks: none";
+    let cases = [
+        ("-diagram--worktrees-b1", "b", brief, "", 1),
+        (light, "agent-fix", fix, "builder", 2),
+        (light, "agent-a", "CLOSE-OUT 522 T5 X take", runner, 3),
+        (light, "agent-b", "CLOSE-OUT 522 T5 X tick", runner, 4),
+        (light, "agent-c", stood_in, "general-purpose", 500),
+        (light, "agent-d", "CLOSE-OUT 522 T5 X format1", "", 1),
+        (light, "agent-like", "CLOSE-OUT 522 T50 X take", runner, 9),
+        (
+            light,
+            "agent-told",
+            "Count\nCLOSE-OUT 522 T5 X",
+            "claude",
+            9,
+        ),
+        (light, "agent-empty", "", "claude", 9),
+        ("-elsewhere", "s", brief, "", 9),
+    ];
+    for (dir, name, task, kind, out) in cases {
+        let path = home.join(dir).join(format!("{name}.jsonl"));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let user = json!({"type": "user", "message": {"content": task}});
+        let usage = json!({"input_tokens": 1000, "output_tokens": out});
+        let spent = json!({"type": "assistant", "message": {"id": name, "usage": usage}});
+        std::fs::write(&path, format!("{user}\n{spent}\n")).unwrap();
+        if !kind.is_empty() {
+            let meta = json!({ "agentType": kind }).to_string();
+            std::fs::write(path.with_extension("meta.json"), meta).unwrap();
+        }
+    }
+    let got = super::cli(&words(&["--task", "522", "T5"]), &home);
+    let want = format!(
+        "| builder | calls | in | cached | out | total |\n|---|---|---|---|---|---|\n\
+         | {0}/-diagram--worktrees-b1/b.jsonl | 1 | 1,000 | 0 | 1 | 1,001 |\n\
+         | {0}/{light}/agent-fix.jsonl (fix round) | 1 | 1,000 | 0 | 2 | 1,002 |\n\n\
+         | agent type | n | calls | in | cached | out | total |\n|---|---|---|---|---|---|---|\n\
+         | close-out-runner | 2 | 2 | 2,000 | 0 | 7 | 2,007 |\n\
+         | process-drift (general-purpose fallback, 485 T145) | 1 | 1 | 1,000 | 0 | 500 | 1,500 |\n\
+         | unknown | 1 | 1 | 1,000 | 0 | 1 | 1,001 |\n\
+         | total | 4 | 4 | 4,000 | 0 | 508 | 4,508 |\n\n\
+         Builder plus close-out dispatches = 6,511 tokens in 6 calls.\n",
+        home.display()
+    );
+    assert_eq!((got.code, got.stdout), (0, want));
+    // three transcripts are no task
+    assert_eq!(cli(&words(&["/no/a", "/no/b", "/no/c"])).code, 1);
 }

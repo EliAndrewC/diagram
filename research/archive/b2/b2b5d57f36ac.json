@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-24T06:25:24+00:00",
+ "final_url": "https://ouj.repo.nii.ac.jp/record/7414/files/NO_17-162-143.pdf",
+ "first": "b2/b2b5d57f36ac/20261224T052213Z",
+ "gm_copies": [],
+ "keys": [
+  "watanabe-1999-asukai-year"
+ ],
+ "notes": [
+  "0549-what-did-a-license-from-a-head-school-of-the-arts-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "b2/b2b5d57f36ac/20261224T062520Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f3f3a2b772fc88392c6efc02d9c01c222d22aea9c87dbcf32ee591d8beaa2ae9",
+ "url": "https://ouj.repo.nii.ac.jp/record/7414/files/NO_17-162-143.pdf"
+}

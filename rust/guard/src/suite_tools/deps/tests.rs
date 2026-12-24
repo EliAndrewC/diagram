@@ -73,6 +73,7 @@ fn strings(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_dependency_reached_only_through_another_helper_still_counts() {
     let root = tree("transitive");
@@ -83,6 +84,7 @@ fn a_dependency_reached_only_through_another_helper_still_counts() {
     assert!(names(&deps, "hm_shape.py"));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_mention_in_a_comment_or_a_docstring_is_not_a_dependency() {
     let root = tree("mention");
@@ -91,6 +93,7 @@ fn a_mention_in_a_comment_or_a_docstring_is_not_a_dependency() {
     assert!(!names(&deps, "not_this.py"));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it.
 #[test]
 fn the_held_suite_and_a_suite_that_globs_the_tree_depend_on_all_of_it() {
     let root = tree("whole");
@@ -117,6 +120,7 @@ fn a_python_guards_suite_is_its_shell_name() {
     assert_eq!(super::suite_of("a-hooks.sh"), "test-a-hooks.sh");
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.affected_alone.
 #[test]
 fn the_key_moves_with_a_transitive_dependency_and_not_with_a_comment_free_stranger() {
     let root = tree("key");
@@ -127,6 +131,7 @@ fn the_key_moves_with_a_transitive_dependency_and_not_with_a_comment_free_strang
     assert_ne!(Tree::at(&root).key_for("a-hooks.sh"), before);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.affected_alone.
 #[test]
 fn a_suite_that_names_the_makefile_goes_stale_when_the_makefile_changes() {
     let root = tree("makefile");
@@ -150,6 +155,7 @@ fn a_name_kept_twice_is_one_entry_with_its_last_path() {
     assert!(t.paths["dup-hooks.sh"].ends_with("tests/hooks/dup-hooks.sh"));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_suite_that_drives_the_rust_guard_is_keyed_by_its_sources() {
     let root = tree("rust");
@@ -188,6 +194,7 @@ fn the_command_line() {
     assert_eq!(cli(&strings(&["--bogus"])).code, 2);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
 #[test]
 fn the_limits_on_how_far_a_helper_reaches_hold_over_the_real_tree() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -213,6 +220,7 @@ fn the_limits_on_how_far_a_helper_reaches_hold_over_the_real_tree() {
     assert!(names(&deps, "l7r-gate.sh") && names(&deps, "guardlog.sh"));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
 #[test]
 fn over_the_real_tree_the_rules_hold() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -240,6 +248,7 @@ fn a_tree_that_is_not_there_indexes_nothing() {
     assert!(t.index.is_empty() && t.shared == ["hookrun.sh"]);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it.
 #[test]
 fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() {
     // its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so an edit of another
@@ -272,6 +281,7 @@ fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() 
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
 #[test]
 fn over_the_real_tree_no_l7r_gate_shard_is_held_to_the_whole_tree() {
     // the shards read the launcher, its libraries and their own fixtures; `scripts/*.py` written in one, even in a check's label, would
@@ -284,6 +294,7 @@ fn over_the_real_tree_no_l7r_gate_shard_is_held_to_the_whole_tree() {
     }
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
     // the correctness tier selects a suite whose key's shell sources changed
@@ -313,6 +324,7 @@ fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
         .any(|q| q == "scripts/hooks/lib/guardlog.sh"));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
     // test-sync-with-main.sh copies `$HERE/../../.tooling/affects.json` into a fixture: outside the index, it must still move the key, or
@@ -351,6 +363,7 @@ fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it.
 #[test]
 fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
     // its suite copies scripts/ whole, and the gate it runs there reads scripts/tool-registry.json; the index holds only scripts' .sh,
@@ -372,6 +385,7 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
 #[test]
 fn over_the_real_tree_the_held_suite_holds_what_it_copies_from_outside_the_index() {
     // the real suite's reads of the tree outside the index: .tooling/affects.json, and scripts/' other files

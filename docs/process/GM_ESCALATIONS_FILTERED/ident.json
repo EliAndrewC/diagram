@@ -3,7 +3,7 @@
   "summary": "Findings, questions and offers reach the GM only after an independent check has filtered them",
   "values": [
     {"name": "HOLD_MINUTES", "value": 60, "date": "2026-11-28", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:HOLD_MINUTES"},
-    {"name": "WAIT_MINUTES", "value": 10, "date": "2026-11-28", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:WAIT_MINUTES"},
+    {"name": "WAIT_MINUTES", "value": 10, "date": "2026-11-28", "measurement": 1, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:WAIT_MINUTES"},
     {"name": "SHARED", "value": 3, "date": "2026-12-03", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:SHARED"}
   ],
   "triggers": [
@@ -22,9 +22,6 @@
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs", "why": "the transcript's reading, the state's place and the seams, and a GM-held task's naming, no rule of this card"},
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs", "why": "where a turn starts, the guard log's rows and the prompt's line"},
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs", "why": "the owed list's commands, clock and replay, and the arbiter's owed triggers"},
-    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs", "why": "a known defect put off, a behavior filed for its owner"},
-    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs", "why": "an hour range with no list, a behavior filed for its owner"},
-    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/underway/tests.rs", "why": "work said to be under way, a behavior filed for its owner"},
     {"tests": "rust/guard/shared/records/src/ledger/tests.rs", "why": "the ledger table's parser and its lint, CHECK_PASS_OWES_LEDGER_ROW's"},
     {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the suite's own seams, and the sections on a kept question, an hour range, work under way, a landing, a GM-held task and a filing, no rule of this card"}
   ]

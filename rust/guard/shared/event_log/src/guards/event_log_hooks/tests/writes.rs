@@ -21,6 +21,7 @@ fn writes(ev: &str, cwd: &str, command: &str) -> Value {
 // The files a call wrote, once each, in the walk's order: a redirect where a `cd` moved the shell, `sed -i`'s file, a copy's last
 // argument, a file written twice; not a directory it made, a `make` (a write where the shell stands, a directory), nor a program
 // that only reads. The line's form is pinned: the closing checks' reader looks for `"writes":` before it parses a line.
+// Asserts HOOK_EVENTS_LOGGED.writes_named.
 #[test]
 fn a_bash_calls_post_line_names_the_files_it_wrote() {
     let d = clone("writes");
@@ -52,6 +53,7 @@ fn a_bash_calls_post_line_names_the_files_it_wrote() {
 
 // Only a Bash call's end names its writes - its `PostToolUse`, or its `PostToolUseFailure` (a `sed -i F && make rust-test` red at its
 // test still wrote F) - never its start, another tool's end, or a call that wrote nothing: no field, never an empty list.
+// Asserts HOOK_EVENTS_LOGGED.writes_named.
 #[test]
 fn only_a_bash_calls_end_names_its_writes() {
     let cmd = "echo x > /w/a.txt";
@@ -66,6 +68,7 @@ fn only_a_bash_calls_end_names_its_writes() {
 
 // A target the walk cannot place names nothing - a relative write with no cwd, a word naming no place - while an absolute one
 // with no cwd is still named.
+// Asserts HOOK_EVENTS_LOGGED.writes_named.
 #[test]
 fn a_target_the_walk_cannot_place_names_nothing() {
     let no_cwd = |command: &str| {
@@ -86,6 +89,7 @@ fn a_target_the_walk_cannot_place_names_nothing() {
 // literal it only reads (`open('read.rs').read()`), one naming no file (`'w'`, `'utf-8'`) or a directory, one joined onto a base the
 // program computes (`Path(sys.argv[1]) / 'plan.rs'`), nor any literal of a program the tree walk judges to write nothing
 // (`py_c`). The walk's own writes keep their place: a redirect's file before the program's.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_python_programs_literal_writes_are_named() {
     let d = clone("writes-python");
@@ -123,6 +127,7 @@ fn a_python_programs_literal_writes_are_named() {
 }
 
 // The line `append` writes to the log carries the field.
+// Asserts HOOK_EVENTS_LOGGED.writes_named.
 #[test]
 fn the_logged_line_carries_the_writes() {
     let d = clone("writes-log");
@@ -135,6 +140,7 @@ fn the_logged_line_carries_the_writes() {
 
 // An Edit's end names the full lines it added and cut, read from the file as it left it - never its start, a `replace_all`, a file it
 // cannot read or a text found twice.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn an_edits_end_names_the_full_lines_it_added_and_cut() {
     use l7r_records::features::touch::line_digest;

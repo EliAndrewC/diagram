@@ -11,10 +11,11 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::spawn;
 use l7r_gate_core::delta_base;
 
 use crate::re;
@@ -77,15 +78,14 @@ pub(super) fn mask(finding: &str) -> String {
 pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
     // `TIMED` is given as the bare command: `make -n` runs a recursive line for real, so the timing around `$(MAKE) _quick` would log a
     // `quick` Phase line for every listing
-    let out = Command::new("make")
+    let mut listing = Command::new("make");
+    listing
         .args(["-n", "--no-print-directory", "quick", "TIMED=$(3)"])
         .current_dir(root)
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
-        .env_remove("MAKELEVEL")
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("make -n quick: {e}"))?;
+        .env_remove("MAKELEVEL");
+    let out = spawn::output(&mut listing).map_err(|e| format!("make -n quick: {e}"))?;
     if !out.status.success() {
         return Err(format!(
             "make -n quick: {}",
@@ -117,20 +117,17 @@ pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
     let started: Vec<_> = lines
         .iter()
         .map(|line| {
-            let child = Command::new("sh")
+            let mut check = Command::new("sh");
+            check
                 .args(["-c", line])
                 .envs(base.clone())
-                .current_dir(root)
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .spawn();
-            (shown(line), child)
+                .current_dir(root);
+            (shown(line), spawn::started(&mut check))
         })
         .collect();
     let mut failures = Vec::new();
     for (check, child) in started {
-        let out = child.and_then(std::process::Child::wait_with_output);
+        let out = child.and_then(spawn::Started::ended);
         failures.extend(failed(&check, out));
     }
     failures

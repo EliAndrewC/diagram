@@ -2,7 +2,7 @@
   "label": "UNMEASURED",
   "summary": "A concern that falls under no process decision already standing gets an ident of its own, with its own directory",
   "values": [],
-  "triggers": [{"kind": "event", "case": "the first case that arises: a concern for which a new ident is proposed"}],
-  "enforcement": {"none": "no procedure yet (FR-015)"},
+  "triggers": [{"kind": "event", "case": "an ident made by the checklist is found to state a rule another ident already held"}],
+  "enforcement": [{"kind": "checklist", "what": "docs/process/placement-checklist.md"}],
   "self_assessment": [{"kind": "tool", "what": "the idents made since the last run, the retired ones that name a successor, and the plans that name this decision while placing a concern, counted by the commands in a run's commands.txt"}]
 }

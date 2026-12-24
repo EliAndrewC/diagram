@@ -99,7 +99,8 @@ pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
 }
 
 // The log's complete lines past the mark and the offset just past them; none where no complete line lies there.
-fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
+#[must_use]
+pub fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
     let (bytes, from) = from_mark(&dir.join(LANE_LOG), mark_of(dir))?;
     let end = bytes.iter().rposition(|b| *b == b'\n')?;
     let from = usize::try_from(from).ok()?;

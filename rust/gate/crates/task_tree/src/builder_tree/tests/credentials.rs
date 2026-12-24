@@ -77,6 +77,7 @@ fn the_correctness_tier_s_tree_gets_it_when_made_and_when_made_again() {
 #[test]
 fn the_lane_s_tree_made_again_gets_it() {
     let (dir, root) = layout_world("pool-cred-lane");
+    crate::told::origin(&dir, &root);
     credentials(&root);
     let e = env(&dir);
     let land = dir.join("repo/.worktrees/land");

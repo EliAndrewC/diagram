@@ -26,7 +26,7 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::branches::short;
 use super::super::unfinished::lines;
-use super::{fixup, integrate, io, must, none, run_named, said, staged, Hand, Named};
+use super::{fixup, integrate, io, must, none, run_named, said, staged, staging, Hand, Named};
 
 // The variable `make builder-done` passes the ask in.
 pub(super) const VAR: &str = "ONTO_STAGING";
@@ -82,7 +82,7 @@ pub(super) fn moved_clean(hand: &Hand) -> Result<Reply, String> {
 
 // The work applied and verified on `hand.base`, left there uncommitted and unstaged.
 pub fn left(hand: &Hand) -> Result<Reply, String> {
-    must(&hand.tree, &["add", "-A"])?;
+    staging::all(&hand.tree)?;
     let diff = ["diff", "--cached", "--name-only", "HEAD"];
     let paths = lines(&must(&hand.tree, &diff)?);
     let marked =

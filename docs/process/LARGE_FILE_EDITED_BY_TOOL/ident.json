@@ -1,7 +1,41 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A potentially large file a process edits is read and written through a tool, never by hand",
+  "values": [
+    {
+      "name": "HOLD_WAIT_S",
+      "value": 2.0,
+      "date": "2026-12-01",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/research_claims/moving.rs:HOLD_WAIT_S"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a hand route to the claims sheet is found to pass, or, once 523 T77 has landed, refused mentions and listings, each taken as a task of its own (a bound), exceed 0.4% of the last 500 landed tasks (a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs refuses a hand read or write of the claims sheet, naming the make targets"
+    },
+    {
+      "kind": "tool",
+      "what": "make research-claim, make research-claims and make research-claims-move read, write and move the sheet under its lock"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=claims-file FULL=1, each refusal sorted as measurements/CLAUDE.md says"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/pages/src/research_claims/tests.rs::a_lock_or_a_write_that_fails_is_the_python_s_raise",
+      "why": "what the tool returns where the lock or the file cannot be opened, plumbing no rule states"
+    }
+  ]
 }

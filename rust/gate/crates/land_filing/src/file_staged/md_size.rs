@@ -27,7 +27,7 @@ mod tests {
     // A tree with no `staging` branch has no merge base to judge against: nothing to refuse.
     #[test]
     fn a_tree_with_no_staging_branch_is_not_judged() {
-        let root = l7r_gate_core::ci::fixtures::repo("md-size-no-staging");
+        let root = crate::held::bare("md-size-no-staging");
         assert_eq!(super::md_sized(&root, "HEAD"), Ok(None));
     }
 }

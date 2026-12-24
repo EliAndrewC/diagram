@@ -1,0 +1,306 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "citation": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.all_conditions_shown"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.conflict_refused_first"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.green_since_edit"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.merged_engine_green"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/engine/loop.md",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/audits/citation-trials/523-T14.md",
+    "docs/process/claims-index.json",
+    "docs/process/worktrees/part-2.md",
+    "docs/process/worktrees/part-3.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+    "docs/records/review-ledger/2026-12-114.md",
+    "rust/gate/crates/ci/src/ci/features.rs",
+    "rust/gate/crates/ci/src/ci/features/tests.rs",
+    "rust/gate/crates/ci/src/ci/gated.rs",
+    "rust/gate/crates/ci/src/ci/gated/tests.rs",
+    "rust/gate/crates/tree/src/delta.rs",
+    "rust/gate/crates/tree/src/delta/tests.rs",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/CLAUDE.md",
+      "name": "docs/process/EXPEDITE_BYPASSES_FULL_GATE"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/CLAUDE.md",
+      "name": "rust/gate/crates/tree/src/delta.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "specs/461-landing-lane/request.md"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "405 T32"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "444 T17"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "444 T36"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "449 T73"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "449 T218"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "449 T223"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "449 T231"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "461 T170"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "523 T14"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "524 T05"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "524 T06"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "524 T12"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/features/tests.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/gated.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "rust/gate/crates/tree/src/delta.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "rust/gate/crates/tree/src/delta/tests.rs"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.all_conditions_shown"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.conflict_refused_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.engine_listed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.green_since_edit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.merged_engine_green"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PAID_CI_RUN_CONDITIONS.undecided_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.all_conditions_shown"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.conflict_refused_first"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.green_since_edit"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.merged_engine_green"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.all_conditions_shown"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.conflict_refused_first"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.green_since_edit"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.merged_engine_green"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.engine_listed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.engine_listed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/delta/tests.rs",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "PAID_CI_RUN_CONDITIONS.undecided_refused"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "PAID_CI_RUN_CONDITIONS.undecided_refused"
+    }
+  ]
+}

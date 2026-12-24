@@ -376,6 +376,7 @@ pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
 
 // The event log of the feature directory `name`, where there is one. Every tree of the repository shares the root's git common directory,
 // so this one log holds the lines of them all.
+// PROCESS: HOOK_EVENTS_LOGGED.report_reads_log
 #[must_use]
 pub fn event_logs(root: &Path, name: &str) -> Vec<PathBuf> {
     common_of(root)
@@ -524,6 +525,7 @@ fn key_text(v: &Value) -> String {
 // beside the events (`Phase`), such as a gate's step. They are kept apart from the stream, because the tables book the gap between two
 // events of one session. In the stream, a `Phase` line inside a `make static` call would book the rest of that call to whatever follows
 // it, a `BgEnd` would split one wait in two, and a `Phase` line that names no session would count as a session of its own.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 pub const ASIDE: [&str; 2] = ["BgEnd", "Phase"];
 
 #[derive(Debug, Default)]

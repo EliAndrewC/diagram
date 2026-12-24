@@ -102,6 +102,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
     },
@@ -214,7 +218,13 @@
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/history.md",
+    "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
     "docs/process/REVIEWER_CALIBRATION/ident.json",
@@ -224,6 +234,10 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
@@ -718,6 +732,10 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {

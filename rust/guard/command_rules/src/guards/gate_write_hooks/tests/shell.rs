@@ -296,6 +296,7 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
 // The file test takes a file - one there, or a name with an extension it would make - and a directory only beside a
 // write the program computes; never a word with no extension that is not there.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
 #[test]
 fn the_file_test_takes_a_file_not_a_directory() {
     let w = world("t118-file");

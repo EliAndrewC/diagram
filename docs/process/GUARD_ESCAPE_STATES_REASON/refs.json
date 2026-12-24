@@ -109,6 +109,7 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
     "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/why.md",
@@ -118,8 +119,20 @@
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/why.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
+    "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/why.md",
+    "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
+    "docs/process/NO_LOCAL_BRANCHES/history.md",
+    "docs/process/NO_LOCAL_BRANCHES/refs.json",
+    "docs/process/NO_LOCAL_BRANCHES/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -129,7 +142,9 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
+    "docs/process/audits/citation-trials/522-T58.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -137,7 +152,11 @@
     "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/GUARD_ESCAPE_STATES_REASON.md",
+    "docs/records/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+    "docs/records/review-ledger/2026-12-108.md",
     "rust/gate/crates/core/src/logs/usage.rs",
     "rust/gate/crates/core/src/logs/usage/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
@@ -163,11 +182,19 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "specs/490-task-procedures-by-kind-2/archive/plan-done/004-T58-T58.md"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "169 T02"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "170 T02"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "481 T09"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -188,6 +215,30 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "522 T59"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "523 T21"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "523 T51"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "523 T52"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "523 T53"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "523 T54"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "523 T63"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
@@ -246,6 +297,42 @@
     {
       "file": "Makefile",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {
       "file": "rust/gate/crates/core/src/logs/usage.rs",

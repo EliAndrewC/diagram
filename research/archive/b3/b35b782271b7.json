@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T04:34:37+00:00",
+ "final_url": "https://web.archive.org/web/20240917201536id_/https://minpaku.repo.nii.ac.jp/record/4548/files/KH_004_4_003.pdf",
+ "first": "b3/b35b782271b7/20261224T043418Z",
+ "gm_copies": [],
+ "keys": [
+  "moriya-1979-iemoto-seido"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "b3/b35b782271b7/20261224T043418Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "d48358b3c7799e0a2c3c8a58b24b921d36e616222e4355b96fc6d9d0c488cf1f",
+ "url": "https://minpaku.repo.nii.ac.jp/record/4548/files/KH_004_4_003.pdf"
+}

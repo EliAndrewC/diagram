@@ -9,6 +9,9 @@ The GM's copy of the download list is written only by its sync, and a session ad
   that, against `origin/main`'s, lost, moved or inserted an entry, used a number twice, has an entry without its mark lines, or gave
   a new entry a number that is not numeric or not above the highest on main. No escape: add the entry with `make download-add`,
   or put back what was moved or taken out.
+- `both_links`: every new entry carries two links: the address the session believes the work is at, kept even where the fetch failed
+  there, and `- Fallback:`, a Google search that finds that work and no other. `make download-add` refuses a draft entry lacking
+  either. No escape: add the missing link to the draft.
 - `marks_ingested_first`: `make downloads-sync` refuses while the copy holds anything not yet ingested, naming the entries. No
   escape: `make downloads-ingest`, then sync.
 - `list_committed_first`: `make downloads-sync` refuses while the canonical list has uncommitted changes. No escape: commit the

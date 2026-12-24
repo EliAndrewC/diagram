@@ -165,6 +165,8 @@
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/history.md",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",

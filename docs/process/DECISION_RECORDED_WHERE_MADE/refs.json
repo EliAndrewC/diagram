@@ -20,6 +20,9 @@
   ],
   "named_by": [
     "docs/guidance/research/research-doctrine.md",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
     "docs/process/performance-checklist.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs"
   ],

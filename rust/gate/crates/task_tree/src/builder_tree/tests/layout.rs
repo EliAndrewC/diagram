@@ -10,7 +10,7 @@ use crate::builder_tree::run;
 use l7r_gate_core::ci::fixtures::git;
 
 // [`super::layout_world`]'s world with its checkout: answers the checkout and the coordinator's tree.
-fn layout_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
+fn layout_world(tag: &str) -> (crate::told::Told, PathBuf, PathBuf) {
     let (dir, coordinator) = super::layout_world(tag);
     let root = dir.join("repo");
     (dir, root, coordinator)

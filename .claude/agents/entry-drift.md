@@ -7,7 +7,7 @@ effort: medium
 omitClaudeMd: true
 ---
 
-<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.agent_judges -->
 
 ## When to dispatch this agent
 

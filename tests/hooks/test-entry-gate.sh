@@ -90,11 +90,13 @@ fixture
 # 1. a tree with no record change is quiet - the guard must not fire on correct work
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "no record change is quiet"
 
+# Asserts MODAL_ENTRY_DRIFT_CHECKED.findings_compared.
 # 2. a comment and a re-wrap change no words, so they owe nothing
 edit "<p>Where two powers" "<p><!-- probe -->Where  two powers"
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "a comment and a re-wrap owe nothing"
 cp "$BAK" "$PAGE"
 
+# Asserts MODAL_ENTRY_DRIFT_CHECKED.push_refuses.
 # 3. reworded findings owe checks, and the refusal names them with the command that answers each
 edit "a short way apart." "a short distance apart."
 out="$( cd "$ROOT" && "$GATE" 2>&1 )"; ok $? 1 "an owed unit with no answer refuses"
@@ -108,6 +110,7 @@ ok "$r" 0 "the refusal names the unit and its bundle command"
 ( cd "$ROOT" && RECORD_CHECKS_OK=x "$GATE" >/dev/null 2>&1 ); ok $? 1 "a bare RECORD_CHECKS_OK is refused"
 ( cd "$ROOT" && ENTRY_DRIFT_OK=x "$GATE" >/dev/null 2>&1 ); ok $? 1 "a bare ENTRY_DRIFT_OK is refused"
 
+# Asserts MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep.
 # 6. ENTRY_DRIFT_OK discharges the entry-drift units only: the quote-check units still refuse
 ( cd "$ROOT" && ENTRY_DRIFT_OK="a probe moved no finding" "$GATE" >/dev/null 2>&1 ); ok $? 1 "ENTRY_DRIFT_OK leaves the other units owed"
 
@@ -128,6 +131,7 @@ fixture
 # case 3's reword, the state case 4 answers
 edit "a short way apart." "a short distance apart."
 
+# Asserts MODAL_ENTRY_DRIFT_CHECKED.push_refuses.
 # 4. answered at this content: quiet; the words move again: the answer is stale and it refuses again
 answer_all
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "answered units ship"

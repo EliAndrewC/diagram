@@ -9,23 +9,19 @@ use crate::log::{self, HandIn};
 // and refs already read as waiting, so a poll with nothing waiting walks no history.
 #[must_use]
 pub fn waiting_on(common: &Path) -> Vec<HandIn> {
-    let pool = crate::log::pool(common);
-    let all = log::hand_ins(&pool);
-    if all.is_empty() {
-        return all;
-    }
-    // a hand-in is kept by a done ref or a task branch; a read that failed counts as none kept
-    let refs = l7r_lane::task_refs::commits(common).unwrap_or_default();
+    // the Stop's own reading, which keeps the hand-ins folded and parses only the lane's lines that its rules read: the wait asks this
+    // at every poll, and both logs parsed whole took over 200 MB each time
+    let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     // `origin/main` is not asked yet: a hand-in it holds reads as waiting here, and is dropped below
-    let lane = log::read(common);
-    let waiting = l7r_lane::lane_log::waiting_unasked(&all, &refs, &lane);
+    let waiting = r.waiting();
     if waiting.is_empty() {
-        return waiting;
+        return Vec::new();
     }
-    let on_main = log::landed_on(common, "origin/main", &waiting, &lane);
+    let on_main = log::landed_on(common, "origin/main", waiting, r.lane());
     waiting
-        .into_iter()
+        .iter()
         .filter(|h| !on_main.contains(&h.commit))
+        .cloned()
         .collect()
 }
 

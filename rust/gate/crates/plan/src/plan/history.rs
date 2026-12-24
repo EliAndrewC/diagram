@@ -195,11 +195,8 @@ impl History {
     }
 
     fn git(&self, args: &[&str]) -> String {
-        let done = Command::new("git")
-            .arg("-C")
-            .arg(self.dir())
-            .args(args)
-            .output();
+        let done =
+            l7r_base::spawn::output(Command::new("git").arg("-C").arg(self.dir()).args(args));
         done.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default()
     }

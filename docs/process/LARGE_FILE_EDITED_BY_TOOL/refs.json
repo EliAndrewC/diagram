@@ -1,0 +1,342 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-1.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock -->"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/audits/citation-trials/523-T05.md",
+    "docs/process/claims-index.json",
+    "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/worktrees/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
+    "docs/records/review-ledger/2026-12-109.md",
+    "rust/gate/crates/pages/src/research_claims.rs",
+    "rust/gate/crates/pages/src/research_claims/moving.rs",
+    "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
+    "rust/gate/crates/pages/src/research_claims/tests.rs",
+    "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+    "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
+    "tests/hooks/test-claims-file-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "specs/376-research-group-fixed-costs/request.md"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "specs/463-develop-branch-layout/migration.md"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "451 T453"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "463 T92"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "463 T104"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "463 T105"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "463 T141"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "467 T03"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "475 T05"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "509 T41"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "523 T05"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "523 T77"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "523 T99"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
+      "name": "rust/gate/crates/pages/src/research_claims/moving.rs"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
+      "name": "rust/gate/crates/pages/src/research_claims/tests.rs"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
+      "name": "523 T77"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "Makefile",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "Makefile",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
+    },
+    {
+      "file": "docs/process/worktrees/part-1.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "tests/hooks/test-claims-file-hooks.sh",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "tests/hooks/test-claims-file-hooks.sh",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    }
+  ]
+}

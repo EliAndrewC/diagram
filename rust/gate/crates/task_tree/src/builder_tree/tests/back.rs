@@ -3,19 +3,18 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::{common_of, layout_world, pool_of, words};
 use crate::builder_tree::back::{turned_back, waiting};
 use crate::builder_tree::{log_in, pool, run, Env};
-use crate::world::staged;
+use crate::told::{staged, Told};
 
 const KEPT: &str = "refs/l7r/keep/9001-T01-light";
 
 // A world whose light task T01 holds light1 with a document and code changed, one of its edits committed there, then turned back.
-fn back(tag: &str) -> (TempDir, PathBuf, Env, l7r_gate_core::Reply) {
+fn back(tag: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
     let (dir, root) = layout_world(tag);
     let p = pool(&root).unwrap();
     put(
@@ -112,7 +111,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     let (dir, root, e, _) = back("pool-back-conflict");
     let kept = git(&root, &["rev-parse", KEPT]);
     // the apply's door fails outright: no tree handed out, the cold one freed again
-    put(&dir, "apply.sh.fail", &kept);
+    dir.refuse(&kept);
     let no = take(&root, &e);
     assert_eq!(no.code, 2, "{}", no.stderr);
     assert!(
@@ -127,7 +126,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     assert!(pool_of(&root)
         .iter()
         .all(l7r_base::builder_pool::Tree::free));
-    std::fs::remove_file(dir.join("apply.sh.fail")).unwrap();
+    dir.refuse("");
     // the same new file landed meanwhile: in conflict, left unmerged
     commit(&root, "rust/new.rs", "fn other() {}\n");
     let pick = git(&root, &["rev-parse", "HEAD"]);

@@ -47,6 +47,8 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
+    // the tree made cold ran no guard wrapper of the clone's (`world`): none is built in it
+    assert!(!dir.join("repo/.worktrees/b1.guard-built").exists());
     // the take that passed the check cleared the record
     assert!(!l7r_lane::clone_refused::path(&common).exists());
     // no staging to read

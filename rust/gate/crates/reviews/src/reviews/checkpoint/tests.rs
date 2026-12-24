@@ -61,6 +61,7 @@ fn the_process_readers_answer_as_their_own_on_a_tree_with_no_feature() {
     assert_eq!(super::cli(&["status".to_owned(), "bad".to_owned()]).code, 2);
 }
 
+// Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn the_switch_suspends_and_resumes_with_a_reason() {
     let r = bare("switch");
@@ -97,6 +98,7 @@ fn the_switch_suspends_and_resumes_with_a_reason() {
     assert_eq!(thrown["who"], json!("T Tester"));
 }
 
+// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
 #[test]
 fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
     let r = bare("state");
@@ -186,6 +188,7 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
 // Not every line of the log is an event of the session. A `Phase` line, or a background run's `BgEnd`, inside an idle stretch leaves the
 // stretch whole: 2940 s between the two tool calls, 1740 s of it idle. Read as an event it would split the stretch in two and leave
 // 540 s of idle time.
+// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
 #[test]
 fn a_phase_or_a_bgend_line_never_splits_an_idle_stretch() {
     let r = bare("idle-aside");
@@ -238,7 +241,7 @@ fn events_log(root: &Path, feature: &str) -> Vec<(f64, Value)> {
     super::events(root, feature)
 }
 
-// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
+// Asserts SESSION_STEPS_BACK_HOURLY.tick_held.
 #[test]
 fn the_hold_names_what_the_checkpoint_owes() {
     let r = bare("hold");
@@ -260,7 +263,7 @@ fn the_hold_names_what_the_checkpoint_owes() {
 }
 
 // The units the last checkpoint owed hold until each is answered or dispatched. A test of its own because its holds together are slow.
-// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
+// Asserts SESSION_STEPS_BACK_HOURLY.tick_held.
 #[test]
 fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_dispatched() {
     let r = bare("hold-units");
@@ -298,7 +301,7 @@ fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_d
 // A verdict is written at the engine key, which covers every pool sheet, so any one sheet's edit moves it. A PASS or NEEDS-WORK at an
 // older key still answers while its own sheet's drawing and notes hash as the review read them (`content_key`); with a moved sheet, or
 // no hash recorded, it does not.
-// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
+// Asserts SESSION_STEPS_BACK_HOURLY.tick_held.
 #[test]
 fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
     let r = bare("hold-carried");
@@ -329,6 +332,7 @@ fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
     assert!(at("PASS", "").starts_with(held));
 }
 
+// Asserts SESSION_STEPS_BACK_HOURLY.opened_past_hour.
 #[test]
 fn past_the_hour_a_gate_or_a_dispatch_is_refused_until_the_step_back() {
     let r = bare("due");
@@ -358,6 +362,7 @@ fn past_the_hour_a_gate_or_a_dispatch_is_refused_until_the_step_back() {
 // An off switch answers "not due" before the feature's start is read, since that read is slow and every Agent call would pay for it.
 // The stub counts the asks for the feature's reopening, which only the start makes. A dispatch is still admitted (its mark written), as
 // when not due.
+// Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn an_off_switch_answers_not_due_without_reading_the_start() {
     let r = bare("due-off");
@@ -379,7 +384,7 @@ fn an_off_switch_answers_not_due_without_reading_the_start() {
 
 // An off switch holds nothing before the feature's start is read: every hand-in's tick asks the hold, and the walk of the feature's
 // commits that finds the start has taken over five minutes. The stub counts the asks for the reopening, which only the start makes.
-// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
+// Asserts SESSION_STEPS_BACK_HOURLY.tick_held.
 #[test]
 fn an_off_switch_holds_nothing_without_reading_the_start() {
     let r = bare("hold-off");
@@ -397,6 +402,7 @@ fn an_off_switch_holds_nothing_without_reading_the_start() {
     assert_eq!(asked.get(), 1);
 }
 
+// Asserts SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour.
 #[test]
 fn the_hour_opens_once_and_its_ruling_closes_it() {
     let r = bare("open");
@@ -506,6 +512,7 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
 
 // A switch missing from a tree of this project is said, not read as on in silence: "the feature's hour is up" alone would hide that the
 // tree's layout has moved the switch from the path this build reads.
+// Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
     let r = bare("due-moved");
@@ -545,6 +552,7 @@ fn built_as(root: &Path, name: &str, said: &str) -> Rooted {
 
 // The judged tree's own build is asked: with the switch not at the path this build reads, the tree's own gate says the step-back is
 // suspended and no dispatch is refused. One that says it runs, or a tree with no build, keeps the refusal.
+// Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
     let r = bare("due-own-build");
@@ -566,6 +574,7 @@ fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
 
 // A tree may have built only `l7r-gate-reviews` for this verb, so that program is asked where the tree has no `l7r-gate`, and before an
 // older one.
+// Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn the_judged_trees_reviews_program_is_asked() {
     let r = bare("due-own-program");
@@ -579,6 +588,7 @@ fn the_judged_trees_reviews_program_is_asked() {
 }
 
 // This build is never asked as the tree's own: it would read the same missing path again.
+// Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn this_build_is_not_asked_as_the_trees_own() {
     let r = bare("due-own-self");

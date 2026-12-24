@@ -23,6 +23,8 @@ fn form_rows(root: &std::path::Path, base: &str, uid: &str) -> Vec<(String, Stri
 }
 
 // A block new on the drawing page that carries a GUESS or UNRESEARCHED item owes each reader's form check, through the triage.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
 #[test]
 fn a_new_labeled_item_on_a_drawing_page_owes_its_readers_form_check_triaged_first() {
     let root = record("modals-labeled-new");
@@ -70,6 +72,7 @@ fn a_new_labeled_item_on_a_drawing_page_owes_its_readers_form_check_triaged_firs
 
 // An ATTESTED item, an item the pop-up's Guesses references, and a tag added to words standing on the page owe no form check; with
 // no item owed, the fingerprint is the form's own.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
 #[test]
 fn attested_referenced_and_mere_tagging_owe_nothing() {
     let root = record("modals-labeled-none");
@@ -110,6 +113,7 @@ fn attested_referenced_and_mere_tagging_owe_nothing() {
 
 // A relabel to a guess label rewrites its block (its prose carries the label word) and owes; a pop-up whose own text moved owes its
 // form check once, for its own text.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
 #[test]
 fn a_relabel_owes_and_a_moved_text_owes_its_form_check_once() {
     let root = record("modals-labeled-relabel");

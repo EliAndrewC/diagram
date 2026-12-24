@@ -2,6 +2,7 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 
 // Only a TERM, and only one to a process that leads its own group, is passed on to the group.
+// Asserts LANE_STOPPED_BY_COMMAND.term_ends_group.
 #[test]
 fn only_a_term_to_a_group_leader_reaches_the_group() {
     assert!(super::whole(15, 4242, 4242));
@@ -25,6 +26,7 @@ fn ended(pid: &str) -> bool {
 // A plain `kill <pid>` of a runner ends its child too. This test runs itself again as a runner would stand: the leader of its own
 // group, as `setsid` starts it, with the TERM caught and a child running in its group as `make land` does. The TERM is sent to that
 // pid alone.
+// Asserts LANE_STOPPED_BY_COMMAND.term_ends_group.
 #[test]
 fn a_term_to_the_runner_alone_ends_its_group() {
     use std::os::unix::process::CommandExt as _;

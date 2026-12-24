@@ -24,15 +24,9 @@ fn ahead(tag: &str) -> (World, String) {
 }
 
 fn holds(w: &World, a: &str, b: &str) -> bool {
-    l7r_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&w.root)
-            .args(["merge-base", "--is-ancestor", a, b]),
-    )
-    .unwrap()
-    .status
-    .success()
+    crate::held::asked(&w.root, &["merge-base", "--is-ancestor", a, b])
+        .status
+        .success()
 }
 
 #[test]

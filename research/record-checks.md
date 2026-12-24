@@ -56,6 +56,8 @@ owed, and no feature of this type closes until it reports nothing missing.
 
 ## When a section a modal was written FROM moves (GM 2026-09-12, feature 234)
 
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer -->
 The operative rule - what the push owes and how each pair is answered - is
 [`docs/guidance/maps/modals/page-moved.md`](../docs/guidance/maps/modals/page-moved.md). `record-format` and
 `quote-check` are NOT that check: neither opens a modal.

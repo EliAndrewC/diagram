@@ -1,7 +1,12 @@
 {
   "label": "UNMEASURED",
+  "summary": "A process decision grown to involve too many settings, options or aspects of the system is split into several",
   "values": [],
   "triggers": [{"kind": "event", "case": "the first case that arises: a decision proposed for a split"}],
   "enforcement": {"none": "no procedure yet (FR-015)"},
-  "self_assessment": {"none": "no procedure yet (FR-015)"}
+  "self_assessment": [{"kind": "tool", "what": "the retired idents that name a successor, the plans that name this decision, and the cards with the most rules, listed by the commands in a run's commands.txt"}],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs", "why": "the check of every ident's form, citations and lists, none of it particular to a split; the tests that assert a rule here name it"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/", "why": "the same check's formats, bundles and listings, none asserting how a split is recorded (the view test prints `retired` as it stands)"}
+  ]
 }

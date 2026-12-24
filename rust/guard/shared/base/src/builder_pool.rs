@@ -11,15 +11,19 @@
 //
 // A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`).
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{json, Value};
+
+use crate::kept_text::{kept, Last};
 
 // The registry's file, in the git common directory.
 pub const FILE: &str = "builder-pool.json";
 // The builder count that the pool's cap is built on where the clone records none (the cap is this plus [`SPARE`]). A GUESS: the
 // most builders that had been run at once when it was set, each tree's cache taking about 9 GB.
-// PROCESS: `MEASURED_MAX_BUILDERS`
+// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count
 pub const CAP: usize = 4;
 
 // The trees past the builder count, where the clone records no `tree-spare` (`l7r_lane::tiers::TREE_SPARE`): room for two repairs
@@ -33,6 +37,7 @@ pub const SPARE: usize = 3;
 // The pool's cap: the builder count `recorded` in the clone (`make builders-set`; else [`CAP`]) plus the `spare` trees it records
 // (else [`SPARE`]). The caller reads both records (`l7r_lane::tiers::builders_at`, `tree_spare_at`). No environment variable moves it:
 // one shell's exported count would stand over the recorded one for every program it starts.
+// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count
 #[must_use]
 pub fn cap(recorded: Option<usize>, spare: Option<usize>) -> usize {
     recorded.unwrap_or(CAP) + spare.unwrap_or(SPARE)
@@ -94,7 +99,7 @@ pub fn pages_nth(n: usize) -> String {
 pub const LIGHT_NAME: &str = "light";
 // The light builders at once where the clone records no `builders-light`. A GUESS: more than one was wanted, and two is the least
 // that is. At 0 no task is light, and every handout, count and line is as if there were no such set.
-// PROCESS: GUESS
+// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 pub const LIGHT: usize = 2;
 
 // Whether the tree at `path` is a light builder's, by its directory's name: `light<N>`, or `<clone>-light<N>` beside an old clone
@@ -235,13 +240,23 @@ pub fn holding(common: &Path, feature: &str, task: &str) -> Option<PathBuf> {
     read(common).into_iter().find(holds).map(|t| t.tree)
 }
 
+thread_local! {
+    // The registry's last text and its parse ([`crate::kept_text`]): each reading of a clone's layout asks the registry.
+    static LAST: Last<Value> = const { RefCell::new(None) };
+}
+
+// The registry's file parsed; null where there is none or it does not parse.
+fn registry(common: &Path) -> Arc<Value> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    LAST.with(|last| kept(last, text, |t| serde_json::from_str(t).ok()))
+        .unwrap_or_default()
+}
+
 // The registry whole, the tools' trees in their places.
 #[must_use]
 pub fn read_all(common: &Path) -> Vec<Tree> {
-    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
-    let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     let text_of = |v: &Value| v.as_str().unwrap_or_default().to_owned();
-    value["trees"]
+    registry(common)["trees"]
         .as_array()
         .map(|a| {
             a.iter()
@@ -282,9 +297,10 @@ pub fn base_ref(feature: &str, tasks: &[String]) -> String {
 
 // The registry's entries as written.
 fn entries(common: &Path) -> Vec<Value> {
-    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
-    let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
-    value["trees"].as_array().cloned().unwrap_or_default()
+    registry(common)["trees"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
 }
 
 // The entry `e` is the tree `tree`'s.
@@ -448,6 +464,25 @@ pub fn cache(root: &Path, tree: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Catches a registry parsed again for the text it was just parsed from, and a kept one that answers for a changed, a broken or a
+    // missing file.
+    #[test]
+    fn the_registry_is_parsed_once_for_each_text_it_holds() {
+        let t = crate::tempdir::TempDir::new("pool-kept");
+        let put = |text: &str| std::fs::write(t.path().join(FILE), text).unwrap();
+        let named = || -> Vec<PathBuf> { read_all(t.path()).into_iter().map(|t| t.tree).collect() };
+        put(r#"{"trees": [{"tree": "/b1"}]}"#);
+        assert!(Arc::ptr_eq(&registry(t.path()), &registry(t.path())));
+        assert_eq!(named(), [PathBuf::from("/b1")]);
+        put(r#"{"trees": [{"tree": "/b2"}]}"#);
+        assert_eq!(named(), [PathBuf::from("/b2")]);
+        assert_eq!(entries(t.path()).len(), 1);
+        put("{");
+        assert!(named().is_empty());
+        std::fs::remove_file(t.path().join(FILE)).unwrap();
+        assert!(named().is_empty() && entries(t.path()).is_empty());
+    }
 
     // A light tree is known by its name alone, held or free, and is a builder's tree, no tool's.
     #[test]
@@ -747,6 +782,7 @@ mod tests {
     }
 
     // The cap is the builder count plus the spare trees, each the recorded one else its default.
+    // Asserts MEASURED_MAX_BUILDERS.cap_follows_count.
     #[test]
     fn the_cap_is_the_recorded_count_and_spare_trees_else_the_defaults() {
         assert_eq!(cap(Some(2), None), 2 + SPARE);

@@ -1,4 +1,4 @@
-// PROCESS: `MECHANISM_ARRIVES_WITH_AUDIT`
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT
 //
 // The audit register: a mechanism that costs a session time or tokens is recorded with the reason for it, the measurement behind it and
 // what would show that it is a bad idea, so that it can be judged again later. There is one Markdown file per entry under
@@ -120,6 +120,7 @@ fn days(date: &str) -> Option<i64> {
     Some(era * 146_097 + day_of_era - 719_468)
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole
 // What is wrong with an entry's form: each a line, empty when it is well formed.
 fn problems(entry: &Entry) -> Vec<String> {
     let mut out = Vec::new();
@@ -211,6 +212,7 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
         .collect()
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
 // The refusal: each malformed entry, then the entry to write (for a measurement too, whose lines point at this skeleton), then each item
 // with no entry, with the file adding it, and each measurement. The items come after the skeleton because the landing's first pass shows
 // only a long refusal's first three lines and its last, and the lane finds the change to blame by a path named there.
@@ -269,6 +271,7 @@ fn today() -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed
 // `make audits`: every entry, the overdue first (most overdue first), then by the day each falls due.
 fn list(entries: &[Entry], today: &str, backfill: &[Item]) -> String {
     let now = days(today).unwrap_or_default();
@@ -335,6 +338,7 @@ fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usiz
     }
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone
 // The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`).
 fn base(root: &Path) -> String {
     let base = l7r_gate_core::delta_base::of(root);

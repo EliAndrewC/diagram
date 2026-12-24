@@ -17,7 +17,7 @@ type Env<'a> = &'a [(&'a str, &'a str)];
 fn world(
     name: &str,
 ) -> (
-    l7r_base::tempdir::TempDir,
+    l7r_gate_task_tree::told::Told,
     impl Fn(&[&str], &str, Env<'_>) -> crate::Reply,
     impl Fn() -> String,
 ) {

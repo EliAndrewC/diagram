@@ -559,7 +559,7 @@ fn outside_a_repository_nothing_is_said() {
 #[test]
 fn a_review_armed_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&d);
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&d);
     ledger(&tree, "");
     agent("building-review", "go", &tree);
     assert_eq!(armed(&clone), "building-review");
@@ -573,7 +573,7 @@ fn a_review_armed_in_a_linked_worktree_is_the_clones() {
 #[test]
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
-    let (checkout, coord) = l7r_base::testkit::linked_worktree(&d);
+    let (checkout, coord) = l7r_base::testkit::held_linked_worktree(&d);
     let entry = l7r_base::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),

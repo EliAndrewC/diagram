@@ -2,25 +2,36 @@
 // stub to one would be refused by quick's run of the check. Past review-tier `builder` a builder writes no plan section and the
 // stub would never be filled, so the filing writes none there; at `builder` it does.
 
+use std::path::Path;
+
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{landed, quick_repo, words};
+use crate::held::one_check;
 use crate::tests::{at_tier, env_of};
 
 // A plan.md held at its size, as `check md-size` holds a baselined file to its row: quick's stand-in fails once it grows.
-const HELD: &str = "quick:\n\t@sh held.sh\n\t@touch stamped # state write green-local quick\n";
-const HELD_SH: &str = "grep -q 'red finding' specs/9001-x/tasks.md && echo red && exit 1\n[ \"$(wc -c < specs/9001-x/plan.md)\" -le \"$(cat row)\" ] && exit 0\necho 'md-size: specs/9001-x/plan.md is past the bytes its baseline row records'\nexit 1\n";
+fn held(at: &Path, row: usize) -> (i32, String) {
+    let read = |file: &str| std::fs::read_to_string(at.join("specs/9001-x").join(file)).unwrap();
+    if read("tasks.md").contains("red finding") {
+        return (1, "red\n".to_owned());
+    }
+    if read("plan.md").len() <= row {
+        return (0, String::new());
+    }
+    let past = "md-size: specs/9001-x/plan.md is past the bytes its baseline row records\n";
+    (1, past.to_owned())
+}
 
 #[test]
 fn a_filing_past_the_builder_s_review_tier_writes_no_plan_stub_so_a_plan_at_its_row_takes_it() {
     let (_dir, root) = quick_repo("task-add-md-size");
-    put(&root, "Makefile", HELD);
-    put(&root, "held.sh", HELD_SH);
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     // a plan.md with no finished task's section
     let plan = "# Plan\n\n## Notes\n";
+    let row = plan.len();
+    one_check("held", move |at| held(at, row));
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", plan);
-    put(&root, "row", &plan.len().to_string());
     landed(&root);
     let add = |title: &str| super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&[]));
     at_tier(&root, "develop-to-main");

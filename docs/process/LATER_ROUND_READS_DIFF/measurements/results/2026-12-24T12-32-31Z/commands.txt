@@ -1,0 +1,8 @@
+# 2026-12-24T12:32Z, 523 T07; the log begins 2026-11-24
+make guard-log GUARD=review-round > L
+awk '{print $4}' L | sort | uniq -c | sort -rn    # counts.tsv, the rules
+grep review-round-ok L    # 21, each reason read: counts.tsv, the escapes
+git log develop --format='%ct %s' | awk -v n=50 '$2 ~ /^[0-9][0-9][0-9]$/ && $3 ~ /^T[0-9]+:$/ && !(($2 $3) in s) {s[$2 $3]=1; t=$1; if (++c==n) exit} END {print t, c}'    # the last 50 landed tasks: since 2026-12-24T07:01:07Z
+grep -c '^2026-12-24.*review-round-ok' L    # 0
+git log develop --since=2026-11-24 --format='%s' | grep -oE '^[0-9]{3} T[0-9]+:' | sort -u | wc -l    # 3042 tasks over the log's span
+git ls-files specs | grep -E '^specs/[^/]+/' | grep -vE '\.(md|json|txt|py|html|csv)$' | sed 's/.*\.//' | sort | uniq -c    # files no snapshot holds: 362 jsonl, 129 log, 90 sh, 24 tsv, 33 others

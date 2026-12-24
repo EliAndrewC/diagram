@@ -1,0 +1,262 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "citation": "<!-- PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "citation": "<!-- PROCESS: NO_LOCAL_BRANCHES.escape_with_reason -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "citation": "<!-- PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "citation": "<!-- PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout -->"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "citation": "// PROCESS: `NO_LOCAL_BRANCHES`"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout"
+    }
+  ],
+  "named_by": [
+    "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
+    "docs/process/audits/citation-trials/523-T11.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/feature-work/part-3.md",
+    "docs/process/worktrees/part-4.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+    "docs/records/review-ledger/2026-12-112.md",
+    "docs/records/review-ledger/2026-12-114.md",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+    "tests/hooks/test-no-branch-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "170 T02"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "461 T132"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "463 T157"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "464 T35"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "464 T61"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "464 T125"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "481 T06"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "481 T16"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "523 T11"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "524 T09"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/history.md",
+      "name": "524 T10"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/ident.json",
+      "name": "tests/hooks/test-no-branch-hooks.sh"
+    },
+    {
+      "file": "docs/process/NO_LOCAL_BRANCHES/measurements/results/2026-12-24T13-05-46Z/commands.txt",
+      "name": "464 T125"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "NO_LOCAL_BRANCHES.escape_with_reason"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "tests/hooks/test-no-branch-hooks.sh",
+      "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
+    }
+  ]
+}

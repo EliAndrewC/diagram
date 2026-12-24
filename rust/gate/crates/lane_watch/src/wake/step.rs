@@ -109,15 +109,25 @@ impl Waiter {
                 lines.extend(outside);
                 return Ok(Some(lines));
             }
+            // The lock and the hold are asked once a poll, for every branch below. The hand-ins waiting are read ahead of the log,
+            // and only for the branches that ask them (no runner, and no hold or one gone stale): their reading parses the log too,
+            // so its memory is given back before the log's own rows are held.
+            let alive = (w.alive)();
+            let held = crate::hold::standing(w.common).filter(|_| !alive);
+            let fresh =
+                |h: &l7r_lane::lane_hold::Hold| h.age_s((w.now)()).is_some_and(|s| s < w.hold_s);
+            let waiting = w
+                .waiting
+                .filter(|_| !alive && !held.as_ref().is_some_and(fresh))
+                .map(|asked| asked());
+            l7r_base::arena::settle();
             // a batch too long without its fix-up is said whether the runner lives or not. `full` keeps the correctness tier's
             // lines, which the tier's freeze is read from
             let full = log::read(w.common);
             let all = lane_only(&full);
             // A runner that stopped on an error while this wait ran is said as the wait's own line and never written, since the
             // log already holds the stop. Its own `owed` line may have been shown at a prompt, which moves the same mark, and
-            // that line's `stopped` field counts as telling the death, so without this nothing more would come. The lock is asked
-            // once a poll, for every branch below.
-            let alive = (w.alive)();
+            // that line's `stopped` field counts as telling the death, so without this nothing more would come.
             if !alive {
                 if let Some(why) = error_stops(&all).get(self.stops_before) {
                     return Ok(Some(vec![stop_line(why)]));
@@ -142,28 +152,24 @@ impl Waiter {
                     continue;
                 }
                 None
-            } else if let Some(h) = crate::hold::standing(w.common) {
+            } else if let Some(h) = &held {
                 // With the lane held, having no runner is the hold's doing, so neither a batch left open nor the hand-ins queued
                 // under it are said as a death. `make lane` and the prompt name the hold, and its release starts the runner,
-                // whose lines wake this wait. Only a hold gone stale over waiting work is said, once ([`held_stale`]). The log
-                // and the hand-ins are read only past that bound
-                if h.age_s((w.now)()).is_none_or(|s| s >= w.hold_s) {
-                    let lane = lane_only(&log::read(w.common));
-                    let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
-                    if let Some(line) = held_stale(&lane, &h, (w.now)(), w.hold_s, &waiting) {
-                        owe(
-                            w.common,
-                            &json!({"why": HOLD, "held_since": h.utc, "line": line}),
-                        )?;
-                        continue;
-                    }
+                // whose lines wake this wait. Only a hold gone stale over waiting work is said, once ([`held_stale`])
+                let waiting = waiting.as_deref().unwrap_or_default();
+                if let Some(line) = held_stale(&all, h, (w.now)(), w.hold_s, waiting) {
+                    owe(
+                        w.common,
+                        &json!({"why": HOLD, "held_since": h.utc, "line": line}),
+                    )?;
+                    continue;
                 }
                 None
             } else {
                 dead(&all)
                     .map(|b| (json!({"batch": b.id}), dead_line(&all, &b)))
                     .or_else(|| {
-                        let hs = unserved(&all, &(w.waiting?)());
+                        let hs = unserved(&all, waiting.as_deref()?);
                         let shas: Vec<&str> = hs.iter().map(|h| h.commit.as_str()).collect();
                         (!hs.is_empty())
                             .then(|| (json!({"unserved": shas}), unserved_line(&all, &hs)))

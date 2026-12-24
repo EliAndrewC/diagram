@@ -93,7 +93,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("tool-yield") => tool_yield::cli(rest, root, &home()),
         Some("turn-time") => turn_time::cli(rest),
         // a pass's spent tokens, its transcripts folded by message id
-        Some("spent") => spent::cli(rest),
+        Some("spent") => spent::cli(rest, &home().join(".claude/projects")),
         // a transcript's task prompt, read past the frame a workflow puts around it
         Some("prompt-head") => prompt_head::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand

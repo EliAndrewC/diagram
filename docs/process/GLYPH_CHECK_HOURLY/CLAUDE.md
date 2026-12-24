@@ -18,10 +18,7 @@ A `glyph-check` unit is owed on its occasion (`REVIEW_OWED_ON_OCCASION`). **When
   dispatch the units, now due, and push again once each is answered. For a case genuinely exempt, such as a drawing change another
   task declared: `REVIEW_GATE_OK="<reason>"` on the push, `REVIEW_OWED_ON_OCCASION.escape_skips_refusal`'s.
 - `other_checks_unheld`: no other review check waits for the hour.
-- `checkpoint_holds_tick`: at the feature's hourly checkpoint, due after 3,600 s of work on the feature (the GM's figure), `make tick`
-  holds until each review unit owed then is dispatched, answered or no longer owed, and the hour's step-back is ruled. Instead:
-  dispatch each owed unit, run `make step-back`, and tick once the round arbiter's ruling is recorded. No escape. Suspended while `docs/settings/step-back.json`
-  reads `off`: the units then come due as the rules above say.
+- The feature's hourly checkpoint, which holds `make tick`, is `SESSION_STEPS_BACK_HOURLY`'s.
 
 **Before it is due**:
 

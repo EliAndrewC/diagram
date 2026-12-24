@@ -1,0 +1,326 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "docs/guidance/engine/test-cost.md",
+      "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone -->"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/readers.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/trace.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/test-cost.md",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/audits/citation-trials/522-T66.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+    "docs/records/review-ledger/2026-12-108.md",
+    "rust/guard/src/suite_tools/deps.rs",
+    "rust/guard/src/suite_tools/deps/own.rs",
+    "rust/guard/src/suite_tools/deps/own/readers.rs",
+    "rust/guard/src/suite_tools/deps/own/tests.rs",
+    "rust/guard/src/suite_tools/deps/tests.rs",
+    "rust/guard/src/suite_tools/trace.rs",
+    "rust/guard/src/suite_tools/trace/tests.rs",
+    "tests/hooks/hookrun.sh",
+    "tests/hooks/test-parts.2.sh",
+    "tests/hooks/test-parts.3.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "docs/process/process-decisions/part-6.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "specs/501-lane-builder-followups-8/archive/plan-done/025-T60-T60.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "383 T28"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "451 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "451 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "461 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "464 T74"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "464 T79"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "467 T49"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "477 T84"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "477 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "499 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "501 T60"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "522 T66"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "523 T57"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "523 T76"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard/src/suite_tools/deps.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard/src/suite_tools/deps/own/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard/src/suite_tools/deps/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard/src/suite_tools/trace.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard/src/suite_tools/trace/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+      "name": "tests/hooks"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "Makefile",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "Makefile",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "Makefile",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "docs/guidance/engine/test-cost.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/readers.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/own/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derived_from_code"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/deps/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/trace.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/trace/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/trace/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    }
+  ]
+}

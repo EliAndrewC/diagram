@@ -37,10 +37,9 @@ fn a_tree_git_cannot_name_is_passed_over_and_said() {
 // A clone whose git fails hands out no tree and says why; read at a directory the test names.
 #[test]
 fn a_clone_whose_git_fails_reads_as_switches_unread() {
-    let dir = crate::tests::repo("pool-env-git-fails");
-    let root = crate::tests::root_of(&dir);
-    std::fs::write(common_of(&root).join("config"), "[[[bad\n").unwrap();
-    let e = crate::builder_tree::Env::at(&root);
+    let dir = crate::told::repo("pool-env-git-fails");
+    dir.failing("fatal: bad config line 1 in file .git/config");
+    let e = crate::builder_tree::Env::at(dir.path());
     let unread = e.knobs.starts_with("the clone's switches cannot be read: ")
         && e.knobs.contains("bad config");
     assert!(unread, "{}", e.knobs);

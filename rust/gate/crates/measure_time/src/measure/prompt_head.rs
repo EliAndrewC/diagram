@@ -37,7 +37,7 @@ pub fn cli(args: &[String]) -> Reply {
 
 // The texts of a transcript's user messages, in order; none where it cannot be read. They are read lazily, since the task stands near the
 // start of a file that can be long.
-fn said(path: &Path) -> impl Iterator<Item = String> {
+pub(super) fn said(path: &Path) -> impl Iterator<Item = String> {
     let file = std::fs::File::open(path).ok();
     file.into_iter()
         .flat_map(|f| {

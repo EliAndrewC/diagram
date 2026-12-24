@@ -16,6 +16,7 @@
 #                                                                        <out-dir>, with every other suite's of it at this tree's key
 #                                                                        (477 T128, T137; exit 2: none, 3: a suite named unjudged)
 #
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # WHY THIS EXISTS: `hooks-test` ran its 21 suites one after another - 94 s, against 17 s for the
 # entire 2,286-test Python suite, which pytest runs in parallel. When a shared helper changes, the
 # derived dependency set is still 19-20 suites (`guardlog.sh` calls `hookmatch.py`), so the
@@ -29,6 +30,7 @@
 # where another fails is still recorded green, exactly as the serial version did.
 set -uo pipefail
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # THE SHARD FORM (feature 451 T20, plan D17): a suite `test-<name>.sh` may be split into `test-<name>.<k>.sh` (k all digits) beside
 # nothing else of that name; each shard is a job of its own, so one long suite no longer holds every run's wall time:
 # l7r-gate.sh 38.3 s and entry-gate.sh 34.0 s of a 40.8 s full run, measured 2026-11-20 (HOOKS_ALL=1 make hooks-test, its "ran" line).
@@ -74,6 +76,7 @@ bound_failed() { # <gitdir>
   ls "$dir" | grep -E '^[0-9]{8}T[0-9.]+Z-.+\.log$' | sort | head -n "-$keep" | while IFS= read -r f; do rm -f "$dir/$f"; done
   return 0
 }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content
 # THE STAMPS ARE A SET, KEYED BY CONTENT (feature 451 T304): a suite's stamp `hooks-test/<guard>` held ONE key in the COMMON git directory,
 # so a tree's green run replaced the key another tree's content had gone green at, and trees run in turn reran each other's suites (60
 # of 63 stamps rewritten within an hour with three builders live, 2026-11-26). It is now one line a kept key, newest first - `<key>` or,
@@ -86,6 +89,7 @@ stamp_key() { # <gitdir> <guard> <key> [<shard>...]: the key first with its shar
   line=$key; [ "$#" -eq 0 ] || line="$key $*"
   mkdir -p "${f%/*}" && { printf '%s\n' "$line"; if [ -f "$f" ]; then cat "$f"; echo; fi; } | awk -v k="$key" -v n="$(stamp_keep)" 'NF && (NR == 1 || $1 != k) && ++c <= n' > "$f.$$.part" && mv -f "$f.$$.part" "$f" && rm -f "$f.jobs"   # the one shard list before T304
 }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
 # THE CORRECTNESS TIER'S OWN GREENS (477 T84): from check-1595 (2026-12-07 10:54Z) the tier held test-l7r-guard.sh "unchanged since
 # it last went green" on a key a pool tree's run had stamped, while every tier run of that key since check-1591 had been red (477 T73),
 # so a red seen only in the tier stayed hidden. A green run by the tier's `make hooks-test` (HOOKS_OWN, which tells this script by

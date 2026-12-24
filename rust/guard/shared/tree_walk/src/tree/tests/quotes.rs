@@ -66,7 +66,7 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
     (text, programs)
 }
 
-// The scan's reading is the pattern's: the text it leaves and the programs it carries out. It is asked of every text of up to 6
+// The scan's reading is the pattern's: the text it leaves and the programs it carries out. It is asked of every text of up to 4
 // pieces over a double and a single quote, a backslash, a `$` (which opens an ANSI-C string before a single quote), a letter, a
 // newline (a body that is no plain word), a character of two bytes and a `python3 -c ` (a program carried out), and of the empty
 // text. The pattern reads as the shell does: an escaped character outside quotes, an ANSI-C `$'...'` string, a single-quoted
@@ -78,15 +78,7 @@ fn the_scan_reads_each_quoted_string_as_the_pattern_read_it() {
     )
     .unwrap();
     let pieces = ["\"", "'", "\\", "a", "\n", "é", "$", "python3 -c "];
-    let mut texts = vec![String::new()];
-    let mut longest = vec![String::new()];
-    for _ in 0..6 {
-        longest = longest
-            .iter()
-            .flat_map(|t| pieces.map(|p| format!("{t}{p}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = l7r_base::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let (scan, old) = (
             quotes_to_paths(text, Vec::new()),

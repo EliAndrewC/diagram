@@ -272,7 +272,7 @@ pub fn clone_of(common: &Path) -> PathBuf {
 }
 
 thread_local! {
-    // The record's last text and its entries ([`knobs::kept`]).
+    // The record's last text and its entries ([`l7r_base::kept_text`]).
     static RECORD: knobs::Last = const { RefCell::new(None) };
 }
 
@@ -286,7 +286,7 @@ fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     let Ok(body) = std::fs::read_to_string(&path) else {
         return Ok(Arc::default());
     };
-    let entries = RECORD.with(|last| knobs::kept(last, body, knobs::rows));
+    let entries = RECORD.with(|last| l7r_base::kept_text::kept(last, body, knobs::rows));
     entries.ok_or_else(|| {
         format!(
             "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
@@ -499,6 +499,7 @@ pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
 // The builder count (`make builders-set N= REASON=`) recorded in the clone holding `at`, any tree of it: its value, the knob's
 // default where the record has none. None where `at` is in no git tree or the record does not read, and each reader then keeps
 // its own default (`builder_auto::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
+// PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 #[must_use]
 pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
@@ -508,6 +509,7 @@ pub fn builders_at(at: &Path) -> Option<usize> {
 // The light builders at once ([`BUILDERS_LIGHT`]) in the clone whose git common directory is `common`; its default,
 // `builder_pool::LIGHT`, where the record does not read. The sampler's stepped count does not lower it: a light builder compiles
 // nothing, which is what the sampler steps the Rust count for.
+// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 #[must_use]
 pub fn lights(common: &Path) -> usize {
     count(common, BUILDERS_LIGHT, l7r_base::builder_pool::LIGHT)

@@ -4,6 +4,9 @@ pub mod task_add;
 pub mod task_tag;
 pub mod task_withdraw;
 
+#[cfg(test)]
+mod held;
+
 use l7r_gate_core::Reply;
 #[cfg(test)]
 use l7r_gate_task_base::testkit as tests;

@@ -40,13 +40,18 @@ const AGAIN: std::time::Duration = std::time::Duration::from_secs(600);
 // How many errors a line names before "+k more".
 // PROCESS: GUESS
 const NAMED: usize = 3;
-// The words by which a compiler says it was stopped or starved.
-const PASSING: [&str; 5] = [
+// The words by which a program of the build says it was stopped or starved: cargo, rustc and its library in the first five; the linker, a
+// program rustc starts and reports only as `linking with `cc` failed: exit status: 1`, in the rest - LLVM's or gcc's own `<program>: out
+// of memory`, the GNU linker's `memory exhausted`, and `ld terminated with signal 6` from the gcc driver that ran it (main r708).
+const PASSING: [&str; 8] = [
     "signal: ",
     "No space left on device",
     "annot allocate memory",
     "memory allocation of",
     "couldn't create a temp dir",
+    ": out of memory",
+    "memory exhausted",
+    " terminated with signal ",
 ];
 
 // A failed build as its log tells it.

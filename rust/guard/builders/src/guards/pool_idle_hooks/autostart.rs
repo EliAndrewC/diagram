@@ -29,6 +29,7 @@ use std::process::{Command, Stdio};
 
 use serde_json::Value;
 
+use super::starting::{Clock, REAL};
 use super::{common_of, own_tree};
 use l7r_base::builder_pool;
 use l7r_base::state::field;
@@ -82,13 +83,13 @@ const STANDBY_POLL: std::time::Duration = std::time::Duration::from_millis(100);
 // ran would be found running by its restart and gone by the time the lane rule looked, and the Stop would be held for want of one.
 // Standing by also keeps this entry's `--watchdog-start` in `/proc`, which the lane rule counts as a watchdog being started
 // (`starting.rs`).
-pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(wait.max(0.0));
+pub(super) fn stand_by(common: &Path, wait: f64, clock: Clock) -> bool {
+    let until = (clock.now)() + std::time::Duration::from_secs_f64(wait.max(0.0));
     while lane_wake::lock_held(common, lane_wake::WATCHDOG_LOCK) {
-        if std::time::Instant::now() >= until {
+        if (clock.now)() >= until {
             return false;
         }
-        std::thread::sleep(STANDBY_POLL);
+        (clock.pause)(STANDBY_POLL);
     }
     watchdog::lines(common)
         .last()
@@ -146,6 +147,15 @@ fn restarted(input: &Value) -> Option<String> {
 // reads this session's transcript) and its exit answered ([`answer`]); exit 0 otherwise.
 #[must_use]
 pub fn cli(stdin: &str) -> Reply {
+    cli_by(stdin, REAL, &|gate| gate.output())
+}
+
+// [`cli`] by the `clock` it waits on and what runs the gate.
+pub(super) fn cli_by(
+    stdin: &str,
+    clock: Clock,
+    run: &dyn Fn(&mut Command) -> std::io::Result<std::process::Output>,
+) -> Reply {
     let input: Value = serde_json::from_str(stdin).unwrap_or_default();
     let runner = lane_wake::agent::headless_here();
     // the restart is said before any watchdog is started: this exit starts the turn whose end starts one
@@ -156,7 +166,7 @@ pub fn cli(stdin: &str) -> Reply {
         return answer(None, "");
     };
     // the stall watchdog's stand-in wakes no one, so it counts as none running: the watchdog started below takes its lock over
-    if watchdog::attended(&common_of(&tree)) && !stand_by(&common_of(&tree), standby_s()) {
+    if watchdog::attended(&common_of(&tree)) && !stand_by(&common_of(&tree), standby_s(), clock) {
         return answer(None, "");
     }
     let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
@@ -171,7 +181,8 @@ pub fn cli(stdin: &str) -> Reply {
     let gate = l7r_base::env::opt(GATE_VAR)
         .map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
     let run = || {
-        Command::new(&gate)
+        let mut asked = Command::new(&gate);
+        asked
             .args(["lane", "watchdog"])
             .current_dir(&tree)
             // develop's shared tools, no build: from 3:52 PM ET on 2026-12-23 each turn's start stood in line for a compile of the
@@ -180,15 +191,15 @@ pub fn cli(stdin: &str) -> Reply {
             .env("L7R_GATE_STALE_OK", "1")
             .env("CLAUDE_CODE_SESSION_ID", field(&input, "session_id"))
             .stdin(Stdio::null())
-            .stderr(Stdio::null())
-            .output()
+            .stderr(Stdio::null());
+        run(&mut asked)
     };
     let mut out = run();
     for _ in 0..RESTARTS {
         if !out.as_ref().is_ok_and(|o| killed(o.status.code())) {
             break;
         }
-        std::thread::sleep(RESTART_WAIT);
+        (clock.pause)(RESTART_WAIT);
         out = run();
     }
     out.map_or_else(
@@ -198,4 +209,4 @@ pub fn cli(stdin: &str) -> Reply {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

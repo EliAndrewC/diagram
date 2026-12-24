@@ -165,6 +165,7 @@ fn git_and_files_read_as_text_mode_read_them() {
     assert_eq!(py_path_parts("/a/./b//c/"), ["a", "b", "c"]);
 }
 
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
 #[test]
 fn a_feature_and_its_logs_are_found() {
     let d = repo("measure-events-logs");
@@ -257,6 +258,7 @@ fn events_load_deduplicated_and_in_time_order() {
 
 // A `BgEnd` and a `Phase` line are set aside and come back in time order, the one outside the window left out. Two `Phase` lines of one
 // session and second are both kept, where the stream's key would make them one, and a line read twice is kept once.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn the_new_line_kinds_are_set_aside_from_the_stream() {
     let d = crate::checks::scratch("measure-events-aside");
@@ -314,6 +316,7 @@ fn the_turn_lines_come_from_every_features_log() {
 // A tree at `<checkout>/.worktrees/<role>` has a `.git` file in place of a directory, naming `<checkout>/.git/worktrees/<id>`, whose
 // `commondir` leads to the checkout's `.git`. From such a tree the checkout's log is read, once; a root that is no tree's top reads
 // nothing.
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
 #[test]
 fn a_new_layout_tree_reads_the_checkout_s_log() {
     let d = repo("measure-events-layout");

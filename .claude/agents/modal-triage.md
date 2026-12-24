@@ -7,7 +7,8 @@ tools: Read, Grep
 omitClaudeMd: true
 ---
 
-<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form -->
 
 ## What this check is for
 

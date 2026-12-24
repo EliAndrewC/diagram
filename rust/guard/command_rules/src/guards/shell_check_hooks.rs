@@ -8,11 +8,13 @@
 // - it carries a co-author address that is not ours;
 // - it pipes a `git merge`, `cherry-pick` or `revert` into `head`, `tail` or `grep`, which can hide the CONFLICT lines (`conflict.rs`);
 // - a quoted heredoc's body in it holds `$$(`, for which Claude Code asks a permission no one answers (`prompt.rs`);
-// - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`).
+// - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`);
+// - it searches the whole container, as `find /` does, or stops such a search by a name it does not run under (`disk_walk.rs`).
 //
 // `SHELL_CHECK_OK` with a reason is the escape.
 
 mod conflict;
+mod disk_walk;
 mod prompt;
 mod sed_address;
 
@@ -466,6 +468,7 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
         .map(|bad| ("cut-conflict", bad))
         .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
         .or_else(|| sed_address::empty_address(cmd).map(|bad| ("sed-address", bad)))
+        .or_else(|| disk_walk::whole_disk(cmd, base).map(|bad| ("whole-disk", bad)))
 }
 
 fn refusal(rule: &str, message: &str) -> String {
@@ -474,8 +477,8 @@ fn refusal(rule: &str, message: &str) -> String {
     )
 }
 
-// A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. None of the rules can
-// fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
+// A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. No rule but `whole-disk`
+// can fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
 fn plain_words(cmd: &str) -> bool {
     const RESERVED: [&str; 16] = [
         "if", "then", "elif", "else", "fi", "for", "while", "until", "do", "done", "case", "esac",
@@ -511,16 +514,18 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
         }
         Escape::None => {}
     }
-    if plain_words(cmd) {
-        return Vec::new();
-    }
     let given = field(&event.input, "cwd");
     let base = if given.is_empty() {
         here
     } else {
         PathBuf::from(given)
     };
-    let Some((rule, message)) = verdict(cmd, &base) else {
+    let found = if plain_words(cmd) {
+        disk_walk::whole_disk(cmd, &base).map(|bad| ("whole-disk", bad))
+    } else {
+        verdict(cmd, &base)
+    };
+    let Some((rule, message)) = found else {
         return Vec::new();
     };
     // Rewritten only when that can be done exactly and the result passes every rule.
@@ -539,7 +544,10 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     fire("blocked", &shown, rule);
     // These messages are whole as they stand: each names its own fix or escape, so the wrapper of the other rules would only add words. For
     // a heredoc-prompt its escape would be wrong too: a comment or a variable in the command is itself what raises the prompt.
-    if matches!(rule, "cut-conflict" | "heredoc-prompt" | "sed-address") {
+    if matches!(
+        rule,
+        "cut-conflict" | "heredoc-prompt" | "sed-address" | "whole-disk"
+    ) {
         return vec![Answer::Refuse(message)];
     }
     vec![Answer::Refuse(refusal(rule, &message))]

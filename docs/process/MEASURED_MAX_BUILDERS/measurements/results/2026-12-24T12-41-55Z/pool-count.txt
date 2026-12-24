@@ -1,0 +1,26 @@
+Which minutes block (never add one kind to another):
+- the work waits on it: a deferred take's wait (its task's)
+- not measured whether the work waits: the hours at each count, and a tree held past its hand-in
+
+takes 2026-12-23T00:00:00Z..2026-12-24T12:42:33Z: 413
+takes with the trees already held at or past the count the handout read: 340 (82%)
+  SCHED_OK        181 of its 198
+  ordinary        112 of its 163
+  no brief         33 of its 38
+  repair/fix-up    11 of its 11
+  measurement       3 of its 3
+  by the count read: {5: 42, 6: 57, 7: 56, 9: 180, 12: 3, 15: 2}
+a tree held past its hand-in (done line to release): 3718 hand-ins, max 95 s, over 60 s: 1
+trees held, time-weighted, by the count in force (the count the last pool line read):
+  count  hours   actual  under the rule
+      5    3.8   10.05    5.12
+      6    7.3    7.84    7.28
+      7    5.3   12.16    7.05
+      8    0.2   13.42    8.00
+      9   18.0   11.97    9.16
+     10    0.1   14.00   10.00
+     12    1.6   18.53   10.74
+     15    0.3   15.59   11.65
+     16    0.0   13.00   11.00
+  all         actual 11.30, under the rule 8.16
+deferred takes: 477, wait median 867.0 min, mean 797.5 min, max 1649 min; never started by the window end: 0

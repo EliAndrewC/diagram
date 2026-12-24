@@ -32,6 +32,17 @@ list, so none is used twice: `make download-add` takes the next one under a lock
 - It judges the list, not how it was written: an entry added by hand at the end, whole and rightly numbered, passes. No source
   explains why the command itself is not required there.
 
+## `both_links`
+
+The GM fetches each entry by hand, from a browser that may open a page the container could not. An address that is wrong or dead,
+with nothing beside it, leaves them hunting for the work; with the search beside it, it costs one more click.
+
+- `make download-add` looks for the two lines and a web address in each. It cannot tell whether the search finds the one work, or is
+  a Google search at all: that is the session's to see to.
+- The push does not look for the links, so an entry added to the list by hand without them passes there.
+- An entry older than the rule is not brought to it: the GM had worked through that part of the list, and asked for the form from
+  then on.
+
 ## `marks_ingested_first`
 
 A sync replaces the whole file, so a mark not yet recorded in the canonical list would be gone. The command compares the copy's

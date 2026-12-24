@@ -327,6 +327,9 @@ fn the_facts_are_read_from_the_clone() {
 
 // The count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
 // tree of the clone, and no environment variable is over it (511 T23: 15 builders ran past a recorded 6 on one shell's export).
+// Asserts MEASURED_MAX_BUILDERS.count_recorded.
+// Asserts MEASURED_MAX_BUILDERS.filled_to_count.
+// Asserts MEASURED_MAX_BUILDERS.cap_follows_count.
 #[test]
 fn the_counts_are_the_record_s_whatever_the_environment_says() {
     for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {

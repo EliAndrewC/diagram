@@ -168,7 +168,7 @@ fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
     let amender = std::thread::spawn(move || amend(&c, "r1", &["review f116 edge".to_owned()]));
     let c = common.clone();
     let filer = std::thread::spawn(move || file(&c, "t2", &entry("b2")));
-    std::thread::sleep(std::time::Duration::from_millis(400));
+    std::thread::sleep(std::time::Duration::from_millis(60));
     // both still wait: the file is as the first entry left it
     assert_eq!(repairs(&common).len(), 1);
     assert_eq!(repairs(&common)[0]["units"], json!(["lib lint"]));

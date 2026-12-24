@@ -426,6 +426,7 @@ fn a_row_that_needs_what_the_tree_does_not_hold_is_not_run_and_a_skip_is_honored
     assert!(holds(&root, "delta:unknown-check"));
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.selftest_first.
 #[test]
 fn a_passed_self_test_is_kept_until_its_code_changes_and_a_failure_never_is() {
     let root = tree();

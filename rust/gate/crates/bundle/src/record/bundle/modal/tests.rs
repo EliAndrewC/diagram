@@ -380,6 +380,7 @@ fn the_order_and_the_triage_hold_a_bundle() {
 }
 
 // The triage holds a bundle without a reason.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
 #[test]
 fn the_triage_holds_a_bundle_without_a_reason() {
     let fresh = scratch("modal-triage-held");

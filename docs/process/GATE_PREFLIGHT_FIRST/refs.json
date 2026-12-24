@@ -77,7 +77,11 @@
   "named_by": [
     "Makefile",
     "docs/generated/make-targets.html",
+    "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/why.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/conversion-sites.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",

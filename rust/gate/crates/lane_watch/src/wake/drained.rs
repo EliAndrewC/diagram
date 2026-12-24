@@ -34,11 +34,14 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
     let held = l7r_base::builder_pool::read(common)
         .iter()
         .any(|t| !t.free());
+    // the log is read only past the held trees, since builders are at work through most polls
+    if held {
+        return None;
+    }
     let lane = super::lane_only(&crate::log::read(common));
-    if held
-        || crate::log::batches(&lane)
-            .iter()
-            .any(crate::log::Batch::open)
+    if crate::log::batches(&lane)
+        .iter()
+        .any(crate::log::Batch::open)
     {
         return None;
     }

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T20:17:08+00:00",
+ "final_url": "https://web.archive.org/web/20260209121132id_/https://rekihaku.repo.nii.ac.jp/record/1250/files/kenkyuhokoku_113_07.pdf",
+ "first": "75/7564481ebd40/20261223T201705Z",
+ "gm_copies": [],
+ "keys": [
+  "kojima-2004-tabi-to-shohi"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "75/7564481ebd40/20261223T201705Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "e54414cc0b3d8060a232674d13d0287b179a8a04f2fcb53f1d2b3d470322f29a",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/1250/files/kenkyuhokoku_113_07.pdf"
+}

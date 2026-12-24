@@ -4,5 +4,6 @@
  "variants": [
   "Tenjin",
   "Tenjin shrine"
- ]
+ ],
+ "cased": true
 }
