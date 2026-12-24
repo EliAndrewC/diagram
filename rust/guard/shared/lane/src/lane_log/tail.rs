@@ -14,8 +14,8 @@
 //
 // A hand-in's `built_on`, the commits its base held, is kept beside the rows and not in them ([`Built`]): those lists were 27 of the pool's
 // log's 33 MB, each `done` line naming most of the commits the one before it named (2026-12-24). [`super::lines_of`] puts it back in the
-// objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`]. A list
-// may stand in a file of its own beside the pool's log instead ([`super::built`]), kept the same way.
+// objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`]. The pool's log
+// carries no such list since ([`super::built`]): only its older lines do.
 //
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
