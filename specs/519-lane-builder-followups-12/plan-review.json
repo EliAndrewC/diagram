@@ -1376,6 +1376,15 @@
     "format": "/diagram/.git/l7r-close-out/519-T90-format2.md",
     "triage": "/diagram/.git/l7r-close-out/519-T90-triage1/reply.md"
    }
+  },
+  "T92": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T08:12:35Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T92-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
   }
  }
 }

@@ -6,8 +6,9 @@ The GM's copy of the download list is written only by its sync, and a session ad
   asks for: `DOWNLOAD_COPY_OK="<the GM's words>"` in the shell command.
 - `list_appended`: a session adds a source only the GM can fetch to the canonical list, `research/to-download/` (its `part-NNN.md`
   files), with `make download-add FILE=<draft.md>`, which numbers the entry and appends it at the end. The push refuses a list
-  that, against `origin/main`'s, lost, moved or inserted an entry, used a number twice or has an entry without its mark lines. No
-  escape: add the entry with `make download-add`, or put back what was moved or taken out.
+  that, against `origin/main`'s, lost, moved or inserted an entry, used a number twice, has an entry without its mark lines, or gave
+  a new entry a number that is not numeric or not above the highest on main. No escape: add the entry with `make download-add`,
+  or put back what was moved or taken out.
 - `marks_ingested_first`: `make downloads-sync` refuses while the copy holds anything not yet ingested, naming the entries. No
   escape: `make downloads-ingest`, then sync.
 - `list_committed_first`: `make downloads-sync` refuses while the canonical list has uncommitted changes. No escape: commit the

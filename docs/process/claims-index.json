@@ -4069,6 +4069,120 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "Makefile::download-add#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "d117d3b4c5e111dd",
+  "note": "appends to the canonical list under the next number",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::downloads-sync#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes",
+  "code": "8e8f84353cb63250",
+  "note": "the one command that writes the copy",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::downloads-sync#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first",
+  "code": "8e8f84353cb63250",
+  "note": "refused while anything is not ingested",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "Makefile::guard-edit#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
@@ -5233,6 +5347,44 @@
   "triage": "touched",
   "verdict": "DRIFTED"
  },
+ "docs/guidance/research/research-doctrine.md::The research doctrine, as the GM ruled it#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "83e5cb9ef36c9612",
+  "note": "appended at the end through make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine/part-1.md::Every cited source is archived, privately (feature 309, GM 2026-10-02)#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -5344,6 +5496,120 @@
   "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "819e304f36bd638e",
+  "note": "row 30 states the append rule and its push check",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "819e304f36bd638e",
+  "note": "row 31 forbids writing the copy",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#DOWNLOAD_COPY_MARKED_BY_GM@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first -->",
+  "code": "819e304f36bd638e",
+  "note": "row 31 states the sync's refusal",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -5380,6 +5646,158 @@
   },
   "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "1d1aa6ce490fb343",
+  "note": "appended with make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "1d1aa6ce490fb343",
+  "note": "copy written only by make downloads-sync",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-record-rules/part-2.md::A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "d707adc4dc327556",
+  "note": "appended at the end, never inserted",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-record-rules/part-2.md::A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "d707adc4dc327556",
+  "note": "copy written only by make downloads-sync",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
  },
  "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md::(file)#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
@@ -10264,6 +10682,44 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "e75f75d3a52162da",
+  "note": "the push runs the append-only check, no escape",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/cohort/src/push.rs::CHECKS#FEATURE_CLOSES_WITH_REPORT": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
@@ -10399,6 +10855,196 @@
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/add.rs::append#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "68886652d98c2b18",
+  "note": "new entries go at the end",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/check.rs::problems#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "7210dc71e57df82a",
+  "note": "refuses each case the card lists",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/ingest.rs::sync#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes",
+  "code": "30e96a829ffffb06",
+  "note": "writes the canonical list over the copy",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/ingest.rs::sync#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first",
+  "code": "30e96a829ffffb06",
+  "note": "refuses a copy whose fingerprint is not the import's, last sync's or last ingest's",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/ingest.rs::sync#DOWNLOAD_COPY_MARKED_BY_GM@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first",
+  "code": "30e96a829ffffb06",
+  "note": "why.md says the refusal \"covers the list's own folder alone, the one thing the sync copies\", but the code's git status and ls-files take two paths, CANON and parts::LEGACY, and it also refuses where no part is tracked; the old decision is silent on this; fix: claim - in why.md `list_committed_first` replace that sentence with \"It covers the list's folder and the list's legacy path (parts::LEGACY), and refuses too where neither is tracked\", from the code's two git calls and its comment \"or no part tracked at all\"; effect: none",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/land_carry/src/carry/union.rs::tasks_union#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
@@ -40522,6 +41168,44 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/download_copy_hooks.rs::(file)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes",
+  "code": "75cdc6f052dd7c6d",
+  "note": "SHAPES knows only `>`/`>>`, tee, `sed -i` with -i first, one-file cp/mv/install and Python's write_text, write_bytes and open, so truncate, `dd of=`, `sed -E -i`, `perl -pi`, `>|`, rm, rsync, a two-file cp and a redirect after a cd pass, as why.md itself admits; decided: \"is written only by `make downloads-sync`\"; fix: code; effect: a wrong write passes, by any of those shell forms aimed at the GM's copy, and can lose his marks or be ingested as his edit; reopens: the GM has sessions clear or patch his copy with rm, truncate or perl as routine, unquoted, and wants those forms let through while redirects and sed -i stay refused",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told",
@@ -44704,6 +45388,82 @@
   },
   "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "5cf92f2ec1b73910",
+  "note": "appended with make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "5cf92f2ec1b73910",
+  "note": "\"never the GM's copy\"",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
