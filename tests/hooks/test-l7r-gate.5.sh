@@ -109,7 +109,7 @@ release
 
 # 4. every slot held: it waits, and takes the first freed; its wait is a slot-wait line, code 0
 fresh; hold slot-0 slot-1
-( sleep 0.6; kill "$HELD_slot_1" ) &
+( sleep 3; kill "$HELD_slot_1" ) &
 gate x > /dev/null
 is "all held: the freed slot taken (the lane never)" "mark=1 small-0:free slot-0:held slot-1:held" "$(last "$CALLS")"
 has "all held: the wait written as slot-wait, code 0" "slot-wait:" "$(last "$PHASES")"
@@ -310,7 +310,7 @@ cases
 is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"l7r_guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 fresh; hold small-0 slot-0 slot-1
-( sleep 0.6; kill "$HELD_slot_0" ) &
+( sleep 3; kill "$HELD_slot_0" ) &
 cases
 is "guard cases, every slot held: waited, the freed one taken" "mark=1 small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
 release
@@ -365,7 +365,7 @@ is "coordinator build: ahead let go once it held a slot" free "$(ahead_free)"
 release
 # (c) another tree's build finds `ahead` held: it takes no free wide slot until `ahead` has gone, and its wait is booked
 fresh; hold ahead
-( sleep 0.6; kill "$HELD_ahead" ) &
+( sleep 3; kill "$HELD_ahead" ) &
 gate x > /dev/null
 is "another tree's build behind a waiter ahead: built once it had gone" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "another tree's build behind a waiter ahead: its wait a slot-wait line" "slot-wait:" "$(last "$PHASES")"
@@ -386,7 +386,7 @@ fresh; rm -f "$TMP/looked"
 bash -c 'exec 9<> "$1" && flock -s 9 && : > "$2" && exec sleep 60' _ "$SLOTS/ahead" "$TMP/looked" &
 look=$!
 for _ in $(seq 100); do [ -e "$TMP/looked" ] && break; sleep 0.05; done
-( sleep 0.6; kill "$look" ) &
+( sleep 3; kill "$look" ) &
 gate x > /dev/null
 is "another tree's build beside a look at ahead: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 is "another tree's build beside a look at ahead: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
@@ -782,7 +782,7 @@ later "$C/rust/gate/src/main.rs"; hold token-3 token-4 token-5 token-6 token-7; 
 L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
 is "express: the long builds' tokens held: the lane's own taken" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
 case $(last "$PHASES") in *slot-wait*) is "express: the lane's token: no wait" none waited ;; *) is "express: the lane's token: no wait" 1 1 ;; esac
-( sleep 0.6; kill "$HELD_token_7" ) &
+( sleep 3; kill "$HELD_token_7" ) &
 later "$C/rust/guard/lib.rs"
 L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
 has "express: a wide build never takes it: it waits" "slot-wait:" "$(last "$PHASES")"
@@ -793,7 +793,7 @@ aged
 L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
 is "express: the limit lowered to 8: the lane's own still" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
 case $(last "$PHASES") in *slot-wait*) is "express: the limit lowered: no wait" none waited ;; *) is "express: the limit lowered: no wait" 1 1 ;; esac
-( sleep 0.6; kill "$HELD_token_3" ) &
+( sleep 3; kill "$HELD_token_3" ) &
 later "$C/rust/guard/lib.rs"
 L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
 has "express: the limit lowered: a wide build waits for the common one" "slot-wait:" "$(last "$PHASES")"

@@ -11,6 +11,10 @@
     },
     {
       "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -40,6 +44,10 @@
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ],
   "named_by": [
@@ -56,12 +64,18 @@
     "scripts/hooks/l7r-hook",
     "scripts/hooks/l7r-kept.sh",
     "scripts/hooks/lib/tool-refresh.sh",
-    "tests/hooks/test-l7r-hook.sh"
+    "scripts/hooks/lib/tool-source.sh",
+    "tests/hooks/test-l7r-hook.sh",
+    "tests/hooks/test-one-build.sh"
   ],
   "names": [
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
       "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
+      "name": "tests/hooks/test-one-build.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -85,7 +99,15 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "477 T72"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "503 T42"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -94,6 +116,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "tests/hooks/test-one-build.sh"
     }
   ],
   "rules": [
@@ -104,6 +130,10 @@
     {
       "file": "scripts/container/setup-dev-env.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "scripts/gates/l7r-gate.sh",
@@ -140,6 +170,14 @@
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-one-build.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ]
 }

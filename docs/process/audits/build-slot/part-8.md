@@ -134,3 +134,13 @@ one, no gain to the critical build.
 Price: a critical build that comes meanwhile grows by one place fewer until then. Back-out, for every build that waits after it:
 `echo off > ~/.cache/l7r-build-slots/lend-idle`; a number there is the seconds. Falsifier: over a day with it in the trees' tools,
 promotion's `slot-wait` minutes above the day before's, or a critical build left on one place for many minutes again, as check-3636 was.
+
+## One copy for every tree
+
+Adopted 2026-12-24, by hand on the GM's expedited route. The check tree runs a kept build since the same day ([part-7.md](part-7.md)). Every other tree that is no builder's runs `develop`'s kept tools
+and compiles none, whatever code it stands at: the coordinator's (46 builds, 246 minutes, in 36 hours), the lane's, reviews', page sessions' and
+the main checkout. That takes the place of "What runs now" and "The coordinator's tree" above. With no kept build a call waits for the
+refresh, and with none after it is refused. The refresh runs `develop`'s kept scripts, whichever tree's call starts it.
+
+Price: until `develop` takes a move, its older reader runs over newer records; one line says so where git can tell. Falsifier: a record misread
+that way and acted on, or `make tool-builds` still naming builds in those trees.

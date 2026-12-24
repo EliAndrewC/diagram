@@ -122,7 +122,7 @@ got="$(guard "$B") $(built)"; is "a tree's guard is then the refresh's" "l7r-gua
 
 again; mv "$B/scripts/hooks/lib/tool-store.sh" "$TMP/aside"
 timeout 30 bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > "$TMP/refresh" 2>&1
-is "its library missing: the refresh fails and says so, never loops" "1 1 " "$? $(grep -c "is missing, so it is kept off" "$TMP/refresh") $(built)"
+is "its library missing: the refresh ends and says so, never loops, develop not stamped failed for it" "1 1  no" "$? $(grep -c "a library beside it is missing" "$TMP/refresh") $(built) $([ -e "$TMP/tools/failed" ] && echo yes || echo no)"
 mv "$TMP/aside" "$B/scripts/hooks/lib/tool-store.sh"
 
 # 5. a build under way is waited for, not built beside; where it fails, the waiting call builds and says its own error
