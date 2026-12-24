@@ -80,6 +80,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -88,6 +89,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+    "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
     "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
     "docs/records/review-ledger/2026-12-48.md",
     "rust/gate/crates/ci/src/ci/features.rs",
@@ -279,6 +281,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
       "file": "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",

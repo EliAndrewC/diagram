@@ -24,6 +24,7 @@ use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate log guard <guard> <event> <detail> <sid> [rule] [context] (the hook input on stdin)\n";
 
+// PROCESS: GUARD_FIRINGS_LOGGED.act_logged
 // One entry into `dir`: exit 0 when it is written, 1 when it is not, 2 for a usage error. Each argument is read from its bytes
 // as Python's `surrogateescape` reads them; an input that does not parse as JSON is `{}`; the context is its JSON, else the
 // text itself, else none.

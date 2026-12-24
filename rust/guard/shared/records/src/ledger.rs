@@ -73,6 +73,7 @@ pub const COLUMNS: [&str; 10] = [
 ];
 // A row dated from this day on must say in its `acted on` whether its finding is disposed or left for the GM (a blank or `-` is
 // read as left open, not refused); the older rows were written before that was asked.
+// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 const RULE_FROM: &str = "2026-10-11";
 
 fn re(pattern: &str) -> Regex {
@@ -115,6 +116,7 @@ pub fn cell<'a>(cells: &'a [String], column: &str) -> &'a str {
 
 // True when a review row's findings are all disposed, false when one is left open - for the GM, by a blank `acted on`, or by
 // `nothing` beside a finding whose verdict is not clean - and none when the words say neither.
+// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 #[must_use]
 pub fn disposed(cells: &[String]) -> Option<bool> {
     let acted = strip(cell(cells, "acted on"));
@@ -236,6 +238,7 @@ pub fn problems(text: &str) -> Vec<String> {
 // Whether every row of `check` among the whole rows after the first `from` (a whole number, "" for 0, a negative one counted from
 // the end) disposes of its findings, and there is at least one: the escalation guard's question of a review it armed. A `from` that
 // is no whole number answers no.
+// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 #[must_use]
 pub fn disposed_since(text: &str, check: &str, from: &str) -> bool {
     let Some(from) = (if from.is_empty() {

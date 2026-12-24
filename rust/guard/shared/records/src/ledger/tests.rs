@@ -84,6 +84,7 @@ fn a_row_short_of_a_cell_is_named_with_what_it_lacks() {
     assert!(got[6].ends_with("('1 s' | 'it\\'s \"quoted\"')"));
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
 #[test]
 fn a_rows_disposition_is_read_from_its_words() {
     let r = |finding: &str, verdict: &str, acted: &str| {
@@ -101,6 +102,7 @@ fn a_rows_disposition_is_read_from_its_words() {
     assert_eq!(r("a bug", "FAIL", "pondered"), None);
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
 #[test]
 fn a_reviews_rows_since_its_dispatch_are_all_disposed_or_not() {
     let fixed = "| 2026-10-12 | settlement-review | s | v | f | judgment | no | fixed | 1 s | 1k in (0k cached) / 1.0k out |";

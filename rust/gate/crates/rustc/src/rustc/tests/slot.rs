@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
+use std::os::unix::fs::OpenOptionsExt as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -15,7 +16,8 @@ use super::{calls, two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::runlock::{Clock, Wall};
 use crate::rustc::slot::{
-    around, around_small, lock_at, take, take_every, Slots, CEILING, COUNT, DIR, MARK, STEP,
+    around, around_small, lock_at, take, take_every, try_lock, Slots, CEILING, COUNT, DIR, MARK,
+    STEP,
 };
 use crate::rustc::{cargo, cargo_in, check, stepped, Told};
 
@@ -242,13 +244,6 @@ fn a_wait_is_said_each_minute_and_past_the_ceiling_the_call_runs_without_a_slot(
 fn no_slots_to_take_is_said_and_the_call_runs() {
     let dir = scratch("slot-broken");
     let mut said = Vec::new();
-    // no `flock` program
-    let no_flock = Slots {
-        flock: "/nonexistent/flock".to_owned(),
-        ..quick(&dir, 1)
-    };
-    let taken = take(&no_flock, "me\n", &mut |l| said.push(l.to_owned()));
-    assert!(taken.hold.is_none());
     // a slot directory that cannot be made
     std::fs::write(dir.join("file"), "").unwrap();
     let no_dir = quick(&dir.join("file/slots"), 1);
@@ -259,12 +254,8 @@ fn no_slots_to_take_is_said_and_the_call_runs() {
     let no_file = quick(&dir.join("dirs"), 1);
     let taken = take(&no_file, "me\n", &mut |l| said.push(l.to_owned()));
     assert!(taken.hold.is_none() && taken.waited.is_none());
-    assert_eq!(said.len(), 3, "{said:?}");
-    let whys = [
-        "cannot run /nonexistent/flock: ",
-        "cannot make ",
-        "cannot open ",
-    ];
+    assert_eq!(said.len(), 2, "{said:?}");
+    let whys = ["cannot make ", "cannot open "];
     for (line, why) in said.iter().zip(whys) {
         assert!(
             line.starts_with(&format!("rust-checks: no build slot to take ({why}"))
@@ -272,6 +263,14 @@ fn no_slots_to_take_is_said_and_the_call_runs() {
             "{line}"
         );
     }
+    // a file that cannot be locked (one opened by its path alone, Linux's `O_PATH`) is neither taken nor held
+    let path_alone = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(0o10_000_000)
+        .open(dir.join("file"))
+        .unwrap();
+    let why = try_lock(&path_alone).unwrap_err();
+    assert!(why.starts_with("cannot lock it: "), "{why}");
 }
 
 #[test]
@@ -398,8 +397,9 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
 }
 
 // A fake cargo that notes, per call, whether the one slot `$SLOT` was free around it: the build (`--no-run`) looks at once, the run
-// waits up to 5 s for it (a slot just let go may read held for a moment, the module's words).
-const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *) w=run; f='-w 5';;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
+// waits up to 5 s for it (a slot just let go may read held for a moment, the module's words), but for a run a test expects to find it
+// held, which looks at once too (`held` beside it).
+const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *) w=run; f='-w 5'; [ ! -f \"$d/held\" ] || f=-n;;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
 
 // A crate's test run holds no build slot, because its binaries compile nothing and a slot held through them would keep a compile
 // waiting. The build is asked under the slot, and the run - its binaries alone, `--tests`, no doctests - without it.
@@ -436,6 +436,7 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     assert_eq!(seen(), ["build held", "run free"]);
     // a run no build preceded (`check`'s test) compiles, so it holds the slot
     std::fs::remove_file(world.target.join("failrun")).unwrap();
+    std::fs::write(world.target.join("held"), "").unwrap();
     assert_eq!(check(&world, "test", &a, false).code, 0);
     let unbuilt = seen();
     assert_eq!(unbuilt, ["run held"]);
@@ -487,7 +488,8 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
     let dir = scratch("slot-every-ceiling");
     let other = lock_at(&quick(&dir, 2), 1, "other\n").unwrap().unwrap();
     let short = Slots {
-        ceiling: Duration::from_secs(1),
+        ceiling: Duration::from_millis(50),
+        clock: Box::new(Stepped::default()),
         ..quick(&dir, 2)
     };
     let mut said = Vec::new();
@@ -562,10 +564,7 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
         .truncate(false)
         .open(dir.join("ahead"))
         .unwrap();
-    assert!(matches!(
-        crate::rustc::slot::try_lock("flock", &ahead),
-        crate::rustc::slot::Try::Got
-    ));
+    assert_eq!(try_lock(&ahead), Ok(true));
     let wide = quick(&dir, 2);
     assert!(!spare(&wide), "no counted slot is free");
     let lane = Slots {
@@ -613,10 +612,7 @@ fn a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept() {
     let wide = quick(&dir, 2);
     // a look's own file kept open, as a forked child's inherited copy keeps it until its exec
     let kept = open();
-    assert!(
-        !crate::rustc::slot::ahead::look("flock", &kept),
-        "none waits"
-    );
+    assert!(!crate::rustc::slot::ahead::look(&kept), "none waits");
     assert!(
         !crate::rustc::slot::ahead::waiting(&wide),
         "a look kept is no waiter"
@@ -627,10 +623,7 @@ fn a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept() {
     let fresh = scratch("slot-ahead-waiter");
     std::fs::create_dir_all(&fresh).unwrap();
     let waiter = std::fs::File::create(fresh.join("ahead")).unwrap();
-    assert!(matches!(
-        crate::rustc::slot::try_lock("flock", &waiter),
-        crate::rustc::slot::Try::Got
-    ));
+    assert_eq!(try_lock(&waiter), Ok(true));
     assert!(
         crate::rustc::slot::ahead::waiting(&quick(&fresh, 2)),
         "a waiter is seen"

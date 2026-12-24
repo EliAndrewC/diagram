@@ -74,61 +74,67 @@ fn with_makefile(tag: &str) -> l7r_base::tempdir::TempDir {
     dir
 }
 
-// `make builder-checks` asks each crate it is given for the tests its change reaches, every test only where coverage follows, and it
-// neither compiles nor tests a crate built on them: the develop-to-main gate does that once for a batch.
-#[test]
-fn builder_checks_runs_the_tests_the_change_reaches() {
-    let tested = |goal: &[&str]| -> Vec<String> {
-        let dir = with_makefile("builder-checks-reaching");
-        let (_, calls) = made(dir.path(), "", goal);
-        calls
-            .into_iter()
-            .filter(|c| c.starts_with("rust test ") || c.starts_with("rust check "))
-            .collect()
-    };
-    let crates = "--crate rust/a --crate rust/b";
-    let reaching = format!("rust test --reaching {crates}");
-    assert_eq!(tested(&["builder-checks"]), [reaching]);
-    let covered = format!("rust test --cover-next {crates}");
-    assert_eq!(tested(&["builder-checks", "BUILDER_COVER=1"]), [covered]);
-}
+// Kept end to end: each runs the real Makefile by `make`, since the order of a recipe's steps and its stop at the first red are what
+// make and the shell do with it, and no value given in their place would show the Makefile wrong.
+mod e2e {
+    use super::{checks, made, with_makefile};
 
-#[test]
-fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_first_red() {
-    let dir = with_makefile("crate-checks-order");
-    let root = dir.path();
-    let crates = "--crate rust/a --crate rust/b";
-    let all = [
-        // a function the batch holds too long is asked of first, with no compile
-        "rust fn-length --held".to_owned(),
-        format!("rust lint --fix {crates}"),
-        // the coverage step behind it runs every test of a crate this one leaves to it
-        format!("rust test --cover-next {crates}"),
-        format!("rust cover {crates}"),
-    ];
-    // every step green: each once, in order
-    assert_eq!(checks(root, ""), (Some(0), all.to_vec()));
-    // a lint or format red the fixes leave: no test or coverage run
-    assert_eq!(checks(root, "lint"), (Some(2), all[..2].to_vec()));
-    // a test red: no coverage build
-    assert_eq!(checks(root, "test"), (Some(2), all[..3].to_vec()));
-    assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
-    // a function still too long: nothing compiled
-    assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));
-}
+    // `make builder-checks` asks each crate it is given for the tests its change reaches, every test only where coverage follows, and it
+    // neither compiles nor tests a crate built on them: the develop-to-main gate does that once for a batch.
+    #[test]
+    fn builder_checks_runs_the_tests_the_change_reaches() {
+        let tested = |goal: &[&str]| -> Vec<String> {
+            let dir = with_makefile("builder-checks-reaching");
+            let (_, calls) = made(dir.path(), "", goal);
+            calls
+                .into_iter()
+                .filter(|c| c.starts_with("rust test ") || c.starts_with("rust check "))
+                .collect()
+        };
+        let crates = "--crate rust/a --crate rust/b";
+        let reaching = format!("rust test --reaching {crates}");
+        assert_eq!(tested(&["builder-checks"]), [reaching]);
+        let covered = format!("rust test --cover-next {crates}");
+        assert_eq!(tested(&["builder-checks", "BUILDER_COVER=1"]), [covered]);
+    }
 
-// `make lint-fix` asks of a function too long too, red where there is one, and runs clippy's machine fixes whatever it says.
-#[test]
-fn lint_fix_asks_of_a_function_too_long_and_fixes_the_rest_all_the_same() {
-    let dir = with_makefile("lint-fix-fn-length");
-    let both = [
-        "rust fn-length --held",
-        "rust lint --fix --crate rust/a --crate rust/b",
-    ]
-    .map(str::to_owned)
-    .to_vec();
-    let asked = |red: &str| made(dir.path(), red, &["lint-fix"]);
-    assert_eq!(asked(""), (Some(0), both.clone()));
-    assert_eq!(asked("fn-length"), (Some(2), both.clone()));
-    assert_eq!(asked("lint"), (Some(2), both));
+    #[test]
+    fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_first_red() {
+        let dir = with_makefile("crate-checks-order");
+        let root = dir.path();
+        let crates = "--crate rust/a --crate rust/b";
+        let all = [
+            // a function the batch holds too long is asked of first, with no compile
+            "rust fn-length --held".to_owned(),
+            format!("rust lint --fix {crates}"),
+            // the coverage step behind it runs every test of a crate this one leaves to it
+            format!("rust test --cover-next {crates}"),
+            format!("rust cover {crates}"),
+        ];
+        // every step green: each once, in order
+        assert_eq!(checks(root, ""), (Some(0), all.to_vec()));
+        // a lint or format red the fixes leave: no test or coverage run
+        assert_eq!(checks(root, "lint"), (Some(2), all[..2].to_vec()));
+        // a test red: no coverage build
+        assert_eq!(checks(root, "test"), (Some(2), all[..3].to_vec()));
+        assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
+        // a function still too long: nothing compiled
+        assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));
+    }
+
+    // `make lint-fix` asks of a function too long too, red where there is one, and runs clippy's machine fixes whatever it says.
+    #[test]
+    fn lint_fix_asks_of_a_function_too_long_and_fixes_the_rest_all_the_same() {
+        let dir = with_makefile("lint-fix-fn-length");
+        let both = [
+            "rust fn-length --held",
+            "rust lint --fix --crate rust/a --crate rust/b",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        let asked = |red: &str| made(dir.path(), red, &["lint-fix"]);
+        assert_eq!(asked(""), (Some(0), both.clone()));
+        assert_eq!(asked("fn-length"), (Some(2), both.clone()));
+        assert_eq!(asked("lint"), (Some(2), both));
+    }
 }

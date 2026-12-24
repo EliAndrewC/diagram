@@ -7,6 +7,8 @@ use super::{
     Entry,
 };
 
+// Asserts GUARD_FIRINGS_LOGGED.audit_fields.
+// Asserts GUARD_FIRINGS_LOGGED.one_file_each.
 #[test]
 fn a_firing_is_one_file_with_todays_fields() {
     let d = crate::tempdir::TempDir::new("guard-log");
@@ -79,6 +81,7 @@ fn a_firing_is_one_file_with_todays_fields() {
 }
 
 // An entry's text, byte for byte that of Python's `json.dumps(indent=2)` with these fields in this order.
+// Asserts GUARD_FIRINGS_LOGGED.audit_fields.
 #[test]
 fn the_shells_entry_is_pythons_text() {
     let d = crate::tempdir::TempDir::new("guard-log-text");
@@ -152,6 +155,7 @@ fn a_byte_utf8_cannot_take_is_written_as_pythons_surrogate() {
 
 // A hang pin runs this test binary again as its child (`passes_in_time`). The child's `quiet()` must not empty the log that its
 // parent's tests are still reading.
+// Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]
 fn a_child_run_of_the_tests_keeps_its_parents_log() {
     const CHILD: &str = "L7R_LOG_QUIET_CHILD";
@@ -175,6 +179,7 @@ fn a_child_run_of_the_tests_keeps_its_parents_log() {
 }
 
 // A test owns its log: the directory it names in its own thread's environment is read before the process's.
+// Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]
 fn a_test_names_its_own_log() {
     super::quiet();
@@ -187,6 +192,7 @@ fn a_test_names_its_own_log() {
 
 // The log a child keeps is a test process's own under this run's temp directory - its parent's, with another pid in its name -
 // and nothing else: a session's real log, a name of another form, a path gone or a file is replaced.
+// Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]
 fn a_child_keeps_only_a_test_processs_log() {
     // this process's own number in the accepted form: another copy of this binary under one TMPDIR never meets these fixtures
@@ -218,6 +224,7 @@ fn a_child_keeps_only_a_test_processs_log() {
 
 // Two entries that one process places in one microsecond must not share a name or a temporary, or one of them is lost. Each is
 // kept, the later one at the next free microsecond, the name's form unchanged.
+// Asserts GUARD_FIRINGS_LOGGED.one_file_each.
 #[test]
 fn two_entries_placed_in_one_microsecond_are_both_kept() {
     let d = crate::tempdir::TempDir::new("guard-log-same-instant");
@@ -237,6 +244,8 @@ fn two_entries_placed_in_one_microsecond_are_both_kept() {
 }
 
 // A firing is recorded in the log the test names, its fields the guard's own.
+// Asserts GUARD_FIRINGS_LOGGED.act_logged.
+// Asserts GUARD_FIRINGS_LOGGED.rule_named.
 #[test]
 fn a_fired_guard_is_one_record_in_the_log() {
     let d = crate::tempdir::TempDir::new("guard-log-fire");

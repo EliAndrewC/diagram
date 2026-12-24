@@ -48,7 +48,7 @@ fn make(w: &World, record: bool, tree: &Path, target: &str, attempt: &Path) -> i
 fn stepped(w: &World, record: bool) {
     let checks: Vec<String> = ["rust-changed", "lint-changed"].map(str::to_owned).to_vec();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let m = |tree: &Path, target: &str, attempt: &Path| make(w, record, tree, target, attempt);
     let tier = Tier {
         common: &w.common,

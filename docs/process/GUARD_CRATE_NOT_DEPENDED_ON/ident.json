@@ -1,7 +1,34 @@
 {
   "label": "CONVENTION",
+  "summary": "No crate but the guard's own depends on the guard, so a hook edit rebuilds the guard's crates alone",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/checks/src/checks/guard_deps.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a hook edit seen to compile a crate outside rust/guard/ while the check passes"
+    },
+    {
+      "kind": "event",
+      "case": "a crate that has to run the guard's own code and cannot take it from a shared crate"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/guard_deps.rs cites it: check guard-deps, a step of make static, refuses a manifest that depends on the guard"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the dependents found, and the check's runs and refusals, counted by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs::a_header_opens_its_section_and_a_comment_stops_outside_a_string",
+      "why": "a corner of the manifest reader: how a header and a comment are read"
+    },
+    {"tests": "rust/gate/crates/checks/src/checks/tests.rs", "why": "the dispatch and the run records of every check, not this one's rule"}
+  ]
 }

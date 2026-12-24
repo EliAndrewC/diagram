@@ -1,7 +1,93 @@
 {
   "label": "CONVENTION",
+  "summary": "Work lands before the GM reviews it, and what waits for him reaches one queue through one door",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/gm_review.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a question found owed escalation-check on main, a ruling that decided what was the GM's with no for_gm, or a feature whose unreviewed row sits behind a ticked box"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/gm_review.rs writes the rows and the box, records the verdicts and the review, and refuses a push with an owed question"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/arbiter/src/arbiter.rs refuses a ruling that hands the GM a decision with no for_gm"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/questions/src/guards/escalation_hooks.rs refuses once a final message that leaves a kept question unnamed"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the rows of every gm-review.jsonl by kind, status and review, and the kept-unnamed rows of make guard-log, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/fixes/tests.rs",
+      "why": "the reading of a landing's task reference, no question for the GM"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "why": "the rulings, their triggers and their fixes, which are ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/",
+      "why": "where a ruling is filed and what its accept closes, and how a fix waits for its landing"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/carry/more.rs",
+      "why": "where a known drift is read from, and the claims gate's other paths"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/carry/tests.rs",
+      "why": "the carry record, its switch and the claims gate's verdict on a push"
+    },
+    {
+      "tests": "rust/gate/crates/cohort/src/push/tests.rs",
+      "why": "the push table's runner and its other rows"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+      "why": "the plan gate and the other rows a filing is held for"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/gm_later/tests.rs",
+      "why": "the reading of a red row's name"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs",
+      "why": "the wording and the width of a listing, and EXPLAIN=1's account of each row"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "why": "the command's usage, a feature's name and path, the errors a broken queue raises, and FEATURE_CLOSES_WITH_REPORT's closing check"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/tick/tests.rs",
+      "why": "the tick's refusals, its archive and its command line"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/tick/tests/",
+      "why": "the tick at a filing, of a late note, of a split file, of a fix and of a procedure task"
+    },
+    {
+      "tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+      "why": "the filter on findings, asks and offers, which is GM_ESCALATIONS_FILTERED's"
+    },
+    {
+      "tests": "rust/guard/shared/records/src/features/tests.rs",
+      "why": "the state rule's other arms and the readers of the spec and the tasks"
+    },
+    {
+      "tests": "tests/hooks/test-escalation-hooks.sh",
+      "why": "the filter on findings, asks and offers, and the owed list, which are other decisions'"
+    }
+  ]
 }

@@ -3348,6 +3348,36 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::_doc-checks#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "d575fdf8ad09164c",
+  "note": "runs check file-scale on the whole tree",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::_quick#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round",
@@ -3473,6 +3503,36 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "Makefile::audit#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "d324a04040f86ec6",
+  "note": "lists each file over the bar that takes the escape, with its reason",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::builder-checks#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only",
@@ -3583,6 +3643,46 @@
    }
   },
   "research": "2005be263f7de767",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::bypass-audit#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered",
+  "code": "c9afe28d543ef8f8",
+  "note": "Enter cancels, and REF_WHY with no terminal is refused",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "Makefile::cache-clean#DISK_SWEPT_BY_AGE": {
@@ -4009,6 +4109,120 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "Makefile::download-add#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "d117d3b4c5e111dd",
+  "note": "appends to the canonical list under the next number",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::downloads-sync#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes",
+  "code": "8e8f84353cb63250",
+  "note": "the one command that writes the copy",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::downloads-sync#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first",
+  "code": "8e8f84353cb63250",
+  "note": "refused while anything is not ingested",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "Makefile::guard-edit#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
@@ -4066,6 +4280,37 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::hooks-test#CONTAINER_MISSING_PROGRAM_SUDO": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test",
+  "code": "fcae3a6efbe51a8e",
+  "note": "runs the user-level self-test where present, and its failure fails the run",
+  "pages": {
+   "CONTAINER_MISSING_PROGRAM_SUDO": {
+    "blocks": [
+     "1ab9751280fbb3fc",
+     "ef680aa8e2c45c37",
+     "468519fd654ac903",
+     "8519e8c3edb74926",
+     "e6a091f956e93e7d",
+     "9c058ddb29b27991",
+     "d2eb9d7e6332e87f",
+     "843023ad6a2a58f7",
+     "4739828768b1ebd5",
+     "c82627a897133df2",
+     "a61b9a71e26ef4dc",
+     "60c58ba3f7a7156f",
+     "c0c7026fee2a5322",
+     "282612b67f3dc794",
+     "c20dfabe51315029",
+     "c9640f90647b9549"
+    ],
+    "ident": "687ffb490a7f2497"
+   }
+  },
+  "research": "533a92ac52228510",
   "verdict": "IN-STEP"
  },
  "Makefile::hooks-test#GUARD_MESSAGE_TERSE": {
@@ -4901,6 +5146,36 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/engine/rust-code.md::A list that repeats the code is derived from it#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->",
+  "code": "dc0e1e917396ed99",
+  "note": "derive, do not split; says no check finds such a list",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/engine/rust-code.md::How the Rust code is written#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->",
@@ -4967,6 +5242,36 @@
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
+ },
+ "docs/guidance/engine/rust-code.md::How the Rust code is written#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->",
+  "code": "74f546dbf5c4f5ec",
+  "note": "names the file length as refused by a check",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings/part-2.md::Design notes and the review gate#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
@@ -5082,6 +5387,44 @@
   "triage": "touched",
   "verdict": "DRIFTED"
  },
+ "docs/guidance/research/research-doctrine.md::The research doctrine, as the GM ruled it#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "83e5cb9ef36c9612",
+  "note": "appended at the end through make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine/part-1.md::Every cited source is archived, privately (feature 309, GM 2026-10-02)#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -5193,6 +5536,120 @@
   "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "819e304f36bd638e",
+  "note": "row 30 states the append rule and its push check",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "819e304f36bd638e",
+  "note": "row 31 forbids writing the copy",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-3.md::The research doctrine, as the GM ruled it - part 3 of 4#DOWNLOAD_COPY_MARKED_BY_GM@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first -->",
+  "code": "819e304f36bd638e",
+  "note": "row 31 states the sync's refusal",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -5229,6 +5686,158 @@
   },
   "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "1d1aa6ce490fb343",
+  "note": "appended with make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-doctrine/part-4.md::The research rules of the root CLAUDE.md, in full#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "1d1aa6ce490fb343",
+  "note": "copy written only by make downloads-sync",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-record-rules/part-2.md::A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "d707adc4dc327556",
+  "note": "appended at the end, never inserted",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/research/research-record-rules/part-2.md::A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "d707adc4dc327556",
+  "note": "copy written only by make downloads-sync",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
  },
  "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md::(file)#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
@@ -5274,6 +5883,37 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/container.md::Container: launching, fresh-container init, dependencies#CONTAINER_MISSING_PROGRAM_SUDO": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder -->",
+  "code": "db0600208521f9e8",
+  "note": "passwordless sudo: install what is missing, never work around it",
+  "pages": {
+   "CONTAINER_MISSING_PROGRAM_SUDO": {
+    "blocks": [
+     "1ab9751280fbb3fc",
+     "ef680aa8e2c45c37",
+     "468519fd654ac903",
+     "8519e8c3edb74926",
+     "e6a091f956e93e7d",
+     "9c058ddb29b27991",
+     "d2eb9d7e6332e87f",
+     "843023ad6a2a58f7",
+     "4739828768b1ebd5",
+     "c82627a897133df2",
+     "a61b9a71e26ef4dc",
+     "60c58ba3f7a7156f",
+     "c0c7026fee2a5322",
+     "282612b67f3dc794",
+     "c20dfabe51315029",
+     "c9640f90647b9549"
+    ],
+    "ident": "687ffb490a7f2497"
+   }
+  },
+  "research": "533a92ac52228510",
   "verdict": "IN-STEP"
  },
  "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_FITS_EXISTING_IDENT": {
@@ -5511,6 +6151,86 @@
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
+ "docs/process/efficiency-tooling/part-3.md::9. The verification and iteration rules, as ruled#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->",
+  "code": "349664c4b370681b",
+  "note": "line 86 says a bare interpreter reaching an engine entry point \"is refused BEFORE it runs\", with no word of the rewrite; decided: \"an entry point a target wraps is rewritten to the target, and the rest refused naming what is wrapped\"; fix: code (say a wrapped entry point is rewritten and the rest refused); effect: a reader expects a refusal where the command runs as its target; reopens: a wrapped entry point such as `python3 -m l7r.diagram.switches show` is found refused, not rewritten to `make switches",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "docs/process/efficiency-tooling/part-3.md::9. The verification and iteration rules, as ruled#EVERYTHING_RUNS_THROUGH_MAKE@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered -->",
+  "code": "349664c4b370681b",
+  "note": "inline override refused; FULL=1 prompts and cancels by default",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/efficiency-tooling/part-3.md::9. The verification and iteration rules, as ruled#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
@@ -5541,6 +6261,46 @@
    }
   },
   "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->",
+  "code": "4196996831827fd6",
+  "note": "says refuse or rewrite, as decided",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#EXPENSIVE_RUN_NOT_REPEATED": {
@@ -5576,6 +6336,36 @@
   },
   "research": "e7c50abd1b7685ac",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->",
+  "code": "4196996831827fd6",
+  "note": "the 1,000 raw lines hold; the Python wording is a verbatim move the page itself marks superseded",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#TOOL_CALLS_BATCHED": {
@@ -6070,6 +6860,96 @@
   },
   "research": "cd83af696b0b853a",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks -->",
+  "code": "853983ba9135b275",
+  "note": "names the tick, the closing status line and gm-reviewed",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#FEATURE_CLOSES_WITH_REPORT@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->",
+  "code": "853983ba9135b275",
+  "note": "the report is required and its command named",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#FEATURE_CLOSES_WITH_REPORT@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held -->",
+  "code": "853983ba9135b275",
+  "note": "the carried measurement is required, same line form",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -7327,6 +8207,293 @@
    }
   },
   "research": "4eb15d29fc637d6b",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GLYPH_CHECK_HOURLY.due_on_hour -->",
+  "code": "29a5109423705747",
+  "note": "due once an hour has passed, all owed units together",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#GLYPH_CHECK_HOURLY@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening -->",
+  "code": "29a5109423705747",
+  "note": "first event or latest reopening, whichever is later",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#GLYPH_CHECK_HOURLY@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GLYPH_CHECK_HOURLY.batch_together -->",
+  "code": "29a5109423705747",
+  "note": "due until dispatched, a re-owed unit waits for the next hour",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#GLYPH_CHECK_HOURLY@4": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GLYPH_CHECK_HOURLY.landing_due -->",
+  "code": "29a5109423705747",
+  "note": "no live feature owes at landing; the push asks and its refusal makes the units due",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#GLYPH_CHECK_HOURLY@5": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->",
+  "code": "29a5109423705747",
+  "note": "make verify names the waiting units and when",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#GLYPH_CHECK_HOURLY@6": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GLYPH_CHECK_HOURLY.early_refused -->",
+  "code": "29a5109423705747",
+  "note": "early dispatch refused, GLYPH_DUE_OK named",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_OWED_ON_OCCASION": {
@@ -8765,6 +9932,333 @@
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::(file)#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP",
+  "code": "dfc91982442ffc77",
+  "note": "bar, printed remedy, escape and the three values are as decided; the deleted exemplar is as why.md records it; the `#!` gap is judged under `wanted",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::GUIDANCE#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.split_into_directory",
+  "code": "d65b8de8934ccbbf",
+  "note": "prints the directory shape, the index and the kept names; why.md states the deleted exemplar as it stands",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::GUIDANCE#FILE_LINE_CAP@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.split_never_trimmed",
+  "code": "d65b8de8934ccbbf",
+  "note": "split, never trim, about 666 lines as a guideline",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::GUIDANCE#FILE_LINE_CAP@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.repeating_list_derived",
+  "code": "d65b8de8934ccbbf",
+  "note": "derive the roster, with the page named",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::HEADER_LINES#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "d0b3ad88e1605fec",
+  "note": "40, as decided",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::MAX_LINES#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "01e2448c6320a14b",
+  "note": "1000, as decided",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::MIN_REASON#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "cda8fc621c7a0263",
+  "note": "40, as decided",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::SOURCE_EXTS#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.every_language_read",
+  "code": "59abc11b7a03d757",
+  "note": "a fixed list of extensions, as why.md says",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::check#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "6c81a3b895d36e3e",
+  "note": "over 1,000 refuses, names each file and prints the procedure",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::justification#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "c401be537a3066ff",
+  "note": "reads the marker in the first 40 lines only",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::wanted#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.every_language_read",
+  "code": "a80879336ecbb545",
+  "note": "line 95 `!name.contains('.') && a_script(..)` reads the `#!` line only where the name has no extension, so a script with an unlisted extension is never read, and why.md itself says this \"falls short of the rule\"; decided: \"code in any language the tree holds, by its extension or its `#!` line\"; fix: code; effect: a wrong write passes: a script over 1,000 lines named with an unlisted extension (say `.pl` or `.bash`) clears `make quick`, the gate and the push unread; reopens: a file with an unlisted extension and a `#!` first line turns out to be data or a document, not code, and is refused for its length",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/checks/src/checks/spec_figures.rs::check_measured_figures#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed",
@@ -9432,6 +10926,126 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/ci/src/ci/gated.rs::guarded#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make",
+  "code": "71ef3deb56d64419",
+  "note": "refuses outside make, exit 2",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/switches.rs::guarded#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make",
+  "code": "391312268d0b56e3",
+  "note": "refuses outside make, exit 2",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/via_make.rs::refusal#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make",
+  "code": "847614cd756ecf3c",
+  "note": "the refusal itself is right, but only the two `guarded` callers (`ci-status`, `switches`) ask it, as why.md admits (\"the gate's other verbs run bare through the wrapper\"; said there to be filed); decided: \"Every engine run, check and tool is started through its `make` target, never by its entry point, a bare cargo or a binary\"; fix: code; effect: any other gate verb started through the wrapper or by a script runs with no make above it and is not refused; reopens: a gate verb other than ci and switches is found to need a caller with no make above it, such as a hook or the container's launcher, and asking `refusal` there stops that caller's correct work",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/claims/src/claims/flight.rs::MAX_AGE_S#CLAIMS_REFUSAL_ROUTED_EARLY": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits",
@@ -9465,6 +11079,66 @@
   },
   "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/close_check.rs::push_reasons#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
+  "code": "b489927487f5bc6b",
+  "note": "asks each touched feature that reads closed",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/close_check.rs::write_grandfathered#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt",
+  "code": "4003e41d13ddfb6a",
+  "note": "writes the closed features by name, for the introducing commit only as its comment says",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/cohort/src/open_features.rs::holding_reply#LANDING_TAKES_FINISHED_WORK": {
@@ -9575,6 +11249,134 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "e75f75d3a52162da",
+  "note": "the push runs the append-only check, no escape",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
+  "code": "e75f75d3a52162da",
+  "note": "the closing row runs close-check --push",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#FEATURE_CLOSES_WITH_REPORT@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape",
+  "code": "e75f75d3a52162da",
+  "note": "the refusal names CLOSE_OK with a reason, recorded",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "e75f75d3a52162da",
+  "note": "the push runs the whole-tree scan and refuses on it",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/cohort/src/push.rs::CHECKS#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round",
@@ -9620,6 +11422,222 @@
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/core/src/logs.rs::run_record#FINISHED_RUN_REPORTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run",
+  "code": "8ba526ea89eaf2ca",
+  "note": "each recorded run's name is left in its own tree's git directory",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/add.rs::append#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "68886652d98c2b18",
+  "note": "new entries go at the end",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/check.rs::problems#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
+  "code": "7210dc71e57df82a",
+  "note": "refuses each case the card lists",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/ingest.rs::sync#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes",
+  "code": "30e96a829ffffb06",
+  "note": "writes the canonical list over the copy",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/ingest.rs::sync#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first",
+  "code": "30e96a829ffffb06",
+  "note": "refuses a copy whose fingerprint is not the import's, last sync's or last ingest's",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/downloads/src/record/downloads/ingest.rs::sync#DOWNLOAD_COPY_MARKED_BY_GM@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first",
+  "code": "30e96a829ffffb06",
+  "note": "why.md says the refusal \"covers the list's own folder alone, the one thing the sync copies\", but the code's git status and ls-files take two paths, CANON and parts::LEGACY, and it also refuses where no part is tracked; the old decision is silent on this; fix: claim - in why.md `list_committed_first` replace that sentence with \"It covers the list's folder and the list's legacy path (parts::LEGACY), and refuses too where neither is tracked\", from the code's two git calls and its comment \"or no part tracked at all\"; effect: none",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/land_carry/src/carry/union.rs::tasks_union#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
@@ -10358,6 +12376,36 @@
    }
   },
   "research": "4eb15d29fc637d6b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/cheap.rs::Land.push_refusal#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape",
+  "code": "bff7798a04a88b69",
+  "note": "skips the closing row only under a reason that is enough",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/cheap.rs::Land.stale_exempt_refusal#COVERAGE_FLOOR_FULL": {
@@ -12206,6 +14254,214 @@
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_time/src/measure/task_time/listed.rs::listing#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate",
+  "code": "60109ed2c4d3aaf3",
+  "note": "lists each counted line with its crates and seconds",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time.rs::carry#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece",
+  "code": "c5252d9c77cfeee0",
+  "note": "named, else last named, else the mark",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time.rs::window_class#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart",
+  "code": "2d14663f082c0e34",
+  "note": "work, the GM, and the GM away past an hour, as decided",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time/columns.rs::PHASE_COLUMNS#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate",
+  "code": "4a0c323c7cbd30dc",
+  "note": "compile before every run's own piece, slot waits taken out first",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time/columns.rs::category#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece",
+  "code": "8508589bd6c7d1f2",
+  "note": "books each phase to one piece",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time/columns/flight.rs::Flight.book#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart",
+  "code": "fce644f52c1bd4ef",
+  "note": "each second goes once to one run in flight, by the stated rank",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs::NOOP_BELOW_S#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told",
+  "code": "2300e053595036ce",
+  "note": "1.0 s, a GUESS, as decided",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs::Ran.worked#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told",
+  "code": "4b3f4223db4a40e3",
+  "note": "`self.said.unwrap_or(self.t1 - self.t0 >= NOOP_BELOW_S)` takes cargo's count first and the span only where a line has no count, where the card tells a no-op \"by a span under `NOOP_BELOW_S`\"; decided: \"a no-op check told from a real build by its span\"; fix: code; effect: the `N that compiled` count differs from the decided rule wherever count and span disagree (a sub-second real build counts as work, a no-op of 1 s or more does not), the minutes unchanged; reopens: a landed task's compile lines include one under 1.0 s for which cargo counted a crate built, or one of 1.0 s or more for which it counted none",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
@@ -16388,6 +18644,204 @@
   "research": "cb64fa0f4f8c3971",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/reviews/src/reviews/checkpoint.rs::hold#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.checkpoint_holds_tick",
+  "code": "09d000b63cf4ce89",
+  "note": "the text now says \"dispatched, answered or no longer owed\", as the file's header does",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::(file)#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
+  "code": "74113b3adbcf0968",
+  "note": "the one check every route asks",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::GRANDFATHERED#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt",
+  "code": "6a08da7a7d2dd5bb",
+  "note": "the decided list file",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::carries#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held",
+  "code": "75327507ff16bd9b",
+  "note": "reads every spec's Carried lines",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::first_reasons#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands",
+  "code": "8b3843facdc856d3",
+  "note": "a missing report.md is a reason",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::first_reasons#FEATURE_CLOSES_WITH_REPORT@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held",
+  "code": "8b3843facdc856d3",
+  "note": "a carried key absent from measurements.json is a reason",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/reviews/src/reviews/closing.rs::fix_hold#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held",
@@ -16423,6 +18877,738 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/closing.rs::reasons#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt",
+  "code": "2e03539352f0e19c",
+  "note": "listed features are not asked",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::GLYPH_HOUR_S#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour",
+  "code": "73a0e24403305e26",
+  "note": "3600 s",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::REOPEN_WALK#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening",
+  "code": "2a1663db9cbdd65b",
+  "note": "200 commits",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::active_feature#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "2436f5779378fb1f",
+  "note": "none named or closed counts as no live feature",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::feature_start#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening",
+  "code": "65a4feab32cffce1",
+  "note": "the later of first event and reopening",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::glyph_cli#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused",
+  "code": "d254e54033fc0fbb",
+  "note": "refuses an owed unit not yet due, naming when",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::glyph_cli#GLYPH_CHECK_HOURLY@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together",
+  "code": "d254e54033fc0fbb",
+  "note": "a batch opens on the hour or under the escape",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::glyph_due#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour",
+  "code": "2d804e38523156c7",
+  "note": "every owed glyph unit due at the hour",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::glyph_due#GLYPH_CHECK_HOURLY@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together",
+  "code": "2d804e38523156c7",
+  "note": "a batch's undispatched units stay due",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::glyph_due#GLYPH_CHECK_HOURLY@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "2d804e38523156c7",
+  "note": "all due under the mark, else at landing with no feature or log",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::glyph_due#GLYPH_CHECK_HOURLY@4": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld",
+  "code": "2d804e38523156c7",
+  "note": "only glyph-check units are timed",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::landing#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "987cf4bbfc76a384",
+  "note": "the refused push's mark, by feature",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::last_reopening#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening",
+  "code": "629be081c9c526c1",
+  "note": "finds the latest reopening",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::mark_landing#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "bb32522c166c0612",
+  "note": "sets and clears the landing mark",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/glyph.rs::open_batch#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together",
+  "code": "392834d7d37fb782",
+  "note": "every owed glyph unit, the hour restarted",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/gm_review.rs::close_reasons#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
+  "code": "9fa63e83763a40a6",
+  "note": "gm-reviewed asks the same check",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/ledger_passes.rs::run#CHECK_PASS_OWES_LEDGER_ROW": {
@@ -17163,6 +20349,150 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/reviews/src/reviews/owed.rs::owed_in#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour",
+  "code": "ebe4b7c573d0b361",
+  "note": "glyph units kept only when due",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/owed.rs::owed_in#GLYPH_CHECK_HOURLY@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "ebe4b7c573d0b361",
+  "note": "at landing every owed unit is returned, whatever the hour",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/owed.rs::owed_in#GLYPH_CHECK_HOURLY@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld",
+  "code": "ebe4b7c573d0b361",
+  "note": "other checks pass unfiltered",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/reviews/src/reviews/owed.rs::touched_code#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused",
@@ -17275,6 +20605,54 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/reviews/src/reviews/owed/cli.rs::run#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.waiting_named",
+  "code": "bd5c4703eea73d5a",
+  "note": "each waiting unit named with its time",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::check_drawn#REVIEW_OWED_ON_OCCASION": {
@@ -19310,6 +22688,32 @@
   "research": "2a1faedc3527a657",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/rustc/src/rustc/phase.rs::compiled#GATE_TIME_ATTRIBUTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told",
+  "code": "ffb0776a37e8debe",
+  "note": "only counts the crates not `fresh`, the data the decision retunes its span by; it tells no line a no-op itself",
+  "pages": {
+   "GATE_TIME_ATTRIBUTED": {
+    "blocks": [
+     "a6953853dfcef2c5",
+     "ac3b071baafcd5ba",
+     "5f77864531172d31",
+     "d716fba4772b2a0b",
+     "374e9d7b60fbd587",
+     "63cd97a3dd14516f",
+     "016b2db01229b362",
+     "6a76f457aa57b450",
+     "72d754a59c06ac45",
+     "680fc7111457559f",
+     "43b57608bdbf2929"
+    ],
+    "ident": "c78aaabec2fcd95b"
+   }
+  },
+  "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/rustc/src/rustc/run.rs::leak_checked#COMPILER_RUNS_SUPERVISED": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`",
@@ -20530,6 +23934,36 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task_tick/src/tick.rs::closing#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
+  "code": "acc23af21be14634",
+  "note": "the last tick is refused with the reasons",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task_tick/src/tick/briefed.rs::of#PLAN_REVIEWED_BEFORE_TICK": {
@@ -24124,6 +27558,46 @@
   "research": "8eb05ec045fcc422",
   "verdict": "IN-STEP"
  },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::(file)#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target",
+  "code": "1b931a4ae580174a",
+  "note": "judged before the run, each refusal naming what to run; the gaps in single rules are at their own claims",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only",
@@ -24155,6 +27629,325 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::classify_at#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped",
+  "code": "1844f01da37614f5",
+  "note": "the escape passes with a reason and is logged",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::classify_at#EVERYTHING_RUNS_THROUGH_MAKE@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.mention_passes",
+  "code": "1844f01da37614f5",
+  "note": "heredocs and quotes are blanked before the rules read the command, and the text now states the unquoted-override exception",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::classify_at#EVERYTHING_RUNS_THROUGH_MAKE@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own",
+  "code": "1844f01da37614f5",
+  "note": "known (522 T88): `FOREIGN` finds `-f` only where nothing but dash options stand between it and `make`, so `make quick -f /tmp/x.mk` and `make -C dir -f /tmp/x.mk` pass, and `names_a_file` misses the attached `-f/tmp/x.mk` (the same word test also misses a clustered `-sf /tmp/x.mk`); decided: \"refuses an engine entry point, a bare cargo or binary, a foreign makefile\" (old history.md, the guard's row); fix: code; effect: a foreign makefile runs unrefused when its option follows a target or a directory, or is attached or clustered; reopens: refusing `-f` after a target or after `-C <dir>` is found to stop correct make calls whose later `-f` is another program's option or a target's own argument",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::classify_at#EVERYTHING_RUNS_THROUGH_MAKE@4": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused",
+  "code": "1844f01da37614f5",
+  "note": "`CARGO` reads nine subcommands only (build, test, run, clippy, check, fmt, llvm-cov, bench, nextest), with no reason recorded, so `cargo doc`, `cargo install`, `cargo fix` or the alias `cargo t` passes (why.md admits it, said to be filed); decided: \"never by its entry point, a bare cargo or a binary\"; fix: code; effect: another cargo subcommand compiles or edits outside make's lints and shared target directory; reopens: sessions are found to need a cargo subcommand outside the nine, such as `cargo tree` or `cargo metadata`, for correct work that no make target does",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::classify_at#EVERYTHING_RUNS_THROUGH_MAKE@5": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused",
+  "code": "1844f01da37614f5",
+  "note": "`BINARIES` is a fixed list whose `(?![\\w.-])` end shuts out `l7r-gate-land` and its like, and `l7r-pool` is not on it, with no reason recorded (why.md admits it, said to be filed); decided: \"never by its entry point, a bare cargo or a binary\"; fix: code; effect: the gate's per-area programs and `l7r-pool` run directly, unrefused; reopens: a per-area gate program or `l7r-pool` is found to have a correct use from a session's shell that neither its make target nor its wrapper script can start",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::classify_at#EVERYTHING_RUNS_THROUGH_MAKE@6": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered",
+  "code": "1844f01da37614f5",
+  "note": "the override names are refused with a make call, as decided (the patterns' own definitions are not in the bundle)",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::doubled_var#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.variable_once",
+  "code": "6319678d3f0b5df6",
+  "note": "judged within one make call",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::judge#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write",
+  "code": "1bbe4b8a1c430798",
+  "note": "refuses the shell write and gives the route",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/command_rules/src/guards/make_only_hooks.rs::judge#GUARD_EDIT_STATES_REASON": {
@@ -24191,6 +27984,46 @@
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::walked_write#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write",
+  "code": "41e01b35fac983c3",
+  "note": "the walk and patterns as the old history describes them",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/make_only_hooks.rs::walked_write#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route",
@@ -24222,6 +28055,46 @@
    }
   },
   "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::wrapped#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten",
+  "code": "79ce05a5fb680222",
+  "note": "table read from the Makefile's one-line recipes; the rest refused with why",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/command_rules/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
@@ -25465,6 +29338,58 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#FINISHED_RUN_REPORTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.told_once",
+  "code": "2c4e3908072aedc6",
+  "note": "`report(&clone, true, c.now)` marks the run told before it is delivered: at a Stop its line goes out as `Answer::Print`, plain output that why.md says reaches no model, and where `hold` refuses, `return vec![Answer::Refuse(words)]` drops `lines`; decided: \"surfaced to the session at its next prompt and at turn end, once\"; fix: code; effect: a run first met at a Stop is marked told though the session never saw it, the next prompt says nothing, and a failed run can still be reported as going; reopens: a session is shown to have read a finished run's line printed at a Stop, or named in that Stop's live-run refusal, before its next prompt",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#FINISHED_RUN_REPORTED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.report_only",
+  "code": "2c4e3908072aedc6",
+  "note": "the report only adds a line; the one refusal here is the live run's, not the report's",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`",
@@ -25605,6 +29530,58 @@
   },
   "research": "a047a6b0a01df569",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::report#FINISHED_RUN_REPORTED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.told_once",
+  "code": "c58c86a6584849c8",
+  "note": "it reads the one name in `last-run-record` and compares it with the one name in `finished-run.seen`, so of two runs of the tree that end between two reports the older is never said; its comment gives a reason for reading the tree's own record, none for losing the older run; decided: \"A background run that has finished is surfaced to the session at its next prompt and at turn end, once\"; fix: code; effect: a failed run followed by another before the next prompt goes unsaid, and the session can still call it going; reopens: sessions told of two runs ended since their last report are misled by the older, superseded result into reporting it as the tree's current state",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::report#FINISHED_RUN_REPORTED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run",
+  "code": "c58c86a6584849c8",
+  "note": "reads the tree's own record and keeps the tree's own mark; a tree that names no run is told of none",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
+    ],
+    "ident": "d3927227bec9dc3c"
+   }
+  },
+  "research": "f7f462a2faedc6de",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::run_said#LIVE_RUN_NOT_ABANDONED": {
@@ -26558,6 +30535,54 @@
   "triage": "touched",
   "verdict": "DRIFTED"
  },
+ "rust/guard/run_state/src/guards/pair_hooks.rs::(file)#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused",
+  "code": "1ba44dae4e3e9ab2",
+  "note": "known (523 T17; why.md names it a fault of the code): `find_root` falls back to the work tree `cwd` stands in where the session has no clone, and the glyph hour is then asked of that tree; decided: \"the guard resolves THIS SESSION'S CLONE through `Session::clone_dir` (`rust/guard/shared/base/src/session.rs`), never the shell's cwd\"; fix: code; effect: a session with no clone is judged by the owed units and feature of whatever tree its shell stands in, so an early glyph dispatch can pass or a due one be refused; reopens: a session with no clone of its own has its glyph hour judged rightly only because the guard read the work tree its shell stood in",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/run_state/src/guards/pair_hooks.rs::stop#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered",
@@ -26848,6 +30873,102 @@
   "research": "cd83af696b0b853a",
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/pair_hooks/review.rs::dispatched#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together",
+  "code": "8cc325173bdb39f9",
+  "note": "each glyph dispatch reported, the escape passed on",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/pair_hooks/review.rs::glyph#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused",
+  "code": "f288673be2f35334",
+  "note": "an owed unit is refused before its hour, the reasoned escape logged, an unbuilt tool passed as why.md says",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/pair_hooks/review.rs::prereq_refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
@@ -37897,6 +42018,66 @@
   "research": "50a2997d5e747757",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/records/src/features.rs::state_parts#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks",
+  "code": "005c94f6cd941eb5",
+  "note": "with only the GM's box open and no row, closed only where the check passes",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive/report.rs::INLINE#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.large_report_cut",
+  "code": "70f0623e2b7e8c9c",
+  "note": "16,384, labeled a guess",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/records/src/ledger.rs::CHECKS#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged",
@@ -39152,48 +43333,6 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
- "rust/guard/tree_rules/src/guards/discard_hooks.rs::invocation#UNCOMMITTED_WORK_NOT_DISCARDED": {
-  "checked": "2026-12-23",
-  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read",
-  "code": "2cf8f0e0aaa730fe",
-  "note": "git by path, behind a backslash or behind a wrapper is read as git",
-  "pages": {
-   "UNCOMMITTED_WORK_NOT_DISCARDED": {
-    "blocks": [
-     "60fd8e5417397bf6",
-     "685c6426a3dc8d9d",
-     "460790eb44bd0306",
-     "229da4c79b7e17d9",
-     "924e5df808e26fb1",
-     "703bfe53b46900fb",
-     "86b0bf0c7a3b789b",
-     "be50679e34844605",
-     "1a7f626c43cbdc31",
-     "b03918f6313f0c11",
-     "49c213882fc8d0d3",
-     "26eced1d97877882",
-     "fa1af62147ea8090",
-     "4c10570d4835b1c1",
-     "318fa96855d94a29",
-     "64d00dbeac902b1d",
-     "bd80fe70e2508266",
-     "451f55275b7d784f",
-     "9c6a00bfcacac068",
-     "654bb759c3de9fee",
-     "6c9fe4d301d01c91",
-     "8cd41bc7b14c03ca",
-     "d164d1825d9deff8",
-     "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
-     "d788827cc055547a"
-    ],
-    "ident": "f68d2fd39de48b6c"
-   }
-  },
-  "research": "84ab8bcb819276af",
-  "verdict": "IN-STEP"
- },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::judge#UNCOMMITTED_WORK_NOT_DISCARDED": {
   "checked": "2026-12-23",
   "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason",
@@ -39282,27 +43421,24 @@
      "b03918f6313f0c11",
      "49c213882fc8d0d3",
      "26eced1d97877882",
-     "fa1af62147ea8090",
+     "f756d193889d8d91",
      "4c10570d4835b1c1",
-     "318fa96855d94a29",
      "64d00dbeac902b1d",
      "bd80fe70e2508266",
-     "451f55275b7d784f",
      "9c6a00bfcacac068",
      "654bb759c3de9fee",
      "6c9fe4d301d01c91",
      "8cd41bc7b14c03ca",
      "d164d1825d9deff8",
      "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
+     "96a4dd38a0c1df17",
      "d788827cc055547a"
     ],
     "ident": "f68d2fd39de48b6c"
    }
   },
-  "research": "84ab8bcb819276af",
-  "triaged": "2026-12-23",
+  "research": "06a041041278c295",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::removed_tree#UNCOMMITTED_WORK_NOT_DISCARDED": {
@@ -39345,136 +43481,9 @@
    }
   },
   "research": "84ab8bcb819276af",
+  "triage": "touched",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
- },
- "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED": {
-  "checked": "2026-12-23",
-  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
-  "code": "c23053380bc6a840",
-  "note": "known (509 T49): lines 128-131 take a lone name with no slash or dot as a branch without asking git, and `-f` is never read, so `git checkout Makefile` over a changed Makefile and `git checkout -f <branch>` over changed files both pass; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\", its guard row naming \"`git checkout <path>`\"; fix: code; effect: a wrong write passes, by a bare file name with no `--` or by a forced switch; reopens: a switch to a branch sharing its name with a changed file, such as one called Makefile, is refused although git would have changed branch and kept the edits",
-  "pages": {
-   "UNCOMMITTED_WORK_NOT_DISCARDED": {
-    "blocks": [
-     "60fd8e5417397bf6",
-     "685c6426a3dc8d9d",
-     "460790eb44bd0306",
-     "229da4c79b7e17d9",
-     "924e5df808e26fb1",
-     "703bfe53b46900fb",
-     "86b0bf0c7a3b789b",
-     "be50679e34844605",
-     "1a7f626c43cbdc31",
-     "b03918f6313f0c11",
-     "49c213882fc8d0d3",
-     "26eced1d97877882",
-     "fa1af62147ea8090",
-     "4c10570d4835b1c1",
-     "318fa96855d94a29",
-     "64d00dbeac902b1d",
-     "bd80fe70e2508266",
-     "451f55275b7d784f",
-     "9c6a00bfcacac068",
-     "654bb759c3de9fee",
-     "6c9fe4d301d01c91",
-     "8cd41bc7b14c03ca",
-     "d164d1825d9deff8",
-     "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
-     "d788827cc055547a"
-    ],
-    "ident": "f68d2fd39de48b6c"
-   }
-  },
-  "research": "84ab8bcb819276af",
-  "verdict": "DRIFTED"
- },
- "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED@2": {
-  "checked": "2026-12-23",
-  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes",
-  "code": "c23053380bc6a840",
-  "note": "line 113 knows `--staged` but not `-S`, so `git restore -S f` is refused; `invocation` takes a `git` token anywhere, so `echo git checkout -- f` is refused; and the status filter in `discards` (line 181) counts a file whose changes are all staged as lost when it is checked out from the index; decided: \"a clean file, a branch switch, a `--staged` restore and a mention pass\"; fix: code; effect: good work is refused, and the session must rewrite the command or escape a discard that loses nothing; reopens: a command let through as a mere mention, or as a `-S` unstage, turns out to have overwritten a working file's edits when the shell ran it",
-  "pages": {
-   "UNCOMMITTED_WORK_NOT_DISCARDED": {
-    "blocks": [
-     "60fd8e5417397bf6",
-     "685c6426a3dc8d9d",
-     "460790eb44bd0306",
-     "229da4c79b7e17d9",
-     "924e5df808e26fb1",
-     "703bfe53b46900fb",
-     "86b0bf0c7a3b789b",
-     "be50679e34844605",
-     "1a7f626c43cbdc31",
-     "b03918f6313f0c11",
-     "49c213882fc8d0d3",
-     "26eced1d97877882",
-     "fa1af62147ea8090",
-     "4c10570d4835b1c1",
-     "318fa96855d94a29",
-     "64d00dbeac902b1d",
-     "bd80fe70e2508266",
-     "451f55275b7d784f",
-     "9c6a00bfcacac068",
-     "654bb759c3de9fee",
-     "6c9fe4d301d01c91",
-     "8cd41bc7b14c03ca",
-     "d164d1825d9deff8",
-     "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
-     "d788827cc055547a"
-    ],
-    "ident": "f68d2fd39de48b6c"
-   }
-  },
-  "research": "84ab8bcb819276af",
-  "triaged": "2026-12-23",
-  "verdict": "DRIFTED"
- },
- "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED@3": {
-  "checked": "2026-12-23",
-  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes",
-  "code": "c23053380bc6a840",
-  "note": "line 114 passes `--ours`/`--theirs` on every path once MERGE_HEAD exists, without asking whether the file is in conflict; the header's reason (\"conflict resolution, not a discard\") covers conflicted files only; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as `git checkout --ours .` in a merge writes the staged copy over unstaged edits in files not in conflict; reopens: mid-merge, a side-choosing checkout is refused for a file git lists as unconflicted, and the edits it held prove to be only leftover conflict text already settled",
-  "pages": {
-   "UNCOMMITTED_WORK_NOT_DISCARDED": {
-    "blocks": [
-     "60fd8e5417397bf6",
-     "685c6426a3dc8d9d",
-     "460790eb44bd0306",
-     "229da4c79b7e17d9",
-     "924e5df808e26fb1",
-     "703bfe53b46900fb",
-     "86b0bf0c7a3b789b",
-     "be50679e34844605",
-     "1a7f626c43cbdc31",
-     "b03918f6313f0c11",
-     "49c213882fc8d0d3",
-     "26eced1d97877882",
-     "fa1af62147ea8090",
-     "4c10570d4835b1c1",
-     "318fa96855d94a29",
-     "64d00dbeac902b1d",
-     "bd80fe70e2508266",
-     "451f55275b7d784f",
-     "9c6a00bfcacac068",
-     "654bb759c3de9fee",
-     "6c9fe4d301d01c91",
-     "8cd41bc7b14c03ca",
-     "d164d1825d9deff8",
-     "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
-     "d788827cc055547a"
-    ],
-    "ident": "f68d2fd39de48b6c"
-   }
-  },
-  "research": "84ab8bcb819276af",
-  "triaged": "2026-12-23",
-  "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_dirt#UNCOMMITTED_WORK_NOT_DISCARDED": {
   "checked": "2026-12-23",
@@ -39516,6 +43525,7 @@
    }
   },
   "research": "84ab8bcb819276af",
+  "triage": "touched",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
@@ -39564,28 +43574,63 @@
      "b03918f6313f0c11",
      "49c213882fc8d0d3",
      "26eced1d97877882",
-     "fa1af62147ea8090",
+     "f756d193889d8d91",
      "4c10570d4835b1c1",
-     "318fa96855d94a29",
      "64d00dbeac902b1d",
      "bd80fe70e2508266",
-     "451f55275b7d784f",
      "9c6a00bfcacac068",
      "654bb759c3de9fee",
      "6c9fe4d301d01c91",
      "8cd41bc7b14c03ca",
      "d164d1825d9deff8",
      "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
+     "96a4dd38a0c1df17",
      "d788827cc055547a"
     ],
     "ident": "f68d2fd39de48b6c"
    }
   },
-  "research": "84ab8bcb819276af",
-  "triaged": "2026-12-23",
+  "research": "06a041041278c295",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/download_copy_hooks.rs::(file)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes",
+  "code": "75cdc6f052dd7c6d",
+  "note": "SHAPES knows only `>`/`>>`, tee, `sed -i` with -i first, one-file cp/mv/install and Python's write_text, write_bytes and open, so truncate, `dd of=`, `sed -E -i`, `perl -pi`, `>|`, rm, rsync, a two-file cp and a redirect after a cd pass, as why.md itself admits; decided: \"is written only by `make downloads-sync`\"; fix: code; effect: a wrong write passes, by any of those shell forms aimed at the GM's copy, and can lose his marks or be ingested as his edit; reopens: the GM has sessions clear or patch his copy with rm, truncate or perl as routine, unquoted, and wants those forms let through while redirects and sed -i stay refused",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
@@ -43336,27 +47381,24 @@
      "b03918f6313f0c11",
      "49c213882fc8d0d3",
      "26eced1d97877882",
-     "fa1af62147ea8090",
+     "f756d193889d8d91",
      "4c10570d4835b1c1",
-     "318fa96855d94a29",
      "64d00dbeac902b1d",
      "bd80fe70e2508266",
-     "451f55275b7d784f",
      "9c6a00bfcacac068",
      "654bb759c3de9fee",
      "6c9fe4d301d01c91",
      "8cd41bc7b14c03ca",
      "d164d1825d9deff8",
      "22409f14ddca739c",
-     "6e42607ee724a033",
-     "f9fb881d497284ae",
+     "96a4dd38a0c1df17",
      "d788827cc055547a"
     ],
     "ident": "f68d2fd39de48b6c"
    }
   },
-  "research": "84ab8bcb819276af",
-  "triaged": "2026-12-23",
+  "research": "06a041041278c295",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#BUILDER_STOPS_READY_TO_LAND": {
@@ -43530,6 +47572,46 @@
   },
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->",
+  "code": "11906437ab0f585a",
+  "note": "states the rule",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#GUARD_MESSAGE_TERSE": {
@@ -43773,6 +47855,82 @@
   "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
  },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "5cf92f2ec1b73910",
+  "note": "appended with make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "5cf92f2ec1b73910",
+  "note": "\"never the GM's copy\"",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
@@ -43973,6 +48131,54 @@
   },
   "research": "395a560fd7e5a63b",
   "triage": "touched",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::case \" $fail \" in *\" glyph-check--\"*) \"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --landing-mark on >/dev/null 2>&1 ;; esac#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "d58d366e6ced45f4",
+  "note": "an unanswered glyph unit marks the landing",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::claim_only=\"\"#SPEC_REVIEWED_BEFORE_BUILD": {
@@ -44240,6 +48446,53 @@
   },
   "research": "a697c60efd3e8e69",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "bff2421bcf169f5c",
+  "note": "asks every landing unit, sets a hamlet's aside at rust-only, and passes on the answers `landing_due` now lists, the change-scoped round included",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION": {
@@ -44698,6 +48951,54 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
+ "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GLYPH_CHECK_HOURLY.waiting_named",
+  "code": "43ba5e217a3c1d9a",
+  "note": "prompts for due units only, the waiting ones named by --why",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused",
@@ -44919,6 +49220,36 @@
   },
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/static-run.sh::LABELS=(); CMDS=()#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "f8f16ef1e439bb62",
+  "note": "make static runs the selftest and then the scan",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/gates/static-run.sh::LABELS=(); CMDS=()#RUST_FORMATTED_ON_COMMIT": {
@@ -45322,22 +49653,26 @@
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-24",
   "claim": "# PROCESS: FINISHED_RUN_REPORTED, LIVE_RUN_NOT_ABANDONED",
-  "code": "e92d9a0962458edd",
+  "code": "6ce5091b2c779baa",
   "note": "the path to the one guard that holds both decisions",
   "pages": {
    "FINISHED_RUN_REPORTED": {
     "blocks": [
-     "c0c0d7f5138b607b",
-     "ec98463069007347",
-     "a293192cbe684735",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "5d68cbe96605b293",
-     "9c6f017a70883915"
+     "5b2ec682304eb546",
+     "2c8f318f6a9be3cb",
+     "abe51737df14d78a",
+     "6bf0c4ec42cab81e",
+     "e9aab3d09406ff8a",
+     "bf31150435fcd06b",
+     "1c49a329d5c857ee",
+     "14e54f970234d5f9",
+     "3eebe74ae170676a",
+     "8fc86ea36fae8e8a",
+     "ff576dc02cda2321"
     ],
-    "ident": "d49ce0225497e297"
+    "ident": "d3927227bec9dc3c"
    },
    "LIVE_RUN_NOT_ABANDONED": {
     "blocks": [
@@ -45360,16 +49695,15 @@
      "cf70e5e4bd110fcf",
      "0c9760d4663f9da1",
      "1c12684f0471be47",
-     "5ed3927fc7a56dfa",
+     "6a795b3026642fd3",
      "aa3ffea106cfaabb",
      "235ba679b3399873",
      "9103d7707ffbcf2f"
     ],
-    "ident": "a4c9924ec71bcd6d"
+    "ident": "a413502c11e10218"
    }
   },
-  "research": "1c9ac8aa965fc933",
-  "triaged": "2026-12-19",
+  "research": "da1827f1d22f6439",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#WAIT_BOUNDED_BY_PRODUCER": {
@@ -45798,6 +50132,84 @@
   },
   "research": "4eb15d29fc637d6b",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#FEATURE_CLOSES_WITH_REPORT": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape",
+  "code": "bd6f85a088232e01",
+  "note": "a sufficient CLOSE_OK is recorded and skips the closing row; a short one skips nothing",
+  "pages": {
+   "FEATURE_CLOSES_WITH_REPORT": {
+    "blocks": [
+     "4b8d2b0b51fb1385",
+     "8be0f2262211af7d",
+     "7e05472cc2fbbbca",
+     "00ce3a3f2df441e0",
+     "d19eeaef70c5e851",
+     "cc2f053be785faff",
+     "1d67021fa58e13a2",
+     "10209f67a834ee5c",
+     "55dc20a9a024c100",
+     "e9b039a60b708070",
+     "9ae3015bc42b148e",
+     "c84865df8dbafc71",
+     "ebb7a496766d00e9",
+     "06832ea4487c642f",
+     "08c745d15b3ad4f4"
+    ],
+    "ident": "fc12fc8ad0193b6c"
+   }
+  },
+  "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#GLYPH_CHECK_HOURLY": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GLYPH_CHECK_HOURLY.landing_due",
+  "code": "386d5ec23533b4fc",
+  "note": "a clean push clears the mark",
+  "pages": {
+   "GLYPH_CHECK_HOURLY": {
+    "blocks": [
+     "427c49ff53277a62",
+     "4063c3a96f6cdff3",
+     "f0c71d1c4e3deff2",
+     "14b6bc8bf08a1db8",
+     "91b2a23e090a2d71",
+     "31bc8d24e6be824e",
+     "6ee5f39f2d0b6782",
+     "c962fa2040552eb0",
+     "5dfa8e067dd9c087",
+     "8a58188ffd55071b",
+     "0638de417b24936f",
+     "75bd7e924ad96677",
+     "7768c275b0370a39",
+     "9692c25f1b6f063f",
+     "b9b0166b08b6af91",
+     "dd42fbaa66ed11de",
+     "98abd7cf5312259b",
+     "391309d9f5038c82",
+     "c43983c78b39a5eb",
+     "77db8d8911d5640f",
+     "efb7f007077f75c0",
+     "955c3d0ee894e5ca",
+     "67e55bfe3082a4e2",
+     "bdcc3d146048d50b",
+     "ab1a1dbba06bc0e7",
+     "f3ccacbc913398be",
+     "98a77b9d9df72c14",
+     "190fd8e3fd582b3c",
+     "a95214530ba8f466",
+     "1f6a1f3cc201bfc5",
+     "a21746cc64e5c1ca",
+     "d353a3ba8bc35497"
+    ],
+    "ident": "32b893060b28c4b4"
+   }
+  },
+  "research": "1994beb36282b27b",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#LANDING_TAKES_FINISHED_WORK": {

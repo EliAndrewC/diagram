@@ -1,10 +1,15 @@
 {
-  "label": "CONVENTION",
+  "label": "RULED",
+  "summary": "Git history is never rewritten: no session rebases, squashes, amends or force-pushes",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the guard refuses a command that rewrites nothing, as make guard-log GUARD=repo-safety shows"
+    },
+    {
+      "kind": "event",
+      "case": "a rewritten or force-pushed commit reaches a shared branch without the GM's order"
     }
   ],
   "enforcement": [
@@ -13,7 +18,28 @@
       "what": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs refuses a force push and each history-rewriting git command, with no escape"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard's firings, each read for what it would have done, by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs::an_escape_is_recorded_with_its_reason",
+      "why": "the escape of the other decision the guard holds, HOST_REPO_NO_GIT_WRITES"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "why": "which unfinished work a landing refuses, another decision's; only the rebase's way out is this one's"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "why": "what a builder's brief holds and refuses; its one line on history is asserted with the brief's end"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/",
+      "why": "what a builder's brief holds and refuses; none reads its line on history but as the block's end"
+    }
+  ]
 }

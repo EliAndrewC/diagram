@@ -117,6 +117,8 @@ form is an Edit carrying a REASON, which only the session has), `batching` (the 
 turns, which no rewrite of one command can do), and the destructive or decision-shaped refusals
 above.
 
+<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned -->
+<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
 [`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
 `l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command

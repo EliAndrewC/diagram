@@ -1,0 +1,4 @@
+# at 0796aea8b1
+make guard-log GUARD=repo-safety FULL=1    # 9 firings, 2026-11-26 to 2026-12-23: 8 blocked/history-rewrite, 1 blocked/force-push, 0 host-git-write
+# read by hand: 6 `commit --amend` (2 in throwaway repositories, 4 in a session's own tree, one of those with --dry-run);
+# 2 `rebase --abort` in one throwaway repository; 1 `push --force-with-lease` to a throwaway repository

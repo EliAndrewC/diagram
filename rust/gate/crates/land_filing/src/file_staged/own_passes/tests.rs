@@ -92,12 +92,12 @@ fn a_recent_pass_and_another_open_task_s_stop_nothing() {
         + &pass("2026-11-01", theirs);
     let dir = repo("own-passes-left", &passes);
     let log = dir.join("log");
-    assert_eq!(refusal(&dir, "", &log), None);
+    assert_eq!(refusal(&dir, "", "", &log), None);
     assert_eq!(logged(&log), "");
     // two days old: refused, and it alone is named, with the write that takes it
     let old = pass(&days_ago(2), "the old one");
     put(&dir, ".git/check-passes.jsonl", &(passes + &old));
-    let why = refusal(&dir, "", &log).unwrap();
+    let why = refusal(&dir, "", "", &log).unwrap();
     has(&why, "ledger-owed: 1 check pass(es)");
     has(&why, "the old one");
     has(
@@ -113,12 +113,27 @@ fn the_push_s_escape_lets_a_filing_through_with_a_reason_and_is_logged_either_wa
     let dir = repo("own-passes-escape", &pass("2026-11-01", "one"));
     let log = dir.join("log");
     has(
-        &refusal(&dir, "x", &log).unwrap(),
+        &refusal(&dir, "", "x", &log).unwrap(),
         "LEDGER_ROWS_OK needs a REASON",
     );
     has(&logged(&log), "LEDGER_ROWS_OK-no-reason");
-    assert_eq!(refusal(&dir, "the transcript is gone", &log), None);
+    assert_eq!(refusal(&dir, "", "the transcript is gone", &log), None);
     has(&logged(&log), "ledger-rows-ok");
+}
+
+// Its transcripts are those of the home the filing is given, here the test's own: a pass's logged cost is counted again from there.
+#[test]
+fn a_pass_is_priced_from_the_filing_s_own_home() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
+    let bare = json!({"date": "2026-11-01", "check": "escalation-check", "agent": "own-home", "subject": "one", "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
+    let dir = repo("own-passes-home", &format!("{bare}\n"));
+    let home = super::super::plan_rows::tests::home_of(&dir, "own-home");
+    assert!(refusal(&dir, &home, "", &dir.join("log")).is_some());
+    let kept = std::fs::read_to_string(
+        dir.join(".git")
+            .join(l7r_gate_reviews::reviews::ledger_passes::SETTLED),
+    );
+    has(&kept.unwrap(), "42 s");
 }
 
 #[test]
@@ -131,5 +146,5 @@ fn a_paperwork_dispatch_s_tree_is_not_asked() {
         &format!(".git/{}", l7r_gate_task_base::paperwork_tree::MARK),
         &mark.to_string(),
     );
-    assert_eq!(refusal(&dir, "", &dir.join("log")), None);
+    assert_eq!(refusal(&dir, "", "", &dir.join("log")), None);
 }

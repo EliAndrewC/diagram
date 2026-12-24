@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::TEMPLATE;
 
 use super::cli;
-use l7r_gate_land_base::testkit::repo;
+use crate::held::repo;
 
 const PLAN: &str = "specs/468-x/plan.md";
 const TASKS: &str = "specs/468-x/tasks.md";

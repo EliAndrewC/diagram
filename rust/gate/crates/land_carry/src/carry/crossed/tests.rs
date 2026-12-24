@@ -6,7 +6,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{by_real_bases, checks_brief, conflicted, is_checks_brief, Bases, APPENDED};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::{asked, repo};
 
 const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
 const STUB: &str = "# C8 checks\n";
@@ -25,12 +25,7 @@ fn commit_on(root: &Path, from: &str, files: &[(&str, &str)], msg: &str) -> Stri
 // `theirs` merged onto `ours`, left in progress. Its exit code is not asserted, since a conflict's is not 0.
 fn merging(root: &Path, ours: &str, theirs: &str) {
     git(root, &["checkout", "-q", "--detach", ours]);
-    let _ = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["merge", "-q", "--no-commit", "--no-ff", theirs])
-        .output()
-        .unwrap();
+    let _ = asked(root, &["merge", "-q", "--no-commit", "--no-ff", theirs]);
 }
 
 #[test]

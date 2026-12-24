@@ -22,7 +22,7 @@
     },
     {
       "kind": "tool",
-      "what": "scripts/gates/review-gate.sh asks every owed unit at the push and marks the work as landing"
+      "what": "scripts/gates/review-gate.sh asks every owed unit at the push, but a hamlet's while the port switch reads rust-only, and marks the work as landing"
     }
   ],
   "self_assessment": [
@@ -32,6 +32,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs", "why": "the checkpoint's clock, its opening and close, its switch's record, its refusal of a gate or a dispatch, and its command line, not its hold of make tick"},
     {"tests": "rust/gate/crates/reviews/src/reviews/glyph/tests.rs::the_start_reads_the_log_only_to_its_first_event", "why": "how far the event log is read and what an unreadable line gives, a reading's speed and corners"},
     {"tests": "rust/gate/crates/reviews/src/reviews/owed/tests.rs", "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not when one is due"},
     {"tests": "rust/gate/crates/reviews/src/reviews/owed/tests/", "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not when one is due"},

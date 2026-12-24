@@ -4,8 +4,8 @@
   process, an environment variable make exports, the makefile's own hash or `MAKEFILE_LIST`, or the process tree with the make's
   directory and makefile (127 research R1 and R2, spec FR-001 to FR-008).
 - **Taken**: every operation, refused twice over, on the command before it runs (`run_by_target`, `makefile_own`,
-  `prompt_answered`, `mention_passes`) and in the operation itself by the process tree (`run_under_make`). A bare tree reading passed
-  `make -f /tmp/evil.mk`, so the make's directory and makefile are read too.
+  `prompt_answered`, `mention_passes`) and in the operation itself by the process tree (`run_under_make`), which reads the
+  make's directory and makefile too: a bare tree reading passed `make -f /tmp/evil.mk`.
 - **Rejected**: the parent alone, since make runs a recipe through `sh` and every recipe would be refused; an environment value,
   which the session being guarded can set (the GM's ruling, 127 gm-request.md); the makefile's hash, which breaks at each honest edit.
 - **Reopens**: a route round the targets the command and the process tree both miss.
@@ -13,8 +13,7 @@
 ## The escape leaves its reason (2026-08-30, 170 T04)
 
 - **Weighed**: the escape passing in silence, as it did, against a line in the guard log with its reason.
-- **Taken**: the line and the reason, `fault_escaped`: an escape gave the same verdict as a command that broke no rule, so no
-  count of the firings held it (169 research R13).
+- **Taken**: the line and the reason, `fault_escaped` (169 research R13).
 - **Reopens**: an escape found that the log does not hold.
 
 ## A refusal that knows the answer gives it (2026-09-07, feature 212)
@@ -30,13 +29,15 @@
 ## One variable, one value (2026-10-18, 385 T61)
 
 - **Weighed**: leaving make's silence about a doubled variable, against a refusal, the round arbiter's fix (385 plan D80).
-- **Taken**: the refusal, `variable_once`, after `Q=0018 Q=0027` checked 0027 alone and a review of the stale 0018 was thrown away.
+- **Taken**: the refusal, `variable_once`.
 - **Reopens**: a target that means to be given one variable twice.
 
 ## cargo is an entry point too (2026-10-30, 444 T17)
 
-- **Weighed**: the engine's Rust crates built and tested by a bare cargo, against by make as the Python was.
-- **Taken**: make, `cargo_refused`, with `make rust-test` its form. Later a `\cargo` was read as cargo (451 T306).
+- **Weighed**: whether the make-only guard's rule carries over to the Rust phases, where each Python check was sorted as one for
+  one, partial, rewritten, replaced or dropped (444 request.md, section 7).
+- **Taken**: one for one: the guard also refuses a bare `cargo`, the Rust form of a bare pytest, `cargo_refused`, with
+  `make rust-test` its form (commit 20ee52d00b).
 - **Reopens**: a cargo command a builder needs that no target runs.
 
 ## The binaries that replaced the Python (2026-11-08, 449 T028)
@@ -66,6 +67,19 @@
 - **Taken**: refused, under `cargo_refused`, its refusal and cargo's naming the narrow forms.
 - **Reopens**: a format `make format` cannot narrow to.
 
+## The spellings of cargo that are read (2026-11-26 and -27, 451 T295 and 451 T306)
+
+- **Weighed**: cargo read by its bare name and its path, as 444 T17 built it (commit 20ee52d00b, whose suite refuses
+  `~/.cargo/bin/cargo clippy`; 451 T306's task line, which lists the path as unread, differs), against its other spellings too.
+- **Taken**: `cargo_refused` behind `command`, `exec`, `sudo` or `builtin` (451 T295, commit fad80877be) and behind a backslash
+  (451 T306, commit 083959304c), which had passed. The commits differ from 451 T306's task line, which lists cargo by its path and
+  behind those four words as still unread after 451 T295: T306's own test records that both were read by then, and its commit added
+  the backslash alone to this guard's cargo pattern.
+- **Rejected**: reading a name the shell builds, such as `$GIT` or `$(which git)`, since that means running the shell: a limit
+  accepted for every guard, git so named in none of the 71,565 Bash calls of 2026-11-20 to 2026-11-27
+  (`rust/guard/guide/04-writing-a-guard.md`).
+- **Reopens**: a bare cargo run by a spelling the guard does not read.
+
 ## A path named is no run (2026-12-02, 467 T26 and T58)
 
 - **Weighed**: reading any path that ends in a binary's name as its run, against asking whether the shell runs it.
@@ -74,15 +88,23 @@
 - **Rejected**: letting every bound name through, which would open `b=<binary>; $b`.
 - **Reopens**: a mention refused, or a run let through as a mention.
 
-## The conversion: the rules named, two faults found (2026-12-24, 519 T93)
+## The conversion: the rules named, three faults found (2026-12-24, 519 T93)
 
 - **Weighed**: the card saying what the code does today, against the decision as it was made; and whether the shell's write of a guard
   file is a rule here.
-- **Taken**: the decision as made. The code falls short of it twice, and each is filed: the gate's area programs and `l7r-pool` run
-  unrefused (522 T33, `binary_refused`), and two operations alone ask whether make started them (522 T34, `run_under_make`). The
-  shell's write is pointed to its owner, `shell_guard_write`.
+- **Taken**: the decision as made. The code falls short of it three times, and each is filed: the gate's area programs and `l7r-pool`
+  run unrefused (522 T33, `binary_refused`), two operations alone ask whether make started them (522 T34, `run_under_make`), and
+  cargo is refused at nine subcommands alone, any other running unrefused (522 T83, `cargo_refused`). The shell's write is pointed
+  to its owner, `shell_guard_write`.
 - **Rejected**: today's reach of either check written as the rule: no ruling narrowed it.
-- **Reopens**: either fault closed by a ruling that narrows its rule.
+- **Reopens**: any of the three faults closed by a ruling that narrows its rule.
 - **Measurements**: the guard's firings by case
   - `2026-12-24T06-09-20Z`: since 2026-11-23, 573 refusals under these rules, 409 of them a bare cargo and 124 a binary, and no rewrite; over the last
     50 landed tasks, 2, one of each
+
+## Where the code and the text disagreed at the close-out (519 T93, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `refusal` in `via_make.rs` (522 T34): the refusal itself is right, but only the two `guarded` callers ask it, as why.md admits. `classify_at` in `make_only_hooks.rs` (522 T33): `BINARIES` is a fixed list whose `(?![\w.-])` end shuts out `l7r-gate-land` and its like, and `l7r-pool` is not on it, with no reason recorded. `9. The verification and iteration rules, as ruled` in `part-3.md` (522 T86): line 86 says a bare interpreter reaching an engine entry point "is refused BEFORE it runs", with no word of the rewrite. `classify_at` in `make_only_hooks.rs` (522 T88, `makefile_own`): `FOREIGN` finds `-f` only where nothing but dash options stand between it and `make`, so `make quick -f /tmp/x.mk` and `make -C dir -f /tmp/x.mk` pass, and `names_a_file` misses the attached `-f/tmp/x.mk`. `classify_at` in `make_only_hooks.rs` (522 T88): `CARGO` reads nine subcommands only, with no reason recorded, so `cargo doc`, `cargo install`, `cargo fix` or the alias `cargo t` passes.
+- **Taken**: the text stands, as the card has it, and the code is to follow: `run_under_make` (522 T34), `binary_refused` (522 T33), `entry_point_rewritten` (part-3.md's wording, 522 T86), `makefile_own` and `cargo_refused` (522 T88). The cargo fault is the one the conversion entry files as 522 T83; 522 T88 files it again, beside the fault of `makefile_own`.
+- **Rejected**: the text brought to the code: it would accept what the faults do: any other gate verb started through the wrapper or by a script runs with no make above it and is not refused; the gate's per-area programs and `l7r-pool` run directly, unrefused; a reader expects a refusal where the command runs as its target; a foreign makefile runs unrefused when its option follows a target or a directory; another cargo subcommand compiles or edits outside make's lints and shared target directory.
+- **Reopens**: a gate verb other than ci and switches is found to need a caller with no make above it, such as a hook or the container's launcher, and asking `refusal` there stops that caller's correct work (522 T34); a per-area gate program or `l7r-pool` is found to have a correct use from a session's shell that neither its make target nor its wrapper script can start (522 T33); a wrapped entry point such as `python3 -m l7r.diagram.switches show` is found refused, not rewritten to `make switches` (522 T86); refusing `-f` after a target or after `-C <dir>` is found to stop correct make calls whose later `-f` is another program's option or a target's own argument (522 T88); sessions are found to need a cargo subcommand outside the nine, such as `cargo tree` or `cargo metadata`, for correct work that no make target does (522 T88).

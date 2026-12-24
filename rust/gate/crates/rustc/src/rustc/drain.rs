@@ -12,6 +12,7 @@ use std::fmt::Write as _;
 use std::io::Read;
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
+use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -81,10 +82,24 @@ impl Reader {
     }
 }
 
+// Who holds a pipe still open, asked by the pipes' inodes.
+type Holders<'a> = &'a dyn Fn(&[u64]) -> Vec<String>;
+
 // The two pipes' text once the program has exited, and the `HELD` line naming what still holds either, on the end of stderr.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`
 pub(super) fn ended(program: &str, out: &Reader, err: &Reader) -> (String, String) {
-    let deadline = Some(Instant::now() + DRAIN);
+    let asked = |inodes: &[u64]| holders(Path::new("/proc"), inodes, std::process::id());
+    ended_by(program, (out, err), (DRAIN, AGAIN), &asked)
+}
+
+// [`ended`], its two waits and who holds a pipe given.
+pub(super) fn ended_by(
+    program: &str,
+    (out, err): (&Reader, &Reader),
+    (drain, again): (Duration, Duration),
+    holders: Holders<'_>,
+) -> (String, String) {
+    let deadline = Some(Instant::now() + drain);
     let open: Vec<&Reader> = [out, err]
         .into_iter()
         .filter(|r| !r.ended_by(deadline))
@@ -99,7 +114,7 @@ pub(super) fn ended(program: &str, out: &Reader, err: &Reader) -> (String, Strin
     let held: Vec<String> = if first.is_empty() {
         first
     } else {
-        std::thread::sleep(AGAIN);
+        std::thread::sleep(again);
         holders(&[out.inode, err.inode])
             .into_iter()
             .filter(|h| first.contains(h))
@@ -123,29 +138,17 @@ pub(super) fn ended(program: &str, out: &Reader, err: &Reader) -> (String, Strin
     (stdout, stderr)
 }
 
-// A pipe whose only other holder writes after `late`, the reader's end then: a test's stand-in for a reader the machine is slow to
-// run, which `ended` waits for rather than cut.
-#[cfg(test)]
-pub(super) fn late_pipe(late: Duration, text: &'static str) -> Reader {
-    let (read, mut write) = std::io::pipe().unwrap_or_else(|e| unreachable!("{e}"));
-    std::thread::spawn(move || {
-        std::thread::sleep(late);
-        let _ = std::io::Write::write_all(&mut write, text.as_bytes());
-    });
-    Reader::start(read)
-}
-
-// Each process but this one with a descriptor on one of the pipes, as `pid N (its command line)`, read from `/proc`. A child of this
+// Each process but this one, `me`, with a descriptor on one of the pipes, as `pid N (its command line)`, read from `proc`. A child of this
 // process that still runs this process's program is no holder. It is another thread's spawn between its fork and its exec: it copied
 // every descriptor here, the pipes' close-on-exec ends among them, and drops them at its exec. Counted as a holder, it would cut a late
 // reader's last lines and be named under `HELD`. The run's own child is reaped before `ended` asks, and this program runs no copy of
 // itself, so no real holder is skipped.
-fn holders(inodes: &[u64]) -> Vec<String> {
+pub(super) fn holders(proc: &Path, inodes: &[u64], me: u32) -> Vec<String> {
     let wanted: Vec<String> = inodes.iter().map(|i| format!("pipe:[{i}]")).collect();
-    let me = std::process::id().to_string();
-    let program = std::fs::read_link("/proc/self/exe").ok();
+    let me = me.to_string();
+    let program = std::fs::read_link(proc.join(&me).join("exe")).ok();
     let mut found = Vec::new();
-    for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+    for entry in std::fs::read_dir(proc).into_iter().flatten().flatten() {
         let pid = entry.file_name().to_string_lossy().into_owned();
         let fds = std::fs::read_dir(entry.path().join("fd"))
             .into_iter()

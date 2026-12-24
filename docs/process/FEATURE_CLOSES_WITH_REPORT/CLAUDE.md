@@ -7,8 +7,9 @@ No route closes a feature without its report and the measurements other specs ca
 - `carried_key_held`: a spec's `` `Carried: SC-<nnn> -> <feature> <key>` `` holds that feature open until its
   `measurements.json` has the key. Measure it and add the key, or amend the declaring spec, reviewed like any amendment.
 - `earlier_closed_exempt`: the features named in `scripts/gates/closed-before-375.txt` are not asked. No name is added.
-- `push_escape`: `CLOSE_OK="<reason>"` on the push or on `make land` skips the check there, for a case that is genuinely exempt;
-  the push records it. The reason is two words or more and eight characters. The tick and `make gm-reviewed` have no escape.
+- `push_escape`: `CLOSE_OK="<reason>"` on the push or on `make land` skips the check there; the push records it. No known case
+  qualifies, so a missing report is written and a missing key is measured or its spec amended, not escaped. The reason is
+  two words or more and eight characters. The tick and `make gm-reviewed` have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`
   (16,384 bytes, a GUESS) moves to parts. Nothing is refused, so there is no escape.
 

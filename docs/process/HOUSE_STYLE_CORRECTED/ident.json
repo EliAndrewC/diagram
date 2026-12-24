@@ -42,7 +42,7 @@
       "why": "a parser's corner: the separators' mask held to the pattern it replaced"
     },
     {
-      "tests": "rust/gate/crates/checks/src/checks/house_style_delta/tests.rs::a_line_past_the_regex_engine_s_backtrack_limit_is_scanned_to_its_end",
+      "tests": "rust/gate/crates/checks/src/checks/house_style_delta/tests.rs::a_long_line_is_scanned_to_its_end_and_a_word_counts_only_whole",
       "why": "a bound on the check's work, not a rule: a long line is scanned to its end"
     },
     {

@@ -221,11 +221,12 @@ fn wrong_shapes(rows: &[Shape]) -> Vec<&'static str> {
 fn command_shapes() -> Vec<&'static str> {
     let dir = scratch("conflict");
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
-    let _ = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&dir)
-        .args(["init", "-q"])
-        .output();
+    let _ = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&dir)
+            .args(["init", "-q"]),
+    );
     let _ = std::fs::write(
         dir.join("f.md"),
         format!("{open} HEAD\nmine\n{mid}\ntheirs\n{close} other\n"),

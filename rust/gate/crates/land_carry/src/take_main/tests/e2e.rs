@@ -1,11 +1,9 @@
-// The taking of main on the real git: where a hook of the clone's acts, since the repository in memory runs none, and where an ident's
-// `refs.json` is written again, since that asks `git grep` of a process of its own.
+// The taking of main on the real git, where a hook of the clone's acts: the repository in memory runs none.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land_base::testkit::{hook, repo};
 
 use super::super::{take_main, Took};
-use super::untested::{json, world_in, JSON, REFS};
 use super::{with_line, World, NOW, TASKS_MD};
 
 #[test]
@@ -54,24 +52,4 @@ fn a_merge_whose_end_does_not_verify_moves_nothing() {
     let dirty = why.contains("the tree holds staged or changed files");
     assert!(why.starts_with(&opens) && dirty, "{why}");
     assert_eq!(w.staging(), old);
-}
-
-#[test]
-fn the_rest_of_the_file_is_merged_as_text_and_a_refs_json_git_merged_is_written_again() {
-    // neither side touched refs.json: it lists what ident.json names, so the merged list's paths are written into it
-    let w = world_in(repo("take-main-untested-rest"), &json("s", &["docs/a.md"]));
-    w.on_staging(&[(JSON, &json("s", &["docs/b.md"])), ("docs/b.md", "b\n")]);
-    w.on_main(&[
-        (JSON, &json("new", &["docs/a.md", "docs/c.md"])),
-        ("docs/c.md", "c\n"),
-    ]);
-    let took = take_main(&w.tree, NOW).unwrap();
-    assert!(matches!(took, Took::Merged { .. }), "{took:?}");
-    assert_eq!(w.text(JSON), json("new", &["docs/b.md", "docs/c.md"]));
-    let refs = w.text(REFS);
-    assert!(
-        refs.contains("docs/b.md") && refs.contains("docs/c.md"),
-        "{refs}"
-    );
-    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
 }

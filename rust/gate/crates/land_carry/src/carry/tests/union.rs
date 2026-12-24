@@ -8,7 +8,7 @@ use l7r_base::tempdir::TempDir;
 use super::super::super::tests::has;
 use super::super::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::{carried, cli, commit, git};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::repo;
 
 const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 const WORDS: &str = "docs/records/claims-section-words.jsonl";
@@ -113,11 +113,12 @@ fn another_union_file_is_carried_as_gits_union_gave_it() {
         "; resolved docs/records/claims-section-words.jsonl (git's union)",
     );
     // git's own union, by a plain `git cherry-pick` of the same commit
+    let carry = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
     let sha = git(&builder, &["rev-parse", "HEAD"]);
     git(&root, &["cherry-pick", &sha]);
     let plain = text(&root, WORDS);
-    git(&root, &["reset", "-q", "--hard", "HEAD@{2}"]);
+    git(&root, &["reset", "-q", "--hard", &carry]);
     assert_eq!(text(&root, WORDS), plain);
     assert_eq!(plain.lines().count(), 5);
 }

@@ -1,0 +1,7 @@
+# at cc9a014755
+scripts/gates/l7r-gate.sh check guard-deps --root .
+# 87 manifests read, no dependent but the guard itself
+grep check-guard-deps "$(git rev-parse --path-format=absolute --git-common-dir)/tool-usage.jsonl" | grep -o '"outcome": "[a-z]*"' | sort | uniq -c
+# 1143 "outcome": "passed"
+# 1 "outcome": "refused"
+# first line 2026-11-21T07:35:51Z, last 2026-12-24T08:26:04Z

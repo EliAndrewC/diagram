@@ -102,6 +102,21 @@ impl Env {
         }
     }
 
+    // An in-process caller's, run from `tree` as the command is from its working directory: the process's, but for `home`, which the
+    // caller hands in, so that a test's scratch tree is never priced from the machine's own transcripts. The gate's own tree is `tree`
+    // where `L7R_GATE_TREE` names none.
+    #[must_use]
+    pub fn in_tree(tree: &Path, home: &str) -> Self {
+        let own = Self::of_process();
+        Self {
+            tree: std::env::var_os("L7R_GATE_TREE")
+                .map_or_else(|| tree.to_path_buf(), PathBuf::from),
+            cwd: tree.to_path_buf(),
+            home: home.to_owned(),
+            ..own
+        }
+    }
+
     // A path as the process would open it: a relative one under the working directory.
     fn at(&self, path: &str) -> PathBuf {
         self.cwd.join(py_path(path))

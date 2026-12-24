@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# PROCESS: GUARD_FIRINGS_LOGGED
+# PROCESS: GUARD_FIRINGS_LOGGED.act_logged
+# PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed
 # guardlog.sh - what a guard did, recorded so the next tuning starts from a total (feature 162).
 #
 # WHY (GM 2026-08-30): *"I notice I've been seeing a lot of this in the output of my claude code
@@ -28,6 +29,7 @@
 # thing, and "no-poll fired 32 times" cannot say which of its three rules is carrying the cost - the
 # unit a future improvement acts on is a RULE, not a script. Absent, it records as the event.
 #
+# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 # AN ESCAPE IS A BRANCH, and the one that matters most: the escape RATE is what this project has
 # actually acted on (feature 162 retired a refusal that was being escaped 62% of the time), and before
 # this feature it was computable for exactly one guard.

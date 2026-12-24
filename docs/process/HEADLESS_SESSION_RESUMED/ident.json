@@ -1,7 +1,74 @@
 {
   "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/pages/src/runner/watch.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A headless session gone quiet is ended and resumed",
+  "values": [
+    {
+      "name": "STALL_AFTER",
+      "value": 15,
+      "date": "2026-09-30",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/watch.rs:STALL_AFTER#1"
+    },
+    {
+      "name": "STALL_CHECK",
+      "value": 60,
+      "date": "2026-09-30",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/watch.rs:STALL_CHECK"
+    },
+    {
+      "name": "STALL_RESUMES",
+      "value": 8,
+      "date": "2026-09-30",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/watch.rs:STALL_RESUMES"
+    },
+    {
+      "name": "RETURNED_AFTER",
+      "value": 5,
+      "date": "2026-10-03",
+      "measurement": null,
+      "at": "rust/gate/crates/pages/src/runner/watch.rs:RETURNED_AFTER#1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a page session given up at the cap of eight resumes, ended while a tool call of its own still ran, or dispatching again a check whose report it was handed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pages/src/runner/watch.rs reads each session's quiet and ends the one gone quiet"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pages/src/runner/work.rs resumes it, counts its resumes and stops at the cap"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pages/src/runner/retry.rs writes the resumed command, naming the reports' file"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the runner's queue logs: sessions started, resumes at 15 and at 5 quiet minutes, the most for one session, those given up at the cap and how each resumed one ended, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/pages/src/runner/retry/tests.rs",
+      "why": "how a session's failure and its limit's reset are read and waited for, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/gate/crates/pages/src/runner/tests.rs",
+      "why": "the queue's launch, its write cap and its command lines, not a session gone quiet"
+    },
+    {
+      "tests": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "why": "the queue's other paths: its continuations, a failure's retries, its environment, its ledger rows and its end"
+    }
+  ]
 }

@@ -9,7 +9,7 @@ of the end, and nothing else said so. The watch on stalled agents reads agents' 
     both times, so the next prompt says nothing. And it knows only `make done`, the one target that records its run, and of
     those only the tree's newest, so any other background run, or the older of two that end between two reports, is never said.
 - `own_tree_run`: every tree of the repository writes its runs to one store, so the store's newest run is often another tree's.
-  Each tree therefore keeps the name of its own last run, and its own mark of what was told; a tree with no name is told
-  nothing rather than given a guess.
+  Each tree therefore keeps the name of its own last run, and its own mark of what was told. The mark is
+  the tree's because the run it names is the tree's. Why a second session in the same tree is not told as well is unexplained.
 - `report_only`: a session may rightly end a turn after a failed run, by reporting it, so a refusal would punish the wrong
   thing.
