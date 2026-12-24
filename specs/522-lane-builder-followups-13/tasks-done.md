@@ -12,6 +12,9 @@
 - [x] T05 [kind: local/tooling] [procedure: process-decision-conversion] conversion 45 of the rollout: `GLYPH_CHECK_HOURLY` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T10 [kind: local/tooling] [procedure: process-decision-conversion] conversion 50 of the rollout: `GUARD_CRATE_NOT_DEPENDED_ON` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T11 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T86, the conversion of `CHECKS_DECIDE_THEN_FREEZE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

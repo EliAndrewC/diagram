@@ -4691,6 +4691,32 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "Makefile::static#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "c9a58578af8dc446",
+  "note": "make static runs the check through static-run.sh",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::step-back-off#DISK_SWEPT_BY_AGE": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: DISK_SWEPT_BY_AGE.landed_scratch",
@@ -10259,6 +10285,213 @@
   "research": "2f6c6445e559eea8",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::(file)#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `GUARD_CRATE_NOT_DEPENDED_ON`",
+  "code": "2b7029fc2794da84",
+  "note": "the walk, table forms, exemption and refusal are the decided ones; the reader's gap is filed at guard_lines",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::FAMILIES#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "6daac24aa97a4658",
+  "note": "the same seven families",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::cli#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "ce7b03d450e2bd66",
+  "note": "refuses with file and line, no escape",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::cli#GUARD_CRATE_NOT_DEPENDED_ON@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead",
+  "code": "ce7b03d450e2bd66",
+  "note": "the refusal prints the shared path, lists the shared crates and says to move a guard-only piece",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::guard_lines#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "969c1aaebfe1e2c9",
+  "note": "known (523 T28): `Section::Other => false` passes a dependency written as a dotted key outside its table's header (`dependencies.l7r_guard = ...`) or as an inline `dependencies = { ... }`, and RENAMED misses a quoted `\"package\"` key, all three as why.md now states; decided: \"No crate under `rust/` but the guard's own names `l7r_guard`, or one of its seven families\"; fix: code; effect: a wrong write passes, by a manifest that names the guard in one of these forms going green in make static, after which every hook edit rebuilds that crate and all built on it; reopens: a crate under rust/ has to name the guard by a dotted or inline `dependencies` key or a quoted `package` key, and a hook edit is measured to leave that crate uncompiled",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::manifests#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read",
+  "code": "ac2ff228d8fc3de2",
+  "note": "walks every Cargo.toml, tracked or not; target, hidden and linked directories not entered",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::own#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt",
+  "code": "45e2fdfe9bfb8798",
+  "note": "exempts the guard and its seven families only, not the shared crates",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/guard_deps.rs::shared_path#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead",
+  "code": "b8322ebcc4dd6f30",
+  "note": "gives the shared crates' path from the refused crate",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/checks/src/checks/spec_figures.rs::check_measured_figures#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed",
@@ -14279,6 +14512,32 @@
    }
   },
   "research": "a2976076075c7a08",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/measure_time/src/measure/task_time/wakes.rs::SRC#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "57cb97ee981dce20",
+  "note": "restates the name and takes no dependency on the guard",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/measure_where/src/measure/where_time.rs::carry#GATE_TIME_ATTRIBUTED": {
@@ -19811,6 +20070,32 @@
   "research": "4eb15d29fc637d6b",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs::(file)#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "a03fcbb34e09fd94",
+  "note": "its own after-the-fact reading; imports shared crates only",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs::still_owed#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts",
@@ -24583,6 +24868,58 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/CLAUDE.md::`rust/guard/` - the guards on Claude Code's tool calls#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead -->",
+  "code": "a22b5b4b3c4683bd",
+  "note": "names the shared crates as what the gate and the guards share",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/Cargo.toml::[dependencies]#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead",
+  "code": "f0cb117c28914780",
+  "note": "the shared pieces are crates of their own under shared/",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/Cargo.toml::[lints.rust]#COVERAGE_FLOOR_FULL": {
@@ -49249,6 +49586,32 @@
    }
   },
   "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/static-run.sh::LABELS=(); CMDS=()#GUARD_CRATE_NOT_DEPENDED_ON": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
+  "code": "a8c96590435e888c",
+  "note": "check guard-deps is a step of make static, after the conflict check",
+  "pages": {
+   "GUARD_CRATE_NOT_DEPENDED_ON": {
+    "blocks": [
+     "4394efbfc5c8c832",
+     "3f1d7430b7ef9750",
+     "5e5dee4361cf0dd6",
+     "d85273ba95a79de2",
+     "3332734f044ac0ec",
+     "07432b4fc6c9440f",
+     "82097faa2e831c2a",
+     "21636271114bb16c",
+     "be0bf279ed942590",
+     "6e11cde6b2594f61"
+    ],
+    "ident": "10a32465524ace96"
+   }
+  },
+  "research": "cf2cfce70bb01af4",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
