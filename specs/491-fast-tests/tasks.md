@@ -89,3 +89,5 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
       research: rendering
 - [ ] T94 [kind: local/tooling] process_idents/refs.rs:126 starts git grep -w -E by a bare Command::output, outside l7r_base::spawn: start it through spawn::output and answer grep -w -E in rust/guard/shared/held_git, so take_main::tests::e2e's refs.json test (219 ms) leaves the real git and take_main::tests::untested starts none (3 now)
       research: rendering
+- [ ] T95 [perf] [kind: speed/tooling] [benefit: 1 min/day, 491 T34's report: 19.0 to 61.4 s under load each run of the crate] told::tests::e2e::the_described_repository_answers_as_git_does is task_tree's slowest test (rust/gate/crates/task_tree/src/told/tests.rs; 19.0 to 61.4 s under load, 491 T34's report): split by what is compared so its parts run side by side, or ask git for many answers in one start
+      research: rendering
