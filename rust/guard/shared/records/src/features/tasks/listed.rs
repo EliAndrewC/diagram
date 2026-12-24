@@ -180,7 +180,7 @@ pub(super) fn read(
     asked.dedup();
     if !asked.is_empty() {
         let mut got = asked.iter().map(|id| ((*id).to_owned(), None)).collect();
-        super::batch(dir, &mut got, &asked, |id| id.to_owned());
+        super::batch(dir, &mut got, &asked, &str::to_owned);
         kept(|k| {
             for id in asked {
                 if let Some(text) = got.remove(id).flatten() {

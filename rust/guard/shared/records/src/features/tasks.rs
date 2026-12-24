@@ -343,26 +343,28 @@ pub fn blobs(
     {
         return read;
     }
-    let mut out = rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
-    batch(dir, &mut out, rels, |r| format!("{rev}:{spec}/{r}"));
+    let rels: Vec<&str> = rels.iter().map(AsRef::as_ref).collect();
+    let mut out = rels.iter().map(|r| ((*r).to_owned(), None)).collect();
+    batch(dir, &mut out, &rels, &|r| format!("{rev}:{spec}/{r}"));
     out
 }
 
 // The names one `git cat-file` is asked: its reply stands whole in memory beside the bodies parsed of it, and a ranking's ask for every
 // feature's files in one was 134 MB of the lane's runner and of the coordinator's watchdog (2026-12-24).
+// PROCESS: GUESS
 const ASKED_AT_ONCE: usize = 128;
 
 // Reads into `out` the objects `rels`, each asked of git under `dir` as `name` words it, [`ASKED_AT_ONCE`] of them to a git; git is not
-// started for none.
+// started for none. Not generic: line coverage counts each instantiation by itself.
 fn batch(
     dir: &Path,
     out: &mut std::collections::HashMap<String, Option<String>>,
-    rels: &[impl AsRef<str>],
-    name: impl Fn(&str) -> String,
+    rels: &[&str],
+    name: &dyn Fn(&str) -> String,
 ) {
     for some in rels.chunks(ASKED_AT_ONCE) {
         let ask = some.iter().fold(String::new(), |mut ask, r| {
-            ask.push_str(&name(r.as_ref()));
+            ask.push_str(&name(r));
             ask.push('\n');
             ask
         });
