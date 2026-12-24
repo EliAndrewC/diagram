@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::repo;
 
 use super::super::apply::{apply, resolve_kept, Applied};
-use super::super::foresee::stops;
+use super::super::foresee::{stopped_index, stops};
 use super::claims_rows::{block, met_in, read, row, unmerged, BLOCKS, INDEX};
 use super::{carried, cli, commit, has, trees_in, with_line, TASKS_MD};
 
@@ -79,6 +79,37 @@ fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
     assert_eq!(resolve_kept(&root, &sha), Ok((vec![done], Vec::new())));
     assert_eq!(read(&root, BLOCKS), block("c"));
     assert_eq!(unmerged(&root), "");
+}
+
+// 27 asks of 2026-12-24 ended in "git update-index refused the stages": both sides had changed a feature's plan, whose driver says on
+// stderr that it leaves the file to git's merge, and that line was read as a stage of the conflict beside it.
+#[test]
+fn a_merge_drivers_words_are_no_stage_and_a_refused_stage_is_in_gits_words() {
+    let (_dir, root, builder) = trees_in(repo("foresee-loud"));
+    let loud = "echo left to git >&2; true %O %A %B";
+    git(&root, &["config", "merge.loud.driver", loud]);
+    let base = [
+        (".gitattributes", "loud.txt merge=loud\n"),
+        ("loud.txt", "base\n"),
+    ];
+    commit(&root, "base", &base);
+    let at = git(&root, &["rev-parse", "HEAD"]);
+    git(&builder, &["checkout", "-q", "--detach", &at]);
+    let side = |t: &str| (format!("{t}\n"), format!("fn {t}() {{}}\n"));
+    for (tree, t) in [(&root, "theirs"), (&builder, "mine")] {
+        let (text, code) = side(t);
+        commit(tree, t, &[("loud.txt", &text), ("rust/lib.rs", &code)]);
+    }
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let onto = git(&root, &["rev-parse", "HEAD"]);
+    let met = stops(&root, &sha, &onto).unwrap();
+    assert_eq!(met.len(), 1, "{met:?}");
+    has(&met[0], "rust/lib.rs (");
+    let refused = stopped_index(&root, &onto, "no stage\n", &[]).unwrap_err();
+    has(
+        &refused,
+        "git update-index refused the stages: fatal: malformed index info no stage",
+    );
 }
 
 #[test]
