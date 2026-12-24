@@ -419,10 +419,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/rustc/src/rustc/prewarm.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/gate/crates/rustc/src/rustc/runlock.rs"
     },
     {

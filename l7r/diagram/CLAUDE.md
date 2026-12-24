@@ -65,6 +65,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 
 **The loop** ([`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md))
 
+<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - **Nothing runs outside make**: an engine entry point, a bare cargo or a foreign makefile is refused
   (`rust/guard/command_rules/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/ci/src/ci/via_make.rs`). A refusal on correct
   work is a BUG in the guard to fix (it was always a MENTION mistaken for an INVOCATION).

@@ -168,6 +168,9 @@ pub(super) fn ingest(
     Ok(out)
 }
 
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first
 // Write the canonical list over the GM's copy; returns the commit recorded as the base.
 pub(super) fn sync(ctx: &Ctx, date: &str) -> Result<String, String> {
     let root = &ctx.root;

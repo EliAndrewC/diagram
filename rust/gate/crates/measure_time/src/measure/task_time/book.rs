@@ -62,7 +62,7 @@ pub struct Ledger {
     // start and stop lines, without the time it was stopped, and never what the builder's own report says, which has been far off. A
     // builder that runs as a session of its own has no such lines; its seconds are its session's, without waits on the GM and idle hours.
     pub builders: HashMap<Key, (f64, usize)>,
-    // The builds, tests and other counted steps that each key's runs held, and the pre-warm builds of its trees.
+    // The builds, tests and other counted steps that each key's runs held.
     pub ran: HashMap<Key, Vec<Ran>>,
     // Seconds of the builders' OWN PATH by (key, category, target): each second of a builder's clock is booked once, to what its next
     // step waited on. Its background work is not on the path, and a builder that runs as a session of its own has none here.
@@ -847,9 +847,6 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
                 }
             }
         }
-    }
-    for p in w.runs.prewarm.iter().filter(|p| p.t1 >= lo && p.t0 <= hi) {
-        l.ran.entry(p.key.clone()).or_default().push(p.clone());
     }
     span_minutes(w, &ix, &mut l);
     builder_minutes(w, &ix, &mut l);

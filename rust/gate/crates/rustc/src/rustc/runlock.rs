@@ -208,17 +208,6 @@ fn live(dir: &Path, proc_root: &Path) -> Vec<Value> {
         .collect()
 }
 
-// The `rust <cmd>` of each live member of `dir`'s record: none is no run of the checks at work there. The pre-warm of a tree asks it
-// before and while it builds. It joins no run itself, so any member is a real run's, which has the build from there; and it tells a
-// coverage run, which has the coverage builds too, from a test or lint run, which never builds them. Read without the record's lock: a
-// record caught half-written reads as no member, and the next look, a poll later, finds it.
-pub(super) fn cmds(dir: &Path, proc_root: &Path) -> Vec<String> {
-    live(dir, proc_root)
-        .iter()
-        .map(|m| m["cmd"].as_str().unwrap_or_default().to_owned())
-        .collect()
-}
-
 fn write(dir: &Path, members: &[Value]) {
     let _ = std::fs::write(dir.join(RECORD), json!({ "members": members }).to_string());
 }

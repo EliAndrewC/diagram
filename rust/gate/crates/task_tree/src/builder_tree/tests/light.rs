@@ -53,13 +53,13 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
         "{}",
         code.stderr
     );
-    // the light tree freed: no Rust task takes it, the next light one does, with no pre-warm
+    // the light tree freed: no Rust task takes it, the next light one does
     assert!(free("T02").stdout.contains("light1 is free"));
     assert_eq!(take("T04", &e).code, 2);
     let again = take("T03", &e);
     handed(&again, "light1");
     assert!(
-        again.stderr.contains("a LIGHT tree: no build cache") && !again.stderr.contains("pre-warm"),
+        again.stderr.contains("a LIGHT tree: no build cache"),
         "{}",
         again.stderr
     );

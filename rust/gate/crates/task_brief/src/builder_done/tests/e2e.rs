@@ -15,8 +15,7 @@ use crate::world::{common_of, env, layout_world, pool_of, words};
 fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
     assert!(tree.is_dir());
@@ -172,8 +171,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
 fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
     let (dir, root) = layout_world("done-at-branch");
     hand_in_ref(&root, "branch");
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
     let tree = PathBuf::from(took.stdout.trim());
@@ -211,8 +209,7 @@ fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there
 fn a_release_detaches_its_tree_and_drops_a_task_branch_still_at_its_start() {
     let (dir, root) = layout_world("release-at-branch");
     hand_in_ref(&root, "branch");
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
     assert_eq!(on(&tree), "refs/heads/task/9001-T01");

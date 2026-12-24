@@ -267,11 +267,16 @@ pub fn load_map(path: &Path) -> Result<Map<String, Value>, Fail> {
         return Ok(Map::new());
     }
     let text = std::fs::read_to_string(path).map_err(fail)?;
-    match serde_json::from_str::<Value>(&text)
+    map_of(&text).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+// A JSON text's object.
+pub(super) fn map_of(text: &str) -> Result<Map<String, Value>, Fail> {
+    match serde_json::from_str::<Value>(text)
         .map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))?
     {
         Value::Object(m) => Ok(m),
-        other => Err(format!("{}: not an object: {other}", path.display())),
+        other => Err(format!("not an object: {other}")),
     }
 }
 
@@ -292,21 +297,25 @@ pub(crate) fn append(path: &Path, line: &str) -> Result<(), Fail> {
     std::io::Write::write_all(&mut f, line.as_bytes()).map_err(fail)
 }
 
-// Writes the index as JSON, its keys sorted and characters outside ASCII kept as themselves.
-pub fn save_index(path: &Path, rows: &Index) -> Result<(), Fail> {
-    write(
-        path,
-        &(dumps(&sorted(&Value::Object(rows.clone())), Some(1), false) + "\n"),
-    )
+// The index's text: JSON, its keys sorted and characters outside ASCII kept as themselves.
+pub(super) fn index_text(rows: &Index) -> String {
+    dumps(&sorted(&Value::Object(rows.clone())), Some(1), false) + "\n"
 }
 
-// Writes the snapshots as JSON, as [`save_index`] does. A curly quotation mark is kept as itself so that the house-style check sees the
+// Writes the index as [`index_text`] gives it.
+pub fn save_index(path: &Path, rows: &Index) -> Result<(), Fail> {
+    write(path, &index_text(rows))
+}
+
+// The snapshots' text: JSON, as [`index_text`] gives the index. A curly quotation mark is kept as itself so that the house-style check sees the
 // words inside it as a quotation; escaped as `\u201c`, it would leave a quoted British spelling looking like ours.
+pub(super) fn store_text(store: &Store) -> String {
+    dumps(&sorted(&Value::Object(store.clone())), Some(0), false) + "\n"
+}
+
+// Writes the snapshots as [`store_text`] gives them.
 pub fn save_store(path: &Path, store: &Store) -> Result<(), Fail> {
-    write(
-        path,
-        &(dumps(&sorted(&Value::Object(store.clone())), Some(0), false) + "\n"),
-    )
+    write(path, &store_text(store))
 }
 
 // The index rows that still speak of something: a claim in scope, or an UNCLAIMED row whose unit still carries a claim.

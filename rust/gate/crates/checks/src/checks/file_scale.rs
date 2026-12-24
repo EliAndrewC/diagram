@@ -1,4 +1,4 @@
-// PROCESS: `FILE_LINE_CAP`
+// PROCESS: FILE_LINE_CAP
 //
 // No source file past the ~1,000-line bar, and no directory past 5,000 files. A source file is code in any language the tree holds, by its
 // extension or its `#!` line, and a Makefile; a document (`.md`, `.html`) and data (`.json`, `.toml`, a log) are not. A run is recorded by
@@ -14,10 +14,14 @@ use l7r_base::layout::WORKTREES;
 use super::{delta_files, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-file-scale";
+// PROCESS: FILE_LINE_CAP.over_bar_refused
 const MAX_LINES: usize = 1000;
 const MARKER: &str = "FILE_SIZE_OK:";
+// PROCESS: FILE_LINE_CAP.reason_in_file
 const MIN_REASON: usize = 40;
+// PROCESS: FILE_LINE_CAP.reason_in_file
 const HEADER_LINES: usize = 40;
+// PROCESS: FILE_LINE_CAP.every_language_read
 // The extensions of the code the tree holds, and of the languages it may take next; a new one is added here.
 const SOURCE_EXTS: [&str; 12] = [
     "rs", "sh", "mk", "py", "js", "mjs", "ts", "css", "c", "h", "ps1", "jq",
@@ -34,6 +38,9 @@ const SKIP_PARTS: [&str; 6] = [
 ];
 const MAX_DIR_FILES: usize = 5000;
 const DIR_SKIP_PARTS: [&str; 3] = [WORKTREES, ".git", "node_modules"];
+// PROCESS: FILE_LINE_CAP.split_into_directory
+// PROCESS: FILE_LINE_CAP.split_never_trimmed
+// PROCESS: FILE_LINE_CAP.repeating_list_derived
 const GUIDANCE: &str = "\n  Each file above is past the ~1,000-line bar (docs/process/FILE_LINE_CAP/). The clone\n  doing this work splits it before the work can merge - that is the rule the GM gated on\n  2026-08-31, and it is not deferrable to a later pass.\n\n  SPLIT IT - NEVER TRIM IT TO JUST UNDER THE BAR (the GM, 2026-10-21, feature 405 T53): folding or\n  cutting lines to land at 1,000 leaves the file at the bar, and the next edit pays again.\n\n  THE PRESCRIBED SHAPE: the file becomes a DIRECTORY-MODULE - `hamletgen/ways.py` becomes\n  `hamletgen/ways/` with sub-modules of about 666 lines each (2/3 of the bar, a guideline,\n  not a check), its `__init__.py` re-exporting every name importers used, so no importer changes -\n  carrying a CLAUDE.md that indexes them with a \"look here when\" line each, so a future session\n  loads only the part it needs. A `.rs` file splits the same way: `ways.rs` becomes `ways/` with a `mod.rs`\n  (or `ways.rs` beside the folder) declaring its sub-modules and `pub use`-ing what callers named.\n  A shell suite keeps its fixture and its runner and sources its cases from helpers beside it\n  (`tests/hooks/sync-with-main-cases.land.sh` is one); a Makefile includes `.mk` files.\n\n  Read, in this order:\n    - docs/process/FILE_LINE_CAP/ (the rule and both carve-outs)\n    - CLAUDE.md, \"Verification and iteration\" (the operational mirror)\n    - the deleted engine's structures/ package - a worked exemplar (git history): its\n      __init__.py composes the sub-mixins back into the one class its caller imports, and its\n      CLAUDE.md is the index format. Seventeen more packages in this tree follow it.\n\n  TWO CARVE-OUTS, before you split:\n    - ORDERED DATA: one cohesive ordered dataset whose row order IS the execution\n      contract may stay large - say so in the first 40 lines with `FILE_SIZE_OK: <reason>`,\n      at least 40 characters. `make audit` lists every file that takes this.\n    - A DERIVED ROSTER (docs/guidance/engine/rust-code.md): if the bulk restates what code elsewhere already declares,\n      splitting is the WRONG fix - duplicated information does not shrink by being divided.\n      Derive the surface instead (feature 027 took 3,148 lines to 63 that way).\n";
 const DIR_GUIDANCE: &str = "\n  Each directory above holds more than 5,000 files of its own. Split it into subdirectories by a\n  key the files already carry - a month for a log (the run records' `run-log/<YYYY-MM>/`, the worked example), a leading\n  number range or a kind for content - and make every reader search recursively, so nothing written in the old\n  layout is lost. A shell glob over one flat folder fails outright near 25,000 files (\"Argument list too long\").\n";
 
@@ -42,6 +49,7 @@ fn raw_lines(data: &[u8]) -> usize {
     data.split(|b| *b == b'\n').count() - 1 + usize::from(data.last().is_some_and(|b| *b != b'\n'))
 }
 
+// PROCESS: FILE_LINE_CAP.reason_in_file
 // The stated reason from a marker in the file's first lines.
 fn justification(data: &[u8]) -> Option<String> {
     let text = String::from_utf8_lossy(data);
@@ -74,6 +82,7 @@ fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
     })
 }
 
+// PROCESS: FILE_LINE_CAP.every_language_read
 // A source file the bar reads: by its extension, a Makefile by its name, and a name with no extension where its first bytes are `#!`
 // (`scripts/hooks/l7r-hook`, `scripts/git-hooks/pre-commit`).
 fn wanted(root: &Path, rel: &str) -> bool {
@@ -258,6 +267,7 @@ fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
     Outcome::refuse(over_said(&over, shown))
 }
 
+// PROCESS: FILE_LINE_CAP.over_bar_refused
 fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String) -> Outcome {
     let scan = run(root);
     if scan.scanned == 0 && listed(root, &["*"]).is_empty() {

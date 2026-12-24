@@ -543,9 +543,14 @@ fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cann
     );
 }
 
+// Whether a wide slot is free to a taker at this instant, taken and let go at once.
+pub(super) fn spare(slots: &Slots) -> bool {
+    crate::rustc::slot::first_free(slots, "a look\n").is_ok_and(|h| h.is_some())
+}
+
 // The coordinator's build waits ahead: while a waiter holds the `ahead` file - the coordinator's own tool build, waiting for a wide slot
-// (`scripts/hooks/lib/build-slot.sh`) - no other taker takes a counted wide slot, so the next one freed is its. A check's take waits,
-// the pre-warm finds none spare and takes none, and the small lane is not touched.
+// (`scripts/hooks/lib/build-slot.sh`) - no other taker takes a counted wide slot, so the next one freed is its. A check's look finds
+// none free, and the small lane is not touched.
 #[test]
 fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
     let dir = scratch("slot-ahead");
@@ -562,11 +567,7 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
         crate::rustc::slot::Try::Got
     ));
     let wide = quick(&dir, 2);
-    assert!(
-        !crate::rustc::slot::spare(&wide),
-        "no slot is spare to a pre-warm"
-    );
-    assert!(crate::rustc::slot::free_now(&wide, "pre-warm\n").is_none());
+    assert!(!spare(&wide), "no counted slot is free");
     let lane = Slots {
         stem: "small",
         ..quick(&dir, 1)
@@ -590,10 +591,7 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
             "and takes a slot once it has gone"
         );
     });
-    assert!(
-        crate::rustc::slot::spare(&wide),
-        "with none ahead a free slot is spare again"
-    );
+    assert!(spare(&wide), "with none ahead a free slot is spare again");
 }
 
 // A look at `ahead` is no waiter. Every taker looks at `ahead` each poll, and a child that another thread or process forks in that
@@ -623,7 +621,7 @@ fn a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept() {
         !crate::rustc::slot::ahead::waiting(&wide),
         "a look kept is no waiter"
     );
-    assert!(crate::rustc::slot::spare(&wide), "so a slot stays spare");
+    assert!(spare(&wide), "so a slot stays spare");
     // a waiter's lock is still one - on a file no look has opened: a copy of `kept` a child forked meanwhile still holds would keep
     // a waiter's exclusive take out of this one, as a look in flight keeps `build-slot.sh`'s waiter to its next poll
     let fresh = scratch("slot-ahead-waiter");

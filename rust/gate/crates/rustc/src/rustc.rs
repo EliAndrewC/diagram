@@ -42,7 +42,6 @@ mod once;
 mod only;
 mod own_writes;
 mod phase;
-mod prewarm;
 mod reaching;
 mod run;
 mod runlock;
@@ -714,7 +713,7 @@ fn cargo_exe(installed: &Path) -> String {
 }
 
 // The run's target directory: the one `CARGO_TARGET_DIR` gives, where it is not empty, else the tree's in the home cache. The run lock
-// and its record (`runlock.rs`), the coverage families' directories and the pre-warm's lock are written under it too, so they must stand
+// and its record (`runlock.rs`) and the coverage families' directories are written under it too, so they must stand
 // where cargo builds: a run given a scratch target would otherwise write them under the home cache, which it never builds in.
 fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
     set.filter(|s| !s.is_empty()).map_or_else(
@@ -734,8 +733,8 @@ fn world_here(make: String) -> World {
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = l7r_base::env::Rooted::process(tree.clone());
-    nice::at_start(&root, &make, 0, &nice::to_stderr);
-    let [slots, small, critical] = slot::critical::sets(&root, &make, &home);
+    nice::at_start(&root, 0, &nice::to_stderr);
+    let [slots, small, critical] = slot::critical::sets(&root, &home);
     World {
         slots,
         small,
@@ -858,14 +857,8 @@ pub fn cli(args: &[String]) -> Reply {
     if let Some(said) = light::unbuilt(&tree, cmd, args.get(1..).unwrap_or_default()) {
         return said;
     }
-    // The pre-warm (`prewarm.rs`) is no run of the checks. It joins no run's lock, since a real run in its tree is what ends it, and its
-    // phase lines name it and not the `make builder-tree` that started it and is gone.
-    if cmd == prewarm::STEP {
-        let world = world_here(prewarm::STEP.to_owned());
-        return prewarm::run(&world, &args[1..], &prewarm::Knobs::of(&world));
-    }
     let taker = runlock::Taker::here();
-    // a load run (`under_load.rs`) joins no run's lock either: its copies' own checks are runs of its make
+    // a load run (`under_load.rs`) joins no run's lock: its copies' own checks are runs of its make
     if cmd == under_load::STEP {
         let world = world_here(phase::run_target(&taker.run_what, cmd));
         let warden = std::env::var_os(under_load::WARDEN).is_some();

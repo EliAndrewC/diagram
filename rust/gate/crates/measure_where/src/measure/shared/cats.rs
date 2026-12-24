@@ -28,9 +28,6 @@ pub const STOPPED: &str = "builders: stopped, waiting to be resumed";
 pub const MONITOR: &str = "waiting: a monitor alone";
 // The phases of page sessions, and the research agents.
 pub const PAGES: &str = "research and page sessions";
-// Builds that fill a pool tree's cache before its builder needs them, booked to the task that held the tree. Nobody waits on one, so it
-// has minutes and never blocks.
-pub const PREWARM: &str = "builder pool: pre-warm builds";
 // The agents that check research records and map pop-ups.
 pub const RECORD: &str = "record and pop-up checks: agents";
 // What is left of a run that draws maps or sheets, its map phases, and a builder's scratch renders.

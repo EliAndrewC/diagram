@@ -8,7 +8,7 @@
 // `docs/process/audits/build-slot/part-4.md` has what would send it back; `L7R_BUILD_SLOTS_ROOM` sets the number, `0` none.
 //
 // WHAT TAKES THEM: every take of a wide slot through `first_free` - a call's `around`, the small lane's overflow, a critical
-// build's wait, the pre-warm's `free_now` (its look, `spare`, counts them too) - and the shell's tool builds (`build-slot.sh`);
+// build's wait - and the shell's tool builds (`build-slot.sh`);
 // never `take_every` (a workspace coverage build under `L7R_COVER_EVERY_SLOT=1` holds the counted slots, and the room slots stay
 // further builds'). A hold's start mark says `room`, or `room-2` past the first (`mark.rs`), so that the takes can be counted.
 

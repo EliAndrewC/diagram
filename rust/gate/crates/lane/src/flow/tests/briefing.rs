@@ -19,7 +19,7 @@ use crate::dispatch::PROGRAM;
 
 // The builders active, as the status line's head says them.
 fn head(w: &World) -> String {
-    let line = crate::segment::line(&w.common, &w.root);
+    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
     line.split_once(" / ").unwrap().0.to_owned()
 }
 

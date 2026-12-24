@@ -10,6 +10,7 @@ fn row(question: &str, status: &str) -> Value {
 
 // A question is matched by its text, not its place. One left unanswered is not settled, and a feature that owes none settles
 // nothing.
+// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
 #[test]
 fn every_question_owed_here_must_be_settled_later() {
     let here = [row("One?", "owed"), row("Two?", "kept")];

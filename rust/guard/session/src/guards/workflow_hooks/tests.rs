@@ -51,6 +51,8 @@ fn script(text: &str, d: &Path, ctx: &Ctx) -> String {
 }
 
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
 #[test]
 fn a_scripts_agent_calls_are_held_to_the_rules() {
     let (d, ctx) = world("script", "exit 0");
@@ -187,6 +189,7 @@ fn a_named_or_file_script_is_read() {
 // The saved close-out workflow, by name or by its file, dispatches the close-out's own defined types and no other; the same calls
 // inline, or in another saved script, still fall under the GUARDED rule.
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
 #[test]
 fn the_saved_close_out_runs_its_own_defined_types_alone() {
     let (d, ctx) = world("close-out", "exit 2");
@@ -263,6 +266,7 @@ fn wave(units: &Value) -> Value {
     json!({"name": "check-wave", "args": {"agentType": "quote-check", "units": units}})
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized.
 #[test]
 fn a_waves_args_are_checked_before_any_unit_runs() {
     let (d, ctx) = world("args", "exit 2");
@@ -298,6 +302,7 @@ fn a_waves_args_are_checked_before_any_unit_runs() {
     .contains("verify step 0"));
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 #[test]
 fn each_unit_meets_the_agent_hooks_and_the_first_refusal_refuses_the_run() {
     let (d, ctx) = world(
@@ -323,6 +328,7 @@ fn each_unit_meets_the_agent_hooks_and_the_first_refusal_refuses_the_run() {
     assert_eq!(verdict(&unnamed, &ctx), "WAVE-PASSED");
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 #[test]
 fn the_settings_say_which_hooks_an_agent_meets() {
     let (d, ctx) = world("hooks", "exit 0");
@@ -686,6 +692,7 @@ fn a_refused_builder_s_call_is_told_by_its_prompt_s_opening() {
 
 // The saved close-out.js itself, as the repository holds it, passes the guard by name and by its file. So a change to the script
 // that the guard refuses fails here, in its builder's checks, and not at the session's launch.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
 #[test]
 fn the_repositorys_close_out_passes_the_guard() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -727,6 +734,7 @@ fn a_comment_is_no_call() {
 
 // A resume runs by scriptPath, from the run's persisted copy, so the saved close-out's text from any file is the close-out's, its
 // own types admitted; a copy whose text differs is any other script.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused.
 #[test]
 fn the_saved_close_out_s_text_from_another_file_is_the_close_out() {
     let (d, ctx) = world("persisted", "exit 0");

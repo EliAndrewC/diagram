@@ -4,10 +4,10 @@
 //
 // So a run of `l7r-rust` in a BUILDER'S TREE - one the builders' pool holds for a task (`l7r_base::builder_pool::read`, which leaves
 // out the lane's, the correctness tier's, the coordinator's and the tools' trees) - lowers its CPU priority at its start, and
-// everything it starts inherits it: its cargo, every rustc on its tokens, its test binaries, its pre-warm. The shell's tool builds of a
+// everything it starts inherits it: its cargo, every rustc on its tokens, its test binaries. The shell's tool builds of a
 // builder's tree ask the same of the launcher through `l7r-rust nice <pid>` ([`STEP`], `build-slot.sh`'s `build_slot_critical_of`). A
 // run on the critical path in a builder's tree keeps its priority: one marked `L7R_BUILD_CRITICAL`, or one of a repair that promotion
-// waits for (`slot/critical.rs`'s `reader`), the pre-warm excepted as there.
+// waits for (`slot/critical.rs`'s `reader`).
 //
 // TWO LEVERS, BOTH SET. (1) The process's niceness (`setpriority(2)`). (2) Its SESSION'S AUTOGROUP's niceness
 // (`/proc/<pid>/autogroup`): with the kernel's `sched_autogroup_enabled` on, as on this host, the scheduler shares the cores between
@@ -38,8 +38,6 @@ pub(in crate::rustc) const DEFAULT: i32 = 10;
 const MOST: i32 = 19;
 // `l7r-rust nice <pid> [<command>]`: the launcher of a builder's tool build lowered as a run of `<command>` would be.
 pub(in crate::rustc) const STEP: &str = "nice";
-// The make a tool build runs as, where the shell names none.
-const TOOL_BUILD: &str = "tool-build";
 // How often an autogroup write is asked, and how long apart: the wait is just past the kernel's tenth of a second, and the count a
 // guess that eight builders' writes at once are all taken within the tries.
 // PROCESS: GUESS
@@ -50,9 +48,9 @@ const AGAIN: std::time::Duration = std::time::Duration::from_millis(110);
 // PROCESS: NONE
 const SHELLS: [&str; 3] = ["bash", "sh", "dash"];
 
-// The niceness a run of `make` in `root` takes: the knob's in a builder's tree off the critical path, none anywhere else or at `0`.
-pub(in crate::rustc) fn of(root: &Rooted, make: &str) -> Option<i32> {
-    let env = critical::reader(root, make);
+// The niceness a run in `root` takes: the knob's in a builder's tree off the critical path, none anywhere else or at `0`.
+pub(in crate::rustc) fn of(root: &Rooted) -> Option<i32> {
+    let env = critical::reader(root);
     let n = env(KNOB)
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(DEFAULT)
@@ -132,8 +130,8 @@ pub(in crate::rustc) fn group(pid: u32, n: i32) -> bool {
 
 // `make`'s run in `root`, the process `pid` (`0` this one), lowered at its start to the niceness [`of`] gives; said where the kernel
 // refused it.
-pub(in crate::rustc) fn at_start(root: &Rooted, make: &str, pid: u32, say: &dyn Fn(&str)) {
-    let Some(n) = of(root, make) else {
+pub(in crate::rustc) fn at_start(root: &Rooted, pid: u32, say: &dyn Fn(&str)) {
+    let Some(n) = of(root) else {
         return;
     };
     for (done, what) in [
@@ -146,7 +144,7 @@ pub(in crate::rustc) fn at_start(root: &Rooted, make: &str, pid: u32, say: &dyn 
     }
 }
 
-// `l7r-rust nice <pid> [<command>]` in `root`: the process lowered, exit 0; 2 where no pid is given.
+// `l7r-rust nice <pid>` in `root`: the process lowered, exit 0; 2 where no pid is given.
 pub(in crate::rustc) fn answer(root: &Rooted, args: &[String]) -> Reply {
     let Some(pid) = args
         .first()
@@ -155,13 +153,12 @@ pub(in crate::rustc) fn answer(root: &Rooted, args: &[String]) -> Reply {
     else {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-rust nice <pid> [<command>]\n".to_owned(),
+            stderr: "usage: l7r-rust nice <pid>\n".to_owned(),
             code: 2,
         };
     };
     let said = std::cell::RefCell::new(String::new());
-    let make = args.get(1).map_or(TOOL_BUILD, String::as_str);
-    at_start(root, make, pid, &|s| said.borrow_mut().push_str(s));
+    at_start(root, pid, &|s| said.borrow_mut().push_str(s));
     Reply {
         stdout: String::new(),
         stderr: said.into_inner(),

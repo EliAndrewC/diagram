@@ -1,0 +1,220 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "citation": "// PROCESS: `GUARD_CRATE_NOT_DEPENDED_ON`"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/wakes.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs",
+      "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/guard/CLAUDE.md",
+      "citation": "<!-- PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead -->"
+    },
+    {
+      "file": "rust/guard/Cargo.toml",
+      "citation": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/checks/src/checks/guard_deps.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
+    "rust/gate/crates/checks/src/checks/tests.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/wakes.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs",
+    "rust/guard/CLAUDE.md",
+    "rust/guard/Cargo.toml",
+    "scripts/gates/static-run.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/CLAUDE.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "451 T58"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "451 T66"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "497 T93"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "499 T90"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "499 T97"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "501 T46"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "501 T94"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "519 T28"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "522 T10"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
+      "name": "522 T97"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps.rs"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/measurements/results/2026-12-24T08-26-05Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.guard_exempt"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tests.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tests.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/wakes.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "rust/guard/CLAUDE.md",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "rust/guard/Cargo.toml",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    }
+  ]
+}

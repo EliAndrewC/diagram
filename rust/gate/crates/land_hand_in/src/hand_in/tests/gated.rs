@@ -121,13 +121,13 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         kind: "",
         staged: false,
     };
-    let why = super::super::first_pass(None, "", &asked).join("\n");
+    let why = super::super::first_pass(None, ("", ""), &asked).join("\n");
     has(&why, "no single specs/9001* directory with a tasks.md in ");
     has(&why, "make builder-done T=T01 F=<feature>");
     // through the hand-in, nothing committed
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let asking = super::super::asking(None, String::new());
+    let asking = super::super::asking(None, String::new(), "");
     let said = run(
         &args,
         &tree,

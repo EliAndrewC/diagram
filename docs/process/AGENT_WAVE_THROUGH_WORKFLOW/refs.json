@@ -1,0 +1,517 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/coverage-check.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->"
+    },
+    {
+      "file": ".claude/agents/coverage-check.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason -->"
+    },
+    {
+      "file": ".claude/agents/process-format.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/review.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/coverage-check.md",
+    ".claude/agents/process-format.md",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/why.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/audits/citation-trials/519-T85.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/process-decisions/part-7.md",
+    "docs/process/reviews/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+    "docs/records/review-ledger/2026-12-102.md",
+    "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/review.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/review.rs",
+    "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+    "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+    "rust/guard/session/src/guards/workflow_hooks.rs",
+    "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+    "scripts/container/append-system-prompt.md",
+    "tests/hooks/test-agent-prefix-hooks.sh",
+    "tests/hooks/test-workflow-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "name": "docs/process/CHECKS_DECIDE_THEN_FREEZE"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "name": "scripts/container/append-system-prompt.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND/why.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/AGENT_SHARED_PROMPT_IN_FILE"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/audits/check-wave-wait.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "docs/process/audits/close-out.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "scripts/container/append-system-prompt.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "specs/390-money-foundation-research/gm-review.jsonl"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "383 T52"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "383 T54"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "383 T55"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "451 T217"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "451 T387"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "451 T505"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "470 T116"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "483 T38"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "485 T133"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "485 T156"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "485 T157"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "502 T60"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "519 T85"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "522 T55"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/guard/session/src/guards/agent_prefix_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/guard/session/src/guards/workflow_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/guard/session/src/guards/workflow_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds.rs"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "tests/hooks/test-agent-prefix-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
+      "name": "tests/hooks/test-workflow-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/measurements.jsonl",
+      "name": "451 T505"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/measurements/2026-11-27/t505-wave-wait/results.md",
+      "name": "451 T505"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+      "name": "docs/process/BUILDER_BRIEF_FROM_TOOLING"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/coverage-check.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": ".claude/agents/coverage-check.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": ".claude/agents/process-format.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/review.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/review.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "tests/hooks/test-agent-prefix-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused"
+    },
+    {
+      "file": "tests/hooks/test-agent-prefix-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes"
+    },
+    {
+      "file": "tests/hooks/test-agent-prefix-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
+    },
+    {
+      "file": "tests/hooks/test-agent-prefix-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
+    },
+    {
+      "file": "tests/hooks/test-workflow-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused"
+    },
+    {
+      "file": "tests/hooks/test-workflow-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.units_guarded"
+    },
+    {
+      "file": "tests/hooks/test-workflow-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused"
+    },
+    {
+      "file": "tests/hooks/test-workflow-hooks.sh",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    }
+  ]
+}

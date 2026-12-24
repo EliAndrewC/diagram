@@ -70,6 +70,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 <!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike -->
 <!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->
 <!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
   pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved
@@ -125,6 +126,9 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   (`make open-features BY=affects`, `CHECK=1` at the push). An item owed at a tier goes into that tier's placeholder (380 village,
   381 town, 382 provincial city), never filed alone. A feature closes when every task is ticked, or when its status line opens
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->
+<!-- PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged -->
 - Decide first, then check: a task's decisions carry a verdict before its checks run (`make decide`). The TRIPWIRES -
   a check's third round on one subject, a block an earlier version had and a later dropped coming back,
   a second red gate in a row, check dispatches past 1.0 a changed line - each owe the `round-arbiter`'s ruling

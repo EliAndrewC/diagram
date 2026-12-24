@@ -1,7 +1,8 @@
-// `l7r-gate lane status` on a real repository: an empty lane, a waiting hand-in, one landed on `origin/main`, an open batch, the
+// `l7r-gate lane status` on a clone told of (`asks/tests.rs`): an empty lane, a waiting hand-in, an open batch, the
 // last landed batch and an open repair; outside a repository; and a verb the lane lacks.
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use crate::asks::tests::{checkout, commit, openable, point, repo, tip, Told};
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 pub(crate) use super::stop::tests::fake;
@@ -20,12 +21,23 @@ pub(crate) fn no_env(_: &str) -> Option<String> {
 // The command line from `cwd`, with no knobs and no binary to start: a test binary run as the runner would run the tests again.
 // The tiers' tests ask through it too.
 pub(crate) fn ask(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
-    cli(
-        &words(args),
-        cwd,
-        std::path::Path::new("/no/such/l7r-gate"),
-        &no_env,
-    )
+    ask_as(args, cwd, &no_env)
+}
+
+// [`ask`] with the environment `env`; what `git` and `date` say is what the test told ([`Told`]).
+pub(crate) fn ask_as(
+    args: &[&str],
+    cwd: &std::path::Path,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> l7r_gate_core::Reply {
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    super::cli_in(&words(args), cwd, exe, env, &Told(cwd))
+}
+
+// [`ask`] of a real repository, through the command's own door.
+pub(crate) fn ask_git(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    cli(&words(args), cwd, exe, &no_env)
 }
 
 #[test]
@@ -56,6 +68,8 @@ fn a_verb_the_lane_lacks_is_refused_with_its_usage() {
 #[test]
 fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     let dir = repo("lane-verbs");
+    // the correctness tier's start asks `git` itself for its two branches
+    openable(dir.path());
     let common = dir.path().join(".git");
     // `start` runs the binary through setsid: one that does not exist takes no lock, an error naming the command
     // `--work` reads its knobs from the environment (none set here) before it asks for the common directory it was named
@@ -179,85 +193,6 @@ fn status_names_a_hand_landing_holding_the_lane_s_tree() {
     drop(held);
 }
 
-#[test]
-fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repairs() {
-    let dir = repo("lane-status");
-    let root = dir.path();
-    let common = root.join(".git");
-    let sha = |rel: &str, subject: &str| {
-        put(root, rel, subject);
-        git(root, &["add", "-A"]);
-        git(root, &["commit", "-qm", subject]);
-        git(root, &["rev-parse", "HEAD"])
-    };
-    // three hand-ins on a side branch: one waiting, one in a batch, one that reached origin/main
-    git(root, &["checkout", "-qb", "side"]);
-    let waiting = sha("w.txt", "461 T01: the waiting one");
-    let batched = sha("b.txt", "461 T02: the batched one");
-    let landed = sha("l.txt", "461 T03: the landed one");
-    git(root, &["checkout", "-q", "main"]);
-    git(root, &["cherry-pick", &landed]);
-    git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    for (task, c) in [("T01", &waiting), ("T02", &batched), ("T03", &landed)] {
-        git(
-            root,
-            &["update-ref", &format!("refs/l7r/done/461-{task}"), c],
-        );
-    }
-    let pool: String = [("T01", &waiting), ("T02", &batched), ("T03", &landed)]
-        .iter()
-        .map(|(t, c)| {
-            json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": format!("461 {t}"), "commit": c, "handed_in": true})
-                .to_string()
-                + "\n"
-        })
-        .collect();
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
-    // the runner files the entry before its `eject` line (`repairs.rs`), and the status lists it once that line names it
-    let entry = crate::repairs::Entry {
-        feature: "461-landing-lane".into(),
-        tasks: vec!["T09".into()],
-        kind: "fix".into(),
-        ejected: vec!["0000000aaa".into()],
-        batch: "461-1".into(),
-        why: "red".into(),
-        units: Vec::new(),
-        attempt: "a.log".into(),
-    };
-    crate::repairs::file(&common, "2026-11-28T02:00:00Z", &entry).unwrap();
-    for (event, fields) in [
-        (
-            "batch",
-            json!({"batch": "461-1", "changes": ["0000000aaa"]}),
-        ),
-        (
-            "eject",
-            json!({"batch": "461-1", "change": "0000000aaa", "repair": "r1", "why": "red"}),
-        ),
-        (
-            "landed",
-            json!({"batch": "461-1", "landed": [], "ejected": ["0000000aaa"], "runs": 2, "minutes": 6.5}),
-        ),
-        (
-            "batch",
-            json!({"batch": "461-2", "changes": [&batched[..10]]}),
-        ),
-        ("carry", json!({"batch": "461-2", "code": 0})),
-    ] {
-        log::append(&common, "2026-11-28T02:00:00Z", event, &fields).unwrap();
-    }
-    let said = ask(&["status"], root);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(
-        said.stdout,
-        format!(
-            "lane: 2 hand-in(s) on the lane, 1 waiting\n  461 T01  {}  waiting  2026-11-28T01:00:00Z  \"461 T01: the waiting one\"\n  461 T02  {}  in batch 461-2  2026-11-28T01:00:00Z  \"461 T02: the batched one\"\nlane: batch 461-2 gating 1, 1 change(s)\nlane: the last landed batch 461-1: 0 landed, 1 ejected, 2 run(s), 6.5 minutes beside the builders\nlane: repairs open: r1\n",
-            &waiting[..10],
-            &batched[..10]
-        )
-    );
-}
-
 // A repair superseded by a later hand-in of its task is closed: the status lists the repairs that the queue's reader
 // (`l7r_queue::builder_queue::repairs::open`) keeps open. r1's T01 is handed in again after its ejection, r2's T02 only before
 // it, and r3's T03 answers its repair by `repair_of`.
@@ -338,10 +273,12 @@ fn status_lists_the_open_and_the_last_landed_batch_s_flaky_suites_with_their_kep
 fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
     let dir = repo("lane-fixup");
     let root = dir.path();
+    // whether the entry is answered is read of the batch's ref, by the queue's own reader
+    openable(root);
     let common = root.join(".git");
-    let base = git(root, &["rev-parse", "HEAD"]);
+    let base = tip(root, "HEAD");
     let at = "refs/l7r/batch/461-12";
-    git(root, &["update-ref", at, &base]);
+    point(root, at, &base);
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),
         tasks: vec!["T20".into()],
@@ -394,10 +331,8 @@ fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
     let listed = "lane: repairs open: r1\n  r1 the fix-up of batch 461-12: make builder-brief T=T20 F=461 KIND=fixup CRATE=\"rust/gate/crates/lane\" REPAIR=r1\n";
     assert!(said.stdout.ends_with(listed));
     // the fix-up's commit on the ref: the entry is answered, and neither line stands
-    put(root, "f.txt", "the fix-up");
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", "the fix-up"]);
-    git(root, &["update-ref", at, "HEAD"]);
+    commit(root, "the fix-up");
+    point(root, at, "HEAD");
     let said = ask(&["status"], root);
     assert!(said.stdout.ends_with("lane: no repair open\n"));
 }
@@ -420,8 +355,8 @@ fn a_landing_asked_through_the_lane_is_the_land_crate_s_and_its_runner_start_is_
     assert!(!dir.path().join(".git/l7r-lane/hold.json").exists());
     // the release's start: outside a repository it names the directory, in one it starts the runner as `make lane-release` does
     let out = l7r_gate_core::ci::fixtures::scratch("lane-land-held-out");
-    assert_eq!(super::in_lane(None, &out, exe).code, 1);
-    let started = super::in_lane(Some(&dir.path().join(".git")), dir.path(), exe);
+    assert_eq!(super::in_lane(None, &out, (exe, 0.0)).code, 1);
+    let started = super::in_lane(Some(&dir.path().join(".git")), dir.path(), (exe, 0.0));
     assert!(
         started.stderr.contains("/no/such/l7r-gate lane --work"),
         "{}",
@@ -456,69 +391,14 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
     let said = super::held_by(
         &words(&["461", "T01"]),
         dir.path(),
-        exe,
-        crate::git::common_dir(dir.path()),
+        (exe, 0.0),
+        Ok(Some(common.clone())),
         &land,
     );
     assert_eq!(said.stdout, "held: true\n");
     assert!(!common.join("l7r-lane/hold.json").exists());
     let lines = log::read(&common).to_vec();
     assert!(lines.iter().any(|x| x["event"] == "release"), "{lines:?}");
-}
-
-// `make lane-start` under a standing hold starts the correctness tier's runner alone, since the hold does not hold that tier, and
-// says that the lane's runner is not started, exit 0. With no hold it starts both.
-#[test]
-fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
-    let dir = repo("lane-start-held");
-    let common = dir.path().join(".git");
-    for r in ["refs/heads/staging", "refs/heads/develop"] {
-        git(dir.path(), &["update-ref", r, "HEAD"]);
-    }
-    // a stand-in for the runner of either tier: the last word the common directory, `--tier` naming the tier's lock
-    let exe = dir.path().join("fake-l7r-gate");
-    l7r_gate_core::write_executable(
-        &exe,
-        "#!/bin/sh\nfor c; do :; done\nl=lane.lock; [ \"$3\" = --tier ] && l=check.lock\n\
-         exec 9<>\"$c/l7r-lane/$l\"\nflock -w 1 9 || exit 0\necho $$ > \"$c/l7r-lane/$l\"\nexec sleep 30\n",
-    );
-    let hold = l7r_lane::lane_hold::Hold {
-        utc: "2026-11-29T05:00:00Z".to_owned(),
-        reason: "the hand landing of T101".to_owned(),
-        who: "the tree c".to_owned(),
-        wind_down: false,
-    };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
-    // with the lane's runner alone asked for, the hold refuses it and the correctness tier's is not started in its place; asked
-    // for alone, the correctness tier's starts
-    let one = |tier: &str| {
-        cli(
-            &words(&["start", "--tier", tier]),
-            dir.path(),
-            &exe,
-            &no_env,
-        )
-    };
-    let refused = one("lane");
-    assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
-    assert!(refused.stderr.contains("the hand landing of T101"));
-    assert!(l7r_gate_lane_base::check_lock::holder(&common).is_none());
-    let alone = one("check");
-    let pid = l7r_gate_lane_base::check_lock::holder(&common).unwrap();
-    let _ = crate::runner::check::stop(&common, true, 5.0);
-    let started = format!("lane: the correctness tier's runner started (pid {pid})\n");
-    assert_eq!((alone.code, alone.stdout), (0, started));
-    let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
-    let tier = l7r_gate_lane_base::check_lock::holder(&common);
-    let _ = crate::runner::check::stop(&common, true, 5.0);
-    let (code, out) = (said.code, said.stdout.as_str());
-    assert_eq!((code, said.stderr.as_str()), (0, ""), "{out}");
-    assert!(!crate::locks::held(&common));
-    let pid = tier.unwrap();
-    assert!(said.stdout.starts_with("lane: the lane is held ("));
-    assert!(said.stdout.ends_with(&format!(
-        ", by the tree c: the hand landing of T101): the lane's runner is not started - make lane-release lifts the hold, and starts it where hand-ins wait; the correctness tier's runner, which the hold does not hold, starts alone\nlane: the correctness tier's runner started (pid {pid})\n"
-    )));
 }
 
 // A git that never said which clone it is in is an error that names what git last said, with no verb run and no landing started,
@@ -550,7 +430,7 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
         )
     );
     assert_eq!(
-        super::clone_or(crate::git::common_dir(cwd), cwd).unwrap(),
+        super::clone_or(Ok(Some(cwd.join(".git"))), cwd).unwrap(),
         cwd.join(".git")
     );
     // the hand landing: no landing started, nothing held
@@ -562,7 +442,7 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
     let held = super::held_by(
         &words(&["461", "T01"]),
         cwd,
-        exe,
+        (exe, 0.0),
         Err("exit Some(128): fatal: odd".to_owned()),
         &land,
     );
@@ -595,19 +475,14 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     let dir = repo("lane-repaired");
     let root = dir.path();
     let common = root.join(".git");
-    let sha = |rel: &str, subject: &str| {
-        put(root, rel, subject);
-        git(root, &["add", "-A"]);
-        git(root, &["commit", "-qm", subject]);
-        git(root, &["rev-parse", "HEAD"])
-    };
-    git(root, &["checkout", "-qb", "side"]);
-    let one = sha("one.txt", "461 T01: ejected, repaired on main");
-    let two = sha("two.txt", "461 T02: ejected, repair not on main");
-    let fix_two = sha("fix2.txt", "461 T02 repair r2");
-    git(root, &["checkout", "-q", "main"]);
-    let fix_one = sha("fix1.txt", "461 T01 repair r1");
-    git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let sha = |subject: &str| commit(root, subject);
+    checkout(root, "side");
+    let one = sha("461 T01: ejected, repaired on main");
+    let two = sha("461 T02: ejected, repair not on main");
+    let fix_two = sha("461 T02 repair r2");
+    checkout(root, "main");
+    let fix_one = sha("461 T01 repair r1");
+    point(root, "refs/remotes/origin/main", "HEAD");
     let pool: String = [
         json!({"utc": "2026-12-03T01:00:00Z", "event": "done", "detail": "461 T01", "commit": one, "handed_in": true}),
         json!({"utc": "2026-12-03T01:00:00Z", "event": "done", "detail": "461 T02", "commit": two, "handed_in": true}),
@@ -653,17 +528,14 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
 fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     let dir = repo("lane-status-branch");
     let root = dir.path();
-    put(root, "w.txt", "w");
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", "461 T01: on its branch"]);
-    let sha = git(root, &["rev-parse", "HEAD"]);
+    let sha = commit(root, "461 T01: on its branch");
     let line = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01,T02", "commit": sha, "handed_in": true});
     std::fs::write(
         root.join(".git").join(l7r_base::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();
-    git(root, &["update-ref", "refs/heads/task/461-T01+T02", &sha]);
+    point(root, "refs/heads/task/461-T01+T02", &sha);
     let said = ask(&["status"], root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -698,6 +570,7 @@ fn status_reads_a_batch_awaiting_its_tier_review_as_waiting() {
 }
 
 mod builders_set;
+mod e2e;
 
 // The moot's and the tier review's verbs reach their own refusals from the clone, a repair named or not.
 #[test]
@@ -711,8 +584,7 @@ fn the_moot_and_review_verbs_are_asked_of_the_clone() {
         "REASON" => Some("its change stands on main".to_owned()),
         _ => None,
     };
-    let exe = std::path::Path::new("/no/such/l7r-gate");
-    let named = cli(&words(&["moot"]), dir.path(), exe, &env);
+    let named = ask_as(&["moot"], dir.path(), &env);
     assert_ne!(named.code, 0);
     assert!(named.stderr.contains("r1"), "{}", named.stderr);
     let owed = ask(&["review", "state", "lane-1"], dir.path());
@@ -739,8 +611,7 @@ fn the_restart_override_and_the_restart_reviews_are_asked_of_the_clone() {
         "REASON" => Some("the outage stopped it".to_owned()),
         _ => None,
     };
-    let exe = std::path::Path::new("/no/such/l7r-gate");
-    let said = |verb: &str| cli(&words(&[verb]), dir.path(), exe, &env);
+    let said = |verb: &str| ask_as(&[verb], dir.path(), &env);
     let r = said("restart-override");
     assert_eq!(r.code, 1, "{}", r.stdout);
     assert!(r.stderr.contains("is no longer its task's"), "{}", r.stderr);
@@ -756,7 +627,7 @@ fn the_status_under_the_staged_tiers_reads_develop_s_tip_for_the_tools() {
     let switches = r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#;
     put(&dir, "docs/settings/switches.json", switches);
     for b in ["staging", "develop"] {
-        git(&dir, &["update-ref", &format!("refs/heads/{b}"), "HEAD"]);
+        point(&dir, &format!("refs/heads/{b}"), "HEAD");
     }
     let said = ask(&["status"], dir.path());
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));

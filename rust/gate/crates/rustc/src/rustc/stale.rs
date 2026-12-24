@@ -1,5 +1,5 @@
-// A LINK ON A MIXED INCREMENTAL SESSION, healed once. A rustc killed past its front end - a command's timeout, an interrupt, a
-// pre-warm's build cut for the critical path (`prewarm.rs`) - can leave the crate's last FINISHED incremental session written into,
+// A LINK ON A MIXED INCREMENTAL SESSION, healed once. A rustc killed past its front end - a command's timeout, an
+// interrupt - can leave the crate's last FINISHED incremental session written into,
 // and every later build of that crate then fails its link - `rust-lld: error: undefined hidden symbol: ... .llvm.<n>`, referenced
 // from `<crate>-<hash>.<unit>.rcgu.o` - until the crate's incremental directories are removed: a red on code that is right, which
 // says nothing of its cause. About half of the builds cut on purpose left such a session, and none of those let finish did
@@ -33,7 +33,7 @@ pub(super) const SIGN: &str = "undefined hidden symbol";
 // The `Phase` step of a heal: the drop and the one build after it.
 pub(super) const STEP: &str = "link-heal";
 // The seconds it waits for cargo's lock of a build directory (GUESS, a knob): past the longest single crate's build measured, 82.7
-// s, which a pre-warm finishing its crate in the tree can hold it for.
+// s, which another cargo of the tree can hold it for.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.heal_lock_bounded`
 pub(super) const LOCK_S: f64 = 120.0;
 

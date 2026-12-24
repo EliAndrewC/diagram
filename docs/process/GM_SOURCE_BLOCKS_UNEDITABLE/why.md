@@ -1,0 +1,29 @@
+A session that tidies a document, corrects a spelling or rewraps a paragraph can pass through the GM's words without noticing whose
+they are, and the damage is to his writing, in a file he trusts to hold it verbatim. The house style makes that likelier: it asks
+for American spellings, and his prose has British ones. The refusal does not mend the call and let it through, since only he may
+change his words.
+
+`blocks_kept`: a block is an excerpt as he wrote it, so one that differs from his notes today is not brought into line with them.
+The edit is made on the file's text in memory and each block compared before and after, because an edit that begins in the session's
+text can run on into his. A block that comes through whole passes, even moved within the file. The rule is of the file the call
+names: a NotebookEdit names its file by another field, so a notebook is not judged, and no source gives a reason for that.
+
+`shell_write_refused`: what a command leaves in a file is not known before it runs, so it is judged by the files it writes and not
+by what it would change; that is why it refuses more than an Edit does, and why the Edit tool is the way to the session's own text.
+An append and a git discard are the routine writes to such files, one adding after the standing text and the other putting the
+committed text back. A checkout of an older commit's text is a change and is refused, and so is removing the file. A file named by a
+glob is found. A file named by a substitution or by `xargs`, and what a `make` target or a script file writes, are not seen; no
+source gives a reason for stopping there beyond that the command's words do not show the file.
+
+`block_bounds`: rules and code name the marker in prose, in code spans and in strings, always further along a line, while each real
+block opens at a line's start. A block left open is not read on to the next closing, which would take in the session's own text and
+the next block, nor read as no block, which would leave his words in it free to edit. His quoted lines are what marks them there.
+
+`own_text_outside`: words of a session's inside the markers would be read as his. The guard holds half of it: a closed block
+with words put into it no longer stands whole, so `blocks_kept` refuses the edit. A block a session writes new is not judged, and neither is a
+quoted line added under a block left open.
+
+`gm_instruction_escape`: he does sometimes tell a session to change a block, and a hook cannot hear him say it. The reason puts his
+instruction where the change is read. That the reason is truly his is not checked. The token is read in an Edit's or a Write's new text before
+the file is, so text that only names the token is refused for want of a reason, or recorded as an escape, in a file that holds no
+block. That is a fault of the code: the escape is for a change to a block.

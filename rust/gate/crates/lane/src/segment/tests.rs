@@ -1,9 +1,10 @@
-// `l7r-gate lane segment` on a real repository: an empty clone, a clone with builders, hand-ins and an open batch, each state of
+// `l7r-gate lane segment` on a clone told of (`asks/tests.rs`): an empty clone, a clone with builders, hand-ins and an open batch, each state of
 // a promotion and of a batch, and a standing hold.
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use crate::asks::tests::{checkout, commit, dated, merge, point, repo, tip};
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use crate::lane::tests::ask;
@@ -25,26 +26,12 @@ fn segment(dir: &Path) -> String {
 // of main shares reads as carried there), its task branch, and its `done` line on the pool's log.
 pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
     let (feature, task) = feature_task.split_once(' ').unwrap();
-    let head = git(root, &["rev-parse", "HEAD"]);
-    put(
+    let n = tip(root, "HEAD");
+    let c = commit(
         root,
-        &format!("{feature}-{task}.txt"),
-        &format!("h {head}\n"),
+        &format!("{feature_task}: a hand-in after {}", &n[..8]),
     );
-    git(root, &["add", "-A"]);
-    git(
-        root,
-        &["commit", "-qm", &format!("{feature_task}: a hand-in")],
-    );
-    let c = git(root, &["rev-parse", "HEAD"]);
-    git(
-        root,
-        &[
-            "update-ref",
-            &format!("refs/heads/task/{feature}-{task}"),
-            &c,
-        ],
-    );
+    point(root, &format!("refs/heads/task/{feature}-{task}"), &c);
     let log = root.join(".git").join(l7r_base::names::POOL_LOG);
     let before = std::fs::read_to_string(&log).unwrap_or_default();
     let line = json!({"utc": "2026-12-05T16:00:00Z", "event": "done", "detail": feature_task, "commit": c, "handed_in": true});
@@ -57,25 +44,17 @@ fn lines(dir: &Path, lines: &[serde_json::Value]) {
     put(dir, ".git/l7r-lane/lane.jsonl", &text);
 }
 
-// `utc`'s local 12-hour H:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
+// `utc`'s 12-hour H:MM, as the value told in `date`'s place gives it.
 fn local(utc: &str) -> String {
-    said_by_date(utc, "+%-I:%M")
+    dated(utc, "+%-I:%M").unwrap()
 }
 
 // What the line says of a lane held since [`HELD_AT`]: off, with the day and time.
 fn held_off() -> String {
     format!(
         "validation off since {}",
-        said_by_date(HELD_AT, "+%a %-I:%M %p")
+        dated(HELD_AT, "+%a %-I:%M %p").unwrap()
     )
-}
-
-fn said_by_date(utc: &str, format: &str) -> String {
-    let done = std::process::Command::new("date")
-        .args(["-d", utc, format])
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
 const HELD_AT: &str = "2026-12-05T00:00:00Z";
@@ -140,18 +119,18 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     let root = dir.path();
     queued::staged(root);
     // an old done ref on main, landed: counted nowhere
-    git(root, &["update-ref", "refs/l7r/done/461-T5", "HEAD"]);
+    point(root, "refs/l7r/done/461-T5", "HEAD");
     let a = hand_in(root, "463 T9");
     let b = hand_in(root, "463 T10");
-    git(root, &["update-ref", "refs/heads/develop", &b]);
+    point(root, "refs/heads/develop", &b);
     // a builder in flight: its task branch at its base, on develop, is no hand-in
-    git(root, &["update-ref", "refs/heads/task/470-T1", &b]);
+    point(root, "refs/heads/task/470-T1", &b);
     let c = hand_in(root, "463 T11");
     // after the snapshot was cut: a hand-in and a filing, of which the hand-in alone is queued
     hand_in(root, "463 T12");
-    commit(root, "specs.txt", "filed\n");
-    let e = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/staging", &e]);
+    commit(root, "specs.txt");
+    let e = tip(root, "HEAD");
+    point(root, "refs/heads/staging", &e);
     pool(root, &b);
     lines(
         root,
@@ -193,28 +172,21 @@ fn promotion_counts_hand_ins_less_the_ejected_never_filings_merges_or_reverts() 
     let dir = repo("lane-segment-waiting");
     let root = dir.path();
     queued::staged(root);
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
-    git(root, &["checkout", "-qb", "side"]);
-    commit(root, "m1.txt", "1\n");
-    git(root, &["checkout", "-q", "main"]);
+    let base = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &base);
+    checkout(root, "side");
+    commit(root, "m1");
+    checkout(root, "main");
     let a = hand_in(root, "463 T9");
-    commit(root, "filed.txt", "filed\n");
-    git(root, &["merge", "-q", "--no-ff", "-m", "take main", "side"]);
+    let filed = commit(root, "filed");
+    let taken = merge(root, "side", "take main");
     let ejected = hand_in(root, "463 T10");
-    commit(root, "revert.txt", "reverted\n");
+    let reverted = commit(root, "reverted");
     let b = hand_in(root, "463 T11");
-    let s = git(root, &["rev-parse", "HEAD"]);
+    let s = b.clone();
     // no snapshot yet: the three hand-ins wait (staging's chain is six), the ejected one none once its `eject` line stands
-    git(root, &["update-ref", "refs/heads/staging", &s]);
-    let chain: Vec<String> = git(
-        root,
-        &["rev-list", "--first-parent", &format!("{base}..{s}")],
-    )
-    .lines()
-    .map(str::to_owned)
-    .collect();
-    assert_eq!(chain.len(), 6);
+    point(root, "refs/heads/staging", &s);
+    let chain = [&b, &reverted, &ejected, &taken, &filed, &a].map(Clone::clone);
     assert_eq!(
         segment(root),
         "promotion: 3 queued · validation queue empty\n"
@@ -225,9 +197,9 @@ fn promotion_counts_hand_ins_less_the_ejected_never_filings_merges_or_reverts() 
     lines(root, &[eject.clone(), snapshot.clone()]);
     // after the freeze: a hand-in and a filing
     let c = hand_in(root, "463 T12");
-    commit(root, "filed2.txt", "filed\n");
-    let tip = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/staging", &tip]);
+    commit(root, "filed2.txt");
+    let tip = tip(root, "HEAD");
+    point(root, "refs/heads/staging", &tip);
     assert_eq!(
         segment(root),
         format!(
@@ -237,8 +209,8 @@ fn promotion_counts_hand_ins_less_the_ejected_never_filings_merges_or_reverts() 
     );
     assert!(chain.contains(&a) && chain.contains(&b) && !chain.contains(&c));
     // a snapshot of the filing alone: filings promoting, the hand-in still queued after it
-    let filing = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &c]);
+    let filing = tip;
+    point(root, "refs/heads/develop", &c);
     let only = json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-3", "snapshot": filing, "develop": c, "changes": [filing]});
     lines(
         root,
@@ -638,8 +610,8 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
     let dir = repo("lane-segment-develop");
     let root = dir.path();
     let a = hand_in(root, "463 T9");
-    git(root, &["update-ref", "refs/heads/develop", &a]);
-    git(root, &["update-ref", "refs/heads/staging", &a]);
+    point(root, "refs/heads/develop", &a);
+    point(root, "refs/heads/staging", &a);
     assert!(segment(root).ends_with(" · validation: 1 queued\n"));
     put(
         root,
@@ -647,30 +619,6 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
     assert!(segment(root).ends_with(&format!(" · {}, 1 queued\n", held_off())));
-}
-
-#[test]
-fn a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_none_where_date_cannot_read_it(
-) {
-    assert_eq!(
-        super::clock(AT, Some("America/New_York")).as_deref(),
-        Some("11:55")
-    );
-    // no leading zero, no am or pm
-    assert_eq!(
-        super::clock("2026-12-05T23:05:00Z", Some("America/New_York")).as_deref(),
-        Some("6:05")
-    );
-    assert_eq!(
-        super::clock("2026-12-05T18:57:05Z", Some("America/New_York")).as_deref(),
-        Some("1:57")
-    );
-    assert_eq!(
-        super::clock("2026-12-05T05:30:00Z", Some("America/New_York")).as_deref(),
-        Some("12:30")
-    );
-    assert_eq!(super::clock(AT, Some("UTC")).as_deref(), Some("4:55"));
-    assert_eq!(super::clock("not a time", None), None);
 }
 
 // The pool's log, one line a value.
@@ -813,6 +761,7 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
 }
 
 mod active;
+mod e2e;
 mod entered;
 mod format;
 mod held;

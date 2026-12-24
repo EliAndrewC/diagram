@@ -1,0 +1,7 @@
+event/rule	count
+blocked/GATE_OK-no-reason	1
+escaped/gate-ok	11
+rewrote/rewrote	1
+escapes on GATE_OK itself	0
+escapes on a longer token ending in it	11
+tasks named by the subjects of the commits on develop in the window	3580

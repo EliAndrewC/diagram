@@ -3,17 +3,13 @@
 //
 // So the hand release (`make builder-tree-release`; never a hand-in's or a landing's own release) is refused while the tree's
 // builder reads as at work, by the same test as the watchdog's (the lane_watch crate's `watchdog/orphan.rs`, which reads these
-// functions): a process stands in the tree ([`builders`]), or an agent that the asking session's transcript reads as running
+// functions): a process stands in the tree ([`standing`]), or an agent that the asking session's transcript reads as running
 // names the tree in its brief ([`named`]). Where the asker's own process or an ancestor of it stands in the tree the release is
 // not refused, so a builder whose hand-in told it to free its own tree can. `RELEASE_OK` with a reason of two words or more is
 // the escape, and is said.
 //
 // A hand release writes a `hand-release` line on the pool's log beside its `release` line, with the hold's recorded start and
 // base, which [`super::rehold`] reads.
-//
-// A tree's own pre-warm is no builder: `prewarm.rs` starts it in an idle tree or at a handout, and it goes on by itself. The
-// release, the re-hold and the watchdog therefore leave out the pre-warm and every process under it. What drops a tree from disk
-// (`shed.rs`) still waits for it ([`cwd_in`]).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -41,25 +37,7 @@ pub fn standing(proc: &Path, tree: &Path) -> Vec<(u32, String)> {
     found
 }
 
-// Whether process `pid` under `proc` is a tree's pre-warm (`prewarm.rs`'s `rust prewarm --since <base>`, through its wrapper or as
-// the tool itself) or runs under one.
-fn prewarms(proc: &Path, pid: u32) -> bool {
-    line_of(proc, pid).iter().any(|p| {
-        let line = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
-        let words: Vec<&[u8]> = line.split(|b| *b == 0).collect();
-        words.windows(2).any(|w| w == [&b"prewarm"[..], b"--since"])
-    })
-}
-
-// The processes of [`standing`] that may be a builder's: the tree's pre-warm left out (the module's doc).
-#[must_use]
-pub fn builders(proc: &Path, tree: &Path) -> Vec<(u32, String)> {
-    let mut all = standing(proc, tree);
-    all.retain(|(pid, _)| !prewarms(proc, *pid));
-    all
-}
-
-// Whether any process under `proc` (`/proc`) stands in `tree`, its pre-warm too: its `cwd` the tree or under it.
+// Whether any process under `proc` (`/proc`) stands in `tree`: its `cwd` the tree or under it.
 #[must_use]
 pub fn cwd_in(proc: &Path, tree: &Path) -> bool {
     !standing(proc, tree).is_empty()
@@ -128,11 +106,11 @@ fn transcript(config: &Path, sid: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-// What says `tree`'s builder is at work, "" where nothing does: the [`builders`] standing in it, and a running agent's brief
+// What says `tree`'s builder is at work, "" where nothing does: the processes [`standing`] in it, and a running agent's brief
 // naming it. Where the asker or one of its ancestors stands in the tree, neither is asked: the asker is then the tree's builder.
 pub(super) fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
     let own = line_of(&env.proc, std::process::id());
-    let all = builders(&env.proc, tree);
+    let all = standing(&env.proc, tree);
     if all.iter().any(|(pid, _)| own.contains(pid)) {
         return String::new();
     }

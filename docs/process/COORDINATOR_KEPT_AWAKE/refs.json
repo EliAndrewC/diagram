@@ -306,6 +306,8 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/why.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LANE_HOLD_RELEASED/CLAUDE.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
@@ -1066,6 +1068,10 @@
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",

@@ -52,7 +52,7 @@ fn stepped(w: &World, silent: bool) -> bool {
         std::fs::write(attempt, text).unwrap();
         i32::from(!red.is_empty()) * 2
     };
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let tier = Tier {
         common: &w.common,
         now: &|| 100.0,

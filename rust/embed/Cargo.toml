@@ -29,7 +29,8 @@ serde_json = { workspace = true }
 tokenizers = { version = "=0.23.2", default-features = false, features = ["onig"] }
 
 [dev-dependencies]
-l7r_base = { path = "../guard/shared/base" }
+# with `testkit`, as every gate crate's test build compiles it (`checks`' `guard_deps/feature_sets.rs`)
+l7r_base = { path = "../guard/shared/base", features = ["testkit"] }
 
 [[bin]]
 name = "l7r-embed"

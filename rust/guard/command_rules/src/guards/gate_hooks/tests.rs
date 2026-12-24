@@ -18,6 +18,7 @@ fn run(e: &Event) -> Vec<Answer> {
     decide(e, &Session::from_input(&json!({})))
 }
 
+// Asserts GATE_RUNS_WHOLE_SUITE.reasoned_escape.
 #[test]
 fn gate_ok_stands_aside_with_a_reason_and_refuses_without() {
     assert!(run(&bash(
@@ -29,6 +30,7 @@ fn gate_ok_stands_aside_with_a_reason_and_refuses_without() {
     );
 }
 
+// Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 #[test]
 fn quick_and_done_are_rewritten_to_done() {
     let got = run(&bash("make quick && make done"));

@@ -171,6 +171,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
     "docs/records/review-ledger/2026-12-99.md",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/guard/questions/src/guards/wake_calls_hooks.rs",
     "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",
@@ -362,6 +364,22 @@
     {
       "file": "docs/process/iteration-loop.md",
       "rule": "TOOL_CALLS_BATCHED.run_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+      "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
+      "rule": "TOOL_CALLS_BATCHED.window_per_session"
     },
     {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",

@@ -589,7 +589,7 @@ elif stale; then
     if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
     build_slot_ahead_of "$TREE"
     # a repair promotion waits for builds on the critical slot (494 T58)
-    build_slot_critical_of "$TREE" "$COMMAND"
+    build_slot_critical_of "$TREE"
     # the express lane (489 T47): the crate whose edit alone is a short build; the engines' one crate is minutes, so never theirs
     case ${BIN##*/} in
       l7r-gate) own=$TREE/rust/gate/src ;; l7r-gate-*) own=$TREE/rust/gate/programs/${BIN##*/l7r-gate-}/src ;;

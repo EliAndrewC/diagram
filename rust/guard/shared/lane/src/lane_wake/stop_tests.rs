@@ -108,7 +108,7 @@ fn a_stop_forms_the_lane_batches_once() {
 }
 
 // A reading whose whole logs no rule asked for parses only the lines its readers can read - `run` and `knob` lines in the lane's
-// log and `prewarm` lines in the pool's are read by none - and its rules answer as one whose logs were asked for first.
+// log and `lane` lines in the pool's are read by none - and its rules answer as one whose logs were asked for first.
 #[test]
 fn a_stop_parses_only_the_lines_its_rules_read() {
     let t = TempDir::new("lane-stop-lines");
@@ -130,7 +130,7 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
         let _ = writeln!(
             text,
             "{}",
-            json!({"event": "prewarm", "tree": "/t", "detail": i})
+            json!({"event": "lane", "tree": "/t", "detail": i})
         );
     }
     std::fs::write(&pool, text).unwrap();
@@ -146,7 +146,7 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
 }
 
 // The logs as every reader of a reading gets them - the ranking's reads and its offer too - hold only the lines one of them can
-// read: a `knob` in the lane's log, a `prewarm` in the pool's, is read by none.
+// read: a `knob` in the lane's log, a `lane` in the pool's, is read by none.
 #[test]
 fn a_reading_parses_no_line_its_readers_never_read() {
     let t = TempDir::new("lane-reading-lines");
@@ -157,7 +157,7 @@ fn a_reading_parses_no_line_its_readers_never_read() {
     let _ = writeln!(text, "{}", json!({"event": "knob", "name": "x"}));
     std::fs::write(&lane, text).unwrap();
     let mut text = std::fs::read_to_string(&pool).unwrap();
-    let _ = writeln!(text, "{}", json!({"event": "prewarm", "tree": "/t"}));
+    let _ = writeln!(text, "{}", json!({"event": "lane", "tree": "/t"}));
     std::fs::write(&pool, text).unwrap();
     let (lane, pool) = super::Reading::new(common).logs();
     assert_eq!((lane.len(), pool.len()), (1, 1));

@@ -7,7 +7,7 @@ use super::super::light::{refusal, unbuilt};
 #[test]
 fn a_light_tree_refuses_every_step_but_the_format() {
     let light = Path::new("/d/.worktrees/light2");
-    for step in ["test", "check", "lint", "cover", "prewarm", "under-load"] {
+    for step in ["test", "check", "lint", "cover", "under-load"] {
         let said = refusal(light, step).unwrap();
         assert_eq!(said.code, 2);
         assert!(said.stderr.contains("/d/.worktrees/light2 is a light tree"));

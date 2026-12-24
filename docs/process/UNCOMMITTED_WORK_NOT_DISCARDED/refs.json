@@ -19,11 +19,35 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
       "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
       "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
@@ -59,6 +83,7 @@
     }
   ],
   "named_by": [
+    "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/audits/citation-trials/519-T54.md",
     "docs/process/claims-index.json",
@@ -67,11 +92,13 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
     "docs/records/review-ledger/2026-12-100.md",
     "docs/records/review-ledger/2026-12-99.md",
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
     "scripts/container/builder/common-end.md",
     "tests/hooks/test-discard-hooks.sh"
   ],
@@ -152,19 +179,11 @@
   "rules": [
     {
       "file": "docs/process/claims-index.json",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -221,6 +240,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
     },
     {
       "file": "scripts/container/builder/common-end.md",

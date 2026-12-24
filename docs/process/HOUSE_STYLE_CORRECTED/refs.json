@@ -180,6 +180,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",

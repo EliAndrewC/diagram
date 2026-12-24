@@ -160,6 +160,7 @@ artemisia	artemisia
 artesian	artesian
 arum	arum
 asakura period	Asakura period
+asakusa	Asakusa
 ash hut	ash hut
 ash huts	ash hut
 ashigaru	ashigaru
@@ -401,6 +402,9 @@ bingo	Bingo
 bingyin	bingyin
 bingzi	bingzi
 biomass	biomass
+bird's nest	bird's nest
+bird's nests	bird's nest
+bird's-nest	bird's nest
 bird-ship	bird-ship
 bird-ships	bird-ship
 birdlime	birdlime
@@ -750,6 +754,7 @@ cheng family	Zheng regime
 cheng group	Zheng regime
 cheng-zhu	Cheng-Zhu Neo-Confucianism
 cheng-zhu neo-confucianism	Cheng-Zhu Neo-Confucianism
+chengdu	Chengdu
 chenghe	chenghe
 chenghua	Chenghua
 chenghuang miao	chenghuangmiao
@@ -771,6 +776,7 @@ chikaraishi	chikaraishi
 chikugo	Chikugo
 chikugo province	Chikugo
 chikurin	take-yabu
+chikuwa	chikuwa
 chikuzen	Chikuzen
 chikuzen province	Chikuzen
 chimei	chimei
@@ -958,6 +964,7 @@ concave-bank	concave bank
 confluence	confluence
 confluences	confluence
 confraternities	kō
+congee	congee
 congou	Congou
 conservation headland	conservation headland
 conservation headlands	conservation headland
@@ -1074,9 +1081,11 @@ crop-margin	crop margin
 crown	crown
 crown fire	crown fire
 crown fires	crown fire
+crown of flowers	crown of flowers
 crown of the head	shaved crown
 crown shyness	crown shyness
 crowns	crown
+crowns of flowers	crown of flowers
 crude death rate	crude death rate
 crude death rates	crude death rate
 crude drug	crude drug
@@ -1469,6 +1478,8 @@ edo	Edo
 edo fabric	building fabric
 edo period	Edo period
 edo-period	Edo period
+education intendant	education intendant
+education intendants	education intendant
 eel's bed	eel's bed
 eel's-bed	eel's bed
 eel's-bed plot	eel's bed
@@ -1708,6 +1719,8 @@ fine silver	fine metal
 fineness	fineness
 finenesses	fineness
 fines	fines
+finger game	finger game
+finger games	finger game
 fingerling	fingerling
 fingerlings	fingerling
 fining	fining
@@ -2039,6 +2052,9 @@ gazetted	gazetted
 gazetteer	gazetteer
 gazetteers	gazetteer
 gdp deflator	GDP deflator
+geiko	geisha
+geisha	geisha
+geishas	geisha
 geishu	Geishu
 gejo	gejo
 gempukku	gempukku
@@ -3120,6 +3136,7 @@ kan'en	Kan'en
 kana	kana
 kanagashi	kanagashi
 kanamori	Kanamori
+kanazawa	Kanazawa
 kanbun	Kanbun
 kanden	kanden
 kang	kang
@@ -3670,6 +3687,8 @@ livre	livre
 livre tournois	livre
 livres	livre
 livres tournois	livre
+loach	loach
+loaches	loach
 loaf sugar	loaf sugar
 loaf-sugar	loaf sugar
 loan armor	munitions armor
@@ -4204,6 +4223,7 @@ namako	namako-tiled
 namako wall	namako-tiled
 namako walls	namako-tiled
 namako-tiled	namako-tiled
+namasu	namasu
 namban	Namban
 nanbokucho	Northern and Southern Courts
 nanbu country	Tohoku
@@ -4558,6 +4578,7 @@ panicles	panicle
 pannage	pannage
 pantile	pantile
 pantiles	pantile
+paper cash	paper cash
 paper ingot	paper ingot
 paper ingots	paper ingot
 paper silver	paper silver
@@ -4590,6 +4611,8 @@ pearl river delta	Pearl delta
 pearl-ash	pearl ash
 pearl-delta	Pearl delta
 peck	peck
+peck-sugar	peck-sugar
+peck-sugars	peck-sugar
 pecks	peck
 pecul	picul
 peculs	picul
@@ -4777,6 +4800,8 @@ provincial abbot	provincial abbot
 provincial abbots	provincial abbot
 provincial capital	provincial seat
 provincial capitals	provincial seat
+provincial examination	provincial examination
+provincial examinations	provincial examination
 provincial graduate	provincial graduate
 provincial graduates	provincial graduate
 provincial seats	provincial seat
@@ -5525,6 +5550,9 @@ shigaraki	Shigaraki
 shigarami	shigarami
 shigyo-hachimon	shigyo-hachimon
 shigyo-hachimon system	shigyo-hachimon
+shiitake	shiitake
+shiitake mushroom	shiitake
+shiitake mushrooms	shiitake
 shijin soo	four gods
 shijin-soo	four gods
 shijing	Book of Songs
@@ -6148,6 +6176,7 @@ tamon turret	tamon turret
 tamon turrets	tamon turret
 tamonten	Bishamon
 tan	tan
+tan xinpei	Tan Xinpei
 tan-bu	tan
 tanabata	Tanabata
 tanachin	tanachin
@@ -6224,6 +6253,8 @@ temple schools	terakoya
 temple-certification system	terauke
 ten guilds	Ten Guilds
 ten'ei	Tenei
+ten-cash piece	ten-cash piece
+ten-cash pieces	ten-cash piece
 ten-volume wamyosho	Wamyosho
 tenbun	Tenbun
 tencha	tencha
@@ -6358,6 +6389,7 @@ tie beam	tie beam
 tie beams	tie beam
 tie-rail	tie-rail
 tie-rails	tie-rail
+tien-tsin	Tientsin
 tientsin	Tientsin
 tier	tier
 tiers	tier
@@ -6956,6 +6988,7 @@ wudu	wudu
 wujing zongyao	Wujing Zongyao
 wuliao jiazhi zeli	Wuliao jiazhi zeli
 wusong	Wusong
+xiamen	Amoy
 xian	xian
 xianfeng	Xianfeng
 xiang	xiang
@@ -6966,9 +6999,11 @@ xiang-gan	Xiang-Gan
 xiangbao	xiangbao
 xiangcang	shecang
 xiaoling	Xiaoling
+ximen qing	Ximen Qing
 xingqing	Western Xia
 xining	Xining
 xinjiang	Xinjiang
+xinpei	Tan Xinpei
 xinyou	xinyou
 xiongnu	Xiongnu
 xrf	XRF
@@ -7015,6 +7050,7 @@ yamen-god	yamen-god
 yamen-god temple	yamen-god
 yamori	yamori
 yamun	yamen
+yanagibashi	Yanagibashi
 yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
 yanagiwara	Yanagiwara

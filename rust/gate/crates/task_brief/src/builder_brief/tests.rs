@@ -1,18 +1,18 @@
-// `make builder-brief` on a real repository and its pool: each sizing refusal before any tree is taken, the block of each kind with
+// `make builder-brief` on a described repository (`task_tree/src/told.rs`) and its pool: each sizing refusal before any tree is taken, the block of each kind with
 // its marker and its STOP POINT line, shorter than the prefix guard's block, and the pool's refusals passed on.
 
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::write_executable;
 use l7r_lane::builder_brief::{parse, Marker};
 use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{run, task_line};
 use crate::builder_tree::Env;
-use crate::tests::{repo, root_of};
-use crate::world::{common_of, into_layout};
+use crate::tests::root_of;
+use crate::told::{layout_world, Told};
+use crate::world::common_of;
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [ ] T03 the second open one\n- [ ] T04 the third open one\n- [x] T09 done\n";
 
@@ -34,8 +34,6 @@ fn env(dir: &Path) -> Env {
         lock_tries: 1,
         discard: String::new(),
         reason: String::new(),
-        prewarm: false,
-        prewarm_idle: false,
         sampler: Vec::new(),
         lane_tree: String::new(),
         apply: Vec::new(),
@@ -60,27 +58,25 @@ fn env(dir: &Path) -> Env {
     }
 }
 
-// The fixture's checkout with a guard wrapper, a Makefile of two targets and three tasks of feature 9001, in the develop branch
-// layout: answers the coordinator's tree, a pool tree `.worktrees/<role>` beside it.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    let dir = repo(tag);
-    let root = root_of(&dir);
-    std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
-    write_executable(
-        &root.join("scripts/hooks/l7r-guard.sh"),
-        "#!/bin/sh\nexit 0\n",
-    );
+// The fixture's checkout with a Makefile of two targets and three tasks of feature 9001, in the develop branch layout, described and
+// not made: answers the coordinator's tree, a pool tree `.worktrees/<role>` beside it.
+fn world(tag: &str) -> (Told, PathBuf) {
+    let (dir, root) = layout_world(tag);
+    filled(&root);
+    (dir, root)
+}
+
+// The files of [`world`], committed in `root`.
+fn filled(root: &Path) {
     put(
-        &root,
+        root,
         "Makefile",
         "X := 1\nbuilder-tree:\n\t@echo\nland: export A = 1\nland:\n",
     );
-    put(&root, "specs/9001-x/tasks.md", TASKS);
-    put(&root, "specs/9001-x/tasks-done.md", "- [x] T08 archived\n");
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the fixture"]);
-    let coordinator = into_layout(&root);
-    (dir, coordinator)
+    put(root, "specs/9001-x/tasks.md", TASKS);
+    put(root, "specs/9001-x/tasks-done.md", "- [x] T08 archived\n");
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the fixture"]);
 }
 
 fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
@@ -627,6 +623,8 @@ fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
 // over the other, handed in as one commit.
 #[test]
 fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
+    // the tree is looked for in a described world, which holds none there
+    let (_told, _) = world("brief-integrate-line");
     let r = Repair {
         id: "r5".to_owned(),
         kind: "integrate".to_owned(),

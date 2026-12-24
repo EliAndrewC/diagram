@@ -42,6 +42,7 @@ mod merge_back;
 mod moved;
 mod onto_staging;
 mod owed_pass;
+mod own_home;
 mod priority;
 mod promotion;
 mod relaid;
@@ -114,6 +115,11 @@ impl World {
             coordinator,
             tree,
         }
+    }
+
+    // The home its landings and filings are given, whose transcripts are the world's own.
+    pub fn home(&self) -> PathBuf {
+        self.common.join("home")
     }
 
     pub fn tip(&self, name: &str) -> String {
@@ -316,6 +322,7 @@ impl World {
         git(&lane, &["checkout", "-q", "--detach", "origin/main"]);
         git(&lane, &["merge", "-q", "--ff-only", DEVELOP]);
         let args = [feature.to_owned(), task.to_owned()];
+        let home = self.home().display().to_string();
         let slug = spec.trim_start_matches("specs/");
         let vars = [
             ("SPECIFY_FEATURE", slug),
@@ -323,12 +330,13 @@ impl World {
             ("L7R_LANE_BATCH", "lane-1"),
             ("L7R_LAND_ALONE", "1"),
             ("SYNC_BACKUP", "off"),
+            ("HOME", &home),
         ];
         let note = format!("{feature} {task}: the flow's work - landed by the lane, batch lane-1");
         let said = l7r_gate_land::land_with(&args, &lane, &note, &vars, &self.tools());
         let asked = std::fs::read_to_string(self.pushes()).unwrap_or_default();
         if asked.lines().any(|l| l == "done") {
-            Self::push(&lane);
+            Self::push(&lane, &home);
         }
         git(&self.root, &["fetch", "-q", "origin"]);
         said
@@ -338,17 +346,12 @@ impl World {
     // row of its own, so the world asks its ledger check - `ledger-owed --refuse`, as the push's `push-checks` row asks it, in process as
     // the landing asks the ledger - over the tree it pushes: a row the hand-in should have carried and did not fails the world. It then
     // finds the tree clean and pushes HEAD to main.
-    fn push(lane: &Path) {
+    fn push(lane: &Path, home: &str) {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
         let ledger = lane.join(l7r_records::ledger::folder::DIR);
         let ledger = ledger.to_string_lossy().into_owned();
-        let mut env = Env::of_process();
-        if std::env::var_os("L7R_GATE_TREE").is_none() {
-            env.tree = lane.to_path_buf();
-        }
-        env.cwd = lane.to_path_buf();
         let args = ["--ledger".to_owned(), ledger, "--refuse".to_owned()];
-        let checked = cli(&args, &env);
+        let checked = cli(&args, &Env::in_tree(lane, home));
         assert_eq!(checked.code, 0, "{}{}", checked.stdout, checked.stderr);
         // nothing the landing wrote is left uncommitted in the tree it pushes
         assert_eq!(git(lane, &["status", "--porcelain"]), "");

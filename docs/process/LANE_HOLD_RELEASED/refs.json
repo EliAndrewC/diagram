@@ -147,6 +147,7 @@
     "rust/gate/crates/land_run/src/stop/tests.rs",
     "rust/gate/crates/lane/src/hold.rs",
     "rust/gate/crates/lane/src/hold/tests.rs",
+    "rust/gate/crates/lane/src/hold/tests/e2e.rs",
     "rust/gate/crates/lane/src/hold/tests/hand.rs",
     "rust/gate/crates/lane/src/hold/tests/wind.rs",
     "rust/gate/crates/lane_base/src/hold.rs",
@@ -385,11 +386,11 @@
     },
     {
       "file": "rust/gate/crates/lane/src/hold/tests.rs",
-      "rule": "LANE_HOLD_RELEASED.release_starts_runner"
+      "rule": "LANE_HOLD_RELEASED.runner_held"
     },
     {
-      "file": "rust/gate/crates/lane/src/hold/tests.rs",
-      "rule": "LANE_HOLD_RELEASED.runner_held"
+      "file": "rust/gate/crates/lane/src/hold/tests/e2e.rs",
+      "rule": "LANE_HOLD_RELEASED.release_starts_runner"
     },
     {
       "file": "rust/gate/crates/lane/src/hold/tests/hand.rs",

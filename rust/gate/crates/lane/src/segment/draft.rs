@@ -8,15 +8,16 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 
 use super::format;
+use crate::asks::Asks;
 
 // `l7r-gate lane segment --draft [<file>]` from `cwd`.
-pub(crate) fn cli(cwd: &Path, draft: Option<&str>) -> Reply {
+pub(crate) fn cli(cwd: &Path, draft: Option<&str>, asks: &dyn Asks) -> Reply {
     let refused = |why: &str| Reply {
         stdout: String::new(),
         stderr: format!("status-line: {why}\n"),
         code: 2,
     };
-    let Ok(Some(common)) = crate::git::common_dir(cwd) else {
+    let Ok(Some(common)) = asks.clone_dir() else {
         return refused("no repository here");
     };
     let home = l7r_lane::tiers::clone_of(&common);
@@ -26,7 +27,7 @@ pub(crate) fn cli(cwd: &Path, draft: Option<&str>) -> Reply {
         Err(e) => return refused(&format!("{}: {e}", file.display())),
     };
     let faults = format::faults(&text);
-    let line = format::fill(&text, &super::fields(&common, cwd));
+    let line = format::fill(&text, &super::fields(&common, cwd, asks));
     Reply {
         stdout: line.map(|l| l + "\n").unwrap_or_default(),
         stderr: faults

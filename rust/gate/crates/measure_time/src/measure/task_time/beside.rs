@@ -286,11 +286,11 @@ pub const SOURCES: &str = "Sources: LINES from git, each commit whose subject na
      T363:` whole under each task it names, marked shared, never split; a coverage repair `451: T490's coverage repair`), a landing's \
      tick commit left out; test = `tests/`, `tests.rs`, `*_tests.rs`, prose = `specs/` and `.md`, an inline `#[cfg(test)]` block \
      counted non-test (its files counted in the task's section); a commit whose subject names no task is in no row. UNIT-TEST RUNS, COVERAGE RUNS \
-     and COMPILES are the `Phase` lines its runs held, tied as its minutes are, and its pool tree's pre-warm builds by their own task \
+     and COMPILES are the `Phase` lines its runs held, tied as its minutes are \
      (451 T522, each listed under the task's tables): a unit-test run a `test` line, a coverage run a `cover-run` line, a compile \
      every compiler invocation - a `build` or `cover-build` line (written only where the binary's key moved, so a kept result is \
-     none), each `lint` pass and each `prewarm` - and one counted as having compiled by cargo's own count where its line carries one \
-     (`compiled`, a count of crates built, since 451 T528: a `build`, `cover-build`, `lint` or `prewarm` line), else where it ran 1.0 s \
+     none), and each `lint` pass - and one counted as having compiled by cargo's own count where its line carries one \
+     (`compiled`, a count of crates built, since 451 T528: a `build`, `cover-build` or `lint` line), else where it ran 1.0 s \
      or more, a shorter one likely cargo finding every crate fresh (a GUESS from its span); a `make quick` or preflight line, which holds \
      its own cargo calls' lines, is counted in none. LINK HEALS are its test builds' `link-heal` lines (471 T10: a link failure healed \
      by dropping the crate's incremental directories and building once more, 451 T336), with their seconds, which sit inside their \
@@ -510,7 +510,7 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
     let inline = x.sizes.get(key).map_or(0, |s| s.inline);
     format!(
         "Beside its minutes (451 T512){}: `tests` {} min, `compile` {} min; its counted lines (451 T522, listed under its tables): {} \
-         unit-test runs{}, {} coverage runs{}, {} compiles ({} that compiled){} - {} builds, {} coverage builds, {} lint passes, {} pre-warm builds; \
+         unit-test runs{}, {} coverage runs{}, {} compiles ({} that compiled){} - {} builds, {} coverage builds, {} lint passes; \
          {} link heals ({} s, inside their builds' spans); {} make \
          runs (each target's in the runs column below, with its minutes per run); {} commits: test {}, non-test {}, prose {}, \
          {inline} of its non-test `.rs` files holding an inline test block; turns: builders {}, review agents {}, session {}; tokens: \
@@ -528,7 +528,6 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
         step("build"),
         step("cover-build"),
         step("lint"),
-        step(ran::PREWARM),
         n.heal.0,
         super::super::events::fixed(n.heal.1, 1),
         c[8],

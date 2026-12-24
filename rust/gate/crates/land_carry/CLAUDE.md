@@ -38,4 +38,5 @@ And its rules by file:
 | prose, a comment or a help line | `words.rs` |
 | lines both sides added at one place | `added.rs` |
 | a page's checks brief, or a merge with two merge bases | `crossed.rs` |
+| `docs/process/claims-index.json`, `claims-blocks.json` | `claims_rows.rs`; what each key becomes: `../claims/src/claims/process/merge.rs` |
 | `specs/*/request.md`, the make-targets page, or an ident's `refs.json` or `ident.json` | `carry.rs` itself |

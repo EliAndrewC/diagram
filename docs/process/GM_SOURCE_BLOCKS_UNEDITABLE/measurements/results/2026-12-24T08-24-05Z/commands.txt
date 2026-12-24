@@ -1,0 +1,27 @@
+# at cc9a014755, 2026-12-24
+python3 /tmp/522-t09-blocks.py a4a3200a26 HEAD     (the program is at this file's end)
+#   210 blocks of 186 texts at a4a3200a26 (2026-12-19) -> 328 blocks of 208 texts; 1 text gone,
+#   docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md's
+git grep -n "one of the things that the process reviewer will itself need to figure out"
+#   its words stand in docs/gm-rulings/part-12.md:20; 42ca9ac949 (496 T33) made the copy a pointer
+make guard-log GUARD=source-block
+#   the log from 2026-11-23: 12 firings - gm-source-block 2, gm-source-block-shell 2, SOURCE_EDIT_OK-no-reason 5, source-edit-ok 3
+grep -ciE '^[ \t]*<!--\s*SOURCE: GM NOTES' <each file a token firing names>
+#   0 in 484-T33.md, 484-T39.md, 484-T53.md, 496-T33.md, the handoff 924f04e1 and case_tables.rs (as they stand now)
+# the program: each block text of the first commit that no file of the second holds
+import re,subprocess,sys,collections
+O=re.compile(r'(?im)^[ \t]*<!--\s*SOURCE: GM NOTES'); C=re.compile(r'(?i)<!--\s*END SOURCE\s*-->')
+def git(*a): return subprocess.run(['git',*a],capture_output=True,text=True).stdout
+def blocks(rev):
+    n=collections.Counter(); w={}
+    for f in git('grep','-lE',r'^[[:space:]]*<!--[[:space:]]*SOURCE: GM NOTES',rev).split():
+        t=git('show',f)
+        for m in O.finditer(t):
+            c=C.search(t,m.end()); nx=O.search(t,m.end())
+            b=t[m.start():c.end()] if c and not (nx and nx.start()<c.start()) else t[m.start():].split('\n\n')[0]
+            n[b]+=1; w[b]=f
+    return n,w
+a,wa=blocks(sys.argv[1]); b,_=blocks(sys.argv[2])
+gone=[x for x in a if x not in b]
+print(sum(a.values()),len(a),'->',sum(b.values()),len(b),'texts gone',len(gone))
+for x in gone: print(wa[x],repr(x[:230]))

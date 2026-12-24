@@ -116,7 +116,7 @@ fn expand(token: &str, vars: &Vars) -> String {
 }
 
 // The words that may stand before a simple command's assignments.
-pub(crate) const LEADING: [&str; 15] = [
+pub const LEADING: [&str; 15] = [
     "if", "then", "elif", "else", "while", "until", "do", "{", "!", "time", "export", "declare",
     "local", "readonly", "typeset",
 ];
@@ -438,9 +438,6 @@ const VALUED: [&str; 8] = [
 
 const SHELLS: [&str; 5] = ["bash", "sh", "dash", "zsh", "ksh"];
 
-// What is called with each git call found: the repository, the verb and the words after it.
-type Found<'a> = dyn FnMut(&str, &str, &[String]) + 'a;
-
 // What is called with each simple command found: its words and the directory it runs in.
 type Simple<'a> = dyn FnMut(&[String], &str) + 'a;
 
@@ -450,14 +447,23 @@ type Simple<'a> = dyn FnMut(&[String], &str) + 'a;
 fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String])) {
     each_command(cmd, base, |words, here| {
         if let Some(at) = words.iter().position(|t| names(t, "git")) {
-            git_call(&words[at + 1..], here, &mut found);
+            let Some(call) = git_call(&words[at + 1..], here) else {
+                return;
+            };
+            let sub = if call.sub == "stage" { "add" } else { call.sub };
+            // a dry run stages and commits nothing
+            let dry =
+                (sub == "add" && dry_add(call.args)) || (sub == "commit" && asked(call.args).dry);
+            if !dry {
+                found(&call.repo, sub, call.args);
+            }
         }
     });
 }
 
 // Calls `found` with each simple command of `cmd`, its words unquoted and without redirects, and the directory it runs in. `cd`
 // and the command's own assignments are followed, on every line, in a subshell, and in a string or heredoc that a shell runs.
-pub(crate) fn each_command(cmd: &str, base: &str, mut found: impl FnMut(&[String], &str)) {
+pub fn each_command(cmd: &str, base: &str, mut found: impl FnMut(&[String], &str)) {
     let mut shell = Shell {
         here: base.to_owned(),
         vars: Vars::new(),
@@ -563,25 +569,37 @@ fn unredirected(words: Vec<String>) -> Vec<String> {
     out
 }
 
-// One git call's words past `git`: its own options are skipped and each `-C` is followed.
-fn git_call(words: &[String], here: &str, found: &mut Found) {
-    let (mut rest, mut repo) = (words, here.to_owned());
+// One git call, its own options read past: where it runs, the options that name its git directory and work tree as they were
+// given, and its subcommand with the words after it.
+pub struct GitCall<'a> {
+    pub repo: String,
+    pub places: Vec<&'a str>,
+    pub sub: &'a str,
+    pub args: &'a [String],
+}
+
+// The git call of these words, those past `git`, made in `here`: every option of git's own is skipped, and each `-C` is followed.
+// None where no subcommand follows.
+#[must_use]
+pub fn git_call<'a>(words: &'a [String], here: &str) -> Option<GitCall<'a>> {
+    let (mut rest, mut repo, mut places) = (words, here.to_owned(), Vec::new());
     while let Some(w) = rest.first().filter(|w| w.starts_with('-')) {
         let takes = usize::from(VALUED.contains(&w.as_str()));
         if let Some(to) = rest.get(1).filter(|_| w == "-C") {
             repo = joined(&repo, to);
         }
+        if ["--git-dir", "--work-tree"].contains(&w.split('=').next().unwrap_or(w)) {
+            places.extend(rest.iter().take(1 + takes).map(String::as_str));
+        }
         rest = rest.get(1 + takes..).unwrap_or_default();
     }
-    let Some((sub, tail)) = rest.split_first() else {
-        return;
-    };
-    let sub = if sub == "stage" { "add" } else { sub };
-    // a dry run stages and commits nothing
-    let dry = (sub == "add" && dry_add(tail)) || (sub == "commit" && asked(tail).dry);
-    if !dry {
-        found(&repo, sub, tail);
-    }
+    let (sub, args) = rest.split_first()?;
+    Some(GitCall {
+        repo,
+        places,
+        sub,
+        args,
+    })
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

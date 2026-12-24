@@ -67,7 +67,7 @@ pub(super) fn in_commit(
             &pairs,
             staged,
             repair.as_deref(),
-            &closing_report::write,
+            &|t, f| closing_report::write(t, f, hand.named.home),
             &|name, at| hand.f.part(name, at),
         )
         .map(|said| said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))

@@ -20,6 +20,7 @@ example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured
 max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
 may cite one ident.
 
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident -->
 A CHANGED RULE (not a changed value) is a new ident. The old ident's `ident.json` gains `retired`, naming the new one, and every
 place that cites the old one is listed as owed a check (`make process-owed`) until it is moved.
 
@@ -66,6 +67,7 @@ checklist is now tagged or gone is refused until taken out, and so is a row the 
 
 ## The directory and its files (plan D10)
 
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.own_ident_given -->
 `docs/process/<IDENT>/`, holding:
 
 | file | holds | |
@@ -122,6 +124,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
     `"below"`: due when the target's printed figure crosses the line.
 <!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident's trigger is "the first case that
     arises".
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,

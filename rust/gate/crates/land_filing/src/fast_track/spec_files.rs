@@ -14,6 +14,7 @@
 // - Outside a filing's lay, a queue.txt, request.md or tasks.md that one side only added to is tried first by putting the additions into
 //   the other side's text (`additions.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
+// - A box that the merge lays in tasks.md beside the same task in the merged archive is left out, last (`archived_box.rs`).
 // - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
 // The same rules serve [`super::under_staging`], a filing's lay onto `develop` and `promote`'s merge of a snapshot with `develop`'s tip.
@@ -157,7 +158,8 @@ pub(super) fn merged(
     if rc == 0 {
         // a box one side rolled into a part and the other edited: git's text merge lays the edit under another box
         return Ok(rolled_parts::clean(tree, base, [ours, theirs], &written)
-            .and_then(|of| laid_once(tree, [ours, theirs], &of)));
+            .and_then(|of| laid_once(tree, [ours, theirs], &of))
+            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)));
     }
     // the conflicted file info, up to the blank line before the messages: `<mode> <blob> <stage>\t<path>`, a path's stages together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -181,7 +183,8 @@ pub(super) fn merged(
     }
     Ok(
         settled(tree, &written, &paths, (ours, theirs), base.is_some())
-            .and_then(|of| laid_once(tree, [ours, theirs], &of)),
+            .and_then(|of| laid_once(tree, [ours, theirs], &of))
+            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)),
     )
 }
 
@@ -346,5 +349,6 @@ fn settled(
 }
 
 mod archive_index;
+mod archived_box;
 mod known;
 mod rolled_parts;

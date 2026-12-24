@@ -213,7 +213,7 @@ fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop()
     let s = w.hand_in("b.txt");
     let checks = checks();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     // the switch made while the snapshot's checks run
     let make = |_: &Path, _: &str, _: &Path| {
         staged_to_develop(&w);

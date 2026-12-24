@@ -16,8 +16,7 @@
 // (`<crate>-lint--all-targets`, `...--all-features`, `...--lib`) and holds them with `-D warnings --no-deps`, beside what every such key
 // holds: the crate's own sources and manifest (its `[lints]`), its dependencies' (dev-dependencies too), the workspace's files
 // (`clippy.toml` among them), the compiler and the times. A pass that compiles and passes keeps its key, told alone or wide; a red one
-// leaves the kept key as it was, so a red wide pass, and each pass after it, which is not run, are wide at the next lint too. A pool
-// tree's pre-warm keeps the key of each pass it runs green (`prewarm.rs`), so a builder's first lint after a handout is told alone.
+// leaves the kept key as it was, so a red wide pass, and each pass after it, which is not run, are wide at the next lint too.
 // Told alone or wide, a pass takes the lane, and its `slot-tell` line says which; only one told nothing is left to compile takes none.
 //
 // A PASS TOLD NOTHING IS LEFT TO COMPILE takes no slot and no token, as a test build so told: its key stands, as after a fix's joined
@@ -111,8 +110,7 @@ pub(super) fn words(manifest: &Path) -> String {
         .concat()
 }
 
-// The telling of one pass by its own key: named by its words, holding them with [`STRICT`]. The pre-warm tells its passes by this too
-// (`prewarm.rs`), so the key its passing pass keeps is the one the builder's lint is told by.
+// The telling of one pass by its own key: named by its words, holding them with [`STRICT`].
 pub(super) fn told(world: &World, words: &[&str], manifest: &Path, kept: &Kept) -> Told {
     let name = format!("lint{}", words[2..].concat());
     let keyed = [words, &["--"], &STRICT].concat();

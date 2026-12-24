@@ -3,9 +3,9 @@
 // runs, and never narrows what `stamp` hashes. Everything here runs in the repository the command was started in.
 
 use std::fmt::Write as _;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_base::sha256;
 use serde_json::json;
@@ -60,7 +60,7 @@ pub fn is_engine(path: &str) -> bool {
 
 fn git(root: &Path, args: &[&str]) -> Result<String, String> {
     let done = stated(
-        Command::new("git").arg("-C").arg(root).args(args).output(),
+        l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
         "cannot start git",
     )?;
     if done.status.success() {
@@ -74,23 +74,11 @@ fn git(root: &Path, args: &[&str]) -> Result<String, String> {
     }
 }
 
-// Feeds `input` to `git <args>` from another thread, so a full pipe cannot deadlock the two.
+// `git <args>` fed `input`.
 fn git_fed(root: &Path, args: &[&str], input: String) -> Result<Vec<u8>, String> {
-    let mut child = stated(
-        Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn(),
-        "cannot start git",
-    )?;
-    let mut pipe = child.stdin.take().ok_or("git took no input")?;
-    let feeder = std::thread::spawn(move || pipe.write_all(input.as_bytes()));
-    let done = stated(child.wait_with_output(), "git")?;
-    let _ = feeder.join();
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(root).args(args);
+    let done = stated(l7r_base::spawn::fed(&mut cmd, input), "cannot start git")?;
     if done.status.success() {
         Ok(done.stdout)
     } else {

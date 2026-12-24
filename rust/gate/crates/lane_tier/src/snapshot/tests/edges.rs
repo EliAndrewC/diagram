@@ -17,7 +17,7 @@ fn hooked(
     let clock = || 100.0;
     let t = |c: &str| {
         on_tree();
-        tree(&w.common, c)
+        brought(&w.common, c)
     };
     let make = |tree: &Path, target: &str, attempt: &Path| {
         let code = m.run(tree, target, attempt);

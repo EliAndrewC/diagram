@@ -7,6 +7,8 @@
     }
   ],
   "named_by": [
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs"
   ],

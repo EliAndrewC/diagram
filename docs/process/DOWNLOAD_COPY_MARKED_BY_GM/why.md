@@ -1,0 +1,49 @@
+The GM works down the list in a file of their own, ticking boxes as they download, and the marks stand nowhere else until they are
+ingested. So the file they mark is a copy, the list the sessions add to is another, in source control, and only two commands pass
+anything between them.
+
+## `sync_alone_writes`
+
+A session's write to the copy could lose a mark. It would also be taken for the GM's: ingest compares the copy with the list as it
+stood at the last sync, and reads any difference in the copy as an edit the GM made. The hook knows the file by its path.
+
+- It covers the Edit and Write tools and a shell command, the ways a session writes a file. `make downloads-sync` passes because
+  the hook sees the `make` command and not the write inside it.
+- Reading the copy, searching it or copying it elsewhere passes. No source gives a reason beyond the rule being about writes.
+- The canonical list is no concern of the hook: a session may write it, and `list_appended` holds it at the push.
+- The escape opens this rule alone, and only from a shell command: an Edit or a Write has nowhere to carry it, so a repair the GM
+  asks for is made from the shell. It wants a reason (`docs/process/GUARD_ESCAPE_STATES_REASON/`), and nothing checks that the
+  words are the GM's.
+
+The code falls short of the rule: the hook knows a shell write by its form, and misses some. It reads a redirect (`>`, `>>`),
+`tee`, `sed -i` with `-i` first, a `cp`, `mv` or `install` of one file onto the copy, and Python's `write_text`, `write_bytes` and
+`open` for writing. Run against it, these passed: `truncate`, `dd of=`, `sed -E -i`, `perl -pi`, `cp` of two files, `rsync`, `>|`,
+`rm`, and a redirect to the bare file name after a `cd` into its folder. Each is a write the rule refuses.
+
+## `list_appended`
+
+The GM goes down the list in order, so everything above where they stopped is done. An entry put in the middle would be one they
+never see, and one moved up from below would be missed the same way. Numbers are how a mark in the copy finds its entry in the
+list, so none is used twice: `make download-add` takes the next one under a lock that every tree on the machine shares.
+
+- The push holds the order, the numbers and the mark lines, not an entry's text: a session may mend that by hand, a pointer to a
+  page that moved, say. An entry's removal is refused even when it is done with, since its marks say so.
+- It compares with `origin/main`'s list, and checks the list by itself alone where main has none.
+- It judges the list, not how it was written: an entry added by hand at the end, whole and rightly numbered, passes. No source
+  explains why the command itself is not required there.
+
+## `marks_ingested_first`
+
+A sync replaces the whole file, so a mark not yet recorded in the canonical list would be gone. The command compares the copy's
+fingerprint with those recorded at the import, the last sync and the last ingest, and any other is refused. That covers an edit to
+the text as well as a tick, because the GM edits entries too. A copy that is absent has nothing to lose, and is written.
+
+An ingest does not always clear the way. It leaves pending an edit to the text until told `KEEP="<ids>"` or `DROP="<ids>"`, and
+marks that contradict each other until `MARK="<id>=<state>"` says which the GM meant; the sync refuses until none is left.
+`research/downloads.md` is the procedure.
+
+## `list_committed_first`
+
+The sync records the commit it wrote from, and the next ingest compares the copy with the list at that commit, to tell the GM's
+changes from a session's. A list with changes not yet committed is at no commit, so there would be nothing true to compare with.
+It covers the list's own folder alone, the one thing the sync copies.

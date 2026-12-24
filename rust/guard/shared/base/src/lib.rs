@@ -42,7 +42,7 @@ pub mod spawn;
 pub mod spelled;
 pub mod state;
 pub mod tempdir;
-#[cfg(any(test, feature = "test-env"))]
+#[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
 pub mod tool;
 pub mod tooling_home;

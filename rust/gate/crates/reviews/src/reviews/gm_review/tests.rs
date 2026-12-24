@@ -116,6 +116,8 @@ fn a_feature_by_number_or_name() {
     );
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.rows_by_tool.
+// Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
 #[test]
 fn accept_adds_a_row_and_the_gms_box_once() {
     let d = dir("gm-accept");
@@ -176,6 +178,7 @@ fn accept_adds_a_row_and_the_gms_box_once() {
     assert!(!ensure_box(&d.join("specs/504-w")).unwrap());
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.question_judged.
 #[test]
 fn a_question_is_written_owed_and_its_number_said() {
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
@@ -250,6 +253,8 @@ fn questions(d: &Path) {
     );
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.question_judged.
+// Asserts GM_REVIEW_AFTER_LANDING.kept_superseded.
 #[test]
 fn escalation_checks_verdict_on_each_kind_of_row() {
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
@@ -355,6 +360,7 @@ fn escalation_checks_verdict_on_each_kind_of_row() {
     );
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
 #[test]
 fn a_rows_review_alone() {
     let d = dir("gm-reviewed-row");
@@ -420,6 +426,8 @@ fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Err("ValueError: the claims are unreadable".to_owned())
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
+// Asserts GM_REVIEW_AFTER_LANDING.overturn_moves_row.
 #[test]
 fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
     let d = dir("gm-reviewed");
@@ -477,6 +485,7 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
     assert_eq!(found[1]["finding"], json!("overturned by the GM: the fix"));
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_closing_check_stands_before_the_gms_last_box() {
     let d = dir("gm-reviewed-close");
@@ -548,6 +557,7 @@ fn owed_of(root: &Path, feats: &[&str], on_ref: &dyn Fn(&str) -> Option<String>)
     .unwrap()
 }
 
+// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
 #[test]
 fn the_push_refuses_a_question_still_owed() {
     let d = dir("gm-owed");
@@ -588,6 +598,7 @@ fn the_push_refuses_a_question_still_owed() {
 // A lane batch frozen with a question owed is settled by a verdict recorded after it on develop or staging: the same row of the
 // same feature asking the same question, no longer owed. Without that the lane's first pass would refuse the batch on every
 // restart. A verdict on another question, or none, still refuses.
+// Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
 #[test]
 fn a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question() {
     let d = dir("gm-owed-settled");
@@ -707,6 +718,7 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
 
 // A tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's last open one
 // and no closing check is asked. The box is ticked in tasks.md, where it stays.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};
@@ -753,6 +765,7 @@ mod e2e {
     // Kept on real `git`, for the push's own readings, once each. A hand-in's push asks the features its work changes on the base
     // it names: a question that a staged batch below that base left owed is not the work's, and one the work adds, uncommitted on
     // the base, is. A ref's queue settles its row.
+    // Asserts GM_REVIEW_AFTER_LANDING.owed_question_holds.
     #[test]
     fn the_push_reads_its_delta_the_base_named_and_a_refs_queue() {
         let d = repo("gm-owed-hand-in");

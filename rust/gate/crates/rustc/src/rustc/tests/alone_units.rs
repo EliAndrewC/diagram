@@ -215,7 +215,7 @@ fn a_passing_build_whose_keys_were_dropped_under_it_keeps_none() {
     let dir = scratch("units-dropped");
     let world = lane_world(&root, "exit 0", &dir);
     let keys = world.target.join(DIR);
-    let done = told(&world, &a).keeping("new", || {
+    let done = told(&world, &a).keeping(|| {
         assert!(keys.join("rust_a-test.new").is_file());
         std::fs::remove_dir_all(&keys).unwrap();
         ("built", true)

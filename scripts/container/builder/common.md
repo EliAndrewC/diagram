@@ -27,6 +27,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   claims hold.
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 <!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
+<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
   log, a transcript or a run, shows its test failing on the old code first. A test still states what it would catch. A task line
@@ -84,6 +85,7 @@ kind that changes source stops at the FIRST TIER's checks.
   give each its own function. Once refused, it and each function split from it pass only at 70 lines or fewer, or under `// ONE STEP:
   <reason>` directly above it where it is truly one step; a function no check refused keeps 100.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->
+<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - spec-lint, process citations,
   comment form -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then your crates' tests; a crate built on them is tested at the develop-to-main gate, 516 T03)
@@ -132,7 +134,6 @@ kind that changes source stops at the FIRST TIER's checks.
   unit by `STEP=<n>`, any other heading by `HEADING="<its opening text>"`, 474 T22), never by grep, sed or a Read over plan.md or
   plan-done.md: those carried 3.68 MB of builders' tool results in two days. `CITED=1` (every section named) printed 4.6 to 18
   times the plain bytes, so take it only when most of them are needed (451 T499, T501).
-- A first run can wait for the rest of one crate the tree's pre-warm is building (451 T336; at most 82.7 s measured), and a link
-  failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
+- A link failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
 - Scratch files go at `/tmp/<feature>-t<n>-*`, as the brief says, or carry that prefix in a scratchpad. Builders share both; the
   confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone (451 T271, 473 T05, 497 T81).

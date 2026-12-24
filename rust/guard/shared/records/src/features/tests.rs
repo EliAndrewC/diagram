@@ -145,6 +145,7 @@ fn an_owed_at_line_names_a_stage_or_nothing() {
 
 // A landed feature whose one open box is the GM's review, with no gm-review.jsonl row left unreviewed, has nothing for the GM to
 // review and reads closed, or it would stand under IN PROGRESS for good. An unreviewed row keeps it `done - GM review pending`.
+// Asserts GM_REVIEW_AFTER_LANDING.pending_state.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed() {
     let (_d, at) = repo("gm-box");
@@ -216,6 +217,7 @@ fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
 // A feature whose one open box is the GM review reads closed only when its close check passes too: read closed while it still owed
 // implementation-check entries, a feature would have every push touching it refused. One that owes reads in progress, its why
 // naming what it owes.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
     ask_close_check(owed_in_fixture);

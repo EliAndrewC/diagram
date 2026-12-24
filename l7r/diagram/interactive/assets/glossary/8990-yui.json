@@ -3,5 +3,6 @@
  "def": "Exchanged labor between farm households, lending one another hands at transplanting; it works because the households' planting dates differ.",
  "variants": [
   "yui"
- ]
+ ],
+ "cased": true
 }

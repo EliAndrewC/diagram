@@ -52,9 +52,6 @@ pub(in super::super) struct Close<'a> {
     pub report: &'a dyn Fn(&Path, &str) -> Result<(), String>,
 }
 
-// The writer of the feature report, which the hand-in's own tick shares.
-pub use crate::closing_report::write as report;
-
 // `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading.
 pub fn built(
     args: &[String],

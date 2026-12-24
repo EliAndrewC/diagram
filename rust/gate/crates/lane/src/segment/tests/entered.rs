@@ -2,10 +2,10 @@
 // snapshot cut again after it (or a batch formed again on the same hand-ins), and reset by an ejection alone. The snapshots here
 // name no hand-in, so they read `filings promoting`.
 
+use crate::asks::tests::repo;
 use serde_json::json;
 
 use super::{lines, local, segment};
-use l7r_gate_core::ci::fixtures::repo;
 
 const FIRST: &str = "2026-12-21T14:00:30Z";
 const AGAIN: &str = "2026-12-21T15:36:11Z";

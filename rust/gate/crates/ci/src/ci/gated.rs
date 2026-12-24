@@ -81,11 +81,12 @@ fn feature_complete(f: &FeatureStatus) -> Condition {
 
 // What the merge with main would write, or git's reason it conflicts.
 fn would_be_tree(root: &Path) -> Result<String, String> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["merge-tree", "--write-tree", "origin/main", "HEAD"])
-        .output();
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args([
+        "merge-tree",
+        "--write-tree",
+        "origin/main",
+        "HEAD",
+    ]));
     let (clean, out) = done.map_or((false, String::new()), |d| {
         (
             d.status.success(),
@@ -151,11 +152,12 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
 }
 
 fn fetch(root: &Path) {
-    let _ = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["fetch", "-q", "origin"])
-        .output();
+    let _ = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["fetch", "-q", "origin"]),
+    );
 }
 
 fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
@@ -202,6 +204,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     answer.unwrap_or_else(|why| reply(String::new(), format!("ci: {why}\n"), 2))
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // `l7r-gate ci ...`, refused outside this project's make.
 fn guarded(
     args: &[String],

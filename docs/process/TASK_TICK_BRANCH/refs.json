@@ -127,6 +127,7 @@
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
@@ -147,6 +148,7 @@
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/verbs.rs",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
     "rust/gate/crates/land_carry/src/carry/union.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
     "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
@@ -179,9 +181,9 @@
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/promoted.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/carried.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
     "rust/gate/crates/measure_where/src/measure/shared/ticked.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
@@ -421,6 +423,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
     },
     {
@@ -437,7 +443,15 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/known.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1022,6 +1036,10 @@
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/union.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
@@ -1150,15 +1168,15 @@
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
-      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
-    },
-    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/carried.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {

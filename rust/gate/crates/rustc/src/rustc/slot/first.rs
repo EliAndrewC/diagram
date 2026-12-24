@@ -4,8 +4,7 @@
 // takes none kept for promotion and gives way to a critical build and a short one as any long build does, and past its first token it
 // grows as any build does.
 //
-// Each run reads it for itself at its start, from the pool's registry, so it ends with the tree's hold. The pre-warm, which nobody waits
-// for, never does. The shell's tool builds ask the same rule through `l7r-rust first` ([`STEP`]; `build-slot.sh`'s
+// Each run reads it for itself at its start, from the pool's registry, so it ends with the tree's hold. The shell's tool builds ask the same rule through `l7r-rust first` ([`STEP`]; `build-slot.sh`'s
 // `build_slot_critical_of`).
 //
 // Its back-out is the gate build's own: `echo off > ~/.cache/l7r-build-slots/gate-first`, or `L7R_BUILD_GATE_FIRST=off` on one run.
@@ -33,15 +32,14 @@ fn held(tree: &Path) -> bool {
         .is_some_and(|common| l7r_lane::pool_hold::first::held(&common, tree))
 }
 
-// Whether a run of `make` in `tree` goes first, its tokens under `dir` and its environment read through `env`.
+// Whether a run in `tree` goes first, its tokens under `dir` and its environment read through `env`.
 pub(in crate::rustc) fn goes(
     env: &dyn Fn(&str) -> Option<String>,
     dir: &Path,
     tree: &Path,
-    make: &str,
 ) -> bool {
     let word = env(KNOB)
         .filter(|v| !v.trim().is_empty())
         .or_else(|| std::fs::read_to_string(dir.join(FILE)).ok());
-    make != crate::rustc::prewarm::STEP && word.is_none_or(|w| w.trim() != "off") && held(tree)
+    word.is_none_or(|w| w.trim() != "off") && held(tree)
 }

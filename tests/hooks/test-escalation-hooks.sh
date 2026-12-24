@@ -45,18 +45,21 @@ returned() { # returned <subagent_type> <id> [spawnDepth] -> its SubagentStop, i
 echo "0. no lane runner's marker reaches the suite (470 T99)"
 [ -z "${L7R_LANE_AGENT:-}" ] && ok "L7R_LANE_AGENT is clear" || no "L7R_LANE_AGENT=$L7R_LANE_AGENT reached the suite: every hook reads its fixture as a runner-started agent" "- fix: tests/hooks/hookrun.sh unsets it beside the *_OK escapes"
 echo "1. a review dispatch ARMS the requirement, and says so for free"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 out=$(agent settlement-review "DELTA review of Inashiro")
 [ "$(armed_by)" = "settlement-review" ] && ok "settlement-review arms it" || no "settlement-review did not arm it"
 seen out -q additionalContext && ok "...and the dispatch carries the context, costing no round trip" || no "no additionalContext on the dispatch"
 seen out -q "escalation-check" && ok "...naming the filter to dispatch" || no "the context does not name the filter"
 
 echo "1b. a builder's own review dispatch arms nothing (451 T183: 2026-11-23's FINDINGS UNFILTERED for a builder's building-review)"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 ( cd "$FIX" && "$HOOK" disarm "$FIX" >/dev/null 2>&1 )
 jq -nc '{"session_id":"t1","agent_id":"b1","tool_name":"Agent","tool_input":{"subagent_type":"building-review","prompt":"go"}}' | ( cd "$FIX" && "$HOOK" pretool >/dev/null 2>&1 )
 [ -z "$(armed_by)" ] && ok "a sub-agent's building-review dispatch: not armed" || no "a builder's review armed the session"
 agent settlement-review "DELTA review of Inashiro" >/dev/null
 
 echo "2. the turn cannot close while findings are unfiltered - once the review is back (451 T183)"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 stop_call; rc=$?
 [ "$rc" -eq 0 ] && ok "a Stop while the review is out passes: its return wakes the session" || no "refused while the review was out" "(rc=$rc)"
 returned settlement-review h1 2
@@ -71,18 +74,21 @@ stop_call; rc=$?
 [ "$rc" -eq 0 ] && ok "ONCE per armed review, never a loop" || no "stop refused twice for one review" "(rc=$rc)"
 
 echo "3. the filter DISARMS it"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 agent escalation-check "here is my draft writeup" >/dev/null
 [ -z "$(armed_by)" ] && ok "an escalation-check dispatch disarms it" || no "still armed after the filter ran"
 stop_call; rc=$?
 [ "$rc" -eq 0 ] && ok "...and the turn may close" || no "stop still refuses after the filter" "(rc=$rc)"
 
 echo "4. the escape works, and it is recorded"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 agent settlement-review "review Sawada" >/dev/null
 agent settlement-review 'review Sawada ESCALATION_OK="nothing from this pass is relayed, it is a confirmation run"' >/dev/null
 [ -z "$(armed_by)" ] && ok "ESCALATION_OK in the dispatch disarms it" || no "the escape did not disarm it"
 grep -rlq "escalation-ok" "$GUARD_LOG_ROOT" && ok "...and the escape is recorded with its rule" || no "the escape was not recorded"
 
 echo "5. what must NOT arm it"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 agent source-reader "read these three pages" >/dev/null
 [ -z "$(armed_by)" ] && ok "an agent whose output the session does not relay (source-reader) does not arm it" || no "source-reader armed it"
 agent quote-check "check these footnotes" >/dev/null
@@ -94,6 +100,7 @@ agent building-review "review this manor plan" >/dev/null
 agent escalation-check "draft" >/dev/null
 
 echo "6. the guard records every acting branch, per RULE (feature 168)"
+# Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 for rule in review-dispatched filter-ran escalation-ok findings-unfiltered; do
   grep -rlq "$rule" "$GUARD_LOG_ROOT" && ok "recorded: $rule" || no "never recorded: $rule"
 done
@@ -103,6 +110,7 @@ echo "7. the seams refuse outside a fixture"
 ( cd "$FIX" && "$HOOK" disarm /diagram >/dev/null 2>&1 ) && no "disarm took the mirror" || ok "disarm refuses the mirror"
 
 echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
+# Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
 mkdir -p "$FIX/docs/settings" "$FIX/docs/records/review-ledger"
 LEDGER_HEAD='## Review checks, measured (feature 294 on)
 
@@ -123,6 +131,7 @@ rc=0; stop_call || rc=$?
 ( cd "$FIX" && "$HOOK" disarm "$FIX" >/dev/null 2>&1 ); rm -f "$FIX/docs/records/review-ledger/2026-10.md"
 
 echo "9. a QUESTION to the GM with no review behind it is filtered too (feature 429 FR-002)"
+# Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 TR="$FIX/../transcript.jsonl"
 gm_said() { printf '{"type":"user","message":{"content":"%s"}}\n' "$1" >> "$TR"; }
 filtered() { printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"escalation-check","prompt":"draft"}}]}}\n' >> "$TR"; }
@@ -154,6 +163,7 @@ rc=0; final_stop "Shall I file it as feature 431?" || rc=$?
 rm -f "$TR"
 
 echo "10. an OFFER is not a question, but owes the significance test (feature 429 amendment 1)"
+# Asserts GM_ESCALATIONS_FILTERED.offer_significant.
 : > "$TR"; gm_said "carry on"
 rc=0; final_stop 'I kept the 104 ft homestead ground. I can switch to the attested 75 ft if you would rather.' || rc=$?
 [ "$rc" -eq 2 ] && ok "an offer-only message is refused once" || no "an unfiltered offer passed" "(rc=$rc)"
@@ -163,6 +173,7 @@ rc=0; final_stop 'I kept the 104 ft ground; I can switch it if you would rather.
 rm -f "$TR"
 
 echo "11. a question KEPT for the GM is named in the turn's final message (feature 432 FR-002)"
+# Asserts GM_REVIEW_AFTER_LANDING.kept_named.
 mkdir -p "$FIX/specs/374-x"
 : > "$TR"; printf '{"type":"user","timestamp":"2026-10-26T18:00:00.000Z","message":{"content":"clear the backlog"}}\n' >> "$TR"
 filtered   # the filter ran this turn: only the naming is judged here
@@ -187,6 +198,7 @@ rc=0; final_stop 'Should I also redraw the gate house?' || rc=$?
 rm -rf "$FIX/specs" "$TR"
 
 echo "12. a STATEMENT that nothing waits on the GM is no question (451 T235: 2026-11-16..25's misfirings, each a 70k-token filter run)"
+# Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 : > "$TR"; gm_said "carry on"
 for s in 'Nothing is waiting on you.' 'Nothing else is waiting on you. Page session P3'"'"'s check session is still running in the clone.' \
   'That lets you see, for example, whether plan reviews cost more in the agent'"'"'s judging, which would mean smaller sections or fewer rounds.' \
@@ -206,6 +218,7 @@ rc=0; final_stop 'If you agree, I'"'"'ll file it as a 451 task.' || rc=$?
 rm -f "$TR"
 
 echo "13. a report of an ask, a check's own question, a checklist's questions and a figure are no question (451 T299, T282: 2026-11-26's misfirings)"
+# Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 : > "$TR"; gm_said "carry on"
 for s in '- **The other case was not a false positive.** `for you to confirm` does ask you for a confirmation, so the hook was right to stop me this morning.' \
   '- **A check when a builder finishes, and again when I try to end a turn.** It asks: is a pool tree free, and does the queue hold a task that waits on nothing and doesn'"'"'t overlap the files of the tasks in flight?' \
@@ -234,6 +247,7 @@ rc=0; final_stop 'If you'"'"'d rather it be plain `diagram-backlog`, that'"'"'s 
 rm -f "$TR"
 
 echo "14. a DEFERRED ONE-OFF is held until it is on the owed list, and an open item is named once an interval (461 T143: 2026-11-28's dropped promises)"
+# Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 # GUARD_EDIT_OK: feature 461 T143 - new cases for the promise check and the owed list
 # through the shim, as every case is: it names this tree's binary by the real home, which a direct call under hooks-test's moved HOME does not
 owe_cmd() { ( cd "$FIX" && "$HOOK" "$@" 2>&1 ); }
@@ -337,6 +351,7 @@ grep -q "names #<n>" "$HOOK_ERR" && ok "...its message saying how an agent's wor
 owe_cmd owed-done "$FIX" 3 "counted" >/dev/null; rm -rf "$FIX/../transcript"
 
 echo "15. a STANDING CHANGE in how the session works is held until escalation-check has ruled it (461 T143)"
+# Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 export L7R_OWED_NOW=3000000   # 1970-02-04T17:20:00Z
 : > "$TR"; turn_starts "1970-02-04T17:20:00.000Z"
 for s in "From now on the cache lives on the host and survives a rebuild." "I'll point the installer at the wheel, so the crate finds the library where it always has."; do
@@ -370,6 +385,7 @@ PROMISE_OK: no" || rc=$?
 out=$(owe_cmd promise-ruled "$FIX" FILE "read only the verdicts"); seen out -q "names its guard or its task" && ok "a FILE ruling names its task" || no "an unnamed FILE ruling" "$out"
 grep -rlq '"ruled-extend"' "$GUARD_LOG_ROOT" && grep -rlq '"ruled-not-enforced"' "$GUARD_LOG_ROOT" && grep -rlq '"detected"' "$GUARD_LOG_ROOT" && ok "each detection and each ruling is on the guard log, which make audit counts" || no "the rulings were not recorded"
 echo "15b. the filter runs async: the Stop passes while it is out, and its return - a new turn - still owes the ruling (461 T143)"
+# Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 : > "$TR"; turn_starts "1970-02-04T17:30:00.000Z"
 rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
 [ "$rc" -eq 2 ] && ok "the promise is held" || no "a standing change passed" "(rc=$rc)"

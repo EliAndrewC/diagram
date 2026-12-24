@@ -3,21 +3,23 @@
 
 use std::path::Path;
 
+use crate::asks::tests::{point, repo, tip};
 use serde_json::json;
 
 use super::{lines, local, segment, AT};
 use crate::segment::tree_hold;
 use crate::tree_lock;
-use l7r_gate_core::ci::fixtures::{git, repo};
 
 // Five hand-ins on develop, none on main, the lane runner started on an older build and no batch formed.
 fn five_waiting(root: &Path) {
+    // this process holds the lock in these tests, so the line must find it alive
+    crate::asks::tests::shown(root, std::process::id());
     for k in 1..=5 {
         super::hand_in(root, &format!("470 T{k}"));
     }
-    let tip = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &tip]);
-    git(root, &["update-ref", "refs/heads/staging", &tip]);
+    let tip = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &tip);
+    point(root, "refs/heads/staging", &tip);
     lines(
         root,
         &[
@@ -32,15 +34,8 @@ fn hold(root: &Path, who: &str, at: &str) -> tree_lock::Held {
     let common = root.join(".git");
     let who = who.replace("PID", &std::process::id().to_string());
     let held = tree_lock::take(&common, &who).unwrap().unwrap();
-    let said = std::process::Command::new("date")
-        .args(["-d", at, "+%s"])
-        .output()
-        .unwrap();
-    let secs: u64 = String::from_utf8_lossy(&said.stdout)
-        .trim()
-        .parse()
-        .unwrap();
-    let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+    let secs = l7r_base::iso::epoch(at);
+    let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(secs);
     std::fs::File::options()
         .write(true)
         .open(tree_lock::path(&common))

@@ -194,3 +194,29 @@ fn a_crate_and_the_paths_shown_are_named_one_way() {
     let paths: Vec<String> = (0..7).map(|n| format!("p{n}")).collect();
     assert_eq!(shown(&paths), "p0, p1, p2, p3, p4 (+2 more)");
 }
+
+// An edit of the same size made in the clock tick the tree's index was written in is in both readings of the tree: the hand-in's and
+// the green's. git tells such an edit by the index's mtime, no newer than the file's; a copy of the index with a new one hid it, so the
+// work kept, and the green taken to stand for it, could lack a builder's last edit.
+#[test]
+fn an_edit_in_the_tick_the_index_was_written_in_is_read() {
+    let (_dir, _root, t01, _t02) = world("confirmed-tick");
+    let path = t01.join("rust/one/src/lib.rs");
+    // the tick is made by hand: the change time, which no test can set, left out of git's comparison
+    git(&t01, &["config", "core.trustctime", "false"]);
+    let tick = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+    let at_tick = |p: &Path| {
+        let file = std::fs::File::options().write(true).open(p).unwrap();
+        file.set_modified(tick).unwrap();
+    };
+    at_tick(&path);
+    git(&t01, &["update-index", "--refresh"]);
+    let was = git(&t01, &["write-tree"]);
+    std::fs::write(&path, "fn other() {}\n").unwrap();
+    at_tick(&path);
+    let index = git(&t01, &["rev-parse", "--absolute-git-dir"]);
+    at_tick(&Path::new(&index).join("index"));
+    let kept = super::super::kept_work::snapshot(&t01).unwrap();
+    assert_ne!(kept, was);
+    assert_eq!(run(&t01, &["tree"]), (true, kept));
+}

@@ -1,4 +1,4 @@
-// PROCESS: `FEATURE_CLOSES_WITH_REPORT`
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 //
 // Why a feature may not close. A feature closes in three ways - its last `make tick`, a status line turned `Done` (or `Superseded by`,
 // `Withdrawn`), `make gm-reviewed` - and each asks this one check, since a step that someone must remember is a step that is missed.
@@ -29,6 +29,7 @@ use serde_json::Value;
 use super::gm_review::name;
 
 // The names of the features that had closed before this check existed, a file of the tree whose tools run.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
 pub const GRANDFATHERED: &str = "scripts/gates/closed-before-375.txt";
 
 static CARRY: LazyLock<Regex> = LazyLock::new(|| {
@@ -43,6 +44,7 @@ pub type Carry = (String, String, String, String);
 //
 // # Errors
 // A `spec.md` that cannot be read, a directory or a dangling link among them.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held
 pub fn carries(specs: &Path) -> Result<Vec<Carry>, String> {
     // `spec.md` is looked for without following a link, so that a dangling one is an error and not a feature with no spec
     let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(specs);
@@ -259,6 +261,7 @@ fn first_reasons(
 ) -> Result<Vec<String>, String> {
     let n = name(d);
     let mut out = Vec::new();
+    // PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands
     if !d.join("report.md").is_file() {
         let f = py_int_text(n.split('-').next().unwrap_or_default())?;
         out.push(format!(
@@ -275,6 +278,7 @@ fn first_reasons(
         *carried = Some(carries(specs)?);
     }
     for (decl, sc, k, key) in carried.iter().flatten() {
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held
         if k.trim_start_matches('0') == num && !have.contains(key) {
             out.push(format!(
                 "{decl}'s {sc} is carried here and `{key}` is not in {n}/measurements.json (FR-014)"
@@ -300,6 +304,7 @@ pub fn reasons(tools: &Tools, specs: &Path, dirs: &[PathBuf]) -> Result<Closing,
             Some(k) => k,
             None => known.insert(grandfathered(tools.tree)?),
         };
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
         if old.contains(&name(d)) {
             firsts.push(None);
             continue;

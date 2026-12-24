@@ -1,7 +1,7 @@
 // What this change wrote, and what it did not.
 
-use super::super::tests::{based, commit, put, repo};
-use super::{british, cli, exempt_path, findings, inside_a_name, words};
+use super::super::tests::{based, commit, git, put, repo};
+use super::{british, british_in, cli, exempt_path, findings, inside_a_name};
 
 fn base(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = repo(tag);
@@ -160,6 +160,8 @@ fn what_is_exempt_by_its_path() {
 fn the_word_table_is_the_guard_s_own_and_the_self_test_passes() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     assert!(british().contains(&"colour") && british().contains(&"centre"));
+    // held, so that the self-test's own repository is made in memory
+    let _held = l7r_base::testkit::git::elsewhere();
     assert!(cli(&["--selftest".to_owned()])
         .stdout
         .contains("selftest ok"));
@@ -173,13 +175,7 @@ fn a_staged_move_is_nothing_this_change_wrote_and_no_base_reads_the_worktree() {
     commit(&dir);
     based(&dir);
     std::fs::copy(dir.join("a.md"), dir.join("b.md")).unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&dir)
-        .args(["add", "-A"])
-        .status()
-        .unwrap()
-        .success());
+    git(&dir, &["add", "-A"]);
     assert_eq!(findings(&dir), Vec::<String>::new());
     let none = repo("nobase");
     put(&none, "a.md", "one line of plain text here\n");
@@ -204,14 +200,14 @@ fn a_named_base_leaves_out_what_was_committed_below_it() {
 }
 
 #[test]
-fn a_line_past_the_regex_engine_s_backtrack_limit_is_scanned_to_its_end() {
-    // the line is long enough that a step limit would stop the search, and its one British word stands at the very end: an error there
-    // would end the scan with none found
+fn a_long_line_is_scanned_to_its_end_and_a_word_counts_only_whole() {
+    // its one British word stands at the very end of a line of 60,000 characters: a scan that gave up on the way would find none
     let line = format!("{{\"x\": \"{}colour\"}}", "a b ".repeat(15_000));
-    let hits: Vec<String> = words()
-        .find_iter(&line)
-        .map_while(Result::ok)
-        .map(|m| m.as_str().to_owned())
-        .collect();
-    assert_eq!(hits, ["colour"]);
+    let found = |text: &str| -> Vec<String> {
+        let at = british_in(text).into_iter();
+        at.map(|(from, to)| text[from..to].to_owned()).collect()
+    };
+    assert_eq!(found(&line), ["colour"]);
+    let whole = found("Centre, \u{e9}colour colour_x colours2 (COLOUR)");
+    assert_eq!(whole, ["Centre", "COLOUR"]);
 }

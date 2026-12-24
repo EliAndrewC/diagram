@@ -84,6 +84,12 @@
     "docs/records/review-ledger/2026-12-99.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/blocks.json.base",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/blocks.json.theirs",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "scripts/gates/review-gate.sh",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-review-gate.sh"
@@ -198,6 +204,14 @@
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
       "rule": "SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
     },
     {
       "file": "scripts/gates/review-gate.sh",

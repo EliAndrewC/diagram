@@ -42,7 +42,7 @@ pub static ONE_SHOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bobserved \d{4
 // `git <args>`'s text; empty where it fails.
 #[must_use]
 pub fn git_text(root: &Path, args: &[&str]) -> String {
-    let done = Command::new("git").arg("-C").arg(root).args(args).output();
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     done.ok()
         .filter(|o| o.status.success())
         .map_or_else(String::new, |o| {

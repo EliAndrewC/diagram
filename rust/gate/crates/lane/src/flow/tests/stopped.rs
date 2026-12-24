@@ -37,7 +37,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     let log = format!(".git/{}", l7r_base::names::POOL_LOG);
     put(&w.root, &log, &lines.map(|l| format!("{l}\n")).concat());
     let name = w.tree.file_name().unwrap().to_string_lossy().into_owned();
-    let line = crate::segment::line(&w.common, &w.root);
+    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
     assert!(line.contains(&format!("(empty: {name})")), "{line}");
     let args = ["900".to_owned()];
     let next =

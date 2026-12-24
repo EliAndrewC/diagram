@@ -76,6 +76,8 @@ fn the_escape_needs_a_reason() {
     ));
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason.
 #[test]
 fn a_fourth_launch_within_the_window_is_a_wave() {
     let d = store("wave");
@@ -108,6 +110,8 @@ fn a_fourth_launch_within_the_window_is_a_wave() {
 
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes.
 #[test]
 fn the_refusals_name_the_way_out_and_a_headless_wave_passes() {
     let d = store("text");

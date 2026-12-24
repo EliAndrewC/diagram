@@ -6,6 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 
+use crate::asks::{Asks, Programs};
 use crate::locks::START_WAIT_S;
 use crate::runner;
 
@@ -19,11 +20,16 @@ use crate::runner;
 // it is `l7r-gate land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: `POOL_TREES_KEPT_BUSY`
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 #[must_use]
-pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply {
+pub fn after_verb(verb: &str, done: Reply, cwd: &Path, exe: &Path) -> Reply {
+    after_in(verb, done, exe, &Programs(cwd))
+}
+
+// [`after_verb`] in the clone `asks` names.
+fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
     if verb != "pool-run" || done.code != 0 {
         return done;
     }
-    let Ok(Some(common)) = crate::git::common_dir(cwd) else {
+    let Ok(Some(common)) = asks.clone_dir() else {
         return done;
     };
     let serves = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(&common));
