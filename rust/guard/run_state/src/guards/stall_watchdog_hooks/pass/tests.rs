@@ -217,6 +217,17 @@ fn unfinished_work_is_named() {
     git(&w.clone, &["add", "."]);
     git(&w.clone, &["commit", "-q", "-m", "x"]);
     assert_eq!(unfinished(&w.p, &c), "commits not on main");
+    // under the tiers `staging` is asked, and work it holds is finished though main lacks it
+    git(&w.p.mirror, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(unfinished(&w.p, &c), "commits not handed in");
+    git(&w.p.mirror, &["fetch", "-q", &c, "HEAD"]);
+    let head = run(&c, &["rev-parse", "HEAD"]).out;
+    git(
+        &w.p.mirror,
+        &["update-ref", "refs/heads/staging", head.trim()],
+    );
+    assert_eq!(unfinished(&w.p, &c), "");
+    git(&w.p.mirror, &["update-ref", "-d", "refs/heads/staging"]);
     w.dirty();
     std::fs::write(w.clone.join("more"), "").unwrap();
     let fake = w.root.join("proc/500");

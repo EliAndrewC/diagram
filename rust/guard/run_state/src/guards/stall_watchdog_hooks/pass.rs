@@ -255,8 +255,8 @@ pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
     clone
 }
 
-// What is unfinished in the clone, in words, or nothing. Whether its commits are on main is asked of the mirror, which fast-forwards
-// from GitHub main: a clone's own `origin/main` is only as fresh as its last fetch.
+// What is unfinished in the clone, in words, or nothing. Whether its commits are handed in is asked of the
+// mirror, whose `staging` every tree shares; main, in a repository with no tiers, stands there as GitHub's does.
 pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     let mut what = Vec::new();
     if !git(clone, &["status", "--porcelain"]).out.is_empty() {
@@ -264,8 +264,15 @@ pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     }
     let head = git(clone, &["rev-parse", "HEAD"]).out;
     let mirror = p.mirror.to_string_lossy();
-    if !head.is_empty() && !git(&mirror, &["merge-base", "--is-ancestor", &head, "main"]).ok() {
-        what.push("commits not on main");
+    let branch = match l7r_base::work_base::handed_in(&p.mirror) {
+        l7r_base::work_base::MAIN => "main",
+        tiers => tiers,
+    };
+    if !head.is_empty() && !git(&mirror, &["merge-base", "--is-ancestor", &head, branch]).ok() {
+        what.push(match branch {
+            "main" => "commits not on main",
+            _ => "commits not handed in",
+        });
     }
     let procs = crate::guards::finished_run_hooks::runs::Procs {
         root: p.proc.clone(),

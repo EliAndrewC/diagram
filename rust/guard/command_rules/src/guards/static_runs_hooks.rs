@@ -418,10 +418,10 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
         .count()
 }
 
-// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `origin/main`'s merge base names, and the
+// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `develop`'s merge base names, and the
 // untracked ones, each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
 fn delta_crates(root: &Path) -> Vec<String> {
-    let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
+    let base = l7r_base::work_base::merge_base(root);
     let mut paths = String::new();
     if !base.is_empty() {
         // on a private index: a work-tree diff takes the tree's index lock where an entry is stale
@@ -456,7 +456,7 @@ pub fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<S
 #[must_use]
 pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {
     let checks = if crates.is_empty() {
-        "  make quick   (this tree has no Rust crate change against origin/main's merge base, uncommitted edits included)\n"
+        "  make quick   (this tree has no Rust crate change against its merge base with develop, uncommitted edits included)\n"
             .to_owned()
     } else {
         format!("  make crate-checks CRATE=\"{}\"\n", crates.join(" "))
