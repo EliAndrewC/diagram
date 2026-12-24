@@ -29,7 +29,7 @@ use l7r_queue::builder_queue::policy::{completes, on_main};
 
 use super::super::closing_report;
 use super::super::unfinished::lines;
-use super::{must, rerun, said, staged, stepped, Hand};
+use super::{must, rerun, said, staged, staging, stepped, Hand};
 
 // What times a part of the tick: its name and when it began, the hand-in's `Found::part`.
 pub(super) type Mark<'a> = &'a dyn Fn(&'static str, SystemTime);
@@ -76,14 +76,16 @@ pub(super) fn in_commit(
     let said_ticks = match ticks {
         Ok(said_ticks) => said_ticks,
         Err(why) => {
-            must(&hand.tree, &["read-tree", index.trim()])?;
+            // `--reset` keeps the file times of each entry that stands; a plain `read-tree` drops them all, and the next staging would
+            // read every file of the tree
+            must(&hand.tree, &["read-tree", "--reset", index.trim()])?;
             must(&hand.tree, &["checkout", "-q", "--", "."])?;
             must(&hand.tree, &["clean", "-q", "-f", "-d"])?;
             let (tree, base) = (hand.tree.display(), Hand::short(&hand.base));
             return Ok(Err(said(format!("hand-in: refused by the tick - nothing committed and no branch moved, the work applied onto {tree}'s base {base} uncommitted, the tick's writes put back; answer it, then run it again ({}):\n  {}\n", rerun(hand), why.trim_end().replace('\n', "\n  ")), 2)));
         }
     };
-    must(&hand.tree, &["add", "-A"])?;
+    staging::all(&hand.tree)?;
     let now = lines(&must(
         &hand.tree,
         &["diff", "--cached", "--name-only", "HEAD"],
