@@ -37,9 +37,6 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 - Git: never rewrite history (no rebase, squash, amend or force push); `git -C <path>` for every git call, one tree per command,
   no bare `cd`; nothing against `/host-l7r-repo`. Never append `; echo $?` to a backgrounded command or pipe a gate into `tail`
   before `&&` - both report success on failure; log to a file and read its tail.
-- A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, in text and in code, never by its
-  path: they move between folders, and the landing refuses a new path (498 T09). `scripts/gates/l7r-gate.sh find F498/spec.md` prints the
-  path a command needs.
 - Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `l7r/diagram/`, `research/`) is attached when you read a file under it.
 
 <!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->
