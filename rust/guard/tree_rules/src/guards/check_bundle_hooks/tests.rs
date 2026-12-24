@@ -210,7 +210,6 @@ fn a_bundle_is_held_to_what_it_owes() {
     .is_empty());
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn decide_first_and_the_dispatch_counter_run_first() {
     l7r_base::log::quiet();
@@ -287,7 +286,6 @@ fn decide_first_and_the_dispatch_counter_run_first() {
 
 // DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by its task, and
 // its form with none (the mark's) names T2, as the real gate does while T2 is the task started last.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     l7r_base::log::quiet();

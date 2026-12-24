@@ -80,7 +80,6 @@ edit Edit "$FIX/docs/guards.md" "anything"
 [ "$(rc)" = 0 ] && [ -z "$(rewrote_to)" ] && ok "a file outside the record passes" || no "a file outside the record passes"
 
 echo "4. a plan hold whose review never launched is purged by the next plain call"
-# Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
 # moved from test-record-edit-gate.sh (449 T053), deleted by 496 T31: its other cases were this suite again and a search for a Python no
 # guard starts
 printf '{"plan_holds": {"never-launched": {"feature": "f", "task": "T1", "blocks": [], "t": 1, "state": "pending"}}}\n' > "$FIX/.git/plan-holds.json"

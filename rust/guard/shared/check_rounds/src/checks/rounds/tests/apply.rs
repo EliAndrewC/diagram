@@ -7,7 +7,6 @@ use l7r_base::testkit::dir;
 
 // A mention of `make apply-edits FROM=` - in a heredoc, a task title, a substitution - is no call, and the reply it names is not judged
 // against an open round. The call is the one `l7r_base::make::invoked` reads, the reply the one that call names.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn a_mentioned_apply_edits_is_no_call() {
     let d = dir("apply-mention");

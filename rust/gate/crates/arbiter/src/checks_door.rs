@@ -4,7 +4,6 @@ use l7r_check_rounds::checks::handle;
 
 use crate::Reply;
 
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
 // `make check-closed SUBJECT= REASON= [AGENT=]`.
 #[must_use]
 pub fn close_cli(args: &[String]) -> Reply {

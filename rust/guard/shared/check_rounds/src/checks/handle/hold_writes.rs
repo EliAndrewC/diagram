@@ -102,7 +102,6 @@ fn a_call_that_changes_nothing_kept_takes_no_lock() {
     drop(locks);
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_command_that_overwrote_held_text_is_still_written_back() {
     let root = held("hold-restore");
@@ -131,7 +130,6 @@ fn a_command_that_overwrote_held_text_is_still_written_back() {
 
 // Would catch the loss of a hold that stands in the state, where an earlier build kept it, with no holds' file beside it: the hold and its
 // kept text are carried over, and the held text a command overwrote is still written back.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_hold_an_earlier_build_took_still_holds() {
     let root = held("hold-carried");
@@ -150,7 +148,6 @@ fn a_hold_an_earlier_build_took_still_holds() {
     assert_eq!(plan(&root), PLAN);
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_held_heading_gone_is_named_once_not_at_every_call() {
     let root = held("hold-gone");
@@ -251,7 +248,6 @@ fn a_call_that_reads_no_row_parses_no_row() {
 
 // A running hold past `HOLD_MAX_S` is purged at the next call's start: kept, it would have every Bash call load the holds. Purged, it puts
 // nothing back, and its review's late return books nothing.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
 #[test]
 fn a_running_hold_past_its_limit_is_purged() {
     let root = held("hold-purged");
@@ -278,7 +274,6 @@ fn a_running_hold_past_its_limit_is_purged() {
 // A foreground review's `SubagentStop` fires before its Agent call's `PostToolUse`, by about a tenth of a second, so the stop finds a hold
 // naming no agent yet. A launch booked after it as running would have no return to come, and the section a hand-in archives would be
 // written back into a released tree.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
 #[test]
 fn a_foreground_review_s_hold_ends_with_its_call() {
     let root = held("hold-foreground");

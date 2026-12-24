@@ -41,8 +41,6 @@ fn proposed(state: &Value, subject: &str, old: &str, new: &str) -> bool {
         })
 }
 
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
 // Why an Edit to `path` is refused now, or "".
 #[must_use]
 #[expect(
@@ -79,8 +77,6 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
     }
 }
 
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
 // Why `make apply-edits FROM=<reply>` is refused now, or "".
 #[must_use]
 pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
@@ -268,7 +264,6 @@ pub struct Closed {
     pub still_running: usize,
 }
 
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
 // `make check-closed`: closes the checks on `subject` still running past [`STALE_S`], or the one named by `agent` that a session stopped
 // itself. The caller saves the state.
 pub fn close_dispatches(

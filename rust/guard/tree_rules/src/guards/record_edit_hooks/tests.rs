@@ -28,7 +28,6 @@ fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
     judge(e, &Session::from_input(&e.input), here, tree)
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
 #[test]
 fn a_plain_call_passes_and_a_frozen_page_is_refused() {
     l7r_base::log::quiet();

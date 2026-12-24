@@ -33,9 +33,6 @@ fn holds(root: &Path) -> Value {
     load(&root.join(".git/plan-holds.json"))
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn a_check_round_goes_through_every_mode() {
     let (root, manifest) = setup("round");
@@ -218,8 +215,6 @@ fn escapes_and_their_rules() {
     assert!(state(&root)["dispatches"]["wave:1"].get("wave").is_some());
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -499,7 +494,6 @@ fn a_popup_batch_refuses_one_agent_on_one_popup() {
     assert_eq!(batch_refusal(Some(&root), "modal-form", unit, 100.0), None);
 }
 
-// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn check_closed_needs_a_reason_and_saves_what_it_closed() {
     let (root, _) = setup("close");
@@ -530,7 +524,6 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
 
 // A plan review's dispatch records the tree its call ran in, a directory inside it read as the tree's root: the one tree its hold's
 // write-back runs in.
-// Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
     let (root, _) = setup("dispatch-root");

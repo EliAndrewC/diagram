@@ -59,7 +59,6 @@ pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     (Some(dir), first)
 }
 
-// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
 // Why a check may not be dispatched yet: the active task's decisions carry no current CLEAR verdict.
 pub(super) fn decision_refusal(root: &Path) -> String {
     let (dir, task) = active_task(root);

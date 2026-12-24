@@ -1,2 +1,0 @@
-make guard-log GUARD=check-bundle SINCE=2026-12-09 FULL=1 > check-bundle.log    # the same for pair, record-edit and checks
-python3 -I tally.py check-bundle.log pair.log record-edit.log checks.log    # counts.txt
