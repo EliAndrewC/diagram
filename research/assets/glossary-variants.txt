@@ -539,6 +539,7 @@ brands	firebrand
 break of slope	break of slope
 brinjal	brinjal
 brinjals	brinjal
+british factory	British factory
 broadcast	broadcast sowing
 broadcast oilseed stand	broadcast sowing
 broadcast sowing	broadcast sowing
@@ -999,6 +1000,8 @@ consolidated paddies	kochi seiri
 consolidated paddy	kochi seiri
 consoo	Consoo
 consoo fund	Consoo
+constable	constable
+constables	constable
 consumer price index	consumer price index
 consumer price indices	consumer price index
 contour	contour
@@ -1474,6 +1477,8 @@ dutch medicine	Dutch medicine
 dutch school	Dutch school
 dutch-school	Dutch school
 duty of water	water duty
+duty unit	duty unit
+duty units	duty unit
 dwarf bamboo	sasa
 dynasty province	dynasty province
 dynasty provinces	dynasty province
@@ -2076,6 +2081,7 @@ gangers	ganger
 gangi	gangi
 gannin	gannin
 gannin bozu	gannin
+ganquan	Ganquan
 gansu	Gansu
 garan	garan
 garans	garan
@@ -3635,10 +3641,14 @@ kōsatsu-ba	kosatsuba
 kōshin	Kōshin
 kōtō	kōtō
 kōyasan	Kōyasan
+labor levies	labor levy
+labor levy	labor levy
 labor service	labor service
 labour service	labor service
 labour services	labor service
 lacey	Lacey
+ladrone	Ladrones
+ladrones	Ladrones
 lady day	Lady Day
 lake biwa	Lake Biwa
 lake of ogura	Ogura lake
@@ -4008,6 +4018,7 @@ matsutake	matsutake
 mature harappan	Harappan
 mayasaki	mayasaki
 mead	mead
+meakashi	meakashi
 meal-selling	meshimori
 meal-serving	meshimori
 meander	meander
@@ -4591,6 +4602,7 @@ okabasho	okabasho
 okabe	okabe
 okaji	ōkaji
 okajiba	ōkaji
+okappiki	okappiki
 okazaki	Okazaki
 okers	okers
 okido	Okido
@@ -4668,6 +4680,8 @@ ou	Ou
 ouchi	Ouchi
 out-to-out	out-to-out
 outcaste	outcaste
+outcaste guard	outcaste guard
+outcaste guards	outcaste guard
 outcastes	outcaste
 oute	ote-mon
 outer city	Outer City
@@ -6544,6 +6558,8 @@ tertiary	tertiary source
 tertiary source	tertiary source
 tertiary summaries	tertiary source
 tertiary summary	tertiary source
+tesaki	tesaki
+tesaki's	tesaki
 tested on a body	body-tested
 tetsuki	tetsuki
 text layer	text layer
@@ -6560,6 +6576,10 @@ thatch fields	thatch field
 the pool	the pool
 the reform and opening-up	reform and opening-up
 the sparrow's	Sparrow Clan
+thief-taker	thief-taker
+thief-taker's	thief-taker
+thief-takers	thief-taker
+thief-takers'	thief-taker
 thin out	thinning
 thinned	thinning
 thinned out	thinning
@@ -6586,6 +6606,7 @@ three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
 three mountains of dewa	Three Mountains of Dewa
 three parts a month	three parts a month
+three patrols	three patrols
 three rations	men's rations
 three treasures	Three Treasures
 three-bay two-corridor house	three-bay two-corridor house
@@ -7243,6 +7264,7 @@ wubian	Wubian
 wuchang	Hankou
 wuchen	sexagenary year
 wudu	wudu
+wuhu	Wuhu
 wujing zongyao	Wujing Zongyao
 wuliao jiazhi zeli	Wuliao jiazhi zeli
 wusong	Wusong
@@ -7268,6 +7290,7 @@ xinjiang	Xinjiang
 xinpei	Tan Xinpei
 xinyou	xinyou
 xiongnu	Xiongnu
+xiushui	Xiushui
 xrf	XRF
 xu	xu
 xu guangqi	Xu Guangqi
