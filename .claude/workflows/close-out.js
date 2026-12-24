@@ -576,7 +576,13 @@ const fileCode = async (pass, code) => {
 }
 // the delta's base is HEAD's merge base with staging, as a filing's is (delta_base::unchecked, 511 T09): what stands there was checked at its own
 // hand-in, and main lacked 1,847 commits on 2026-12-23 (511 T27). In a subshell, so no later hand-in reads it; empty with no staging: main's.
-const CHECKED = `make process-refs IDENT=${ID} && ( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/l7r-gate.sh check process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size )`
+// ONE RULE FOR A RED (500 T46): the ident's directory, a citation of it and a file changed here stop the step; any other red is printed as passed
+// over. Trial 15 (500 T33, 2026-12-21) stopped at its naming on an uncited setting of another crate that `staging` held red, which
+// verdict-apply had passed over twice. Between the rounds `--of` reads what an edit of a few lines can move; the whole tree is judged
+// once, by the same rule, at the filing (`--of-whole`).
+const idents = mode => `scripts/gates/l7r-gate.sh check process-idents ${mode} ${ID} .`
+const based = checks => `( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; ${checks} )`
+const CHECKED = `make process-refs IDENT=${ID} && ${based(`${idents('--of')} && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`)}`
 // the claims whose fix is the text: verdict-apply's, then the fix-reader's, then a builder's for what is left
 const driftText = async (pass, dfile, text) => {
   const left = text.filter(c => c.verdict === 'MISLABELED').map(c => `${c.key} (MISLABELED: its citation comment)`)
@@ -797,6 +803,10 @@ if (closeWrote) {
 // other step does, and the figures step writes the trial's line, its figures' path whole, under the trials' audit entry. Its number
 // is the task line's own: read from the last figures file, trial 9 was written as 8. The claims records and the feature's
 // plan-review.json, which trials 9 and 10 left uncommitted under COMMITTED=1, are committed first, a step of their own.
+// ONE FILING (500 T46): each verdict-apply filed its own commit, a median of 96 s over 87 filings to 2026-12-23, so a close-out of five applies
+// waited on five. Their commits now stand in the tree and go up here together. One goes up before: `make task-add` in this tree files
+// its HEAD, so a fix round's builder is briefed off a `staging` that holds the applies before it. A close-out that stops leaves its
+// commits in the tree, where the resume runs and which `make paperwork-tree-drop` keeps while one is unfiled.
 // A FILE OF ITS OWN A TRIAL (500 T89): two close-outs at once each put their paragraph at one place of citation-trials.md, and the second's
 // filing stopped on it, 19 min lost by 500 T58 (2026-12-22). The audit register reads an entry's directory with the entry.
 const TRIAL = `docs/process/audits/citation-trials/${F}-${T}.md`
@@ -815,7 +825,7 @@ const RECORDS = `docs/process/claims-index.json docs/process/claims-blocks.json 
 const records = await run('records', `Run: cd ${TREE} && git add -- ${RECORDS}${commits(`{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims and review records" -- ${RECORDS}; }`)}\nNothing printed is a clean run: nothing was left to commit.`, 'Record')
 if (failed(records)) return stopped(8, said(records))
 const handIn = `make builder-done T=${ownT} F=${ownF} MSG="<its subject>"`
-const filed = AS ? { ok: true, line: `by the builder's own hand-in, owed: ${handIn}` } : await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 'Record')
+const filed = AS ? { ok: true, line: `by the builder's own hand-in, owed: ${handIn}` } : await run('filing', `Run: cd ${TREE} && ${based(idents('--of-whole'))} && make file-staged COMMITTED=1\nReturn the first line make file-staged printed in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 'Record')
 if (failed(filed)) return stopped(8, said(filed))
 // 9. THE TREE FREED (500 T06): make procedure-take held the pool tree it ran in for this close-out
 // (builder_tree/close_out.rs), so no handout took it and no release parked it mid-run; filed, the hold is dropped. A tree it never

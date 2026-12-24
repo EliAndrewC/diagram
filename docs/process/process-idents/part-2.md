@@ -98,6 +98,9 @@ What is OWED is listed and never refused:
 
 `make quick`'s run reads dates and landings only.
 
+Asked `--of <IDENT>`, as a close-out does between its rounds, or `--of-whole <IDENT>`, as it does once before its filing, it refuses that
+ident's problems and those of a file changed here, and prints any other as passed over (500 T46, `of_ident.rs`).
+
 Handed a base (`L7R_DELTA_BASE`, as a filing's and a hand-in's checks are) or asked `--delta`, where every changed file is under
 `specs/`, it reads the ticked task lines alone and no other file of the tree, since nothing else it judges is read from there; an
 added or deleted path an ident's files name, or a `self-assessment.md`, still asks the whole check (511 T26, `specs_alone.rs`).
@@ -151,7 +154,8 @@ and white space collapsed; 479 T25), not by line. A listed setting passes. The l
   drops it;
 - a changed initializer is a new key, so the changed setting owes its marker;
 - a listed setting moved to another file (same name and initializer) or renamed in its file (same initializer) is carried by its
-  old line, one for one.
+  old line, one for one, the longest-standing in its file first where more settings than lines could be the moved one, so that the
+  new one is refused (500 T46).
 
 The checklist rule (T07) keeps its lines, `"kind": "checklist"`, in the same file: the settings rule passes them over, and its
 `--prune` keeps them as they stand.

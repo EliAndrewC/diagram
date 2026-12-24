@@ -492,6 +492,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T46 (a close-out stopped on a red that was not its own; its small edits each cost a whole-tree check and a filing)": {
+   "sha256": "edddd5c22993a996f30df207bce06e354de5106a42484261d67990590bf38565",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "3f62288d7f7eb2525961ee5fb7f132ab422d8cac1a8793a50fdc77bcae6b77d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2998,6 +3010,78 @@
      "summary": "500 T91 and T92 stay open with their own text",
      "class": "within",
      "why": "Neither is part of T74 and nothing of theirs is closed or absorbed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 (a close-out stopped on a red that was not its own; its small edits each cost a whole-tree check and a filing)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-1a",
+     "summary": "check process-idents --of <IDENT>: a problem naming the ident or a file of the tree's delta refuses; every other is printed as passed over and refuses nothing",
+     "class": "within",
+     "why": "It is the task line's rule, put in the check so no reader chooses; the red elsewhere is still said."
+    },
+    {
+     "id": "T46-1b",
+     "summary": "--of leaves out other idents' own form and what is owed, and judges the settings baseline only where the delta holds a file of settings",
+     "class": "within",
+     "why": "What it leaves out is not the close-out's own fault, and --of-whole reads everything by the same rule before the filing."
+    },
+    {
+     "id": "T46-2",
+     "summary": "The naming step, the drift round's builder and verdict-apply ask --of; the filing step asks --of-whole once before make file-staged; in a pool tree builder-checks judges by the delta as before",
+     "class": "within",
+     "why": "The steps read one rule, as the task asks, and the whole tree is still judged before the work reaches staging."
+    },
+    {
+     "id": "T46-3",
+     "summary": "verdict-apply files nothing; its commit is filed with every round's at the record step, and a stopped close-out keeps its commits in its tree",
+     "class": "within",
+     "why": "It removes a repeated wait and loses no work; it answers the GM's 2026-12-21 words on procedures that are inefficient or waste time."
+    },
+    {
+     "id": "T46-4a",
+     "summary": "carried() gives spare baseline lines to the longest-standing settings first, dated by git log -S, one in no commit the newest",
+     "class": "within",
+     "why": "It is the task line's second half: the check names the setting that is new."
+    },
+    {
+     "id": "T46-4b",
+     "summary": "Limit: two settings that came in one commit keep reading order",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The contenders share a name and initializer and one commit, so their age cannot order them: neither is the newer. The number refused is unchanged and the refusal falls inside the one change that brought both."
+    },
+    {
+     "id": "T46-4c",
+     "summary": "Limit: a setting in a renamed file is dated by the rename",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It misnames only where the new uncited setting was committed before the rename, when it was already refused in its own right; the incident's order (old move, then new setting) is named rightly. The stated alternative, --follow, would misdate new files, which is the fault the task mends. No close-out stops on it, since --of passes over files it did not change."
+    },
+    {
+     "id": "T46-5",
+     "summary": "make quick, the push's table, builder-checks and the conversion procedure's step keep the modes they have",
+     "class": "within",
+     "why": "The task is the close-out's steps; the whole-tree callers answer for the whole tree."
+    },
+    {
+     "id": "T46-6",
+     "summary": "claims-index.json stays among the files naming an ident in its refs.json",
+     "class": "within",
+     "why": "T46's line does not ask for it to go, and by the plan's account it turns nothing red, so no defect is left."
+    },
+    {
+     "id": "T46-A",
+     "summary": "Approach: timing first, then the check, then the callers; one landing; tests hold each rule and the seconds of --of go in the report",
+     "class": "within",
+     "why": "Order and proof of the same work; nothing asked is dropped."
     }
    ]
   }

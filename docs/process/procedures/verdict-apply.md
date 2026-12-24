@@ -48,14 +48,16 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
     times.
   - A card over the size with every named cut made is a size alone and owes no builder (490 T65): the next run reads it as it
     stands. Pitfall: 490 T02's round 2 filed a builder for a card 240 bytes over.
-- Run `make process-refs IDENT=<IDENT>`, then `check process-idents`, `check house-style-delta` and `check md-size` told the
+- Run `make process-refs IDENT=<IDENT>`, then `check process-idents --of <IDENT>`, `check house-style-delta` and `check md-size` told the
   base of work not yet checked (`L7R_DELTA_BASE`, HEAD's merge base with `staging`: what stands there was checked at its own
   hand-in, 511 T27), before the hand-in: the checks a conversion trips on, each in seconds.
+  - A red is the ident's own (its directory, a citation of it) or in a file changed here; any other is printed as passed over and
+    stops nothing (500 T46). The whole tree is judged once, by the same rule (`--of-whole`), at the close-out's filing.
   - Pitfall: quick, run whole, went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
     fix round 1 (477 T409's line).
 - Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/`, the cited file and each other ident's `refs.json` that
   `make process-refs` says it wrote too (495 T50) alone, filed
-  onto `staging` by the close-out cycle's `make file-staged COMMITTED=1`; in a held tree the same paths staged, the task's own hand-in carrying it.
+  onto `staging` with every other round's by the close-out's one `make file-staged COMMITTED=1`, at its record step; in a held tree the same paths staged, the task's own hand-in carrying it.
 
 ## Close-out
 

@@ -518,6 +518,7 @@ mod layouts;
 mod measurement;
 mod named;
 mod new_layout;
+mod of_ident;
 mod refresh;
 mod refs;
 mod replaced;

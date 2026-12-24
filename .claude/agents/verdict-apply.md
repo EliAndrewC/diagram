@@ -24,9 +24,8 @@ weighted tokens, 35% of the close-outs' cost - its rules read, a plan section, `
 the builder checks and the hand-in - though the verdict already quotes each broken passage and its rule (485 T132's line). The GM (2026-12-16): it "fits into our general approach for different types of tasks getting
 different processes". The prompt carries:
 
-- `TREE=<the tree>`: a paperwork tree (`make paperwork-tree FOR=<dispatch>`, 477 T656: committed there as in the coordinator's
-  tree, then `cd <TREE> && make file-staged COMMITTED=1` before the reply), the coordinator's (`/diagram/.worktrees/coordinator`), or
-  the task's HELD pool tree;
+- `TREE=<the tree>`: a paperwork tree (`make paperwork-tree FOR=<dispatch>`, 477 T656) or the coordinator's
+  (`/diagram/.worktrees/coordinator`), committed in and never filed by you (step 4), or the task's HELD pool tree;
 - `FEATURE=<the number>`, `TASK=T<n>` (the task whose close-out this is), `ROUND=<1 or 2, or 3 for new ground>`;
 - `IDENT=<the ident>` and `VERDICT=<the verdict file>` (`<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`, or `-facts<run>.md`:
   the findings a first apply set aside, each `FIX:` completed from the code by the `fix-reader`, 490 T68);
@@ -77,15 +76,17 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      owes it no builder. One with a cut not made says so instead.
    - House style: hyphens only, American spellings, and the directory's own words where the FIX quotes them.
 4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> &&
-   ( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/l7r-gate.sh check process-idents . &&
+   ( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/l7r-gate.sh check process-idents --of <IDENT> . &&
    scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size )` (the
-   base: what `staging` holds was checked at its own hand-in, 511 T27); a red on your own text is fixed and the checks run again.
+   base: what `staging` holds was checked at its own hand-in, 511 T27); a red is the ident's own or in a file changed here, fixed and
+   the checks run again; a line `passed over, another task's` is no red and wants nothing (500 T46).
    Then hand in by the docs route, the directory's paths, each file you cited a rule in and each other ident's `refs.json` process-refs says it `wrote ... too`
    (both `<CITED>` below, left out where there is none) alone:
    - the coordinator's tree: `git -C <TREE> add -- docs/process/<IDENT> <CITED> && git -C <TREE> commit -m "<FEATURE> <TASK>: <IDENT>
      format fix round <ROUND> applied (<the verdict file's name>)" -- docs/process/<IDENT> <CITED>`, with `-m "GUARD_EDIT_OK: PROCESS:
-     <IDENT> citation comment line only"` before the `--` where one is a guard file; the close-out cycle's filing (`make
-     file-staged COMMITTED=1`) carries it onto `staging`, as it does the run's figures;
+     <IDENT> citation comment line only"` before the `--` where one is a guard file; run no `make
+     file-staged`: the close-out's one filing, at its record step, carries every round's commit onto `staging` (500 T46; for a round sent
+     by hand, its sender's);
    - a held tree (`HELD=1`): `git -C <TREE> add -- docs/process/<IDENT> <CITED>`, no commit - the task's own hand-in (a close-out task's, 500 T62)
      carries it.
 5. **Reply ONE line** and stop, nothing before or after it, opening `verdict-apply: <IDENT> - ` (the `close-out` workflow reads it; a round sent by hand waits on it, `make wait-reply FORM=verdict-apply`):
