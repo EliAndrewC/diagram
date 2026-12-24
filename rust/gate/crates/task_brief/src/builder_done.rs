@@ -477,13 +477,18 @@ impl Found {
     // The tree turned back to the Rust builders, its work turning out to need code, which a light tree neither compiles nor
     // tests: the work since commit `since` kept, the `code` paths named, the tree freed; or why it was not, the tree still held.
     pub fn turned_back(&self, since: &str, code: &[String]) -> Result<Reply, String> {
-        let held = l7r_base::builder_pool::Tree {
+        let held = self.hold();
+        (self.doors.turn_back)(&self.p, (&held, since, code), &(self.doors.env)())
+    }
+
+    // The tree and its hold, as the registry names them.
+    fn hold(&self) -> l7r_base::builder_pool::Tree {
+        l7r_base::builder_pool::Tree {
             tree: self.tree.clone(),
             feature: self.feature.clone(),
             tasks: self.held.clone(),
             since: String::new(),
-        };
-        (self.doors.turn_back)(&self.p, (&held, since, code), &(self.doors.env)())
+        }
     }
 
     // A hand-in stopped on a conflict the builder must resolve: one `hand-in-conflict` line on the pool's log. It is written under
@@ -690,6 +695,7 @@ mod found;
 mod parts;
 mod repair_held;
 mod trailer;
+mod waiting;
 mod withdrawn;
 pub use also::into_msg as also;
 pub use found::found;

@@ -62,6 +62,7 @@ mod stop_one;
 mod stopped;
 mod stray;
 mod tick;
+mod waits;
 mod withdrawn;
 
 const STAGING: &str = "refs/heads/staging";

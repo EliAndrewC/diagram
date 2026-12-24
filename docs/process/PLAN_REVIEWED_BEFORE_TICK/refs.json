@@ -772,6 +772,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/waiting.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/waived.rs"
     },
     {
@@ -853,6 +857,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "497 T13"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "501 T81"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",

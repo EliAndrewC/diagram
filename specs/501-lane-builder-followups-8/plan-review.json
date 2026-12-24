@@ -600,6 +600,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T81 (a builder whose task must wait held its tree: 501 T25 held b6 for a wait on T01, 2026-12-22)": {
+   "sha256": "be55d1c871ecf3db56787dd033fc402d8a8b1b61aad204e1a996d71853e28fc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "22aea9e69d8167c6fbf2a00f4a563abb191f62c5714436f907b2616b2ea0f47a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4809,6 +4821,77 @@
      "why": "The line asks only for rows a spec-only filing can trip, listed; each exclusion states what the row reads, none of it spec-only. The rows round 1 found unasked (process idents, GM attributions, money) are now asked on both branches, and the audit register on develop too."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T81 (a builder whose task must wait held its tree: 501 T25 held b6 for a wait on T01, 2026-12-22)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-readers-join",
+     "summary": "Settles the line's open question: the ranking does not read a wait staging alone holds, so all seven readers of queue.txt go through staged_waits::text.",
+     "class": "within",
+     "why": "The task line says 'first settled: whether the ranking reads a wait staging holds'; the answer is made to work, so a freed task is not handed straight out again."
+    },
+    {
+     "id": "D2-narrow-join",
+     "summary": "Only staging entries carrying waits= are joined: same tasks and kind gets the missing waits, unnamed tasks are appended, any other is left; read only at hand-in-base staged.",
+     "class": "within",
+     "why": "The line leaves the manner of reading open. An entry grouped differently in the coordinator's unfiled text is left as the coordinator wrote it; the tree is still freed and the work still kept, so nothing asked for is dropped."
+    },
+    {
+     "id": "D3-deletion-cost",
+     "summary": "A wait the session deletes in its own tree holds until the deletion is filed.",
+     "class": "within",
+     "why": "A stated consequence of reading staging's waits, which the line requires settled; it delays an un-wait until filing and removes nothing asked."
+    },
+    {
+     "id": "D4-refusals",
+     "summary": "Refused with nothing done: a lane repair's tree, a base off staging, a wait of the wrong form or with no box, the task's own id, an unfinished merge or unmerged path.",
+     "class": "within",
+     "why": "The line asks for the wait written on a queue line and committed onto staging. A repair tree has no queue line, off staging there is no staging commit to make, the bad waits could never be met, and an unmerged tree cannot be kept whole."
+    },
+    {
+     "id": "D5-order",
+     "summary": "The wait is written on staging first, then the work is kept, then the tree is freed, where the line lists the keeping first.",
+     "class": "within",
+     "why": "The line's one ordering demand is the tree freed last so a lost swap leaves it held with its work; that is kept, and a failed keeping can be run again."
+    },
+    {
+     "id": "D6-line-kind",
+     "summary": "The entry holding the tasks is amended, else a new line is added of the kind the tree was briefed as.",
+     "class": "within",
+     "why": "The line: written as make queue-add writes it."
+    },
+    {
+     "id": "D7-no-first-pass",
+     "summary": "The queue commit goes onto staging with no first pass, by plumbing on a scratch index with the swap retried.",
+     "class": "within",
+     "why": "The line: committed onto staging as already_built.rs's onto_staging commits a withdrawal."
+    },
+    {
+     "id": "D8-wait-back",
+     "summary": "A wait-back event that back_of reads and light::Lights does not; a tree with no change keeps nothing and logs none.",
+     "class": "within",
+     "why": "The line asks for exactly this event; with no change there is no work to keep."
+    },
+    {
+     "id": "D9-report",
+     "summary": "common-end.md says when to run it and the STATE wording the runner already reads as a hold.",
+     "class": "within",
+     "why": "The line asks that common-end.md say when a builder runs it."
+    },
+    {
+     "id": "D10-T91-part-deferred",
+     "summary": "The part folded in from 501 T91, a hand-in stopped on lost swaps with its builder gone, is not fixed here; filed as 519 T41, to land before T88.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By the plan, that part's own line asks for a count first and the two-day count cannot be taken before 2026-12-25T20:30Z, so its condition cannot be met now. T81's line as bundled does not ask for it. The GM's T91 words are about protecting unsaved work, and a lost swap leaves the tree held with its work. It is filed with a landing point, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6094,6 +6177,75 @@
      "summary": "Measurement doc and the code, research and generated-page rows are listed as ones a spec-only filing cannot trip; ledger rows owed are written by the filing",
      "class": "within",
      "why": "The line asks only for rows a spec-only filing can trip, listed; each exclusion states what the row reads, none of it spec-only. The rows round 1 found unasked (process idents, GM attributions, money) are now asked on both branches, and the audit register on develop too."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T81": {
+   "section_sha256": "5e8350ed51f0ed144650b9a55949497bd55c11ae7d4a384ee92933cb789cd7b1",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-readers-join",
+     "summary": "Settles the line's open question: the ranking does not read a wait staging alone holds, so all seven readers of queue.txt go through staged_waits::text.",
+     "class": "within",
+     "why": "The task line says 'first settled: whether the ranking reads a wait staging holds'; the answer is made to work, so a freed task is not handed straight out again."
+    },
+    {
+     "id": "D2-narrow-join",
+     "summary": "Only staging entries carrying waits= are joined: same tasks and kind gets the missing waits, unnamed tasks are appended, any other is left; read only at hand-in-base staged.",
+     "class": "within",
+     "why": "The line leaves the manner of reading open. An entry grouped differently in the coordinator's unfiled text is left as the coordinator wrote it; the tree is still freed and the work still kept, so nothing asked for is dropped."
+    },
+    {
+     "id": "D3-deletion-cost",
+     "summary": "A wait the session deletes in its own tree holds until the deletion is filed.",
+     "class": "within",
+     "why": "A stated consequence of reading staging's waits, which the line requires settled; it delays an un-wait until filing and removes nothing asked."
+    },
+    {
+     "id": "D4-refusals",
+     "summary": "Refused with nothing done: a lane repair's tree, a base off staging, a wait of the wrong form or with no box, the task's own id, an unfinished merge or unmerged path.",
+     "class": "within",
+     "why": "The line asks for the wait written on a queue line and committed onto staging. A repair tree has no queue line, off staging there is no staging commit to make, the bad waits could never be met, and an unmerged tree cannot be kept whole."
+    },
+    {
+     "id": "D5-order",
+     "summary": "The wait is written on staging first, then the work is kept, then the tree is freed, where the line lists the keeping first.",
+     "class": "within",
+     "why": "The line's one ordering demand is the tree freed last so a lost swap leaves it held with its work; that is kept, and a failed keeping can be run again."
+    },
+    {
+     "id": "D6-line-kind",
+     "summary": "The entry holding the tasks is amended, else a new line is added of the kind the tree was briefed as.",
+     "class": "within",
+     "why": "The line: written as make queue-add writes it."
+    },
+    {
+     "id": "D7-no-first-pass",
+     "summary": "The queue commit goes onto staging with no first pass, by plumbing on a scratch index with the swap retried.",
+     "class": "within",
+     "why": "The line: committed onto staging as already_built.rs's onto_staging commits a withdrawal."
+    },
+    {
+     "id": "D8-wait-back",
+     "summary": "A wait-back event that back_of reads and light::Lights does not; a tree with no change keeps nothing and logs none.",
+     "class": "within",
+     "why": "The line asks for exactly this event; with no change there is no work to keep."
+    },
+    {
+     "id": "D9-report",
+     "summary": "common-end.md says when to run it and the STATE wording the runner already reads as a hold.",
+     "class": "within",
+     "why": "The line asks that common-end.md say when a builder runs it."
+    },
+    {
+     "id": "D10-T91-part-deferred",
+     "summary": "The part folded in from 501 T91, a hand-in stopped on lost swaps with its builder gone, is not fixed here; filed as 519 T41, to land before T88.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By the plan, that part's own line asks for a count first and the two-day count cannot be taken before 2026-12-25T20:30Z, so its condition cannot be met now. T81's line as bundled does not ask for it. The GM's T91 words are about protecting unsaved work, and a lost swap leaves the tree held with its work. It is filed with a landing point, not dropped."
     }
    ],
    "verdict": "CLEAR"

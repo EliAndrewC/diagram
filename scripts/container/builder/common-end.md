@@ -48,6 +48,11 @@ bar split before the conversion rollout). Every builder reads both.
   found to file there is NOT filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files
   it (477 T20); a put-back `git checkout -- specs/` over the changed `tasks.md` carries `DISCARD_OK="<reason>"`. WHY: on
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
+- A TASK THAT MUST WAIT ON ANOTHER (501 T81): once you know no part of your task can go on before another lands, end with `make
+  builder-done T=<task> F=<feature> WAITS="T<n>"` (another feature's: `<feature>:T<n>`) in place of `MSG=`. It writes the wait on the task's
+  queue line on `staging`, keeps your work so far for the task's next tree, frees yours and prints one line. Where a part can be built, build
+  and hand it in, the rest filed. Your STATE says `stopped before building: waits on <feature> T<n>, until <feature> T<n> lands`, for the time
+  before `staging` is read again. A wait on the GM, the lane or the session, or a lane repair's, it refuses: say it in FOR THE SESSION.
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
   T<n> - <what was built>` on a line of its own in its own plan section, before its plan review, and leaves T<n>'s stub unfilled

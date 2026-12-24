@@ -106,7 +106,7 @@ fn read(clone: &Path, trees: &[Tree], reads: &facts::Reads, key: &str) -> Option
     let dir = super::policy::feature_dir(clone, key)?;
     let mut f = facts::facts_in(clone, &dir, trees, reads);
     f.promoted = facts::promoted(clone, &dir, &f.ticked, true);
-    let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
+    let queue = super::staged_waits::read(&dir).unwrap_or_default();
     let ended = super::through(&super::parse(&queue).unwrap_or_default(), &f);
     Some((f, ended))
 }

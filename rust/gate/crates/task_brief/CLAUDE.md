@@ -29,7 +29,7 @@ In `src/builder_done/`:
 
 - `found.rs`: the arguments, and the tree the tasks hold; `repair_held.rs` where a repair's tree is held as its task.
 - `delta.rs`: what the hand-in reads for in its own diff.
-- `also.rs`: `ALSO=`. `withdrawn.rs`: `ALREADY_BUILT=`. `answered.rs`: a repair's or a fix-up's end.
+- `also.rs`: `ALSO=`. `withdrawn.rs`: `ALREADY_BUILT=`. `waiting.rs`: `WAITS=`. `answered.rs`: a repair's or a fix-up's end.
 - `trailer.rs`, `agents.rs`, `parts.rs`: the co-author line, the notice of a new agent type, the timing lines.
 - `doors.rs`: each question put to git or the pool, which a test answers with plain values.
 

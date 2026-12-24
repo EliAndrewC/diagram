@@ -65,7 +65,7 @@ pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
 }
 
 // `git args` in `tree` on the index at `index`, its output.
-fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+pub(super) fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C")
         .arg(tree)
