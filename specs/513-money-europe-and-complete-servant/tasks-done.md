@@ -8,3 +8,7 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0508, 0509 and 0510 on staging, last changed at 46f3fb5f9d; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
+- [x] T03 [kind: docs/map] S3+S4+C3, queue C: The Complete Servant's tariffs, pay beyond the wage and the law of service, household quantities, estate accounts and the trades, diagram#49 Q1-Q4 (D1, D4, D5-D7; FR-001, FR-003, FR-004, FR-006, FR-007, FR-009, FR-011) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree beside queue A (continuations and their checks where a split or the still-room sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0453 to 0455, 0461 to 0463 and 0465 on staging, their check rounds at 7df89a4644 and d53b1fb7b3; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
