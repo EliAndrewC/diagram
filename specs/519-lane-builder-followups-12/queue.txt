@@ -4,3 +4,4 @@
 # rules: rust/guard/shared/queue/src/builder_queue.rs.
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T53 fix crates=- files=docs/process/TOOL_CALLS_BATCHED procedure=process-decision-conversion
+T54 fix crates=- files=docs/process/UNCOMMITTED_WORK_NOT_DISCARDED procedure=process-decision-conversion
