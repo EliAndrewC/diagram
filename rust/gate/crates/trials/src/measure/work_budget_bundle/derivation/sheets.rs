@@ -25,7 +25,7 @@ use fancy_regex::Regex;
 use l7r_base::py_text::strip;
 
 use super::{
-    arith, cells, finditer, fixed0, index_used, int_commas, lower, py_re, rounded, search,
+    arith, cells, finditer, fixed0, index_used, int_commas, lower, py_re, rounded, search, section,
     table_lines, EXPR, FIGURE, INDEX, INDEXES, PRUNING, PX, PX_FT, R, REASON, REFERENCE_PER_THING,
     SCOPES, TOTALS,
 };
@@ -139,9 +139,9 @@ pub(super) fn scope_problem(name: &str, scope: &str) -> String {
 // holds; and of its px, the stated scale or the ft.
 pub(super) fn index_problems(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    let grids: Vec<(String, String)> = search(&INDEXES, text)
+    let grids: Vec<(String, String)> = section(INDEXES, text)
         .map(|sec| {
-            finditer(&INDEX, &sec[1])
+            finditer(&INDEX, sec[1])
                 .into_iter()
                 .map(|g| (strip(&g[1]).to_owned(), g[2].clone()))
                 .filter(|(name, _)| lower(name).contains("grid"))
@@ -236,12 +236,12 @@ fn line(label: &str, expr: &str, value: &str, out: &mut Vec<String>) -> R<Option
 type Lines = (Vec<(String, String, String)>, Option<(String, String)>);
 
 fn lines_of(text: &str) -> Option<Lines> {
-    let sec = search(&TOTALS, text)?;
-    let each = finditer(&SHEET_TOTAL, &sec[1])
+    let sec = section(TOTALS, text)?;
+    let each = finditer(&SHEET_TOTAL, sec[1])
         .into_iter()
         .map(|g| (g[1].clone(), g[2].clone(), g[3].clone()))
         .collect();
-    let all = search(&ALL_TOTAL, &sec[1]).map(|g| (g[1].clone(), g[2].clone()));
+    let all = search(&ALL_TOTAL, sec[1]).map(|g| (g[1].clone(), g[2].clone()));
     Some((each, all))
 }
 

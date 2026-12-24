@@ -218,6 +218,20 @@ impl Repo {
         }
     }
 
+    // HEAD stands on a commit now, where `was` is what it named before and the commit that was: kept where either is another.
+    pub fn stands(&mut self, was: &(String, Option<String>)) {
+        let now = self.standing();
+        if let (true, Some(id)) = (now != *was, now.1) {
+            self.stood.push((super::now(), id));
+        }
+    }
+
+    // What HEAD names, and the commit it is on.
+    pub fn standing(&self) -> (String, Option<String>) {
+        let on = self.commit_of("HEAD").map(|c| c.id.clone());
+        (self.head.clone(), on)
+    }
+
     // A commit of `tree` on `parents`, made now and saying `message`, HEAD moved to it.
     pub fn committed(&mut self, parents: Vec<String>, tree: Tree, message: String) {
         let id = self.made(parents, tree, message);

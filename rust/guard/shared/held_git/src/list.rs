@@ -333,7 +333,7 @@ impl Repo {
         Some(rows.map(|c| row(c, w, &a, &b)).collect())
     }
 
-    // `log -g -<n> --format=<form> <ref>`: the ref's newest `n` reflog entries, the newest first, each told of the commit it moved the ref
+    // `log -g -<n> --format=<form> <ref>`: the ref's, or this tree's HEAD's, newest `n` reflog entries, the newest first, each told of the commit it moved the ref
     // to. A `%gd`, asked with `--date=unix`, is the ref with when it moved.
     pub fn last_moves(&self, w: &Words) -> Said {
         let name = w.free[0];
@@ -347,7 +347,11 @@ impl Repo {
             .iter()
             .find_map(|p| name.strip_prefix(p))
             .unwrap_or(name);
-        let moves = self.moved.get(name).into_iter().flatten().rev();
+        let kept = match name {
+            "HEAD" => Some(&self.stood),
+            _ => self.moved.get(name),
+        };
+        let moves = kept.into_iter().flatten().rev();
         let rows = moves.take(most.unwrap_or(usize::MAX)).map(|(at, id)| {
             let form = form.replace("%gd", &format!("{short}@{{{at}}}"));
             formatted(&form, self.commit_of(id).unwrap(), "t") + "\n"

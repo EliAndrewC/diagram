@@ -75,6 +75,10 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     // a file on disk kept by its name, and a path taken off the index apart, which another it never held is not refused
     ask(&["hash-object", "-w", &format!("{at}/a.md")], "");
     ask(&["hash-object", "-w", &format!("{at}/none.md")], "");
+    // a file that is no text has an id all the same
+    std::fs::write(format!("{at}/bytes.bin"), b"\xff{}").unwrap();
+    ask(&["hash-object", "--stdin-paths"], "bytes.bin\na.md\n");
+    std::fs::remove_file(format!("{at}/bytes.bin")).unwrap();
     ask(&["read-tree", "HEAD"], "");
     for path in ["d/x.md", "none.md"] {
         ask(&["update-index", "--force-remove", "--", path], "");

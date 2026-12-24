@@ -158,6 +158,9 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     tree.index = Tree::new();
     tree.stages = BTreeMap::new();
     tree.logged = Vec::new();
+    // where it is made on, once: git's own reflog of a new tree has the same commit twice
+    tree.stood = Vec::new();
+    tree.stands(&(String::new(), None));
     tree.refs.retain(|name, _| !name.starts_with(OF_ONE_TREE));
     tree.fill();
     tree.index_stands();
