@@ -86,6 +86,18 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->"
     },
     {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_count_logged"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
       "citation": "// PROCESS: TOOL_CALLS_BATCHED"
     },
@@ -149,6 +161,7 @@
     ".claude/agents/verdict-apply.md",
     "docs/guidance/engine/diagnostics.md",
     "docs/process/audits/citation-trials/519-T53.md",
+    "docs/process/audits/coordinator-wake-calls.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
@@ -158,16 +171,23 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
     "docs/records/review-ledger/2026-12-99.md",
+    "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+    "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
     "scripts/container/builder/common.md",
     "scripts/container/page-session-rules.md",
-    "tests/hooks/test-batching-hooks.sh"
+    "tests/hooks/test-batching-hooks.sh",
+    "tests/hooks/test-wake-calls-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "docs/guidance/engine/diagnostics.md"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "470 T60"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
@@ -187,6 +207,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "519 T61"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "519 T83"
     },
     {
@@ -199,6 +223,14 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "rust/guard/questions/src/guards/wake_calls_hooks.rs"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "rust/guard/tree_rules/src/guards/batching_hooks.rs"
     },
     {
@@ -206,8 +238,16 @@
       "name": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs"
     },
     {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "tests/hooks/test-wake-calls-hooks.sh"
+    },
+    {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T03-24-00Z/commands.txt",
       "name": "519 T53"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T05-30-00Z/commands.txt",
+      "name": "519 T61"
     }
   ],
   "rules": [
@@ -324,6 +364,22 @@
       "rule": "TOOL_CALLS_BATCHED.run_refused"
     },
     {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
+      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
+      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
       "rule": "TOOL_CALLS_BATCHED.bar_rearmed"
     },
@@ -390,6 +446,14 @@
     {
       "file": "tests/hooks/test-batching-hooks.sh",
       "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "tests/hooks/test-wake-calls-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
+    },
+    {
+      "file": "tests/hooks/test-wake-calls-hooks.sh",
+      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
     }
   ]
 }

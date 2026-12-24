@@ -440,7 +440,6 @@
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"RETRY_SLACK","kind":"rust","init":"300.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
-{"file":"rust/guard/src/guards/wake_calls_hooks.rs","name":"BAR","kind":"rust","init":"4"}
 {"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
 {"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}
 {"file":"scripts/gates/closing-checks.sh","name":"CLOSING_CHECKS_KEEP_MIN","kind":"default","init":"360"}

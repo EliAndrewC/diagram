@@ -43,6 +43,8 @@ expect_quiet() {  # <agent> <id>
   if [ "$RC" -eq 0 ] && ! grep -qF 'WAKE NOTICE' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected no notice for $2, got rc=$RC: $OUT"; fi
 }
 
+# --- the notice past the bar
+# Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 transcript 4
 expect_quiet "" u4
 transcript 5
@@ -56,10 +58,12 @@ transcript 5
 expect_quiet a1 u5
 WAKE_CALLS_BAR=9 expect_quiet "" u5
 
-# the Stop's line
+# --- the Stop's line
+# Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 run "" Stop ""
 if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":5' "$W"/events/*.jsonl; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wake's Phase line, got: $(cat "$W"/events/*.jsonl 2>&1)"; fi
 
+# --- a message typed mid-turn
 # 477 T353: a message the GM typed mid-turn (a queued_command attachment, origin human) is told once, quoted, below the bar too;
 # a line of text after it is no bar (a hook cannot tell an acknowledgement from a progress line)
 mid() {  # mid <with a line of text after it: 1 or "">
@@ -77,7 +81,8 @@ expect_notice "" v2 'GM MESSAGE (13:25Z, mid-turn): \"leaving for work\". If no 
 run "" PreToolUse v2
 grep -qF 'GM MESSAGE' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the same message told twice: $OUT"; } || pass=$((pass+1))
 
-# a clone with no pool passes
+# --- a clone with no pool passes, and an empty input
+# Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 rm "$C/.git/builder-pool.json"
 expect_quiet "" u5
 

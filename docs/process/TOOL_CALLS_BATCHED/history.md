@@ -97,6 +97,20 @@
 ## 2026-12-24: the bar falls by call (519 T53)
 
 - **Weighed**: `bar_rearmed` lowering the bar by 1 for each turn that is no bare read, as the card said before, or for each call.
+
+## 2026-12-24: the coordinating session's turns a wake join this decision (470 T60, 519 T61)
+
+- **Weighed**: an ident of its own for the notice 470 T60 built, or a rule here; and, when it was built, a notice or a refusal, and a
+  count read from the transcript or kept by the hook.
 - **Taken**: by call, so a batch of three lowers a bar of 6 to 3 where a fall by turn would leave it at 5. No source explains the
   choice; it is a GUESS (`why.md`).
 - **Reopens**: a source or a ruling that gives the fall to the turn.
+- **Taken**: `wake_turns_noticed` and `wake_count_logged` here (`why.md`): what they ask for is `lookups_together`, at a wake.
+- **Taken**: the count read from the transcript, which holds the asked call before the hook runs.
+- **Rejected**: an ident of its own: it would state the rule and the reason of this one a second time.
+- **Rejected**: a refusal past the bar: a long wake can be right, as for a question from the GM that needs reading, and a refusal
+  costs a turn, the thing it counts.
+- **Rejected**: a count kept by the hook across calls: it can drift from what happened.
+- **Reopens**: a median above 4 turns a task-notification wake over the wakes of the last 100 landed tasks (a GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-24T05-30-00Z/`: 1,041 task-notification wakes of 2026-12-17 to 2026-12-24, median 2 turns, 247 past 4.

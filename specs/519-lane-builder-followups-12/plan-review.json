@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T61 (519 T53's conversion found the coordinator's calls-per-wake notice under no process decision)": {
+   "sha256": "db97bcebe2a05af6dd04f60e553fa4fab63a30c840b15d47e2ef97841fb0b2a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "9be9548cb5e52c6232ec01c020f856027d3fd1bbf7638b67f5305037fb2abdc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -927,6 +939,40 @@
      "summary": "Exits, budget of one landing and the done measure (refs_stand at develop after an add, a remove and a promotion)",
      "class": "within",
      "why": "The done measure is the task's outcome; a claim that it cannot be done goes to the arbiter rather than being dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T61 (519 T53's conversion found the coordinator's calls-per-wake notice under no process decision)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-owner",
+     "summary": "The notice and its log line become two rules of TOOL_CALLS_BATCHED (wake_turns_noticed, wake_count_logged), not an ident of their own",
+     "class": "within",
+     "why": "The task line offers exactly these two owners, a rule of TOOL_CALLS_BATCHED or an ident of its own, and leaves the choice to the task; FR-001 has the task worked as its line and plan section say."
+    },
+    {
+     "id": "T61-citations",
+     "summary": "The guard, its Rust tests and its suite cite the rules in comments; BAR leaves the citation baseline; the audit names its owner; reasons come from the audit, 470 T60's line and RN-069",
+     "class": "within",
+     "why": "This is what naming the owner consists of, and the audit is the source the task line names; no part of the guard's own notice is left without an owner."
+    },
+    {
+     "id": "T61-no-behavior-change",
+     "summary": "No check, message or number changes; the bar of 4 stays, stated as a guess, with the 2026-12-24 count recorded in history.md",
+     "class": "within",
+     "why": "The task line asks for an owner to be named, not for the bar or the notice to be changed; the GM's request asks for neither."
+    },
+    {
+     "id": "T61-other-notice",
+     "summary": "The same guard's other notice (a message typed mid-turn, 477 T353) is not given an owner here: its tests are listed in untested_by_design with the reason, and a task for its owner goes to the session in the report, task-add having refused at the cap",
+     "class": "within",
+     "why": "The task line names only the calls-per-wake notice, so the other notice was never asked of this task; a missing citation is no wrong outcome, and the plan states the gap and hands it on rather than hiding it."
     }
    ]
   }

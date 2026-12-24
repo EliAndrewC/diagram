@@ -14,3 +14,9 @@ Lookups a session knows it needs go in one message; a run of single bare reads i
 - `bar_rearmed`: a refusal clears the window and doubles the bar, to 6 at most; each call that is not a quick bare read lowers
   it by 1, so a batch lowers it once for each of its calls, to 3 at least.
 - `window_per_session`: each session has a window of its own, kept under its session id.
+- `wake_turns_noticed`: a wake's tool-calling turns are counted for the coordinating session alone, in a tree whose builder pool holds
+  a builder's tree. A wake is a task notification, a message from the GM, a Stop hook's re-prompt or a compaction. Past 4 turns
+  (`WAKE_CALLS_BAR`) one notice a wake, on a turn's first call, gives the count and asks for the reads, brief and dispatch already known
+  to be needed as parallel calls in one message. It refuses nothing, so it has no escape: a wake that needs its turns goes on.
+- `wake_count_logged`: at each Stop of that session the wake's kind, its tool-calling turns and its model calls go to the event log as
+  one line, which `make task-time` reads.
