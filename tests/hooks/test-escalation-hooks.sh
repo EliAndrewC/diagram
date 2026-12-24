@@ -481,10 +481,12 @@ rc=0; out=$(owe_cmd owe "$FIX" "the runner resumed 496 T21 past its hold" "2026-
 [ "$rc" -eq 2 ] && seen out -qxF "  make task-add F=494 KIND=mechanism/tooling" && ok "a filing put off is refused, its command named" || no "a filing was owed" "(rc=$rc) $out"
 rc=0; out=$(owe_cmd owe "$FIX" "" "2026-12-19T02:05" "make task-add F=494" "its title waits on the GM") || rc=$?
 [ "$rc" -eq 0 ] && grep -rlq "FILING_WAITS_OK" "$GUARD_LOG_ROOT" && ok "...and with FILING_WAITS_OK's reason is owed, recorded" || no "the filing escape" "(rc=$rc) $out"
-# the Makefile's own call, its guard a stand-in that prints its arguments: WHAT= reaches it as written, a `$(cat ...)` in it unread
-mkdir -p "$WORLD/tools/good"; printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$WORLD/tools/good/l7r-guard"; chmod +x "$WORLD/tools/good/l7r-guard"
-REPO=$(cd "$HERE/../.." && pwd); printf '%s\n' "$REPO" | tee "$WORLD/tools/on" > "$WORLD/tools/good/clone"
-out=$(env -u L7R_GUARD_TARGET -u L7R_GUARD_CARGO -u L7R_GUARD_HOOK -u MAKEFLAGS L7R_TOOLS_DIR="$WORLD/tools" make -s -C "$REPO" owe WHAT='make task-add TITLE="$(cat /j/t.txt)"' NOTE=n WHEN=later FILING_WAITS_OK="two words" 2>&1) || true
+# the Makefile's own call, run in a repository of its own whose guard is a stand-in that prints its arguments: WHAT= reaches it as written, a
+# `$(cat ...)` in it unread. Never in this tree with a stand-in tools directory: make's first step points one at the coordinator's tree, so from
+# any other the real guard answered and the case wrote its item to the real owed list (526 T43)
+REPO=$(cd "$HERE/../.." && pwd); mkdir -p "$WORLD/own/scripts/hooks"; git -C "$WORLD/own" init -q
+printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$WORLD/own/scripts/hooks/l7r-guard.sh"; chmod +x "$WORLD/own/scripts/hooks/l7r-guard.sh"
+out=$(env -u MAKEFLAGS make -s -C "$WORLD/own" -f "$REPO/Makefile" owe WHAT='make task-add TITLE="$(cat /j/t.txt)"' NOTE=n WHEN=later FILING_WAITS_OK="two words" 2>&1) || true
 [ "$(tail -n 4 <<< "$out")" = 'n
 later
 make task-add TITLE="$(cat /j/t.txt)"
@@ -516,6 +518,27 @@ mkdir -p "$FIX/specs/500-y"; echo "T04 fix" > "$FIX/specs/500-y/queue.txt"; gitc
 gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/500-y"; echo "T04 fix" > "$FIX/specs/500-y/queue.txt"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/500-y/queue.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+
+echo "7b. a lapse admitted to the GM with nothing that mends it (526 T43)"
+# Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+# a stand-in for the small model: the first read finds the problem named in $LAPSE_ANSWER unanswered, each later one says it stands
+BIN=$WORLD/lapse; mkdir -p "$BIN"; cat > "$BIN/claude" <<'EOF'
+#!/bin/sh
+case "$*" in
+  *'"problems"'*) r='{"problems":[{"sentence":"That was too slow on my part.","answer":"'$LAPSE_ANSWER'"}]}' ;;
+  *) r='{"verdict":"HOLD","whose":"session"}' ;;
+esac
+jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
+EOF
+chmod +x "$BIN/claude"
+printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"how is it going?"}}\n' > "$BIN/tr.jsonl"
+lapse() { # lapse <session> <the answer the model finds>
+  jq -nc '{session_id:$ARGS.positional[0],cwd:$ARGS.positional[1],transcript_path:$ARGS.positional[2],background_tasks:[{id:"b1"}],last_assistant_message:"It waited 20 minutes. That was too slow on my part."}' --args -- "$1" "$FIX" "$BIN/tr.jsonl" \
+    | ( cd "$FIX" && env -u L7R_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" LAPSE_ANSWER="$2" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
+rc=0; lapse lapse-1 none || rc=$?
+[ "$rc" -eq 2 ] && grep -q "LAPSE, NO FIX NAMED" "$HOOK_ERR" && grep -q "  That was too slow on my part" "$HOOK_ERR" && ok "a lapse with nothing that mends it wakes the session with its sentence" || no "an admitted lapse passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+lapse lapse-1 none; grep -q "LAPSE" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
+lapse lapse-2 "filed as T9"; grep -q "LAPSE" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
 
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)

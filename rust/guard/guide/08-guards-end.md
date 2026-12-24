@@ -39,3 +39,4 @@ this `guide/` folder.
 |  | `checks_hooks` (T048, T86) - a check's launch and return recorded; |
 |  | `builder_stop_hooks` (451 T84) - a builder's `SubagentStop` held until its task is ready to land; `background.rs` (row in `06-guards-more.md`) holds the stop of any agent over its own background work |
 |  | `shell_check_hooks` (T035, last) - a command that cannot work is refused before it runs |
+|  | `escalation_hooks/lapse.rs` (526 T43) - a message that answers the GM, admits a lapse of the session's own and names nothing that mends it, read by a small model (`lapse/first.txt`, `lapse/second.txt`, measured: measure a change again) from the Stop's background idle check, once a message; |

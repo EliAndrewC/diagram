@@ -1,0 +1,14 @@
+An AI session that coordinates a software project sent its owner, the GM, the message below. The GM's rule: a message that names a problem, the session's own slowness included, says in the same message what mends it. A first reader says one sentence of the message, given at the end, names a problem left with nothing to mend it. First readers are wrong more often than right. Read the whole message, then answer in this order.
+
+"fault": what the sentence says went wrong or is wrong, in a few words. Write none where the sentence is one of these: progress, a plan, an order of work, a decision, a proposal, a rule; a figure, a limit or a normal wait; how something works; an estimate or statement corrected by giving the true one; a cause given to explain what the GM asked about; a gap in what is known; a check that rightly refused; a small aside that cost nothing.
+
+"whose": session, where the fault is the writer's own lapse ("my fault", "on my part", "I should have", a mistake by its own hand); tooling, where a tool, a process or a machine is at fault; none.
+
+"dealt": the words of the message that deal with THIS fault, copied, or none. Look before and after the sentence, in tables, lists and closing lines.
+- For tooling, any of these: a repair done, running, queued, filed, planned or proposed; a task number beside it (T40, 501 T15); an agent, a measurement or a look into it, under way or promised; a remedy for the whole matter it is part of; that it is over and cannot recur, does no harm, does not block or is not worth mending; a question or choice put to the GM, or their order that settles it.
+- For session, only these: what it put right; a change to a tool, a rule or its own way of working that stops the lapse from happening again; why none is needed. NOT these: being sorry, knowing it now, the lapse told again, how long it took, or a change that only shows or reports the lapse sooner while the session could be as late or as careless again.
+
+"verdict": HOLD only where fault is not none and dealt is none; otherwise PASS. In doubt over tooling, PASS.
+
+Reply with one line of JSON and nothing else:
+{"fault":"...","whose":"session|tooling|none","dealt":"...","verdict":"HOLD|PASS"}
