@@ -25,10 +25,11 @@ pub const STORE: &str = "l7r-records";
 
 // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 // PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close
-// The bypass records: every escape a gate or a `make` recipe honored, refused or saw cancelled (`make audit` lists them), with its
-// target, the reason written and the commit. The outcomes: `permitted`, the expensive path ran; `refused`, it was not let; `cancelled`,
-// the session read the warning and backed out, which without its own word would look like never having tried. A rising count of
-// `cancelled` is the first sign that the cheap path has stopped being enough: the answer is a better cheap path, not more refusals.
+// The bypass records: some of the escapes that a guard, a gate or a `make` recipe honored, refused or saw cancelled, each with the
+// reason written (`make audit` prints the newest). The rest are in the guard log alone, which `make guard-log EVENT=escaped` lists. The
+// outcomes of a recipe's record: `permitted`, the expensive path ran; `refused`, it was not let; `cancelled`, the session read the
+// warning and backed out, which without its own word would look like never having tried. A rising count of `cancelled` is the first
+// sign that the cheap path has stopped being enough: the answer is a better cheap path, not more refusals.
 pub const BYPASS: &str = "bypass-log";
 // The gate runs' records (`make done`, `make quick`, the Rust gate's run-log entries).
 pub const RUN: &str = "run-log";
