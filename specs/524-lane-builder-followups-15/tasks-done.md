@@ -1,5 +1,8 @@
 # 524-lane-builder-followups-15 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T02 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T09, the conversion of `MECHANISM_ARRIVES_WITH_AUDIT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T03 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T10, the conversion of `MODAL_ENTRY_DRIFT_CHECKED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

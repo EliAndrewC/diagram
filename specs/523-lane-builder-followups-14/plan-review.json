@@ -349,6 +349,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T09": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:12:58Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light8/reply.md"
+   }
   }
  },
  "blocks": {
