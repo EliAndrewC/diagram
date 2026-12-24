@@ -55,6 +55,27 @@ fn kept<T>(f: impl FnOnce(&mut Kept) -> T) -> T {
     f(&mut KEPT.lock().unwrap_or_else(PoisonError::into_inner))
 }
 
+// What is kept of the repositories at or under `root` dropped, for a process that lives for days and asks a ranking a minute: the texts of
+// every feature's files, over 80 MB (2026-12-24), stood in the coordinator's watchdog from one ranking to the next. The next call that asks
+// many names lists and reads again.
+pub fn release(root: &Path) {
+    kept(|k| {
+        k.listings.retain(|(dir, _), _| !dir.starts_with(root));
+        k.drop_unnamed();
+    });
+}
+
+impl Kept {
+    // The texts and the readings that no listing kept names, dropped.
+    fn drop_unnamed(&mut self) {
+        let lists = self.listings.values();
+        let named: HashSet<&String> = lists.flat_map(|l| l.1.values()).collect();
+        self.texts.retain(|id, _| named.contains(id));
+        let roots: HashSet<&String> = self.listings.values().map(|l| &l.0).collect();
+        self.made.retain(|(id, _), _| roots.contains(id));
+    }
+}
+
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
     let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
     let said = out.status.success().then_some(out.stdout)?;
@@ -132,10 +153,7 @@ fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
     let files: Arc<Files> = Arc::new(listed.split('\0').filter_map(blob).collect());
     kept(|k| {
         k.listings.insert(key, (root, Arc::clone(&files)));
-        let named: HashSet<&String> = k.listings.values().flat_map(|l| l.1.values()).collect();
-        k.texts.retain(|id, _| named.contains(id));
-        let roots: HashSet<&String> = k.listings.values().map(|l| &l.0).collect();
-        k.made.retain(|(id, _), _| roots.contains(id));
+        k.drop_unnamed();
     });
     Some(files)
 }
