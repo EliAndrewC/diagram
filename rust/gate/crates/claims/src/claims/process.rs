@@ -288,7 +288,8 @@ fn bundle(root: &Path, w: &World, p: &Parsed, o: &mut Out) -> Result<i32, Fail> 
 
 // `claims-bundle KIND=process IDENT=<IDENT>`: every claim citing `ident` that owes process-drift - new, its unit moved, a full check
 // owed - judged in one bundle, so that a conversion's close-out judges the citations it added, which a triage never shows. A claim owed
-// only a triage is left to `claims-triage` and counted. An ident no claim cites is refused.
+// only a triage is left to `claims-triage` and counted. A decision nothing cites, as a retired one, owes nothing and is told so in the
+// words `.claude/workflows/close-out.js` reads; an ident that is no decision's, as a misspelled one, is refused.
 fn by_ident(
     root: &Path,
     w: &World,
@@ -297,9 +298,9 @@ fn by_ident(
     p: &Parsed,
     o: &mut Out,
 ) -> Result<i32, Fail> {
-    if !w.claims.iter().any(|c| c.names.iter().any(|n| n == ident)) {
+    if !w.claims.iter().any(|c| c.names.iter().any(|n| n == ident)) && !found::stands(root, ident) {
         o.warn(&format!(
-            "claims-bundle KIND=process: no process claim cites {ident} - give the ident as its citations write it"
+            "claims-bundle KIND=process: no process claim cites {ident}, and no {DIR}/{ident}/ident.json stands - give the ident as its directory is named"
         ));
         return Ok(1);
     }
