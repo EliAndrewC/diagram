@@ -1,25 +1,15 @@
 // Which checks a change starts.
 
-use std::process::Command;
-
 use super::needs;
+
+fn git(dir: &std::path::Path, args: &[&str]) {
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+}
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_gate_core::checks::scratch(tag);
-    for args in [
-        vec!["init", "-q", "-b", "main"],
-        vec!["config", "user.email", "t@t"],
-        vec!["config", "user.name", "t"],
-    ] {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(&dir)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
-    }
+    git(&dir, &["init", "-q", "-b", "main"]);
     dir
 }
 
@@ -30,27 +20,12 @@ fn put(dir: &std::path::Path, rel: &str, text: &str) {
 }
 
 fn commit(dir: &std::path::Path) {
-    for args in [vec!["add", "-A"], vec!["commit", "-qm", "c"]] {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
-    }
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "-qm", "c"]);
 }
 
 fn based(dir: &std::path::Path) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["update-ref", "refs/remotes/origin/main", "HEAD"])
-        .output()
-        .unwrap()
-        .status
-        .success());
+    git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }
 
 #[test]
@@ -136,10 +111,17 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
 }
 
 #[test]
-fn needs_run_is_needs_exit_zero_and_the_top_is_the_repository() {
+fn needs_run_is_needs_exit_zero() {
     let dir = repo("needs-run");
     assert!(super::needs_run("function-cap", &dir));
-    assert!(crate::top().join("rust").is_dir());
+}
+
+// The checkout the tests run in, which the real git alone knows.
+mod e2e {
+    #[test]
+    fn the_top_is_the_repository() {
+        assert!(crate::top().join("rust").is_dir());
+    }
 }
 
 // At a hand-in a check is started by the work applied on the base it names, not by a staged batch below that base.
@@ -212,6 +194,7 @@ fn frontmatter_reads_both_keys_and_refuses_a_file_without_any() {
 // Where no landing base is named and git finds none, the delta is read from HEAD.
 #[test]
 fn a_tree_with_no_base_reads_its_delta_from_head() {
+    let _none = l7r_base::testkit::git::elsewhere();
     let d = l7r_base::tempdir::TempDir::new("delta-base-none");
     assert_eq!(super::delta_base(&d), "HEAD");
 }

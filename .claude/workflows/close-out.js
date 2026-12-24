@@ -696,7 +696,11 @@ const groundOf = named => {
   const each = [...new Set(said.filter(Boolean))]
   return each.length ? `, decided before the conversion (${each.join('; ')}),` : ''
 }
-// The filed faults named in history.md by the runner, in the close-out's tree; a rerun finds its entry there and appends none twice.
+// The filed faults named in history.md by the runner, in the close-out's tree; a rerun that finds each of its tasks under its mark appends
+// none twice. The mark alone settles nothing (519 T49): a rerun counts its passes from 1 again, so 502 T61's found an earlier run's
+// entry under its own mark and left 519 T46, T47 and T48 unnamed, the step answering ok. The same question, asked again after the
+// append, stops a step whose tasks are still not all there. Words are compared with their line breaks out, as a fix round may wrap them.
+const namesAll = (history, mark, ids) => `awk '/^## /{on=index($0,"${mark}")} on{s=s" "$0} END{gsub(/[^A-Za-z0-9]+/," ",s); n=split("${ids}",id,", "); for(i=1;i<=n;i++) if(!index(s" "," "id[i]" ")) lacks=1; exit lacks}' ${history}`
 const driftNaming = async (pass, named) => {
   const history = `docs/process/${ID}/history.md`
   const file = `${OUT}/${F}-${T}-drift${pass}-naming.md`
@@ -710,8 +714,9 @@ const driftNaming = async (pass, named) => {
     `- **Rejected**: ${sentence(`the text brought to the code: it would ${effects.length ? `accept what the faults do: ${effects.join('; ')}` : 'make the fault the rule'}`)}`,
     `- **Reopens**: ${sentence([...new Set(named.map(reopenOf))].join('; '))}`,
   ].join('\n')
+  const holds = namesAll(history, mark, ids)
   const handIn = AS ? '' : ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
-  const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { grep -qF "${mark}" ${history} || { echo; cat ${file}; } >> ${history}; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')
+  const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { ${holds} || { echo; cat ${file}; } >> ${history}; } && { ${holds} || { echo "${history} does not name each of ${ids} under ${mark}"; false; }; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')
   return failed(r) ? { stop: said(r) } : {}
 }
 

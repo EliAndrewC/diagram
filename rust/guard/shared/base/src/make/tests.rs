@@ -179,3 +179,56 @@ fn time_with_its_options_runs_the_make_after_it() {
     // the format a `-f` takes is its value, never a make
     assert!(invoked("/usr/bin/time -f make ls").is_empty());
 }
+
+// The command position and the call pattern hold nothing the library splits a pattern at, so each is built as one engine: with one
+// lookahead in it, the call's was 141 engines and five times the instructions of a hook's reading of a make command.
+#[test]
+fn the_command_position_is_built_as_one_engine() {
+    assert!(crate::regex::whole(super::POS));
+    assert!(crate::regex::whole(super::CALL.as_str()));
+}
+
+// time's options are told apart letter by letter: `-f`, `-o`, `--format` and `--output` take the next word as their value, which is
+// never the make, and every other option, one that only begins as they do among them, is passed over alone.
+#[test]
+fn time_s_value_options_are_told_from_the_options_that_begin_as_they_do() {
+    for option in ["-f", "-o", "--format", "--output"] {
+        let (bare, valued) = (
+            invoked(&format!("time {option} make done")),
+            invoked(&format!("time {option} x make done")),
+        );
+        assert!(bare.is_empty(), "{option}");
+        assert_eq!(valued, ["done"], "{option}");
+    }
+    let mut others: Vec<String> = ["-p", "--", "-format", "--x", "--formats", "--output1"]
+        .map(str::to_owned)
+        .to_vec();
+    for word in ["--format", "--output"] {
+        for cut in 3..word.len() {
+            others.extend([word[..cut].to_owned(), format!("{}_", &word[..cut])]);
+        }
+    }
+    for option in others {
+        let goals = invoked(&format!("time {option} make done"));
+        assert_eq!(goals, ["done"], "{option}");
+    }
+}
+
+// The character that ends a make opens the next command where it can, and a wrapper is passed by its path or behind a `\`.
+#[test]
+fn a_call_that_ends_at_a_separator_leaves_it_to_the_next() {
+    assert_eq!(
+        invoked("make;make a|make b"),
+        [super::DEFAULT_GOAL, "a", "b"]
+    );
+    assert_eq!(invoked("(make)&make a"), [super::DEFAULT_GOAL, "a"]);
+    assert_eq!(invoked("make\nmake a"), [super::DEFAULT_GOAL, "a"]);
+    for wrapped in [
+        "/usr/bin/env make a",
+        "\\nice -n 5 make a",
+        "\\x/timeout 5 ./y/nohup make a",
+    ] {
+        assert_eq!(invoked(wrapped), ["a"], "{wrapped}");
+    }
+    assert!(invoked("/usr/bin/builtin make a").is_empty() && invoked("x/ls make a").is_empty());
+}

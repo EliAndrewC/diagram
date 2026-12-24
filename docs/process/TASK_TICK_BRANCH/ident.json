@@ -53,10 +53,12 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs", "why": "Its tests hold how long the status line's queued count is kept and when it is made again, a saving of memory in the line's refresh; none of the decision's rules speaks of that count."},
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs", "why": "which close-out the ranking offers while a paperwork tree closes its conversion out (500 T62); its tick is asserted at the hand-in"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/another.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/guard/shared/lane_facts/src/builder_brief.rs::a_refusal_only_an_edit_clears_is_one_that_stands", "why": "a brief's refusals told apart, those an edit clears from those a wait does (499 T73); no tick is made or asked"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs", "why": "the correctness tier's charge of a red on a prefix that lacks what a blocking hand-in was built on (526 T46): what is ejected or spared, never a tick"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs", "why": "the correctness tier's charge of a red a blocking hand-in past the snapshot mends (526 T91): what is ejected or owed, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs", "why": "the correctness tier's charge of a hook suite's red that stands before its placed change (499 T04): what is ejected or owed, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs", "why": "a repair's red tests run on staging's tip before its builder is started (501 T72): what is run, closed or owed, never a tick"},
     {"tests": "rust/gate/crates/land/src/verbs/tests.rs", "why": "the land program's telling of a verb from a landing (499 T38); the tick's filing is asserted where a test cites tick_filed_to_staging"},

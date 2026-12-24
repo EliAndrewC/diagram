@@ -17,7 +17,7 @@ build_slot_cargo "$cargo"; home=$BUILD_SLOT_HOME
 [ -z "${L7R_GATE_CARGO:-}" ] && [ -x "$home/.cargo/bin/cargo" ] && { cargo=$home/.cargo/bin/cargo; build_slot_cargo "$cargo"; }
 target=${L7R_GATE_TARGET:-$home/.cache/l7r-cargo-target/${top##*/}}
 cd "$top" || exit 2
-HOME=$home build_slot_take "${root##*/} (pid $$): cargo check --all-targets ($*)" "" "$root" rust-compiles check
+BUILD_SLOT_TARGET=$target/debug HOME=$home build_slot_take "${root##*/} (pid $$): cargo check --all-targets ($*)" "" "$root" rust-compiles check
 t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}") rc=0
 for c in "$@"; do
   env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER RUSTUP_HOME="${RUSTUP_HOME:-$home/.rustup}" \

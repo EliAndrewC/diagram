@@ -243,7 +243,8 @@ fn between(words: &[&str]) -> bool {
         | ["remote", "remove", _]
         | ["remote", "get-url", "--push", _]
         | ["clone", "-q", _, _]
-        | ["clone", "-q", "--bare", _, _] => true,
+        | ["clone", "-q", "--bare", _, _]
+        | ["clone", "-q", "--shared", "--no-checkout", _, _] => true,
         ["push" | "fetch", "-q", asked @ ..] => remote::knows(words[0], asked),
         _ => false,
     }
@@ -309,10 +310,12 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         return repo.git(&from, words);
     }
     let (refs, head) = (repo.refs.clone(), repo.head.clone());
+    let stood = repo.standing();
     let count = |r: &Repo| (r.commits.len(), r.written.len(), r.files.len());
     let held = count(repo);
     let said = repo.git(&from, words);
     repo.moves(&refs);
+    repo.stands(&stood);
     if repo.mirrored {
         repo.mirror(&refs, &head);
     }

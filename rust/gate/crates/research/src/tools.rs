@@ -75,10 +75,9 @@ pub fn program_id() -> String {
 // The repository a command runs in: `git rev-parse --show-toplevel` from `cwd`, or `cwd` outside one.
 #[must_use]
 pub fn tree_of(cwd: &Path) -> PathBuf {
-    let out = std::process::Command::new("git")
-        .args(["rev-parse", "--show-toplevel"])
-        .current_dir(cwd)
-        .output();
+    let mut ask = std::process::Command::new("git");
+    ask.args(["rev-parse", "--show-toplevel"]).current_dir(cwd);
+    let out = l7r_base::spawn::output(&mut ask);
     out.ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())

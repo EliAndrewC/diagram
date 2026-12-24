@@ -659,3 +659,50 @@ fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
         assert_eq!(of(&w, "waits")[0]["change"], d.as_str(), "{tag}");
     }
 }
+
+// The pool's log with the `built_on` lists of the hand-ins `apart` in the lists' own file and out of their lines, as a writer of the
+// second form (`lane_log::built`) leaves it.
+pub(super) fn lists_apart(w: &World, apart: &[&String]) {
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let (mut lines, mut lists) = (String::new(), String::new());
+    for l in std::fs::read_to_string(&log).unwrap().lines() {
+        let mut line: serde_json::Value = serde_json::from_str(l).unwrap();
+        if apart.iter().any(|c| line["commit"] == c.as_str()) {
+            lists += &format!("{line}\n");
+            line.as_object_mut().unwrap().shift_remove("built_on");
+        }
+        lines += &format!("{line}\n");
+    }
+    std::fs::write(&log, lines).unwrap();
+    std::fs::write(w.common.join(l7r_base::names::POOL_BUILT), lists).unwrap();
+}
+
+// The same dependents of an ejected change wait whether each one's list stands in its `done` line, in the lists' own file, or one in each:
+// the logs hold both forms while builds that write either run side by side, and a list missed would promote its dependent.
+#[test]
+fn the_dependents_that_wait_are_the_same_in_either_form_of_the_log_and_in_both_mixed() {
+    for (form, apart) in [
+        ("in-line", 0..0),
+        ("apart", 0..2),
+        ("mixed-second", 1..2),
+        ("mixed-first", 0..1),
+    ] {
+        let w = world(&format!("waits-form-{form}"));
+        let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+        assert!(step_once(&w));
+        let revert = w.tip(DEVELOP);
+        let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+        let e = hand(&w, "T63", &[("e.txt", "e\n")], &[x.clone(), d.clone()]);
+        let both = [&d, &e];
+        lists_apart(&w, &both[apart]);
+        let chain = [d.clone(), e.clone()];
+        let (pool, lane) = (crate::log::pool(&w.common), crate::log::read(&w.common));
+        let waits = crate::snapshot::waits::all(&w.common, &w.root, &e, &chain, &pool, &lane);
+        let on: Vec<_> = waits.into_iter().map(|l| (l.change, l.repair)).collect();
+        assert_eq!(on, [(d, "r1".to_owned()), (e, "r1".to_owned())], "{form}");
+        // and the tier's own step promotes neither
+        assert!(!step_once(&w), "{form}");
+        assert_eq!(w.tip(DEVELOP), revert, "{form}: nothing promoted");
+        assert_eq!(ejected(&w), [x], "{form}");
+    }
+}

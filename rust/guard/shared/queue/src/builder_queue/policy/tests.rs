@@ -710,6 +710,8 @@ mod unpromoted;
 mod run;
 // the run list's tasks queued for a builder, the status line's count
 mod queued;
+// that count kept between rankings
+mod count;
 mod tick_only;
 // a [detection] task ranks first after an owed repair, above blocking
 mod detection;

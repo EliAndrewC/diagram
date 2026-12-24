@@ -55,7 +55,8 @@
 // The rest is each in its own file:
 //
 // - `slot/mark.rs`: each slot taken is written to `holds.jsonl` at its take, since a holder that is killed writes no `Phase` line.
-// - `target_lock.rs`: a call waits out its own tree's cargo lock before it takes a slot, so that no slot is held idle.
+// - `target_lock.rs`: a call waits out its own tree's cargo lock before it takes a slot, and again before it keeps a token, so that
+//   neither is held idle.
 // - `slot/room.rs`: the wide slots past the count, taken where every counted one is held.
 // - `slot/ahead.rs`: while the coordinating session's own tool build waits, no other one-slot taker takes a counted wide slot.
 // - `slot/critical.rs`: a slot kept for builds on the critical path. Such a build takes it or a free wide one, whichever comes
@@ -618,7 +619,7 @@ fn around_marked(
         mark::held(world, &set.dir, slot, step, crates);
         (set.dir.clone(), slot.to_owned())
     });
-    let hold = joined(world, &world.slots, env, hold);
+    let hold = joined(world, &world.slots, args, env, hold);
     world.stay.keep(hold, At { slot, short: false }, env)
 }
 
@@ -643,7 +644,7 @@ pub(super) fn around_every<P: AsRef<Path>>(
             .collect();
         mark::held(world, &world.slots.dir, "every", step, &crates);
     }
-    joined(world, &world.slots, env, hold).map(Held::new)
+    joined(world, &world.slots, args, env, hold).map(Held::new)
 }
 
 // The tree's target lock waited out before any slot is asked (`target_lock.rs`): a cargo that would block on its
@@ -699,7 +700,7 @@ pub(super) fn around_small(
     });
     super::phase::wrote(world, USE, &[manifest], began, code);
     // the lane's share of the tokens wherever it found a place: it is the build that is short, not the slot
-    let hold = joined(world, &world.small, env, hold);
+    let hold = joined(world, &world.small, args, env, hold);
     world.stay.keep(hold, At { slot, short: true }, env)
 }
 
@@ -733,17 +734,19 @@ fn around_of(
     (taken.hold, overflowed)
 }
 
-// The cargo about to start in `env` joined to the machine's token pool (`pool.rs`) as `slots` asks it, under `hold`, the slot it
+// The cargo call `args` about to start in `env` joined to the machine's token pool (`pool.rs`) as `slots` asks it, under `hold`, the slot it
 // took: its first token waited for by the slots' notice and poll - a wait written as a `slot-wait` `Phase` line, code 1 where none
 // came - and the join kept with the hold, or alone in a hold of no slot where the call took none (past the slots' ceiling).
 fn joined(
     world: &World,
     slots: &Slots,
+    args: &[String],
     env: &mut BTreeMap<String, String>,
     hold: Option<Hold>,
 ) -> Option<Hold> {
     let began = SystemTime::now();
-    let (join, waited) = jobs::bound(env, slots);
+    let lock = super::target_lock::lock_of(args, env, &world.target);
+    let (join, waited) = jobs::bound(env, slots, &lock);
     if let (Some(j), Some(p)) = (&join, &slots.pool) {
         mark::token(world, &p.dir, j.first());
     }

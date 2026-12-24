@@ -3,7 +3,8 @@
 // builder compiles (`rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs`).
 //
 // - The merge is git's own of the two commits (`merge-tree`), its base the commit's parent, as a cherry-pick's is, and with the two
-//   drivers failing that the apply fails. Most asks end here, with no conflict.
+//   drivers failing that the apply fails. Most asks end here, with no conflict. It runs in the scratch tree below: git writes a driver's
+//   three sides beside where it runs, `.merge_file_*`, and an ask ended at its limit left them in the builder's tree.
 // - The rules read an unmerged index and the files beside each path. So the conflicted paths' stages stand in the index of a scratch tree
 //   under the temporary directory, HEAD at the commit applied onto, with what the rules read ([`beside`]) checked out. Its index holds
 //   nothing else: the whole tree's is 39,000 files, read and written again at each command. It is a linked worktree by its two files
@@ -24,7 +25,7 @@ use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form,
 // A plan's driver set to its own fallback (`scripts/container/setup-dev-env.sh`): outside a `git merge` it leaves every plan to that
 // (`pull_plan.rs`), after a start of the gate for each.
 const PLAN_AS_TEXT: &str = "merge.plan.driver=git merge-file --diff-algorithm histogram %A %O %B";
-// Which merge a file takes, asked of the scratch index (`ledger::is_union`).
+// Which merge a file takes: read by the merge where it runs, and asked of the scratch index (`ledger::is_union`).
 const ATTRIBUTES: &str = ".gitattributes";
 
 // Each path that applying `sha` onto the commit `onto` would stop on, `<path> (<why>)`; empty where it would not stop.
@@ -34,6 +35,8 @@ const ATTRIBUTES: &str = ".gitattributes";
 pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> {
     // a commit cut before the features moved is asked as the apply picks it
     let sha = &*super::relaid::onto(root, sha, onto)?;
+    let dir = l7r_base::tempdir::TempDir::new("l7r-foresee");
+    let tree = scratch(root, dir.path(), onto)?;
     let base = format!("--merge-base={sha}^");
     let args = [
         "-c",
@@ -52,7 +55,7 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
         sha,
     ];
     // stdout alone is the stages: a merge driver's words are on stderr
-    let (rc, out, err) = git_apart(root, &args)?;
+    let (rc, out, err) = git_apart(&tree, &args)?;
     if rc == 0 {
         return Ok(Vec::new());
     }
@@ -65,8 +68,6 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
         .filter_map(|l| Some(l.split_once('\t')?.1.to_owned()))
         .collect();
     paths.dedup();
-    let dir = l7r_base::tempdir::TempDir::new("l7r-foresee");
-    let tree = scratch(root, dir.path(), onto)?;
     stopped_index(&tree, merged, stages, &paths)?;
     paths.retain(|p| p != PAGE);
     Ok(resolve_all(&tree, &paths, sha, Form::NoCommit)?
@@ -74,7 +75,7 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
         .unwrap_or_default())
 }
 
-// A work tree of `root`'s repository under `dir`, empty, its HEAD at `onto`.
+// A work tree of `root`'s repository under `dir`, its HEAD at `onto`, holding `root`'s attributes alone.
 fn scratch(root: &Path, dir: &Path, onto: &str) -> Result<PathBuf, String> {
     let (tree, own) = (dir.join("tree"), dir.join("git"));
     for d in [&tree, &own] {
@@ -87,6 +88,9 @@ fn scratch(root: &Path, dir: &Path, onto: &str) -> Result<PathBuf, String> {
         (tree.join(".git"), format!("gitdir: {}\n", own.display())),
     ] {
         std::fs::write(file, text).map_err(io)?;
+    }
+    if let Ok(rules) = std::fs::read(root.join(ATTRIBUTES)) {
+        std::fs::write(tree.join(ATTRIBUTES), rules).map_err(io)?;
     }
     Ok(tree)
 }

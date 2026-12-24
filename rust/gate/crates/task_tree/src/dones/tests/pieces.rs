@@ -44,6 +44,35 @@ fn a_build_half_that_completes_its_task_is_read_as_a_fix() {
     assert_eq!(failed, "builder-done: git did not start\n");
 }
 
+// Catches a reading of the log's end alone that takes a hold for unbriefed where its brief stands farther back than the first read, or
+// that reads a line cut at the read's start.
+#[test]
+fn a_hold_older_than_the_log_s_end_is_read_from_where_it_began() {
+    let (_dir, root) = layout_world("pool-log-long");
+    let p = pool(&root);
+    let (a, holder) = (Path::new("/trees/b1"), "9001 T01");
+    let line = |tree: &str, event: &str, more: &str| {
+        format!("{{\"event\":\"{event}\",\"tree\":\"{tree}\",\"detail\":\"{holder}\"{more}}}\n")
+    };
+    let mut text = line("/trees/b1", "brief", ",\"kind\":\"measurement\"");
+    text += &line("/trees/b1", "take", "");
+    text += &line("/trees/b1", "brief", ",\"kind\":\"fix\"");
+    let other = line(
+        "/trees/b2",
+        "take",
+        &format!(",\"why\":\"{}\"", "x".repeat(4000)),
+    );
+    text += &other.repeat(1400);
+    let at = p.common.join("builder-pool.log");
+    std::fs::write(&at, &text).unwrap();
+    assert_eq!(pool_log::kind_of(&p, a, holder).as_deref(), Some("fix"));
+    assert_eq!(pool_log::briefs(&p, a, holder).len(), 1);
+    // a tree the log never names is asked of the whole of it
+    assert!(pool_log::briefs(&p, Path::new("/trees/b9"), holder).is_empty());
+    std::fs::remove_file(&at).unwrap();
+    assert!(pool_log::briefs(&p, a, holder).is_empty());
+}
+
 // Catches a hold's reading that loses a task handed in before a grow, counts one from an earlier hold, or names the wrong entry or
 // kind; and a carry named from a tree other than the one its done line names.
 #[test]

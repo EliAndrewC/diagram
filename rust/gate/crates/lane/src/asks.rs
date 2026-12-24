@@ -98,7 +98,7 @@ impl Asks for Programs<'_> {
     }
 
     fn queued(&self, common: &Path, logs: &Logs) -> usize {
-        l7r_queue::builder_queue::policy::queued::queued(&crate::git::pool_tree(common), logs).len()
+        l7r_queue::builder_queue::policy::count::queued(&crate::git::pool_tree(common), logs)
     }
 
     fn check(&self, common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {

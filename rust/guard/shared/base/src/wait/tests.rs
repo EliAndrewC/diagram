@@ -165,6 +165,40 @@ fn a_literal_process_pattern_is_bracketed_and_a_make_wait_scoped() {
     assert_eq!(scope_make_waits("ls", "o"), None);
 }
 
+// Catches the added quotes taking in what follows an unquoted pattern: `$(pgrep -f 1.87.0)` came back with its `)` quoted and no
+// longer parsed, and a redirect or an option quoted with the pattern changed what is searched for.
+// Asserts NO_POLLING.patterns_bracketed.
+#[test]
+fn an_unquoted_process_pattern_ends_at_its_word() {
+    for (cmd, fixed) in [
+        (
+            "for p in $(pgrep -f 1.87.0); do echo $p; done",
+            "for p in $(pgrep -f '[1].87.0'); do echo $p; done",
+        ),
+        ("(pgrep -f foo)", "(pgrep -f '[f]oo')"),
+        ("echo `pgrep -f foo`", "echo `pgrep -f '[f]oo'`"),
+        ("pgrep -f foo >/dev/null", "pgrep -f '[f]oo' >/dev/null"),
+        ("pgrep -f foo>/tmp/a", "pgrep -f '[f]oo'>/tmp/a"),
+        ("pgrep -f foo 2>/tmp/a", "pgrep -f '[f]oo' 2>/tmp/a"),
+        ("pgrep -f foo\necho up", "pgrep -f '[f]oo'\necho up"),
+        ("pgrep -f foo | wc -l", "pgrep -f '[f]oo' | wc -l"),
+        ("pkill -f foo -u agent", "pkill -f '[f]oo' -u agent"),
+        ("pgrep -f foo # why", "pgrep -f '[f]oo' # why"),
+        ("pgrep -f foo\\|bar | wc", "pgrep -f '[f]oo|bar' | wc"),
+        ("pgrep -f foo\\ bar; ls", "pgrep -f '[f]oo bar'; ls"),
+        (
+            "pgrep -f \"foo\\.a (b)\" >x",
+            "pgrep -f \"[f]oo\\.a (b)\" >x",
+        ),
+    ] {
+        assert_eq!(bracket_pattern(cmd).as_deref(), Some(fixed), "{cmd:?}");
+        assert_eq!(bracket_pattern(fixed), None, "{fixed:?}");
+    }
+    assert_eq!(bracket_pattern("pgrep -f 2>/dev/null"), None);
+    assert_eq!(bracket_pattern("pgrep -f $(cat p)"), None);
+    assert_eq!(self_matching("x=$(pgrep -f foo)"), ["foo"]);
+}
+
 // Asserts NO_POLLING.patterns_bracketed.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]

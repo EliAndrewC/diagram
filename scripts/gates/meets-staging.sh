@@ -5,9 +5,10 @@
 # compilation within a builder"). A conflict exits 3, the one exit that stops the make. `refuse` is make builder-checks'; `compile`, make
 # rust-test's and make crate-checks', lets a tree by that is resolving a conflict already, so that its resolution can be tested.
 # The answer is rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs'. No build is made or waited for, and whatever is not that answer - no
-# build there is, one older than the question, git failing, the time below past - is one line, exit 0.
+# build there is, one older than the question, git failing, the time below past - is one line, exit 0. Past its time, the line says what
+# the time went to: 101 asks of 2026-12-24 were given up with nothing said of why.
 set -uo pipefail
-LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for: a median of 1.3 at a load of 57 on 22 cores
+LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 gate="$here/l7r-gate.sh"
 
@@ -20,10 +21,19 @@ if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
   guard_log meets-staging escaped "$STAGING_CONFLICT_OK" staging-conflict-ok
   exit 0
 fi
-said=$(L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$gate" meets-staging "${1:-}" 2>&1)
+steps=$(mktemp "${TMPDIR:-/tmp}/l7r-meets.XXXXXX") || steps=/dev/null
+trap '[ "$steps" = /dev/null ] || rm -f "$steps"' EXIT
+began=${EPOCHREALTIME/,/.}
+said=$(L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$gate" meets-staging "${1:-}" 2>&1)
 rc=$?
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
+  124)
+    # each step's seconds, from its line to the next one's
+    went=$({ echo "$began starting the program"; cat "$steps"; echo "${EPOCHREALTIME/,/.} end"; } |
+      LC_ALL=C awk '{ at = $1; $1 = ""; if (NR > 1) printf "%s%s %.1f s", (NR > 2 ? "," : ""), step, at - was; was = at; step = $0 }')
+    echo "meets-staging: not asked whether this work conflicts with staging: no answer in $LIMIT s, the checks go on. The time went to:$went" >&2
+    ;;
   *) echo "meets-staging: not asked whether this work conflicts with staging (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
 esac
 exit 0

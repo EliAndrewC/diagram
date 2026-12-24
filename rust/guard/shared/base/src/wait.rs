@@ -71,9 +71,16 @@ pattern!(JOIN, r"&&|\|\|");
 pattern!(QUOTE_PUNCT, r"[|<>;&]");
 // A quoted pattern is read to its closing quote, a `|`, `;` or `&` in it included: otherwise `pkill -f 'paid|pay|fee'` would be no
 // process pattern here, and would go on to match its own shell, and any gate running beside it, and end both.
+// An unquoted one ends where the shell ends its words: at a `)`, a backtick, a redirect (its descriptor's number too), a line's end or
+// an option after it. Read past that, `$(pgrep -f foo)` was bracketed with its `)` inside the quotes, and no longer parsed. A
+// character behind a backslash is the word's own.
 pattern!(
     PROCMATCH,
-    r#"\b(pgrep|pkill)\b((?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*f[a-zA-Z]*)\s+(['"]?)((?<=['"])[^'"]+(?=\3)|[^'"|;&]+)\3"#
+    concat!(
+        r#"\b(pgrep|pkill)\b((?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*f[a-zA-Z]*)\s+(['"]?)((?<=['"])[^'"]+(?=\3)|"#,
+        r#"(?!\d+[<>])(?:\\[^'"\n]|[^\s\\'"|;&<>()`])+"#,
+        r#"(?:[ \t]+(?![-#]|\d+[<>])(?:\\[^'"\n]|[^\s\\'"|;&<>()`])+)*)\3"#
+    )
 );
 pattern!(
     MAKEWAIT,
@@ -344,6 +351,16 @@ pub fn background(tool_input: &Value) -> bool {
     }
 }
 
+// An unquoted word as the shell passes it on: each backslash dropped, the character behind it kept.
+fn unescaped(word: &str) -> String {
+    let mut out = String::new();
+    let mut chars = word.chars();
+    while let Some(c) = chars.next() {
+        out.extend(if c == '\\' { chars.next() } else { Some(c) });
+    }
+    out
+}
+
 // `cmd` with every literal process-match pattern bracketed, or None.
 // PROCESS: `NO_POLLING.patterns_bracketed`
 #[must_use]
@@ -360,15 +377,17 @@ pub fn bracket_pattern(cmd: &str) -> Option<String> {
         {
             continue;
         }
-        let quoted = Some(c.get(3).map_or("", |m| m.as_str()))
-            .filter(|q| !q.is_empty())
-            .unwrap_or("'");
+        let rest = &pat[first.len_utf8()..];
+        // the quotes added would keep a backslash the shell drops, so it is dropped here
+        let (quoted, rest) = match c.get(3).map_or("", |m| m.as_str()) {
+            "" => ("'", unescaped(rest)),
+            q => (q, rest.to_owned()),
+        };
         let whole = c.get(0).map_or(0..0, |m| m.range());
         let new = format!(
-            "{}{} {quoted}[{first}]{}{quoted}",
+            "{}{} {quoted}[{first}]{rest}{quoted}",
             c.get(1).map_or("", |m| m.as_str()),
-            c.get(2).map_or("", |m| m.as_str()),
-            &pat[first.len_utf8()..]
+            c.get(2).map_or("", |m| m.as_str())
         );
         out.replace_range(whole, &new);
     }

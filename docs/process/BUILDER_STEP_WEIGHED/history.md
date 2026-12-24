@@ -50,7 +50,10 @@
 - **Taken**: `make rust-test` and `make crate-checks` refuse as `make builder-checks` does, with the same escape; the
   entry above had rejected that. A tree that is resolving a conflict is told of the next one in one line and compiles, so that the
   resolution can be tested; `make builder-checks` refuses there as well. Only the paths both sides changed are read.
+- **Taken**: the same day, an ask not answered within its limit goes on, and its one line says what the time went to. The limit is not
+  raised.
 - **Rejected**: the one line in place of the refusal: 784 of the day's 785 runs of `make rust-test` cut their output or sent it to a file.
 - **Reopens**: what reopens the entry above.
 - **Measurements**: of 118 asks replayed against `staging`, 49 conflicted in code when they were asked; of the 69 that did not, 15 did within 10
-  minutes and 42 within 30.
+  minutes and 42 within 30. An ask that met a conflict in a plan took 2 s where the machine let it, and a median of 7 s at a load of 100 on
+  22 cores, where 2 of 19 passed the limit: a refusal there would have stopped sound work.

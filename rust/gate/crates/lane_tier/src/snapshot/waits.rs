@@ -1,6 +1,7 @@
 // A hand-in waits for its dependency's repair. A hand-in's `done` line names the commits its tree's base held that `origin/main`
-// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released). Those
-// commits are read, and not the tasks its task line names, because a hand-in can rest on a change its line never named. The hand-in
+// lacked (`built_on`, written by `make builder-done`; recorded then because the base ref goes when the tree is released), in the line
+// or in a file beside the pool's log (`lane_log::built`). Those commits are read, and not the tasks its task line names, because a
+// hand-in can rest on a change its line never named. The hand-in
 // waits where one of those commits, X, has been ejected from `staging` by a revert this snapshot holds, the base did not hold that
 // revert too, and no later hand-in of X's tasks (its repair, or work that supersedes it) is on `staging` up to the snapshot's tip, nor
 // the repair of a repair ejected in its turn (`later.rs`).
@@ -15,6 +16,8 @@
 // The dependent is held, never ejected with its dependency: its work stays on `staging` and needs no builder. The cost is that
 // `develop` waits on the repair for every hand-in after the cut too.
 //
+// - A dependent that is a `[blocking]` cure: the snapshot cut before it is red in what the cure mends, `develop`'s own red. `develop`
+//   is run before anything is charged with it (`red/bisect/beyond.rs`).
 // - A prefix between a dependent and the repair: once the repair is on `staging` the wait lifts, but a snapshot red for another
 //   change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair would charge the dependent
 //   with the dependency's absence. [`repaired`] names each such dependent and its repair; the bisection runs those prefixes with
@@ -31,6 +34,7 @@
 use std::path::Path;
 
 use l7r_gate_land_base::branches::{DEVELOP, STAGING};
+use l7r_lane::lane_log::built;
 use l7r_lane::lane_log::promotion::WAITS;
 use l7r_lane::lane_log::tail::Rows;
 use l7r_lane::lane_log::{mooted, names};
@@ -150,7 +154,8 @@ pub(super) fn repaired(
     lane: &[Value],
 ) -> Vec<Repair> {
     let logs = Logs::new(pool, lane);
-    let (built, ejected) = logs.built(chain);
+    let apart = built::rows(common);
+    let (built, ejected) = logs.built(&apart, chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut out: Vec<Repair> = unreverted::standing(common, chain, pool, lane)
         .into_iter()
@@ -192,18 +197,6 @@ pub(super) fn repaired(
     out
 }
 
-// The commits the `done` line of the hand-in `change` names its base held (`built_on`).
-#[must_use]
-pub fn built_on<'a>(pool: &'a Rows, change: &str) -> Vec<&'a str> {
-    let hand_in = |l: &Value| {
-        l["event"] == "done"
-            && l["handed_in"] == true
-            && l["commit"].as_str().is_some_and(|c| names(change, c))
-    };
-    let row = pool.iter().position(hand_in);
-    row.map(|i| pool.built_on(i)).unwrap_or_default()
-}
-
 // The waits of the chain `develop`..`at`: each unreverted red change whose repair it lacks (`unreverted.rs`), waiting on itself,
 // then each dependent of an ejected change, in the chain's order.
 pub(super) fn all(
@@ -215,7 +208,8 @@ pub(super) fn all(
     lane: &[Value],
 ) -> Vec<Wait> {
     let logs = Logs::new(pool, lane);
-    let (built, ejected) = logs.built(chain);
+    let apart = built::rows(common);
+    let (built, ejected) = logs.built(&apart, chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut found: Vec<Wait> = unreverted::standing(common, chain, pool, lane)
         .into_iter()

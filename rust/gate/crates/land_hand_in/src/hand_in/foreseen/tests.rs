@@ -12,7 +12,7 @@ use super::super::super::tests::has;
 use super::super::super::unfinished::unstartable;
 use super::super::tests::{commit, handed_out, holds, landed, pool, SCRATCH};
 use super::super::Named;
-use super::{cli, cli_at, CONFLICT};
+use super::{cli, cli_at, Steps, CONFLICT};
 
 const STAGING: &str = "refs/heads/staging";
 const CODE: &str = "rust/lib.rs";
@@ -22,7 +22,12 @@ const PAGE: &str = "docs/generated/make-targets.html";
 const REFS: &str = "docs/process/FLOW_RULE/refs.json";
 
 fn ask(tree: &Path, form: &str) -> Reply {
-    cli_at(&[form.to_owned()], tree, &|_| Ok(Base::Staged))
+    cli_at(
+        &[form.to_owned()],
+        tree,
+        &|_| Ok(Base::Staged),
+        &Steps::default(),
+    )
 }
 
 // `staging` moved to a commit of `files` in the checkout.
@@ -195,6 +200,38 @@ fn an_uncommitted_new_file_counts_and_the_tree_is_left_as_it_was() {
     assert_eq!(trees.lines().count(), 2, "{trees}");
 }
 
+// An ask past its time is ended by its script, which says from this file what the time went to.
+#[test]
+fn each_step_is_written_as_it_begins() {
+    let (dir, root, tree) = pool("foreseen-steps");
+    on_staging(&root, "theirs", &[(CODE, "fn theirs() {}\n")]);
+    put(&tree, CODE, "fn mine() {}\n");
+    let at = dir.join("steps");
+    std::fs::write(&at, "").unwrap();
+    let steps = Steps(Some(at.clone()));
+    let words = ["compile".to_owned()];
+    let said = cli_at(&words, &tree, &|_| Ok(Base::Staged), &steps);
+    assert_eq!(said.code, CONFLICT);
+    let text = std::fs::read_to_string(&at).unwrap();
+    let rows: Vec<(f64, &str)> = text
+        .lines()
+        .map(|l| l.split_once(' ').unwrap())
+        .map(|(at, step)| (at.parse().unwrap(), step))
+        .collect();
+    assert!(rows.is_sorted_by_key(|r| r.0), "{text}");
+    let named: Vec<&str> = rows.iter().map(|r| r.1).collect();
+    assert_eq!(
+        named,
+        [
+            "the tree's hold and base",
+            "what the work and staging each changed",
+            "the work written as a commit",
+            "the merge and the rules of its conflicts",
+            "the pool's log and the tasks' refs",
+        ]
+    );
+}
+
 // Only what both sides changed is read: a file the work moved is found under its new name, and one left unmerged beside the question
 // hides no conflict.
 #[test]
@@ -272,7 +309,12 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
     silent(&ask(&root, "refuse"));
     // a hand-in that goes elsewhere, and a build half, whose commit stays off staging
     let words = ["refuse".to_owned()];
-    silent(&cli_at(&words, &tree, &|_| Ok(Base::Origin)));
+    silent(&cli_at(
+        &words,
+        &tree,
+        &|_| Ok(Base::Origin),
+        &Steps::default(),
+    ));
     silent(&cli(&words, &tree));
     let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": "build-half"});
     put(&root, ".git/builder-pool.log", &format!("{brief}\n"));

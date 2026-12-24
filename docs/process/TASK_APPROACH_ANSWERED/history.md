@@ -97,3 +97,31 @@
 - **Measurements**: what was owed and what was written.
   - `2026-12-24T20-41-49Z`: 318 owings ever, 165 of them by red gates, the last on 2026-11-29; 198 part B headings and 5,544 Approach headings in
     `specs/`; one owing withdrawn.
+
+## 2026-12-24: the questions of map work are this decision's (526 T78)
+
+- **Weighed**: whose rule it is that map work answers `docs/process/map-work-checklist.md`, a list 503 T44 wrote and no rule named:
+  this decision, `PLAN_LINTED_BEFORE_REVIEW`, `MAP_RULE_KEPT_BY_ITS_PLACER`, or an ident of its own.
+- **Taken**: `map_work_questioned`, here. The placement checklist's first question is a yes: the same rule, an approach answered in the
+  plan, for the same reason, that no check can judge it.
+- **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`: it holds what a script can find, and no script asks these. It keeps question 16 alone.
+- **Rejected**: `MAP_RULE_KEPT_BY_ITS_PLACER`: its rule is one of those asked (question 3), not the asking.
+- **Rejected**: an ident of its own: one that stands fits.
+- **Reopens**: a map task lands with a question of its occasion unanswered, and the fault it asks about is found after.
+
+## 2026-12-24: a property of the engine is traced before it is built on (526 T92)
+
+- **Weighed**: whose rule it is that a session asks whether anyone decided a property before building on it. The passage stood in the
+  engine guidance under no rule. It came of the reed marsh drawn from one edge of the canvas to the other, a width nobody had decided
+  (commit 302b3e9864, 2026-08-13): a routing rule, four connectors routed again and a claim made to the GM were built on it, and two of
+  the four went back the same day.
+- **Taken**: `property_traced`, here. The placement checklist's first question is a yes: the same rule, that a constraint's source is
+  found and not remembered, asked of what the work stands on as well as of what it is judged by.
+- **Taken**: the extent taken from the canvas is its sign and no rule apart: such an extent is one nobody decided.
+- **Rejected**: `MAP_RULE_KEPT_BY_ITS_PLACER`: it says which code keeps a rule, not whether the rule was ever decided.
+- **Rejected**: `RESEARCH_CLAIMS_CHECKED`: it asks a claim of the code for each decision, not whether work standing on the
+  code asked where a property came from.
+- **Rejected**: `MAPS_FOLLOW_RESEARCH_UNASKED`: it says what is done once the research has answered.
+- **Rejected**: a question of its own in `docs/process/map-work-checklist.md`: item 3 of the approach checklist asks it already of
+  every constraint.
+- **Reopens**: work is undone because the property it was built on turns out to be one nobody decided.

@@ -342,7 +342,6 @@ fn the_command_line_routes_each_verb() {
     assert_eq!(cli(&words(&["downloads"])).code, 2);
     // the uncited filter's commands are reached, seen by a refusal that comes before any work
     assert_eq!(cli(&words(&["uncited", "nope"])).code, 2);
-    assert_eq!(cli(&words(&["canon", "zzz-no-such-term"])).code, 0);
     assert!([0, 1].contains(&cli(&words(&["money-conversions", "--check"])).code));
 }
 

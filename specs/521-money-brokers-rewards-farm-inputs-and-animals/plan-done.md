@@ -89,3 +89,48 @@
 **Decided by a measurement?** no
 
 <!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-24 -->
+### T01 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1, D2, D6 to D8; FR-001, FR-003 to FR-011, FR-012.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D8 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** `briefs/launch.md` filled in, then queue A, at once in its page tree, whatever the others do: P1 (the search), S1, its continuations, C1.
+6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; every write session within FR-004's bounds; each question names its empty periods, places, grades and kinds; every sum has its day wage beside it, or the nearest named, acceptance scenario 2's one exception. Each fee says what it bought and who paid it; each share says of what.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task writes the figures the issues ask for.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-24 -->
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1, D3, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-013.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D8 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After T02 and T07, whatever the other issues' tasks do.
+6. **The exits.** Green: the reply posted on #63. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001 for #63: every part and figure with a fragment file, a verdict and what is still open; a verdict for each thing the issue names, a reward by crime, a ransom by class and a household's share of the watch among them; the periods, places, grades and kinds found and empty.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task answers the issue.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

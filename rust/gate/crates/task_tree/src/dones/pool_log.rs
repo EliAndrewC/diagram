@@ -1,6 +1,8 @@
 // The pool's log as a hand-in reads it: the tree a done commit was made in, and what the lines since a tree's take say of its hold
 // - its briefs, the entry and kind they name, and the done commits its handout built on.
 
+use std::fs::File;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -27,23 +29,71 @@ fn since_taken(p: &Pool, tree: &Path, event: &str) -> Vec<Value> {
 
 // [`since_taken`], but where `past_grown`, a take that a repair's grow wrote (`"grown": true`, `builder_tree/grow.rs`) starts no
 // new hold: a grow keeps the hold it extends.
+//
+// The log is read from its end, only as far back as the hold's start: it grows by megabytes a day, and one ask reads it several times.
 fn since(p: &Pool, tree: &Path, event: &str, past_grown: bool) -> Vec<Value> {
-    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
-    let ours: Vec<Value> = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|e| e["tree"].as_str() == Some(&*tree.to_string_lossy()))
-        .collect();
-    let held = |e: &&Value| {
+    let Ok(mut log) = File::open(p.common.join("builder-pool.log")) else {
+        return Vec::new();
+    };
+    let tree = tree.to_string_lossy();
+    // a line that names the tree holds its path as it stands, but one another writer may have escaped is parsed to be told
+    let plain = tree.is_ascii() && !tree.contains(['"', '\\']);
+    let of_tree = |l: &&str| !plain || l.contains(&*tree);
+    let held = |e: &Value| {
         matches!(e["event"].as_str(), Some("take" | "make" | "adopt"))
             && !(past_grown && e["grown"] == true)
     };
-    let from = ours.iter().rposition(|e| held(&e)).unwrap_or(0);
-    ours[from..]
-        .iter()
-        .filter(|e| e["event"] == event)
-        .cloned()
-        .collect()
+    let mut at = log.metadata().map_or(0, |m| m.len());
+    // the end of a line whose beginning stands in the piece before
+    let mut rest = Vec::new();
+    let mut ours = Vec::new();
+    while at > 0 {
+        let from = at.saturating_sub(PIECE);
+        let Some(mut bytes) = piece(&mut log, from, at) else {
+            return Vec::new();
+        };
+        bytes.append(&mut rest);
+        let whole = match bytes.iter().position(|b| *b == b'\n') {
+            _ if from == 0 => 0,
+            Some(n) => n + 1,
+            None => bytes.len(),
+        };
+        let text = String::from_utf8_lossy(&bytes[whole..]);
+        for line in text.lines().rev().filter(of_tree) {
+            let Ok(e) = serde_json::from_str::<Value>(line) else {
+                continue;
+            };
+            if e["tree"].as_str() != Some(&*tree) {
+                continue;
+            }
+            let began = held(&e);
+            if e["event"] == event {
+                ours.push(e);
+            }
+            if began {
+                ours.reverse();
+                return ours;
+            }
+        }
+        bytes.truncate(whole);
+        rest = bytes;
+        at = from;
+    }
+    ours.reverse();
+    ours
+}
+
+// How much of the log is read at a time, from its end back. Of nine holds of 2026-12-24 five began within the first and the farthest
+// 4.4 MB back, in a log of 40.
+// PROCESS: NONE
+const PIECE: u64 = 1 << 20;
+
+// The bytes of `log` from `from` up to `to`, none where they cannot be read.
+fn piece(log: &mut File, from: u64, to: u64) -> Option<Vec<u8>> {
+    let mut bytes = Vec::new();
+    log.seek(SeekFrom::Start(from)).ok()?;
+    log.take(to - from).read_to_end(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 // The `event` lines the pool's log holds for `tree` and `holder` since the tree was last taken, made or adopted, oldest first.

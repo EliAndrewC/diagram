@@ -1,7 +1,6 @@
 // The stamp's rules on fixture repositories.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::{
     answer, area_files, area_named, cli, coverage_sources, exclusions, hash_files, in_raw_area,
@@ -20,15 +19,10 @@ fn common(at: &Path) -> PathBuf {
     crate::layout_world::common(at)
 }
 
-fn git(dir: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
+fn git(dir: &Path, args: &[&str]) -> String {
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+    said.out
 }
 
 fn put(dir: &Path, rel: &str, text: &str) {
@@ -231,7 +225,7 @@ fn a_batch_touching_only_rust_gate_runs_hooks_test() {
     put(&dir, "rust/gate/crates/land_run/src/lib.rs", "fn l() {}\n");
     commit(&dir);
     assert_eq!(call(&dir, &["--write", "hooks"]).code, 0);
-    git(&dir, &["tag", "base"]);
+    git(&dir, &["update-ref", "refs/tags/base", "HEAD"]);
     put(
         &dir,
         "rust/gate/crates/land_run/src/lib.rs",
@@ -291,7 +285,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
     }
     commit(&dir);
     assert_eq!(call(&dir, &["--write", "hooks"]).code, 0);
-    git(&dir, &["tag", "green"]);
+    git(&dir, &["update-ref", "refs/tags/green", "HEAD"]);
     let fresh = |dir: &Path| call(dir, &["--fresh", "hooks"]).code;
     for rel in outside {
         put(&dir, rel, "fn f() { let _ = 9; }\n");
@@ -306,8 +300,9 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         let changed = fresh(&dir);
         assert_eq!(changed, 1, "{rel} is a hook path");
         put(&dir, rel, "fn f() {}\n");
-        assert_eq!(fresh(&dir), 0, "{rel} restored");
     }
+    // each stood changed alone: with all of them put back, the stamp holds
+    assert_eq!(fresh(&dir), 0, "the hook paths restored");
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.one_hooks_stamp.
@@ -320,21 +315,8 @@ fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     put(&one, "scripts/a.sh", "echo\n");
     commit(&one);
     let two = crate::layout_world::tree(&one, "b1");
-    let at = Command::new("git")
-        .arg("-C")
-        .arg(&*one)
-        .args(["rev-parse", "HEAD"])
-        .output()
-        .unwrap();
-    git(
-        &two,
-        &[
-            "checkout",
-            "-q",
-            "--detach",
-            String::from_utf8_lossy(&at.stdout).trim(),
-        ],
-    );
+    let at = git(&one, &["rev-parse", "HEAD"]);
+    git(&two, &["checkout", "-q", "--detach", at.trim()]);
     let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
     assert_eq!(key(&one), key(&two));
     put(&two, "scripts/a.sh", "echo 2\n");

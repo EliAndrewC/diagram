@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put, scratch};
 use serde_json::json;
 
 use super::work_budget_view::lines;
@@ -239,36 +239,17 @@ fn the_single_answers_come_first_in_mains_order() {
     assert_eq!(run(&dir, &["--nonsense"]).code, 2);
 }
 
-// A copy of `from`, file for file.
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for e in std::fs::read_dir(from).unwrap().flatten() {
-        let (src, dst) = (e.path(), to.join(e.file_name()));
-        if e.file_type().unwrap().is_dir() {
-            copy_tree(&src, &dst);
-        } else {
-            std::fs::copy(&src, &dst).unwrap();
-        }
-    }
-}
-
-// A session clone beside the tree, its event log `hours` old: a copy of one built with git outside `.clones/`.
+// A session clone beside the tree, held in memory with its files on disk, its event log `hours` old.
 fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
-    let built = dir.join("clone-template");
-    if !built.join(".git/HEAD").is_file() {
-        std::fs::create_dir_all(&built).unwrap();
-        git(&built, &["init", "-q", "-b", "main"]);
-        let config = built.join(".git/config");
-        let mut text = std::fs::read_to_string(&config).unwrap();
-        text.push_str("[user]\n\temail = t@t\n\tname = t\n");
-        std::fs::write(&config, text).unwrap();
-        tree(&built);
-        put(&built, "specs/4-done/tasks.md", "- [x] T1\n");
-        commit(&built, "x", "x\n");
-        git(&built, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    }
     let c = dir.join(".clones").join(name);
-    copy_tree(&built, &c);
+    std::fs::create_dir_all(&c).unwrap();
+    l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    git(&c, &["config", "user.email", "t@t"]);
+    git(&c, &["config", "user.name", "t"]);
+    tree(&c);
+    put(&c, "specs/4-done/tasks.md", "- [x] T1\n");
+    commit(&c, "x", "x\n");
+    git(&c, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&c, ".git/l7r-events/f.jsonl", "{}\n");
     let when = SystemTime::now() - Duration::from_secs(hours * 3600);
     std::fs::File::options()
@@ -551,4 +532,32 @@ fn the_check_names_a_moved_feature_where_it_stands() {
         "{}",
         r.stderr
     );
+}
+
+// The check refuses what stands in the wrong folder for its state, whoever touched it, and gives the command that moves it; that command
+// moves it and leaves what stands in both folders to its reader.
+#[test]
+fn the_check_names_what_stands_in_the_wrong_folder_and_settle_moves_it() {
+    let dir = repo("todo-astray");
+    let root = dir.to_string_lossy().into_owned();
+    let at = |folder: &str| format!("specs/{folder}/features/8-y/tasks.md");
+    commit(&dir, &at("open"), "- [x] T1\n");
+    let r = run(&dir, &["--root", &root, "--check"]);
+    assert_eq!(
+        (r.code, r.stderr.as_str()),
+        (1, "open-features: 1 in the wrong folder for the state:\n  specs/open/features/8-y  (closed: every task ticked)\nMove them: make open-features SETTLE=1 (it stages the moves; they go in with your commit).\n")
+    );
+    let r = run(&dir, &["--root", &root, "--settle"]);
+    assert_eq!(
+        (r.code, r.stdout.as_str()),
+        (0, "open-features: specs/open/features/8-y moved to specs/closed/features/ (closed: every task ticked)\n")
+    );
+    assert!(dir.join(at("closed")).is_file());
+    assert_eq!(run(&dir, &["--root", &root, "--check"]).code, 0);
+    let r = run(&dir, &["--root", &root, "--settle"]);
+    assert!(r.stdout.ends_with("stands in the folder of its state\n"));
+    put(&dir, &at("open"), "- [ ] T1\n");
+    let r = run(&dir, &["--root", &root, "--settle"]);
+    assert_eq!((r.code, r.stdout.as_str()), (1, ""));
+    assert!(r.stderr.starts_with("open-features: 2 in both the open and the closed folder:\n  specs/closed/features/8-y  (in both folders)\n"), "{}", r.stderr);
 }

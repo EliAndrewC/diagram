@@ -53,7 +53,7 @@ rm -rf "$stage"
 
 . "$root/scripts/hooks/lib/build-slot.sh"
 build_slot_cargo "$cargo"
-HOME=$real build_slot_take "callgrind $short (pid $$): cargo build --profile tool -p l7r_gate" "" "$root" l7r-gate
+BUILD_SLOT_TARGET=$target/tool HOME=$real build_slot_take "callgrind $short (pid $$): cargo build --profile tool -p l7r_gate" "" "$root" l7r-gate
 echo "make callgrind: building l7r-gate at $short into $target" >&2
 t0=$(date +%s)
 ( cd "$src" && env CARGO_TARGET_DIR="$target" ${JOBS:+CARGO_BUILD_JOBS="$JOBS"} "$cargo" build --profile tool --quiet \

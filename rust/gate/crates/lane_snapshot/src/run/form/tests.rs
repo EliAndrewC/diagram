@@ -22,7 +22,7 @@ fn picked(b: &Bare, on_main: &[&str]) -> (String, Option<(String, String)>) {
         batches: &batches,
     };
     let pool = log::pool(&b.common);
-    let c = pick(&w, &pool);
+    let c = pick(&w, (&pool, &built::rows(&b.common)));
     let first = |h: &HandIn| h.commit[..1].to_owned();
     (
         c.batch.iter().map(|h| first(h)).collect(),
@@ -115,7 +115,12 @@ fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_o
     let newer = hand_in("461", &["T01"], "c");
     let all = [x.clone(), y, newer];
     let ran = |remaining: &[String], pool: &[Value]| {
-        let got = kept(ID, remaining, &all, &pool.to_vec().into())?;
+        let got = kept(
+            ID,
+            remaining,
+            &all,
+            (&pool.to_vec().into(), &Rows::default()),
+        )?;
         Ok(got
             .iter()
             .map(|h| h.commit[..1].to_owned())

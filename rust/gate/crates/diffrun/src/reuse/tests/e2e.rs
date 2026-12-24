@@ -1,6 +1,8 @@
 // A reset world is a fresh one: after a case that writes, deletes, adds untracked and ignored files, changes modes, the index and `.git`,
 // commits and stashes, the reset world holds every path a fresh world holds, each with its bytes and mode, the same index, HEAD, refs,
 // stash and `git status`; and a world is made anew when the repository moved or a reset step fails.
+// On the real git: what git itself leaves in a world's files, index and git directory is the thing tested, and no description of git can
+// show that a reset puts it back.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt as _;
@@ -9,7 +11,7 @@ use std::time::Duration;
 
 use l7r_base::tempdir::TempDir;
 
-use super::{beside, ready, release, Held};
+use super::super::{beside, ready, release, Held};
 use crate::cases::Checkout;
 
 fn git(dir: &Path, args: &[&str]) -> String {
@@ -196,7 +198,7 @@ fn a_reset_world_is_a_fresh_one_after_a_case_that_writes_deletes_and_adds() {
 }
 
 #[test]
-fn a_world_made_from_a_tree_whose_git_is_a_file_resets_to_a_fresh_one() {
+fn a_world_of_a_tree_whose_git_is_a_file_resets_to_a_fresh_one_after_modes_and_kinds_change() {
     // this project's own trees are worktrees, whose `.git` is a file. The world is a clone of one, so its own `.git` - the one the reset
     // copies and restores - is a directory all the same
     let (mut w, _) = World::new("WORKTREE");
@@ -207,7 +209,12 @@ fn a_world_made_from_a_tree_whose_git_is_a_file_resets_to_a_fresh_one() {
     std::fs::write(tree.join("top.txt"), "from the tree\n").unwrap();
     w.co.repo = "tree".to_owned();
     let (reused, fresh) =
-        w.reset_and_fresh("printf 'TOP\\n' > top.txt; rm b.txt; printf u > u.txt");
+        // the modes and the kinds in the same world, since a world of their own would show no more and cost as much again
+        w.reset_and_fresh(
+            "printf 'TOP\\n' > top.txt; rm b.txt; printf u > u.txt
+             chmod 600 m.txt; chmod 700 a; chmod +x p.txt; chmod -x run.sh
+             rm link; printf 'not a link' > link; rm -r d; printf 'now a file' > d; git init -q nested",
+        );
     assert_eq!(reused, fresh);
     assert!(fresh
         .iter()
@@ -215,16 +222,6 @@ fn a_world_made_from_a_tree_whose_git_is_a_file_resets_to_a_fresh_one() {
     assert!(fresh
         .iter()
         .any(|l| l.starts_with("c/.git ") && l.contains(" dir")));
-}
-
-#[test]
-fn a_reset_world_is_a_fresh_one_after_a_case_that_changes_modes_and_kinds() {
-    let (w, _) = World::new("");
-    let (reused, fresh) = w.reset_and_fresh(
-        "chmod 600 m.txt; chmod 700 a; chmod +x p.txt; chmod -x run.sh
-         rm link; printf 'not a link' > link; rm -r d; printf 'now a file' > d; git init -q nested",
-    );
-    assert_eq!(reused, fresh);
 }
 
 #[test]

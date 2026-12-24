@@ -146,10 +146,23 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("--idle-check") => {
             let input = serde_json::from_str(stdin).unwrap_or_default();
             // its block is kept in a suite's corpus under the guard it speaks for, as a hook's answer is
-            guards::set_down_hooks::idle_check_with(&input, &guards::finished_run_hooks::idle_procs()).map_or_else(
+            let lapsed = std::cell::Cell::new(false);
+            // the message to the GM is read first, within the check's wait (`escalation_hooks/lapse.rs`)
+            let lapse = |stop: &serde_json::Value| {
+                let said = guards::escalation_hooks::lapse::unmended(stop)?;
+                lapsed.set(true);
+                Some(said)
+            };
+            let procs = guards::finished_run_hooks::idle_procs();
+            guards::set_down_hooks::idle_check_after(&input, &procs, &lapse).map_or_else(
                 || say(String::new(), 0),
                 |t| {
-                    protocol::keep_said(guards::set_down_hooks::GUARD.name, "Stop", &Answer::Refuse(t.clone()));
+                    // a lapse is told, with no call or turn refused
+                    if lapsed.get() {
+                        protocol::keep_said(guards::escalation_hooks::GUARD.name, "Stop", &Answer::Notice(t.clone()));
+                    } else {
+                        protocol::keep_said(guards::set_down_hooks::GUARD.name, "Stop", &Answer::Refuse(t.clone()));
+                    }
                     say(t, 2)
                 },
             )
@@ -287,6 +300,34 @@ mod tests {
         l7r_base::env::unset("SET_DOWN_ROOT");
         l7r_base::env::unset("L7R_GUARD_TREE");
         assert_eq!(said.code, 2, "{}", said.stderr);
+    }
+
+    // A lapse admitted to the GM is said by the same entry, before the idle check's wait, and kept under escalation-hooks.
+    #[test]
+    fn the_idle_check_says_a_lapse_first() {
+        let d = l7r_base::tempdir::TempDir::new("cli-lapse");
+        std::fs::create_dir_all(d.join(".git")).unwrap();
+        let gm = serde_json::json!({"type": "user", "origin": {"kind": "human"}, "message": {"content": "How is it going?"}});
+        std::fs::write(d.join("tr.jsonl"), format!("{gm}\n")).unwrap();
+        l7r_base::testkit::program("claude", |_, args| {
+            let first = args.last().is_some_and(|s| s.contains("\"problems\""));
+            let answer = if first {
+                r#"{"problems":[{"sentence":"That was too slow on my part.","answer":"none"}]}"#
+            } else {
+                r#"{"fault":"slow","whose":"session","dealt":"none","verdict":"HOLD"}"#
+            };
+            l7r_base::testkit::says(0, &serde_json::json!({ "result": answer }).to_string())
+        });
+        let stop = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "session_id": "s1", "cwd": d.path(), "last_assistant_message": "It waited 20 minutes. That was too slow on my part."});
+        l7r_base::env::set("SET_DOWN_ROOT", d.path());
+        l7r_base::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+        let said = cli(&args(&["--idle-check"]), &stop.to_string(), &[]);
+        l7r_base::env::unset("L7R_MESSAGE_CORPUS");
+        l7r_base::env::unset("SET_DOWN_ROOT");
+        assert_eq!(said.code, 2, "{}", said.stderr);
+        assert!(said.stderr.contains("  That was too slow on my part.\n"));
+        let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
+        assert!(kept.contains(r#""guard":"escalation-hooks""#), "{kept}");
     }
 
     // The watchdog's start and its guard are asked by name and run for no session but the coordinator's: an input of none, exit 0.

@@ -336,7 +336,10 @@ fn originals_of<'a>(files: &'a Keyed<String>, stem: &str) -> &'a str {
 // second on one core.
 fn warm(files: &Keyed<String>) {
     let entries: Vec<(&String, &String)> = files.iter().collect();
-    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    // no more threads than there are pages: one started for nothing costs more than a small record's whole parse
+    let cores = std::thread::available_parallelism()
+        .map_or(1, std::num::NonZero::get)
+        .min(entries.len());
     std::thread::scope(|s| {
         for k in 0..cores {
             let entries = &entries;
@@ -461,7 +464,12 @@ impl Index {
     // Adds the question files `names`, each a bare file name. Each is read by `text` when its turn comes and let go again, so that
     // only marks are held of the whole base: bundles made at once, each holding the base's words, took some 200 MB apiece.
     pub fn read(&mut self, names: &[String], text: &(dyn Fn(&str) -> String + Sync)) {
+        // a test's repositories in memory are its thread's own, and `text` asks them of git
+        #[cfg(any(test, feature = "testkit"))]
+        let share = l7r_base::testkit::git::sharing();
         let read_part = |k: usize| {
+            #[cfg(any(test, feature = "testkit"))]
+            share();
             let mut found = Vec::new();
             for name in names.iter().skip(k).step_by(READERS) {
                 if name.ends_with(".originals.html") || question_file(name).is_none() {

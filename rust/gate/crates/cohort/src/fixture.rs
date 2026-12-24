@@ -1,74 +1,32 @@
-// The repositories the crate's tests build, each history written by one `git fast-import`.
-
-use std::fmt::Write as _;
-use std::io::Write as _;
-use std::process::{Command, Stdio};
+// The repositories the crate's tests build, held in memory (`l7r_base::testkit::git`), their files on disk.
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, scratch};
+use l7r_base::testkit::git::{dated, run};
+use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
-// A repository whose history is `commits` on `main`, each a commit of its files, with `origin/main` at the commit of index
-// `main_at` and the work tree and index at `main`. Answers each commit's id, oldest first.
-//
-// Git's `fast-import` writes the whole history in one process, and the part of `.git` that git reads (`HEAD`, `objects/`, `refs/`
-// and a config naming the committer) is written here. A git process costs about 5 ms, so the dozen that `git init` and a commit at
-// a time would start take most of the tenth of a second a test may last.
+// A repository whose history is `commits` on `main`, each a commit of its files a second after the last, with `origin/main` at the
+// commit of index `main_at` and the work tree and index at `main`. Answers each commit's id, oldest first.
 pub fn built(tag: &str, commits: &[&[(&str, &str)]], main_at: usize) -> (TempDir, Vec<String>) {
     let root = scratch(tag);
-    for dir in [".git/objects", ".git/refs/heads", ".git/refs/tags"] {
-        std::fs::create_dir_all(root.join(dir)).unwrap();
-    }
-    std::fs::write(root.join(".git/HEAD"), "ref: refs/heads/main\n").unwrap();
-    std::fs::write(
-        root.join(".git/config"),
-        "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[user]\n\temail = t@t\n\tname = t\n",
-    )
-    .unwrap();
-    let mut stream = String::new();
-    for (n, files) in commits.iter().enumerate() {
-        let _ = write!(
-            stream,
-            "commit refs/heads/main\nmark :{}\ncommitter t <t@t> {} +0000\ndata 1\nc\n",
-            n + 1,
-            1_763_000_000 + n
-        );
+    run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    let committed = |(when, files): (u64, &&[(&str, &str)])| {
         for (path, body) in *files {
-            let _ = write!(
-                stream,
-                "M 100644 inline {path}\ndata {}\n{body}\n",
-                body.len()
-            );
+            put(&root, path, body);
         }
-    }
-    let _ = write!(
-        stream,
-        "reset refs/remotes/origin/main\nfrom :{}\n\n",
-        main_at + 1
+        git(&root, &["add", "-A"]);
+        dated(Some(when), || {
+            git(&root, &["commit", "-qm", "c", "--allow-empty"])
+        });
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let ids: Vec<String> = (1_763_000_000..).zip(commits).map(committed).collect();
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/main", &ids[main_at]],
     );
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["fast-import", "--quiet", "--export-marks=.git/marks"])
-        .stdin(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(stream.as_bytes())
-        .unwrap();
-    assert!(child.wait().unwrap().success());
-    git(&root, &["reset", "-q", "--hard"]);
-    // `:<mark> <id>` a line, in mark order
-    let mut marks: Vec<(usize, String)> = std::fs::read_to_string(root.join(".git/marks"))
-        .unwrap()
-        .lines()
-        .filter_map(|l| l.strip_prefix(':')?.split_once(' '))
-        .map(|(m, id)| (m.parse().unwrap(), id.to_owned()))
-        .collect();
-    marks.sort();
-    (root, marks.into_iter().map(|(_, id)| id).collect())
+    (root, ids)
 }
 
 // A commit's id as `git rev-parse --short` gives it in a repository this small: its first seven characters.

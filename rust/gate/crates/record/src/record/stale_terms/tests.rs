@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+use l7r_gate_core::record::testkit;
+
 use super::{
     all_found, cli, criteria_left_behind, dirs_cli, read_dir, render, stale_candidates, tokens,
     watched_lines, Candidate, Files,
@@ -179,31 +181,11 @@ fn a_directory_is_read_as_text_alone() {
 
 fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    for args in [
-        &["init", "-q"][..],
-        &["config", "user.email", "t@t"],
-        &["config", "user.name", "t"],
-    ] {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    }
+    testkit::git_held(&root);
     write(&root, "specs/449-x/spec.md", OLD.as_bytes());
     write(&root, "specs/449-x/plan.md", b"keep `tier` on Sonnet\n");
     write(&root, "specs/449-x/raw.dat", &[0xff]);
-    for args in [&["add", "-A"][..], &["commit", "-qm", "a"]] {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    }
+    testkit::commit(&root, "a");
     write(&root, "specs/449-x/spec.md", NEW.as_bytes());
     root
 }
@@ -476,13 +458,7 @@ fn a_word_re_wrapped_onto_the_next_line_is_no_old_value_and_the_real_catches_sta
 fn a_linked_worktree_reads_the_clones_snapshot() {
     let root = clone("stale-linked");
     let wt = root.join("linked");
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["worktree", "add", "-q", "--detach", "linked"])
-        .status()
-        .unwrap()
-        .success());
+    testkit::git(&root, &["worktree", "add", "-q", "--detach", "linked"]);
     write(
         &root,
         ".git/review-round/449-x/snapshot/spec.md",

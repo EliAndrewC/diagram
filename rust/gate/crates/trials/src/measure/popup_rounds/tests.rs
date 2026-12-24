@@ -79,13 +79,8 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
         ][..],
         &["worktree", "add", "-q", "--detach", &to][..],
     ] {
-        let done = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&*root)
-            .args(args)
-            .status()
-            .unwrap();
-        assert!(done.success());
+        let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+        assert!(said.ok(), "{args:?}: {}", said.err);
     }
     std::fs::write(
         root.join(".git/checks-open.json"),

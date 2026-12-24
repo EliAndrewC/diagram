@@ -8,30 +8,52 @@ use serde_json::json;
 
 #[cfg(test)]
 use super::*;
-use crate::record::testkit::{put, record};
+use crate::record::testkit::{self, put, record};
 
 // The testkit's record with what the modal bundles read besides: the style guide, the variant index, the knob registry and the
 // choices table.
 pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = record(tag);
-    put(&root, "research/STYLE.md", "# Style\n");
+    read_besides(&root);
+    root
+}
+
+// The day a bundle made in a repository of [`held`] is told it is.
+const TODAY: &str = "2026-12-24";
+
+// [`scratch`], its repository held in memory and the day given ([`TODAY`]): no process is started for either.
+pub fn held(tag: &str) -> l7r_base::tempdir::TempDir {
+    crate::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+        let day = cmd.get_program() == "date" && cmd.get_args().eq(["+%F"]);
+        day.then(|| std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout: format!("{TODAY}\n").into_bytes(),
+            stderr: Vec::new(),
+        })
+    })));
+    let root = testkit::held(tag);
+    read_besides(&root);
+    root
+}
+
+fn read_besides(root: &Path) {
+    put(root, "research/STYLE.md", "# Style\n");
     put(
-        &root,
+        root,
         "docs/guidance/research/source-tags.md",
         "- `kind=primary` - **Primary**\n",
     );
     put(
-        &root,
+        root,
         "research/assets/glossary-variants.txt",
         "wells\twell\n",
     );
-    put(&root, "l7r/diagram/knobs.json", "{\"knobs\": {\"winter_crop\": {\"forms\": [\"none\", \"wheat\"], \"default\": \"none\", \"typing_rule\": \"def rule():\\n    pass\\n\"}, \"empty\": {}}}\n");
+    put(root, "l7r/diagram/knobs.json", "{\"knobs\": {\"winter_crop\": {\"forms\": [\"none\", \"wheat\"], \"default\": \"none\", \"typing_rule\": \"def rule():\\n    pass\\n\"}, \"empty\": {}}}\n");
     put(
-        &root,
+        root,
         "l7r/diagram/interactive/assets/choices.json",
         "{\"choices\": []}\n",
     );
-    root
 }
 
 // Writes `value` as the check state of `root`, `checks-open.json` in its git directory.

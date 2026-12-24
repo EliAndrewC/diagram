@@ -2,11 +2,11 @@
 // alone, it is not charged with it, and the search goes on to the change the red is of.
 
 use super::direct::BLOCKING;
-use super::waits::{ejected, hand, step_once, world};
+use super::waits::{ejected, hand, lists_apart, step_once, world};
 use super::*;
 
 // The blocking hand-in: `uses.txt`, red without the `mod.txt` of the change it was built on, and `files`.
-fn cure(w: &World, files: &[(&str, &str)], built_on: &[&String]) -> String {
+pub(super) fn cure(w: &World, files: &[(&str, &str)], built_on: &[&String]) -> String {
     let tasks = format!("{BLOCKING}\n");
     let mut all = vec![("specs/77-x/tasks.md", tasks.as_str()), ("uses.txt", "u\n")];
     all.extend(files);
@@ -23,9 +23,16 @@ fn runs_at(w: &World, p: &str) -> Vec<(bool, i64)> {
         .collect()
 }
 
+// The cure's list stands in its `done` line, or in the lists' own file.
 #[test]
 fn a_cure_red_for_a_change_the_prefix_lacks_is_not_charged_and_the_red_change_is() {
-    let w = world("cures-absent");
+    for apart in [false, true] {
+        absent(apart);
+    }
+}
+
+fn absent(apart: bool) {
+    let w = world(&format!("cures-absent-{apart}"));
     let start = w.tip(DEVELOP);
     let a = hand(&w, "T02", &[("one.txt", "1\n")], &[]);
     // the search's first prefix ends here, before what the cure was built on
@@ -33,6 +40,9 @@ fn a_cure_red_for_a_change_the_prefix_lacks_is_not_charged_and_the_red_change_is
     let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
     let x = hand(&w, "T04", &[("bad.txt", "b\n")], &[]);
     let b = cure(&w, &[], &[&a, &y, &d]);
+    if apart {
+        lists_apart(&w, &[&b]);
+    }
     step_once(&w);
     assert_eq!(ejected(&w).first(), Some(&x), "never the cure {b}");
     assert!(!ejected(&w).contains(&b));
@@ -109,4 +119,240 @@ fn a_placed_change_is_not_spared_for_a_cure_whose_base_the_prefix_before_it_lack
     assert_eq!(before[0]["code"], 2);
     assert_eq!(before[1]["alone"], true);
     assert_eq!(before[1]["code"], 0);
+}
+
+// The tier's step over `checks`, each red in what `red` says of the tree's files: `None` where it is green.
+pub(super) fn said_step(
+    w: &World,
+    checks: &[&str],
+    red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<String>,
+) {
+    let run = |tree: &Path, _: &str, attempt: &Path| {
+        let said = red(&|f| tree.join(f).exists());
+        std::fs::write(attempt, said.as_deref().unwrap_or_default()).unwrap();
+        i32::from(said.is_some()) * 2
+    };
+    let checks: Vec<String> = checks.iter().map(|c| (*c).to_owned()).collect();
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &|c| brought(&w.common, c),
+        make: &run,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &|_: &Path| {},
+        env: &no_env,
+    };
+    step(&tier, &mut None).unwrap();
+}
+
+fn panicked(test: &str) -> String {
+    format!("thread '{test}' panicked at gate/crates/checks/src/x.rs:1:5:\n")
+}
+
+// `develop` holding `broken.txt`, the red the cure mends: each prefix is red without the cure.
+pub(super) fn broken(tag: &str) -> World {
+    let w = world(tag);
+    hand(&w, "T06", &[("broken.txt", "b\n")], &[]);
+    git(&w.root, &["update-ref", DEVELOP, STAGING]);
+    w
+}
+
+// The reds of a tree of [`broken`]: the cure's absent base, the red the cure mends, and the red change's own.
+fn reds(has: &dyn Fn(&str) -> bool) -> (bool, bool, bool) {
+    let cured = has("uses.txt");
+    let mends = has("broken.txt") && !cured;
+    (cured && !has("mod.txt"), mends, has("bad.txt"))
+}
+
+// The search's first prefix ends at `y`, before the cure's base `d`: red with the cure for that absence, and without it for the red
+// it mends. The prefix that ends at `d` is green, so `y` is passed over and the red change past the base is ejected.
+fn passed_for_its_base(tag: &str, red: &dyn Fn(&dyn Fn(&str) -> bool) -> Option<String>) {
+    let w = broken(tag);
+    let a = hand(&w, "T02", &[("one.txt", "1\n")], &[]);
+    let y = hand(&w, "T05", &[("two.txt", "2\n")], &[]);
+    let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
+    let x = hand(&w, "T04", &[("bad.txt", "b\n")], &[]);
+    cure(&w, &[], &[&a, &y, &d]);
+    said_step(&w, &["rust-test"], red);
+    assert_eq!(runs_at(&w, &y), [(false, 2), (true, 2)]);
+    assert_eq!(ejected(&w), [x]);
+    // the longer prefix is run once, and answered where the search comes to it
+    let at_base = prefix_runs(&w, "check-1");
+    let same: Vec<bool> = at_base
+        .iter()
+        .filter(|r| r["prefix"] == d.as_str())
+        .map(|r| r["same"].is_string())
+        .collect();
+    assert_eq!(same, [false, true], "{at_base:?}");
+}
+
+#[test]
+fn a_prefix_red_twice_in_no_named_case_is_passed_where_the_cure_s_base_is_green() {
+    passed_for_its_base("cures-two-silent", &|has| {
+        let (absent, mends, own) = reds(has);
+        (absent || mends || own).then(String::new)
+    });
+}
+
+// Without the cure the prefix fails a case the snapshot fails too, for another reason; with it the crate does not build.
+#[test]
+fn a_prefix_red_twice_in_a_case_of_the_snapshot_is_passed_where_the_cure_s_base_is_green() {
+    passed_for_its_base("cures-two-named", &|has| {
+        let (absent, mends, own) = reds(has);
+        let said = if absent {
+            String::new()
+        } else {
+            panicked("x::one")
+        };
+        (absent || mends || own).then_some(said)
+    });
+}
+
+// The red change stands before the cure's base, so the longer prefix is red too. The two runs of the prefix before it fail a case
+// each and share none, so that one is passed over; the red change fails the same cases both times and is ejected.
+#[test]
+fn a_prefix_red_in_two_cases_that_differ_is_passed_though_the_cure_s_base_is_red() {
+    let w = broken("cures-two-apart");
+    let a = hand(&w, "T02", &[("one.txt", "1\n")], &[]);
+    let y = hand(&w, "T05", &[("two.txt", "2\n")], &[]);
+    let x = hand(&w, "T04", &[("bad.txt", "b\n")], &[]);
+    let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
+    cure(&w, &[], &[&a, &y, &d]);
+    said_step(&w, &["rust-test"], &|has| {
+        let (absent, mends, own) = reds(has);
+        let one = (mends || own).then(|| panicked("x::one"));
+        let two = (absent || own).then(|| panicked("x::two"));
+        (one.is_some() || two.is_some()).then(|| one.into_iter().chain(two).collect())
+    });
+    assert_eq!(runs_at(&w, &y), [(false, 2), (true, 2)]);
+    assert_eq!(ejected(&w), [x]);
+}
+
+// The suite of a placed change is red before it with the cures and without, in a case each time that is not the other's: it is red
+// there for the cure's sake alone, and the change is not spared.
+#[test]
+fn a_placed_change_is_not_spared_for_two_reds_of_its_suite() {
+    let w = broken("cures-two-spared");
+    let hook = ("scripts/sync-with-main.sh", "#!/bin/sh\n");
+    let a = hand(&w, "T02", &[("one.txt", "1\n")], &[]);
+    let x = hand(&w, "T04", &[hook, ("bad.txt", "b\n")], &[]);
+    let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
+    cure(&w, &[], &[&a, &d]);
+    said_step(&w, &["hooks-changed"], &|has| {
+        let (absent, mends, own) = reds(has);
+        let said: String = [(absent, "absent"), (mends, "mended"), (own, "own")]
+            .iter()
+            .filter(|(red, _)| *red)
+            .map(|(_, case)| format!("  FAIL  {case}\n"))
+            .collect();
+        (!said.is_empty())
+            .then(|| format!("HOOK TESTS FAILED: sync-with-main.sh (whole log kept: /x)\n{said}"))
+    });
+    assert!(of(&w, "spared").is_empty(), "{:?}", of(&w, "spared"));
+    assert_eq!(ejected(&w), [x]);
+    let before: Vec<(bool, i64)> = lines(&w.common)
+        .iter()
+        .filter(|l| l["event"] == "run" && l["prefix"] == a.as_str())
+        .map(|l| (l["before"] == true, l["code"].as_i64().unwrap()))
+        .collect();
+    assert_eq!(before, [(true, 2), (false, 2)]);
+}
+
+// A chain whose first prefix asked ends at `y`, red with the cure and without it, each naming no case: `y`, then what `then` hands in,
+// then the cure's base `d` and the cure.
+fn red_base(tag: &str, then: &[(&str, &str)]) -> (World, String, Vec<String>, String) {
+    let w = broken(tag);
+    let y = hand(&w, "T05", &[("two.txt", "2\n")], &[]);
+    let after: Vec<String> = then
+        .iter()
+        .map(|(task, file)| hand(&w, task, &[(file, "b\n")], &[]))
+        .collect();
+    let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
+    cure(&w, &[], &[&d]);
+    (w, y, after, d)
+}
+
+// The changes the base run was run again without, each with its exit.
+fn without(w: &World) -> Vec<(String, i64)> {
+    prefix_runs(w, "check-1")
+        .iter()
+        .filter_map(|r| {
+            Some((
+                r["without"].as_str()?.to_owned(),
+                r["code"].as_i64().unwrap(),
+            ))
+        })
+        .collect()
+}
+
+fn silent(has: &dyn Fn(&str) -> bool) -> Option<String> {
+    let (absent, mends, own) = reds(has);
+    (absent || mends || own || has("worse.txt")).then(String::new)
+}
+
+#[test]
+fn of_the_changes_up_to_a_red_base_the_one_whose_removal_is_green_is_ejected() {
+    let (w, y, after, _) = red_base("cures-brought", &[("T04", "bad.txt")]);
+    said_step(&w, &["rust-test"], &silent);
+    assert_eq!(ejected(&w), after, "not {y}");
+    assert_eq!(without(&w).last(), Some(&(after[0].clone(), 0)));
+}
+
+// Two changes, each red in a crate of its own: the removal of the one turns its crate green and leaves the other's red.
+#[test]
+fn of_two_changes_red_in_their_own_crates_the_first_whose_removal_turns_its_crate_green_is_ejected()
+{
+    let then = [("T04", "bad.txt"), ("T02", "worse.txt")];
+    let (w, y, after, _) = red_base("cures-brought-named", &then);
+    said_step(&w, &["rust-test"], &|has| {
+        let (absent, mends, own) = reds(has);
+        // a prefix red both ways names no case, as where a crate does not build
+        let named = [(own, "checks"), (has("worse.txt"), "lane")];
+        let said: String = named
+            .iter()
+            .filter(|(red, _)| *red && !absent && !mends)
+            .map(|(_, dir)| format!("thread '{dir}' panicked at gate/crates/{dir}/src/x.rs:1:5:\n"))
+            .collect();
+        (absent || mends || !said.is_empty()).then_some(said)
+    });
+    // the next snapshot, in the same step, ejects the other
+    assert_eq!(ejected(&w), after, "not {y}");
+    assert_eq!(without(&w).last(), Some(&(after[0].clone(), 2)));
+}
+
+// Two changes that bring one red: no removal takes it away, so none is charged, and the red is one repair at `staging`'s tip.
+#[test]
+fn a_red_that_no_one_removal_takes_away_ejects_nothing_and_is_filed_as_the_hand_ins() {
+    let then = [("T04", "bad.txt"), ("T02", "worse.txt")];
+    let (w, y, after, d) = red_base("cures-untold", &then);
+    said_step(&w, &["rust-test"], &silent);
+    assert!(ejected(&w).is_empty(), "{:?}", ejected(&w));
+    let asked: Vec<String> = without(&w).into_iter().map(|(c, _)| c).collect();
+    assert!(asked.contains(&after[0]) && asked.contains(&after[1]) && asked.contains(&d));
+    let filed = |l: &Value| l["repair"].is_string();
+    let owed: Vec<Value> = of(&w, "owed").into_iter().filter(filed).collect();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    let said = owed[0]["line"].as_str().unwrap();
+    for c in [&after[0], &after[1], &d] {
+        assert!(said.contains(&c[..8]), "{said}");
+    }
+    // its output names no unit: the red checks stand for them
+    assert!(said.contains("is red in rust-test"), "{said}");
+    assert!(!asked.contains(&y) || said.contains(&y[..8]), "{said}");
+}
+
+// The red change's file is changed again after it, so its revert does not apply: it is not asked, and nothing is ejected.
+#[test]
+fn a_change_whose_revert_does_not_apply_is_not_asked() {
+    let w = broken("cures-no-revert");
+    let x = hand(&w, "T04", &[("bad.txt", "b\n")], &[]);
+    hand(&w, "T05", &[("bad.txt", "c\n")], &[]);
+    let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
+    cure(&w, &[], &[&d]);
+    said_step(&w, &["rust-test"], &silent);
+    assert!(ejected(&w).is_empty(), "{:?}", ejected(&w));
+    assert!(without(&w).iter().all(|(c, _)| *c != x));
 }

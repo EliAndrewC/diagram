@@ -285,7 +285,7 @@ detached_build() {
     build_slot_ahead_of "$TREE"
     build_slot_critical_of "$TREE"  # GUARD_EDIT_OK: 494 T58 - a repair promotion waits for builds on the critical slot
     BUILD_SLOT_WHY="the guard's build is never told"  # its Phase line's `wide` (497 T46)
-    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
+    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL BUILD_SLOT_TARGET=$TARGET/$OUT HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   }
   # GUARD_EDIT_OK: 497 T90 - A GUARD BUILT FROM THE SAME SOURCES BY ANOTHER TREE (`lib/tool-store.sh`) is copied in place of a build, and
   # one being built is waited for inside this build's ceiling; it passes the self-check below as a build does. The same code, no guard

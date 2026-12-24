@@ -79,12 +79,9 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
 }
 
 fn git_output(root: &Path, args: &[&str]) -> Option<String> {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .ok()?;
+    let mut ask = std::process::Command::new("git");
+    ask.arg("-C").arg(root).args(args);
+    let done = l7r_base::spawn::output(&mut ask).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())

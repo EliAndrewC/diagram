@@ -285,7 +285,9 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
     names.sort();
     // The pages are scanned side by side because one after another they took 2.46 s of a 3.68 s push. They are dealt round
     // the cores and put back in page order, which the stable sort below keeps among equals.
+    // Never more threads than pages, since a thread with none costs its start.
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let cores = cores.min(names.len());
     let mut pages: Vec<(usize, Vec<Amount>)> = std::thread::scope(|s| {
         let runs: Vec<_> = (0..cores)
             .map(|k| {

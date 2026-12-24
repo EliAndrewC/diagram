@@ -1,5 +1,9 @@
 # 521-money-brokers-rewards-farm-inputs-and-animals - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] P1+S1+C1, queue A: a reading, a day chosen and a site chosen, the go-between's gift, the broker's fee (diagram#62 Q1-Q4) (D1, D2, D6-D8; FR-001, FR-003 to FR-011, FR-012) - briefs/p1-search.md, briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0550, 0551 and 0552 on staging, two check rounds closed by the arbiter (briefs/c1-checks.md); what record-owed still names of 0550 and 0552 is T05's later additions, past their cap; make record CHECK=1 passes, 2026-12-24
 - [x] T02 [kind: docs/map] P2+S2+S3+C2, queue B: official rewards, ransoms, the watch, informal helpers (diagram#63 Q1-Q4) (D1, D3, D6-D8; FR-001, FR-003 to FR-011, FR-013) - briefs/p2-search.md, briefs/s2-write.md, briefs/s3-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
@@ -15,3 +19,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. nothing of diagram#63 waited: all four WAITS ON lines of queue B read none. The two registry uses left for the merge written in (shen-bang-wanshu-zaji, jawiki-sanka-seido), each with a limit source-applicability found, round 2 clean; no question's words changed, so no source-reader or quote-check was owed on them. make record CHECK=1, money-candidates and question-sizes pass
+- [x] T08 [kind: docs/map] The reply on diagram#63, after T02 and T07: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a reward by crime, a ransom by class and a household's share of the watch among them, and what is still open, the canon beside (D1, D3, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-013)
+      research: rendering
+      verify: DONE. the reply is on diagram#63: issuecomment-8047391617, 2026-12-24; taken in by gm-assistant (issuecomment-8047499039)

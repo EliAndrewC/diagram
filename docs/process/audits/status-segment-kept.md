@@ -13,6 +13,8 @@ cadence-days: 30
 covers: FRESH
 covers: STALE
 covers: WAIT
+covers: COUNT_KEPT_S
+covers: LOG_END
 ---
 
 The GM, 2026-12-06, `specs/503-top-level-tidy/rulings-2026-12-06.md`, "The status line segment that disappears for a few seconds (2026-12-06)". FRESH (10 s) sits under the status line's 15 s redraw, so each redraw asks one
@@ -20,3 +22,9 @@ refresh; STALE (120 s) is eight redraws, past one refresh under load, and the st
 segment before then; WAIT (200 ms) leaves the 0.5 s timeout room for the script's and the binary's own starts. All three are GUESS
 knobs. Weighed and not built: a resident refresher every few seconds (no lag, but make lane's reading's CPU every few seconds
 under builder load whether or not a session draws).
+
+The refresh's memory (2026-12-24): one held 380 MB and 4 to 6 s of processor time, and the redraw asked for one each 10 to 15 s. The
+ranking behind the queued count held 260 MB of it, both logs parsed whole the most of the rest. The count is now shown as last made for
+up to COUNT_KEPT_S (300 s) by whoever ranked last (`policy/count.rs`), the lane's text is read from its last LOG_END (4 MB, about eight
+days) and further back only for the newest batch, take of main or snapshot (`segment/recent.rs`), and the rest is read from the kept
+index. Both are GUESS knobs. The count can lag by five minutes: a tree handed out still reads its own ranking.

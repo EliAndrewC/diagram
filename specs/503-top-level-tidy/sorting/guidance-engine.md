@@ -113,8 +113,9 @@ Two files carry a process citation, so `make process-refs` writes their paths: `
 Every row of `decisions.md`, `cache.md`, `diagnostics.md`, `interactive-page.md`, `pool.md`, `placement.md` and its parts, `lessons.md` and
 its parts, and `performance/part-2.md` and `part-3.md` stands where its "goes to" says, a dead row deleted, but for these:
 
-- **Held where they were**: `decisions.md` 8-35 and `diagnostics.md` 77-86. They wait for `TASK_APPROACH_ANSWERED` and
-  `TOOL_CALLS_BATCHED` to be converted, and are now all that those two files hold.
+- **Held where it was**: `diagnostics.md` 77-86. It waits for `TOOL_CALLS_BATCHED` to be converted, and is now all that file holds.
+- **`decisions.md` 8-35**, held for `TASK_APPROACH_ANSWERED`, joined it as `property_traced` once it was converted (526 T92,
+  2026-12-24), and the file is gone.
 - **Beside the file named, not in it**: the rows for `l7r/diagram/interactive/CLAUDE.md` are in `page-drawing.md` in that folder, because that
   file is past the size bar and may only shrink. It points there.
 - **`docs/guidance/engine/CLAUDE.md`** keeps the lines of the files that stay; the rest of its lines are gone.
