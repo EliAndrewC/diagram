@@ -558,6 +558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T85 (a test's hand-in, landing and filing read the machine's own transcripts: 491 T27's gaps in the flow cases)": {
+   "sha256": "dd9f66b2ca5133c03405d50ffe4f8d1f810e7d054bd5b7e4b930ec52d93dabc6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "46cc180806729ea4db9b57c05ddb2a0b341762dcb1bfbd6687cbf44ed3294f5b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3914,6 +3926,134 @@
      "why": "The task line names exactly these five; the wider search is extra, and is recorded with its date and method. Its result was not re-run, the bundle being the whole reading."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T85 (a test's hand-in, landing and filing read the machine's own transcripts: 491 T27's gaps in the flow cases)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach/in_tree",
+     "summary": "A second constructor Env::in_tree(tree, home) takes the caller's tree and HOME by value; every in-process caller of the ledger uses it",
+     "class": "within",
+     "why": "It is the task's own instruction (give each its HOME by value) and serves the GM's request for faster tests that do not do needless work."
+    },
+    {
+     "id": "Approach/hand-in",
+     "summary": "cli_with reads HOME through its var and carries it to the ledger rows, the closing report, the already-built close and the first pass's ledger ask",
+     "class": "within",
+     "why": "Covers the two hand-in sites the task names, by the route it names, and the two other asks on the same path."
+    },
+    {
+     "id": "Approach/landing",
+     "summary": "inproc::Real holds the HOME of the landing's Rooted, set in a test by land_with's vars",
+     "class": "within",
+     "why": "Covers the landing site the task names."
+    },
+    {
+     "id": "Approach/filing",
+     "summary": "file_staged::cli reads HOME once and hands it on; file(...) stays as a tests-only door with no home",
+     "class": "within",
+     "why": "Covers the filing site the task names; the tests-only door reads nothing of the machine, which is the aim."
+    },
+    {
+     "id": "The class",
+     "summary": "Three more sites of the same cause are fixed; a command's own entry and its own test stay on Env::of_process",
+     "class": "within",
+     "why": "Wider than the four sites named, not narrower. The task concerns in-process callers whose tests inherit HOME; a command's entry is where the process's HOME is rightly read."
+    },
+    {
+     "id": "What production does differently",
+     "summary": "The closing report reads the pass log of its own tree rather than of the process's directory; nothing else changes",
+     "class": "within",
+     "why": "A defect of the same cause mended on the way; no rule or message is relaxed."
+    },
+    {
+     "id": "Tests",
+     "summary": "Each path's test finds a cost in a home of its own, the flow case run on the old code first; a flow hand-in naming no HOME has the empty one",
+     "class": "within",
+     "why": "Tests every path the task names, and tests the inferred cause instead of assuming it."
+    },
+    {
+     "id": "Performance work? no",
+     "summary": "Treated as test isolation, with the flow cases' time before and after given in the report",
+     "class": "within",
+     "why": "FR-006's before-and-after record is owed by a module's refactor, which this is not; the times are still reported, so the task's gaps are not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T85 (a test's hand-in, landing and filing read the machine's own transcripts: 491 T27's gaps in the flow cases)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "in_tree",
+     "summary": "A second constructor Env::in_tree(tree, home) takes the home by value; every in-process caller of the ledger uses it",
+     "class": "within",
+     "why": "The task line asks for each site's HOME by value; this is the means, and it serves the request that unit tests stop paying for work outside the test."
+    },
+    {
+     "id": "hand-in",
+     "summary": "cli_with reads HOME through its var and Named carries it to the ledger rows, the feature report, the already-built close and the first pass's ledger ask",
+     "class": "within",
+     "why": "The way the task line names (as hand_in/used.rs does), covering both hand-in sites it lists."
+    },
+    {
+     "id": "landing",
+     "summary": "inproc::Real holds the HOME of the landing's Rooted",
+     "class": "within",
+     "why": "The landing site the task line lists, HOME by value."
+    },
+    {
+     "id": "filing",
+     "summary": "file_staged::cli reads HOME once and hands it on; file(...) stays a tests-only door with no home",
+     "class": "within",
+     "why": "The filing site the task line lists; the tests-only door reads no home at all, so no test is left on the machine's transcripts."
+    },
+    {
+     "id": "class",
+     "summary": "Three more sites of the same cause fixed here; of_process stays only for a command's own entry and its own test",
+     "class": "within",
+     "why": "Wider than the four sites named. What stays is where the process's HOME is the right one to read, so nothing asked for is left out."
+    },
+    {
+     "id": "report-directory",
+     "summary": "The feature report's caller now reads the pass log of the tree, not of the process's directory",
+     "class": "within",
+     "why": "The same missing override at a site the task line names; it corrects a wrong lookup and drops nothing."
+    },
+    {
+     "id": "tests",
+     "summary": "A pass without its cost is found in the test's own home through each path, the flow case run on the old code first; an unnamed HOME is empty",
+     "class": "within",
+     "why": "Shows each path works, and tests by a run the cause the task line says was inferred."
+    },
+    {
+     "id": "time-in-report",
+     "summary": "Not classed as performance work; the flow cases' time before and after goes in the report",
+     "class": "within",
+     "why": "The before and after is still measured and reported, so FR-006's measure is not dropped."
+    },
+    {
+     "id": "index-mtime",
+     "summary": "Added since round 1: kept_work::snapshot_by and builder-green.sh keep the index's mtime when copying it, with a test whose clocks are set by hand",
+     "class": "within",
+     "why": "A defect with a wrong outcome (a hand-in can miss a builder's edit), found in this task's own check run and fixed as found, over every copy of an index; it adds to the task and takes nothing from it."
+    },
+    {
+     "id": "engine_changed",
+     "summary": "Added since round 1: held.rs's engine_changed, read by nothing and a compiler warning, is removed",
+     "class": "within",
+     "why": "Dead code in a crate the task touches; no behavior or requested work is lost."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4854,6 +4994,74 @@
      "summary": "No other kept real-git test stands outside an e2e module, so the task covers these five alone",
      "class": "within",
      "why": "The task line names exactly these five; the wider search is extra, and is recorded with its date and method. Its result was not re-run, the bundle being the whole reading."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "88ce6a38bf2d718f647ca50f28c1f9dc0b6582f3329cd91b070c5b6e448df4de",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "in_tree",
+     "summary": "A second constructor Env::in_tree(tree, home) takes the home by value; every in-process caller of the ledger uses it",
+     "class": "within",
+     "why": "The task line asks for each site's HOME by value; this is the means, and it serves the request that unit tests stop paying for work outside the test."
+    },
+    {
+     "id": "hand-in",
+     "summary": "cli_with reads HOME through its var and Named carries it to the ledger rows, the feature report, the already-built close and the first pass's ledger ask",
+     "class": "within",
+     "why": "The way the task line names (as hand_in/used.rs does), covering both hand-in sites it lists."
+    },
+    {
+     "id": "landing",
+     "summary": "inproc::Real holds the HOME of the landing's Rooted",
+     "class": "within",
+     "why": "The landing site the task line lists, HOME by value."
+    },
+    {
+     "id": "filing",
+     "summary": "file_staged::cli reads HOME once and hands it on; file(...) stays a tests-only door with no home",
+     "class": "within",
+     "why": "The filing site the task line lists; the tests-only door reads no home at all, so no test is left on the machine's transcripts."
+    },
+    {
+     "id": "class",
+     "summary": "Three more sites of the same cause fixed here; of_process stays only for a command's own entry and its own test",
+     "class": "within",
+     "why": "Wider than the four sites named. What stays is where the process's HOME is the right one to read, so nothing asked for is left out."
+    },
+    {
+     "id": "report-directory",
+     "summary": "The feature report's caller now reads the pass log of the tree, not of the process's directory",
+     "class": "within",
+     "why": "The same missing override at a site the task line names; it corrects a wrong lookup and drops nothing."
+    },
+    {
+     "id": "tests",
+     "summary": "A pass without its cost is found in the test's own home through each path, the flow case run on the old code first; an unnamed HOME is empty",
+     "class": "within",
+     "why": "Shows each path works, and tests by a run the cause the task line says was inferred."
+    },
+    {
+     "id": "time-in-report",
+     "summary": "Not classed as performance work; the flow cases' time before and after goes in the report",
+     "class": "within",
+     "why": "The before and after is still measured and reported, so FR-006's measure is not dropped."
+    },
+    {
+     "id": "index-mtime",
+     "summary": "Added since round 1: kept_work::snapshot_by and builder-green.sh keep the index's mtime when copying it, with a test whose clocks are set by hand",
+     "class": "within",
+     "why": "A defect with a wrong outcome (a hand-in can miss a builder's edit), found in this task's own check run and fixed as found, over every copy of an index; it adds to the task and takes nothing from it."
+    },
+    {
+     "id": "engine_changed",
+     "summary": "Added since round 1: held.rs's engine_changed, read by nothing and a compiler warning, is removed",
+     "class": "within",
+     "why": "Dead code in a crate the task touches; no behavior or requested work is lost."
     }
    ],
    "verdict": "CLEAR"

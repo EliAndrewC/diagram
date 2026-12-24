@@ -966,7 +966,7 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
         TASKS_MD,
         &with_task("T10").replace("T1 ", "T1 edited "),
     );
-    let said = super::chosen(&w.root, "", &[], "1");
+    let said = super::chosen(&w.root, "", "", &[], "1");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(STAGING), made);
     assert_eq!(git(&w.root, &["log", "-1", "--format=%s"]), tool_s);
@@ -978,9 +978,9 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
         git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
         format!("M {TASKS_MD}")
     );
-    let again = super::chosen(&w.root, "", &[], "1");
+    let again = super::chosen(&w.root, "", "", &[], "1");
     assert!(again.stdout.contains("nothing to file"), "{}", again.stdout);
-    let both = super::chosen(&w.root, "451: x", &[], "1");
+    let both = super::chosen(&w.root, "", "451: x", &[], "1");
     assert_eq!(both.code, 2);
     assert!(
         both.stderr

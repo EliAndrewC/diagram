@@ -31,7 +31,7 @@ fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing()
     let tasks_was = format!("{}{own_box}", with_task("T10"));
     put(&w.root, TASKS_MD, &tasks_was);
     put(&w.root, PLAN_MD, "# Plan\n\n## T12 the session's\n");
-    let said = super::super::chosen(&w.root, "", &[], "1");
+    let said = super::super::chosen(&w.root, "", "", &[], "1");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("(replayed, 1 commit(s))"),
@@ -62,6 +62,6 @@ fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing()
         "{tip}"
     );
     assert_eq!(git(&w.root, &["diff", "--cached", "--name-only"]), "");
-    let said = super::super::chosen(&w.root, "", &[], "1");
+    let said = super::super::chosen(&w.root, "", "", &[], "1");
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
 }

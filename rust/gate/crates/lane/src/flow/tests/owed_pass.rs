@@ -31,7 +31,9 @@ fn a_session_s_old_pass_stops_its_filing_until_the_row_is_written() {
     // the session's own stops
     box_added("T10");
     let tip = w.tip(STAGING);
-    let file = || l7r_gate_land_filing::file_staged::file(c, "T10 filed", &[], None);
+    let home = w.home().display().to_string();
+    let file =
+        || l7r_gate_land_filing::file_staged::file_from_home(c, &home, "T10 filed", &[], None);
     let said = file();
     assert_eq!((said.code, w.tip(STAGING)), (2, tip), "{}", said.stdout);
     assert!(said.stderr.contains("Judge this draft"), "{}", said.stderr);
@@ -47,10 +49,7 @@ fn a_session_s_old_pass_stops_its_filing_until_the_row_is_written() {
         "--by-hand",
     ]
     .map(str::to_owned);
-    let mut env = Env::of_process();
-    env.cwd.clone_from(c);
-    env.tree.clone_from(c);
-    let wrote = cli(&write, &env);
+    let wrote = cli(&write, &Env::in_tree(c, &home));
     assert_eq!(wrote.code, 0, "{}", wrote.stderr);
     let said = file();
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
