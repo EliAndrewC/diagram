@@ -1,0 +1,3 @@
+make guard-log GUARD=batching SINCE=2026-12-10 > log.txt
+awk '{print $4}' log.txt | sort | uniq -c
+# run by 519 T53; the log's lines are not kept here, their counts are

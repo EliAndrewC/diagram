@@ -80,6 +80,7 @@ You are given one PAIR: a feature class whose explanation a reader meets as a mo
 research section that explanation was written from. The section's body changed and the explanation's
 prose did not. Your job is to say whether that matters.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 

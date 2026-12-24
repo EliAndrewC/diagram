@@ -34,6 +34,7 @@ informs the task's report; it gates nothing, and you write no review record for 
 
 You decide one narrow thing per band, on DATA, and you write the record yourself.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 

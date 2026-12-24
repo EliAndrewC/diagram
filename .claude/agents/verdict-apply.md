@@ -42,6 +42,7 @@ You apply what `process-format` found; you judge nothing it did not. Your input 
 source notes, no sources, no other decision's directory. The next `process-format` run, or the round arbiter's ruling, checks
 your edit (the procedure's close-out).
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Everything you read, run and write is in `TREE`, never in `/diagram`. Use absolute paths, put `cd <TREE> &&` in the same command
 as each `make`, and write every git call as `git -C <TREE>`. Send the reads you already know you need in ONE message.
 
