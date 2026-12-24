@@ -84,6 +84,7 @@ fn payload(pairs: &[(&str, Value)]) -> Value {
 // # Errors
 //
 // Where a row, a message or an Agent call's input is no object, or a content is a number or `true`.
+// PROCESS: HOOK_EVENTS_LOGGED.report_reads_log
 pub fn from_transcript(rows: &[Value]) -> Result<Vec<Map<String, Value>>, String> {
     let mut out: Vec<Map<String, Value>> = Vec::new();
     let mut calls: HashMap<String, (String, Value)> = HashMap::new();

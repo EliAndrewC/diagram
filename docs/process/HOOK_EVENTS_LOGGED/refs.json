@@ -1,0 +1,447 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.never_refuses"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.session_tree_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.correction_followed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.writes_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.correction_followed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.program_writes_named"
+    }
+  ],
+  "named_by": [
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "rust/gate/crates/measure_where/src/measure/events.rs",
+    "rust/gate/crates/measure_where/src/measure/events/tests.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/booked.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/cost.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/layout.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/misfiled.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/named.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/pool.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/renumbered.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/tree.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/two_features.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/verdict.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
+    "rust/guard/shared/tree_walk/src/tree/program.rs",
+    "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+    "tests/hooks/test-event-log-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "specs/375-enforced-wave-process/request.md"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "375 T01"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "449 T207"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T03"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T07"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T26"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T53"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T74"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T93"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T96"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T106"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T110"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T118"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T161"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T243"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T332"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "451 T513"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "476 T79"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "477 T93"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "492 T02"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/history.md",
+      "name": "522 T64"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/events/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/ended.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/misfiled.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/reversal.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/soft_cap.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/program/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/measurements.jsonl",
+      "name": "451 T53"
+    },
+    {
+      "file": "docs/process/HOOK_EVENTS_LOGGED/why.md",
+      "name": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "rule": "HOOK_EVENTS_LOGGED.never_refuses"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
+      "rule": "HOOK_EVENTS_LOGGED.session_tree_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+      "rule": "HOOK_EVENTS_LOGGED.correction_followed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
+      "rule": "HOOK_EVENTS_LOGGED.writes_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "rule": "HOOK_EVENTS_LOGGED.correction_followed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.never_refuses"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.session_tree_log"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/booked.rs",
+      "rule": "HOOK_EVENTS_LOGGED.correction_followed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/booked.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/cost.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/cost.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/layout.rs",
+      "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/misfiled.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/named.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/pool.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/renumbered.rs",
+      "rule": "HOOK_EVENTS_LOGGED.correction_followed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/tree.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/two_features.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/verdict.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
+      "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
+      "rule": "HOOK_EVENTS_LOGGED.writes_named"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program.rs",
+      "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "tests/hooks/test-event-log-hooks.sh",
+      "rule": "HOOK_EVENTS_LOGGED.event_a_line"
+    },
+    {
+      "file": "tests/hooks/test-event-log-hooks.sh",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
+      "file": "tests/hooks/test-event-log-hooks.sh",
+      "rule": "HOOK_EVENTS_LOGGED.never_refuses"
+    },
+    {
+      "file": "tests/hooks/test-event-log-hooks.sh",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    }
+  ]
+}

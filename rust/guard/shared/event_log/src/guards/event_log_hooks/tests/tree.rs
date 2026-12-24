@@ -14,6 +14,7 @@ fn tree_on(d: &std::path::Path, p: &Value) -> Value {
     last_line(&log).get("tree").cloned().unwrap_or(Value::Null)
 }
 
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_builder_s_lines_carry_the_tree_its_brief_named() {
     let d = clone("tree");

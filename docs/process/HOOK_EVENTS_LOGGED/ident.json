@@ -1,31 +1,81 @@
 {
   "label": "RULED",
+  "summary": "Every hook event is a line of the feature's event log, so where a feature's time went is read and not remembered.",
   "values": [
     {
       "name": "STALE_START_S",
       "value": 72,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs:STALE_START_S#1"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a report books a task's time to another task or feature, or the guard log shows a firing of the event-log guard"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs cites it: one line a hook event into the feature's log"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs writes one line a hook event into the feature's log"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/CLAUDE.md's count of one day's lines by event, fallback and writes, and make guard-log GUARD=event-log SINCE=<date>"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs",
+      "why": "a line that is no hook event's own (a background run's end, a gate tool's row, the soft cap's), which no rule of the card names yet"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/soft_cap.rs",
+      "why": "a line that is no hook event's own (a background run's end, a gate tool's row, the soft cap's), which no rule of the card names yet"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs::a_phase_line_is_one_form",
+      "why": "a line that is no hook event's own (a background run's end, a gate tool's row, the soft cap's), which no rule of the card names yet"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/ended.rs",
+      "why": "the reversal wire read from the log, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/reversal.rs",
+      "why": "the reversal wire read from the log, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs::a_put_back_passage_is_a_reversal",
+      "why": "the reversal wire read from the log, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs::the_capped_checks_are_the_record_claims_and_review_checks",
+      "why": "which checks' rounds are capped, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs::a_log_reads_as_python_text_mode_reads_it",
+      "why": "how a log, a time or a number is read as Python read it, plumbing before the rule"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs::a_transcript_raises_where_the_python_raised",
+      "why": "how a log, a time or a number is read as Python read it, plumbing before the rule"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/misfiled.rs::the_side_file_keeps_only_an_agent_calls_halves",
+      "why": "what the side file of dispatches keeps, a store behind the rule"
+    },
+    {
+      "tests": "rust/gate/crates/measure_where/src/measure/events/tests.rs",
+      "why": "how the reports parse, print, order and look up what they read, plumbing beside the one log the rule reads"
+    },
+    {
+      "tests": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+      "why": "the shared reader's parsing, its patterns' cost and what the guards alone ask of it"
+    }
+  ]
 }
