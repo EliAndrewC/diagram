@@ -1,5 +1,5 @@
 // The record's `class measurement` line ranks every measurement - a box tagged `[measurement]` or `[measure]`, a line read as a
-// measurement (`l7r_lane::builder_brief::measurement`), a queue entry briefed KIND=measurement - right after the showstoppers (an
+// measurement (`l7r_lane_facts::builder_brief::measurement`), a queue entry briefed KIND=measurement - right after the showstoppers (an
 // owed lane repair, [detection], [blocking]) and a feature `first`, ahead of class perf and class bugfix: what a measurement finds
 // decides which of that work is worth doing.
 

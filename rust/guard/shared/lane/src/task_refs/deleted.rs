@@ -9,7 +9,8 @@
 
 use std::path::Path;
 
-use super::{checked_out, names, TASK_BRANCHES};
+use super::checked_out;
+use l7r_lane_facts::ref_names::{names, TASK_BRANCHES};
 
 // `refname` deleted in the repository at `dir` where it still stands at `sha` and, a task branch, no worktree stands on it now and no
 // builder's tree of the pool holds a task it names: true where git deleted it, false where it was kept (stood on, held, moved or

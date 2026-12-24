@@ -1,10 +1,11 @@
 {
   "label": "GUESS",
+  "summary": "A task runs `make static` at most twice between its landings; its crates' own checks are the edit loop",
   "values": [
     {
       "name": "STATIC_RUNS_A_TASK",
       "value": 2,
-      "date": "2026-12-07",
+      "date": "2026-11-20",
       "measurement": null,
       "at": "rust/guard/command_rules/src/guards/static_runs_hooks.rs:STATIC_RUNS_A_TASK"
     }
@@ -12,16 +13,53 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+      "case": "the count's refusals and escapes, or the foreground rule's escapes, each row taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS; the count has fired on none since 2026-12-01)"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/command_rules/src/guards/static_runs_hooks.rs cites it at its knob constant(s)"
+      "what": "rust/guard/command_rules/src/guards/static_runs_hooks.rs refuses a task's third make static, a bare closing run and a foreground one, each with an escape and its reason, and tells a make decide the closing order"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the static-runs guard's rows of the guard log counted by rule and by day, with the tasks landed since the count's last, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs::the_delta_s_read_leaves_a_stale_index_as_it_was",
+      "why": "the tree's index left as it was by the read of what changed, which no rule holds"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs::every_member_s_refusal_is_named_and_nothing_written",
+      "why": "which members a bundle may start with, which no rule of the count holds"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs::a_held_feature_refuses_its_bundle_once",
+      "why": "which members a bundle may start with, which no rule of the count holds"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs::a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it",
+      "why": "which members a bundle may start with, which no rule of the count holds"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs::performance_first_is_asked_of_each_member_the_waiting_task_counted_started_when_it_is_one",
+      "why": "which members a bundle may start with, which no rule of the count holds"
+    },
+    {
+      "tests": "rust/guard/shared/records/src/features/marks/tests.rs",
+      "why": "the active-task marks and their undone starts, which the count sets aside and reads the raw log for"
+    },
+    {
+      "tests": "tests/hooks/test-event-log-hooks.sh",
+      "why": "what a line of the event log holds, HOOK_EVENTS_LOGGED's; the closing run's own mark is asserted in the writer's Rust tests"
+    },
+    {
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
+      "why": "what a line of the event log holds and where it is filed, HOOK_EVENTS_LOGGED's, but for the closing run's own mark"
+    }
+  ]
 }

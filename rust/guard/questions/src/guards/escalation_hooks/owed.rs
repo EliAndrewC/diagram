@@ -31,6 +31,7 @@ use l7r_base::state::field;
 pub(crate) use l7r_lane::owed_due::due;
 use l7r_lane::owed_due::{due_or_held, stamp};
 use l7r_lane::wait_for;
+use l7r_lane_facts::wait_cond;
 
 // GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
@@ -336,7 +337,7 @@ pub(crate) struct Pace<'a> {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 fn waited(
     clone: &Path,
-    cond: &wait_for::Cond,
+    cond: &wait_cond::Cond,
     item: Option<usize>,
     again: &str,
     pace: Pace,
@@ -379,12 +380,12 @@ fn wait_cmd(clone: &Path, what: &str, pace: Pace) -> Reply {
         }
         None => (what.to_owned(), format!("COND=\"{what}\"")),
     };
-    match wait_for::parse(&text) {
+    match wait_cond::parse(&text) {
         Some(Ok(cond)) => waited(clone, &cond, id, &again, pace),
         Some(Err(e)) => no(&format!("make wait-for: {e}")),
         None => no(&format!(
             "make wait-for: COND=\"{text}\" is no condition: {}",
-            wait_for::FORMS
+            wait_cond::FORMS
         )),
     }
 }
@@ -451,7 +452,7 @@ fn age(seconds: u64) -> String {
 // round while its page queue runs ([`queues`]), whose sessions rule their own; it is named again once that queue ends.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
-    let proc = l7r_base::env::opt(l7r_lane::lane_wake::agent::PROC_ENV);
+    let proc = l7r_base::env::opt(l7r_lane_facts::agent::PROC_ENV);
     let queues = queues::Queues::read(&dir(clone), Path::new(proc.as_deref().unwrap_or("/proc")));
     let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
         .into_iter()
@@ -536,7 +537,7 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str, pace: Pa
     // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
     // a WHEN= that is a condition is checked as written, then read at once and waited on; a landing said in words, which nothing
     // reads, is refused with its condition
-    let cond = match (wait_for::parse(when), landing::worded(when)) {
+    let cond = match (wait_cond::parse(when), landing::worded(when)) {
         (Some(Err(e)), _) => return no(&format!("make owe: WHEN={e}")),
         (Some(Ok(c)), _) => Some(c),
         (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads; with run_in_background: true:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
@@ -692,8 +693,8 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         out.push('\n');
     }
     std::fs::write(&path, out).map_err(|e| format!("make promise-ruled: {shown} cannot be written ({e}), so {f} {id} is not ranked; nothing recorded"))?;
-    let staged =
-        l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let staged = l7r_lane_facts::knobs::value(clone, l7r_lane_facts::knobs::HAND_IN_BASE)
+        .is_ok_and(|v| v == "staged");
     let then = if staged {
         "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
     } else {

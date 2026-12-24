@@ -84,7 +84,7 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
         who: "t",
         utc: "2026-12-19T00:00:00Z",
     };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_REF, "branch", by).unwrap();
     git(&w.tree, &["checkout", "-q", "-B", BRANCH]);
     put(&w.tree, LIB, "fn mine() {}\n");

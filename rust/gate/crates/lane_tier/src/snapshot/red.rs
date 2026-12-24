@@ -38,7 +38,9 @@
 //     A repair that does not apply is left out, and its run line's `repaired` lacks it. Where the first red prefix wanted a
 //     repair, the red is the repair's, and the dependent is not charged for it, in two cases: the repair did not apply there, or
 //     the prefix just before the dependent (`develop`, for the chain's first) is red with the repair alone applied
-//     (`check-<n>-p<i>-alone.log`).
+//     (`check-<n>-p<i>-alone.log`). A repair may itself be fixed on top of a repair ejected before it and never reverted. A
+//     prefix that lacks that one runs with both applied, the older first, since the later one was written on it and may not
+//     apply, or be red, without it.
 //
 // 2c. A red change whose revert could not be made (`super::unreverted`). Where that change's own red showed every failing case of
 //     a red unit, the unit is placed on no other change (`red/on_top.rs`). A prefix between the change and its repair runs with

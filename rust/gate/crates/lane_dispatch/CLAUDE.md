@@ -25,3 +25,4 @@ The modules of `dispatch/`:
 - an agent ended: `finished.rs` on its final message, `reap.rs` when it outlives its work, `silent.rs` when it says nothing. `alone.rs` keeps
   one builder to a tree.
 - `account.rs` and `account/spend.rs` the account a builder is billed to; `respawn.rs` the coordinating session restarted onto an update.
+- `disk.rs`: the hourly disk sweep started, by either runner.

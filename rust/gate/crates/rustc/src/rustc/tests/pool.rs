@@ -17,6 +17,7 @@ use super::slot::{quick, quiet};
 use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::jobs::{self, CARGO as JOBS};
+use crate::rustc::slot::policy::LEND_DEFAULT;
 use crate::rustc::slot::pool::{self, Broker, Pool, Wait, EXPRESS, FLAGS, RESERVED, TOKENS};
 use crate::rustc::slot::{around, take, with_pool, Slots};
 
@@ -40,6 +41,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         kept: 0,
         ninth: false,
         first: false,
+        lend: None,
     }
 }
 
@@ -322,6 +324,7 @@ fn the_pool_comes_from_its_knobs() {
         kept: 2,
         ninth: true,
         first: false,
+        lend: Some(LEND_DEFAULT),
         ..pool_at(&dir, 8, 4)
     };
     assert_eq!(Pool::of(&none, &dir, false), Some(plain));
@@ -330,6 +333,7 @@ fn the_pool_comes_from_its_knobs() {
         kept: 0,
         ninth: true,
         first: false,
+        lend: Some(LEND_DEFAULT),
         ..pool_at(&dir, 8, 0)
     };
     assert_eq!(Pool::of(&none, &dir, true), Some(critical));
@@ -344,6 +348,7 @@ fn the_pool_comes_from_its_knobs() {
         kept: 2,
         ninth: true,
         first: false,
+        lend: Some(LEND_DEFAULT),
         ..pool_at(&dir, 3, 2)
     };
     assert_eq!(Pool::of(&set, &dir, false), Some(last));

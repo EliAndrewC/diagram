@@ -6,12 +6,13 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{holds, holds_at, serves_hand_ins, RUNNER_LOCK};
+use super::{holds, holds_at, serves_hand_ins};
 use l7r_base::builder_pool::Base;
 use l7r_base::names::lane_dir;
 use l7r_base::names::LANE_LOG;
 use l7r_base::tempdir::TempDir;
 use l7r_base::tool::flock;
+use l7r_lane_facts::runner::RUNNER_LOCK;
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::create_dir_all(lane_dir(common)).unwrap();
@@ -24,7 +25,11 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
 fn knob(tree: &Path, base: &str) {
     std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
     let record = json!({"hand-in-base": {"state": base}});
-    std::fs::write(tree.join(crate::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        tree.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
 }
 
 // A checkout of the develop branch layout at `t`: its git common directory, whose registry names the coordinator's tree under
@@ -300,7 +305,11 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     );
     std::fs::create_dir_all(coordinator.join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(coordinator.join(crate::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        coordinator.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
     // the batch parked holds nothing; the hand-in develop lacks still waits, the switch named
     let held = holds_at(&common, true).unwrap();
     let head = format!(
@@ -330,7 +339,7 @@ fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {
     assert!(flock(&lock, "-x"));
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
-    assert!(super::runner_restarting(&common) && !super::runner_lives(&common));
+    assert!(super::runner_restarting(&common) && !l7r_lane_facts::runner::runner_lives(&common));
     assert!(super::runner_or_restart(&common));
     // the correctness tier's supervisor is not the lane's
     assert!(flock(&lock, "-u"));

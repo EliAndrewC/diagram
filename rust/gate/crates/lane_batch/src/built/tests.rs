@@ -251,6 +251,12 @@ fn the_runners_launcher_is_the_lane_s_tree_s_but_never_at_the_staged_base() {
         who: "t",
         utc: "2026-12-24T00:00:00Z",
     };
-    l7r_lane::tiers::set(&home.tree, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    l7r_lane::tiers::set(
+        &home.tree,
+        l7r_lane_facts::knobs::HAND_IN_BASE,
+        "staged",
+        by,
+    )
+    .unwrap();
     assert_eq!(launcher_tree(&common), Some(home.tree));
 }

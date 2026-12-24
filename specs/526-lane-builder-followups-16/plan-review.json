@@ -132,6 +132,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T35 (a bisection prefix that lacks an ejected repair runs with the mend on top of it alone; found in the code by T27)": {
+   "sha256": "7d36530473638cd598c1ee0dfad46e8c10c9901be0e59e987187deb42f8a71ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "da0633c6aa5822df0608d27f6325bdb98fdadbd9543317d3acd0f4dcc5150e2f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -421,6 +433,125 @@
      "summary": "Tests run on the old code first; green exits by unit, tier-step and carry tests; a red exit is recorded and a cannot-be-done claim goes to the arbiter",
      "class": "within",
      "why": "How the work is shown to work; nothing asked is dropped, and giving up is not left to the session."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T35 (a bisection prefix that lacks an ejected repair runs with the mend on top of it alone; found in the code by T27)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A mend carries the never-reverted ejected repairs it is fixed on top of; a prefix applies those it lacks before the mend, oldest first (Approach, 5, 7)",
+     "class": "within",
+     "why": "The task line asks for this: apply both, in order."
+    },
+    {
+     "id": "D2",
+     "summary": "The chain is followed over any number of links; a reverted link is followed but not applied (7)",
+     "class": "within",
+     "why": "The task line covers only an ejected repair never reverted; a mend written after a revert does not hold that work."
+    },
+    {
+     "id": "D3",
+     "summary": "The run with a repair alone, which decides the charge, applies the brought repairs too (7)",
+     "class": "within",
+     "why": "The wrong charge is what the task names."
+    },
+    {
+     "id": "D4",
+     "summary": "A red change that stops at a prefix is left out; a mend that stops takes out those brought for it and is charged as step 2b has it (8)",
+     "class": "within",
+     "why": "The mend has had its base applied by then, as the task asks; step 2b is standing behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Both sources, unreverted.rs and waits.rs, take the rule through repaired (9)",
+     "class": "within",
+     "why": "Both are the sites the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "A mend whose done line answers no repair, one that shares the task alone, runs alone as today (9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line covers every mend fixed on top of an ejected, unreverted repair, with no exception for how the mend was paired. Running alone as today is the defect itself: such a mend can fail to apply or be red for the missing repair and be charged, against the block's own goal (1). The reason given, that it names nothing to go back by, is not shown: the block says the tier pairs it by the shared task, which is a link. It is neither shown impossible nor filed. To clear: follow the shared task back too, or state why an unreverted ejected repair can never lie under such a mend."
+    },
+    {
+     "id": "D7",
+     "summary": "A blocking hand-in run as a cure before its own dependency is not fixed here; filed as T46, landing before T44 (Found and left)",
+     "class": "within",
+     "why": "The task line is about a mend and the ejected repair under it; a cure's built_on dependency is a different cause, and its fix is filed and ordered."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T35 (a bisection prefix that lacks an ejected repair runs with the mend on top of it alone; found in the code by T27)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A prefix applies the ejected, never reverted repairs it lacks before the mend, oldest first, followed back over every link (7)",
+     "class": "within",
+     "why": "The task line asks for both, in order; following further links is the same rule carried through."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair a revert took out is not applied but is followed (7)",
+     "class": "within",
+     "why": "The task line names only an ejected repair never reverted; the mend was written without the reverted work."
+    },
+    {
+     "id": "D3",
+     "summary": "Only repairs after the prefix's end are applied, and the repair-alone run that decides the charge applies them too (7)",
+     "class": "within",
+     "why": "Those before the end are already in the tree; the charge run is where the wrongful charge is made, so it must take the rule."
+    },
+    {
+     "id": "D4",
+     "summary": "A brought repair that does not apply at a prefix is left out and the mend tried without it (8)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A change that does not apply cannot be put in the tree, so 'apply both' is impossible there; the mend still gets its run rather than being charged for the other's failure to apply."
+    },
+    {
+     "id": "D5",
+     "summary": "A mend that stops takes out the repairs brought for it and is charged as step 2b has it (8)",
+     "class": "within",
+     "why": "The brought repairs are there only for the mend; the charge rule for a repair that does not apply is unchanged and not what the task asks to alter."
+    },
+    {
+     "id": "D6",
+     "summary": "A mend whose done line answers no repair is paired by its task and goes back to the ejected hand-ins that share a task with it (7)",
+     "class": "within",
+     "why": "This is round 1's NOT LEGITIMATE item put right: the mend paired by task alone no longer runs alone, and tests/later.rs is named for it."
+    },
+    {
+     "id": "D7",
+     "summary": "A task-paired mend does not go back to an ejected hand-in that another hand-in answers (7)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The mend fixed on top of that hand-in is the one whose done line answers it, and that pair is applied under D1. Bringing it for a mend that only shares its task, without its own answer, puts a known-red change into the run that decides the charge, so a sound mend would be charged for another's red: the very outcome the task exists to end."
+    },
+    {
+     "id": "D8",
+     "summary": "Both kinds of repair take the rule in repaired; carry.rs and the waits are left alone (9)",
+     "class": "within",
+     "why": "The task line names both sources; the others apply nothing."
+    },
+    {
+     "id": "D9",
+     "summary": "A blocking hand-in run as a cure before its own dependency is not fixed here, filed as T46 before T44",
+     "class": "within",
+     "why": "The task line is about an ejected repair and its mend; a cure's missing dependency is another defect, filed and ordered rather than dropped."
     }
    ]
   }

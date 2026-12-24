@@ -37,7 +37,7 @@ static QUESTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"^questions/(\d{4}-([^.]+)(\.drawing)?\.html)$"));
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}-[^.]+(\.drawing)?\.html$"));
 
-// The base a delta is judged against and its description: the merge base of HEAD with origin/main, else HEAD. At a hand-in it is the
+// The base a delta is judged against and its description: the merge base of HEAD with the branch work is compared with, else HEAD. At a hand-in it is the
 // base the hand-in names (`l7r_gate_core::delta_base`), so that the work applied on it is judged and not every staged batch below it.
 #[must_use]
 pub fn base_of(root: &Path) -> (String, String) {
@@ -51,20 +51,14 @@ pub fn base_of(root: &Path) -> (String, String) {
     if head.is_empty() {
         return (String::new(), "no commits yet".to_owned());
     }
-    if !git(root, &["rev-parse", "--verify", "-q", "origin/main"])
-        .trim()
-        .is_empty()
-    {
-        let mb = git(root, &["merge-base", "HEAD", "origin/main"])
-            .trim()
-            .to_owned();
-        if !mb.is_empty() {
-            let short: String = mb.chars().take(8).collect();
-            return (mb, format!("origin/main (merge base {short})"));
-        }
+    let branch = l7r_base::work_base::word(l7r_gate_core::delta_base::against(root));
+    let mb = l7r_gate_core::delta_base::of(root);
+    if !mb.is_empty() {
+        let short: String = mb.chars().take(8).collect();
+        return (mb, format!("{branch} (merge base {short})"));
     }
     let short: String = head.chars().take(8).collect();
-    (head.clone(), format!("HEAD ({short}; no origin/main)"))
+    (head.clone(), format!("HEAD ({short}; no {branch})"))
 }
 
 // What a modal is written FROM: the page's heading and the words of every block but its intro.

@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 
 use l7r_base::poll::until;
 use l7r_base::tempdir::TempDir;
-use l7r_lane::lane_wake::agent::{self, lives};
+use l7r_lane_facts::agent;
+use l7r_lane_facts::agent::lives;
 
 use crate::dispatch::builder::{descendants, stop};
 use crate::dispatch::{account, alone, builder, prompt_of, start_in, stderr_of};

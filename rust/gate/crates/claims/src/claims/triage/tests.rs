@@ -94,7 +94,7 @@ fn each_kind_of_change_is_shown_and_its_reply_recorded() {
     let walls = text.contains("## docs/guidance/maps/buildings.md::Walls");
     assert!(!walls, "{text}");
     for want in [
-        "## rust/phases/src/lib.rs::Thing.m (a unit of code; its diff against origin/main)\n\n```diff\n@@",
+        "## rust/phases/src/lib.rs::Thing.m (a unit of code; its diff against develop)\n\n```diff\n@@",
         "## research/questions/0001-gap.html\n\n(against the version these claims were last checked at,",
         "New or changed blocks:\n\n> A new block.\n",
         "Removed blocks (no longer on the page):\n\n> A second block.\n",

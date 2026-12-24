@@ -42,6 +42,7 @@ mod hung;
 mod joined;
 mod kept;
 mod left;
+mod lend;
 mod light;
 mod lint;
 mod lint_fix;

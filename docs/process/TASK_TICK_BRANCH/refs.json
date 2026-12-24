@@ -106,7 +106,7 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
@@ -202,7 +202,7 @@
     "rust/gate/crates/task_tick/src/tick/tests/owed.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside/tests.rs",
-    "rust/guard/shared/lane/src/builder_brief.rs",
+    "rust/guard/shared/lane_facts/src/builder_brief.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
     "rust/guard/shared/queue/src/builder_queue/facts.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
@@ -602,7 +602,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/lane/src/builder_brief.rs"
+      "name": "rust/guard/shared/lane_facts/src/builder_brief.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1267,7 +1267,7 @@
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {

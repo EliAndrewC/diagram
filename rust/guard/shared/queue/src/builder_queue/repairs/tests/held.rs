@@ -1,5 +1,5 @@
 // A lane repair the session cannot work is passed over by `offer` - held by `make pool-hold` (`r<n>`) or waiting on a round-arbiter
-// tooling fix open on `origin/main` in its feature - so that nothing reads it as owed. Its hand-in would be refused until the fix
+// tooling fix open on `staging` (main, where there are no tiers) in its feature - so that nothing reads it as owed. Its hand-in would be refused until the fix
 // lands, and offered all the same it would be the pick at every asking.
 
 use super::{git, ids, put, world};
@@ -127,9 +127,9 @@ fn a_sched_ok_naming_a_repair_passes_it_over_and_keeps_no_pass() {
     assert_eq!(pick(""), "461 T13 (repair r1), a FRESH builder");
 }
 
-// The repair of the task that carries a tooling fix still open on `origin/main` is not passed over as waiting on that fix: it IS the
+// The repair of the task that carries a tooling fix still open on `staging` is not passed over as waiting on that fix: it IS the
 // fix. The lane ejected the task after its landing had ticked it on `develop` and written the fix's done row there (`(landed with
-// <feature> <task>)`), so on `develop` the fix reads as made while on `origin/main` it is open.
+// <feature> <task>)`), and reopened it on `staging`. What main holds is asked by nobody: here it has the fix open throughout.
 #[test]
 fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
     let (_dir, common) = world("arbiter-fix-carried");
@@ -157,22 +157,24 @@ fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
     );
     git(checkout, &["commit", "-qam", "ticked"]);
     git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD~1"]);
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
     let why = passed(&common);
     assert_eq!(
         why.iter().map(|(r, _)| r.as_str()).collect::<Vec<_>>(),
         ["r2", "r3"]
     );
-    // on staging alone, the same; a row naming another feature's T13 carries nothing for 461
-    git(checkout, &["update-ref", "-d", "refs/heads/develop"]);
+    // settled on staging too, nothing waits, main holding it open still
     git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
-    assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD~1"]);
+    // a row naming another feature's T13 carries nothing for 461
     put(
         &rows,
         &format!("{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"x (landed with 4610-other T13)\"}}\n{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"x (by hand)\"}}\n"),
     );
     git(checkout, &["commit", "-qam", "other"]);
-    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
     assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
     // a hand-in's done row names its task `<number> <task>`, its note no carrier: r1 carries it; another feature's number carries
     // nothing for 461
@@ -181,7 +183,7 @@ fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
         &format!("{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"eject nothing\", \"task\": \"4610 T13\"}}\n{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"eject nothing\", \"task\": \"461 T13\"}}\n"),
     );
     git(checkout, &["commit", "-qam", "handed in"]);
-    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
 }
 

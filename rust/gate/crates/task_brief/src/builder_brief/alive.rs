@@ -1,14 +1,16 @@
 // A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED, or two builders would work one tree: `make builder-status` can say
 // nothing is live while the first builder still writes its transcript. A brief whose tasks a pool tree already holds is refused
 // where a builder of the asking session (`CLAUDE_CODE_SESSION_ID`) whose brief names that tree moved its transcript within
-// `l7r_lane::builder_brief::live::LIVE_SECS`; `HOLDER_OK` is its escape. The brief of the lane's runner is no hand brief
+// `l7r_lane_facts::builder_brief::live::LIVE_SECS`; `HOLDER_OK` is its escape. The brief of the lane's runner is no hand brief
 // (`run_held` holds the session's brief over the runner's builder).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use l7r_base::builder_pool;
-use l7r_lane::builder_brief::live::{live, session_dir, LIVE_SECS};
+use l7r_lane_facts::{
+    builder_brief::live::live, builder_brief::live::session_dir, builder_brief::live::LIVE_SECS,
+};
 
 use crate::builder_tree::Env;
 

@@ -1,0 +1,5 @@
+A=~/.claude/guard-log    # archives 2026-11-24 to 2026-12-23, all 30, then the live rows of 2026-12-24
+(for f in $A/archive/*.tar.gz; do tar -xzOf $f; done; cat $A/*.json) | jq -c 'select(.guard=="static-runs")' > rows.jsonl
+jq -r '[.utc[0:10],.event,.rule]|@tsv' rows.jsonl | sort | uniq -c    # by-day.tsv; counts.tsv is its sums
+jq -r 'select(.rule=="third-static" or .rule=="static-ok")|.utc' rows.jsonl | sort | tail -1    # the count's last row
+git log origin/develop --since=<that row, or 2026-11-24> --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | sort -u | wc -l    # tasks landed since

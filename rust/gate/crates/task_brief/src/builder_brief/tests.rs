@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::builder_brief::{parse, Marker};
+use l7r_lane_facts::{builder_brief::parse, builder_brief::Marker};
 use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{run, task_line};
@@ -126,7 +126,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         // there yet can clear by itself
         let first = r.stderr.lines().next().unwrap();
         let clears = ["is none of", "no feature 9999", "has no task T07"].iter().any(|w| first.contains(w));
-        assert_eq!(l7r_lane::builder_brief::stands(first), !clears, "{first}");
+        assert_eq!(l7r_lane_facts::builder_brief::stands(first), !clears, "{first}");
     }
     // a mechanism briefed as one fix: two builders, named; the build half, and the fix on its escape, are sized
     let one = ask(&["T02", "9001", "fix"]);
@@ -844,7 +844,7 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let e = env(&dir);

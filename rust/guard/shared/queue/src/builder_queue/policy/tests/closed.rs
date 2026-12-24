@@ -145,7 +145,7 @@ fn only_a_box_filed_after_the_close_is_named() {
     // at hand-in-base `staged` the queue reads staging's tip, not the tree: the close dated there, and of the boxes only T6, which
     // staging holds (9135 and T7 are uncommitted)
     put(
-        &clone.join(l7r_lane::switches::FILE),
+        &clone.join(l7r_lane_facts::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     crate::testkit::git(
@@ -168,7 +168,7 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let (_dir, clone) = world("closed-kept", "");
     answered(&clone);
     put(
-        &clone.join(l7r_lane::switches::FILE),
+        &clone.join(l7r_lane_facts::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     let staging = || {

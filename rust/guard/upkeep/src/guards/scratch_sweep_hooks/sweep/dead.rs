@@ -179,21 +179,28 @@ pub(super) fn lock_of(c: &Config, name: &str) -> Option<Lock> {
 
 // A unit of a profile: its package, its hash, what it was built on (a crate's name, its fingerprint), and whether what it lacks
 // says anything: not for a build script, nor for a unit whose fingerprint is not written yet or cannot be read.
-struct Unit {
-    package: String,
-    hash: String,
-    deps: Vec<(String, u64)>,
+//
+// `same` is what two units share where one is only the later build of the other: the package and all that its fingerprint says of the
+// build but the compiler and what it was built on. It is empty where the fingerprint cannot be read. `written` is when the unit was
+// last built, the newest time in its fingerprint's directory.
+pub(super) struct Unit {
+    pub(super) package: String,
+    pub(super) hash: String,
+    pub(super) deps: Vec<(String, u64)>,
     judged: bool,
+    pub(super) same: String,
+    pub(super) written: Option<SystemTime>,
 }
 
 // A profile's units, and the unit each fingerprint is of.
-fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
+pub(super) fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
     let (mut out, mut prints) = (Vec::new(), HashMap::new());
     for (dir, name, _) in children(&profile.join(".fingerprint")) {
         let Some((package, hash)) = name.rsplit_once('-') else {
             continue;
         };
         let (mut deps, mut read, mut script) = (Vec::new(), false, false);
+        let mut same: Vec<String> = Vec::new();
         for (file, kind, _) in children(&dir) {
             if file.extension().is_none_or(|x| x != "json") {
                 continue;
@@ -202,6 +209,20 @@ fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
             let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
             read |= v["deps"].is_array();
             script |= kind.contains("build-script");
+            if v["deps"].is_array() {
+                let said = [
+                    "features",
+                    "declared_features",
+                    "target",
+                    "profile",
+                    "path",
+                    "rustflags",
+                    "config",
+                    "compile_kind",
+                ]
+                .map(|k| v[k].to_string());
+                same.push(format!("{package} {kind} {}", said.join(" ")));
+            }
             deps.extend(
                 v["deps"]
                     .as_array()
@@ -214,11 +235,14 @@ fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
                 prints.insert(n.swap_bytes(), out.len());
             }
         }
+        same.sort();
         out.push(Unit {
             package: package.to_owned(),
             hash: hash.to_owned(),
             deps,
             judged: read && !script,
+            same: same.join("\n"),
+            written: super::newest(&dir),
         });
     }
     (out, prints)

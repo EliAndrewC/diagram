@@ -575,7 +575,7 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
         "a51",
         &format!(
             r#"{{"isSidechain":true,"agentId":"a51","type":"assistant","message":{{"role":"assistant","content":[{{"type":"text","text":"Handoff written."}}],"usage":{{"input_tokens":{}}}}}}}"#,
-            l7r_lane::context::CAP_TOKENS
+            l7r_lane_facts::context::CAP_TOKENS
         ),
     );
     meta(&tr, "a51", "385 T02: at the cap");

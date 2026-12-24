@@ -1,0 +1,319 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.own_lane_wait_exempt`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.tab_marked`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.tab_marked`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
+    "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "docs/process/HEADLESS_SESSION_RESUMED/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked/tests.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs",
+    "tests/hooks/test-stall-watchdog-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "specs/295-hook-misfires-and-silent-stalls/spec.md"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "449 T067"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "461 T12"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "461 T47"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "468 T137"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "477 T397"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "477 T509"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "477 T753"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "502 T62"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements.jsonl",
+      "name": "449 T067"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/why.md",
+      "name": "docs/process/COORDINATOR_KEPT_AWAKE"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/why.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
+      "rule": "STALLED_SESSION_MARKED.loop_outside_sessions"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.host_tab_marked"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.long_make_told"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.nudged_in_own_pane"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.own_lane_wait_exempt"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.retry_wait_exempt"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "rule": "STALLED_SESSION_MARKED.tab_marked"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
+      "rule": "STALLED_SESSION_MARKED.lane_watchdog_watched"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.lane_watchdog_watched"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs",
+      "rule": "STALLED_SESSION_MARKED.leak_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.leak_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.host_tab_marked"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.long_make_told"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.nudged_in_own_pane"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.own_lane_wait_exempt"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.retry_wait_exempt"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.stall_shape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.tab_marked"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.loop_outside_sessions"
+    },
+    {
+      "file": "tests/hooks/test-stall-watchdog-hooks.sh",
+      "rule": "STALLED_SESSION_MARKED.host_tab_marked"
+    },
+    {
+      "file": "tests/hooks/test-stall-watchdog-hooks.sh",
+      "rule": "STALLED_SESSION_MARKED.loop_outside_sessions"
+    },
+    {
+      "file": "tests/hooks/test-stall-watchdog-hooks.sh",
+      "rule": "STALLED_SESSION_MARKED.nudged_in_own_pane"
+    },
+    {
+      "file": "tests/hooks/test-stall-watchdog-hooks.sh",
+      "rule": "STALLED_SESSION_MARKED.retry_wait_exempt"
+    },
+    {
+      "file": "tests/hooks/test-stall-watchdog-hooks.sh",
+      "rule": "STALLED_SESSION_MARKED.stall_shape"
+    },
+    {
+      "file": "tests/hooks/test-stall-watchdog-hooks.sh",
+      "rule": "STALLED_SESSION_MARKED.tab_marked"
+    }
+  ]
+}

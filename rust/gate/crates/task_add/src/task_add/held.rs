@@ -36,7 +36,9 @@ pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
     let kind = l7r_gate_task_tree::dones::kind_of(&p, &t.tree, &t.holder())?;
     let why = if kind == FIXUP {
         "a fix-up hands in ONE commit onto its batch's ref, never staging, and a batch ended as superseded drops it"
-    } else if kind == BUILD_HALF && l7r_lane::tiers::hand_in_base(&p.common) == Ok(Base::Staged) {
+    } else if kind == BUILD_HALF
+        && l7r_lane_facts::knobs::hand_in_base(&p.common) == Ok(Base::Staged)
+    {
         "a build half's hand-in is kept off staging, on its own tree's HEAD, until its closing half builds on it"
     } else {
         return None;

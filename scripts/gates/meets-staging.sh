@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: make builder-checks, make crate-checks and make rust-test ask it before they compile; an escape goes to the guard log
-# meets-staging.sh refuse|tell - WOULD THIS TREE'S WORK CONFLICT WITH staging's TIP? Asked before a builder compiles, as its hand-in will
-# ask it after (the GM, 2026-12-23: "that is the point at which we should check for a merge conflict"). `refuse` (make builder-checks)
-# exits 3 on a conflict, the one exit that stops the checks; `tell` (make rust-test, make crate-checks) prints one line and exits 0, since a
-# builder in the middle of its work would resolve one busy file several times.
+# meets-staging.sh refuse|compile - WOULD THIS TREE'S WORK CONFLICT WITH staging's TIP? Asked before a builder compiles, as its hand-in will
+# ask it after (the GM, 2026-12-23: "that is the point at which we should check for a merge conflict"; 2026-12-24: "prior to running any
+# compilation within a builder"). A conflict exits 3, the one exit that stops the make. `refuse` is make builder-checks'; `compile`, make
+# rust-test's and make crate-checks', lets a tree by that is resolving a conflict already, so that its resolution can be tested.
 # The answer is rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs'. No build is made or waited for, and whatever is not that answer - no
 # build there is, one older than the question, git failing, the time below past - is one line, exit 0.
 set -uo pipefail
@@ -11,7 +11,7 @@ LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for: a median of 1
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 gate="$here/l7r-gate.sh"
 
-if [ "${1:-}" = refuse ] && [ -n "${STAGING_CONFLICT_OK:-}" ]; then
+if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
   if ! printf '%s' "$STAGING_CONFLICT_OK" | L7R_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
     echo "meets-staging: STAGING_CONFLICT_OK needs a reason of two words or more" >&2
     exit 3

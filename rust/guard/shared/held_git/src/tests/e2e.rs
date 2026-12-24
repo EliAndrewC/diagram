@@ -596,6 +596,10 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             assert!(given(at, 1, &["init", "-q", kind, "-b", "trunk", &dir], "").0);
         }
         let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
+        let moves = |most, name| {
+            let form = ["--date=unix", "--format=%H %gd", name, "--"];
+            given(at, 1, &[&["log", "-g", most][..], &form].concat(), "")
+        };
         let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
         let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
         let unknown = "0123456789abcdef0123456789abcdef01234567";
@@ -640,6 +644,9 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             given(at, 1, &["-C", "trunk", "symbolic-ref", "HEAD"], ""),
             given(at, 1, &["-C", "bare", "symbolic-ref", "HEAD"], ""),
             given(at, 1, &moved("refs/heads/none"), ""),
+            moves("-3", "refs/heads/late"),
+            moves("-1000", "refs/heads/late"),
+            moves("-1000", "refs/heads/none"),
             given(at, 1, &["rev-list", "--count", "main..side", "--"], ""),
             given(at, 1, &["rev-list", "--count", "side..none", "--"], ""),
             given(at, 1, &["rev-list", "--stdin", "^main"], &on_stdin),

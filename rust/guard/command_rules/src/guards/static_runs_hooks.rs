@@ -49,7 +49,7 @@ pub const GUARD: Guard = Guard {
 
 // The runs of `make static` a task may make between landings before the next is refused: a guess of two, one to see the static checks'
 // findings and one to confirm them fixed before the landing.
-// PROCESS: `STATIC_RUNS_PER_TASK`
+// PROCESS: STATIC_RUNS_PER_TASK.third_run_refused
 pub const STATIC_RUNS_A_TASK: usize = 2;
 
 const TOKEN: &str = "STATIC_OK";
@@ -108,6 +108,7 @@ fn answer(
 // run. Refused before it runs, it leaves no end line and is no run; the refusal names the caller's own closing run. It is refused, not
 // tied to a launch line of its own, because callers give `T=`, so the refusal costs next to nothing. [`BARE_TOKEN`] with a reason
 // escapes, recorded, for a call whose task the pattern misreads or a caller filed under no task; such a call is counted by its call.
+// PROCESS: STATIC_RUNS_PER_TASK.bare_closing_refused
 fn bare_answer(
     input: &Value,
     here: &Path,
@@ -189,12 +190,12 @@ fn order_answer(
         let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
         let home = env("HOME").unwrap_or_default();
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
-        l7r_lane::tiers::review_tier_at(&tree).at_builder()
+        l7r_lane_facts::knobs::review_tier_at(&tree).at_builder()
     };
     // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
-        let lane = l7r_lane::lane_wake::agent::headless_by(env);
-        l7r_lane::context::builder_transcript(input, lane).is_some()
+        let lane = l7r_lane_facts::agent::headless_by(env);
+        l7r_lane_facts::context::builder_transcript(input, lane).is_some()
     };
     match order::told(input, &root, &read, &caller, &beside, &builder)? {
         order::Told::Decide(text) => {
@@ -267,6 +268,7 @@ fn refusals(said: Option<Said>, log: &dyn Fn(&str, &str, &str)) -> Vec<Answer> {
 // its runs counted, in the session's clone, while a builder's `cd <worktree> && make closing-checks` runs in its worktree: the clone's
 // delta would show none of the crates the builder edited. The walk also places a `make -C <dir>` in its directory, so the `-C` is not
 // read here as well: it would be joined twice.
+// PROCESS: STATIC_RUNS_PER_TASK.third_run_refused
 fn run_tree(cmd: &str, start: &Path, home: &str) -> Option<PathBuf> {
     let walk = walk(cmd, Some(&start.to_string_lossy()), "", home);
     let dir = walk
@@ -337,6 +339,7 @@ fn judge(
 
 // A target that is a run of `make static`: itself, or `make closing-checks`, which runs it beside `make hooks-test` and `make quick`.
 // That is one run, counted once: by its launch line where it names its own `T=`, else by its call.
+// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
 fn is_run(target: &str) -> bool {
     target == "static" || target == "closing-checks"
 }
@@ -356,6 +359,9 @@ fn stamp(t: &str) -> String {
 
 // The task's `make static` runs the log records since its last landing, else its first start for `feature`, else ever; `own` is the
 // call being judged, never counted.
+// PROCESS: STATIC_RUNS_PER_TASK.count_from_landing
+// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
+// PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted
 fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> usize {
     let landed = lines
         .iter()
@@ -418,10 +424,10 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
         .count()
 }
 
-// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `origin/main`'s merge base names, and the
+// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `develop`'s merge base names, and the
 // untracked ones, each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
 fn delta_crates(root: &Path) -> Vec<String> {
-    let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
+    let base = l7r_base::work_base::merge_base(root);
     let mut paths = String::new();
     if !base.is_empty() {
         // on a private index: a work-tree diff takes the tree's index lock where an entry is stale
@@ -456,7 +462,7 @@ pub fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<S
 #[must_use]
 pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {
     let checks = if crates.is_empty() {
-        "  make quick   (this tree has no Rust crate change against origin/main's merge base, uncommitted edits included)\n"
+        "  make quick   (this tree has no Rust crate change against its merge base with develop, uncommitted edits included)\n"
             .to_owned()
     } else {
         format!("  make crate-checks CRATE=\"{}\"\n", crates.join(" "))

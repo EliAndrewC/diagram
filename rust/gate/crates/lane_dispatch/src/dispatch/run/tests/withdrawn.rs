@@ -50,7 +50,7 @@ fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() 
         made[0]["why"].clone(),
     );
     assert_eq!(got, (json!(REAP), json!(a), json!(WITHDRAWN)));
-    assert!(!l7r_lane::lane_wake::agent::lives(
+    assert!(!l7r_lane_facts::agent::lives(
         proc,
         u64::from(a),
         "run-477-T687"
@@ -70,7 +70,7 @@ fn a_withdrawn_builder_whose_report_is_unwritten_keeps_its_grace() {
     std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{w}\n")).unwrap();
     // its last step, the report, still to come: not ended under it
     assert!(outlived(&common, &utc_now(), proc, REAP_S).is_empty());
-    assert!(l7r_lane::lane_wake::agent::lives(
+    assert!(l7r_lane_facts::agent::lives(
         proc,
         u64::from(a),
         "run-477-T688"

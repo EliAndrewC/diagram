@@ -139,7 +139,7 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
             "log",
             "-1",
             "--format=%ct",
-            "origin/main",
+            l7r_base::work_base::of(clone),
             "--",
             &format!("{f}/tasks.md"),
             // where a long tasks.md is split, its parts land in its place

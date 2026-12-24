@@ -289,27 +289,26 @@ impl Repo {
         Some(rows.map(|c| row(c, w, &a, &b)).collect())
     }
 
-    // `log -g -1 --format=<form> <ref>`: the ref's newest reflog entry. With `%gd`, asked with `--date=unix`, it is when the ref last moved;
-    // any other form tells the commit it moved to.
-    pub fn last_move(&self, w: &Words) -> Said {
+    // `log -g -<n> --format=<form> <ref>`: the ref's newest `n` reflog entries, the newest first, each told of the commit it moved the ref
+    // to. A `%gd`, asked with `--date=unix`, is the ref with when it moved.
+    pub fn last_moves(&self, w: &Words) -> Said {
         let name = w.free[0];
-        let Some(c) = self.commit_of(name) else {
+        if self.commit_of(name).is_none() {
             return fails(128);
-        };
-        let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
-        if let Some(form) = form.filter(|f| *f != "%gd") {
-            let stands = self.moved.contains_key(name);
-            return said(if stands {
-                formatted(form, c, "t")
-            } else {
-                String::new()
-            });
         }
+        let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let form = form.expect("the test's git in memory");
+        let most = w.flags.iter().find_map(|f| f[1..].parse().ok());
         let short = ["refs/heads/", "refs/remotes/"]
             .iter()
-            .find_map(|p| name.strip_prefix(p));
-        let at = self.moved.get(name).zip(short);
-        said(at.map_or_else(String::new, |(at, n)| format!("{n}@{{{at}}}\n")))
+            .find_map(|p| name.strip_prefix(p))
+            .unwrap_or(name);
+        let moves = self.moved.get(name).into_iter().flatten().rev();
+        let rows = moves.take(most.unwrap_or(usize::MAX)).map(|(at, id)| {
+            let form = form.replace("%gd", &format!("{short}@{{{at}}}"));
+            formatted(&form, self.commit_of(id).unwrap(), "t") + "\n"
+        });
+        said(rows.collect::<String>())
     }
 
     pub fn rev_list(&self, from: &str, args: &[&str]) -> Said {

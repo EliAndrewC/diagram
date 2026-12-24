@@ -81,7 +81,7 @@ fn a_report_written_before_its_builder_started_is_none_of_its_own() {
     assert!(made.is_empty(), "{made:?}");
     let pid = u64::from(c);
     stand::end(c);
-    assert!(!l7r_lane::lane_wake::agent::lives(
+    assert!(!l7r_lane_facts::agent::lives(
         &crate::dispatch::proc(),
         pid,
         "run-486-r526"

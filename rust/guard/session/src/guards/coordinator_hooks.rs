@@ -40,7 +40,7 @@
 //
 // Who the coordinator is (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`): a
 // payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no headless session (one the
-// lane's runner started, or another session's child: `l7r_lane::lane_wake::agent::headless_here`) and from no session whose own
+// lane's runner started, or another session's child: `l7r_lane_facts::agent::headless_here`) and from no session whose own
 // first prompt holds a `BUILDER-BRIEF` marker (`briefed_session`), in a clone that resolves and has a builder pool
 // (`l7r_base::builder_pool`'s registry). In the develop branch layout the clone is the layout resolver's coordinator tree
 // (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its common directory the checkout's
@@ -367,7 +367,8 @@ fn grant(clone: &Path, at: f64, why: &str) {
 fn briefed_session(input: &Value) -> bool {
     let own = field(input, "transcript_path");
     !own.is_empty()
-        && l7r_lane::builder_brief::parse(&l7r_lane::context::brief(Path::new(own))).is_some()
+        && l7r_lane_facts::builder_brief::parse(&l7r_lane_facts::context::brief(Path::new(own)))
+            .is_some()
 }
 
 // Whether the call `input` is the coordinating session's in `clone` (the module's doc, who the coordinator is), as
@@ -376,7 +377,7 @@ fn briefed_session(input: &Value) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
     field(input, "agent_id").is_empty()
-        && !l7r_lane::lane_wake::agent::headless_here()
+        && !l7r_lane_facts::agent::headless_here()
         && l7r_base::builder_pool::read_all(&common_of(clone))
             .iter()
             .any(|t| !t.coordinator())
@@ -410,7 +411,7 @@ pub(crate) fn judge(
     // coordinator's tree, is judged ([`unbriefed`])
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
     // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
-    if l7r_lane::lane_wake::agent::headless_here() {
+    if l7r_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     if !field(&event.input, "agent_id").is_empty() {

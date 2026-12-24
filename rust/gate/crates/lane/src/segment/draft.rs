@@ -20,7 +20,7 @@ pub(crate) fn cli(cwd: &Path, draft: Option<&str>, asks: &dyn Asks) -> Reply {
     let Ok(Some(common)) = asks.clone_dir() else {
         return refused("no repository here");
     };
-    let home = l7r_lane::tiers::clone_of(&common);
+    let home = l7r_lane_facts::knobs::clone_of(&common);
     let file = draft.map_or_else(|| home.join(format::FILE), |f| cwd.join(f));
     let text = match std::fs::read_to_string(&file) {
         Ok(text) => text,

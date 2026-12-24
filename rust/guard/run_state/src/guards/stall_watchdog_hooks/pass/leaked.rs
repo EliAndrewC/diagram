@@ -54,6 +54,7 @@ fn argv(dir: &Path) -> Vec<String> {
 }
 
 // Long by design: the coordinator's `make watchdog`, and the two hook entries that run it and its guard.
+// PROCESS: `STALLED_SESSION_MARKED.leak_named`
 fn by_design(argv: &[String]) -> bool {
     watchdog_make(argv)
         || argv
@@ -147,6 +148,7 @@ fn session_pids(regs: &[Value]) -> Vec<(u64, String)> {
 }
 
 // Every process older than the bound under a live session's shell or the tests' scratch directory, oldest first.
+// PROCESS: `STALLED_SESSION_MARKED.leak_named`
 pub(crate) fn leaks(p: &Paths, regs: &[Value], now: f64) -> Vec<Leak> {
     let Some(boot) = std::fs::read_to_string(p.proc.join("stat"))
         .ok()
@@ -187,6 +189,7 @@ pub(crate) fn leaks(p: &Paths, regs: &[Value], now: f64) -> Vec<Leak> {
 
 // The pass's lines for the leaks not named before, each once (its pid and start its key, so a reused pid is named afresh); the
 // state file `leaked` keeps the keys of those still standing. A dry run names every one and writes nothing.
+// PROCESS: `STALLED_SESSION_MARKED.leak_named`
 pub(crate) fn leak_lines(p: &Paths, regs: &[Value], now: f64) -> Vec<String> {
     let found = leaks(p, regs, now);
     let path = p.state.join("leaked");

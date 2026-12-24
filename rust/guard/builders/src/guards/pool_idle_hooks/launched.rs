@@ -210,7 +210,7 @@ fn before(at: &str, since: &str) -> bool {
 // process began is no running call of this session, and a make it ran that still runs is read in `/proc`.
 pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
     // A background session's process is named for its version, not `claude`; this finds it too.
-    let pid = l7r_lane::lane_wake::session_proc::session(proc, own)?;
+    let pid = l7r_lane_facts::session_proc::session(proc, own)?;
     let boot: u64 = std::fs::read_to_string(proc.join("stat"))
         .ok()?
         .lines()

@@ -21,7 +21,7 @@ use std::path::Path;
 
 use l7r_gate_reviews::reviews::tier_review;
 use l7r_lane::lane_log::lines_of;
-use l7r_lane::lane_wake;
+use l7r_lane_facts::runner;
 use l7r_queue::builder_queue::repairs::Repair;
 use serde_json::Value;
 
@@ -75,12 +75,12 @@ fn log_ended(at: &str) -> bool {
 // of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
     let named =
-        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(lane_wake::RUNNER_LOCK))
+        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(runner::RUNNER_LOCK))
             .ok()
             .and_then(|t| t.trim().parse::<u64>().ok());
     named == Some(pid)
         && Path::new(&format!("/proc/{pid}")).exists()
-        && lane_wake::runner_lives(common)
+        && runner::runner_lives(common)
 }
 
 // The pid of the lane runner that started the gate of `r`'s last early `fixup` line: the last lane `start` line before it in the

@@ -282,7 +282,8 @@ tools_build() {
   mkdir -p "$src"
   if ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     TOOLS_WHY="could not be checked out"
-  elif ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; then
+  elif ! declare -F build_slot_take tool_store_turn > /dev/null \
+    && { ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; }; then
     TOOLS_WHY="could not be built: a library beside ${BASH_SOURCE[0]} is missing"  # never the loop below with its turn undefined
   else
     build_slot_cargo "$cargo"
@@ -354,7 +355,7 @@ tools_refresh() {
       return 75
     fi
     printf '%s\n' "$sha" > "$TOOLS/failed"
-    local stay="each tree's own build"; [ -n "$good" ] && stay="develop's ${good:0:10}"
+    local stay="no copy at all: a call in any tree but a builder's is refused"; [ -n "$good" ] && stay="develop's ${good:0:10}"
     printf "l7r-tools: develop's %s %s, so it is kept off: the tools stay on %s (feature 464 T62)\n" "${sha:0:10}" "$TOOLS_WHY" "$stay" | tee "$TOOLS/notice"
     return 1
   fi

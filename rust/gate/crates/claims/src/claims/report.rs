@@ -88,14 +88,22 @@ pub fn question_names(root: &Path) -> HashSet<String> {
         .collect()
 }
 
-// Each form problem whose file the branch's commits change since the merge base with origin/main; a form is fixed, never carried. At a
-// hand-in, the changed files are those the working tree changes against the base it names: `origin/main...HEAD` would name every staged
+// Each form problem whose file the branch's commits change since the merge base with the branch
+// work is compared with (`l7r_gate_core::delta_base`); a form is fixed, never carried. At a
+// hand-in, the changed files are those the working tree changes against the base it names: the branch's commits would name every staged
 // batch's files and none of the builder's own uncommitted ones.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
     let diff = match l7r_gate_core::delta_base::named(root) {
         Some(_) => super::carry::delta_paths(root).join("\n"),
-        None => git(root, &["diff", "--name-only", "origin/main...HEAD"]),
+        None => git(
+            root,
+            &[
+                "diff",
+                "--name-only",
+                &l7r_gate_core::delta_base::range(root),
+            ],
+        ),
     };
     // a split procedure document's part changed is its document changed, whose path its sections' problems name
     let heads: Vec<String> = diff

@@ -168,11 +168,11 @@ pub fn oscillation(versions: &[Vec<String>]) -> String {
     String::new()
 }
 
-// The cascade's window: the merge base of the clone's HEAD and `origin/main`, and its commit time; HEAD and 0 where there is no such
+// The cascade's window: the merge base of the clone's HEAD and `develop` (`l7r_base::work_base`), and its commit time; HEAD and 0 where there is no such
 // base.
 #[must_use]
 pub fn window(root: &Path) -> (String, f64) {
-    let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
+    let base = l7r_base::work_base::merge_base(root);
     if base.is_empty() {
         return (git_stdout(root, &["rev-parse", "HEAD"]), 0.0);
     }

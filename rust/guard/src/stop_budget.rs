@@ -98,7 +98,7 @@ fn spawn(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
         .env("GUARD_LOG_DIR", log)
         .env("POOL_IDLE_ROOT", clone)
         .env("POOL_IDLE_PROC", log.with_file_name("proc"))
-        .env_remove(l7r_lane::lane_wake::agent::ENV)
+        .env_remove(l7r_lane_facts::agent::ENV)
         .env_remove("L7R_MESSAGE_CORPUS")
         .output()
         .unwrap();

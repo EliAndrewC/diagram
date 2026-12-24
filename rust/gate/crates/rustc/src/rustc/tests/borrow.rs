@@ -51,7 +51,7 @@ impl Build {
             .open(format!("/proc/self/fd/{}", pipe.as_raw_fd()))
             .unwrap();
         Self {
-            broker: Broker::new(p.clone(), end.try_clone().unwrap(), APART),
+            broker: Broker::new(p.clone(), end.try_clone().unwrap(), APART).on(&first),
             end,
             now: Duration::ZERO,
             _first: first,
@@ -65,7 +65,7 @@ impl Build {
     }
 
     // One look, its offer read by its cargo: how many tokens it grew by, one at the most.
-    fn look(&mut self) -> usize {
+    pub(super) fn look(&mut self) -> usize {
         self.offers();
         self.end.read(&mut [0u8; 1]).unwrap_or(0)
     }

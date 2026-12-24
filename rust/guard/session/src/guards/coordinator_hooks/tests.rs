@@ -920,28 +920,28 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     assert_eq!(super::common_of(&bare), bare.join(".git"));
 }
 
-// A session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator, as a subagent is
+// A session the lane's runner started (its environment marker, `l7r_lane_facts::agent`) is no coordinator, as a subagent is
 // not: its edit of code and its hand carry pass, where the main session's are refused.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     let (_dir, clone) = world("runner-agent");
     assert!(refused(&edit(&clone, "rust/guard/src/lib.rs"), "BLOCKED"));
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let (code, carry) = (
         edit(&clone, "rust/guard/src/lib.rs"),
         bash(&clone, "make carry FROM=/x"),
     );
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     assert!(code.is_empty(), "{code:?}");
     assert!(carry.is_empty(), "{carry:?}");
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let child = edit(&clone, "rust/guard/src/lib.rs");
     drop(builder);
     assert!(child.is_empty(), "{child:?}");
     // the main session, whose hooks carry the same variable, is judged as ever
-    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let main = l7r_lane_facts::agent::testkit::hook(false);
     let held = edit(&clone, "rust/guard/src/lib.rs");
     drop(main);
     assert!(!held.is_empty());

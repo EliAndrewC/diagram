@@ -398,8 +398,6 @@
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/audit.rs","name":"LARGEST","kind":"rust","init":"4"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/prune.rs","name":"DEPTH","kind":"rust","init":"4"}
 {"file":"rust/guard/src/guards/spec_commit_hooks/swept.rs","name":"GRACE","kind":"rust","init":"Duration::from_secs(600)"}
-{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"RETRY_SLACK","kind":"rust","init":"300.0"}
-{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
 {"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
 {"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}

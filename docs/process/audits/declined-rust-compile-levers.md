@@ -122,6 +122,9 @@ The cuts of the shared crates and of `l7r_gate_core` by who uses which item (519
 [`shared-crate-cuts.md`](shared-crate-cuts.md). 519 T35 built core's (`l7r_gate_comments`) and declined the queue's idle handout
 (`docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24).
 
+Built by 519 T36 (`docs/records/measurements/2026-12-24/519-t36-lane-facts/results.md`): what few-item users read of `l7r_lane` moved
+below it, 57 crates above the lane, not 66.
+
 The `plan` cut is built (501 T96, 2026-12-22): `procedure-close`, `procedure-take` and `procedure-apply` are the crate
 `plan_procedure` (4.2k lines), above `plan` (24.2k). It answers `l7r-gate plan <verb>` for its three verbs and hands every other to
 `plan`'s own command line. T90's `replay.py` run again on `7694d380ca` (707 commits, 89 of them to `plan`; its cut of `reviews`, by

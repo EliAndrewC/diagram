@@ -17,12 +17,13 @@
 use std::path::Path;
 
 use crate::tiers;
+use l7r_lane_facts::knobs;
 
 // Is the landing tier's validation switched off in the clone whose git common directory is `common`: its record reads
 // `validation` `off`. A record that does not read is `on`, the default.
 #[must_use]
 pub fn off(common: &Path) -> bool {
-    tiers::value(&tiers::clone_of(common), tiers::VALIDATION).is_ok_and(|v| v == "off")
+    knobs::value(&knobs::clone_of(common), tiers::VALIDATION).is_ok_and(|v| v == "off")
 }
 
 // The switch said at `now` (seconds since the epoch) where it is off: its age, who set it and why, as a hold is said
@@ -32,7 +33,7 @@ pub fn said(common: &Path, now: f64) -> Option<String> {
     if !off(common) {
         return None;
     }
-    let e = tiers::entry(&tiers::clone_of(common), tiers::VALIDATION).unwrap_or_default();
+    let e = tiers::entry(&knobs::clone_of(common), tiers::VALIDATION).unwrap_or_default();
     let field = |k: &str, or: &str| e[k].as_str().unwrap_or(or).to_owned();
     let age = l7r_base::iso::parse(&field("utc", "")).map_or_else(
         || "since an unread time".to_owned(),

@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::env::Rooted;
+use l7r_base::work_base;
 use l7r_check_rounds::checks;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_gate_core::spec_dir;
@@ -100,26 +101,19 @@ fn committed_here(root: &Path, path: &str) -> bool {
             .is_some_and(|out| out.is_empty())
 }
 
-// On main (after a fetch) with the same content as at the clone's HEAD.
-fn on_main(root: &Path, path: &str) -> bool {
+// On the branch work is compared with (`l7r_base::work_base`), or on main, where `make land-tooling` puts it, after a fetch, with the
+// same content as at the clone's HEAD.
+fn landed_as_here(root: &Path, path: &str) -> bool {
     let _ = git_output(root, &["fetch", "-q", "origin"]);
-    let here = git_output(
-        root,
-        &["rev-parse", "-q", "--verify", &format!("HEAD:{path}")],
-    );
-    here.is_some_and(|h| {
-        !h.is_empty()
-            && git_output(
-                root,
-                &[
-                    "rev-parse",
-                    "-q",
-                    "--verify",
-                    &format!("origin/main:{path}"),
-                ],
-            )
-            .is_some_and(|m| m == h)
-    })
+    let held = |rev: &str| {
+        let ask = ["rev-parse", "-q", "--verify", &format!("{rev}:{path}")];
+        git_output(root, &ask).filter(|h| !h.is_empty())
+    };
+    let here = held("HEAD");
+    here.is_some()
+        && [work_base::of(root), work_base::MAIN]
+            .map(held)
+            .contains(&here)
 }
 
 // A test that proves a fix: a file under `tests/`, or a Rust crate's own tests under `rust/`, which stand beside its source as a
@@ -183,9 +177,9 @@ pub(super) fn settle_fix(
         return pend_fix(root, &d, trigger, (status, note, test), l);
     }
     if status == "done" {
-        // a done row settled before its code is on main could reach main without it
-        if !on_main(root, test) {
-            return Err(Stop::Refused(format!("{test} is not on main as it is here - land and settle it in one command: the same make arbiter-fix-done with LAND=\"<the fix's files>\" (it runs make land-tooling on them first); a fix in rust/, which land-tooling refuses, lands with its task: commit it and its test, then the same command with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND=")));
+        // a done row settled before its code has landed could reach main without it
+        if !landed_as_here(root, test) {
+            return Err(Stop::Refused(format!("{test} is not on {} as it is here - land and settle it in one command: the same make arbiter-fix-done with LAND=\"<the fix's files>\" (it runs make land-tooling on them first); a fix in rust/, which land-tooling refuses, lands with its task: commit it and its test, then the same command with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND=", work_base::word(work_base::of(root)))));
         }
     } else if status != "declined" {
         return Err(Stop::Refused("status is done or declined".to_owned()));

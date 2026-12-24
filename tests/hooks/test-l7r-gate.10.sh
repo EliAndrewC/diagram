@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# test-l7r-gate.10.sh - the tenth shard of l7r-gate.sh's suite: A COMMAND OF THE COORDINATOR'S TREE WAITS FOR NO BUILD (497 T30). A
-# scratch checkout in the new shape - the coordinator's tree standing at staging, two commits past develop's kept build - whose briefs
-# and filings run the newest kept build its HEAD holds, one line naming it, and no build started for them; each case where
-# the older tool would be wrong builds the tree's own, as before. Two fake cargos: the tree's own answers `own`, the tools' `kept <VERSION>`.
+# test-l7r-gate.10.sh - the tenth shard of l7r-gate.sh's suite: THE COORDINATOR'S TREE COMPILES NO TOOL (497 T30, widened by the GM,
+# 2026-12-24). A scratch checkout in the new shape - the coordinator's tree standing at staging, commits past develop's kept build - in
+# which every command runs develop's copy; one line says so where that copy is older than the code there, by git; L7R_GATE_OWN_BUILD=1
+# alone builds the tree's own, said and logged. And WHOSE SCRIPTS A REFRESH RUNS: develop's kept ones, whichever tree's call starts it.
+# Two fake cargos: the tree's own answers `own`, the tools' `kept <VERSION>`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -58,79 +59,73 @@ past() {
 n=0
 L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate > /dev/null  # develop's kept build: the runners' query waits for it
 kept=$(git -C "$C" rev-parse develop)
-line="l7r-gate: this command runs the kept build ${kept:0:10}, older than this tree's tools, until develop takes theirs and builds them; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (497 T30)"
+# behind <crate>: the line, for a command that crate runs
+behind() { printf '%s' "l7r-gate: develop's l7r-gate, ${kept:0:10}, runs this; coordinator is ahead of it in rust/gate/crates/$1 or what that builds on, so it may misread data written for the newer code, until develop takes that; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"; }
 
-# 1. a tree two tool commits past its kept build
+# 1. every command of a tree two tool commits past the kept build, the ones that built the tree's own before 2026-12-24 among them
 past
-is "a brief runs the kept build at once" "kept v1 builder-brief T1" "$(gate builder-brief T1)"
-is "one line names it" "$line" "$(cat "$TMP/err")"
-is "a filing runs it too" "kept v1 land --file-staged" "$(gate land --file-staged)"
-is "and a tick" "kept v1 tick T1" "$(gate tick T1)"
+is "a brief runs develop's copy at once" "kept v1 builder-brief T1" "$(gate builder-brief T1)"
+is "one line says it is behind the tree" "$(behind task)" "$(cat "$TMP/err")"
 L7R_GATE_KEPT_SAID=1 gate builder-brief T1 > /dev/null; is "said once a make" "" "$(cat "$TMP/err")"
-is "and what coordinates or reports: the lane's words" "kept v1 lane wait" "$(gate lane wait)"
-is "the watchdog's stop" "kept v1 lane watchdog stop" "$(gate lane watchdog stop)"
-is "a figure" "kept v1 measure task-time" "$(gate measure task-time)"
-is "a setting" "kept v1 switches x" "$(gate switches x)"
-is "no build waited on" 0 "$(owns)"
-
-# 2. the newest kept build the HEAD holds, never one of a commit it lacks
-old=$(git -C "$C" rev-parse HEAD~1); cp -r "$TOOLS/good.$kept" "$TOOLS/good.$old"; echo "$old" > "$TOOLS/good.$old/commit"
-sed -i 's/kept v1/kept newer/' "$TOOLS/good.$old/l7r-gate"; touch -d '-1 hour' "$TOOLS/good.$old"
-commit s3 rust/gate/crates/core/lib.rs newest; staging_here
-is "the newest commit's build, whenever it was made" "kept newer builder-brief T1" "$(gate builder-brief T1)"
-past
-is "a kept build of a commit the HEAD lacks is passed over" "kept v1 builder-brief T1" "$(gate builder-brief T1)"
-rm -rf "$TOOLS/good.$old"
-
-# 3. the cases where the older tool would be wrong build the tree's own
-own() { # <label> <command word>...
-  local l=$1; shift; is "$l: its own" "own $*" "$(gate "$@")"
-}
-past; own "a check, which judges the tree's records (477 T72)" check x
-past; own "a hand-in, whose work may change a writer (497 T20)" land --hand-in T1
-past; own "a hand-in by its other word" builder-done T1
-past; own "the watchdog, which runs on for hours" lane watchdog
-past; own "a measure verb that judges" measure work-budget
-past; own "a key a verdict is kept by" stamp x
-past; own "a writer of a record the checks compare" make-docs x
-past; echo e > "$C/rust/gate/crates/core/lib.rs"; own "an uncommitted edit of a tool" builder-brief T1
-past; echo e > "$C/rust/gate/crates/core/new.rs"; own "a new untracked tool file" builder-brief T1
-past; commit mine rust/gate/crates/core/lib.rs mine; own "a tool commit neither staging nor develop holds" builder-brief T1
-past rust/gate/src/lib.rs 'Some("builder-new")'; own "a command the older build does not know" builder-new x
-past rust/gate/src/lib.rs '"lane" "newverb"'; own "a second word the older build does not know" lane newverb
-past; own "a flag the older build does not know" builder-brief --newflag=1
-past Makefile "$(sed 's/"$(T)"/"$(T)" "$(NEW)"/' "$M/Makefile")"; own "a command whose recipe calls it another way now" builder-brief T1
-past rust/gate/crates/process_checks/src/checks/process_idents.rs new; own "a filing, the generated lists' writer changed" land --file-staged
-is "a brief beside it, which writes none: the kept build" "kept v1 builder-brief T1" "$(rm -rf "$TMP/target"; gate builder-brief T1)"
-past; export L7R_GATE_OWN_BUILD=1; own "L7R_GATE_OWN_BUILD=1" builder-brief T1; unset L7R_GATE_OWN_BUILD
-
-# 4. a call that takes a stale build (the runner's brief had the variable from the session's call): the newer of the kept build and the tree's own
-past; L7R_GATE_OWN_BUILD=1 gate builder-brief T0 > /dev/null; touch -d '-1 day' "$TMP/target/tool/l7r-gate"
-is "stale taken, the tree's own the older: the kept build" "kept v1 builder-brief T1" "$(L7R_GATE_STALE_OK=1 gate builder-brief T1)"
-touch -d '+1 day' "$TMP/target/tool/l7r-gate"
-is "stale taken, the tree's own the newer: its own" "own builder-brief T1" "$(L7R_GATE_STALE_OK=1 gate builder-brief T1)"
-
-# every command the gate dispatches today is on one list: `tools_older_key`'s, or the ones that build, here with that function's reasons;
-# its commands are each area program's `VERBS` and l7r-gate's own (`lane_verb`), since the split into one program per area (499 T38)
-verbs() {
-  { awk '/^pub const VERBS/ { on = 1 } on { print } on && /\];/ { on = 0 }' "$ROOT"/rust/gate/programs/*/src/lib.rs; sed -n "/^fn lane_verb/,/^}/p" "$ROOT/rust/gate/src/lib.rs"; } \
-    | sed "s|//.*||" | grep -oE "\"[a-z][a-z-]+\"" | tr -d "\"" | sort -u
-}
-builds=" lane-step rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog builder-done land "
-sorted() { # the commands on neither list, or on both
-  . "$ROOT/scripts/hooks/lib/tool-source.sh"; local c on
-  for c in $(verbs); do
-    on=0; tools_older_key "$c" x && on=1; case $builds in *" $c "*) on=$((on + 1)) ;; esac; [ "$on" = 1 ] || printf "%s:%s " "$c" "$on"
-  done
-}
-is "each command of the dispatch is sorted: an older build may answer it, or it builds (a new one: name it in tools_older_key or here)" "" "$(sorted)"
-is "the dispatch was read" yes "$([ "$(verbs | wc -l)" -gt 40 ] && echo yes)"
-
-# 4. no build is started for it, detached or shared: not at staging's tip, nor in a tree behind it
-past; gate builder-brief T1 > /dev/null; git -C "$C" branch -qf ahead HEAD; commit s9 rust/gate/crates/core/lib.rs ahead; staging_here; git -C "$C" checkout -q --detach ahead
-is "a tree behind staging's tip: the kept build" "kept v1 builder-brief T1" "$(gate builder-brief T1)"
+for c in "check x" "land --file-staged" "land --hand-in T1" "builder-done T1" "lane watchdog" "lane wait" "measure work-budget" "stamp x" "make-docs x" "switches x" "builder-new x" "builder-brief --newflag=1"; do
+  # shellcheck disable=SC2086 # (each command's words, split on purpose)
+  is "$c: develop's copy" "kept v1 $c" "$(gate $c)"
+done
+echo e > "$C/rust/gate/crates/core/lib.rs"; echo e > "$C/rust/gate/crates/core/new.rs"
+is "an uncommitted edit and a new file: develop's copy" "kept v1 check x" "$(gate check x)"
+past; commit mine rust/gate/crates/core/lib.rs mine
+is "a tool commit neither staging nor develop holds: develop's copy" "kept v1 check x" "$(gate check x)"
+is "L7R_GATE_STALE_OK and L7R_GATE_TOOLS change nothing" "kept v1 check x, kept v1 check x" "$(L7R_GATE_STALE_OK=1 gate check x), $(L7R_GATE_TOOLS=1 gate check x)"
 sleep 1
-is "nothing built for it, then or since" "0 no" "$(owns) $([ -e "$TOOLS/staging" ] && echo yes || echo no)"
+is "nothing built for any of it, then or since" "0 no" "$(owns) $([ -e "$TOOLS/staging" ] && echo yes || echo no)"
+
+# 2. the line is said where git can tell, and only there: by the command's crate and all that builds on (477 T74)
+quiet() { # <label> <command word>...: nothing said
+  local l=$1; shift; gate "$@" > /dev/null; is "$l: nothing said" "" "$(cat "$TMP/err")"
+}
+git -C "$C" checkout -qf --detach develop; git -C "$C" clean -qfd; quiet "at develop" check x
+commit t1 specs/f/tasks.md t1; quiet "ahead by a spec alone" check x
+commit t2 rust/gate/crates/lane/lib.rs t2; quiet "ahead in the lane crate, a check" check x
+gate lane wait > /dev/null; is "ahead in the lane crate, a lane command: said" "$(behind lane)" "$(cat "$TMP/err")"
+commit t3 rust/gate/crates/core/lib.rs "// a word"; git -C "$C" checkout -q --detach develop
+commit t4 rust/gate/crates/core/lib.rs t4; gate check x > /dev/null
+is "ahead in core, which checks builds on: said" "$(behind checks)" "$(cat "$TMP/err")"
+L7R_GATE_HOOK=1 gate check x > /dev/null; is "a hook's query says nothing" "" "$(cat "$TMP/err")"
+L7R_GATE_TOOLS=1 gate check x > /dev/null; is "nor a runner's" "" "$(cat "$TMP/err")"
+quiet "nor a question of the layout" layout common
+
+# 3. L7R_GATE_OWN_BUILD=1: the tree's own, said aloud and logged; the tree's next call is develop's again
+past; mkdir -p "$TMP/log"
+is "L7R_GATE_OWN_BUILD=1: the tree's own" "own check x" "$(L7R_GATE_OWN_BUILD=1 gate check x)"
+is "said aloud" 1 "$(grep -c "^l7r-gate: L7R_GATE_OWN_BUILD=1: coordinator builds and runs its own l7r-gate, not develop's kept copy; logged as own-build" "$TMP/err")"
+is "built once" 1 "$(owns)"
+is "the next call: develop's copy, though the tree has a build" "kept v1 check x" "$(gate check x)"
+
+# 4. every other tree that is no builder's compiles none either, the main checkout among them; a builder's is shard 6's
+for k in land review tooling pages pages2; do
+  git -C "$C" worktree add -q --detach "$M/.worktrees/$k" HEAD
+  is "the $k tree: develop's copy" "kept v1 check x" "$(L7R_GATE_TARGET="$TMP/t-$k" "$M/.worktrees/$k/scripts/gates/l7r-gate.sh" check x 2>/dev/null)"
+done
+is "the main checkout: develop's copy" "kept v1 check x" "$(L7R_GATE_TARGET="$TMP/t-main" "$M/scripts/gates/l7r-gate.sh" check x 2>/dev/null)"
+is "none of them built" 1 "$(owns)"
+
+# 5. none kept and develop does not build: refused with one line, nothing compiled; a hook's query is skipped
+w="$M/.worktrees/dw"; git -C "$C" worktree add -q "$w" develop; : > "$w/BREAK"; git -C "$w" add -A; git -C "$w" commit -qm break
+cp -a "$TOOLS" "$TMP/tools-was"; rm -rf "$TOOLS"/good*
+gate check x > /dev/null; rc=$?
+is "none kept: refused, the copy to run named" "1 l7r-gate.sh: refused - coordinator compiles no l7r-gate: it runs develop's kept copy, $TOOLS/good/l7r-gate, and none is there (why: $TOOLS/build.log; mend it on develop, whose next refresh builds it); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own" \
+  "$rc $(tail -n 1 "$TMP/err")"
+rm -f "$TMP/target/tool/l7r-gate"; L7R_GATE_HOOK=1 gate check x > /dev/null; is "a hook's query: skipped" 75 "$?"
+is "nothing compiled for either" 1 "$(owns)"
+rm -rf "$TOOLS"; mv "$TMP/tools-was" "$TOOLS"; rm "$w/BREAK"
+
+# 6. THE REFRESH RUNS DEVELOP'S KEPT SCRIPTS, whichever tree's call starts it: a tree that lacks a library its own copy needs stamped
+# develop's da1aba9e79 failed (2026-12-24)
+echo v2 > "$w/VERSION"; git -C "$w" add -A; git -C "$w" commit -qm v2; v2=$(git -C "$C" rev-parse develop)
+mkdir -p "$TOOLS/good.$kept/scripts/hooks"; cp -r "$ROOT/scripts/hooks/lib" "$TOOLS/good.$kept/scripts/hooks/"; echo "$M" > "$TOOLS/good.$kept/main-checkout"
+rm "$M/.worktrees/land/scripts/hooks/lib/tool-store.sh" "$C/scripts/hooks/lib/tool-store.sh"
+L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 L7R_GATE_TARGET="$TMP/t-land" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" > /dev/null 2>&1
+is "a call of a tree that lacks a library: develop's new tip built all the same" "$v2 no" "$(cat "$TOOLS/good/commit") $([ -e "$TOOLS/failed" ] && echo failed || echo no)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.10.sh: all passed"
 exit "$FAILED"

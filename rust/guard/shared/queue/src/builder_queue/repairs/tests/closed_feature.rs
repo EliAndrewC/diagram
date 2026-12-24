@@ -75,4 +75,10 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         ],
     );
     assert_eq!(ids(&open(&common)), ["r2"]);
+    // where `develop` stands its ticks alone are read, whatever main holds
+    let tasks = "- [x] T13 one\n- [x] T14 two\n- [x] T16 four\n";
+    main_holds(&common, &[("specs/461-landing-lane/tasks.md", tasks)]);
+    git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
+    main_holds(&common, &[("specs/489-next/tasks.md", "- [ ] T07 x\n")]);
+    assert_eq!(ids(&open(&common)), Vec::<&str>::new());
 }

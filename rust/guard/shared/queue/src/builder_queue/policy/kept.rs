@@ -37,6 +37,7 @@ use serde::{Deserialize, Serialize};
 
 use super::Ranking;
 use crate::builder_queue::Verdict;
+use l7r_lane_facts::runner;
 
 // The kept ranking under the git common directory: its print's line, then the ranking's.
 pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
@@ -205,12 +206,12 @@ fn refs(common: &Path) -> Option<String> {
 fn locks(common: &Path) -> [bool; 4] {
     use l7r_lane::lane_wake as w;
     let all = [
-        w::RUNNER_LOCK,
+        runner::RUNNER_LOCK,
         w::CHECK_LOCK,
         w::SUPERVISE_LOCK,
         w::SUPERVISE_CHECK_LOCK,
     ];
-    all.map(|name| w::lock_held(common, name))
+    all.map(|name| runner::lock_held(common, name))
 }
 
 // The passes lapsed at `now`, epoch seconds.

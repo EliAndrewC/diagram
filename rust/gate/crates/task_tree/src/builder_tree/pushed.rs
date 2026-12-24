@@ -1,4 +1,4 @@
-// A held tree whose work has reached `origin/main`. A hand-in (`make builder-done`) releases its own tree, but work that lands by
+// A held tree whose work has reached `develop`, or main where there is no `develop` (`l7r_base::work_base`). A hand-in (`make builder-done`) releases its own tree, but work that lands by
 // any other route - carried by the session, say, and sent by `scripts/sync-with-main.sh done` - releases nothing, and trees held
 // so can fill the pool until every handout is refused.
 //
@@ -6,29 +6,28 @@
 // line a tree, with the release to run once its builder has ended. `make builder-trees` ([`landed_line`]) names it the same way.
 // Neither releases it: a held tree is freed only by its own builder's `make builder-done` or by `make builder-tree-release`,
 // because the pool cannot tell a running builder from one that stopped short. A repair's handout, for one, applies again a change
-// `origin/main` may already hold, so its tree reads as landed while its builder works. A ticked task's tree is left held for the
+// `develop` may already hold, so its tree reads as landed while its builder works. A ticked task's tree is left held for the
 // same reason (`start.rs`'s `landed_held`).
 //
 // A tree's work is its uncommitted paths and its commits since its last handout (`prewarm-base`, in its own git directory). It
-// has landed when there is some, every such path's content is `origin/main`'s, and `origin/main` carries every such commit by the
+// has landed when there is some, every such path's content is `develop`'s, and `develop` carries every such commit by the
 // carry's one rule (`held_by`: the author's time and subject). So a tree with no work yet, just handed out and its builder still
-// reading, does not read as landed. Where `origin/main` cannot be read, nothing is said.
+// reading, does not read as landed. Where that branch cannot be read, nothing is said.
 
 use std::fmt::Write as _;
 
 use l7r_base::builder_pool::{self, Tree};
+use l7r_base::work_base;
 use l7r_gate_core::Reply;
 
 use super::{git, held, text, tree_git_dir, Pool, BASE};
 use crate::reply;
 
-// The revision landed work is judged against.
-const MAIN: &str = "refs/remotes/origin/main";
-
-// `origin/main`'s commit in the clone, None where it cannot be read.
-fn main_of(p: &Pool) -> Option<String> {
-    let sha = text(&git(&p.clone, &["rev-parse", "-q", "--verify", MAIN]).1);
-    (!sha.is_empty()).then_some(sha)
+// The branch landed work is judged against, as it is named, and its commit in the clone; None where it cannot be read.
+fn landed_on(p: &Pool) -> Option<(&'static str, String)> {
+    let branch = work_base::of(&p.clone);
+    let sha = text(&git(&p.clone, &["rev-parse", "-q", "--verify", branch]).1);
+    (!sha.is_empty()).then(|| (work_base::word(branch), sha))
 }
 
 // `tree`'s work is all in `target` and there is some (the module's doc).
@@ -53,10 +52,10 @@ fn landed_work(p: &Pool, tree: &Tree, target: &str) -> bool {
         && l7r_gate_task_base::held::held_by(&p.clone, target, &commits).len() == commits.len()
 }
 
-// `l7r-gate builder-tree pushed`: each builder's tree whose work `origin/main` holds, a line each, named with its release and
+// `l7r-gate builder-tree pushed`: each builder's tree whose work that branch holds, a line each, named with its release and
 // left held. The exit is always 0, since the push it follows stands.
 pub(super) fn pushed(p: &Pool) -> Reply {
-    let Some(target) = main_of(p) else {
+    let Some((branch, target)) = landed_on(p) else {
         return reply(String::new(), String::new(), 0);
     };
     let mut said = String::new();
@@ -66,7 +65,7 @@ pub(super) fn pushed(p: &Pool) -> Reply {
     {
         let _ = writeln!(
             said,
-            "builder-tree: {} is held by {}, whose work origin/main now holds: left held - its builder's make builder-done frees it, or make builder-tree-release T={} F={} once that builder has ended",
+            "builder-tree: {} is held by {}, whose work {branch} now holds: left held - its builder's make builder-done frees it, or make builder-tree-release T={} F={} once that builder has ended",
             t.tree.display(),
             t.holder(),
             t.tasks.join(","),
@@ -76,11 +75,11 @@ pub(super) fn pushed(p: &Pool) -> Reply {
     reply(String::new(), said, 0)
 }
 
-// `make builder-trees`'s word on `t`: held past its work's landing on `origin/main`, with the release to run; empty otherwise.
+// `make builder-trees`'s word on `t`: held past its work's landing, with the release to run; empty otherwise.
 pub(super) fn landed_line(p: &Pool, t: &Tree) -> String {
-    match main_of(p) {
-        Some(target) if landed_work(p, t, &target) => format!(
-            "  LANDED - its work is on origin/main: make builder-tree-release T={} F={}",
+    match landed_on(p) {
+        Some((branch, target)) if landed_work(p, t, &target) => format!(
+            "  LANDED - its work is on {branch}: make builder-tree-release T={} F={}",
             t.tasks.join(","),
             t.feature
         ),

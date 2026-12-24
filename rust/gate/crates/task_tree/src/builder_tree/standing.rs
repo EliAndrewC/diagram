@@ -154,7 +154,7 @@ fn lane_busy(common: &Path) -> Option<String> {
     let dir = common.join("l7r-lane");
     // the shared probe releases the lock it took with `flock -u`. One that only closed its file could leave the lock held by a
     // copy of the descriptor in a child that another thread had forked, and the next probe would read a runner
-    if l7r_lane::lane_wake::runner_lives(common) {
+    if l7r_lane_facts::runner::runner_lives(common) {
         return Some("the lane's runner lives - make lane-stop TIER=lane".to_owned());
     }
     // a supervisor that holds its lock restarts the runner within its grace, and the restarted runner uses this tree
@@ -178,8 +178,8 @@ fn lane_busy(common: &Path) -> Option<String> {
         }
         if let Some(b) = batches.iter_mut().rev().find(|b| b.0 == id) {
             match event {
-                // a stop marked open (`lane_log::OPEN_FIELD`) sets down a change, not the batch
-                "stop" if line[l7r_lane::lane_log::OPEN_FIELD] == true => b.1 = true,
+                // a stop marked open (`l7r_lane_facts::runner::OPEN_FIELD`) sets down a change, not the batch
+                "stop" if line[l7r_lane_facts::runner::OPEN_FIELD] == true => b.1 = true,
                 "landed" | "stop" => b.1 = false,
                 "carry" | "eject" | "run" | "attribute" | "push" => b.1 = true,
                 _ => {}

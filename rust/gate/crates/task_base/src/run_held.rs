@@ -6,7 +6,7 @@
 //
 // A brief is refused ([`enter`]) where:
 //
-// - the lane's log holds a run-list dispatch of one of its tasks whose builder lives ([`l7r_lane::lane_wake::agent::lives`]: its pid
+// - the lane's log holds a run-list dispatch of one of its tasks whose builder lives ([`l7r_lane_facts::agent::lives`]: its pid
 //   under `/proc`, its marker in its environment) and whose end is not logged ([`refusal`]);
 // - the runner's launch record names a living builder in the tree held for the task, whatever the log says ([`launched_refusal`]);
 // - another command holds the task's briefing lock ([`locked`]);
@@ -33,7 +33,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_base::tool::{flock, flock_within};
-use l7r_lane::lane_wake::launched;
+use l7r_lane_facts::launched;
 use serde_json::Value;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`, which names it).
@@ -73,7 +73,7 @@ fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<St
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
     let d = unended(common, key, tasks).into_iter().rfind(|d| {
         let pid = d["pid"].as_u64().unwrap_or(0);
-        l7r_lane::lane_wake::agent::lives(proc, pid, &text(&d["marker"]))
+        l7r_lane_facts::agent::lives(proc, pid, &text(&d["marker"]))
     })?;
     Some(format!("builder-brief: refused - {} is the lane's runner's: its run-list builder {} (pid {}, output {}) works it in {} since {}, so a hand brief would start a second builder in its tree (477 T480, 2026-12-13). Its report, or its end with none, wakes the session\n", text(&d["task"]), text(&d["marker"]), d["pid"], text(&d["agent_log"]), text(&d["builder"]), text(&d["utc"])))
 }

@@ -690,7 +690,7 @@ fn at_the_staged_base_the_supervisor_s_launcher_is_the_coordinator_s_never_the_l
         who: "t",
         utc: "2026-12-24T00:00:00Z",
     };
-    l7r_lane::tiers::set(home, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
+    l7r_lane::tiers::set(home, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let mine = Path::new("/pool/tree/l7r-gate");
     assert_eq!(super::runner_exe(&common, mine), mine);
     put(home);

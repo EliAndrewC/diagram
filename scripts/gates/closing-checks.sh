@@ -98,6 +98,7 @@ stop() {
 }
 trap stop INT TERM
 
+# PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
 # THE LAUNCH OF MAKE STATIC ON THE EVENT LOG (451 T286): the static-runs guard counts a `make closing-checks` as a run of `make static`
 # only by this line - the call's own end line comes back at its launch, backgrounded, so a start that died before here (a cold guard
 # build past the disk floor's limit, two dead starts at load 56 on 2026-11-26) was counted, and the next start needed STATIC_OK. Its

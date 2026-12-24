@@ -566,7 +566,7 @@ fn settled(later: Option<&Value>, owed: &Value) -> bool {
 }
 
 // The questions still owed escalation-check in the features this push changes: a feature does not land with one unjudged. What is
-// changed is `specs/<f>/gm-review.jsonl` in the delta against `origin/main`, committed or not, or at a hand-in against the base it names
+// changed is `specs/<f>/gm-review.jsonl` in the delta against the branch work is compared with, committed or not, or at a hand-in against the base it names
 // (`l7r_gate_core::delta_base`). A question since judged on develop or staging is not owed ([`SETTLED_ON`]).
 fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     owed_in(root, &delta(root), &|reff, f| queue_on(root, reff, f))
@@ -589,14 +589,11 @@ fn git_out(root: &Path, args: &[&str]) -> Option<String> {
 // The paths the push changes, committed or not, against the base it is judged on.
 fn delta(root: &Path) -> Vec<String> {
     let git = |args: &[&str]| git_out(root, args);
-    let base = l7r_gate_core::delta_base::named(root)
-        .or_else(|| git(&["merge-base", "HEAD", "origin/main"]))
-        .unwrap_or_default();
-    let base = base.trim();
+    let base = l7r_gate_core::delta_base::of(root);
     let mut paths: Vec<String> = Vec::new();
     if !base.is_empty() {
         paths.extend(
-            git(&["diff", "--name-only", base])
+            git(&["diff", "--name-only", &base])
                 .iter()
                 .flat_map(|o| split(o))
                 .map(str::to_owned),

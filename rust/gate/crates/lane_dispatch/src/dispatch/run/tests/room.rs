@@ -5,7 +5,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 
 use l7r_lane::pool_hold::run::STAND_IN;
-use l7r_lane::tiers::{set, HAND_IN_BASE, RUN_DISPATCH, START_ROOM_MIB, START_STALL_PCT};
+use l7r_lane::{tiers::set, tiers::RUN_DISPATCH, tiers::START_ROOM_MIB, tiers::START_STALL_PCT};
+use l7r_lane_facts::knobs::HAND_IN_BASE;
 use serde_json::json;
 
 use super::super::{

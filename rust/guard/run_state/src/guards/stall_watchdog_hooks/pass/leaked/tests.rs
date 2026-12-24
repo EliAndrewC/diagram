@@ -60,6 +60,7 @@ fn named(p: &Paths, regs: &[serde_json::Value], at: u64) -> Vec<(String, String)
         .collect()
 }
 
+// Asserts STALLED_SESSION_MARKED.leak_named.
 #[test]
 fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
     let f = fake("named");
@@ -168,6 +169,7 @@ fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
     assert!(named(&f.p, &regs, f.at).is_empty());
 }
 
+// Asserts STALLED_SESSION_MARKED.leak_named.
 #[test]
 fn each_leak_is_named_once_and_a_dry_run_names_each_writing_nothing() {
     let mut f = fake("once");

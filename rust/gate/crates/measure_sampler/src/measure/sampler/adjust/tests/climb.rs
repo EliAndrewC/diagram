@@ -127,10 +127,10 @@ fn the_sampler_climbs_by_the_recorded_knob_and_steps_down_at_the_next_sample() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-climb");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
-    let home = l7r_lane::tiers::clone_of(&common);
+    let home = l7r_lane_facts::knobs::clone_of(&common);
     std::fs::create_dir_all(home.join("docs/settings")).unwrap();
     let knob = json!({"step-up-builders": {"state": "4", "why": "w", "who": "E", "utc": "2026-12-23T13:00:00Z"}});
-    std::fs::write(home.join(l7r_lane::switches::FILE), knob.to_string()).unwrap();
+    std::fs::write(home.join(l7r_lane_facts::switches::FILE), knob.to_string()).unwrap();
     let at0: u64 = 1_797_600_000;
     std::fs::write(
         builder_auto::path(&common),

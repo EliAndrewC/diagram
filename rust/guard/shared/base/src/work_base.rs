@@ -1,0 +1,67 @@
+// THE BRANCH WORK IS COMPARED WITH: `develop` where the tiers are staged, main only in a repository that has no `develop`. Every guard
+// and gate that asks what a piece of work changed, or whether it has landed, asks here and names no branch of its own: main moves only
+// when a validation lands `develop` on it, so read from main one task's change is everyone's since the last landing, and work that is
+// done reads as not done.
+//
+// A landing alone is judged against main. A gate's check asks `l7r_gate_core::delta_base`, which knows a landing by the empty base it is
+// handed and asks here otherwise. The files that may name main themselves are listed, each with its reason, in the gate's scan
+// `rust/gate/crates/checks/src/checks/main_refs.rs`.
+
+use std::path::Path;
+
+use crate::names::STAGING;
+use crate::tool::command;
+
+// What the correctness tier has passed: what every tree starts from.
+pub const DEVELOP: &str = "refs/heads/develop";
+// Main as last fetched.
+pub const MAIN: &str = "origin/main";
+
+// `git <args>`'s one line in the repository `dir` is in, or its git common directory; empty where it failed.
+fn line(dir: &Path, args: &[&str]) -> String {
+    crate::spawn::output(command("git").arg("-C").arg(dir).args(args))
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .unwrap_or_default()
+}
+
+fn stands(dir: &Path, name: &str) -> bool {
+    !line(dir, &["rev-parse", "-q", "--verify", name]).is_empty()
+}
+
+// The branch work in `dir`'s repository is compared with.
+#[must_use]
+pub fn of(dir: &Path) -> &'static str {
+    if stands(dir, DEVELOP) {
+        DEVELOP
+    } else {
+        MAIN
+    }
+}
+
+// The branch a session's or a builder's finished work stands on first: `staging`, which holds all of `develop`; [`of`]'s where there
+// is no `staging`.
+#[must_use]
+pub fn handed_in(dir: &Path) -> &'static str {
+    if stands(dir, STAGING) {
+        STAGING
+    } else {
+        of(dir)
+    }
+}
+
+// HEAD's merge base with [`of`]'s branch: where the work in `dir` began. Empty where there is none.
+#[must_use]
+pub fn merge_base(dir: &Path) -> String {
+    line(dir, &["merge-base", "HEAD", of(dir)])
+}
+
+// [`of`]'s branch as a message names it: `develop`, or `origin/main`.
+#[must_use]
+pub fn word(branch: &str) -> &str {
+    branch.strip_prefix("refs/heads/").unwrap_or(branch)
+}
+
+#[cfg(test)]
+mod tests;
