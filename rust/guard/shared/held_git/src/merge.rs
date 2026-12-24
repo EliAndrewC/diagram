@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::lines::{Style, BASES};
 use super::pick::favoring;
-use super::read::{blob_id, tree_id};
+use super::read::blob_id;
 use super::state::{under, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{fails, refused};

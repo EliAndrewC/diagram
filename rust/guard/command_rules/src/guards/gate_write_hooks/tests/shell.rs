@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::{file_named, own_args};
 use super::{refused, world};
-use l7r_base::tool::ask;
+use l7r_base::testkit::git;
 
 // A shell write into the tree is refused while its gate runs, as an Edit and a commit are, asked of the same tree
 // check: a `git apply` or a `cp` would put unfinished code under the gate. A write outside the tree, into `.git` or to
@@ -25,16 +25,7 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     std::fs::write(w.top.join(".gitignore"), "build/\n").unwrap();
     std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
     let run_git = |args: &[&str]| {
-        let mut all = vec![
-            "-C",
-            w.top.to_str().unwrap(),
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "user.name=t",
-        ];
-        all.extend_from_slice(args);
-        assert!(ask(Path::new("/"), "git", &all, "").ok());
+        assert!(git::run(&w.top.to_string_lossy(), args).ok(), "{args:?}");
     };
     run_git(&["add", "-A"]);
     run_git(&["commit", "-qm", "a"]);

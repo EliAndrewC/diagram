@@ -1,11 +1,10 @@
 // The decider on the shapes of `tests/hooks/test-clone-sync-hooks.sh`, which drives the hook itself. Each world is the develop branch
 // layout: a checkout `diagram` with one commit, its coordinator's tree `.worktrees/coordinator` (its `.git` a file naming
-// `diagram/.git`) and the pool's registry naming it - copied from one template by one `cp -a`, so that a test starts no `git clone`
-// and this process never holds a world's script open for writing ([`copy`]); the tree's tools are `sh` fakes, steered by marker files.
-// The rules only a session clone reaches have their cases in `clones.rs` and `parked.rs`, on the same template with no registry.
+// `diagram/.git`) and the pool's registry naming it, the repository held in memory; the sync script and the gate launcher are stood in
+// for (`l7r_base::testkit`), steered by marker files, so no process is started for them. The rules only a session clone reaches have
+// their cases in `clones.rs` and `parked.rs`, on the same checkout with no registry.
 
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
 
 use serde_json::{json, Value};
 
@@ -13,6 +12,7 @@ use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LI
 use super::{decide, judge, Ctx};
 use l7r_base::builder_pool::{self, Tree, COORDINATOR};
 use l7r_base::session::Session;
+use l7r_base::testkit::{self, says};
 use l7r_base::tool::{ask, Said};
 use l7r_hooks::protocol::{Answer, Event};
 
@@ -34,69 +34,53 @@ fn git(dir: &Path, args: &[&str]) -> Said {
     ask(Path::new("/"), "git", &all, "")
 }
 
-fn script(p: &Path, body: &str) {
+// A script of the tree's that this thread stands in for: an empty file, since the guard asks whether it is there.
+fn stands(p: &Path) {
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
-    l7r_base::testkit::write_executable(p, &format!("#!/bin/sh\n{body}\n"));
+    std::fs::write(p, "").unwrap();
 }
 
-// `from`'s contents copied into `to` by one `cp -a`, a child of its own, never by this process.
-//
-// Do not copy a world's scripts in this process: `std::fs::copy` holds each destination open for writing while it writes, and a thread
-// that forks in another test hands every open descriptor to its child until the child execs. A child slow to its exec then still
-// holds `scripts/sync-with-main.sh` open for writing when the hook runs it, and the run fails with "Text file busy". `cp` holds the
-// only descriptors that write a world's files, and it has exited by the time this returns.
-fn copy(from: &Path, to: &Path) {
-    let done = std::process::Command::new("cp")
-        .arg("-a")
-        .arg(from.join("."))
-        .arg(to)
-        .status();
-    assert!(done.unwrap().success());
-}
+const SYNC: &str = "scripts/sync-with-main.sh";
+const GATE: &str = "scripts/gates/l7r-gate.sh";
 
-// The clone's sync: its arguments to `sync-args` and its exit from `sync-rc` in the tree's own git directory, its output, a
-// fast-forward to `origin/main` when `sync-ff` is there.
-const SYNC: &str = "G=$(git rev-parse --git-dir); echo \"$*\" > \"$G/sync-args\"; echo 'sync-with-main: NOTE kept'; echo said >&2\n\
-[ -f \"$G/sync-ff\" ] && git merge -q --ff-only refs/remotes/origin/main\nexit $(cat \"$G/sync-rc\" 2>/dev/null || echo 0)";
-
-// The template, made once: the checkout `diagram` (one commit, `origin/main` at it), its coordinator worktree, the session clone
-// `.clones/mine` for `clones.rs`, and the fakes beside them. No registry: `World::new` writes it.
-fn template() -> &'static PathBuf {
-    static T: OnceLock<PathBuf> = OnceLock::new();
-    T.get_or_init(|| {
-        // one template for the process, in its shared directory (`beside_binary`): a static is never dropped to remove a `TempDir`, so
-        // it goes with the run's own temp directory
-        let root = l7r_base::tempdir::beside_binary("guard-cs-template");
-        let main = root.join("diagram");
-        std::fs::create_dir_all(&main).unwrap();
-        std::fs::write(main.join(".gitignore"), ".clones/\n.worktrees/\n").unwrap();
-        git(&main, &["init", "-q", "-b", "main"]);
-        git(&main, &["add", ".gitignore"]);
-        git(&main, &["commit", "-q", "-m", "one"]);
-        git(&main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-        // `.claude/settings.local.json`: git ignores it in the real repository, and the hook writes it at a session's start
-        let exclude = "scripts/\n.making\n.claude/settings.local.json\n";
-        std::fs::write(main.join(".git/info/exclude"), exclude).unwrap();
-        let coordinator = main.join(".worktrees").join(COORDINATOR);
-        let t = coordinator.to_string_lossy();
-        assert!(git(&main, &["worktree", "add", "-q", "--detach", &t]).ok());
-        script(&coordinator.join("scripts/sync-with-main.sh"), SYNC);
-        let clone = main.join(".clones/mine");
-        let (m, c) = (main.to_string_lossy(), clone.to_string_lossy());
-        assert!(ask(Path::new("/"), "git", &["clone", "-q", &m, &c], "").ok());
-        std::fs::write(clone.join(".git/info/exclude"), exclude).unwrap();
-        script(&clone.join("scripts/sync-with-main.sh"), SYNC);
-        let tree = root.join("tree");
-        script(&tree.join("scripts/gates/l7r-gate.sh"), "[ -f .making ]");
-        script(
-            &tree.join("scripts/reviews/layout_carry.sh"),
-            "echo carried",
+// The tree's sync: its arguments kept in `sync-args` in the tree's own git directory, a fast-forward to `origin/main` where `sync-ff` is
+// there, and its exit from `sync-rc`.
+fn synced(tree: &Path, words: &[&str]) -> Said {
+    let own = PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"]).out);
+    std::fs::write(own.join("sync-args"), format!("{}\n", words.join(" "))).unwrap();
+    if own.join("sync-ff").is_file() {
+        git(
+            tree,
+            &["merge", "-q", "--ff-only", "refs/remotes/origin/main"],
         );
-        root
-    })
+    }
+    let rc = std::fs::read_to_string(own.join("sync-rc")).unwrap_or_default();
+    says(rc.parse().unwrap_or(0), "")
 }
 
-// A world of its own, copied from the template.
+// The sync is `git merge -q <words>` from here on.
+fn sync_merges(words: &'static [&'static str]) {
+    testkit::program(SYNC, move |tree, _| {
+        git(tree, &[&["merge", "-q"], words].concat())
+    });
+}
+
+// The launcher of `tree` answers each question with the exit `1` from here on, its first word kept in `asked`.
+fn gate_noted(tree: &Path, asked: &Path) {
+    let (script, asked) = (tree.join(GATE), asked.to_path_buf());
+    stands(&script);
+    testkit::launcher(&script, move |words| {
+        let kept = std::fs::read_to_string(&asked).unwrap_or_default();
+        std::fs::write(&asked, format!("{kept}{}\n", words[0])).unwrap();
+        says(1, "")
+    });
+}
+
+// What git ignores in each tree: `.claude` for its `settings.local.json`, which the real repository ignores and the hook writes at a
+// session's start.
+const EXCLUDE: &str = "scripts/\n.making\n.claude\n";
+
+// A world of its own.
 struct World {
     main: PathBuf,
     // The session's tree: the coordinator's (`World::new`), or the session clone (`World::clones`).
@@ -115,7 +99,7 @@ struct World {
 impl World {
     // The develop branch layout: the registry names `.worktrees/coordinator`, the session's tree.
     fn new(tag: &str) -> Self {
-        let w = Self::copied(tag);
+        let w = Self::made(tag);
         let coordinator = w.main.join(".worktrees").join(COORDINATOR);
         let entry = Tree {
             tree: coordinator.clone(),
@@ -134,12 +118,13 @@ impl World {
 
     // The session clone's shape (no registry; the session's tree `.clones/mine`), for `clones.rs` and `parked.rs`.
     fn clones(tag: &str) -> Self {
-        let w = Self::copied(tag);
+        let w = Self::made(tag);
         let clone = w.main.join(".clones/mine");
-        git(
-            &clone,
-            &["remote", "set-url", "origin", &w.main.to_string_lossy()],
-        );
+        testkit::held_clone(&w.main, &clone);
+        std::fs::create_dir_all(clone.join(".git/info")).unwrap();
+        std::fs::write(clone.join(".git/info/exclude"), EXCLUDE).unwrap();
+        stands(&clone.join(SYNC));
+        w.making(&clone);
         let gitdir = clone.join(".git");
         Self {
             clone,
@@ -150,25 +135,30 @@ impl World {
         }
     }
 
-    // The template copied, its worktree's two links pointed at the copy (git wrote them absolute).
-    fn copied(tag: &str) -> Self {
+    // The checkout, with one commit and `origin/main` at it, and its coordinator's tree; no registry.
+    fn made(tag: &str) -> Self {
         l7r_base::log::quiet();
         let root = l7r_base::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
-        copy(template(), &root);
         let main = root.join("diagram");
         let sessions = root.join("sessions");
+        std::fs::create_dir_all(&main).unwrap();
         std::fs::create_dir_all(&sessions).unwrap();
+        testkit::git::run(&main.to_string_lossy(), &["init", "-q", "-b", "main"]);
+        std::fs::write(main.join(".gitignore"), ".clones/\n.worktrees/\n").unwrap();
+        git(&main, &["add", ".gitignore"]);
+        git(&main, &["commit", "-q", "-m", "one"]);
+        git(&main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         let common = main.join(".git");
+        std::fs::create_dir_all(common.join("info")).unwrap();
+        std::fs::write(common.join("info/exclude"), EXCLUDE).unwrap();
         let (tree, gd) = (
             main.join(".worktrees").join(COORDINATOR),
             common.join("worktrees").join(COORDINATOR),
         );
-        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-        std::fs::write(
-            gd.join("gitdir"),
-            format!("{}\n", tree.join(".git").display()),
-        )
-        .unwrap();
+        let t = tree.to_string_lossy();
+        assert!(git(&main, &["worktree", "add", "-q", "--detach", &t]).ok());
+        stands(&tree.join(SYNC));
+        testkit::program(SYNC, synced);
         Self {
             clone: tree,
             gitdir: gd,
@@ -179,6 +169,20 @@ impl World {
             old: false,
             _root: root,
         }
+        .at_rest()
+    }
+
+    // The hook's own launcher stood in for, asked of the session's tree.
+    fn at_rest(self) -> Self {
+        self.making(&self.clone);
+        self
+    }
+
+    // The hook's tree's launcher answers `own-make`: a make runs in `clone` while `.making` stands there.
+    fn making(&self, clone: &Path) {
+        let (script, mark) = (self.tree.join(GATE), clone.join(".making"));
+        stands(&script);
+        testkit::launcher(&script, move |_| says(i32::from(!mark.is_file()), ""));
     }
 
     // Main moves on a commit the tree does not have; `origin` follows unless the commit is a stray.
@@ -556,10 +560,11 @@ fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
         "but a make runs in it"
     ));
     std::fs::remove_file(w.clone.join(".making")).unwrap();
-    script(
-        &w.clone.join("scripts/gates/l7r-gate.sh"),
-        "[ -f \"$3/held\" ]",
-    );
+    let gate = w.clone.join(GATE);
+    stands(&gate);
+    testkit::launcher(&gate, |words| {
+        says(i32::from(!Path::new(words[2]).join("held").is_file()), "")
+    });
     std::fs::write(w.gitdir.join("held"), "").unwrap();
     assert!(told(
         &w.edit("s", "", &w.clone.join("a.txt")),
@@ -619,7 +624,7 @@ fn the_sync_s_own_waits_end_inside_the_hook_s_bound() {
 fn a_mirror_with_no_head_judges_nothing() {
     let bare = World::new("bare");
     // the checkout's HEAD on a branch with no commit: `git rev-parse HEAD` there answers nothing, the tree's own HEAD untouched
-    std::fs::write(bare.common.join("HEAD"), "ref: refs/heads/unborn\n").unwrap();
+    git(&bare.main, &["symbolic-ref", "HEAD", "refs/heads/unborn"]);
     assert!(bare.edit("s", "", &bare.clone.join("a.txt")).is_empty());
 }
 
@@ -738,8 +743,9 @@ fn every_test_target_named_is_a_target_of_the_makefile() {
 fn own_make_is_asked_by_bash_and_once_an_edit() {
     let w = World::new("own-make-bash");
     let asked = w.gitdir.join("own-make-asked");
+    testkit::unlaunched(&w.tree.join(GATE));
     std::fs::write(
-        w.tree.join("scripts/gates/l7r-gate.sh"),
+        w.tree.join(GATE),
         format!("echo x >> {}\n[ -f .making ]\n", asked.display()),
     )
     .unwrap();
@@ -762,8 +768,11 @@ fn an_edits_gate_queries_build_no_gate() {
         "echo \"$1 ${{L7R_GATE_STALE_OK:-}}${{L7R_GATE_NO_BUILD:-}}\" >> {}\nexit 1\n",
         asked.display()
     );
-    script(&w.tree.join("scripts/gates/l7r-gate.sh"), &stub);
-    script(&w.clone.join("scripts/gates/l7r-gate.sh"), &stub);
+    for tree in [&w.tree, &w.clone] {
+        stands(&tree.join(GATE));
+        std::fs::write(tree.join(GATE), &stub).unwrap();
+        testkit::unlaunched(&tree.join(GATE));
+    }
     w.advance("b.txt", false);
     let _ = w.edit("s", "", &w.clone.join("a.txt"));
     assert_eq!(

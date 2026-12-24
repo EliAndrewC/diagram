@@ -247,11 +247,13 @@ fn account_home() -> Option<std::path::PathBuf> {
 // launcher it stands in for ([`crate::testkit::launcher`]). None for any other, which is started.
 #[cfg(any(test, feature = "testkit"))]
 fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
-    match program.get_program().to_str()? {
+    let name = program.get_program().to_str()?;
+    let known = match name {
         "git" => crate::testkit::git::answer(dir, args),
         "bash" => crate::testkit::launched(args),
         _ => None,
-    }
+    };
+    known.or_else(|| crate::testkit::programmed(name, dir, args))
 }
 
 // [`ask_started`] for a command already made, its environment set; its start is made again where it failed for a passing reason
@@ -294,6 +296,10 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
 // would send it; `timeout` itself is not used, since starting it costs about 100 ms a call.
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
+    #[cfg(any(test, feature = "testkit"))]
+    if let Some(said) = in_memory(&command(program), dir, args) {
+        return said.ok();
+    }
     let Ok(mut child) = crate::spawn::spawn(
         command(program)
             .args(args)

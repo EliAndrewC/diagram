@@ -744,7 +744,7 @@ fn a_running_command_is_found_by_its_command_line() {
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&w.root.join("git"));
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&w.root.join("git"));
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
@@ -801,7 +801,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(&w.root.join("git"));
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&w.root.join("git"));
     let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
     std::fs::create_dir_all(&log).unwrap();
     std::fs::write(

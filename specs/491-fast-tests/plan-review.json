@@ -1032,6 +1032,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T55 (the guard run_state crate's other hooks)": {
+   "sha256": "f06df25346a8d5fea55d645a76db1c63e51d3928ee84d773a94ba7ac79c3f0d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "6522d57ab328e54a576e793d9f9ff122307ff9fdd5f0fdcf72ce066a672476db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7274,6 +7286,150 @@
      "why": "They are outside this task's three crates and the cause is already met there."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T55 (the guard run_state crate's other hooks)",
+    "### T55 Approach (checklist part A)",
+    "### T55 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The task's census tests are done in all three crates they now stand in (run_state, command_rules, upkeep), and every test of those modules is timed again",
+     "class": "within",
+     "why": "Follows the tests where the crate split put them; the GM asked not to stop at the slowest few (2026-12-21)."
+    },
+    {
+     "id": "2a",
+     "summary": "Fixtures use the in-memory git; for-each-ref --contains and --count= are added, with lines in the script that holds it and the real git to one answer",
+     "class": "within",
+     "why": "FR-001: unit tests run no git; the stand-in's new answers are checked against the real git."
+    },
+    {
+     "id": "2b",
+     "summary": "launcher, program and unlaunched stand-ins replace sh scripts for the gate, make, tmux and the sync",
+     "class": "within",
+     "why": "Takes program output as values, as the task line and FR-001 ask."
+    },
+    {
+     "id": "2c",
+     "summary": "Real waits become values: the sweep's cargo-lock wait in Config (still a second in use), file times set, the clock's reading takes the arming away",
+     "class": "within",
+     "why": "Clock as a value; the constant in use is unchanged (FR-004)."
+    },
+    {
+     "id": "2d",
+     "summary": "Two scans are held to their pattern on every text of up to three pieces and a spread of longer ones, where it was every text of up to five",
+     "class": "within",
+     "why": "The tests are rewritten, not removed: scan against pattern is still what they check, longer texts included by a spread. The enumeration is the cost the GM asked to have removed, and no rule or requirement asks for exhaustive length five."
+    },
+    {
+     "id": "2e",
+     "summary": "The once-a-process build of a rule's patterns, paid by the first test to reach the rule, is left to 523 T34",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Rewriting a test cannot remove this cost: it passes to the next test that reaches the rule. The GM's words on tests over 10 ms are 'if that seems doable' and allow special circumstances; item 5 still has any test over the upper bar mended or named, and the cost is assigned to a named task, not dropped. Rests on the plan's statement that 523 T34 holds it, which the bundle does not show and this review did not check."
+    },
+    {
+     "id": "3",
+     "summary": "A dropped dispatch's time is formatted from the clock instead of a date process; the sweep's git questions go through l7r_base::tool",
+     "class": "within",
+     "why": "The seam the tests need; no rule, message or exit changes (FR-004)."
+    },
+    {
+     "id": "4-git",
+     "summary": "At most one test a module stays on the real git, in e2e: static_runs_hooks' stale-index check",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to KEPT_E2E a module with a reason; the reason is given."
+    },
+    {
+     "id": "4-process",
+     "summary": "Tests whose question is a real process, /proc or how the launcher is started keep theirs, each over the lower bar named in kept-slow/T55.tsv",
+     "class": "within",
+     "why": "The task line allows a kept test named with its reason; no value stands in where the process is the question."
+    },
+    {
+     "id": "measure",
+     "summary": "Before and after are the tests' serial seconds by the census's scripts",
+     "class": "within",
+     "why": "The serial-seconds half of FR-006, by the census's own method. The section claims no exemption from FR-006's tier minutes or FR-002's branch coverage, so both still apply as written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T55 (the guard run_state crate's other hooks)",
+    "### T55 Approach (checklist part A)",
+    "### T55 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The task's tests now stand in three crates (run_state, command_rules, upkeep) and all three are done here",
+     "class": "within",
+     "why": "Follows the census's tests to where the crate split put them; nothing is dropped."
+    },
+    {
+     "id": "2a",
+     "summary": "Fixtures use the in-memory git (held_clone, layout_trees); it learns for-each-ref --contains and --count=, held to the real git by held_git's e2e script",
+     "class": "within",
+     "why": "FR-001: unit tests start no git; the stand-in is itself checked against the real one."
+    },
+    {
+     "id": "2b",
+     "summary": "testkit::launcher, a new testkit::program and unlaunched stand in for the gate, make, tmux and other programs",
+     "class": "within",
+     "why": "FR-001 and the task line: program output taken as values."
+    },
+    {
+     "id": "2c",
+     "summary": "The cargo-lock wait becomes a Config value (still a second), file times are set, and the clock's reading takes the arming away",
+     "class": "within",
+     "why": "Clocks taken as values, the shipped wait unchanged."
+    },
+    {
+     "id": "2d",
+     "summary": "The two scans are held to their pattern on every text of up to three pieces and a spread of a thousand texts of four to nine, in place of every text of up to five",
+     "class": "within",
+     "why": "The GM asks for slow tests rewritten. The test stays and still compares scan with pattern, exhaustively on short texts and by a spread on texts longer than before; no exactness or coverage figure he asked for is given up."
+    },
+    {
+     "id": "2e",
+     "summary": "The once-a-process build of a rule's patterns, paid by the first test to reach the rule, is not fixed here; filed as T86 of this feature, before T09, the paying tests named in kept-slow/T55.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaves some tests over the GM's bars for now. The cost is the shipped rule's own, not the fixture's, and FR-004 keeps the module's behavior unchanged in a test refactor; the work is deferred to an open task of the same feature with a landing bound, not dropped, and the tests that pay are named. The GM's 10 ms bar is itself 'if that seems doable'. It rests on T86 covering the patterns those tests pay for, which the bundle does not show."
+    },
+    {
+     "id": "3",
+     "summary": "No rule, message or exit changes; the dispatch time is formatted in process instead of by date, and the sweep asks git through l7r_base::tool",
+     "class": "within",
+     "why": "FR-004; the same answer asked another way."
+    },
+    {
+     "id": "4",
+     "summary": "Kept tests are named with reasons in kept-slow/T55.tsv: at most one real-git test a module, and those whose question is a real process, /proc or how the launcher is started",
+     "class": "within",
+     "why": "FR-003 and D4 allow KEPT_E2E a module; the GM's own words leave room for special circumstances, and the task line has a kept one named with its reason."
+    },
+    {
+     "id": "5",
+     "summary": "Every test of these modules is timed again, not the census's alone, and any over the upper bar is mended or named",
+     "class": "within",
+     "why": "The GM: he would not limit it to the slowest 20. This reaches wider than the census's list."
+    },
+    {
+     "id": "perf-5",
+     "summary": "Before and after measured by the census's scripts, least of five passes, loads stated",
+     "class": "within",
+     "why": "FR-006; both figures carry date and method."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -10144,6 +10300,75 @@
      "summary": "task_add, task_brief and task_tree are left as they are, having in-memory fixtures already",
      "class": "within",
      "why": "They are outside this task's three crates and the cause is already met there."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T55": {
+   "section_sha256": "af2d34d2a520d17b090367332a825b4615a9e2793a77520235ef5b9d42e8be64",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The task's tests now stand in three crates (run_state, command_rules, upkeep) and all three are done here",
+     "class": "within",
+     "why": "Follows the census's tests to where the crate split put them; nothing is dropped."
+    },
+    {
+     "id": "2a",
+     "summary": "Fixtures use the in-memory git (held_clone, layout_trees); it learns for-each-ref --contains and --count=, held to the real git by held_git's e2e script",
+     "class": "within",
+     "why": "FR-001: unit tests start no git; the stand-in is itself checked against the real one."
+    },
+    {
+     "id": "2b",
+     "summary": "testkit::launcher, a new testkit::program and unlaunched stand in for the gate, make, tmux and other programs",
+     "class": "within",
+     "why": "FR-001 and the task line: program output taken as values."
+    },
+    {
+     "id": "2c",
+     "summary": "The cargo-lock wait becomes a Config value (still a second), file times are set, and the clock's reading takes the arming away",
+     "class": "within",
+     "why": "Clocks taken as values, the shipped wait unchanged."
+    },
+    {
+     "id": "2d",
+     "summary": "The two scans are held to their pattern on every text of up to three pieces and a spread of a thousand texts of four to nine, in place of every text of up to five",
+     "class": "within",
+     "why": "The GM asks for slow tests rewritten. The test stays and still compares scan with pattern, exhaustively on short texts and by a spread on texts longer than before; no exactness or coverage figure he asked for is given up."
+    },
+    {
+     "id": "2e",
+     "summary": "The once-a-process build of a rule's patterns, paid by the first test to reach the rule, is not fixed here; filed as T86 of this feature, before T09, the paying tests named in kept-slow/T55.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaves some tests over the GM's bars for now. The cost is the shipped rule's own, not the fixture's, and FR-004 keeps the module's behavior unchanged in a test refactor; the work is deferred to an open task of the same feature with a landing bound, not dropped, and the tests that pay are named. The GM's 10 ms bar is itself 'if that seems doable'. It rests on T86 covering the patterns those tests pay for, which the bundle does not show."
+    },
+    {
+     "id": "3",
+     "summary": "No rule, message or exit changes; the dispatch time is formatted in process instead of by date, and the sweep asks git through l7r_base::tool",
+     "class": "within",
+     "why": "FR-004; the same answer asked another way."
+    },
+    {
+     "id": "4",
+     "summary": "Kept tests are named with reasons in kept-slow/T55.tsv: at most one real-git test a module, and those whose question is a real process, /proc or how the launcher is started",
+     "class": "within",
+     "why": "FR-003 and D4 allow KEPT_E2E a module; the GM's own words leave room for special circumstances, and the task line has a kept one named with its reason."
+    },
+    {
+     "id": "5",
+     "summary": "Every test of these modules is timed again, not the census's alone, and any over the upper bar is mended or named",
+     "class": "within",
+     "why": "The GM: he would not limit it to the slowest 20. This reaches wider than the census's list."
+    },
+    {
+     "id": "perf-5",
+     "summary": "Before and after measured by the census's scripts, least of five passes, loads stated",
+     "class": "within",
+     "why": "FR-006; both figures carry date and method."
     }
    ],
    "verdict": "CLEAR"

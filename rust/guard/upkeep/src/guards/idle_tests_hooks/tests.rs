@@ -1,6 +1,7 @@
 // The decider on the shapes of `tests/hooks/test-idle-tests-hooks.sh`, which drives the hook itself: the timer runs in-process on a
-// tick of a millisecond, its clock a file the test writes.
+// tick of a millisecond, its clock and its question for a running make stood in for (`l7r_base::testkit`).
 
+use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -10,7 +11,8 @@ use super::{
     verdict, write_json, Config, Timer, DEF_ARM,
 };
 use l7r_base::session::Session;
-use l7r_base::tool::{ask, flock};
+use l7r_base::testkit::{git, program, says};
+use l7r_base::tool::flock;
 use l7r_hooks::protocol::{Answer, Event};
 
 fn dir(tag: &str) -> l7r_base::tempdir::TempDir {
@@ -27,23 +29,21 @@ fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, Config) {
     let clone = root.join("main/.clones/sess");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     std::fs::create_dir_all(root.join("sessions")).unwrap();
-    script(&root.join("clock"), "cat \"$(dirname \"$0\")/now\"");
-    std::fs::write(root.join("now"), "1000").unwrap();
+    git::run(&clone.to_string_lossy(), &["init", "-q"]);
+    program("clock", |_, _| says(0, "1000"));
+    program("busy", |_, _| says(1, ""));
     let vars: Vec<(String, String)> = [
         ("IDLE_FIXTURE", "1"),
         ("IDLE_TICK", "0.001"),
         ("IDLE_WAIT_S", "0"),
         ("IDLE_DEFER_S", "0"),
-        (
-            "IDLE_CLOCK",
-            format!("sh {}", root.join("clock").display()).as_str(),
-        ),
+        ("IDLE_CLOCK", "clock"),
         ("IDLE_HOME", root.join("home").to_str().unwrap()),
         ("IDLE_SESSIONS_DIR", root.join("sessions").to_str().unwrap()),
         ("IDLE_ROOT", root.to_str().unwrap()),
         ("IDLE_RUN", "true"),
         ("IDLE_SUSPEND_S", "300"),
-        ("IDLE_BUSY_CMD", "false"),
+        ("IDLE_BUSY_CMD", "busy"),
         ("HOME", "/h"),
     ]
     .map(|(k, v)| (k.to_owned(), v.to_owned()))
@@ -323,18 +323,12 @@ fn a_session_is_live_by_its_json_and_its_process() {
 fn the_wait_restarts_on_a_suspend_and_ends_when_the_arming_goes() {
     let (clone, mut c) = world("wait");
     armed(&clone);
-    // each reading takes the next line, the last one standing: the baseline, a reading in `alive`, then the jump
-    let seq = clone.join(".git/clock-seq");
-    std::fs::write(&seq, "1000\n1000\n1500\n").unwrap();
-    let clock = clone.join(".git/clock");
-    script(
-        &clock,
-        &format!(
-            "f={0}; n=$(head -1 $f); [ $(wc -l < $f) -gt 1 ] && sed -i 1d $f; echo $n",
-            seq.display()
-        ),
-    );
-    c.clock = format!("sh {}", clock.display());
+    // each reading takes the next, the last one standing: the baseline, a reading in `alive`, then the jump
+    let asked = Cell::new(0);
+    program("clock", move |_, _| {
+        asked.set(asked.get() + 1);
+        says(0, if asked.get() < 3 { "1000" } else { "1500" })
+    });
     c.suspend_s = 100;
     let mut t = timer_of(&c, &clone);
     assert!(t.wait_ms(2) && t.suspends == 1);
@@ -358,19 +352,19 @@ fn a_held_lock_or_a_running_make_defers_the_run() {
     );
     assert!(flock(&theirs, "-n") && !flock(&mine, "-n"));
     let mut waits = timer_of(&c, &clone);
-    let gone = std::thread::scope(|s| {
-        s.spawn(|| {
-            std::thread::sleep(std::time::Duration::from_millis(15));
-            std::fs::remove_file(clone.join(".git/idle-tests.json")).unwrap();
-        });
-        waits.hold(&mine, 1)
+    // the arming goes while it waits for the lock
+    let sf = clone.join(".git/idle-tests.json");
+    program("clock", move |_, _| {
+        let _ = std::fs::remove_file(&sf);
+        says(0, "1000")
     });
+    let gone = waits.hold(&mine, 1);
     assert!(gone.is_none() && waits.deferrals >= 1);
     assert!(flock(&theirs, "-u") && flock(&mine, "-n") && flock(&mine, "-u"));
     armed(&clone);
-    script(&clone.join("busy"), "rm \"$1/busy-flag\"");
-    std::fs::write(clone.join("busy-flag"), "").unwrap();
-    c.busy = format!("sh {}", clone.join("busy").display());
+    // busy once
+    let asked = Cell::new(false);
+    program("busy", move |_, _| says(i32::from(asked.replace(true)), ""));
     let mut busy = timer_of(&c, &clone);
     assert!(busy.hold(&mine, 0).is_some() && busy.deferrals == 1);
     c.busy = String::new();
@@ -403,28 +397,8 @@ fn the_timer_runs_records_and_consumes_the_arming() {
 fn an_unchanged_clone_after_a_green_run_is_skipped() {
     let (clone, c) = world("skip");
     let d = clone.to_string_lossy().into_owned();
-    assert!(ask(Path::new("/"), "git", &["init", "-q", &d], "").ok());
-    assert!(ask(
-        Path::new("/"),
-        "git",
-        &[
-            "-C",
-            &d,
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "x"
-        ],
-        ""
-    )
-    .ok());
+    let commit = ["commit", "-q", "--allow-empty", "-m", "x"];
+    assert!(git::run(&d, &commit).ok());
     let head = super::short_head(&clone);
     record(
         &clone,
@@ -483,10 +457,12 @@ fn the_timer_runs_make_by_default_and_stops_if_the_arming_went_under_the_lock() 
         .now()
             > 1_000_000
     );
-    let (gone, mut d) = world("gone-under-lock");
+    let (gone, d) = world("gone-under-lock");
     armed(&gone);
-    script(&gone.join("busy"), "rm \"$1/.git/idle-tests.json\"; exit 1");
-    d.busy = format!("sh {}", gone.join("busy").display());
+    program("busy", |_, words| {
+        std::fs::remove_file(Path::new(words[0]).join(".git/idle-tests.json")).unwrap();
+        says(1, "")
+    });
     timer(&d, &gone, "sess", "");
     assert!(records(&gone).is_empty());
 }
@@ -517,6 +493,8 @@ fn a_state_file_being_rewritten_is_read_whole() {
     let sf = clone.join(".git/idle-tests.json");
     let state = json!({"session": "sess", "session_id": "sid", "armed_at": 1000, "wait_min": 60, "timer_pid": 4_000_000});
     write_json(&sf, &state);
+    let entries = || std::fs::read_dir(clone.join(".git")).unwrap().count();
+    let stood = entries();
     let done = AtomicBool::new(false);
     let torn = std::thread::scope(|s| {
         let reader = s.spawn(|| {
@@ -533,8 +511,8 @@ fn a_state_file_being_rewritten_is_read_whole() {
         reader.join().unwrap_or(u32::MAX)
     });
     assert_eq!(torn, 0, "a reader saw the state file empty or cut short");
-    let left = std::fs::read_dir(clone.join(".git")).unwrap().count();
-    assert_eq!(left, 1, "the rewrite leaves no file of its own behind");
+    // the rewrite leaves no file of its own behind
+    assert_eq!(entries(), stood);
     // a path that cannot be written is left alone
     write_json(Path::new("/no/such/dir/state.json"), &state);
     assert!(!Path::new("/no/such/dir").exists());
@@ -547,7 +525,7 @@ fn a_state_file_being_rewritten_is_read_whole() {
 #[test]
 fn a_linked_worktree_is_located_at_its_clone() {
     let (sess, mut c) = world("linked");
-    let (clone, tree) = l7r_base::testkit::linked_worktree(sess.parent().unwrap());
+    let (clone, tree) = l7r_base::testkit::held_linked_worktree(sess.parent().unwrap());
     assert_eq!(
         locate(tree.to_str().unwrap()),
         Some((clone.clone(), "clone".to_owned()))
@@ -560,7 +538,7 @@ fn a_linked_worktree_is_located_at_its_clone() {
     assert!(judge(&event("UserPromptSubmit", &clone), &c, "/").is_empty());
     assert!(!sf.exists());
     let (_, other) =
-        l7r_base::testkit::linked_worktree(&sess.ancestors().nth(3).unwrap().join("outside"));
+        l7r_base::testkit::held_linked_worktree(&sess.ancestors().nth(3).unwrap().join("outside"));
     assert_eq!(locate(other.to_str().unwrap()), None);
 }
 

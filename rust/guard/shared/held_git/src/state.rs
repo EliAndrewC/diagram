@@ -230,6 +230,7 @@ pub(super) const READS: &[&str] = &[
     "blame",
     "cat-file",
     "check-attr",
+    "check-ignore",
     "clean",
     "diff",
     "diff-tree",
@@ -439,7 +440,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-r",
             "-z",
         ],
-        "for-each-ref" => &["--contains", "--count=1", "--points-at"],
+        "for-each-ref" => &["--contains", "--points-at"],
         "grep" => &[
             "--no-color",
             "--no-line-number",
@@ -483,6 +484,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "symbolic-ref" => &["--short", "-q"],
         "tag" => &["-a", "-m"],
         "check-attr" | "mv" | "write-tree" => &[],
+        "check-ignore" => &["-q"],
         _ => return None,
     })
 }
@@ -541,7 +543,8 @@ impl Repo {
             "merge-tree" => f.starts_with("--merge-base="),
             "read-tree" | "checkout-index" => f.starts_with("--prefix="),
             "rev-parse" => f.starts_with("--short="),
-            "for-each-ref" | "show" => f.starts_with("--format="),
+            "for-each-ref" => ["--format=", "--count="].iter().any(|o| f.starts_with(o)),
+            "show" => f.starts_with("--format="),
             // read as plain text, which is all its askers give it
             "diff" => ["-G", "-U", "--diff-filter="]
                 .iter()
@@ -619,6 +622,7 @@ impl Repo {
             "grep" => self.grep(from, args),
             "diff-tree" => self.diff_tree(from, &w),
             "check-attr" => self.attribute(&w),
+            "check-ignore" => fails(i32::from(!self.ignores(from, w.paths[0]))),
             "merge-file" => self.merge_file(from, args),
             "commit-tree" => self.commit_tree(args),
             "revert" if w.has("--quit") => self.quit(),
@@ -709,6 +713,15 @@ impl Repo {
         };
         let named = |p: &str| p.split('/').any(part_named) || under(&whole, p);
         all.retain(|p, _| self.holds(p) || !named(p));
+    }
+
+    // Whether a rule names `path`, which is not tracked; it need not stand on disk.
+    fn ignores(&self, from: &str, path: &str) -> bool {
+        let named = self.spec(from, path).map(|p| (p, String::new()));
+        let mut left: Tree = named.into_iter().collect();
+        let asked = !left.is_empty();
+        self.unignored(&mut left);
+        asked && left.is_empty()
     }
 
     // The tracked files as they stand on disk.

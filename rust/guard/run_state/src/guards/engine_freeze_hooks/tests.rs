@@ -30,11 +30,13 @@ fn world(tag: &str) -> World {
         std::fs::create_dir_all(d).unwrap();
     }
     std::fs::write(root.join("yes"), "").unwrap();
-    std::fs::write(
-        root.join("tree/scripts/gates/l7r-gate.sh"),
-        format!("[ -f {}/yes ]\n", root.display()),
-    )
-    .unwrap();
+    // the gate's `plan engine-edit`: yes while the file `yes` stands
+    let yes = root.join("yes");
+    let script = root.join("tree/scripts/gates/l7r-gate.sh");
+    std::fs::write(&script, "").unwrap();
+    l7r_base::testkit::launcher(&script, move |_| {
+        l7r_base::testkit::says(i32::from(!yes.is_file()), "")
+    });
     World {
         clone: clone.canonicalize().unwrap(),
         sub,
@@ -344,6 +346,7 @@ fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     let w = world("fresh");
     l7r_base::env::set("L7R_GATE_TARGET", "/t504-target");
     let launcher = w.root.join("tree/scripts/gates/l7r-gate.sh");
+    l7r_base::testkit::unlaunched(&launcher);
     std::fs::write(
         &launcher,
         "[ \"$1\" = warm ] || [ \"${L7R_GATE_FRESH:-}\" = /t504-target/tool/l7r-gate ]\n",

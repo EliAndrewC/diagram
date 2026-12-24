@@ -128,8 +128,7 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
         .is_socket());
     let pipe = t.join("fifo-dir/p");
     std::fs::create_dir_all(pipe.parent().unwrap()).unwrap();
-    // every directory set back; the socket and the pipe keep their own time (opening a pipe to set it waits for a writer), so each is
-    // older than the rule only by what it is
+    // every directory set back here, the socket and the pipe below, so each is older than the rule and stays only by what it is
     for d in std::fs::read_dir(&t).unwrap().flatten() {
         File::open(d.path()).unwrap().set_modified(ago(96)).unwrap();
     }
@@ -140,12 +139,11 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
     assert!(made.is_ok_and(|s| s.success()));
     let made = std::process::Command::new("mkfifo").arg(&pipe).status();
     assert!(made.is_ok_and(|s| s.success()));
-    let made = std::process::Command::new("touch")
-        .args(["-d", "4 days ago"])
-        .arg(&pipe)
-        .arg(pipe.parent().unwrap())
-        .status();
-    assert!(made.is_ok_and(|s| s.success()));
+    crate::guards::scratch_sweep_hooks::sweep::fixture::pipe_at(&pipe, ago(96));
+    File::open(pipe.parent().unwrap())
+        .unwrap()
+        .set_modified(ago(96))
+        .unwrap();
     File::open(t.join("c12"))
         .unwrap()
         .set_modified(ago(48))

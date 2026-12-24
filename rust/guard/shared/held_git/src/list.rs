@@ -371,9 +371,8 @@ impl Repo {
             assert!(known, "the test's git in memory does not know `{row}`");
             out.push(row);
         }
-        if w.has("--count=1") {
-            out.truncate(1);
-        }
+        let most = w.flags.iter().find_map(|f| f.strip_prefix("--count="));
+        out.truncate(most.map_or(usize::MAX, |n| n.parse().unwrap()));
         said(out.join("\n"))
     }
 
