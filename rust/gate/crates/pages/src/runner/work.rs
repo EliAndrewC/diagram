@@ -283,9 +283,11 @@ fn run_session(
             cmd = resume_command(&first, sid, returned.as_deref());
             continue;
         }
+        // PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
         if !failed(rc, &text) || attempt == RETRIES {
             break;
         }
+        // PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops
         if let Some((away, words)) = far_reset(&text, now()) {
             let why = format!(
                 "the usage limit {words}, about {} h away, past the {} h bound",
@@ -298,6 +300,7 @@ fn run_session(
             )?;
             return Ok((rc, Some(why)));
         }
+        // PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
         let wait = wait_for(&text, attempt, now());
         #[allow(clippy::cast_possible_truncation, reason = "a quarter hour's seconds")]
         let every = run.times.retry_every as i64;
@@ -438,6 +441,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         say(&mut log, &format!("ended {sid} rc={rc}"))?;
         ledger_rows(run, &item);
         if let Some(why) = stop {
+            // PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops
             // every brief after it would fail the same way at once: the queue stops, its caller told the reset
             stopped(&mut log, Stop::Refused(why), &mut queue)?;
             continue;

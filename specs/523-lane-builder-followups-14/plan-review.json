@@ -347,6 +347,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T13 (the resume of a failed page session has no owning decision; found by 522 T61)": {
+   "sha256": "a455b4169d181ceee498819258f2991d78f7b882b55d047f24f3f40690f57658",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "a3f0adac0f93c0edc13795686282ea960a4cacc956549c1363eb4a3ddaad71f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -504,6 +516,52 @@
      "summary": "Two house-style path patterns that match nothing and dated records still name the deleted files",
      "class": "within",
      "why": "The line names the guide only; a pattern that matches nothing and a dated record give no wrong outcome, so neither is a defect left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T13 (the resume of a failed page session has no owning decision; found by 522 T61)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-D1",
+     "summary": "HEADLESS_SESSION_RESUMED, widened, owns the resume of a failed session; an ident of its own is rejected",
+     "class": "within",
+     "why": "the task asks for the owning decision to be named and leaves the choice open"
+    },
+    {
+     "id": "T13-D2",
+     "summary": "two rules on the card, failure_resumed and far_reset_stops; the summary widened; comments and documents alone",
+     "class": "within",
+     "why": "the two rules cover all four constants and the queue stop the task line lists; the task asks for no change of behavior"
+    },
+    {
+     "id": "T13-D3",
+     "summary": "44, 15 minutes and the backoff labeled GUESS, 6 hours CONVENTION",
+     "class": "within",
+     "why": "labels the figures' standing and changes none of them"
+    },
+    {
+     "id": "T13-D3-backoff",
+     "summary": "the backoff's 30 and 60 minutes, cut by the 15-minute cap and so seen only in the log, are recorded in why.md and not changed in code",
+     "class": "within",
+     "why": "as the block describes it the session is still resumed, sooner than the backoff names; no wrong outcome is shown, and the task asks for an owner, not a change of the wait"
+    },
+    {
+     "id": "T13-D4",
+     "summary": "a history entry, one measurement run over the queue logs, Asserts lines on five tests, four baseline rows removed",
+     "class": "within",
+     "why": "the record of the owner named; narrows nothing"
+    },
+    {
+     "id": "T13-scope",
+     "summary": "KEY_CAP, CAP, MAX and HOLD_WAIT_S stay uncited, as belonging to other concerns",
+     "class": "within",
+     "why": "the task line names the resume's constants alone, and these are not among them"
     }
    ]
   }

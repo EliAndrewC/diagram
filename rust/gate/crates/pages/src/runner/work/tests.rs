@@ -266,6 +266,7 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
     assert!(calls.lines().nth(1).unwrap().contains("returned.md"));
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.failure_resumed.
 #[test]
 fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
     let w = world("work-retries");
@@ -303,6 +304,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
 
 // A usage limit whose reset is days away (the weekly limit) stops the queue at its first failure, naming the reset, and resumes nothing:
 // each resume would fail as the first did.
+// Asserts HEADLESS_SESSION_RESUMED.far_reset_stops.
 #[test]
 fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     let w = world("work-weekly");

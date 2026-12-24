@@ -21,11 +21,15 @@ use l7r_base::py_text::{strip, SPACE_CLASS};
 use l7r_records::features::splitlines;
 use serde_json::Value;
 
+// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
 pub const RETRIES: u32 = 44;
+// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
 pub const RETRY_EVERY: f64 = 15.0 * 60.0;
+// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
 const BACKOFF: [i64; 3] = [15 * 60, 30 * 60, 60 * 60];
 // CONVENTION, a knob: six hours, the longest wait [`wait_for`] gives. The five-hour window resets inside it; a reset further off is taken
 // for a weekly or plan limit, usually days away, so the queue stops and its caller is told.
+// PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops
 pub const RESET_BOUND: f64 = 6.0 * 3600.0;
 const RESUME: &str = "Continue the work of the brief you were given, from where you stopped - an error or the usage limit ended your last turn.";
 // The resume's words when its agents' reports were written to a file (`{path}`, `returned_file`); why in `watch.rs`.
@@ -65,6 +69,7 @@ pub(crate) fn truthy(v: Option<&Value>) -> bool {
 }
 
 // Whether a session ended in failure: a non-zero exit, or the JSON result (up to its last `}`) says it was an error.
+// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
 #[must_use]
 pub fn failed(rc: i32, text: &str) -> bool {
     if rc != 0 {
@@ -143,6 +148,7 @@ fn dated_reset(text: &str, now: f64) -> Option<(f64, String)> {
 }
 
 // The reset a message names past [`RESET_BOUND`] from `now`: its seconds away and its words, for the run log and the queue's stop.
+// PROCESS: HEADLESS_SESSION_RESUMED.far_reset_stops
 #[must_use]
 #[allow(
     clippy::cast_possible_truncation,
@@ -156,6 +162,7 @@ pub fn far_reset(text: &str, now: f64) -> Option<(i64, String)> {
 
 // Seconds to wait before resuming: two minutes past the reset the message names (an epoch after a `|`, a date `resets <Mon> <d>,
 // <h>am|pm`, or `resets <h>am|pm`, each in UTC), else the backoff for this attempt. Never under a minute, never over six hours.
+// PROCESS: HEADLESS_SESSION_RESUMED.failure_resumed
 #[must_use]
 #[allow(
     clippy::cast_precision_loss,
