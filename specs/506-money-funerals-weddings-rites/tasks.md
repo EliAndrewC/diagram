@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T04 [kind: docs/map] The reply on diagram#35, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; the midwife's fee named as answered on diagram#38 Q1 (D3, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
-      research: rendering
-      verify: DONE. the reply posted on diagram#35 on 2026-12-23 (issuecomment-7981440928), taken in by gm-assistant
 - [ ] T06 [kind: docs/map] The close, after T05, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the two handoffs' lines, with a line for each question T05 changed, and make impl-check F=506 reports nothing missing (D6; FR-005)
       research: rendering
       verify: `make impl-check F=506` reports nothing missing
