@@ -55,3 +55,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T32 [bugfix] [kind: local/tooling] check process-idents --delta counts another change's problem as the builder's own where the delta holds a file under docs/process/process-idents/: named (rust/gate/crates/process_checks/src/checks/process_idents.rs) takes the directory's name as an ident and finds it in the problem's own fix command (519 T88's report, 2026-12-24)
       research: rendering
+- [ ] T41 [detection] [bugfix] [kind: local/tooling] download-copy-hooks misses shell writes that DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes refuses: truncate, dd of=, sed -E -i, perl -pi, cp of two files, rsync, >|, rm, and a redirect named in 519 T92's report (/diagram/.git/l7r-reports/519-T92.md, CANDIDATES)
+      research: rendering
