@@ -104,6 +104,8 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
     );
     let keep = ["refs", "log", "release", "marks", "next"];
     assert_eq!(parts(&root, "keep"), keep);
+    // what is written before the first pass, outside that step's own span, is said by its parts
+    assert_eq!(parts(&root, "first-pass"), ["texts", "lists", "rows"]);
     // the tick says its parts too: its staging, its index and its tree's root. 9001 has no spec directory to tick in here; the closing
     // report's ask and each task's tick are in `own_tick`'s tests
     assert_eq!(parts(&root, "tick"), ["stage", "index", "root"]);

@@ -140,7 +140,10 @@ impl Land {
 //   the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and `keep:next` (the next dispatch,
 //   the scheduling policy's pick). A fix-up or an integrate repair writes `log`, `release` and `marks` alone;
 // - `tick:stage` (everything staged and the staged paths read), `tick:index` (the index written), `tick:root` (the tree's root
-//   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked.
+//   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked;
+// - `first-pass:texts` (the late notes, the close-out and the texts past their bar), `first-pass:lists` (the idents' `refs.json` and
+//   the claims' moved rows) and `first-pass:rows` (the ledger's rows): what is written before the first pass, outside its own span.
+//   A carry asks no first pass, so there they are its `tick`'s.
 //
 // A step that did not run writes none, and a landing's own first pass writes none of these. Read them with `jq
 // 'select(.src=="hand-in")'` over `l7r-events/*.jsonl` in the git common directory, which every tree shares.
