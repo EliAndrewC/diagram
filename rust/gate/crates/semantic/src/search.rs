@@ -15,6 +15,7 @@ use serde_json::Value;
 
 use crate::embed::Embed;
 use crate::index::{must_read, shard_paths, text_at};
+use crate::npz::Shard;
 use crate::text::{first, slice, squeeze};
 use crate::{head, rank, Error, Result, INDEX_DIR, QUESTIONS};
 
@@ -55,52 +56,62 @@ pub fn source_of(rel: &str) -> String {
         .join("/")
 }
 
-// Every shard's vectors, paths and spans, in one array each.
-#[derive(Debug, Default)]
-pub struct Index {
-    pub vecs: Vec<u16>,
-    pub dim: usize,
-    pub paths: Vec<String>,
-    pub spans: Vec<[i64; 2]>,
+// One row of the index: its similarity, its path and its span.
+type Near = (f32, String, [i64; 2]);
+
+// Folds one shard's rows into `best`, the `cap` rows nearest `q` of the shards before it, nearest first, ties in the shards' and rows' order.
+fn nearer(best: &mut Vec<Near>, z: &Shard, q: &[f32], cap: usize) {
+    let sims = rank::sims(&z.vecs, z.dim, q);
+    let order = rank::order(&sims);
+    // both lists are nearest first, so a full list whose last is as near as this row takes neither it nor any after it
+    let far = best.last().filter(|_| best.len() >= cap).map(|b| b.0);
+    let near = order
+        .into_iter()
+        .take(cap)
+        .take_while(|&i| far.is_none_or(|far| sims[i] > far));
+    best.extend(near.map(|i| (sims[i], z.paths[i].clone(), z.spans[i])));
+    // stable, so an earlier shard's row stands before its tie
+    best.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    best.truncate(cap);
 }
 
-// # Errors
-// A shard cannot be read.
-pub fn load_index(out_dir: &Path) -> Result<Index> {
-    let mut ix = Index::default();
-    for p in shard_paths(out_dir) {
-        let z = must_read(&p)?;
-        ix.dim = z.dim;
-        ix.vecs.extend(z.vecs);
-        ix.paths.extend(z.paths);
-        ix.spans.extend(z.spans);
-    }
-    Ok(ix)
-}
-
-// For each question, its nearest sources, nearest first, each with up to PASSAGES of its nearest passages (a source's second passage
-// listed after its first, the source's rank its first's).
+// For each question, its nearest sources in the index at `out_dir`, nearest first, each with up to PASSAGES of its nearest passages (a
+// source's second passage listed after its first, the source's rank its first's).
+//
+// THE QUESTIONS ARE EMBEDDED BEFORE ANY SHARD IS READ, AND ONE SHARD IS HELD AT A TIME: a search can wait minutes for the machine's one
+// embedder, and with the index (276 MB) read first each waiting search held all of it.
 //
 // # Errors
-// The embedder failed.
+// The embedder failed, or a shard cannot be read.
 pub fn meaning(
-    ix: &Index,
+    out_dir: &Path,
     questions: &[String],
     embed: &mut dyn Embed,
     per: usize,
 ) -> Result<Vec<Vec<Hit>>> {
-    if questions.is_empty() || ix.paths.is_empty() {
+    // the index is read only where a question asks it
+    let shards = if questions.is_empty() {
+        Vec::new()
+    } else {
+        shard_paths(out_dir)
+    };
+    if shards.is_empty() {
         return Ok(vec![Vec::new(); questions.len()]);
     }
     let qs = embed.embed(questions)?;
+    let mut nearest: Vec<Vec<Near>> = vec![Vec::new(); qs.len()];
+    for p in shards {
+        let z = must_read(&p)?;
+        for (best, q) in nearest.iter_mut().zip(&qs) {
+            nearer(best, &z, q, per * 20);
+        }
+    }
     let mut out = Vec::new();
-    for q in &qs {
-        let sims = rank::sims(&ix.vecs, ix.dim, q);
-        let order = rank::order(&sims);
+    for best in nearest {
         let mut by: Vec<(String, Vec<Hit>)> = Vec::new();
         let mut at: HashMap<String, usize> = HashMap::new();
-        for &i in &order[..head(order.len(), i64::try_from(per * 20).unwrap_or(0))] {
-            let src = source_of(&ix.paths[i]);
+        for (_, path, [s, e]) in best {
+            let src = source_of(&path);
             let slot = match at.get(&src) {
                 Some(&n) => n,
                 None if by.len() < per => {
@@ -111,8 +122,7 @@ pub fn meaning(
                 None => continue,
             };
             if by[slot].1.len() < PASSAGES {
-                let [s, e] = ix.spans[i];
-                by[slot].1.push((src, ix.paths[i].clone(), s, e));
+                by[slot].1.push((src, path, s, e));
             }
         }
         out.push(by.into_iter().flat_map(|(_, h)| h).collect());
@@ -326,14 +336,13 @@ pub fn search(
     key: &str,
     limits: (i64, i64),
 ) -> Result<Found> {
-    // the index is read only where a question asks it
-    let ix = if questions.is_empty() {
-        Index::default()
-    } else {
-        load_index(&crate::index_dir(archive_dir))?
-    };
     let rows = fuse(
-        &meaning(&ix, questions, embed, PER_QUESTION)?,
+        &meaning(
+            &crate::index_dir(archive_dir),
+            questions,
+            embed,
+            PER_QUESTION,
+        )?,
         &text(archive_dir, root, term_sets)?,
     );
     let path = (!key.is_empty()).then(|| seen_path(home, key));
