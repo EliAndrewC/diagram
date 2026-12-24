@@ -1,5 +1,3 @@
-// PROCESS: `CHECKS_DECIDE_THEN_FREEZE`
-//
 // A review check's dispatch (the pair-hooks guard's Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
 // prerequisites met, under the round cap, and a green gate for the content it reviews.
 
@@ -213,6 +211,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     )))
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
 // A check's dispatch waits for the plan's decisions to be ruled on, unless `DECIDE_OK="<reason>"` says why it need not.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);

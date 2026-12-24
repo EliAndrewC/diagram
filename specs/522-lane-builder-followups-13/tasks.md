@@ -37,3 +37,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T24 [bugfix] [kind: local/tooling] agent-prefix-hooks passes a wave on WAVE_OK without logging it (verdict, rust/guard/session/src/guards/agent_prefix_hooks.rs), so AGENT_WAVE_THROUGH_WORKFLOW's measurement cannot count the escape; log it as AGENT_PREFIX_OK's use is (519 T85's report, 2026-12-24)
       research: rendering
+- [ ] T23 [kind: local/tooling] rust/guard/shared/check_rounds/src/checks/rounds/tests.rs stands at exactly 1,000 lines, the file-scale bar (rounds.rs beside it 976, handle/tests.rs 980): move its page-freeze tests (an_edit_is_frozen_while_its_checks_run, make_apply_edits_is_read_from_its_reply) into rounds/tests/apply.rs; and weigh asking file-scale in make builder-checks, which passed 519 T86 with the file at 1,002 lines, red only in the correctness tier (check-3802, repair r705)
+      research: rendering

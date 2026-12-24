@@ -166,6 +166,7 @@ fn the_step_back_refuses_a_gate_and_an_agent_past_its_hour() {
     assert!(a.judge().is_empty(), "a check that is not a review passes");
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     let f = Fixture::new(

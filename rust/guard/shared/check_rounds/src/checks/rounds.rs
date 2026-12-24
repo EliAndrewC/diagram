@@ -17,6 +17,7 @@ use l7r_base::pyjson::falsy;
 use l7r_base::sha1;
 use l7r_base::sha256;
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // The checks whose subject is a question page or a pop-up, and so freeze it while they run.
 pub const PAGE_CHECKS: [&str; 10] = [
     "quote-check",
@@ -34,10 +35,13 @@ pub const PAGE_CHECKS: [&str; 10] = [
 // rounds of one unit spread over several features would never reach it.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 pub const ROUND_CAP: u64 = 2;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
 // A check still running this long after its dispatch is reported stale and may be closed by hand.
 const STALE_S: f64 = 90.0 * 60.0;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // A dispatch recorded at `PreToolUse` and never launched stops counting after this.
 const PENDING_S: f64 = 120.0;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // A `check-wave` unit's dispatch waits longer for its agent, since a long wave queues behind the workflow's cap on agents at once. A
 // guess.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits
@@ -638,6 +642,7 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
     let v = view(state, ask, &subjects, &notes);
     for s in &subjects {
         let check_ok = ask.freeze_ok || v.sibling[s];
+        // PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_not_resent
         let same = !check_ok
             && open_round(state, s, ask.now)
                 .iter()
