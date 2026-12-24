@@ -2424,6 +2424,7 @@ headsman	headman
 headsmen	headman
 headworks	headworks
 heavenly kings	hall of the Heavenly Kings
+heavenly learning	Heavenly Learning
 heavy rod	heavy rod
 heavy stroke	heavy strokes
 heavy strokes	heavy strokes
