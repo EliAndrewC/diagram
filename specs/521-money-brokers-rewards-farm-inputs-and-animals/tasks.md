@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] P1+S1+C1, queue A: a reading, a day chosen and a site chosen, the go-between's gift, the broker's fee (diagram#62 Q1-Q4) (D1, D2, D6-D8; FR-001, FR-003 to FR-011, FR-012) - briefs/p1-search.md, briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
 - [ ] T03 [kind: docs/map] P3+S4+S5+C3, queue C, first half: fertilizer, night soil, seed, the ox's price, keep and hire (diagram#64 Q1-Q4, diagram#65 Q1) (D1, D4, D6-D8; FR-001, FR-003 to FR-011, FR-014, FR-015) - briefs/p3-search.md, briefs/s4-write.md, briefs/s5-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
