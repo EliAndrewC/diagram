@@ -9,6 +9,7 @@ use crate::{output, run, Said};
 
 mod carries;
 mod filing;
+mod forms;
 mod own_index;
 mod picks;
 mod pool;
@@ -287,6 +288,8 @@ const SCRIPT: &[Step] = &[
     Git("config user.name t"),
     Git("config user.name"),
     Git("config none.such"),
+    Git("config --unset user.name"),
+    Git("config --unset none.such"),
     // what is thrown away
     Write("a.md", "lost\n"),
     Git("checkout -- a.md"),

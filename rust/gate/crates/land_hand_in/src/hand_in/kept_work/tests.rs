@@ -44,6 +44,7 @@ fn a_refused_hand_in_s_work_is_a_commit_with_the_last_edits_and_a_landed_one_s_i
 // A git that cannot write the commit refuses the hand-in before anything of the tree has moved.
 #[test]
 fn work_that_cannot_be_kept_is_refused_with_nothing_done() {
+    super::super::tests::on_git();
     let (_dir, _root, tree) = pool("hand-in-work-unkept");
     // a repository inside the tree with no commit, which git cannot add
     put(&tree, "rust/new.rs", "fn one() {}\n");

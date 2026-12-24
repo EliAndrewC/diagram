@@ -123,7 +123,8 @@ impl<'a> Scan<'a> {
         let mut args = vec!["grep", "-n", "-z", "-w", "-E", "--untracked", "-e", &any];
         let but = format!(":(exclude){SPECS}");
         args.extend(["--", ".", &but]);
-        let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(&args))
+        let mut ask = Command::new("git");
+        let out = l7r_base::spawn::output(ask.arg("-C").arg(root).args(&args))
             .map(|o| o.stdout)
             .unwrap_or_default();
         let known: BTreeSet<&str> = names.iter().copied().collect();

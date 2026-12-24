@@ -9,6 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::tests::has;
 use super::super::{none as clear, Asked};
+use super::on_git;
 use super::{
     commit, done, files, handed, holds, landed, nothing_done, pool, pushed, with_origin, DONE,
     SCRATCH,
@@ -32,6 +33,7 @@ fn resolved_on_a_main_that_moved(tag: &str, later: &[(&str, &str)]) -> (TempDir,
 
 #[test]
 fn a_resumed_hand_in_whose_base_moved_is_re_applied_onto_the_base_as_it_is_now() {
+    on_git();
     let later = [("rust/later.rs", "fn later() {}\n")];
     let (_dir, root, tree) = resolved_on_a_main_that_moved("hand-in-moved", &later);
     let main = git(&root, &["rev-parse", "HEAD"]);
@@ -52,6 +54,7 @@ fn a_resumed_hand_in_whose_base_moved_is_re_applied_onto_the_base_as_it_is_now()
 
 #[test]
 fn a_re_applied_hand_in_stops_on_what_is_new_alone_and_resumes_from_there() {
+    on_git();
     // the later landing changes the very file the builder resolved, and a file of the work's own
     let later = [
         ("rust/lib.rs", "fn main_s() {}\nfn later() {}\n"),
@@ -83,6 +86,7 @@ fn a_re_applied_hand_in_stops_on_what_is_new_alone_and_resumes_from_there() {
 
 #[test]
 fn a_resume_whose_fetch_fails_is_refused_and_still_resumes() {
+    on_git();
     let later = [("rust/later.rs", "fn later() {}\n")];
     let (dir, root, tree) = resolved_on_a_main_that_moved("hand-in-moved-no-fetch", &later);
     let main = git(&root, &["rev-parse", "HEAD"]);

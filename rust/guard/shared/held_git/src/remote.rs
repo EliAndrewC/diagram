@@ -1,4 +1,4 @@
-// The repositories of one thread as each other's remotes: `remote add`, `push` and `fetch`, by a remote's name or a repository's path. A
+// The repositories of one thread as each other's remotes: `clone --bare`, `remote add`, `push` and `fetch`, by a remote's name or a repository's path. A
 // commit is known to a repository only once it was made there, pushed to it or fetched. The `refs/remotes/<name>/HEAD` that a newer git
 // writes at the fetch of a whole remote is left out.
 
@@ -31,7 +31,23 @@ fn point(repos: &mut [Repo], repo: &Repo, now: Vec<(String, String)>) {
     shared(repos, &repo.top);
 }
 
-// `remote add <name> <path>`, `remote set-url <name> <path>`, `push -q <to> <rev>:<ref>` or `fetch -q <from> [<branch>]`, asked in `at`.
+// The bare repository `to` made with the branches, tags and commits of the one at `from`.
+fn cloned(repos: &mut Vec<Repo>, from: &Path, to: &Path) -> Said {
+    let from = innermost(repos, &from.canonicalize().unwrap()).unwrap();
+    let mut refs = from.refs.clone();
+    refs.retain(|name, _| !name.starts_with("refs/remotes/"));
+    let (commits, head) = (from.commits.clone(), from.head.clone());
+    std::fs::create_dir_all(to).unwrap();
+    let mut bare = Repo::bare(to.canonicalize().unwrap());
+    let was = std::mem::replace(&mut bare.head, head);
+    (bare.commits, bare.refs) = (commits, refs);
+    bare.mirror(&std::collections::BTreeMap::new(), &was);
+    repos.push(bare);
+    fails(0)
+}
+
+// `clone -q --bare <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `push -q <to> <rev>:<ref>` or
+// `fetch -q <from> [<branch>]`, asked in `at`.
 pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
     let Some(here) = innermost(repos, at) else {
         return outside();
@@ -44,6 +60,9 @@ pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
         here.config.insert(key, (*path).to_owned());
         shared(repos, at);
         return fails(0);
+    }
+    if let ["clone", _, _, from, to] = words {
+        return cloned(repos, &at.join(from), &at.join(to));
     }
     let mut here = here.clone();
     let to = words[2];

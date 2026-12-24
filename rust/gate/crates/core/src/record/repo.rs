@@ -4,8 +4,6 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::spawn::output;
-
 // Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
 
@@ -21,7 +19,7 @@ pub fn universal(text: &str) -> String {
 
 // The stdout of `git -C root args...`, or "" where it failed.
 pub fn git(root: &Path, args: &[&str]) -> String {
-    output(Command::new("git").arg("-C").arg(root).args(args))
+    crate::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map_or_else(String::new, |o| {
@@ -32,7 +30,7 @@ pub fn git(root: &Path, args: &[&str]) -> String {
 // The stdout of `git -C root args...` whatever its exit: some of git's commands exit nonzero with an answer.
 #[must_use]
 pub fn git_out(root: &Path, args: &[&str]) -> String {
-    output(Command::new("git").arg("-C").arg(root).args(args))
+    crate::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .map(|o| universal(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default()
 }
@@ -41,7 +39,8 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
     let at = format!("{rev}:{path}");
-    let done = output(Command::new("git").arg("-C").arg(root).args(["show", &at])).ok()?;
+    let done =
+        crate::spawn::output(Command::new("git").arg("-C").arg(root).args(["show", &at])).ok()?;
     done.status
         .success()
         .then(|| universal(&String::from_utf8_lossy(&done.stdout)))
@@ -80,8 +79,7 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
 // The bytes `git -C root args...` prints when fed `input`, whatever its exit.
 fn git_stdin(root: &Path, args: &[&str], input: &str) -> Vec<u8> {
     let mut cmd = Command::new("git");
-    cmd.arg("-C").arg(root).args(args);
-    l7r_base::spawn::fed(&mut cmd, input.to_owned())
+    crate::spawn::fed(cmd.arg("-C").arg(root).args(args), input.to_owned())
         .map(|o| o.stdout)
         .unwrap_or_default()
 }

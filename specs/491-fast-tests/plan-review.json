@@ -882,6 +882,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T41 (land_hand_in, first half: already_built to late)": {
+   "sha256": "9e33be2cf6280ea11ecc4652073de2d01c6af8d427c36587d90aed1c0da9d197",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "b661278dcfefc5fe978713c1031c869f06b654935d45963d3c2ba1044b986802",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "370cef88a1f18325ea4b9bf533ed0f38d7cf47bff3352f88c438c17782d8c85b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6095,6 +6113,65 @@
      "why": "Sequencing only; the before and after are still measured (FR-006)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T41 (land_hand_in, first half: already_built to late)",
+    "### T41 Approach (checklist part A)",
+    "### T41 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach 2 - fixtures on the git in memory",
+     "summary": "The hand-in's fixtures stand on held_git through tests/world.rs; on_git() opts a test into a real repository.",
+     "class": "within",
+     "why": "FR-001 asks that unit tests run no git subprocess and decide on a description of the repository's state; a repository held in memory is that description, and it serves the GM's aim, tests over 100 ms and 10 ms made fast, by removing the process starts."
+    },
+    {
+     "id": "Approach 2 - flock answered as free",
+     "summary": "A test's flock is answered as free unless it calls real_locks().",
+     "class": "within",
+     "why": "Same means as the git in memory; a test that needs the lock itself still gets the real one, so no check is dropped."
+    },
+    {
+     "id": "Approach 3 - readers through l7r_base::spawn",
+     "summary": "Every bare git start the hand-in's path reaches goes through l7r_base::spawn, words and answers unchanged, with a start that fails for a passing reason made again.",
+     "class": "within",
+     "why": "Needed for FR-001 to hold without tests that pass having checked nothing. FR-004's unchanged behavior is kept: the retry only repeats a start that failed to happen, as the other readers do already."
+    },
+    {
+     "id": "Approach 3 - bare starts not reached are left",
+     "summary": "Bare git starts these tests do not reach are left as they are.",
+     "class": "within",
+     "why": "The task is land_hand_in's first half. An unreached bare start answers correctly on a real repository; the empty-answer fault arises only where an in-memory test reaches it, and the section converts every one these tests reach. No wrong outcome is stated as left."
+    },
+    {
+     "id": "Approach 4 - what the git in memory learns",
+     "summary": "New forms are taught to held_git, each compared with the real git in forms.rs; an unknown command stops the test; T38's and T40's sides are joined.",
+     "class": "within",
+     "why": "Means only. The comparison and the stop on an unknown command keep the tests checking what they checked."
+    },
+    {
+     "id": "Approach 5 - seven tests kept on real git",
+     "summary": "already_built 1, branch 1, fixup 3, integrate 2 stay in e2e modules, for hooks, merge.verifySignatures and the live builder-green.sh.",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to 5 a module, each with its reason, and the most here is 3. The GM's own words leave room for special circumstances."
+    },
+    {
+     "id": "Approach 6 - no test removed, slow ones listed",
+     "summary": "No test is removed; kept-slow/T41.tsv names each test left at 10 ms or over, with its reason.",
+     "class": "within",
+     "why": "FR-004 is met with nothing to map. The task line allows a kept test named with its reason, and the GM said over 100 ms definitely and over 10 ms where doable; the section claims no blanket leave to keep slow tests."
+    },
+    {
+     "id": "Approach 7 - T46's 33 tests stay on real git for now",
+     "summary": "The second half's 33 tests open with on_git() and T46 takes them.",
+     "class": "within",
+     "why": "They are outside this task's half and are assigned to a named task, so this is order of work, not a reduction of it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -8334,6 +8411,62 @@
      "summary": "Order: after T24 and T38, before T09's closing census",
      "class": "within",
      "why": "Sequencing only; the before and after are still measured (FR-006)."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T41": {
+   "section_sha256": "8261cf52c7e4e537194ec68b59a6dcb7d6c8f0e3d3476587db67738c00b6291e",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach 2 - fixtures on the git in memory",
+     "summary": "The hand-in's fixtures stand on held_git through tests/world.rs; on_git() opts a test into a real repository.",
+     "class": "within",
+     "why": "FR-001 asks that unit tests run no git subprocess and decide on a description of the repository's state; a repository held in memory is that description, and it serves the GM's aim, tests over 100 ms and 10 ms made fast, by removing the process starts."
+    },
+    {
+     "id": "Approach 2 - flock answered as free",
+     "summary": "A test's flock is answered as free unless it calls real_locks().",
+     "class": "within",
+     "why": "Same means as the git in memory; a test that needs the lock itself still gets the real one, so no check is dropped."
+    },
+    {
+     "id": "Approach 3 - readers through l7r_base::spawn",
+     "summary": "Every bare git start the hand-in's path reaches goes through l7r_base::spawn, words and answers unchanged, with a start that fails for a passing reason made again.",
+     "class": "within",
+     "why": "Needed for FR-001 to hold without tests that pass having checked nothing. FR-004's unchanged behavior is kept: the retry only repeats a start that failed to happen, as the other readers do already."
+    },
+    {
+     "id": "Approach 3 - bare starts not reached are left",
+     "summary": "Bare git starts these tests do not reach are left as they are.",
+     "class": "within",
+     "why": "The task is land_hand_in's first half. An unreached bare start answers correctly on a real repository; the empty-answer fault arises only where an in-memory test reaches it, and the section converts every one these tests reach. No wrong outcome is stated as left."
+    },
+    {
+     "id": "Approach 4 - what the git in memory learns",
+     "summary": "New forms are taught to held_git, each compared with the real git in forms.rs; an unknown command stops the test; T38's and T40's sides are joined.",
+     "class": "within",
+     "why": "Means only. The comparison and the stop on an unknown command keep the tests checking what they checked."
+    },
+    {
+     "id": "Approach 5 - seven tests kept on real git",
+     "summary": "already_built 1, branch 1, fixup 3, integrate 2 stay in e2e modules, for hooks, merge.verifySignatures and the live builder-green.sh.",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to 5 a module, each with its reason, and the most here is 3. The GM's own words leave room for special circumstances."
+    },
+    {
+     "id": "Approach 6 - no test removed, slow ones listed",
+     "summary": "No test is removed; kept-slow/T41.tsv names each test left at 10 ms or over, with its reason.",
+     "class": "within",
+     "why": "FR-004 is met with nothing to map. The task line allows a kept test named with its reason, and the GM said over 100 ms definitely and over 10 ms where doable; the section claims no blanket leave to keep slow tests."
+    },
+    {
+     "id": "Approach 7 - T46's 33 tests stay on real git for now",
+     "summary": "The second half's 33 tests open with on_git() and T46 takes them.",
+     "class": "within",
+     "why": "They are outside this task's half and are assigned to a named task, so this is order of work, not a reduction of it."
     }
    ],
    "verdict": "CLEAR"

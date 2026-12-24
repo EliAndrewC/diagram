@@ -1,11 +1,12 @@
 // What a fixture does to its repository in memory: `add`, `commit`, `update-ref`, `rm --cached`, `checkout`, `reset`, `clean`,
 // `restore --staged`, `symbolic-ref`, `commit-tree`, `write-tree`.
 
+use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use super::read::{blob_id, id_of};
-use super::state::{changes, under, Commit, Repo, Tree, Words};
+use super::state::{changes, limited, under, Commit, Repo, Tree, Words, LEFT_OUT};
 use super::{dates, fails, refused, said};
 use crate::Said;
 
@@ -40,6 +41,13 @@ fn messages<'a>(args: &[&'a str]) -> (Vec<&'a str>, Vec<&'a str>) {
 pub(super) const UNSIGNED: &str =
     "error: gpg failed to sign the data:\nfatal: failed to write commit object";
 
+// The message in the file `at`, as git tidies one: no space at a line's end, no empty line at either end.
+fn words_in(at: &Path) -> String {
+    let text = std::fs::read_to_string(at).unwrap();
+    let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
+    lines.join("\n").trim_matches('\n').to_owned()
+}
+
 // How many commits the tests of this program have made.
 // PROCESS: NONE.
 static MADE: AtomicUsize = AtomicUsize::new(0);
@@ -66,10 +74,23 @@ impl Repo {
             (_, true) => self.on_disk(),
             _ => self.work(),
         };
+        let mut empty: Tree = self
+            .empty
+            .iter()
+            .map(|p| (p.clone(), String::new()))
+            .collect();
+        self.unignored(&mut empty);
+        if let Some(p) = empty.keys().find(|p| !update && under(&specs, p)) {
+            let why = format!(
+                "error: '{p}/' does not have a commit checked out\nfatal: adding files failed"
+            );
+            return refused(128, why);
+        }
         let known = |s: &String| {
             let one = std::slice::from_ref(s);
             let staged = self.index.keys().chain(self.stages.keys());
-            s.is_empty() || work.keys().chain(staged).any(|p| under(one, p))
+            let any = s.is_empty() || s.starts_with(LEFT_OUT);
+            any || work.keys().chain(staged).any(|p| under(one, p))
         };
         let unknown = specs.iter().find(|s| !known(s));
         if let Some(spec) = unknown.filter(|_| !w.has("--ignore-missing")) {
@@ -96,7 +117,8 @@ impl Repo {
         // `-C <commit>`: its message and its author's time, kept; `--amend`: HEAD's, and HEAD's parents in place of HEAD
         let (words, args) = messages(args);
         let (dated, args) = valued(&args, "--date");
-        let dated = dated.first().map(|d| dates::seconds(d));
+        let joined = args.iter().find_map(|a| a.strip_prefix("--date="));
+        let dated = dated.first().copied().or(joined).map(dates::seconds);
         let (file, args) = valued(&args, "-F");
         let file = file.first().map(|f| self.top.join(from).join(f));
         let (kept, args) = valued(&args, "-C");
@@ -124,9 +146,8 @@ impl Repo {
             return refused(128, why);
         }
         let (merging, words_of) = (self.own.join("MERGE_HEAD"), self.own.join("MERGE_MSG"));
-        let read = |f| std::fs::read_to_string(f).unwrap().trim_end().to_owned();
         let given = (!words.is_empty()).then(|| words.join("\n\n"));
-        let given = given.or_else(|| file.map(read));
+        let given = given.or_else(|| file.map(|f| words_in(&f)));
         let given = given.or_else(|| kept.as_ref().map(|(words, _)| words.clone()));
         let said = given.or_else(|| std::fs::read_to_string(&words_of).ok());
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
@@ -212,17 +233,20 @@ impl Repo {
         id
     }
 
-    // `commit-tree <tree> -p <parent>... -m <message>`.
+    // `commit-tree <tree> -p <parent>... -m <message>`, or its message in the file `-F` names.
     pub fn commit_tree(&mut self, args: &[&str]) -> Said {
         let (parents, rest) = valued(args, "-p");
         let (words, rest) = valued(&rest, "-m");
+        let (file, rest) = valued(&rest, "-F");
+        let file = file.first().map(|f| words_in(&self.top.join(f)));
+        let words = file.unwrap_or_else(|| words[0].to_owned());
         let ids = parents.iter().map(|p| Some(self.commit_of(p)?.id.clone()));
         let made = self.files_of(rest[0]).zip(ids.collect::<Option<Vec<_>>>());
         let Some((tree, parents)) = made else {
             return refused(128, format!("fatal: not a valid object name {}", rest[0]));
         };
         let tree = tree.into_owned();
-        said(self.made(parents, tree, words[0].to_owned()))
+        said(self.made(parents, tree, words))
     }
 
     // `write-tree`: the index kept as a tree no commit holds, its id said.
@@ -239,7 +263,7 @@ impl Repo {
         self.logged.push(format!("{how}: {subject}"));
     }
 
-    // `update-ref HEAD <new> [<old>]`: the branch HEAD stands on, or HEAD alone where it is on none, moved where it is at `old`.
+    // `update-ref HEAD <new> [<old>]`: the branch HEAD stands on, or HEAD alone with `--no-deref` or where it is on none, moved where it is at `old`.
     fn swap_head(&mut self, w: &Words) -> Said {
         let id = |rev: &str| self.commit_of(rev).map(|c| c.id.clone());
         let (now, new) = (id("HEAD"), id(w.free[1]));
@@ -249,7 +273,11 @@ impl Repo {
         let Some(new) = new else {
             return refused(128, format!("fatal: {}: not a valid SHA1", w.free[1]));
         };
-        self.move_head(new);
+        if w.has("--no-deref") {
+            self.head = new;
+        } else {
+            self.move_head(new);
+        }
         fails(0)
     }
 
@@ -287,10 +315,20 @@ impl Repo {
             self.refs.remove(w.free[0]);
             return fails(0);
         }
-        if w.free[0] == "HEAD" {
+        // the lock another writer of the ref holds
+        let (name, lock) = (w.free[0], self.common.join(format!("{}.lock", w.free[0])));
+        if lock.exists() {
+            let held = format!("Unable to create '{}': File exists.", lock.display());
+            let why = format!("cannot lock ref '{name}': {held}");
+            return refused(
+                128,
+                format!("fatal: update_ref failed for ref '{name}': {why}"),
+            );
+        }
+        if name == "HEAD" {
             return self.swap_head(w);
         }
-        if self.barred(w.free[0]).is_some() {
+        if self.barred(name).is_some() {
             return fails(128);
         }
         let Some(id) = self.commit_of(w.free[1]).map(|c| c.id.clone()) else {
@@ -303,7 +341,6 @@ impl Repo {
             None => old.bytes().all(|b| b == b'0'),
         });
         if !swap {
-            let name = w.free[0];
             let is = holds.map_or_else(
                 || format!("unable to resolve reference '{name}'"),
                 |at| format!("is at {at} but expected {}", w.free[2]),
@@ -412,21 +449,22 @@ impl Repo {
 
     // `clean -fdq [<path>...]`: the untracked files removed, under the paths named or everywhere, and with `-x` those git ignores too.
     pub fn clean(&self, from: &str, w: &Words) -> Said {
-        let specs = self.specs(from, &w.free).unwrap();
+        let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
+        let specs = self.specs(from, &words).unwrap();
         let work = if w.has("-ffdxq") {
             self.on_disk()
         } else {
             self.work()
         };
-        let asked = |p: &str| specs.is_empty() || under(&specs, p);
-        for path in work.keys().filter(|p| asked(p) && !self.holds(p)) {
+        let work = limited(&work, &specs);
+        for path in work.keys().filter(|p| !self.holds(p)) {
             self.take_off(path);
         }
         fails(0)
     }
 
     // `checkout -- <paths>` from the index, or a side's with `--ours` or `--theirs`; `checkout --detach <rev>`; `checkout <branch>`, the
-    // branch made first with `-b` or `-B`.
+    // branch made first with `-b` or `-B`, or with `--orphan` left for its first commit to make.
     pub fn checkout(&mut self, from: &str, w: &Words) -> Said {
         if !w.free.is_empty() && !w.paths.is_empty() {
             return self.from_rev(from, w);
@@ -440,6 +478,10 @@ impl Repo {
             return self.moved(id, next, w.has("-f") || w.has("--force"), to);
         }
         if let Some(branch) = w.free.first() {
+            if w.has("--orphan") {
+                self.head = format!("refs/heads/{branch}");
+                return fails(0);
+            }
             if w.has("-b") && self.refs.contains_key(&format!("refs/heads/{branch}")) {
                 return refused(
                     128,

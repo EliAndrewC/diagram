@@ -215,8 +215,7 @@ impl Repo {
             rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{path}\n", blob_id(t))));
             tree.insert(path, on_disk);
         }
-        let id = tree_id(&tree);
-        self.written.insert(id.clone(), std::sync::Arc::new(tree));
+        let id = self.kept(tree).out;
         let end = if rows.is_empty() { "" } else { "\n" };
         Said {
             out: format!("{id}\n{}{end}{stops}", rows.concat()),

@@ -144,6 +144,7 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     tree.logged = Vec::new();
     tree.refs.retain(|name, _| !name.starts_with(OF_ONE_TREE));
     tree.fill();
+    tree.index_stands();
     tree.moves(&base.refs);
     if tree.mirrored {
         tree.mirror(&base.refs, "");

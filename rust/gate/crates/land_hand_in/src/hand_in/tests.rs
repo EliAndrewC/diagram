@@ -13,7 +13,7 @@ use serde_json::Value;
 
 use super::super::tests::{fx, has, key, push_call, tool, Fx};
 use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
-use l7r_gate_land_base::testkit::{hook, repo, TASKS};
+use l7r_gate_land_base::testkit::{hook, TASKS};
 
 use gated::{at_hand_in, handed_in, refused_by_the_first_pass, REFS_DONE};
 
@@ -50,6 +50,9 @@ mod tools;
 mod waiting;
 mod waived;
 mod wording;
+mod world;
+
+pub(super) use world::{on_git, real_locks};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
@@ -65,7 +68,7 @@ fn with_line(line: &str) -> String {
 // A checkout and a pool tree beside it, detached at the checkout's HEAD and held by 9001 T01, as a handout leaves it; the registry
 // names the checkout the coordinator's tree ([`register`]).
 pub(super) fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
-    let (dir, root) = repo(tag);
+    let (dir, root) = world::repo(tag);
     let tree = dir.join("t01");
     git(
         &root,
@@ -322,6 +325,7 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
 
 #[test]
 fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
+    on_git();
     let (_dir, root, tree) = pool("hand-in-scratch-refused");
     hook(
         &root,
@@ -340,6 +344,7 @@ fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
 
 #[test]
 fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
+    on_git();
     let (_dir, root, tree) = pool("hand-in-commit-refused");
     hook(
         &root,
@@ -368,6 +373,7 @@ fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
 
 #[test]
 fn an_apply_refused_puts_the_work_back_uncommitted() {
+    on_git();
     let (_dir, root, tree) = pool("hand-in-apply-refused");
     // a checkout hook that stages a file once: the apply then finds staged work and refuses before applying anything
     hook(
@@ -415,11 +421,13 @@ fn a_scratch_ref_this_tree_did_not_leave_is_refused() {
 
 #[test]
 fn the_base_is_origin_main_after_a_fetch_where_the_knob_says_origin() {
+    on_git();
     lands_on_origin_main("hand-in-origin", "origin");
 }
 
 #[test]
 fn an_unset_knob_is_phase_two_s_base_origin_main() {
+    on_git();
     // with the knob `hand-in-base` unset a hand-in builds on origin/main, not on the clone's staged commit
     lands_on_origin_main("hand-in-unset", "");
 }
@@ -462,6 +470,7 @@ fn lands_on_origin_main(tag: &str, knob: &str) {
 
 #[test]
 fn a_fetch_that_fails_refuses_with_nothing_done() {
+    on_git();
     let (_dir, root, tree) = pool("hand-in-no-origin");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "origin", &clear);
@@ -477,6 +486,7 @@ fn a_fetch_that_fails_refuses_with_nothing_done() {
 
 #[test]
 fn a_git_step_that_fails_is_said_with_nothing_done() {
+    on_git();
     // `handed()`'s Err path: an origin that fetches but holds no main, so `git rev-parse origin/main` fails before the scratch commit
     let (dir, root, tree) = pool("hand-in-no-main");
     let origin = dir.join("origin.git");
@@ -503,6 +513,7 @@ fn a_git_step_that_fails_is_said_with_nothing_done() {
 
 #[test]
 fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted() {
+    on_git();
     // a reference-transaction hook vetoes the scratch ref: without the undo the scratch commit would stand on the tree's HEAD with
     // no ref, and the next run would find nothing to commit
     let (_dir, root, tree) = pool("hand-in-ref-vetoed");

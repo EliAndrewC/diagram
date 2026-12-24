@@ -9,6 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::Value;
 
 use super::super::lane_started;
+use super::on_git;
 use super::{
     at_hand_in, commit, handed, handed_in, landed, nothing_done, pool, pushed, with_origin, Asked,
 };
@@ -77,6 +78,7 @@ pub(super) fn named(list: &[(&str, i64)]) -> Vec<(String, i64)> {
 
 #[test]
 fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_landing() {
+    on_git();
     let (dir, root, tree) = pool("hand-in-phases");
     with_origin(&dir, &root);
     pushed(&root, "main's", &[("rust/main.rs", "fn main_s() {}\n")]);
