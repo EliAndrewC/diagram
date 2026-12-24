@@ -5,6 +5,8 @@
 // figure of a message counts once, at its largest value. Several transcripts, such as a session's and its agents', are folded as one, so
 // that a message two of them hold also counts once.
 //
+// `--task <feature> <task>` finds the transcripts itself and prints tables in place of the line (`of_task.rs`).
+//
 // The output is one JSON line with `calls`, `fresh` (input and cache creation), `cache_read`, `output` and `total`.
 
 use std::path::Path;
@@ -14,11 +16,17 @@ use super::reply;
 use crate::Reply;
 
 #[must_use]
-pub fn cli(args: &[String]) -> Reply {
+pub fn cli(args: &[String], projects: &Path) -> Reply {
+    if let [flag, feature, task] = args {
+        if flag == "--task" {
+            return reply(of_task::tables(projects, feature, task), String::new(), 0);
+        }
+    }
     if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
         return reply(
             String::new(),
-            "usage: l7r-gate measure spent <transcript.jsonl> ...\n".to_owned(),
+            "usage: l7r-gate measure spent <transcript.jsonl> ... | --task <feature> <task>\n"
+                .to_owned(),
             2,
         );
     }
@@ -43,5 +51,6 @@ fn line(folded: &serde_json::Value) -> String {
     )
 }
 
+mod of_task;
 #[cfg(test)]
 mod tests;

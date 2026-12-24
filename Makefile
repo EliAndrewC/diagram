@@ -718,9 +718,9 @@ docs-audit:     ## [project] the per-file docs audit: one keep / delete verdict 
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure docs-audit
 
 .PHONY: spent
-spent:          ## [project] a pass's spent tokens: its transcripts' assistant records folded by message id, input + cache creation + cache read + output summed, one JSON line to stdout (calls, fresh, cache_read, output, total) - the figure a budgeted pass checks against its budget (477 T165, first built as 484 T09; 484 T01's spent.sh)   TRANSCRIPT="<transcript.jsonl> ..."
-	@if [ -z "$(TRANSCRIPT)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." is required\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(TRANSCRIPT)
+spent:          ## [project] a pass's spent tokens: its transcripts' assistant records folded by message id, input + cache creation + cache read + output summed, one JSON line to stdout (calls, fresh, cache_read, output, total) - the figure a budgeted pass checks against its budget (477 T165, first built as 484 T09; 484 T01's spent.sh); with TASK= a conversion's builders and close-out dispatches in tables, their transcripts found by it   TRANSCRIPT="<transcript.jsonl> ..." | TASK="<feature> T<n>"
+	@if [ -z "$(TRANSCRIPT)$(TASK)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." or TASK="<feature> T<n>" is required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(if $(TASK),--task $(TASK),$(TRANSCRIPT))
 
 .PHONY: prompt-head
 prompt-head:    ## [project] each transcript's task head, one line a transcript: its path and the first two non-empty lines of its task, tab-separated, read past the workflow harness's frame and a relay of the user's request - the close-out's figures step finds its dispatches by it (495 T51)   TRANSCRIPT="<transcript.jsonl> ..."
