@@ -4,6 +4,9 @@
 // feature is found by its number (`lookup.rs`), so no reference to it is edited; the md-size baseline alone lists files by path, and its
 // rows go along.
 //
+// What no change of a feature's own files brings to a move - a state that turns with a record elsewhere, a changed state rule, a file moved
+// by hand - [`astray`] finds over the whole tree, and its [`astray::settle`] moves (498 T30).
+//
 // A feature in the flat layout has no folder to change, and stays where it is until the one move of 498 T13. A task's own file is moved by
 // its tick, its withdrawal and its eject (`task_view::close`).
 
@@ -12,6 +15,8 @@ use std::path::Path;
 
 use super::lookup::{self, At, Folder, Missed};
 use super::{archive, spec_dir};
+
+pub mod astray;
 
 // Each feature that a path of `changed`, from the root, is in, moved under `root` to the folder of its state where it stands in the
 // other, the move staged; a line for each one moved.
@@ -36,11 +41,7 @@ pub fn settle<'p>(
         let Some(stands) = found.folder else {
             continue;
         };
-        let state = if super::state(&root.join(&found.path))? == "closed" {
-            Folder::Closed
-        } else {
-            Folder::Open
-        };
+        let state = folder_of(&super::state(&root.join(&found.path))?);
         if state != stands {
             let to = lookup::features_in(state);
             moved(root, &found.path, &to, &found.name)?;
@@ -54,7 +55,16 @@ pub fn settle<'p>(
     Ok(said)
 }
 
-// The feature directory `from` moved into the folder `to`, both from `root`.
+// The folder of a feature whose state is `state`.
+fn folder_of(state: &str) -> Folder {
+    if state == "closed" {
+        Folder::Closed
+    } else {
+        Folder::Open
+    }
+}
+
+// The feature directory or the task's file `from`, named `name`, moved into the folder `to`, both from `root`.
 fn moved(root: &Path, from: &str, to: &str, name: &str) -> Result<(), String> {
     let new = format!("{to}/{name}");
     std::fs::create_dir_all(root.join(to)).map_err(|e| format!("{to}: {e}"))?;

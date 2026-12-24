@@ -475,3 +475,76 @@ fn a_conversion_files_only_a_fault_the_old_decision_supports() {
     assert!(ok, "{named}");
     assert!(!told(&prompt_of(&calls, "process-drift drift1")));
 }
+
+// The naming step's own command run on `root`, as the runner runs it: its text written, then the command up to its checks. Whether it
+// answered ok, and what it printed.
+fn named_in(root: &std::path::Path, prompt: &str) -> (bool, String) {
+    let (_, from) = prompt.split_once("<<<TEXT\n").unwrap();
+    let (entry, then) = from.split_once("\nTEXT>>>\nThen run: ").unwrap();
+    std::fs::write(root.join("entry.md"), format!("{entry}\n")).unwrap();
+    let (ask, _) = then.split_once(" && make process-refs").unwrap();
+    let saved = ask.split_once("cat ").unwrap().1.split(';').next().unwrap();
+    let ask = ask.replace(saved, "entry.md");
+    let ran = std::process::Command::new("bash")
+        .args(["-c", &ask])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    let said = String::from_utf8(ran.stdout).unwrap();
+    (ran.status.success(), said)
+}
+
+// A rerun counts its drift passes from 1 again, so its entry takes a mark an earlier run's entry holds (502 T61, 519 T49): the entry
+// is skipped only where each task filed is named under that mark.
+#[test]
+fn a_rerun_names_its_new_faults_beside_an_entry_of_the_same_mark() {
+    let d = l7r_base::tempdir::TempDir::new("close-out-naming");
+    let history = d.path().join("docs/process/X/history.md");
+    std::fs::create_dir_all(history.parent().unwrap()).unwrap();
+    std::fs::write(&history, "# X\n").unwrap();
+    let code = "DRIFTED - x; fix: code; effect: a safe write is refused";
+    let naming = |ids: [&str; 2]| {
+        let over = json!({"drift1 code 1 file": [{"line": ids[0]}], "drift1 code 2 file": [{"line": ids[1]}]});
+        let passes = json!([
+            drifted(&[(UNSURE, code), (STRAY, code)]),
+            drifted(&[(CARD, "IN-STEP - ok")])
+        ]);
+        let args = json!({"tree": d.path().to_str().unwrap()});
+        prompt_of(&drift_run_with(&args, &passes, &over).1, NAMED)
+    };
+    let entries = || {
+        let text = std::fs::read_to_string(&history).unwrap();
+        (text.matches("\n## ").count(), text)
+    };
+
+    let first = naming(["T901", "T902"]);
+    assert_eq!(named_in(d.path(), &first), (true, String::new()));
+    assert_eq!(entries().0, 1);
+    // a rerun that files the same tasks appends none twice, also where a fix round has wrapped a task's name over two lines
+    let wrapped = entries().1.replace("485 T902", "485\n  T902");
+    std::fs::write(&history, wrapped).unwrap();
+    assert_eq!(named_in(d.path(), &first), (true, String::new()));
+    assert_eq!(entries().0, 1);
+
+    // new tasks under the same mark are named, T90 not taken for T901, and a task named in another entry counts for nothing
+    let other = format!(
+        "{}\n## Another entry\n\n- **Taken**: 485 T90.\n",
+        entries().1
+    );
+    std::fs::write(&history, other).unwrap();
+    let second = naming(["T90", "T902"]);
+    assert_eq!(named_in(d.path(), &second), (true, String::new()));
+    let (n, text) = entries();
+    let ok = n == 3 && text.ends_with('\n') && text.contains("filed as 485 T90, 485 T902.");
+    assert!(ok, "{text}");
+    assert_eq!(named_in(d.path(), &second), (true, String::new()));
+    assert_eq!(entries().0, 3);
+
+    // an entry saved without a task it should name stops the step, which says so
+    let short = naming(["T903", "T904"]);
+    let (head, then) = short.split_once("\nTEXT>>>").unwrap();
+    let lost = format!("{}\nTEXT>>>{then}", head.replace("T904", "T9"));
+    let (ok, said) = named_in(d.path(), &lost);
+    let told = "docs/process/X/history.md does not name each of 485 T903, 485 T904 under (485 T136, drift run 1)";
+    assert!(!ok && said.trim() == told, "{said}");
+}

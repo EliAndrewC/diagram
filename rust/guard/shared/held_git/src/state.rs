@@ -579,7 +579,7 @@ impl Repo {
             "rev-list" => ["--since=", "--before="]
                 .iter()
                 .filter_map(|o| f.strip_prefix(o))
-                .any(super::list::of_a_day),
+                .any(|v| super::list::of_a_day(v) || v.starts_with('@')),
             "merge-tree" => f.starts_with("--merge-base="),
             "read-tree" | "checkout-index" => f.starts_with("--prefix="),
             "rev-parse" => f.starts_with("--short="),

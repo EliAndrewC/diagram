@@ -838,3 +838,28 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     // a third word is no form of it
     assert_eq!(ask(&["--other"]), 2);
 }
+
+// Catches a spec.md that is there but cannot be read taken for one that is not there, which let its work through the review gate.
+// Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
+#[test]
+fn a_spec_that_cannot_be_read_owes_its_verdict() {
+    let d = l7r_base::tempdir::TempDir::new("gate-arbiter-spec-unread");
+    let d = d.path();
+    let ask = || {
+        let args = ["spec-owes".to_owned(), d.to_string_lossy().into_owned()];
+        cli_in(&args, &own(d)).code
+    };
+    // not UTF-8, though its status line and its verdict would each pass a spec that reads
+    let spec = b"# t \xff\n\n**Status**: Filed\n\n- Round 1: spec-fidelity FAITHFUL\n";
+    std::fs::write(d.join("spec.md"), spec).unwrap();
+    assert!(spec_owes(d));
+    assert_eq!(ask(), 1);
+    // there, and refused by the system for another reason than its text
+    std::fs::remove_file(d.join("spec.md")).unwrap();
+    std::fs::create_dir(d.join("spec.md")).unwrap();
+    assert!(spec_owes(d));
+    // gone: nothing owed here
+    std::fs::remove_dir(d.join("spec.md")).unwrap();
+    assert!(!spec_owes(d));
+    assert_eq!(ask(), 0);
+}

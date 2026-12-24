@@ -6,7 +6,9 @@
 // open-features [--root <repo>] [--all]            --all adds the closed features and why each is closed
 // open-features [--root <repo>] --affects T,U      only the features carrying any of those tags, same layout
 // open-features [--root <repo>] --by-affects       the open features grouped by tag (a feature under each of its tags)
-// open-features [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown
+// open-features [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown,
+//                                                 or a feature or a task stands in the wrong folder for its state
+// open-features [--root <repo>] --settle           moves each of those to the folder of its state, the move staged
 // open-features --state <specs/NNN-slug>           one feature's state
 // open-features --closed-by-status <dir>           `yes` when the spec's status line closes it, else `no`
 // open-features --holding <dir>                    the open boxes that hold the landing, one a line (none: it may land)
@@ -31,8 +33,9 @@ use std::path::Path;
 use l7r_gate_core::record::args::{parse, Spec};
 use l7r_gate_core::spec_dir::rel;
 use l7r_records::features::{
-    affects, closed_by_status, features, holding_for, holding_with, py_path, state,
-    state_given_vocabulary, vocabulary, Feature, Vocabulary, STAGES,
+    affects, closed_by_status, features, holding_for, holding_with, py_path,
+    shelf::astray::{self, Stray},
+    state, state_given_vocabulary, vocabulary, Feature, Vocabulary, STAGES,
 };
 
 use crate::Reply;
@@ -70,6 +73,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         Spec::flag("--all"),
         Spec::flag("--check"),
         Spec::value("--affects"),
+        Spec::flag("--settle"),
         Spec::flag("--by-affects"),
         Spec::value("--state"),
         Spec::value("--closed-by-status"),
@@ -81,7 +85,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("usage: l7r-gate open-features [--root ROOT] [--all] [--check] [--affects TAGS] [--by-affects] [--state DIR] [--closed-by-status DIR] [--holding DIR] [--each-state DIR ...]\nl7r-gate open-features: error: {why}\n"),
+                format!("usage: l7r-gate open-features [--root ROOT] [--all] [--check] [--settle] [--affects TAGS] [--by-affects] [--state DIR] [--closed-by-status DIR] [--holding DIR] [--each-state DIR ...]\nl7r-gate open-features: error: {why}\n"),
                 2,
             )
         }
@@ -90,18 +94,21 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     if !dirs.is_empty() {
         return each_state(dirs, p.has("--root").then(|| p.text("--root", ".")));
     }
-    let done = answer(
-        p.text("--root", "."),
-        &Flags {
-            all: p.on("--all"),
-            check: p.on("--check"),
-            by_affects: p.on("--by-affects"),
-            affects: p.text("--affects", ""),
-            state: p.text("--state", ""),
-            closed_by_status: p.text("--closed-by-status", ""),
-            holding: p.text("--holding", ""),
-        },
-    );
+    let flags = Flags {
+        all: p.on("--all"),
+        check: p.on("--check"),
+        by_affects: p.on("--by-affects"),
+        affects: p.text("--affects", ""),
+        state: p.text("--state", ""),
+        closed_by_status: p.text("--closed-by-status", ""),
+        holding: p.text("--holding", ""),
+    };
+    let root = p.text("--root", ".");
+    let done = if p.on("--settle") {
+        settled(&py_path(root))
+    } else {
+        answer(root, &flags)
+    };
     match done {
         Ok(r) => {
             record(cwd, r.code);
@@ -202,7 +209,8 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
         let specs = root.join("specs");
         let listed = features(&specs)?;
         let msg = check_message(&root, &untagged(&root, &listed), &vocab)
-            + &placeholder_message(&root, &off_placeholder(&vocab, &listed), &vocab)?;
+            + &placeholder_message(&root, &off_placeholder(&vocab, &listed), &vocab)?
+            + &astray_message(&astray::all(&root, &listed)?);
         let code = i32::from(!msg.is_empty());
         return Ok(reply(String::new(), msg, code));
     }
@@ -237,6 +245,54 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
     }
     let out = report::report(&root, f.all, f.by_affects, &only)?;
     Ok(reply(out, String::new(), 0))
+}
+
+// `--settle`: what stands in the wrong folder for its state moved; exit 1, naming it, where one stands in both, which no tool can
+// choose between.
+fn settled(root: &Path) -> Result<Reply, String> {
+    let done = astray::settle(root)?;
+    let mut out: String = done
+        .moved
+        .iter()
+        .map(|m| format!("open-features: {m}\n"))
+        .collect();
+    if done.moved.is_empty() && done.left.is_empty() {
+        out += "open-features: each feature and task stands in the folder of its state\n";
+    }
+    let msg = astray_message(&done.left);
+    let code = i32::from(!msg.is_empty());
+    Ok(reply(out, msg, code))
+}
+
+// The refusal naming each feature and task that stands in the wrong folder, with what moves it; empty where none does. It refuses
+// because the tools read a moved feature's state, and any task file's, from its folder.
+fn astray_message(strays: &[Stray]) -> String {
+    let named = |twice: bool| -> Vec<String> {
+        strays
+            .iter()
+            .filter(|s| s.to.is_none() == twice)
+            .map(|s| format!("  {}  ({})\n", s.at, s.why))
+            .collect()
+    };
+    let (wrong, twice) = (named(false), named(true));
+    let mut out = String::new();
+    if !wrong.is_empty() {
+        let _ = write!(
+            out,
+            "open-features: {} in the wrong folder for the state:\n{}Move them: make open-features SETTLE=1 (it stages the moves; they go in with your commit).\n",
+            wrong.len(),
+            wrong.concat()
+        );
+    }
+    if !twice.is_empty() {
+        let _ = write!(
+            out,
+            "open-features: {} in both the open and the closed folder:\n{}Keep the copy with the later work and `git rm -r` the other.\n",
+            twice.len(),
+            twice.concat()
+        );
+    }
+    out
 }
 
 // The tags and aliases a line may name, comma-separated.

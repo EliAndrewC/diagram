@@ -79,3 +79,11 @@
 - **Taken**: `unreviewed_refused` stands as decided before the conversion, for all work whose spec review is missing; the code is to follow, filed as 519 T81.
 - **Rejected**: the text brought to the code: it would accept what the fault does: a wrong write passes, since review-gate.sh finds the file, asks spec-owes, is told nothing is owed and lets the unreviewed spec's work through this check.
 - **Reopens**: a feature with a reviewed spec is refused at the push only because its spec.md could not be read as UTF-8 text, and the review it asks for had been done (519 T81).
+
+## A spec that cannot be read (2026-12-24, 519 T81)
+
+- **Weighed**: a `spec.md` that is there but cannot be read refused as owing its verdict, or read with its unreadable bytes left out and
+  judged on the rest.
+- **Rejected**: judging the rest: a gate that cannot tell refuses, and the arbiter's ruling is tied to the spec's exact text.
+- **Taken**: refused, under `unreviewed_refused`; only a `spec.md` that is not there owes nothing.
+- **Reopens**: what the entry above names for 519 T81.

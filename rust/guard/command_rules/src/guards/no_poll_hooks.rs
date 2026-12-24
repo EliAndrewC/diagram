@@ -31,6 +31,7 @@ use serde_json::Value;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log::fire;
 use l7r_base::make::{invoked, POS};
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_base::state::field;
@@ -72,14 +73,24 @@ static PGREP_F: LazyLock<Regex> = LazyLock::new(|| {
 
 // A make or cargo run at a command position. `invoked` names only a make run's targets, so it finds nothing in a goal it cannot read
 // (`make $t`) or in a cargo run; cargo counts by its path or behind a `\` too.
-static RUNNER: LazyLock<Regex> = LazyLock::new(|| {
-    re(&format!(
-        r"{POS}(?:\$\(MAKE\)|make|\\?(?:[^\s;&|()]*/)?cargo)(?:[\s;&|)]|$)"
-    ))
-});
+static RUNNER: Lazy = Lazy::new(
+    |t| t.contains("make") || t.contains("MAKE") || t.contains("cargo"),
+    || {
+        re(&format!(
+            r"{POS}(?:\$\(MAKE\)|make|\\?(?:[^\s;&|()]*/)?cargo)(?:[\s;&|)]|$)"
+        ))
+    },
+);
 // A simple command started under nohup or setsid, its options passed over: what follows is what it runs.
-static STARTER: LazyLock<Regex> =
-    LazyLock::new(|| re(&format!(r"\A{POS}(?:nohup|setsid)\s+(?:-\S+\s+)*")));
+static STARTER: Lazy = Lazy::new(
+    |t| t.contains("nohup") || t.contains("setsid"),
+    // the wrapper by its path or behind a `\` too, as `POS` reads one that stands before another
+    || {
+        re(&format!(
+            r#"\A{POS}\\?(?:[^\s;&|()'"]*/)?(?:nohup|setsid)\s+(?:-\S+\s+)*"#
+        ))
+    },
+);
 // `"$!"` and `'%1'` unquoted before the quotes are blanked, so `wait "$!"` is read as the `wait $!` it is.
 static QUOTED_JOB: LazyLock<Regex> = LazyLock::new(|| re(r#"(["'])(\$!|%[0-9]+)\1"#));
 // A SHELL's `-c` just before a quote: the string `strip_quotes` keeps is an interpreter's, and only a shell's is walked as commands
@@ -373,7 +384,7 @@ fn walk(scan: &str, holds: fn(&str) -> bool) -> Shell<'_> {
 
 // Whether `text` runs make or cargo: a make goal that `invoked` reads, or a goal-less make or a cargo at a command position.
 fn holds(text: &str) -> bool {
-    !invoked(text).is_empty() || RUNNER.is_match(text).unwrap_or(false)
+    !invoked(text).is_empty() || RUNNER.is_match(text)
 }
 
 // Where a list ends: the end of the command, a closing character (`)`, a quote, a backtick), or one of the reserved words.
@@ -604,9 +615,9 @@ impl Shell<'_> {
         }
         let span = self.src.get(start..self.i).unwrap_or_default();
         if STARTER
-            .find(span)
-            .ok()
-            .flatten()
+            .find_iter(span)
+            .next()
+            .and_then(Result::ok)
             .is_some_and(|m| holds(&span[m.end()..]))
         {
             self.started = true;

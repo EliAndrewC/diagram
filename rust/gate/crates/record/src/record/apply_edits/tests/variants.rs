@@ -2,7 +2,7 @@
 // full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it, since it
 // changes no word a check reads.
 
-use l7r_gate_core::record::testkit::{edit_everything, put, record};
+use l7r_gate_core::record::testkit::{edit_everything, held as record, put};
 
 use super::{assemblable, edit, run};
 use crate::record::owed::{self, answers};

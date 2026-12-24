@@ -155,7 +155,9 @@ fn a_cure_that_does_not_apply_onto_a_prefix_is_left_out_of_its_run() {
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
     )));
-    let runs = prefix_runs(&w, "check-1");
+    // the first snapshot, the earlier cure's prefix, ends on develop's own red, which the later one mends: the whole tip is bisected
+    assert_eq!(prefix_runs(&w, "check-1").len(), 1, "develop alone");
+    let runs = prefix_runs(&w, "check-2");
     let at_a = runs.iter().find(|r| r["prefix"] == a.as_str()).unwrap();
     assert_eq!(at_a["cured"], serde_json::json!([c]), "{runs:?} {b}");
 }

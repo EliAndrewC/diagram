@@ -16,6 +16,8 @@
 // The dependent is held, never ejected with its dependency: its work stays on `staging` and needs no builder. The cost is that
 // `develop` waits on the repair for every hand-in after the cut too.
 //
+// - A dependent that is a `[blocking]` cure: the snapshot cut before it is red in what the cure mends, `develop`'s own red. `develop`
+//   is run before anything is charged with it (`red/bisect/beyond.rs`).
 // - A prefix between a dependent and the repair: once the repair is on `staging` the wait lifts, but a snapshot red for another
 //   change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair would charge the dependent
 //   with the dependency's absence. [`repaired`] names each such dependent and its repair; the bisection runs those prefixes with

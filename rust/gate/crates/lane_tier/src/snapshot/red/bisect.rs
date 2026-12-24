@@ -694,6 +694,7 @@ fn within(spans: &[Span], k: usize) -> Vec<&Span> {
     k.checked_sub(1).map_or_else(Vec::new, |l| inside(spans, l))
 }
 
+pub(super) mod beyond;
 mod brought;
 
 #[cfg(test)]

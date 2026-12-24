@@ -9,7 +9,7 @@ use super::*;
 fn section(root: &Path, out: &Path, manifest: &str) -> Result<String, Fail> {
     section_in(&Rooted::with(root, &[]), out, manifest)
 }
-use crate::record::bundle::tests::{scratch, state};
+use crate::record::bundle::tests::{held as scratch, state};
 use crate::record::testkit::{commit, put};
 
 #[test]
