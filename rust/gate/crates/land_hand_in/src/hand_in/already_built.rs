@@ -283,7 +283,7 @@ fn ticked(
     let root = tick::repo_root(tree);
     let dir = tick::spec_dir(&root, feature).ok_or_else(|| {
         format!(
-            "builder-done: refused - nothing done: no single specs/{feature}* directory under {}\n",
+            "builder-done: refused - nothing done: no single feature {feature} under {}\n",
             root.display()
         )
     })?;

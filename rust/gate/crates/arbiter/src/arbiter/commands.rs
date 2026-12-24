@@ -238,7 +238,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("arbiter-ask: {trigger} was not filed - {why}\n"), 1);
     }
     let name = home::name_of(&d);
-    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to specs/{name}/arbiter.jsonl) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
+    let number = name.split('-').next().unwrap_or_default();
+    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to feature {number}'s arbiter.jsonl) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
     if !stands.is_empty() {
         let _ = writeln!(out, "arbiter-ask: {stands}");
     } else if ASK_HINT.is_match(subject).unwrap_or(false)

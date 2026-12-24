@@ -297,7 +297,7 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     let found = l7r_gate_task_base::place::spec_dir(asked.tree, asked.feature)
         .filter(|d| d.join("tasks.md").is_file());
     let Some(d) = found else {
-        return vec![format!("no single specs/{}* directory with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
+        return vec![format!("no single feature {} with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };
     // the pass's own Phase lines name the hand-in's tasks and feature (`Land::pass_step`)
     land.landing_tasks.replace(asked.tasks.to_vec());

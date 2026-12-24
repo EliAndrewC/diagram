@@ -79,7 +79,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
         &|_, _| {},
     )
     .unwrap();
-    assert_eq!(said, "hand-in: no specs/9003* directory - T01 not ticked\n");
+    assert_eq!(said, "hand-in: no feature 9003 - T01 not ticked\n");
 }
 
 // Where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing ticked.

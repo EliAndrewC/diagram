@@ -101,7 +101,7 @@ fn a_feature_by_number_or_name() {
     for missing in ["43", "nope", "999"] {
         assert_eq!(
             feature(&d, missing).unwrap_err(),
-            Raised::Exit(format!("gm-review: no specs/{missing}* directory"))
+            Raised::Exit(format!("gm-review: no feature {missing}"))
         );
     }
     assert_eq!(
@@ -112,7 +112,7 @@ fn a_feature_by_number_or_name() {
     let got = run(&d, &["accept", "nope", "f", "two words"]);
     assert_eq!(
         (got.code, got.stderr.as_str()),
-        (1, "gm-review: no specs/nope* directory\n")
+        (1, "gm-review: no feature nope\n")
     );
 }
 

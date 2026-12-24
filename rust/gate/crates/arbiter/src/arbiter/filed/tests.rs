@@ -184,6 +184,20 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
     );
 }
 
+// A feature that stands in the new layout has its ruling's row found, committed and filed where it stands, its tree told from there.
+#[test]
+fn a_ruling_s_row_is_filed_from_the_new_layout() {
+    const MOVED: &str = "specs/open/features/491-x/arbiter.jsonl";
+    let d = world("moved", "staged");
+    write(&d, MOVED, "{\"trigger\": \"ask:x\"}\n");
+    let got = row_filed(&d.join("specs/open/features/491-x"), "ask:x");
+    assert!(got.contains("could not run"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
+        format!("arbiter: the ruling on ask:x recorded (499 T82)\n\n{MOVED}\n")
+    );
+}
+
 // A row git refuses to commit (here a pre-commit hook's no) is said with the command that commits and files it, and no filing is asked.
 #[test]
 fn a_row_not_committed_is_said_and_not_filed() {

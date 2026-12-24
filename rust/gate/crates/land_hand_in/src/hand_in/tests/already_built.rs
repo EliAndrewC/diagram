@@ -375,7 +375,7 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
         &root,
         &tree,
         &said,
-        "no single specs/9001* directory under",
+        "no single feature 9001 under",
         (&was, &head),
     );
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");

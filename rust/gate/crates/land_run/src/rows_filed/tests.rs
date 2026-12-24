@@ -238,7 +238,7 @@ fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
     let was = tip(&fx.root, super::STAGING);
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
     assert_eq!(tip(&fx.root, super::STAGING), was);
-    has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: specs/449-x: task id T1 is on two task lines");
+    has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: feature 449: task id T1 is on two task lines");
     assert!(!fx.root.join(".git/l7r-rows-filed").exists());
 }
 

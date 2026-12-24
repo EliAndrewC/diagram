@@ -16,7 +16,7 @@ use l7r_records::features::tasks::{all_text_at, ticked_ids};
 use serde_json::Value;
 
 use super::super::carry::pick::open_plan_at;
-use super::super::taken_ids::features;
+use super::super::taken_ids::{features, number};
 use super::super::unfinished::git;
 
 // The feature `dir`'s record as `at` holds it, Null where it holds none.
@@ -64,11 +64,13 @@ pub fn awaited(tree: &Path, from: &str, held: &str, to: &str) -> Result<Vec<Stri
             let row = &staging["tasks"][id];
             if !row.is_null() && *row != laid["tasks"][id] {
                 out.push(format!(
-                    "specs/{dir} {id}, whose plan-review.json row staging holds and develop lacks"
+                    "{} {id}, whose plan-review.json row staging holds and develop lacks",
+                    number(&dir)
                 ));
             } else if section(&staging_plan, id) != section(&laid_plan, id) {
                 out.push(format!(
-                    "specs/{dir} {id}, whose plan section there is not staging's"
+                    "{} {id}, whose plan section there is not staging's",
+                    number(&dir)
                 ));
             }
         }

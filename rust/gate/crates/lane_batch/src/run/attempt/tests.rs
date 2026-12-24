@@ -371,10 +371,7 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
         "NOTE=461 T01: work; 461 T02: work - landed by the lane, batch lane-1"
     );
     let none = LandArgs::of(&b.tree, "lane-1", &[&one, &hand_in("499", &["T01"], "c")]);
-    assert!(none
-        .err()
-        .unwrap()
-        .contains("no single specs/499-* directory"));
+    assert!(none.err().unwrap().contains("no single feature 499"));
 }
 
 #[test]

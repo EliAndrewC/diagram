@@ -821,7 +821,7 @@ pub fn main_held(
             .filter(|d| d.join("tasks.md").is_file())
         else {
             eprintln!(
-                "land: no single specs/{feature}* directory with a tasks.md under {}",
+                "land: no single feature {feature} with a tasks.md under {}",
                 root.display()
             );
             return refused(2);

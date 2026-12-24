@@ -125,7 +125,7 @@ fn a_task_line_both_sides_hold_and_the_lay_drops_is_named() {
     git(&root, &["commit", "-qam", "T9 gone"]);
     let to = git(&root, &["rev-parse", "HEAD"]);
     let lost = crate::taken_ids::lost(&root, &from, &from, &to).unwrap();
-    assert_eq!(lost, ["specs/451-x T9"]);
+    assert_eq!(lost, ["451 T9"]);
     // the held side lacking it, it is no loss
     assert!(crate::taken_ids::lost(&root, &from, &to, &to)
         .unwrap()

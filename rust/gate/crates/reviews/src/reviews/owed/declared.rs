@@ -608,6 +608,9 @@ fn started_answers(
         if task.is_empty() {
             continue;
         }
+        // the feature's number, as a message names it
+        let number = spec_dir::feature_of(f).map_or(f.as_str(), |(name, _)| name);
+        let number = number.split('-').next().unwrap_or_default();
         let ticked = re(&format!(
             r"(?m)^- \[[xX]\] {}\b",
             fancy_regex::escape(&task)
@@ -622,7 +625,7 @@ fn started_answers(
             return (
                 false,
                 format!(
-                    "the started task, {f} {task}, was ticked on main already - start the task this delta is (`make task-start \
+                    "the started task, {number} {task}, was ticked on main already - start the task this delta is (`make task-start \
                      F=<feature> T=<task>`)"
                 ),
                 String::new(),
@@ -633,7 +636,7 @@ fn started_answers(
         let why = if named {
             String::new()
         } else {
-            format!("the started task, {f} {task} (`make task-start`), is named by no line of its `## Occasions` as the line's own task")
+            format!("the started task, {number} {task} (`make task-start`), is named by no line of its `## Occasions` as the line's own task")
         };
         return (named, why, task);
     }

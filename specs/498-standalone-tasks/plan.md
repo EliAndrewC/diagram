@@ -56,7 +56,6 @@ before the move are still read after it.
 - `plan/04-t12.md`
 - `plan/05-t13-to-t15.md`
 - `plan/06-t16.md`
-- `plan/07-t17-to-t19.md`
 - `plan/08-t20-to-t22.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 

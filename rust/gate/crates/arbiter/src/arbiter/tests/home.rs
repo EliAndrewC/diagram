@@ -277,7 +277,7 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout
-            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to specs/477-open/arbiter.jsonl)"),
+            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to feature 477's arbiter.jsonl)"),
         "{}",
         r.stdout
     );

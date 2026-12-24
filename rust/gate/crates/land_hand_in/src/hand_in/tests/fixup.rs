@@ -507,8 +507,5 @@ fn the_lanes_head_start_is_asked_the_first_pass() {
     begun(tree);
     let said = super::super::lane_pass(tree, "HEAD", "9001", "lane: the head start\n\nmore");
     assert_eq!(said.len(), 1);
-    has(
-        &said[0],
-        "no single specs/9001* directory with a tasks.md in",
-    );
+    has(&said[0], "no single feature 9001 with a tasks.md in");
 }
