@@ -177,3 +177,29 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T05 (a style point record-format passed on; the round arbiter's batch ruling on q:0359, 2026-12-07)
+
+- **Approach**: the translation of 諸民 in the note oishi-1966-tenpo13-bukka-kakiage-2 #5 is 'the commoners' response'; it was found so already on 2026-12-24, and nothing was left to edit.
+
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** The Edo townspeople whose response Oishi weighs are called what they were, commoners.
+2. **The constraints.** D1; FR-001, FR-002, FR-005 to FR-007; research/citing.md.
+3. **Where each comes from.** R: Oishi 1966, p. 70, as the note quotes it.
+4. **Do they describe the world here?** Yes: Edo in the Tenpo reform.
+5. **The order.** After T01's page stands; T04, T05 and T06 together, the page being one.
+6. **The exits.** Green: on staging with its checks answered. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The note on staging reads 'the commoners' response' (read 2026-12-24).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader does not take 諸民 for samurai, whom the house style calls people.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
