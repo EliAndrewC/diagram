@@ -27491,5 +27491,29 @@
   "variants": [
    "soft style"
   ]
+ },
+ "lime": {
+  "def": "Stone or oyster shell burned in a kiln, sold in lumps or as powder. Sifted and mixed with water it binds bricks and stone; mixed with paper or other fiber it makes plaster and whitens walls.",
+  "variants": [
+   "lime",
+   "lump lime",
+   "powdered lime",
+   "burnt lime",
+   "shell lime",
+   "stone lime"
+  ]
+ },
+ "trivet": {
+  "def": "An iron stand, often on three legs, set over the coals of a brazier to hold a kettle or pot.",
+  "variants": [
+   "trivet",
+   "trivets"
+  ]
+ },
+ "Sunpu": {
+  "def": "The castle town that is now the city of Shizuoka, southwest of Edo, where Tokugawa Ieyasu kept his residence after he had handed on the office of shogun.",
+  "variants": [
+   "Sunpu"
+  ]
  }
 }

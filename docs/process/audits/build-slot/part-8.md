@@ -109,3 +109,9 @@ item with code after it, whose lines could stand inside a string literal of the 
 Not taken: leaving files out by name (`tests.rs`, `testkit.rs`). A name does not say what cargo compiles, and the list does.
 
 Falsifier: a program built from a commit that took over a kept build, differing from it in more than line numbers and paths.
+
+It was shown the same day: promotion's runner stood 21.8 minutes in the 24 hours to 2026-12-24T18:23Z on that refresh, 20.6 of them with a hand-in
+waiting; the median stayed near 5 s, three waits making most of it. The builds ahead stay out. On the GM's word ("there's no reason to have
+promotion wait on the tooling builds") the runner waits for none: it starts the refresh in its own place at the compiler, tests the next snapshot on
+the kept build that stands, asks again before each step, and takes the new build between two batches. Validation's runner still waits.
+Price: a snapshot formed while the refresh runs is promoted by the tools of the `develop` before. What would reopen it: a wrong promotion laid to that.

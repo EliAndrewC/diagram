@@ -285,6 +285,31 @@ fn a_repair_that_leaves_the_case_red_is_the_one_ejected_and_the_hold_stands_unti
     assert_eq!(ejected(&w), [x, vain]);
 }
 
+// The repair of an ejected repair answered moot, by its id or by the ejected repair's own change, with the mend put on `staging` by
+// hand: nothing more comes to answer T22, so it holds no snapshot. Without this `develop` stands still behind it.
+#[test]
+fn an_ejected_repair_answered_moot_holds_nothing() {
+    for by_change in [false, true] {
+        let (w, x) = filed(&format!("on-top-moot-next-{by_change}"), &[]);
+        let vain = hand(&w, "T22", &["vain.txt"], &[], "r1");
+        step_once(&w);
+        assert_eq!(ejected(&w), [x.clone(), vain.clone()]);
+        let tip = put(&w, "the mend by hand", &["fix.txt"]);
+        assert!(!step_once(&w), "held until the moot");
+        let second = crate::repairs::read(&w.common).pop().unwrap()["repair"].clone();
+        let mut moot = json!({"event": "moot", "moot": "mended on staging"});
+        if by_change {
+            moot["change_of"] = json!(vain);
+        } else {
+            moot["repair_of"] = second;
+        }
+        pool_line(&w, &moot);
+        assert!(step_once(&w));
+        assert_eq!(w.tip(DEVELOP), tip);
+        assert_eq!(ejected(&w), [x, vain]);
+    }
+}
+
 // The repair mended the case and a later change broke it again: that change is ejected, the good repair stands.
 #[test]
 fn a_later_change_that_breaks_the_mended_case_again_is_ejected_and_the_repair_stands() {

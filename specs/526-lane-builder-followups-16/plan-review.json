@@ -38,6 +38,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T34": {
+   "section_sha256": "ca72d34936e969b73533d8dd9e60fda6ba1c26afe9a1e24a38274c577e08da17",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T34-approach",
+     "summary": "The moot is asked at every link of the walk from the red change's repair to later repairs, by R= or C=",
+     "class": "within",
+     "why": "This is the defect the task line names, mended for a chain of any length rather than the second link alone."
+    },
+    {
+     "id": "T34-2",
+     "summary": "An ejected repair with nothing said of it still answers nothing",
+     "class": "within",
+     "why": "The task asks for an answered moot to count; a red change with no answer is still owed one, as T27's rule has it."
+    },
+    {
+     "id": "T34-7",
+     "summary": "Precedence: the first link's moot before any hand-in; at one repair with several hand-ins, a standing mend before a moot further on",
+     "class": "within",
+     "why": "The red change is answered either way, so no case the task covers is left standing; the order only picks which answer is reported."
+    },
+    {
+     "id": "T34-8",
+     "summary": "An ejection that filed no repair is followed to no hand-in; a C= moot of that change answers it",
+     "class": "within",
+     "why": "With no repair id no hand-in can name it, and matching an empty repair_of would take an unrelated line for an answer; the moot still reaches it, so the asked behavior is not withheld."
+    },
+    {
+     "id": "T34-9",
+     "summary": "The readers of standing are left as they are, mended.rs carries the cut to staging's tip for this moot as for the first, and waits.rs is unchanged",
+     "class": "within",
+     "why": "The plan checks the other readers of moots and states that none walks such a chain, so the rule is carried through rather than excepted; waits.rs has it since T27."
+    },
+    {
+     "id": "T34-3-6",
+     "summary": "Tests run on the old code first; green exits by unit, tier-step and carry tests; a red exit is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "How the work is shown to work; nothing asked is dropped, and giving up is not left to the session."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -73,6 +117,18 @@
   },
   "### T27 Approach (checklist part A)": {
    "sha256": "d6c05cbacf3fc89739ee68198530f0ccd745de14309147f0e1b79c6bf8cfcfa4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (a moot of the repair of an ejected repair leaves the red change standing; found in the code by T27)": {
+   "sha256": "61fd00566fd7d5192d4688db356c75420bbf353b19526daa3b69cb39de3e4d88",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "0232267e73a10a358f8ecab8dd22af33e74d91c61f7782051a29b47498de9d38",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -319,6 +375,52 @@
      "summary": "A bisection prefix running with the mend alone where the ejected repair was never reverted is filed as T35, before T12",
      "class": "within",
      "why": "The task's bisection defect is that repaired() does not find the mend, which is fixed. This is how many commits a prefix applies for a repair, already so for unreverted.rs's repairs; filed and ordered, not dropped or excepted."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (a moot of the repair of an ejected repair leaves the red change standing; found in the code by T27)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-approach",
+     "summary": "The moot is asked at every link of the walk from the red change's repair to later repairs, by R= or C=",
+     "class": "within",
+     "why": "This is the defect the task line names, mended for a chain of any length rather than the second link alone."
+    },
+    {
+     "id": "T34-2",
+     "summary": "An ejected repair with nothing said of it still answers nothing",
+     "class": "within",
+     "why": "The task asks for an answered moot to count; a red change with no answer is still owed one, as T27's rule has it."
+    },
+    {
+     "id": "T34-7",
+     "summary": "Precedence: the first link's moot before any hand-in; at one repair with several hand-ins, a standing mend before a moot further on",
+     "class": "within",
+     "why": "The red change is answered either way, so no case the task covers is left standing; the order only picks which answer is reported."
+    },
+    {
+     "id": "T34-8",
+     "summary": "An ejection that filed no repair is followed to no hand-in; a C= moot of that change answers it",
+     "class": "within",
+     "why": "With no repair id no hand-in can name it, and matching an empty repair_of would take an unrelated line for an answer; the moot still reaches it, so the asked behavior is not withheld."
+    },
+    {
+     "id": "T34-9",
+     "summary": "The readers of standing are left as they are, mended.rs carries the cut to staging's tip for this moot as for the first, and waits.rs is unchanged",
+     "class": "within",
+     "why": "The plan checks the other readers of moots and states that none walks such a chain, so the rule is carried through rather than excepted; waits.rs has it since T27."
+    },
+    {
+     "id": "T34-3-6",
+     "summary": "Tests run on the old code first; green exits by unit, tier-step and carry tests; a red exit is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "How the work is shown to work; nothing asked is dropped, and giving up is not left to the session."
     }
    ]
   }

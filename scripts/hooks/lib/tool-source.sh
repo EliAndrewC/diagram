@@ -35,8 +35,10 @@
 # stamped `failed` and leaves `good` where it was; with no good build yet every call runs its tree's own build, as before.
 #
 # A call that uses the tools never waits for their build (462 T573's rule): the gate's own call starts the refresh detached and runs
-# the last good build; only the runners' query (`L7R_GATE_TOOLS=1` with `L7R_GATE_PRINT_FRESH=1`, the lane crate's `built::build`)
-# waits, since it compares builds.
+# the last good build. Only validation's query waits (`L7R_GATE_TOOLS=1` with `L7R_GATE_PRINT_FRESH=1`, the lane crate's `built::build`): it
+# compares builds. PROMOTION'S QUERY DOES NOT (`L7R_GATE_TOOLS_AHEAD=1` beside those two, `built::build_ahead`; the GM, 2026-12-24: "there's no
+# reason to have promotion wait on the tooling builds"): it names the kept build that stands, with a second line, `owed`, while develop's own
+# is still to come (`tools_ahead`). It stood 21.8 minutes in the 24 hours before, 20.6 of them with a hand-in waiting on staging.
 #
 # THE REFRESH ITSELF is `tool-refresh.sh`, beside this file: a runner's wait for it, when it gives way to one (502 T38), the build, the kept builds.
 
@@ -208,10 +210,12 @@ tools_holds() {
   tools_coordinator "$hc"; [ "$TOOLS_COORD" = "$holder" ]
 }
 
-# tools_check <clone> [wait]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
+# tools_check <clone> [wait|ahead]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
 # clone is removed, and every call is its tree's own again. On: `on` names the clone, and where develop's tip is neither the good
 # build's nor the failed one's, the refresh runs - detached (the gate's call goes on with the last good build), or with `wait`
-# in the foreground, under the lock, for the runners' query.
+# in the foreground, under the lock, for the runners' query. With `ahead` that same wait runs detached, so the refresh keeps the query's
+# place: `lane-wait` held at the runner's own niceness, before every builder's. Where another query holds it a refresh is on its way and
+# none is started. With no good build of this clone's to go on with, `ahead` waits.
 tools_check() {
   local clone=$1 lib=${BASH_SOURCE[0]}
   [[ $lib == /* ]] || lib=$PWD/$lib  # run from `/` when detached (`tools_detached`)
@@ -234,7 +238,11 @@ tools_check() {
     return 0
   fi
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
-  if [ -n "${2:-}" ]; then
+  if [ "${2:-}" = ahead ] && tools_first "$TOOLS/good/clone" && [ "$TOOLS_LINE" = "$clone" ]; then
+    # (75: `lane-wait` is held)
+    flock -n -s -E 75 "$TOOLS/lane-wait" true 2>/dev/null; [ $? -eq 75 ] && return 0
+    L7R_GATE_TOOLS=1 L7R_TOOLS_DIR="$TOOLS" tools_detached setsid bash "$lib" wait "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+  elif [ -n "${2:-}" ]; then
     tools_wait "$clone" "$lib"
   else
     L7R_TOOLS_DIR="$TOOLS" tools_detached setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
@@ -305,6 +313,20 @@ tools_use() {
   tools_first "$TOOLS/on"
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$TOOLS/good/$2" ] || return 0
   tools_first "$TOOLS/good/clone"; [ "$TOOLS_LINE" = "$1" ] && TOOLS_BIN=$TOOLS/good/$2
+  return 0
+}
+
+# tools_ahead <clone> <name>: promotion's query answered with no wait: TOOLS_BIN, the good build's binary <name> by its own folder, since the
+# refresh may move `good` before the runner has read the build's id; TOOLS_OWED set while develop's tip has neither that build nor a
+# failed one. A refresh that was cut short leaves neither, so it stays owed and the next query starts it again
+# PROCESS: NONE
+tools_ahead() {
+  TOOLS_OWED=
+  tools_check "$1" ahead; tools_use "$1" "$2"
+  [ -n "$TOOLS_BIN" ] || return 0
+  tools_first "$TOOLS/good/commit"; TOOLS_BIN=$TOOLS/good.$TOOLS_LINE/$2
+  [ "$TOOLS_LINE" != "$TOOLS_WANT" ] || return 0
+  tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] || TOOLS_OWED=1
   return 0
 }
 
@@ -826,6 +848,13 @@ if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_cargo
   tools_at "$TOOLS_REAL"
   tools_check "$2"
+  exit 0
+fi
+
+# `wait <clone>`: a runner's query's refresh, run apart from the query (`tools_check`'s `ahead`)
+if [ "${1:-}" = wait ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_at "$HOME"
+  tools_check "$2" wait
   exit 0
 fi
 

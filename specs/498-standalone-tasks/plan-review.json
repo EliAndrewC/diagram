@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T29 (a standalone task's review proved, its scratch named)": {
+   "sha256": "9c6878b6562b8c41916d455414c9063ce24618bc1acc8764a6329aee37b0d5d2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "771eeae5a51493e11c1e14a56be9dfc8861e2ab9084121088b2f3d9d16d25aa1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2093,6 +2105,110 @@
      "why": "Not among the tools the task's line names; by the section they work no task and refuse none; filed with a place in the order, so sequenced, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 (a standalone task's review proved, its scratch named)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "hand-in",
+     "summary": "A root file holding standalone-s<n>- is refused at the hand-in as one holding <digits>-t<n>- is",
+     "class": "within",
+     "why": "The task line asks for exactly this reading; it extends an existing refusal to the standalone form and drops nothing."
+    },
+    {
+     "id": "sweep-reader",
+     "summary": "feature_named takes the standalone-s<n> form; scratch_name, which the task line names, stays as it is",
+     "class": "within",
+     "why": "The task line asks that standalone-s2- be read as 498-t24- is, and that form is read by feature_named, shared by /tmp and the scratchpad. The outcome asked for is delivered whole; only the function named in the session's own task line differs, and nothing in the GM's words names it."
+    },
+    {
+     "id": "landing",
+     "summary": "The landing under the key standalone reads S<n> ids and takes S2's scratch and started-task mark",
+     "class": "within",
+     "why": "Gives a standalone task the clearing at landing a feature's task has, under the existing rule DISK_SWEPT_BY_AGE.landed_scratch; it adds to what the task line names and omits nothing."
+    },
+    {
+     "id": "bare-t2",
+     "summary": "A bare t2 name is a feature's T2 and is never taken by S2's landing",
+     "class": "within",
+     "why": "Follows the GM's ruling of 2026-12-19 that an id says what it names (S118 against F123.T118); taking it would delete another task's scratch."
+    },
+    {
+     "id": "tests",
+     "summary": "A flow test at review-tier builder refuses S2 with no CLEAR and takes it with one; a plan test runs decide, record-task and delta on the home standalone; one test each for the readers and the landing",
+     "class": "within",
+     "why": "Covers every test the task line asks for, with names that must not match added."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The remaining readers of the bare t<N> form (copied.rs, disk/audit.rs) are left unchanged",
+     "class": "within",
+     "why": "The task line asks for the prefixed form alone; the bare form names no feature and no standalone task is given it, so no wrong outcome is left by the plan's account."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 (a standalone task's review proved, its scratch named)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The hand-in refuses a root file holding standalone-s<n>- as it does a feature's <digits>-t<n>-",
+     "class": "within",
+     "why": "Gives a standalone task the same treatment as a feature's task, which FR-001 and SC-001 ask; unchanged since round 1."
+    },
+    {
+     "id": "D2",
+     "summary": "The sweep reads the form in feature_named, not in scratch_name as the task line names; scratch_name stays as it is",
+     "class": "within",
+     "why": "The task line is the session's build and named the wrong function; the outcome it asks for, the prefix read as 498-t24- is, is met in the reader that reads that form."
+    },
+    {
+     "id": "D3",
+     "summary": "A landing under the key standalone reads S<n>, takes only names of the standalone task (never a bare t2), and clears its started-task mark",
+     "class": "within",
+     "why": "Follows the GM's ruling that an id says what it names (S118 apart from a feature's T118); no scratch of S2's under the names it is given is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "The review is proved by a flow test (refused without a CLEAR, taken with one), a plan test of decide, record-task and delta, and tests of the readers and the landing",
+     "class": "within",
+     "why": "Covers every test the task line asks for, with the names that must not match added."
+    },
+    {
+     "id": "D5",
+     "summary": "make decide and make plan-delta take the task's own file (title and words above its section) as the request, of the reviewed tasks alone, under a line saying it is the session's filing",
+     "class": "within",
+     "why": "A standalone task is one file with no spec (GM's words, FR-005), so its file is the only request it has. The label keeps the session's words from passing as the GM's, and leaving out unreviewed tasks' words drops nothing the review is of. It fixes a tool that refused valid input."
+    },
+    {
+     "id": "D6",
+     "summary": "The lint of the GM's words looks for a quote in the task's file above the section, and its refusal names that place",
+     "class": "within",
+     "why": "The check still applies to standalone tasks, against the one source they have; a quote found only in the section itself does not pass."
+    },
+    {
+     "id": "D7",
+     "summary": "A record not begun at the standalone home owes each task its own section's review by name; an unparsable record, and a feature with no record, are refused as before",
+     "class": "within",
+     "why": "The review is still owed; only the instruction to send a request, spec and plan that a standalone task never has is replaced."
+    },
+    {
+     "id": "D8",
+     "summary": "The other sites (copied.rs, disk/audit.rs) that read the bare t<N> form are left as they are",
+     "class": "within",
+     "why": "No standalone task is given that form of name, so no wrong outcome is left."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2422,6 +2538,62 @@
      "summary": "Measurements, process checks' history readers and the claims carry still count T<n> alone; left to T28, before T12",
      "class": "within",
      "why": "Not among the tools the task's line names; by the section they work no task and refuse none; filed with a place in the order, so sequenced, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "4a1d88aa355dd3975940926f887117e11a26de9c9e4f14110935ddd24ba90189",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The hand-in refuses a root file holding standalone-s<n>- as it does a feature's <digits>-t<n>-",
+     "class": "within",
+     "why": "Gives a standalone task the same treatment as a feature's task, which FR-001 and SC-001 ask; unchanged since round 1."
+    },
+    {
+     "id": "D2",
+     "summary": "The sweep reads the form in feature_named, not in scratch_name as the task line names; scratch_name stays as it is",
+     "class": "within",
+     "why": "The task line is the session's build and named the wrong function; the outcome it asks for, the prefix read as 498-t24- is, is met in the reader that reads that form."
+    },
+    {
+     "id": "D3",
+     "summary": "A landing under the key standalone reads S<n>, takes only names of the standalone task (never a bare t2), and clears its started-task mark",
+     "class": "within",
+     "why": "Follows the GM's ruling that an id says what it names (S118 apart from a feature's T118); no scratch of S2's under the names it is given is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "The review is proved by a flow test (refused without a CLEAR, taken with one), a plan test of decide, record-task and delta, and tests of the readers and the landing",
+     "class": "within",
+     "why": "Covers every test the task line asks for, with the names that must not match added."
+    },
+    {
+     "id": "D5",
+     "summary": "make decide and make plan-delta take the task's own file (title and words above its section) as the request, of the reviewed tasks alone, under a line saying it is the session's filing",
+     "class": "within",
+     "why": "A standalone task is one file with no spec (GM's words, FR-005), so its file is the only request it has. The label keeps the session's words from passing as the GM's, and leaving out unreviewed tasks' words drops nothing the review is of. It fixes a tool that refused valid input."
+    },
+    {
+     "id": "D6",
+     "summary": "The lint of the GM's words looks for a quote in the task's file above the section, and its refusal names that place",
+     "class": "within",
+     "why": "The check still applies to standalone tasks, against the one source they have; a quote found only in the section itself does not pass."
+    },
+    {
+     "id": "D7",
+     "summary": "A record not begun at the standalone home owes each task its own section's review by name; an unparsable record, and a feature with no record, are refused as before",
+     "class": "within",
+     "why": "The review is still owed; only the instruction to send a request, spec and plan that a standalone task never has is replaced."
+    },
+    {
+     "id": "D8",
+     "summary": "The other sites (copied.rs, disk/audit.rs) that read the bare t<N> form are left as they are",
+     "class": "within",
+     "why": "No standalone task is given that form of name, so no wrong outcome is left."
     }
    ],
    "verdict": "CLEAR"

@@ -156,27 +156,7 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D8; FR-007 (history only).
-3. **Where each comes from.** The coordinating session's ruling of 2026-12-22 (D8); the flags from `passes/a-servants-2-live-in-live-out-and-china.md` and `-3-live-out-pay.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue A lands, whose handoff may hold lines under `FOR T08:`. The article's page images first; then 0115 and 0361 under `make research-claim`; with feature 487's T10, or whichever is second reading the first, so each page and entry is changed once.
-6. **The exits.** Green: landed, or a question left as it is with the reason in the task's handoff. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make record-owed` names no unit of 0115 or 0361; every changed sentence rests on a passage read on its page image; `make question-sizes` lists neither.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** A reader of 0115 or 0361 sees that part of Tsuyama's samurai service was done by villagers who came in, where the article's page bears it; nothing else in either moves.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
 ### T09 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a

@@ -188,3 +188,30 @@ fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
     assert_eq!(past(&[], &c[2]), Some(c[4].clone()));
     assert_eq!((past(&[], &c[0]), past(&[], &c[4])), (None, None));
 }
+
+// A red change whose repair was ejected, that one's own repair answered moot: a cut after the change is carried to `staging`'s tip as
+// for a moot of the first repair.
+#[test]
+fn a_cut_is_carried_past_a_moot_of_the_repair_s_own_repair() {
+    let w = World::new("check-mends-cut-next");
+    let d = w.tip(DEVELOP);
+    let c: Vec<String> = ["a", "b", "c", "d"].iter().map(|f| w.hand_in(f)).collect();
+    let write = |file: std::path::PathBuf, lines: &[Value]| {
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        std::fs::write(file, text).unwrap();
+    };
+    let entry = serde_json::json!({"utc": "2026-12-24T01:21:11Z", "repair": "r7", "feature": "", "tasks": [], "kind": "integrate",
+        "ejected": [c[0]], "batch": "check-1", "why": "on-top", "units": ["rust-test"], "attempt": "/a"});
+    write(crate::repairs::path(&w.common), &[entry]);
+    let eject = serde_json::json!({"event": "eject", "change": c[2], "repair": "r8"});
+    write(crate::log::path(&w.common), &[eject]);
+    let done = serde_json::json!({"event": "done", "commit": c[2], "detail": "main r7", "repair_of": "r7"});
+    let moot = serde_json::json!({"event": "moot", "repair_of": "r8", "moot": "mended by hand"});
+    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let past = || super::super::mended::past(&w.common, &w.root, &[], (&d, &c[3]), &c[1]);
+    write(pool.clone(), std::slice::from_ref(&done));
+    assert_eq!(past(), None);
+    write(pool, &[done, moot]);
+    assert_eq!(past(), Some(c[3].clone()));
+}
