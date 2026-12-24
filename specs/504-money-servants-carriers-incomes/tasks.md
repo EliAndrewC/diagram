@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T05 [kind: docs/map] S3+C3, queue C: what a year brought in, diagram#39 Q1-Q4 (D1, D4-D7; FR-001 to FR-009, FR-011) - briefs/s3-write.md, then briefs/c3-check.md, in a free page tree, after 488's queue 3 has landed or, where it does not land, with the peddler's day searched and answered here (a continuation and its checks where the key cap or a split sends them)
+- [x] T05 [kind: docs/map] S3+C3, queue C: what a year brought in, diagram#39 Q1-Q4 (D1, D4-D7; FR-001 to FR-009, FR-011) - briefs/s3-write.md, then briefs/c3-check.md, in a free page tree, after 488's queue 3 has landed or, where it does not land, with the peddler's day searched and answered here (a continuation and its checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; each question names its empty periods and classes; 488's stall keeper question is named, not repeated
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0424 to 0427 and 0445 on staging, their second round of checks at 3a6b483d9d; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T06 [kind: docs/map] The reply on diagram#39, after queue C lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D4, D7; FR-001, FR-002, FR-006, FR-009, FR-011)
       research: rendering
       verify: the reply is on diagram#39
