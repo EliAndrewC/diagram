@@ -10,10 +10,10 @@ The question task is `research: physical` with its five boxes; the rest are `res
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1: teapots, plain to fine (D1; FR-001, FR-002, FR-005, FR-006, FR-007)
+- [x] T01 [kind: docs/map] S1+C1: teapots, plain to fine (D1; FR-001, FR-002, FR-005, FR-006, FR-007)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new question; `make record CHECK=1` passes
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0359 written and checked 2026-12-07 to 2026-12-13 (95465de927, 6fd1a19d2d, 988018dd67; briefs/c1-checks.md, c2-checks.md): source-reader, quote-check, source-applicability answered; no unit of 0359 owed 2026-12-24
 - [ ] T02 [kind: docs/map] The implementation check, the reply on #25 and the report (D2; FR-001, FR-003, FR-004)
       research: rendering
       verify: `make impl-check F=480` reports nothing missing; the reply is on diagram#25
