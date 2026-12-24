@@ -30,7 +30,7 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
 - **Knobs called a GUESS in the measure crate** (each in its module's doc or the constant's comment): how far back `make task-time`
   reads before its window (`--back`, 48 hours, `task_time.rs`); `make task-progress`'s read-back (`BACK_H`, 2 hours,
   `task_time/progress.rs`); a lint red's longest booked wait (`CAP_S`, an hour, `task_time/lints.rs`); the transcript read-back slack
-  (`SLACK_S`, an hour, `where_time/columns.rs`); the span under which a compile counts as a no-op check (`NOOP_BELOW_S`, 1 second,
+  (`SLACK_S`, an hour, `where_time/columns.rs`); the span under which a compile line with no count from cargo is a no-op check (`NOOP_BELOW_S`, 1 second,
   `where_time/columns/ran.rs`); a batch's gate in flight with no line yet held for its whole span (`task_time/tiers.rs`); a task's
   table ending where its batch's first attempt starts when no carry is found (`task_time/book/tier.rs`); the pairing of a warm
   builder's later briefs (`task_time/warm.rs`, measured on no warm window yet); the rows a rate is given over in `make audit`

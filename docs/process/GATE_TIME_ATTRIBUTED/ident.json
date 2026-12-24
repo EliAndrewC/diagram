@@ -13,7 +13,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "cargo's count and the span disagree on more than a tenth of a task's compile lines in more than 20 of the last 200 landed tasks (10%, a GUESS), or a misbooked figure is filed as a bug"
+      "case": "more than one compile line in ten of a day has no count of cargo's (10%, a GUESS), or one of a run that exited 0 has none, or a misbooked figure is filed as a bug"
     }
   ],
   "enforcement": [
