@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T06 [kind: docs/map] The reply on diagram#39, after queue C lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D4, D7; FR-001, FR-002, FR-006, FR-009, FR-011)
-      research: rendering
-      verify: DONE. the reply posted on diagram#39 on 2026-12-23 (issuecomment-7987837795), taken in by gm-assistant
 - [ ] T07 [kind: docs/map] The close, once all three queues have landed: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=504 reports nothing missing (D7; FR-005)
       research: rendering
       verify: `make impl-check F=504` reports nothing missing
