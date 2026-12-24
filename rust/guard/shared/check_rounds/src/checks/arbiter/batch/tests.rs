@@ -39,6 +39,7 @@ fn a_batch_is_one_feature_s_and_one_page_queue_s() {
     assert_eq!(batch_triggers(&d, &[mine, other]).len(), 4);
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds: the row names the page queue its batch is told by.
 #[test]
 fn a_row_filed_from_a_pages_tree_names_its_queue() {
     let d = clone_at("batch-filed");

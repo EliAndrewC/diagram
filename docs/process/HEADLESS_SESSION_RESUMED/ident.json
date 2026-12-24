@@ -69,6 +69,10 @@
     {
       "tests": "rust/gate/crates/pages/src/runner/work/tests.rs",
       "why": "the queue's other paths: its continuations, a failure's retries, its environment, its ledger rows and its end"
+    },
+    {
+      "tests": "rust/gate/crates/pages/src/runner/watch/tests.rs::a_check_s_wait_gives_back_what_was_freed",
+      "why": "the memory the watch gives back before it waits, and a halt ending the wait: plumbing no card rule states"
     }
   ]
 }

@@ -238,6 +238,7 @@ fn reversals_red_gates_and_reviews() {
         .contains("## The earlier rounds (from the verdict record"));
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds: a batch holds the active feature's rounds and says how many others it leaves.
 #[test]
 fn a_batch_and_the_command_line() {
     no_owed();
@@ -453,6 +454,7 @@ fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_fo
 
 // A red-gate trigger no guard owes is refused, naming the owed ones. The id is easily taken from a Phase line, seconds off the one the
 // tripwire keyed, and a ruling on it discharges nothing, so that the next landing is refused for the real one.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds: a ruled trigger is not bundled again.
 #[test]
 fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     no_owed();
