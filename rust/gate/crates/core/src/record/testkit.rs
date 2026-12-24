@@ -3,6 +3,9 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
+
+use crate::ci::fixtures::kept::Kept;
 
 #[expect(
     clippy::must_use_candidate,
@@ -47,79 +50,82 @@ pub fn record(tag: &str) -> crate::checks::TempDir {
     dir
 }
 
-// [`record`], at `root`.
+// [`record`], at `root`: made by git once in a process, and written again at each call.
 #[must_use]
 pub fn record_at(root: &Path) -> PathBuf {
-    let root = root.to_path_buf();
-    std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q"]);
+    static RECORD: LazyLock<Kept> = LazyLock::new(|| Kept::of("kept-record", make));
+    RECORD.write(root);
+    root.to_path_buf()
+}
+
+fn make(root: &Path) {
+    git(root, &["init", "-q"]);
     // the identity is written into the config file and not by three `git config` runs: a git process costs 2-3 ms, and a test is
     // held to a tenth of a second
     let config = root.join(".git/config");
     let mut text = std::fs::read_to_string(&config).unwrap();
-    text.push_str("[user]\n\temail = t@example.org\n\tname = t\n[commit]\n\tgpgsign = false\n");
+    text.push_str("[user]\n\temail = t@example.org\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n");
     std::fs::write(&config, text).unwrap();
-    put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim.</p>\n");
-    put(&root, NOTES, "<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"https://e.org/a\"><code>key-a</code></a></li>\n<li data-note=\"t\">\"the hedge\" \u{300c}\u{57a3}\u{6839}\u{300d} (translated)<span class=\"orig\" data-orig=\"o1\"></span></li>\n<li data-note=\"z\">no publicly readable source</li>\n</ol>\n");
+    put(root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim.</p>\n");
+    put(root, NOTES, "<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"https://e.org/a\"><code>key-a</code></a></li>\n<li data-note=\"t\">\"the hedge\" \u{300c}\u{57a3}\u{6839}\u{300d} (translated)<span class=\"orig\" data-orig=\"o1\"></span></li>\n<li data-note=\"z\">no publicly readable source</li>\n</ol>\n");
     put(
-        &root,
+        root,
         "research/questions/0094-trade.originals.html",
         "<ol><li data-orig=\"o1\">\u{300c}\u{57a3}\u{6839}\u{306e}\u{5916}\u{300d}</li></ol>\n",
     );
     put(
-        &root,
+        root,
         DRAWING,
         "<h2>How drawn</h2>\n<p>Drawn as a line.<sup class=\"fn\" data-note=\"d\"></sup></p>\n",
     );
     put(
-        &root,
+        root,
         "research/questions/0095-other.html",
         "<h2>Other</h2>\n<p class=\"intro\">Old intro.</p>\n<p>Body.</p>\n",
     );
     put(
-        &root,
+        root,
         "research/sources/010-works-cited/0001-key-a.html",
         "<p>Write-up A.</p>\n",
     );
     put(
-        &root,
+        root,
         "research/sources/010-works-cited/README.md",
         "not a write-up\n",
     );
     // an engine module, the one `.py` that the claims walk of a scratch record reads
-    put(&root, "l7r/diagram/m.py", "ROUND_CAP = 12\n");
+    put(root, "l7r/diagram/m.py", "ROUND_CAP = 12\n");
     // the kinds come from the registry: a kind is a key there with its modal file
     put(
-        &root,
+        root,
         "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md",
         "About: a notice board from its file\nEntry: research/questions/0095-other.html\n",
     );
     put(
-        &root,
+        root,
         "l7r/diagram/interactive/assets/modals/hamlet/wood-shed.md",
         "Name: no About here\n",
     );
-    put(&root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
+    put(root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(
-        &root,
+        root,
         "l7r/diagram/interactive/assets/modals/sheet/well.md",
         "Name: Sheet well\nAbout: A sheet's well.\nEntry: research/questions/0095-other.html\n",
     );
     put(
-        &root,
+        root,
         "l7r/diagram/interactive/assets/modals/choice/bamboo--both.md",
         "Name: Bamboo\nAbout: Both kinds.\nDrawing: research/questions/0094-trade.drawing.html\n",
     );
     put(
-        &root,
+        root,
         "l7r/diagram/interactive/assets/modals/choice/plain.md",
         "No tags at all.\n",
     );
-    let base = commit(&root, "base");
+    let base = commit(root, "base");
     // origin/main as a loose ref written by hand, which saves a git process: `update-ref` would write no more in a fresh repository
     // of git's default ref backend
-    put(&root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
-    root
+    put(root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
 }
 
 // The working tree edited in every way the owed rules read.

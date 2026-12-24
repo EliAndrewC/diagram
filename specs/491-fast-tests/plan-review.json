@@ -570,6 +570,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "5063f7d612d9d17e3d95c835d67337dcb12cb653c9efd3e89c1beb0048b8f6d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4054,6 +4060,64 @@
      "why": "Dead code in a crate the task touches; no behavior or requested work is lost."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T87 (491 T33 met it: the shared test repository starts git seven times for each test)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach/1 keeper",
+     "summary": "Git makes the repository once a process, its bytes are kept in memory and written per test; the constants-in-source form is not chosen, so each process's first test still pays git's starts",
+     "class": "within",
+     "why": "The task line offers both forms, 'copying a repository made once a process or its files written as bytes'; choosing one of the two narrows nothing."
+    },
+    {
+     "id": "2 index",
+     "summary": "The writer puts each file's own times, device and inode in the index entry and leaves the checksum zero, held by a test on diff-files, diff-index and fsck",
+     "class": "within",
+     "why": "How the copy is made to work as a repository; it keeps the tests' meaning and leaves out nothing asked."
+    },
+    {
+     "id": "3 fixtures",
+     "summary": "The keeper serves fixtures::repo and three more shared fixtures (land_base, record_at, task_base)",
+     "class": "within",
+     "why": "The task names fixtures::repo; the other three have the same cause and answer the GM's wish for all the low hanging fruit of slow tests. Wider than the task line, not narrower."
+    },
+    {
+     "id": "4 maintenance",
+     "summary": "The fixture repositories set maintenance.auto = false",
+     "class": "within",
+     "why": "Removes one more process start for each commit a test makes, which is the request's purpose."
+    },
+    {
+     "id": "visible differences",
+     "summary": "Repositories of one process share a commit id; git's sample hooks are left out, the hooks directory stays",
+     "class": "within",
+     "why": "A difference in a fixture, with the tests that use it unchanged and required to pass; the GM holds no exactness standard."
+    },
+    {
+     "id": "other sites",
+     "summary": "Helpers that run git init in their own modules are left to T34 to T72, with Kept there for them",
+     "class": "within",
+     "why": "The task line is the shared fixture and itself names T34 to T72 as separate tasks; the work stays filed and FR-005 takes modules one at a time."
+    },
+    {
+     "id": "layout_world",
+     "summary": "layout_world's linked trees are not copied, since they hold absolute paths in several files",
+     "class": "within",
+     "why": "Neither the task line nor a requirement asks this task for that fixture, and the plan does not declare its tests finished; FR-005's census still reaches the modules that use it."
+    },
+    {
+     "id": "exits and measure",
+     "summary": "Done is git starts and wall time of the same test binaries before and after, with load; red is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Matches FR-006's before and after; no measured figure is made to stop the work, which FR-007 keeps for the GM."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5062,6 +5126,62 @@
      "summary": "Added since round 1: held.rs's engine_changed, read by nothing and a compiler warning, is removed",
      "class": "within",
      "why": "Dead code in a crate the task touches; no behavior or requested work is lost."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T87": {
+   "section_sha256": "1880322483847e2de87046d5e5adf03c102acb2fc841e8b7532d84053ad5d8ed",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach/1 keeper",
+     "summary": "Git makes the repository once a process, its bytes are kept in memory and written per test; the constants-in-source form is not chosen, so each process's first test still pays git's starts",
+     "class": "within",
+     "why": "The task line offers both forms, 'copying a repository made once a process or its files written as bytes'; choosing one of the two narrows nothing."
+    },
+    {
+     "id": "2 index",
+     "summary": "The writer puts each file's own times, device and inode in the index entry and leaves the checksum zero, held by a test on diff-files, diff-index and fsck",
+     "class": "within",
+     "why": "How the copy is made to work as a repository; it keeps the tests' meaning and leaves out nothing asked."
+    },
+    {
+     "id": "3 fixtures",
+     "summary": "The keeper serves fixtures::repo and three more shared fixtures (land_base, record_at, task_base)",
+     "class": "within",
+     "why": "The task names fixtures::repo; the other three have the same cause and answer the GM's wish for all the low hanging fruit of slow tests. Wider than the task line, not narrower."
+    },
+    {
+     "id": "4 maintenance",
+     "summary": "The fixture repositories set maintenance.auto = false",
+     "class": "within",
+     "why": "Removes one more process start for each commit a test makes, which is the request's purpose."
+    },
+    {
+     "id": "visible differences",
+     "summary": "Repositories of one process share a commit id; git's sample hooks are left out, the hooks directory stays",
+     "class": "within",
+     "why": "A difference in a fixture, with the tests that use it unchanged and required to pass; the GM holds no exactness standard."
+    },
+    {
+     "id": "other sites",
+     "summary": "Helpers that run git init in their own modules are left to T34 to T72, with Kept there for them",
+     "class": "within",
+     "why": "The task line is the shared fixture and itself names T34 to T72 as separate tasks; the work stays filed and FR-005 takes modules one at a time."
+    },
+    {
+     "id": "layout_world",
+     "summary": "layout_world's linked trees are not copied, since they hold absolute paths in several files",
+     "class": "within",
+     "why": "Neither the task line nor a requirement asks this task for that fixture, and the plan does not declare its tests finished; FR-005's census still reaches the modules that use it."
+    },
+    {
+     "id": "exits and measure",
+     "summary": "Done is git starts and wall time of the same test binaries before and after, with load; red is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Matches FR-006's before and after; no measured figure is made to stop the work, which FR-007 keeps for the GM."
     }
    ],
    "verdict": "CLEAR"
