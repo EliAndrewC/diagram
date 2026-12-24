@@ -29,6 +29,12 @@ pub(super) fn first_tier(
     } else {
         ""
     };
+    // `common.md` says whole what the landing tier runs, so a repair's block, near its cap, leaves it out but beside that exception
+    let landing = if covers {
+        "; closing-checks, static, hooks-test, coverage: the landing tier's"
+    } else {
+        ""
+    };
     // Lint is NOT the builder's, since time spent on lint errors in the builders slows every task: BUILDER_LINT=1 is named only on
     // a lint-repair brief, whose REPAIR line names a lint red. The correctness tier reports a lint red without ejecting it (lane's
     // snapshot::REPORTED) and the develop-to-main batch's one fix-up mends it (docs/process/audits/check-tier-checks.md). The
@@ -54,6 +60,6 @@ pub(super) fn first_tier(
     };
     // A light tree's line is the same but for that: it runs `make guard-messages SUITE=` as a Rust tree does, its suite on develop's kept guard
     // (tests/hooks/guard-shim.sh), so nothing compiles for it.
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{first_wait}");
+    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`{landing}{repair}.{first_wait}");
     (first_tier, wait)
 }

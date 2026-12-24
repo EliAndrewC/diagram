@@ -374,7 +374,7 @@
    "declared": "spec-fidelity"
   },
   "### T75 Approach (checklist part A)": {
-   "sha256": "efc9fefe7e9ef7d8f4e8bc649a29554975498eb9f154424fa7624fff2b407576",
+   "sha256": "69a43df5114e90219543c5077cf7263f975798532715797a5f62587ce210ce8b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -393,6 +393,12 @@
   },
   "### T27 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
    "sha256": "8dbd9e9794454878f134c3d399522e4e4a7a4d2a3269ecd2bf9acfe81362e4e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T75 repair r703 (check-3788 red: builder_brief.rs over the 1,000-line bar)": {
+   "sha256": "65ebd280bf0e8fb060a44cf718ca318ea4e571e9e8d0f4978827931a0b02103b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -2966,6 +2972,52 @@
      "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 Approach (checklist part A)",
+    "### T75 repair r703 (check-3788 red: builder_brief.rs over the 1,000-line bar)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-split-not-trim",
+     "summary": "builder_brief.rs is brought under the 1,000-line bar by moving take, staged_keep and staged_pick, with their comments, unchanged to builder_brief/taking.rs",
+     "class": "within",
+     "why": "Meets the bar by a move of code; no behavior, requirement or part of T75's reviewed work is given up, and nothing is cut to fit."
+    },
+    {
+     "id": "D2-staging-stays",
+     "summary": "STAGING stays in the parent file because other modules read it from there",
+     "class": "within",
+     "why": "Placement of a constant; no asked-for thing is reduced."
+    },
+    {
+     "id": "D3-bar-left-to-later-tiers",
+     "summary": "The builder's checks are left not asking the line bar, as 516 T21 set, so the snapshot stays the first to see it",
+     "class": "within",
+     "why": "The section states an existing arrangement as the cause and does not change it; the bar still refuses the file before main, and nothing in this request asks for it at the builder's tier."
+    },
+    {
+     "id": "D4-no-other-site-changed",
+     "summary": "No other .rs file is split; none is over 1,000 lines, the longest being 997",
+     "class": "within",
+     "why": "A file under the bar passes the check, so no defect is left."
+    },
+    {
+     "id": "D5-duplicate-section-removed",
+     "summary": "T75's own section, put back by the eject's revert, is removed from the plan and kept in archive/plan-done/021-T75-T75.md",
+     "class": "within",
+     "why": "By the section's account the two copies are the same text, so no decision or commitment of T75 is lost. That sameness was not checked here: the bundle does not hold the archived copy."
+    },
+    {
+     "id": "D6-done-and-exits",
+     "summary": "Done is the file under the bar and the tests of both crates green; one hand-in; a red is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Covers the red that ejected the task. T75's own measure of done, every recorded entry, is stated to stand as built and is not reopened or lowered."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3293,52 +3345,45 @@
    }
   },
   "T75": {
-   "section_sha256": "fe68d6ddbc2ff2da76f5447626623ee53268f0df6d8b0c7bdcb664f8c48ecfc7",
+   "section_sha256": "0b4236c00358ff0a219581dbdf0a3af82cb659b613363379ea92fcf2f5fdbdf9",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "D1-fit-where-built",
-     "summary": "The block is fitted to the cap in the brief's `block`, for blocks with a REPAIR line alone; Repair::read and every other kind of block are unchanged",
+     "id": "D1-split-not-trim",
+     "summary": "builder_brief.rs is brought under the 1,000-line bar by moving take, staged_keep and staged_pick, with their comments, unchanged to builder_brief/taking.rs",
      "class": "within",
-     "why": "The task is a repair's brief block; the queue's offer is under no cap and the other kinds are length-tested already."
+     "why": "Meets the bar by a move of code; no behavior, requirement or part of T75's reviewed work is given up, and nothing is cut to fit."
     },
     {
-     "id": "D2-standing-words-dropped",
-     "summary": "A repair's block leaves out what common.md and its kind's file already say, and a fix-up's the file-what-you-find line its STOP POINT and fixup.md forbid",
+     "id": "D2-staging-stays",
+     "summary": "STAGING stays in the parent file because other modules read it from there",
      "class": "within",
-     "why": "The task line names dropping a standing line for a repair as a means; the words stay where the builder reads them, and the fix-up line contradicted its own instructions."
+     "why": "Placement of a constant; no asked-for thing is reduced."
     },
     {
-     "id": "D3-task-list-once",
-     "summary": "The tree line says held for r<n> with several tasks and the hand-in's T= points at the first line past three; the marker keeps the whole list",
+     "id": "D3-bar-left-to-later-tiers",
+     "summary": "The builder's checks are left not asking the line bar, as 516 T21 set, so the snapshot stays the first to see it",
      "class": "within",
-     "why": "Shortening as the task asks; the whole list still stands in the same block, so nothing is lost."
+     "why": "The section states an existing arrangement as the cause and does not change it; the bar still refuses the file before main, and nothing in this request asks for it at the builder's tier."
     },
     {
-     "id": "D4-reading-cut-with-grep",
-     "summary": "A block still over has its growing part (the reading, or a fix-up's refused rows then reds) cut at a word, never under 120 characters, saying it is cut and giving the grep that prints the entry whole",
+     "id": "D4-no-other-site-changed",
+     "summary": "No other .rs file is split; none is over 1,000 lines, the longest being 997",
      "class": "within",
-     "why": "The task asks for the REPAIR line to be shortened; the full text is one stated command away, and what to do and where the tree stands are never cut."
+     "why": "A file under the bar passes the check, so no defect is left."
     },
     {
-     "id": "D5-second-line-for-long-lists",
-     "summary": "A block its task list alone takes past the cap stays over 2,000 characters whole and gets a line `Briefed at <time>.`, so the repeated run after the marker is under the cap (37 of 702 recorded entries)",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "Narrows the literal reading (the whole block under 2,000). The literal reading cannot be met for the long lists while the marker keeps the list its readers parse: 943 characters of list for 118 tasks beside a remainder of 1,734 with its growing part already cut. The purpose, a stopped repair briefed again and not refused, is met for these entries too, and the cap still holds on what is repeated after the marker: the longest remainder is 1,924 in the plan's own probe file. It rests on the plan's statement that the guard compares runs of whole lines, and on the time differing between two briefings; neither was checked in this review."
+     "id": "D5-duplicate-section-removed",
+     "summary": "T75's own section, put back by the eject's revert, is removed from the plan and kept in archive/plan-done/021-T75-T75.md",
+     "class": "within",
+     "why": "By the section's account the two copies are the same text, so no decision or commitment of T75 is lost. That sameness was not checked here: the bundle does not hold the archived copy."
     },
     {
-     "id": "D6-marker-not-shortened",
-     "summary": "The task list is not shortened in the marker, since the hooks, usage reports and lane runner read the tasks from it",
+     "id": "D6-done-and-exits",
+     "summary": "Done is the file under the bar and the tests of both crates green; one hand-in; a red is recorded and the task set down, a cannot-be-done claim going to the arbiter",
      "class": "within",
-     "why": "The means is left open by the task; the refusal ends without it."
-    },
-    {
-     "id": "D7-done-on-every-entry",
-     "summary": "Done is that no recorded entry, whatever its count of tasks, gives a second briefing 2,000 characters to repeat: 702 of 702",
-     "class": "within",
-     "why": "Replaces the bound of three tasks or fewer ruled NOT LEGITIMATE in round 1, and the dozens-of-tasks remainder is no longer left over; the probe file shows 0 of 702 at 2,000 or over."
+     "why": "Covers the red that ejected the task. T75's own measure of done, every recorded entry, is stated to stand as built and is not reopened or lowered."
     }
    ],
    "verdict": "CLEAR"
