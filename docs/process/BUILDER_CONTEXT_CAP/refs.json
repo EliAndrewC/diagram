@@ -58,19 +58,19 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.idle_shared"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
@@ -121,8 +121,8 @@
     "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
-    "rust/guard/shared/lane/src/context.rs",
-    "rust/guard/shared/lane/src/context/tests.rs",
+    "rust/guard/shared/lane_facts/src/context.rs",
+    "rust/guard/shared/lane_facts/src/context/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/container/builder/common.md",
@@ -283,11 +283,11 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "rust/guard/shared/lane/src/context.rs"
+      "name": "rust/guard/shared/lane_facts/src/context.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "rust/guard/shared/lane/src/context/tests.rs"
+      "name": "rust/guard/shared/lane_facts/src/context/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -2860,31 +2860,31 @@
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "rule": "BUILDER_CONTEXT_CAP.idle_shared"
     },
     {
-      "file": "rust/guard/shared/lane/src/context.rs",
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
       "rule": "BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
-      "file": "rust/guard/shared/lane/src/context/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/context/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
     {
-      "file": "rust/guard/shared/lane/src/context/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/context/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
-      "file": "rust/guard/shared/lane/src/context/tests.rs",
+      "file": "rust/guard/shared/lane_facts/src/context/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {

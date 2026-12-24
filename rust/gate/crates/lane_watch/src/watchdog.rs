@@ -37,6 +37,7 @@ use serde_json::{json, Value};
 use crate::dispatch::run::refused;
 use crate::{locks, real};
 
+pub mod disk;
 pub mod find;
 pub mod guard;
 pub mod heal;
@@ -312,6 +313,9 @@ fn lane_stalls(
     let log = lines(common);
     let mut found = stall::stalls(&stall::read(common, at, bounds.queued_s), &log, at, bounds);
     let attempts = l7r_base::names::lane_dir(common).join(crate::ask::ATTEMPTS);
+    // a knob that is no number is the default
+    let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
+    found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
     found.extend(progress::found(
         &progress::live::read(common, &real::proc()),
         &log,

@@ -482,6 +482,7 @@
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/lane/src/wait_for/tests.rs",
+    "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
     "tests/hooks/test-escalation-hooks.sh",
     "tests/hooks/test-pool-idle-hooks.sh"
   ],
@@ -1690,6 +1691,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/wait_for/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {

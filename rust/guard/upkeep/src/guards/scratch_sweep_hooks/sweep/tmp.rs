@@ -68,7 +68,7 @@ const READ_LATER: [&str; 7] = [
     clippy::option_option,
     reason = "three cases: a hand-named entry, a mktemp's (no task), a task's number"
 )]
-fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
+pub(super) fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
     let trees: Vec<PathBuf> = worktrees(c).into_iter().map(|w| w.tree).collect();
     let root = std::fs::canonicalize(&c.root).unwrap_or_else(|_| c.root.clone());
     children(&c.tmp)

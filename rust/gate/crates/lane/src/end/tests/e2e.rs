@@ -120,7 +120,7 @@ fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     if staged {
         put(
             &s.coordinator,
-            l7r_lane::switches::FILE,
+            l7r_lane_facts::switches::FILE,
             &json!({"hand-in-base": {"state": "staged"}}).to_string(),
         );
     }

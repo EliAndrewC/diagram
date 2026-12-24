@@ -7,7 +7,7 @@ use super::{gm, lane, Board, Entry, State};
 
 // THE FLAG ON A FIX ENTRY ITS BRIEF WOULD REFUSE: `make builder-brief` refuses `KIND=fix` for a task whose line names a new
 // mechanism, so without the flag such an entry reads READY and the commands name a brief that is refused. Each of `e`'s tasks' lines
-// (`line_of`: its open box, whole) is asked the brief's own test, [`l7r_lane::builder_brief::mechanism`], and the first that names
+// (`line_of`: its open box, whole) is asked the brief's own test, [`l7r_lane_facts::builder_brief::mechanism`], and the first that names
 // one is said, `pad` before each line: what the test read, the `KIND=build-half` command for the feature keyed `key`, and the route
 // a misread line takes. Nothing for another kind, or where no line names one. Here, not in the gate, so the pool-idle Stop block
 // says the same flag under the command it names.
@@ -27,7 +27,7 @@ pub fn flag(
     let read = |t: &String| {
         Some((
             t.clone(),
-            l7r_lane::builder_brief::mechanism(&line_of(t)?, known)?,
+            l7r_lane_facts::builder_brief::mechanism(&line_of(t)?, known)?,
         ))
     };
     let Some((t, what)) = e.tasks.iter().find_map(read).filter(|_| e.kind == "fix") else {

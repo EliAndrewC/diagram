@@ -2,7 +2,7 @@
 // rules that stand only in a file the coordinating session must load and remember (`scripts/container/builder-brief.md`) are broken
 // with nothing refusing. It sizes the brief FIRST, then takes the task's tree from the pool (`builder_tree`, whose refusals are
 // this command's) and prints the block for the brief's kind, ready to paste at the head of a brief. The block's first line is the
-// marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane::builder_brief`).
+// marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane_facts::builder_brief`).
 //
 // A BUNDLE - `T=a,b`, several tasks one builder builds in one tree - is briefed where `make builder-tree T=a,b` hands a tree out
 // for it. The marker names the tasks joined by commas and each task's line is read. A tree that some of them already hold without
@@ -11,7 +11,7 @@
 // REFUSED, each printing the command to run instead, BEFORE any tree is taken:
 // - `JOBS` past three (`JOBS_MAX`);
 // - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob);
-// - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane::builder_brief::mechanism`, shared with the queue): that is
+// - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane_facts::builder_brief::mechanism`, shared with the queue): that is
 //   two builders, `build-half` then `closing-half`. `SIZING_OK="<reason>"` passes this one refusal alone, for a line that names a
 //   guard or a command it only repairs.
 // - A DEPARTURE FROM THE SCHEDULING POLICY: the work asked for ranks below the policy's pick by its class or its feature's form
@@ -48,11 +48,12 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_lane::builder_brief::{
-    measurement, mechanism, oversize, scratch, Marker, Oversize, AGENT, JOBS_MAX, KINDS,
-    MEASURES_MAX,
+use l7r_lane_facts::knobs::Reuse;
+use l7r_lane_facts::{
+    builder_brief::measurement, builder_brief::mechanism, builder_brief::oversize,
+    builder_brief::scratch, builder_brief::Marker, builder_brief::Oversize, builder_brief::AGENT,
+    builder_brief::JOBS_MAX, builder_brief::KINDS, builder_brief::MEASURES_MAX,
 };
-use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
 use l7r_records::features::marks;
@@ -179,7 +180,7 @@ fn logged(
     line["reuse"] = json!(reuse.word());
     // the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so that a later
     // switch is never applied to this task; a line with none reads as develop-to-main
-    line["tier"] = json!(l7r_lane::tiers::review_tier_at(tree).word());
+    line["tier"] = json!(l7r_lane_facts::knobs::review_tier_at(tree).word());
     if hand {
         line[run_held::HAND] = json!(true);
     }
@@ -316,7 +317,7 @@ fn block(
     };
     // THE REVIEW TIER: past the builder's, a builder edits, runs the first tier and commits with a Decisions list - no plan
     // section, `make decide` or plan review, the tier's batched review reading the list instead
-    let tier = l7r_lane::tiers::review_tier_at(tree);
+    let tier = l7r_lane_facts::knobs::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
         format!(
@@ -816,7 +817,7 @@ pub(crate) fn hinted(
     let reuse = if repair.is_some() {
         Reuse::Fresh
     } else {
-        l7r_lane::tiers::builder_reuse_at(&tree)
+        l7r_lane_facts::knobs::builder_reuse_at(&tree)
     };
     logged(
         &a,

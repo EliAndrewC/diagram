@@ -106,7 +106,7 @@ fi
 # tree, 2026-12-10), ruled one by one on the same test - does the command write or read what the hooks, develop's guard, read or write?
 #   develop's: `permit grant` (make guard-edit, context-ok: a permit the guard-file and context-cap hooks read), `dropped drop` (make
 #   dispatch-dropped: the record the pair Stop hook reads), `--builder-status` (the idle Stop check's own list), `--scratch-sweep`
-#   now|dry|cache|cache-dry|audit (make scratch-sweep, cache-clean, disk-audit: the prompt hook's daily sweep, run now), `--agent-stall`
+#   now|dry|cache|cache-dry|audit|hourly (make scratch-sweep, cache-clean, disk-audit, disk-sweep: the sweeps, run now), `--agent-stall`
 #   and `--finished-run` (agent-stall-hooks.sh ack|watch, writer-alive.sh and review-paired-gate: the hooks' stall and run state).
 #   this tree's: `--scratch-sweep floor` (the disk floor of make done, land, closing-checks: a tree's first build of its own guard, 451
 #   T286) and `trees`|`landed` (make land, after that floor built it, so no build is saved), `messages`, `deps`, `trace`, `bench`,
@@ -114,7 +114,8 @@ fi
 dev_owned=
 case "$EVENT:${2:-}" in
   --escalation:* | permit:grant | dropped:drop | --builder-status:* | --agent-stall:* | --finished-run:* | \
-    --scratch-sweep:now | --scratch-sweep:dry | --scratch-sweep:cache | --scratch-sweep:cache-dry | --scratch-sweep:audit) dev_owned=1 ;;
+    --scratch-sweep:now | --scratch-sweep:dry | --scratch-sweep:cache | --scratch-sweep:cache-dry | --scratch-sweep:audit | \
+    --scratch-sweep:hourly) dev_owned=1 ;;
 esac
 if [ -n "$dev_owned" ] && [ -z "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
@@ -303,7 +304,7 @@ detached_build() {
   # the ceiling and the time left taken after it (detached, a gate build holding the profile is waited out, 451 T452).
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -q -e 'undefined hidden symbol' -e 'linking with' "$LOG"; then
     local tool="$TARGET/$OUT" stale=() c
-    for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_paths l7r_event_log l7r_queue l7r_set_down; do
+    for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_lane_facts l7r_paths l7r_event_log l7r_queue l7r_set_down; do
       stale+=("$tool"/deps/*"$c"* "$tool"/.fingerprint/"$c"-* "$tool"/incremental/"$c"-*)
     done
     if [ -e "$HEALED" ] && ! newer "$HEALED"; then

@@ -1,0 +1,21 @@
+since 2026-12-20 00:00 at HEAD: 771 commits to rust/, 572 that change code; 87 crates
+today, every commit: 771 commits, crates stale quartiles [5.0, 20.0, 67.0], mean 33.6, total 25877; 282.09 M lines; 110.9 h modeled
+today, every commit, code alone: 572 commits, crates stale quartiles [5.0, 19.0, 67.0], mean 33.5, total 19189; 210.30 M lines; 83.2 h modeled
+today, l7r_base: 66 commits, crates stale quartiles [83.0, 83.0, 84.0], mean 83.3, total 5501; 60.32 M lines; 25.1 h modeled
+today, l7r_base, code alone: 55 commits, crates stale quartiles [83.0, 83.0, 84.0], mean 83.4, total 4587; 50.28 M lines; 20.9 h modeled
+today, l7r_lane: 80 commits, crates stale quartiles [67.0, 67.0, 81.0], mean 71.5, total 5720; 64.75 M lines; 27.8 h modeled
+today, l7r_lane, code alone: 70 commits, crates stale quartiles [67.0, 67.0, 81.0], mean 71.4, total 5001; 56.59 M lines; 24.3 h modeled
+today, l7r_queue: 70 commits, crates stale quartiles [28.0, 67.0, 83.0], mean 56.8, total 3979; 44.60 M lines; 19.6 h modeled
+today, l7r_queue, code alone: 66 commits, crates stale quartiles [28.0, 67.0, 81.5], mean 55.5, total 3663; 41.09 M lines; 18.1 h modeled
+
+== facts, a split file's edits left to the lane
+   facts 1.6k, 67 above; l7r_lane 18.0k, 57 above
+   every commit: crates stale median 20 (was 20), mean 33.2 (was 33.6); saved 288 crate builds, 4.65 M lines (1.6%), 2.43 h modeled; 96 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 33.1 (was 33.5); saved 277 crate builds, 4.32 M lines (2.1%), 2.26 h modeled; 71 commits lighter
+   l7r_lane: crates stale median 59.5 (was 67), mean 67.2 (was 71.5); saved 343 crate builds, 4.57 M lines (7.1%), 2.43 h modeled; 48 commits lighter
+   l7r_lane, code alone: crates stale median 58 (was 67), mean 66.8 (was 71.4); saved 324 crate builds, 4.28 M lines (7.6%), 2.26 h modeled; 45 commits lighter
+
+== facts, a split file's edits all charged to it
+   facts 1.6k, 67 above; l7r_lane 18.0k, 57 above
+   every commit: crates stale median 20 (was 20), mean 33.3 (was 33.6); saved 172 crate builds, 3.40 M lines (1.2%), 1.77 h modeled; 83 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 33.3 (was 33.5); saved 161 crate builds, 3.07 M lines (1.5%), 1.60 h modeled; 58 commits lighter

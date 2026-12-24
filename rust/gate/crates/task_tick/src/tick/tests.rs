@@ -900,7 +900,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
-    put(&root, l7r_lane::switches::FILE, &switches.to_string());
+    put(&root, l7r_lane_facts::switches::FILE, &switches.to_string());
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -931,7 +931,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     // off staged a hand tick on main: ticked as before
     put(
         &root,
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     let plain = tick(&ask(&root, &d, "T01", "n"), true, false);

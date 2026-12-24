@@ -32,12 +32,12 @@ pub fn detection(title: &str) -> bool {
     tagged(title, DETECTION_TAG)
 }
 
-// Is a task a measurement? Its line is read as one by [`crate::builder_brief::measurement`], the reading that briefs it
+// Is a task a measurement? Its line is read as one by [`l7r_lane_facts::builder_brief::measurement`], the reading that briefs it
 // KIND=measurement: a `[measurement]` or `[measure]` tag, an opening `measure`, `re-measure` or `trace`, or `first measure` or
 // `measure first` anywhere. `title` is the line after the id.
 #[must_use]
 pub fn measurement(title: &str) -> bool {
-    crate::builder_brief::measurement(&format!("- [ ] T {title}")).is_some()
+    l7r_lane_facts::builder_brief::measurement(&format!("- [ ] T {title}")).is_some()
 }
 
 // Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?

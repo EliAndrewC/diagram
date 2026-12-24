@@ -23,7 +23,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
     let held = hold(common);
     let ran = RefCell::new(String::new());
     let exec = |c: &mut Command| {
-        assert!(!l7r_lane::lane_wake::lock_held(common, WATCHDOG_LOCK));
+        assert!(!l7r_lane_facts::runner::lock_held(common, WATCHDOG_LOCK));
         *ran.borrow_mut() = format!("{c:?}");
         std::io::Error::other("a test")
     };

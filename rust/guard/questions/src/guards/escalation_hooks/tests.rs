@@ -604,11 +604,11 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     ledger(&d, "");
     agent("settlement-review", "go", &d);
     back("settlement-review", "r1", 1, &d);
-    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let (its_stop, its_review) = (stop(&d), agent("building-review", "go", &d));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
     // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
+    let builder = l7r_lane_facts::agent::testkit::hook(true);
     let (child_stop, child_review) = (stop(&d), agent("building-review", "go", &d));
     drop(builder);
     assert!(its_stop.is_empty(), "{its_stop:?}");
@@ -617,7 +617,7 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     assert!(child_review.is_empty(), "{child_review:?}");
     assert_eq!(armed(&d), "settlement-review");
     // the main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` too, is judged as ever
-    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let _main = l7r_lane_facts::agent::testkit::hook(false);
     assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
 }
 

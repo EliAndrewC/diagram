@@ -116,7 +116,7 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
             input: json!({"tool_name": "Bash", "tool_use_id": "toolu_2", "cwd": w.tree, "session_id": "c1",
                 "tool_input": {"command": format!("timeout 170 {CHECK}")}, "transcript_path": w.base.join("s.jsonl")}),
         };
-        let hook = l7r_lane::lane_wake::agent::testkit::hook(child);
+        let hook = l7r_lane_facts::agent::testkit::hook(child);
         let got = decide(&e, &Session::from_input(&e.input));
         drop(hook);
         got

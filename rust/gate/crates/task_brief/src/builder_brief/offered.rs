@@ -61,7 +61,7 @@ pub(crate) fn offered<'a>(
 #[must_use]
 pub fn of<'a>(p: &crate::builder_tree::Pool, r: &'a Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
     let staged =
-        l7r_lane::tiers::hand_in_base(&p.common) == Ok(l7r_base::builder_pool::Base::Staged);
+        l7r_lane_facts::knobs::hand_in_base(&p.common) == Ok(l7r_base::builder_pool::Base::Staged);
     offered(&p.clone, &p.common, r, staged, false)
 }
 

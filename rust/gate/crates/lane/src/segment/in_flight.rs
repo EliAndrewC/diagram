@@ -30,7 +30,7 @@ fn begins(x: &Value) -> bool {
     match x["event"].as_str().unwrap_or_default() {
         "batch" | "carry" | "again" | "run" | "fixed" | "taken" | "eject" => true,
         "flaky" => x["again"] == true,
-        "stop" => x[l7r_lane::lane_log::OPEN_FIELD] == true,
+        "stop" => x[l7r_lane_facts::runner::OPEN_FIELD] == true,
         _ => false,
     }
 }

@@ -241,7 +241,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let lane = common.join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let held =
-        l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::RUNNER_LOCK), 1.0).unwrap();
+        l7r_base::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0).unwrap();
     let held = held.unwrap();
     assert_eq!(asked(), (all.clone(), Vec::new()));
     // runner, the runner living: the two listed tasks and the run's repair passed over
@@ -331,7 +331,7 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
     let held = l7r_base::tool::flock_within(
         &common
             .join("l7r-lane")
-            .join(l7r_lane::lane_wake::RUNNER_LOCK),
+            .join(l7r_lane_facts::runner::RUNNER_LOCK),
         1.0,
     )
     .unwrap()
@@ -374,7 +374,7 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     };
     let set = |k: &str, to: &str| l7r_lane::tiers::set(&clone, k, to, by).unwrap();
     set(l7r_lane::tiers::RUN_DISPATCH, "runner");
-    set(l7r_lane::tiers::HAND_IN_BASE, "staged");
+    set(l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     // no runner of promotion's lives: the session's
     assert_eq!(asked(), (all.clone(), Vec::new()));
     let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0);
@@ -471,7 +471,7 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     let held = l7r_base::tool::flock_within(
         &common
             .join("l7r-lane")
-            .join(l7r_lane::lane_wake::RUNNER_LOCK),
+            .join(l7r_lane_facts::runner::RUNNER_LOCK),
         1.0,
     )
     .unwrap()

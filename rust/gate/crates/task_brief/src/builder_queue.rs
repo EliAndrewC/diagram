@@ -18,7 +18,7 @@
 //   keeps a rule of its own, so none names a brief that `make builder-brief` would turn away as a departure from the policy.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1.
 // - A fix entry `make builder-brief` would refuse, because one of its tasks' lines names a new mechanism
-//   (`l7r_lane::builder_brief::mechanism`), is flagged by each of the four and never skipped (`l7r_queue::builder_queue::flag`).
+//   (`l7r_lane_facts::builder_brief::mechanism`), is flagged by each of the four and never skipped (`l7r_queue::builder_queue::flag`).
 // - With no feature named, a `queue.txt` that does not parse is passed over, a line on stderr each, as the Stop guard's walk passes it:
 //   another feature may hold a file of that name in another form.
 
@@ -28,7 +28,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_lane::builder_brief::targets;
+use l7r_lane_facts::builder_brief::targets;
 use l7r_queue::builder_queue::{self as queue, flag, flagged, policy, Board, State};
 use l7r_queue::handout;
 
@@ -65,7 +65,9 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
 // the clone alone, a feature filed onto `staging` would be refused as having no directory until main held it.
 fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
     let here = l7r_gate_task_base::feature_at(&p.clone, key);
-    if here.is_ok() || l7r_lane::tiers::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged) {
+    if here.is_ok()
+        || l7r_lane_facts::knobs::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged)
+    {
         return here.map_err(|why| format!("{why} ({})", p.clone.display()));
     }
     let at = l7r_records::features::lookup::At::Rev(&p.clone, crate::builder_brief::STAGING);
@@ -534,7 +536,7 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     // the whole open tasks, a rolled-over part's too, here and on `staging`
     let mut open = l7r_records::features::tasks::open_text(dir).unwrap_or_default();
     let mut done = l7r_records::features::tasks::done_text(dir).unwrap_or_default();
-    if l7r_lane::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
+    if l7r_lane_facts::knobs::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec =
             l7r_gate_task_base::feature_path_at(&p.clone, crate::builder_brief::STAGING, &name)

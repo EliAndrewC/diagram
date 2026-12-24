@@ -15,7 +15,11 @@ fn tree(tier: Option<&str>) -> TempDir {
     if let Some(tier) = tier {
         std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
         let record = serde_json::json!({"review-tier": {"state": tier}});
-        std::fs::write(t.path().join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+        std::fs::write(
+            t.path().join(l7r_lane_facts::switches::FILE),
+            record.to_string(),
+        )
+        .unwrap();
     }
     t
 }

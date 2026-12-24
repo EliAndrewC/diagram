@@ -2,13 +2,13 @@
 //
 // `builder-brief-hooks`: a builder is dispatched with the block that `make builder-brief` prints. That command
 // (`rust/gate/crates/task_brief/src/builder_brief.rs`) sizes the brief, takes the pool tree and prints the standing block, whose first
-// line is the marker (`l7r_lane::builder_brief`). Sizing rules that a session has only to remember get broken, and an oversized brief
+// line is the marker (`l7r_lane_facts::builder_brief`). Sizing rules that a session has only to remember get broken, and an oversized brief
 // runs its builder out of context, so this guard asks that the marker be there and true.
 //
 // A builder's dispatch is an `Agent` call of a type in `BUILDERS` whose prompt does one of these:
 // - It names a pool tree: a path that a registry holds (`l7r_base::builder_pool`), never a name of the right shape.
 // - It carries a marker line.
-// - It holds a line opening `STOP POINT` (`l7r_lane::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
+// - It holds a line opening `STOP POINT` (`l7r_lane_facts::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
 //   tree names no pool tree, and that line gives it away.
 // A dispatch of any other type is never judged as a builder's. Nor is the claims round's, whose prompt opens `Run the claims round`
 // (`context_cap_hooks/split.rs` reads it the same way): it names the builder's tree in order to read it.
@@ -64,9 +64,12 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::builder_brief::{self, Marker, JOBS_MAX, KINDS};
-use l7r_lane::lane_wake::launched::{self, Launch};
-use l7r_lane::tiers::{self, Reuse};
+use l7r_lane_facts::knobs;
+use l7r_lane_facts::knobs::Reuse;
+use l7r_lane_facts::{
+    builder_brief, builder_brief::Marker, builder_brief::JOBS_MAX, builder_brief::KINDS,
+};
+use l7r_lane_facts::{launched, launched::Launch};
 
 pub const GUARD: Guard = Guard {
     name: "builder-brief-hooks",
@@ -460,7 +463,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let pool = builder_pool::pools(&session.main().join(layout::CLONES));
     let said = if send {
         // the knob is read from the session's own tree
-        let reuse = tiers::builder_reuse_at(Path::new(field(&event.input, "cwd")));
+        let reuse = knobs::builder_reuse_at(Path::new(field(&event.input, "cwd")));
         resumed(&event.input, &pool, reuse)
     } else {
         dispatched(&event.input, &pool)

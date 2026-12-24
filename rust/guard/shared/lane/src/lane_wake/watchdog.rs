@@ -13,8 +13,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{lock_held, runner_lives, CHECK_LOCK, WATCHDOG_LOCK};
+use super::{CHECK_LOCK, WATCHDOG_LOCK};
 use l7r_base::names::lane_dir;
+use l7r_lane_facts::runner::{lock_held, runner_lives};
 
 pub mod guard;
 

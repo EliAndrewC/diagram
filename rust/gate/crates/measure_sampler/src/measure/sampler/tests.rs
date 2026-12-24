@@ -678,7 +678,7 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
     let record = |home: &Path, count: &str| {
         let body = json!({l7r_lane::tiers::BUILDER_COUNT: {"state": count}}).to_string();
-        put(&home.join(l7r_lane::switches::FILE), &body);
+        put(&home.join(l7r_lane_facts::switches::FILE), &body);
     };
     record(
         &checkout.join(".worktrees").join(builder_pool::COORDINATOR),

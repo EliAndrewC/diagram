@@ -151,9 +151,9 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
 }
 
 // The words a knob takes; none where it takes no words.
-fn words_of(takes: l7r_lane::tiers::Takes) -> Vec<String> {
+fn words_of(takes: l7r_lane_facts::knobs::Takes) -> Vec<String> {
     match takes {
-        l7r_lane::tiers::Takes::Words(w) => w,
+        l7r_lane_facts::knobs::Takes::Words(w) => w,
         _ => Vec::new(),
     }
 }
@@ -161,8 +161,8 @@ fn words_of(takes: l7r_lane::tiers::Takes) -> Vec<String> {
 // The accounts tried for `named` in the clone of `common`, in order: it, then the knob's other key accounts in their order.
 #[must_use]
 pub fn order(common: &Path, named: &str) -> Vec<String> {
-    let clone = l7r_lane::tiers::clone_of(common);
-    let words = l7r_lane::tiers::knob(&clone, l7r_lane::tiers::BUILDER_ACCOUNT)
+    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let words = l7r_lane_facts::knobs::knob(&clone, l7r_lane::tiers::BUILDER_ACCOUNT)
         .map(|k| words_of(k.takes))
         .unwrap_or_default();
     std::iter::once(named.to_owned())

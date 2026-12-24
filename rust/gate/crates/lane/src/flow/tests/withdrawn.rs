@@ -9,7 +9,7 @@ use std::time::Duration;
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::lane_wake::launched;
+use l7r_lane_facts::launched;
 use serde_json::json;
 
 use super::{World, DEVELOP, FEATURE, STAGING};

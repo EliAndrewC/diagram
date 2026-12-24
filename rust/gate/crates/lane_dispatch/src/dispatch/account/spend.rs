@@ -1,5 +1,5 @@
 // A key account's month-to-date spend. Each builder launch the runner recorded on that account this month
-// (`l7r_lane::lane_wake::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
+// (`l7r_lane_facts::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
 // transcript: the first in the tree's directory under `projects` whose first timestamp is at or after the launch and within
 // [`WITHIN_S`] of it. The transcript's assistant turns are priced by their usage at [`PRICES`], each message once. The
 // transcripts of the session's sub-agents (`<session>/subagents/*.jsonl`: a builder's plan review, its message-check) are counted
@@ -42,9 +42,8 @@ pub fn projects(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
 #[must_use]
 pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str) -> f64 {
     let Some(projects) = projects else { return 0.0 };
-    let text =
-        std::fs::read_to_string(l7r_lane::lane_wake::launched::path(common)).unwrap_or_default();
-    let cache_file = l7r_lane::lane_wake::launched::path(common).with_file_name(CACHE);
+    let text = std::fs::read_to_string(l7r_lane_facts::launched::path(common)).unwrap_or_default();
+    let cache_file = l7r_lane_facts::launched::path(common).with_file_name(CACHE);
     let mut cache: Map<String, Value> = std::fs::read_to_string(&cache_file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

@@ -102,27 +102,27 @@
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
@@ -208,7 +208,7 @@
     "rust/guard/session/src/guards/builder_brief_hooks/tests/resume.rs",
     "rust/guard/session/src/guards/workflow_hooks.rs",
     "rust/guard/session/src/guards/workflow_hooks/tests.rs",
-    "rust/guard/shared/lane/src/builder_brief.rs",
+    "rust/guard/shared/lane_facts/src/builder_brief.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
     "rust/guard/shared/queue/src/builder_queue/flags.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
@@ -442,7 +442,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/lane/src/builder_brief.rs"
+      "name": "rust/guard/shared/lane_facts/src/builder_brief.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -1979,23 +1979,23 @@
       "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {
-      "file": "rust/guard/shared/lane/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {

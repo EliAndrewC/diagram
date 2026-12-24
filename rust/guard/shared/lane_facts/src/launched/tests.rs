@@ -12,7 +12,7 @@ fn process(proc: &Path, pid: u64, state: &str, mark: &str) {
     std::fs::write(at.join("stat"), format!("{pid} (claude) {state} 1 0")).unwrap();
     std::fs::write(
         at.join("environ"),
-        format!("HOME=/h\0{}={mark}\0", super::agent::ENV),
+        format!("HOME=/h\0{}={mark}\0", crate::agent::ENV),
     )
     .unwrap();
 }

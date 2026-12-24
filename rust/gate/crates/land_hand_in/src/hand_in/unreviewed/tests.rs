@@ -12,7 +12,7 @@ const TASKS: &str = "specs/476-x/tasks.md";
 fn world() -> (l7r_base::tempdir::TempDir, String) {
     let root = held_repo("hand-in-unreviewed");
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    put(&root, l7r_lane::switches::FILE, &record.to_string());
+    put(&root, l7r_lane_facts::switches::FILE, &record.to_string());
     put(
         &root,
         "specs/476-x/plan.md",

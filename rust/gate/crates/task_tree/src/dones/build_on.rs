@@ -78,7 +78,9 @@ fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
 // Whether `d` is a task branch standing at one of `bases`, the starts of its tasks' holds. It then holds nothing of its tasks' own,
 // so it is no done commit; read as one, the hand-in would ask for a carry of the commit the tree was handed out at.
 fn at_base(d: &Done, bases: &[String]) -> bool {
-    d.refname.starts_with(l7r_lane::task_refs::TASK_BRANCHES) && bases.contains(&d.sha)
+    d.refname
+        .starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES)
+        && bases.contains(&d.sha)
 }
 
 // The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), which `make land` carries before

@@ -4,9 +4,9 @@
 // copied from the session's paths, lands in that clone. The builder's tree then lacks its own work, and a landing meets the work in the
 // clone as an uncommitted change that is nobody's.
 //
-// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief, the first row of its own transcript (`l7r_lane::context::brief`),
-// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`l7r_lane::builder_brief::parse`); and a headless builder
-// (`l7r_lane::context::headless`), which has no `agent_id`: a session that the lane's runner or another session started, with the marker
+// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief, the first row of its own transcript (`l7r_lane_facts::context::brief`),
+// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`l7r_lane_facts::builder_brief::parse`); and a headless builder
+// (`l7r_lane_facts::context::headless`), which has no `agent_id`: a session that the lane's runner or another session started, with the marker
 // in its first prompt. Its tree is the one the pool's registry (`l7r_base::builder_pool`, in the common git directory of the marker's
 // tree) holds for the marker's feature and any of its tasks. The marker's word alone is not enough: a tree released at the hand-in and
 // handed to another task is no longer this builder's. The main session and an agent with no marker pass. So do a brief that cannot be
@@ -53,8 +53,8 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane::builder_brief;
-use l7r_lane::context::{brief, builder_transcript};
+use l7r_lane_facts::builder_brief;
+use l7r_lane_facts::{context::brief, context::builder_transcript};
 use l7r_tree_walk::tree::realpath;
 use l7r_tree_walk::tree::written::written;
 
@@ -110,7 +110,7 @@ struct Builder {
 // The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
     // a subagent's own transcript, or a headless builder's session transcript
-    let (_, own) = builder_transcript(input, l7r_lane::lane_wake::agent::headless_here())?;
+    let (_, own) = builder_transcript(input, l7r_lane_facts::agent::headless_here())?;
     let text = brief(&own);
     let marker = builder_brief::parse(&text)?;
     let common = layout::common_dir(&marker.tree)?;
@@ -158,7 +158,7 @@ pub(crate) fn briefed_tree_of(input: &Value) -> Option<PathBuf> {
 
 // The builder whose own call `input` is.
 fn caller(input: &Value) -> Option<Builder> {
-    if field(input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::headless_here() {
+    if field(input, "agent_id").is_empty() && !l7r_lane_facts::agent::headless_here() {
         return None;
     }
     builder(input)
@@ -359,7 +359,7 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
     let shell = event.tool() == "Bash";
     let cmd = field(input, "command");
     // the cheap screen: neither a subagent nor a session the lane's runner or another session started, so no file is read
-    if field(&event.input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::headless_here() {
+    if field(&event.input, "agent_id").is_empty() && !l7r_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     let read = plan::read(event.tool(), input);

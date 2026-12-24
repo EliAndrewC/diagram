@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_base::held::REFS;
-use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_lane_facts::ref_names::TASK_BRANCHES;
 use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
 
 use crate::asks::{Asks, Programs};
@@ -104,7 +104,8 @@ pub(crate) fn cli_in(
             )
         }),
         ["release"] => in_clone(&|c| {
-            let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c));
+            let origin =
+                l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(c));
             hold::release(c, origin, &|| {
                 runner::start(c, &runner::runner_exe(c, exe), "setsid", start_s)
             })
@@ -256,7 +257,7 @@ fn held_by(
     let start = || in_lane(common.as_deref(), cwd, exe);
     let hand = hold::Hand {
         serve: common.as_deref().is_some_and(|c| {
-            l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c))
+            l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(c))
         }),
         common: common.clone(),
         cwd: cwd.to_path_buf(),
@@ -478,7 +479,7 @@ impl Reading {
             .map(|(h, _)| h.commit.clone())
             .collect();
         let staged = matches!(
-            l7r_lane::tiers::hand_in_base(common),
+            l7r_lane_facts::knobs::hand_in_base(common),
             Ok(l7r_base::builder_pool::Base::Staged)
         );
         let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
@@ -560,11 +561,11 @@ fn waiting(states: &[HandInState]) -> usize {
 struct Tips(Vec<(String, String)>);
 
 impl Tips {
-    // The commits the hand-in refs keep: a done ref or a task branch, told by `task_refs::names`, the reader of both.
+    // The commits the hand-in refs keep: a done ref or a task branch, told by `l7r_lane_facts::ref_names::names`, the reader of both.
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0
             .iter()
-            .filter(|(r, _)| !l7r_lane::task_refs::names(r).is_empty())
+            .filter(|(r, _)| !l7r_lane_facts::ref_names::names(r).is_empty())
             .map(|(_, o)| o.clone())
             .collect()
     }

@@ -603,7 +603,7 @@ pub(crate) fn offer_in(held: &[Tree], read: &l7r_lane::lane_wake::Reading) -> Of
             Some(w.to_owned())
         } else if let Some(w) = aside.why(&r) {
             Some(w)
-        } else if l7r_lane::builder_brief::KINDS.contains(&r.brief_kind()) {
+        } else if l7r_lane_facts::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits on its revert on `develop`, an unmerged snapshot on an open taking; one whose handout would
             // apply nothing is passed over naming `make repair-moot`
             staged::waits(&known, &r, open_read(read)).or_else(|| staged::empty_apply(common, &r))

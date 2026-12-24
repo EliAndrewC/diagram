@@ -168,3 +168,14 @@
   and a brief now names scratch by its feature, which no other landing takes.
 - **Reopens**: a landing takes scratch another feature still needed, a session looks for a task output the sweep took, or dead sockets
   keep large scratch standing.
+
+## 2026-12-24: a sweep that a busy machine can run
+
+- **Weighed**: the repository's disk fell from 69 to 55 GB free in 40 minutes, with a build always running, and `/tmp` was back at 13.7 GB
+  eight hours after its scratch had been moved by hand. 523 T49 asked for the output of gone trees and the builders' `tool/`; 516 T34
+  for an end to the scratch in `/tmp`.
+- **Taken**: `swept_hourly` and its rules, beside the sweeps at a prompt. `old_versions` changes the earlier choice that no unit goes by
+  age while the disk is not short (494 T97, 501 T89): it needs a later build of the same thing as well as the day.
+- **Rejected**: shortening `STALE_HOURS`, whose rule keeps each crate's newest whatever the age; and deleting scratch where it stands.
+- **Reopens**: builds slowed because a warm tree's units or incremental directories were taken; or the disk below the gate's floor with
+  the hourly sweeps ending on time.

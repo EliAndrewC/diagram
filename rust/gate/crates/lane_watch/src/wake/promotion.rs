@@ -109,7 +109,7 @@ pub fn unheld(
 
 // Whether the correctness tier's runner holds its lock under `common`.
 pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
-    move || l7r_lane::lane_wake::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
+    move || l7r_lane_facts::runner::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
 }
 
 // The open repair entries under `common` that no builder works and the lane's runner does not own, each with the last sign of a

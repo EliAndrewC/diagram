@@ -187,7 +187,11 @@ fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood()
     assert_eq!(ticks(&root), []);
     // past the builder's tier the gate asks no builder's review
     let record = serde_json::json!({"review-tier": {"state": "develop-to-main"}});
-    std::fs::write(root.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(
+        root.join(l7r_lane_facts::switches::FILE),
+        record.to_string(),
+    )
+    .unwrap();
     assert_eq!(newly_held(&root, "HEAD~2", "HEAD~1"), []);
 }
 

@@ -42,7 +42,7 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.set_to_builder"
     },
     {
@@ -82,7 +82,7 @@
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
     "rust/gate/crates/task_add/src/task_add/kind.rs",
     "rust/guard/shared/base/src/change_kind.rs",
-    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane_facts/src/knobs.rs",
     "scripts/container/builder/common-end.md",
     "tests/hooks/test-sync-with-main.sh"
   ],
@@ -181,11 +181,11 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/guard/shared/lane/src/tiers.rs"
+      "name": "rust/guard/shared/lane_facts/src/knobs.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+      "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -8074,7 +8074,7 @@
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "rule": "BUILDER_PRE_REVIEW.set_to_builder"
     },
     {

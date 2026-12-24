@@ -1,5 +1,5 @@
 // The conditional waiter is backgrounded for the session. `make wait-for`, and `make owe` whose `WHEN=` is a condition
-// (`l7r_lane::wait_for::parse`), block until their condition holds, and their exit is what wakes the session. In the foreground they
+// (`l7r_lane_facts::wait_cond::parse`), block until their condition holds, and their exit is what wakes the session. In the foreground they
 // would hold the turn until the Bash call's timeout killed them, and the wake would be lost. So the call is rewritten to
 // `run_in_background` and the session told, as for a foreground file wait (`super::file_wait`); one already in the background passes
 // untouched. A `make owe` with a date or a trigger in words returns at once and is left alone.
@@ -25,7 +25,7 @@ static WHEN: LazyLock<Regex> = LazyLock::new(|| {
 fn conditional(cmd: &str) -> bool {
     WHEN.captures_iter(cmd).map_while(Result::ok).any(|c| {
         let text = (1..=3).find_map(|i| c.get(i)).map_or("", |m| m.as_str());
-        matches!(l7r_lane::wait_for::parse(text), Some(Ok(_)))
+        matches!(l7r_lane_facts::wait_cond::parse(text), Some(Ok(_)))
     })
 }
 

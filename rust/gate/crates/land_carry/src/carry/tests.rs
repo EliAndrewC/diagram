@@ -43,7 +43,7 @@ fn coordinator(root: &Path) -> PathBuf {
 fn at_builder(root: &Path) {
     put(
         &coordinator(root),
-        l7r_lane::switches::FILE,
+        l7r_lane_facts::switches::FILE,
         &json!({"review-tier": {"state": "builder"}}).to_string(),
     );
 }
