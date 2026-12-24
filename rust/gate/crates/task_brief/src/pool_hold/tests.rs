@@ -94,8 +94,7 @@ fn a_hold_is_set_listed_and_lifted() {
 fn a_tree_taken_for_a_held_task_lifts_it() {
     let (dir, root) = layout_world("pool-hold-go");
     let common = common_of(&root);
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let names = pool_hold::parse("9001 T01 T02 T03").unwrap();
     pool_hold::set(&common, &names, "the GM's go", "t").unwrap();
     // cold: a new tree

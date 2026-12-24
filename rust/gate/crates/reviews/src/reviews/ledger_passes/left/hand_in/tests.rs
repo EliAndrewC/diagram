@@ -14,7 +14,7 @@ const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
 const OWN: &str = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T1 (a decision";
 const SESSION: &str =
     "Judge this draft item for the GM (KEEP / CUT / MERGE). Context: the GM asked why";
-const SAID: &str = "ledger-owed: the hand-in of 449-x T1: 1 pass(es) tied to none of its tasks left to the session's own push, which refuses them (461 T124)\n";
+const SAID: &str = "ledger-owed: the hand-in of 449-x T1: 1 pass(es) tied to none of its tasks left to the session's own filing (make file-staged), which refuses them once a day old (461 T124)\n";
 
 type World = (
     l7r_base::tempdir::Held<std::path::PathBuf>,
@@ -103,13 +103,19 @@ fn a_run_not_a_hand_in_still_refuses_on_the_session_s_pass() {
     let (_f, lane) = pool_world("lane", None, "", Some(&["lane"]));
     for env in [&clone, &elsewhere, &other, &feature, &free, &lane] {
         let (code, _, session, out) = refused(env, "T1");
-        assert_eq!((code, session, out.contains("hand-in")), (1, true, false));
+        assert_eq!(
+            (code, session, out.contains("the hand-in of")),
+            (1, true, false)
+        );
     }
     // the tree held for T1: a landing of more than it holds, and the push (no landing named), are not its hand-in
     let (_g, held) = pool_world("held", None, "449", Some(&["T1"]));
     for tasks in ["T1 T2", ""] {
         let (code, _, session, out) = refused(&held, tasks);
-        assert_eq!((code, session, out.contains("hand-in")), (1, true, false));
+        assert_eq!(
+            (code, session, out.contains("the hand-in of")),
+            (1, true, false)
+        );
     }
 }
 

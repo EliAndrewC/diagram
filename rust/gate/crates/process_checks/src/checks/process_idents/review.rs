@@ -26,7 +26,7 @@ use crate::checks::Outcome;
 const AGENT: &str = "process-format";
 // This many bundles or more are dispatched as one `check-wave` workflow: the number at which the project's rule for agents of one type
 // (the root `CLAUDE.md`) counts them as a wave.
-// PROCESS: GUESS
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave
 const WAVE: usize = 4;
 // The run directories, named in a bundle and not given: a run's data is no part of the format.
 const RUNS: [&str; 2] = ["measurements/results", "measurements/quiz"];

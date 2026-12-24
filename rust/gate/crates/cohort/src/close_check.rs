@@ -81,6 +81,7 @@ fn closed_of(dirs: &[PathBuf]) -> Result<Vec<PathBuf>, String> {
 }
 
 // Every touched feature that reads closed by the state rule and may not close.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 fn push_reasons(tools: &Tools, root: &Path, range: &str) -> Result<Closing, String> {
     let dirs: Vec<PathBuf> = crate::plan::touched_features(root, range)
         .into_iter()
@@ -118,6 +119,7 @@ pub fn closing_owed(
 
 // Writes the list of the features the check skips: those closed as it runs. It is meant for the commit that brought the
 // check in, since a later run would exempt every feature closed after it too.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
 fn write_grandfathered(tools: &Tools, specs: &Path) -> Result<usize, String> {
     // the features of either folder layout; a spec root that cannot be read is an error, not an empty list
     if specs.is_dir() {

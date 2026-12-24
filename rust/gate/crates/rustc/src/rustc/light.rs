@@ -1,6 +1,6 @@
 // NOTHING COMPILES IN A LIGHT BUILDER'S TREE: every step of `l7r-gate rust` but the format and those that read a delta is refused in a
 // tree named `light<N>` (`l7r_base::builder_pool::is_light`), even one that compiles nothing (`dead`). It is refused
-// whatever asks it - a make target the guard's list does not know, a script, the pre-warm - so `make builder-checks` on a change that is
+// whatever asks it - a make target the guard's list does not know, a script - so `make builder-checks` on a change that is
 // more than comments ends there. The steps that read a delta are answered before this is asked.
 
 use std::path::{Path, PathBuf};

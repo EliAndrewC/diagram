@@ -1,4 +1,5 @@
-// PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `GLYPH_CHECK_HOURLY`, `PORT_DEFERRED_REVIEWS_RECORDED`
+// PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `PORT_DEFERRED_REVIEWS_RECORDED`
+// PROCESS: GLYPH_CHECK_HOURLY.early_refused
 //
 // `pair-hooks`: the gate, and the independent reviews that go with it. A gate invocation runs as typed, its engine key recorded. A
 // review check's dispatch is held to one unit an agent, a decided plan, a glyph unit's hour, its prerequisites, the round cap and a

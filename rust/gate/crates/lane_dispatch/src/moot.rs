@@ -59,7 +59,7 @@
 use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::ended_fixup;
@@ -93,21 +93,9 @@ fn refuse(stderr: String, code: i32) -> Reply {
 
 // `git -C dir args`, its stdout where it succeeded, `input` on its standard input.
 fn git_in(dir: &Path, args: &[&str], input: Option<&str>) -> Option<String> {
-    let mut child = l7r_gate_core::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null()),
-    )
-    .ok()?;
-    let mut stdin = child.stdin.take()?;
-    let text = input.unwrap_or_default().to_owned();
-    let feed = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
-    let out = child.wait_with_output().ok()?;
-    let _ = feed.join();
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(dir).args(args);
+    let out = l7r_gate_core::spawn::fed(&mut cmd, input.unwrap_or_default().to_owned()).ok()?;
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())

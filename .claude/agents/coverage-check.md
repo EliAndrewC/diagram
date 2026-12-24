@@ -14,6 +14,8 @@ goes back later and then looks at the original process reviewer notes, and then 
 process reviewer (`docs/process/reviewer-notes.md`) are cut into items, each a row of the ledger `docs/process/coverage.jsonl`; a row
 marked `COVERED` names the decision (one or more idents) its author says speaks to it. This check asks, adversarially, whether it does.
 
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason -->
 Run when the session asks, never as a gate on a landing (FR-005). `make coverage-bundle [IDS=<ids>]` writes the bundles, eight
 items each, and prints one dispatch line a bundle: one agent a bundle, at most three a message, since this is no job of the
 `check-wave` workflow and a fourth launch at once is refused (`WAVE_OK: <reason>` in a prompt sends them together). Opus at high effort (a GUESS: a

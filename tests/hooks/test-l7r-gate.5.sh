@@ -296,7 +296,7 @@ is "guard cases, a red cargo: its code the script's" 3 "$rc"
 has "guard cases, a red cargo: its code on the line" ":3:l7r_guard" "$(last "$PHASES")"
 
 # 16. THE COORDINATOR'S OWN TOOL BUILD WAITS AHEAD (477 T358): a build in the registry's coordinator tree that finds every wide slot
-# held holds the slot directory's `ahead` file while it waits, so no other taker (a check, a pre-warm, another tree's tool build)
+# held holds the slot directory's `ahead` file while it waits, so no other taker (a check, another tree's tool build)
 # takes the next wide slot freed - its 2026-12-10 13:22:35Z builder-brief waited 131 s while pre-warms took slot after slot. Every
 # other tree's build, finding `ahead` held, waits until it has gone even with a wide slot free; the coordinator's lets it go once it
 # holds a slot. Its world: a checkout M16, its coordinator tree R16 under .worktrees/, the registry naming R16 under `coordinator`
@@ -618,18 +618,17 @@ is "gate first: a long build takes no first token while a builder's gate build w
 kill "$wanting"; wait "$longw"
 is "gate first: and goes on once none does" done "$(cat "$TMP/long-ended" 2>/dev/null)"
 release
-# ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `l7r-rust first` answers for the tree, asked in
-# no pre-warm. Catches a prioritized builder's tool build waiting behind the others
+# ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `l7r-rust first` answers for the tree, by the
+# tree alone. Catches a prioritized builder's tool build waiting behind the others
 ASK="$TMP/ask"; mkdir -p "$ASK/good"
 printf '#!/bin/sh\necho "$1 $L7R_GATE_TREE" >> "%s/asked"\n[ "$1" = first ]\n' "$ASK" > "$ASK/good/l7r-rust"; chmod +x "$ASK/good/l7r-rust"
-goes_first() { ( . "$C/scripts/hooks/lib/build-slot.sh"; L7R_TOOLS_DIR=$ASK build_slot_critical_of "$1" "$2"; _build_slot_gate "$SLOTS" "$1" "$3" tool-build && echo first || echo no ); }
-is "first: a prioritized tree's guard build goes first" first "$(goes_first "$C" x l7r-guard)"
+goes_first() { ( . "$C/scripts/hooks/lib/build-slot.sh"; L7R_TOOLS_DIR=$ASK build_slot_critical_of "$1"; _build_slot_gate "$SLOTS" "$1" "$2" tool-build && echo first || echo no ); }
+is "first: a prioritized tree's guard build goes first" first "$(goes_first "$C" l7r-guard)"
 is "first: it is asked of the tree" "first $C" "$(grep first "$ASK/asked")"
-is "first: a pre-warm's does not" no "$(goes_first "$C" prewarm l7r-guard)"
 echo off > "$SLOTS/gate-first"
-is "first: backed out with the gate build's" no "$(goes_first "$C" x l7r-guard)"; rm -f "$SLOTS/gate-first"
+is "first: backed out with the gate build's" no "$(goes_first "$C" l7r-guard)"; rm -f "$SLOTS/gate-first"
 printf '#!/bin/sh\nexit 1\n' > "$ASK/good/l7r-rust"
-is "first: a tree of no prioritized task's guard build does not" no "$(goes_first "$C" x l7r-guard)"
+is "first: a tree of no prioritized task's guard build does not" no "$(goes_first "$C" l7r-guard)"
 release; fresh; hold token-4 token-5 token-6 token-7
 out=$(L7R_BUILD_SLOT_NOTICE=100000 timeout 2 env -u L7R_BUILD_TOKENS_EXPRESS "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null)
 has "tokens: a waiter's line says which tokens it means" "all 4 of the 8 that it may start on held (477 T707): tree (pid " "$out"
@@ -656,7 +655,7 @@ release
 # 19. THE CRITICAL PATH'S TOOL BUILDS TAKE THE CRITICAL SLOT (477 T706; check-2996 waited 300+ s on 2026-12-17 for slot-0 and slot-1,
 #     held by a builder's pre-warm and tool build): a tool build under `L7R_BUILD_CRITICAL` (the correctness tier's makes) takes
 #     `critical-0` where the counted wide slots are held, at the critical -j; where that is held too it waits holding `critical-wait`,
-#     which a pre-warm yields to; a build not marked never takes it; and a waiter's line names each holder and its class
+#     which a run keeping its place between builds reads; a build not marked never takes it; and a waiter's line names each holder and its class
 crit_free() { flock -s -n "$SLOTS/critical-wait" true 2>/dev/null && echo free || echo held; }
 fresh; rm -f "$JOBSLOG"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
 L7R_BUILD_CRITICAL=1 gate x > /dev/null
@@ -674,11 +673,11 @@ is "critical: built once a slot freed" done "$(cat "$TMP/crit-ended" 2>/dev/null
 is "critical: critical-wait let go once it held a slot" free "$(crit_free)"
 release
 fresh; : > "$SLOTS/critical-0"; hold slot-0 slot-1
-echo "b3 (pid 999991, pre-warm): cargo test --no-run" > "$SLOTS/slot-0"
+echo "b3 (pid 999991): cargo test --no-run" > "$SLOTS/slot-0"
 echo "b3 (pid 999992): cargo build --profile tool -p l7r_gate" > "$SLOTS/slot-1"
 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
 is "not marked: critical-0 never taken" "" "$(cat "$SLOTS/critical-0")"
-has "a waiter's line names each holder's class" "held by: [pre-warm] b3 (pid 999991, pre-warm): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p l7r_gate" "$(cat "$TMP/err")"
+has "a waiter's line names each holder's class" "held by: [check] b3 (pid 999991): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p l7r_gate" "$(cat "$TMP/err")"
 release
 
 # 21. THE EXPRESS LANE'S TOOL BUILDS (489 T47): told by cargo's own list of a binary's sources (`<binary>.d`) against the start of the
@@ -779,7 +778,7 @@ done
 
 # 20. A REPAIR PROMOTION WAITS FOR TAKES IT TOO (494 T58; r635's checks stood 720, 180 and 900 s in single waits): with no mark in the
 #     environment, develop's `l7r-rust critical` is asked whether the tree's held repair is one promotion waits for - exit 0 marks this
-#     build alone; a no (an ordinary builder, an integrate repair), a build too old to know the word and a pre-warm's build leave it unmarked
+#     build alone; a no (an ordinary builder, an integrate repair) and a build too old to know the word leave it unmarked
 export ASKED="$TMP/asked"
 asked() { # <exit code>: develop's l7r-rust, which notes what it was asked of which tree
   mkdir -p "$TMP/ask/good"; printf '#!/usr/bin/env bash\necho "$* $L7R_GATE_TREE" >> "$ASKED"\nexit %s\n' "$1" > "$TMP/ask/good/l7r-rust"; chmod +x "$TMP/ask/good/l7r-rust"
@@ -796,8 +795,6 @@ held_build 1 x
 is "an ordinary builder or an integrate repair: asked, critical-0 never taken" "none critical $C" "$(taken) $(head -n 1 "$ASKED")"
 held_build 2 x
 is "a build too old to know the word: critical-0 never taken" none "$(taken)"
-held_build 0 rust prewarm --since x
-is "a pre-warm's own tool build: not asked, critical-0 never taken" "none " "$(taken) $(last "$ASKED")"
 # the guards' build asks it the same way
 asked 0; fresh; rm -rf "$G"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
 echo '{}' | L7R_TOOLS_DIR="$TMP/ask" L7R_BUILD_SLOT_CEILING=0 guard Stop > /dev/null 2>&1

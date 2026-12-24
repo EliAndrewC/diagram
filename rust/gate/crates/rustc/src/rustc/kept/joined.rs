@@ -112,7 +112,7 @@ pub(in crate::rustc) fn keeping(tolds: &[&Told], go: &mut dyn FnMut() -> Ran) ->
     let Some((told, rest)) = tolds.split_first() else {
         return go();
     };
-    told.keeping("new", || {
+    told.keeping(|| {
         let ran = keeping(rest, go);
         let passed = ran.code == 0;
         (ran, passed)

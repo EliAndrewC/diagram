@@ -166,6 +166,7 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
                 each.join(", ")
             );
         }
+        // PROCESS: GLYPH_CHECK_HOURLY.waiting_named
         if !waiting.is_empty() {
             let each: Vec<String> = waiting
                 .iter()

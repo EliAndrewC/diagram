@@ -880,6 +880,7 @@ mod additions;
 
 // The archive index and note under `staging`.
 mod archive;
+mod archived_box;
 mod archived_section;
 // A criss-cross's plan read against its real bases.
 mod crossed;

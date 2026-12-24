@@ -90,10 +90,10 @@ impl Land {
     // The ledger rows the landing still owes, as the push's ledger row asks: '' where none, else the refusal naming `make
     // ledger-owed WRITE=`. Asked in the first pass and again after the claims wait, since checks run meanwhile. The landing owes
     // the rows of its own tasks' passes and of every pass no other landing writes; another open task's plan review is left to
-    // that task's landing (`reviews`' `ledger_passes/left.rs`), as the push leaves it.
+    // that task's landing (`reviews`' `ledger_passes/left.rs`).
     //
     // A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
-    // session's to the session's own push (`left/lane.rs`); the variable reaches the ask in process. A hand-in's ask, whose root
+    // session's to the session's own filing (`left/lane.rs`); the variable reaches the ask in process. A hand-in's ask, whose root
     // is the pool tree the registry holds for `tasks`, counts only those tasks' passes the same way (`left/hand_in.rs`), by the
     // registry alone.
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
@@ -513,6 +513,7 @@ impl Land {
         let (gate, root) = (self.gate(), self.root.to_string_lossy().into_owned());
         let mut cmd = vec![gate.as_str()];
         cmd.extend(push_rows(&root));
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
         if l7r_base::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
             cmd.extend(["--skip", "closing"]);
         }

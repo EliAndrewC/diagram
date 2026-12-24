@@ -13,7 +13,7 @@ use serde_json::Value;
 
 use super::super::branches::STAGING;
 use super::{eject, of_record, resting, Back, Ejected, Ejection, BETWEEN};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::{asked, repo};
 
 const NOW: &str = "2026-11-28T22:00:00Z";
 // A month file of the review ledger's folder (`super::LEDGER`).
@@ -29,7 +29,11 @@ struct World {
 
 impl World {
     fn new(tag: &str, files: &[(&str, &str)]) -> Self {
-        let (dir, root) = repo(tag);
+        Self::of(repo(tag), files)
+    }
+
+    // The clone at `root`, of the real git (`e2e`) or held in memory.
+    fn of((dir, root): (TempDir, PathBuf), files: &[(&str, &str)]) -> Self {
         for (rel, text) in files {
             put(&root, rel, text);
         }
@@ -66,12 +70,7 @@ impl World {
 
     // `path` as `rev` holds it, or None where `rev` lacks it.
     fn at(&self, rev: &str, path: &str) -> Option<String> {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&self.root)
-            .args(["show", &format!("{rev}:{path}")])
-            .output()
-            .unwrap();
+        let out = asked(&self.root, &["show", &format!("{rev}:{path}")]);
         out.status
             .success()
             .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
@@ -634,29 +633,6 @@ fn a_later_hand_in_whose_own_revert_stops_on_a_merge_is_a_revert_that_cannot_be_
     assert_eq!(units(&w, 0), ["docs/x.md"]);
 }
 
-#[test]
-fn a_revert_whose_end_does_not_verify_moves_nothing() {
-    // a hook leaves a path staged once the revert is committed, so the end does not verify
-    let w = World::new("eject-not-verified", &[]);
-    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    let act = "echo staged > rust/staged.rs && git add rust/staged.rs";
-    crate::tests::hook(&w.root, "post-commit", "standing", act);
-    std::fs::write(w.common().join("standing"), "").unwrap();
-    let tip = w.staging();
-    let why = eject(&w.tree, NOW, &w.ejection(&c)).unwrap_err();
-    let opens = format!(
-        "NOT VERIFIED - the revert of {} on {}: ",
-        &c[..10],
-        &tip[..10]
-    );
-    let said = why.starts_with(&opens) && why.contains("staged path(s)");
-    assert!(said, "{why}");
-    assert_eq!(
-        (w.staging(), git(&w.tree, &["rev-parse", "HEAD"])),
-        (tip.clone(), tip)
-    );
-}
-
 // A tool-owned tree of the develop branch layout, whose `.git` is a file, writes the eject's line and its repair under the git common
 // directory that the layout resolver names. A directory in no git tree is refused.
 #[test]
@@ -681,6 +657,7 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
 mod carry_back;
 mod comment_form;
 mod develop_holds;
+mod e2e;
 mod foreign;
 mod inside;
 mod moved;

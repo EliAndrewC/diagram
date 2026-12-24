@@ -31,7 +31,7 @@ fn pool_tree(held: bool) -> TempDir {
 }
 
 fn niceness(root: &Path, vars: &[(&str, &str)]) -> Option<i32> {
-    of(&Rooted::with(root, vars), "builder-checks")
+    of(&Rooted::with(root, vars))
 }
 
 // The niceness of the process `pid`: the 19th field of its stat line, read past the command's closing parenthesis.
@@ -101,7 +101,7 @@ fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
     let mut child = sleeper();
     let said = RefCell::new(String::new());
     let say = |s: &str| said.borrow_mut().push_str(s);
-    at_start(&root, "builder-checks", child.id(), &say);
+    at_start(&root, child.id(), &say);
     assert_eq!(nice_of(child.id()), DEFAULT);
     assert!(lower(child.id(), 2));
     assert_eq!(nice_of(child.id()), DEFAULT);
@@ -109,7 +109,7 @@ fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
     child.kill().unwrap();
     child.wait().unwrap();
     // a process gone: the kernel refuses, and the run says so
-    at_start(&root, "builder-checks", child.id(), &say);
+    at_start(&root, child.id(), &say);
     assert!(
         said.borrow().contains("kept its CPU priority"),
         "{}",
@@ -118,12 +118,7 @@ fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
     // a tree no builder holds: nothing asked, nothing said
     let other = pool_tree(false);
     said.borrow_mut().clear();
-    at_start(
-        &Rooted::with(other.path(), &[]),
-        "builder-checks",
-        child.id(),
-        &say,
-    );
+    at_start(&Rooted::with(other.path(), &[]), child.id(), &say);
     assert!(said.borrow().is_empty());
 }
 
@@ -163,7 +158,7 @@ fn the_step_lowers_the_launcher_it_names() {
     for bad in [&[][..], &["1"], &["x"]] {
         assert_eq!(answer(&root, &words(bad)).code, 2);
     }
-    let gone = answer(&root, &words(&[&pid, "prewarm"]));
+    let gone = answer(&root, &words(&[&pid]));
     assert!(gone.stderr.contains("refused"), "{}", gone.stderr);
 }
 

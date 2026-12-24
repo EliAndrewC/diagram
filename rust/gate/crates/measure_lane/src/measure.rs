@@ -6,7 +6,6 @@ pub mod check_changes;
 pub mod cover_builds;
 pub mod crate_split;
 pub mod fixup_builders;
-pub mod fixup_prewarm;
 pub mod fixup_reruns;
 pub mod holders;
 pub mod pool_count;

@@ -485,6 +485,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 375 FR-009/FR-014, moved into the runner by feature 383 (its plan review: a pass or refusal with an
   # escape, as the two above) - a touched feature that reads closed carries its report and the measurements other specs
   # carried to it; a genuinely exempt case passes CLOSE_OK="<reason>", recorded
+  # PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
   if [ -n "${CLOSE_OK:-}" ] && "$ROOT/scripts/gates/l7r-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null 2>&1; then
     guard_log sync-with-main escaped "$CLOSE_OK" close-ok
     skip+=(--skip closing)
@@ -551,6 +552,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the work has landed: review-gate.sh's landing mark (glyph units due at once) ends
   # in the git COMMON directory, where `reviews::gitdir` writes it (476 T56: a tree's own git directory held none, so the mark outlived
   # the landing in the develop branch layout, where every tree's `.git` is a file)
+  # PROCESS: GLYPH_CHECK_HOURLY.landing_due
   rm -f "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/glyph-landing"
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then

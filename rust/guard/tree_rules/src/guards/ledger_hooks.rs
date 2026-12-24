@@ -10,10 +10,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::guards::discard_hooks::shlex;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
 use l7r_base::session::Session;
+use l7r_base::shape::shlex;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_apart, ask_git_private};

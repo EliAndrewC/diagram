@@ -1,4 +1,4 @@
-// The lane's hold on scratch repositories: the hold recorded with its reason and holder and its line of the log; a hand-in under it queued
+// The lane's hold on scratch clones: the hold recorded with its reason and holder and its line of the log; a hand-in under it queued
 // with one line and no runner, `make lane-start` refused, a runner coming up or between batches ended; `make lane` showing it first; the
 // release starting the runner where work waits.
 
@@ -6,12 +6,13 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, repo, scratch};
+use crate::asks::tests::{openable, repo};
+use l7r_gate_core::ci::fixtures::scratch;
 use l7r_gate_core::Reply;
 use l7r_lane::lane_hold::{self, Hold};
 use serde_json::json;
 
-use super::{hold, now, release, standing, status_line};
+use super::{hold, now, release, runner_said, standing, status_line, tree_of};
 use crate::locks::HELD;
 use crate::log;
 use crate::runner::{self, Run};
@@ -45,11 +46,10 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// A hand-in of `sha` on the pool's log with its done ref, as `make builder-done` leaves one.
-pub(super) fn hand_in(root: &Path, sha: &str) {
-    git(root, &["update-ref", "refs/l7r/done/461-T12", sha]);
-    let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
-    std::fs::write(root.join(".git/builder-pool.log"), format!("{done}\n")).unwrap();
+// An open batch on the lane's log, which waits for a runner as a hand-in does.
+pub(super) fn waiting(common: &Path) {
+    let batch = json!({"batch": "lane-3", "changes": ["fffffff6"]});
+    log::append(common, "t", "batch", &batch).unwrap();
 }
 
 #[test]
@@ -194,27 +194,45 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     // a runner that ends inside the wait - here one the test ends, as an idle runner's next tick does
     assert_eq!(runner::start(&common, &exe, "setsid", 5.0).code, 0);
     let pid = crate::locks::holder(&common).unwrap();
-    // The kill waits for the hold to stand, then for `hold` to have read the runner and its pid. Counted from the start instead, it could
-    // land before `hold` reached the runner, since `hold`'s `tree_of` runs git first, and `hold` would then read no runner.
-    let said = std::thread::scope(|s| {
-        s.spawn(|| {
-            assert!(crate::locks::within(10.0, || standing(&common).is_some()));
-            std::thread::sleep(std::time::Duration::from_millis(500));
-            let _ = std::process::Command::new("kill")
-                .args(["--", &format!("-{pid}")])
-                .status();
-        });
-        hold(&common, dir.path(), Some("a landing by hand"), None, 10.0)
+    let said = runner_said(&common, false, &|| {
+        std::process::Command::new("kill")
+            .args(["--", &format!("-{pid}")])
+            .status()
+            .unwrap();
+        crate::locks::within(10.0, || !crate::locks::held(&common))
     });
-    assert!(said.stdout.ends_with(&format!(
-        "lane: the runner (pid {pid}) ended, no batch in flight\n"
-    )));
+    assert_eq!(
+        said,
+        format!("lane: the runner (pid {pid}) ended, no batch in flight\n")
+    );
+}
+
+// Where no holder is named the tree is: the nearest directory above that holds a `.git`, a checkout's directory or a linked tree's file.
+#[test]
+fn the_holder_is_the_tree_by_its_top_s_name_in_a_checkout_under_it_and_in_a_linked_tree() {
+    let dir = scratch("lane-hold-tree");
+    let main = dir.path().join("main");
+    let linked = main.join(".worktrees/b2");
+    std::fs::create_dir_all(main.join(".git")).unwrap();
+    std::fs::create_dir_all(main.join("rust/gate")).unwrap();
+    std::fs::create_dir_all(linked.join("rust")).unwrap();
+    std::fs::write(linked.join(".git"), "gitdir: ../../.git/worktrees/b2\n").unwrap();
+    for (cwd, tree) in [
+        (main.clone(), "the tree main"),
+        (main.join("rust/gate"), "the tree main"),
+        (linked.clone(), "the tree b2"),
+        (linked.join("rust"), "the tree b2"),
+    ] {
+        assert_eq!(tree_of(&cwd), tree);
+    }
 }
 
 // Asserts LANE_HOLD_RELEASED.runner_held.
 #[test]
 fn under_a_hold_a_hand_in_queues_with_one_line_and_a_start_is_refused() {
     let dir = repo("lane-hold-start");
+    // the hand-in's own start asks `git` which clone it is in
+    openable(dir.path());
     let common = dir.path().join(".git");
     let exe = fake_exe(dir.path());
     let h = placed(&common);
@@ -287,13 +305,12 @@ fn a_hold_placed_while_the_start_builds_gets_no_runner() {
             hold_file.display()
         ),
     );
-    let refused = runner::start(&common, &exe, "setsid", 3.0);
+    // the program that would start the runner is not there: a start tried under the hold would fail and say so in place of the refusal
+    let refused = runner::start(&common, &exe, "/none/setsid", 3.0);
     assert_eq!(refused.code, 1);
     assert!(refused
         .stderr
         .contains("by w: placed meanwhile): no runner started"));
-    // no runner came up behind the refusal
-    std::thread::sleep(std::time::Duration::from_millis(300));
     assert!(!crate::locks::held(&common));
 }
 
@@ -363,15 +380,12 @@ fn a_runner_reads_the_hold_between_batches_and_one_coming_up_under_it_leaves() {
 #[test]
 fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     let dir = repo("lane-hold-status");
+    // the correctness tier's start asks `git` itself for its two branches
+    openable(dir.path());
     let common = dir.path().join(".git");
     assert_eq!(status_line(&common, AT), "");
     let ask = |verb: &str, env: &dyn Fn(&str) -> Option<String>| {
-        crate::lane::cli(
-            &words(&[verb]),
-            dir.path(),
-            Path::new("/no/such/l7r-gate"),
-            env,
-        )
+        crate::lane::tests::ask_as(&[verb], dir.path(), env)
     };
     let none = |_: &str| None;
     assert!(ask("status", &none)
@@ -428,14 +442,9 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
         )
     );
     assert!(last.get("batch").is_none());
-    // a hand-in queued under a hold (its commit one `origin/main` does not hold): the release starts the runner, and its exit
-    // and words are that start's - here a program that is not there, after the start's wait
-    git(
-        dir.path(),
-        &["commit", "-q", "--allow-empty", "-m", "461 T12: one"],
-    );
-    let sha = git(dir.path(), &["rev-parse", "HEAD"]).trim().to_owned();
-    hand_in(dir.path(), &sha);
+    // work queued under a hold: the release starts the runner, and its exit and words are that start's - here a program that is not
+    // there
+    waiting(&common);
     assert_eq!(ask("hold", &env).code, 0);
     let started = ask("release", &env);
     assert_eq!(started.code, 1);
@@ -444,60 +453,6 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!(standing(&common), None);
 }
 
-// Asserts LANE_HOLD_RELEASED.release_starts_runner.
-#[test]
-fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase_2_s_base() {
-    let dir = repo("lane-hold-release");
-    let root = dir.path();
-    let common = root.join(".git");
-    // a commit `origin/main` does not hold: one it holds has landed and waits for nothing
-    git(
-        root,
-        &["commit", "-q", "--allow-empty", "-m", "461 T12: one"],
-    );
-    let sha = git(root, &["rev-parse", "HEAD"]).trim().to_owned();
-    let calls = Cell::new(0);
-    let start = || {
-        calls.set(calls.get() + 1);
-        Reply {
-            stdout: "lane: the runner started (pid 7)\n".to_owned(),
-            stderr: "said\n".to_owned(),
-            code: 3,
-        }
-    };
-    // a hand-in queued under the hold: told that the lane serves no hand-ins, the release starts nothing; told that it does, it starts the
-    // runner, whose reply and exit are the release's
-    hand_in(root, &sha);
-    placed(&common);
-    let quiet = release(&common, false, &start);
-    assert_eq!((quiet.code, calls.get()), (0, 0));
-    assert!(quiet
-        .stdout
-        .ends_with("lane: no runner started: nothing waits for one\n"));
-    placed(&common);
-    let served = release(&common, true, &start);
-    assert_eq!(
-        (served.code, served.stderr.as_str(), calls.get()),
-        (3, "said\n", 1)
-    );
-    assert!(served.stdout.starts_with("lane: released (held "));
-    assert!(served
-        .stdout
-        .ends_with("lane: the runner started (pid 7)\n"));
-    // an open batch with no hand-in waiting: started too
-    git(root, &["update-ref", "-d", "refs/l7r/done/461-T12"]);
-    std::fs::remove_file(common.join("builder-pool.log")).unwrap();
-    log::append(
-        &common,
-        "t",
-        "batch",
-        &json!({"batch": "lane-3", "changes": ["fffffff6"]}),
-    )
-    .unwrap();
-    placed(&common);
-    assert_eq!(release(&common, true, &start).code, 3);
-    assert_eq!(calls.get(), 2);
-}
-
+mod e2e;
 mod hand;
 mod wind;

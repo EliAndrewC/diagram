@@ -80,6 +80,7 @@ fn a_state_that_is_not_utf8_is_left_as_it_is() {
     assert!(got.is_empty() && std::fs::read(&path).unwrap() == planted);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_write_back_is_refused_on_the_post_call() {
     let root = clone_at("after");
@@ -108,6 +109,7 @@ fn a_write_back_is_refused_on_the_post_call() {
 // A call that changes held text and then fails is written back too: a Bash command that exits non-zero fires `PostToolUseFailure`, not
 // `PostToolUse`, so the hook's own event filter is what this drives. A failed Agent or `TaskStop` call launched and stopped nothing: its
 // hold keeps its state.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
     let root = clone_at("failure");
@@ -160,6 +162,7 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
 
 // The hold through both guards: record-edit's `PreToolUse` keeps the held text once, a Bash call's later start and end save nothing,
 // and checks-hooks' `PostToolUse` still finds the kept text through its prefilter and writes a change back.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     use std::os::unix::fs::MetadataExt;

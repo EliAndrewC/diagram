@@ -1,14 +1,12 @@
 // THE WIND-DOWN: `make lane-hold WIND_DOWN=1` recorded on the hold and its log line, said with the runner it parks, and `make lane` naming
 // the park in place of the batch's finish; a plain hold under the pool's pause is a wind-down too.
 
-use std::path::Path;
-
-use l7r_gate_core::ci::fixtures::repo;
+use crate::asks::tests::repo;
 use l7r_lane::lane_hold;
 use serde_json::json;
 
 use super::super::{hold, now, status_line};
-use super::{fake_exe, words};
+use super::fake_exe;
 use crate::log;
 use crate::runner;
 
@@ -26,12 +24,7 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
         "WIND_DOWN" => Some("1".to_owned()),
         _ => None,
     };
-    let said = crate::lane::cli(
-        &words(&["hold"]),
-        dir.path(),
-        Path::new("/no/such/l7r-gate"),
-        &env,
-    );
+    let said = crate::lane::tests::ask_as(&["hold"], dir.path(), &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("lane: winding down (the lane is wound down by make lane-hold WIND_DOWN=1 (by the coordinator: the GM's filesystem cutover)): the runner parks its batch in flight before its next gate attempt or builder launch - no new gate, fix-up or run-list builder; make lane-release starts it again on the batch where it stopped\n"), "{}", said.stdout);
     assert!(said.stdout.ends_with(&format!(

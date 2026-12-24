@@ -407,6 +407,7 @@ fn utc_of(secs: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // `l7r-gate switches ...`, refused outside this project's make.
 pub fn guarded(args: &[String], root: &Path, procs: &dyn super::via_make::Procs) -> crate::Reply {
     let tree = crate::codeid::gate_tree(root);

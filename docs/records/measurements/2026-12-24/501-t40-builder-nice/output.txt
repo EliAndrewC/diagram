@@ -1,0 +1,137 @@
+== windows.py
+A 12-20 15Z..21 15Z    runs  127 med   2.2 p90  26.3 max  88.4 >=20min 15 | load  37.4 held  5.1 rustc  5.7 cap GiB 10.0
+B 8 before             runs    3 med  64.3 p90  64.3 max  73.4 >=20min 2 | load  50.3 held  7.8 rustc  9.9 cap GiB 10.0
+C 6/4 before           runs   18 med   3.6 p90  34.6 max  72.6 >=20min 6 | load  53.4 held  5.9 rustc  7.5 cap GiB 10.0
+D 8 after              runs   87 med   3.4 p90  19.0 max 181.6 >=20min 8 | load  71.9 held  9.0 rustc  7.1 cap GiB 10.2
+E 9 after              runs   57 med   2.2 p90  22.6 max  58.9 >=20min 9 | load  83.1 held 11.8 rustc  6.8 cap GiB 12.0
+F 6 after              runs  138 med   3.6 p90  14.3 max 118.9 >=20min 8 | load  72.7 held  7.4 rustc  7.1 cap GiB 10.5
+G 7-9 after            runs   45 med   3.4 p90  11.8 max  23.1 >=20min 1 | load  60.6 held  7.3 rustc  8.5 cap GiB 10.1
+
+before-window check runs
+2026-12-21T12:36:04Z check-3479 20.3 2 30.1 5.9
+2026-12-21T13:35:45Z check-3480 52.9 0 42.8 6.0
+2026-12-21T13:50:43Z check-3481 14.0 0 56.1 5.9
+2026-12-21T14:00:18Z check-3482 9.2 0 93.4 5.8
+2026-12-21T15:28:52Z check-3483 88.4 2 44.9 6.3
+2026-12-21T16:49:34Z check-3484 73.4 2 50.3 7.4
+2026-12-21T19:17:42Z check-3486 64.3 2 49.2 7.9
+2026-12-21T19:41:37Z check-3486 19.8 2 58.2 8.0
+2026-12-21T20:16:16Z check-3486 34.6 2 54.1 6.9
+2026-12-21T20:27:34Z check-3486 11.3 2 54.9 6.0
+2026-12-21T20:31:45Z check-3486 4.2 2 45.9 6.0
+2026-12-21T20:34:46Z check-3486 3.0 2 31.3 6
+2026-12-21T20:35:45Z check-3486 1.0 0 33.3 6
+2026-12-21T20:35:58Z check-3486 0.2 0 32.1 6
+2026-12-21T20:36:40Z check-3486 0.7 2 32.9 6
+2026-12-21T20:37:57Z check-3487 0.4 0 30.1 7
+2026-12-21T21:38:39Z check-3488 34.6 2 54.3 6.0
+2026-12-21T22:02:25Z check-3488 21.6 2 39.8 5.6
+2026-12-21T22:26:21Z check-3488 23.9 2 56.1 5.9
+2026-12-21T22:37:12Z check-3488 10.8 2 31.1 6.0
+2026-12-21T22:39:13Z check-3488 2.0 2 43.8 6
+2026-12-21T22:41:01Z check-3488 1.8 2 45.2 6
+2026-12-21T22:44:02Z check-3488 3.0 2 40.3 6
+2026-12-21T22:45:35Z check-3488 1.5 2 40.3 6
+2026-12-22T00:33:40Z check-3491 72.6 2 65.4 7
+2026-12-22T01:39:16Z check-3492 41.3 2 85.9 7
+2026-12-22T02:12:44Z check-3493 23.0 0 38.3 2.4
+2026-12-22T02:15:18Z check-3494 2.3 0 33.4 3
+2026-12-22T02:51:16Z check-3495 0.9 0 31.6 5
+2026-12-22T03:03:04Z check-3496 7.8 0 67.6 5
+2026-12-22T03:04:18Z check-3497 0.8 0 47.1 5
+2026-12-22T03:07:08Z check-3498 0.5 0 18.2 5
+
+ check-tier
+build A 12-20 15Z..21 15Z    n  1115 med s   12.6 sum min     448 compiled   3025 s/crate    8.9 slotwait min    177
+build B 8 before             n   223 med s   19.0 sum min     141 compiled    581 s/crate   14.5 slotwait min     75
+build C 6/4 before           n   419 med s   10.3 sum min     173 compiled   1120 s/crate    9.3 slotwait min     51
+build D 8 after              n   605 med s   19.4 sum min     418 compiled   2000 s/crate   12.6 slotwait min     10
+build E 9 after              n   274 med s   18.2 sum min     167 compiled    795 s/crate   12.6 slotwait min     75
+build F 6 after              n   264 med s   69.8 sum min     461 compiled   4366 s/crate    6.3 slotwait min    102
+build G 7-9 after            n    61 med s  135.7 sum min     154 compiled   1587 s/crate    5.8 slotwait min      1
+test  A 12-20 15Z..21 15Z    n  1224 med s    9.1 sum min     379 compiled      0 s/crate    0.0 slotwait min      0
+test  B 8 before             n   145 med s    7.0 sum min      52 compiled      0 s/crate    0.0 slotwait min      0
+test  C 6/4 before           n   392 med s    7.1 sum min     157 compiled      0 s/crate    0.0 slotwait min      0
+test  D 8 after              n   813 med s    6.7 sum min     273 compiled      0 s/crate    0.0 slotwait min      0
+test  E 9 after              n   424 med s    6.1 sum min     189 compiled      0 s/crate    0.0 slotwait min      0
+test  F 6 after              n  1543 med s    4.6 sum min     429 compiled      0 s/crate    0.0 slotwait min     39
+test  G 7-9 after            n   544 med s    5.5 sum min     170 compiled      0 s/crate    0.0 slotwait min      4
+
+ builder-checks
+build A 12-20 15Z..21 15Z    n   883 med s   24.8 sum min     707 compiled   5068 s/crate    8.4 slotwait min    121
+build B 8 before             n   116 med s   41.5 sum min     202 compiled   1118 s/crate   10.9 slotwait min     59
+build C 6/4 before           n   147 med s   36.8 sum min     186 compiled   1398 s/crate    8.0 slotwait min     64
+build D 8 after              n   383 med s   51.4 sum min     863 compiled   3480 s/crate   14.9 slotwait min    192
+build E 9 after              n   145 med s   90.2 sum min     501 compiled   1258 s/crate   23.9 slotwait min    566
+build F 6 after              n   504 med s   53.8 sum min    1006 compiled   4201 s/crate   14.4 slotwait min    694
+build G 7-9 after            n   162 med s   57.6 sum min     284 compiled   1151 s/crate   14.8 slotwait min    130
+test  A 12-20 15Z..21 15Z    n   603 med s   11.5 sum min     213 compiled      0 s/crate    0.0 slotwait min      0
+test  B 8 before             n   193 med s    9.5 sum min      72 compiled      0 s/crate    0.0 slotwait min      0
+test  C 6/4 before           n   102 med s   14.2 sum min      58 compiled      0 s/crate    0.0 slotwait min      0
+test  D 8 after              n   917 med s    7.5 sum min    1180 compiled      0 s/crate    0.0 slotwait min      0
+test  E 9 after              n   158 med s   16.6 sum min     125 compiled      0 s/crate    0.0 slotwait min      0
+test  F 6 after              n   376 med s    6.4 sum min      98 compiled      0 s/crate    0.0 slotwait min      0
+test  G 7-9 after            n    73 med s   16.5 sum min      31 compiled      0 s/crate    0.0 slotwait min      0
+
+== gaps.py
+2026-12-21T06:59:46Z check-3476 59.0 min; longest gap in the samples 0.5 min
+2026-12-21T09:24:52Z check-3477 50.7 min; longest gap in the samples 0.4 min
+2026-12-21T10:19:03Z check-3478 50.1 min; longest gap in the samples 0.4 min
+2026-12-21T12:05:08Z check-3479 73.3 min; longest gap in the samples 0.4 min
+2026-12-21T13:35:45Z check-3480 52.9 min; longest gap in the samples 2.5 min
+2026-12-21T15:28:52Z check-3483 88.4 min; longest gap in the samples 1.2 min
+2026-12-21T16:49:34Z check-3484 73.4 min; longest gap in the samples 0.5 min
+2026-12-21T19:17:42Z check-3486 64.3 min; longest gap in the samples 0.5 min
+2026-12-22T00:33:40Z check-3491 72.6 min; longest gap in the samples 72.6 min
+2026-12-22T01:39:16Z check-3492 41.3 min; longest gap in the samples 0.4 min
+2026-12-22T08:46:43Z check-3551 40.6 min; longest gap in the samples 0.5 min
+2026-12-22T12:02:52Z check-3555 181.6 min; longest gap in the samples 179.5 min
+2026-12-22T18:31:29Z check-3583 110.8 min; longest gap in the samples 1.4 min
+2026-12-22T21:29:52Z check-3588 58.9 min; longest gap in the samples 0.6 min
+2026-12-22T22:30:22Z check-3590 44.0 min; longest gap in the samples 0.8 min
+2026-12-23T06:37:55Z check-3647 118.9 min; longest gap in the samples 1.0 min
+
+== detail.py
+promotion against builders, builds, at like load (ratio of the two effects)
+  35 h before v 8 after   check-tier      keys 91 n [1546, 465] -7% [-15%..+2%] load exp 0.68
+  35 h before v 8 after   builder-checks  keys 70 n [584, 227] +22% [+8%..+38%] load exp 0.53
+   promotion relative to builders -24% [-35%..-11%]
+  35 h before v 8-9 after check-tier      keys 96 n [1556, 693] -6% [-12%..+3%] load exp 0.67
+  35 h before v 8-9 after builder-checks  keys 81 n [609, 312] +40% [+23%..+59%] load exp 0.57
+   promotion relative to builders -33% [-42%..-23%]
+  8 v 8                   check-tier      keys 73 n [211, 427] -35% [-42%..-27%] load exp 0.80
+  8 v 8                   builder-checks  keys 24 n [49, 92] +4% [-17%..+30%] load exp 0.85
+   promotion relative to builders -38% [-51%..-21%]
+how far a build slows as load rises: exponent within each side
+  check-tier build before 0.62 (n 1632) after 0.67 (n 812)
+  check-tier test before 0.61 (n 1403) after 0.57 (n 941)
+  builder-checks build before 0.45 (n 850) after 1.02 (n 364)
+  builder-checks test before 0.79 (n 742) after 0.61 (n 872)
+promotion's run minutes by what they went on (each run waited on; a wide build of all crates or none)
+  A 12-20 15Z..21 15Z     1048 min {'build': '43%', 'neither': '26%', 'slot wait': '21%', 'test': '10%'}
+  B 8 before               158 min {'build': '54%', 'slot wait': '29%', 'neither': '9%', 'test': '9%'}
+  C 6/4 before             268 min {'build': '58%', 'slot wait': '17%', 'test': '14%', 'neither': '10%'}
+  D 8 after                656 min {'build': '63%', 'neither': '21%', 'test': '14%', 'slot wait': '2%'}
+  E 9 after                406 min {'build': '40%', 'neither': '24%', 'test': '18%', 'slot wait': '17%'}
+  F 6 after                933 min {'build': '47%', 'neither': '24%', 'slot wait': '16%', 'test': '13%'}
+  G 7-9 after              229 min {'build': '65%', 'neither': '19%', 'test': '12%', 'slot wait': '4%'}
+whole-pool runs, 60 crates or more tested, green or red
+  A 12-20 15Z..21 15Z    n 5 median 52.9 of [26.3, 50.7, 52.9, 73.3, 88.4]
+  B 8 before             n 2 median 68.8 of [64.3, 73.4]
+  C 6/4 before           n 3 median 41.3 of [34.6, 41.3, 72.6]
+  D 8 after              n 4 median 34.5 of [19.5, 28.3, 40.6, 110.8]
+  E 9 after              n 1 median 58.9 of [58.9]
+
+[exited with code 0]
+
+== raw.py (8 v 8, load not allowed for)
+8 v 8 raw build check-tier -12% keys 73 [211, 427]
+8 v 8 raw build builder-checks +49% keys 24 [49, 92]
+
+== share.py 21 (the CPU seconds of two spinning processes on one core, 6 s, two runs each)
+level                  ratio 1.0, 1.0
+group only: 0 v 10     ratio 1.0, 1.0
+process only: 5 v 10   ratio 3.1, 3.0
+both, as T37           ratio 3.1, 3.0
+process 5 v 15         ratio 9.3, 9.3
+process 5 v 19         ratio 22.5, 21.9

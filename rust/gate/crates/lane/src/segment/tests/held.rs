@@ -1,10 +1,10 @@
 // A `stop` line marked open (`lane_log::OPEN_FIELD`) holds one change for the round arbiter and not the batch, whose rest runs
 // again. Read as the batch's end, it would make the line say `validation queue empty` while the batch ran on.
 
+use crate::asks::tests::repo;
 use serde_json::json;
 
 use super::{lines, local, segment, BATCH_AT};
-use l7r_gate_core::ci::fixtures::repo;
 
 #[test]
 fn a_stop_marked_open_reads_the_batch_gating_again_and_a_plain_stop_ends_it() {

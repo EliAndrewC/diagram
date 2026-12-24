@@ -64,9 +64,9 @@ fn the_log_is_read_as_holds_each_ended_by_its_release_or_the_next_handout() {
         row("10:00", "adopt", "/c/a", "451 T1"),
         row("10:00", "adopt", "/c/b/", "free"),
         row("10:10", "release", "/c/a", "451 T1"),
-        // a release of a tree nobody holds, a pre-warm's row, a row with no time and a line that is no record change nothing
+        // a release of a tree nobody holds, a pin's row, a row with no time and a line that is no record change nothing
         row("10:11", "release", "/c/b", "451 T7"),
-        row("10:12", "prewarm", "/c/a", "since abc, pid 1"),
+        row("10:12", "pin", "/c/a", "since abc"),
         format!(
             "{}\n",
             json!({"event": "take", "tree": "/c/a", "detail": "451 T8"})

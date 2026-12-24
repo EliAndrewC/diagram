@@ -39,6 +39,7 @@ money-candidates` reads every part.
 - `backfill/16-0447-to-0472.md`
 - `backfill/17-0447-to-0464.md`
 - `backfill/18-0458-to-0478.md`
+- `backfill/19-0495-to-0526.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
 - 0495-what-did-a-doctor-his-medicine-and-a-midwife-cost | * | feature 507: sums restated from a marked figure, a tariff's lesser items, a gift from a story and this project's arithmetic; the headline prices are marked
@@ -126,3 +127,13 @@ money-candidates` reads every part.
 - 0545-what-did-a-week-of-a-doctors-medicine-cost.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0557-what-did-ginseng-and-drugs-cost-by-weight-in-china | * | feature 518: prices of 1550, 1584, 1642 and later in the 1600s, outside every era or by the jin beside a marked one, the export trade's dollars of 1863, and this project's arithmetic
 - 0557-what-did-ginseng-and-drugs-cost-by-weight-in-china.notes | * | feature 518: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0527-what-did-a-meal-at-an-ordinary-restaurant-cost | * | feature 517: ranges and ceilings outside the eras on the list (Asakusa, Kanazawa, a novel's Nanjing), Kyoto and Osaka sums beside Edo's, or a wage and its arithmetic marked on its own page
+- 0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0535-what-did-a-cheap-set-meal-cost | * | feature 517: every other amount is outside every era or place on the list (Edo before 1818, the inland and coast roads, a pilgrim's Shikoku, Hirosaki, a novel's China, Beijing in 1861, Sichuan), an offer refused, or a wage marked on its own page
+- 0535-what-did-a-cheap-set-meal-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0536-what-did-a-meal-at-a-fine-restaurant-cost | * | feature 517: every other amount is a repeat of a marked one, a range, a conversion or a tale's sum, a coin of Beijing in 1889 to 1890, Lanzhou, Hangzhou, Chizhou or Shanghai outside the eras on the list, or tableware's worth
+- 0536-what-did-a-meal-at-a-fine-restaurant-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0537-what-did-a-party-with-entertainers-cost | * | feature 517: every other amount is a repeat of a marked one, a share or a reckoning made from it, an account of 1899 looking back with no year for the fee, or outside the eras on the list (Edo 1766, Kyoto 1768, Kotohira 1869)
+- 0537-what-did-a-party-with-entertainers-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0538-what-did-a-feast-with-entertainers-cost-in-china | * | feature 517: every other amount is a repeat of a marked one, a range, or outside the eras and places on the list (Beijing in 1842 and about 1890, Chengdu 1868, Shanghai, Chongqing, Xiamen), or a call or feast with no year
+- 0538-what-did-a-feast-with-entertainers-cost-in-china.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment

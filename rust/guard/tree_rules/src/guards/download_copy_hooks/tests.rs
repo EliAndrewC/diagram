@@ -20,6 +20,7 @@ fn bash(cmd: &str) -> Option<String> {
     hit(&event("Bash", &json!({"command": cmd})))
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
 #[test]
 fn a_write_of_the_copy_is_a_hit_and_a_read_is_not() {
     assert_eq!(
@@ -48,6 +49,7 @@ fn a_write_of_the_copy_is_a_hit_and_a_read_is_not() {
     );
 }
 
+// Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
 #[test]
 fn the_refusal_and_the_escape() {
     let run = |cmd: String| {

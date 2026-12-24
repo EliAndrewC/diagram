@@ -97,11 +97,19 @@
   "named_by": [
     ".claude/agents/verdict-apply.md",
     "Makefile",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/CLAUDE.md",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
+    "docs/process/audits/citation-trials/519-T55.md",
+    "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
+    "docs/records/review-ledger/2026-12-100.md",
     "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
@@ -144,7 +152,47 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "docs/settings/work-budget.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/018-T83-T105.md"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "specs/494-lane-builder-followups-5/archive/plan-done/004-T40-T40.md"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "specs/494-lane-builder-followups-5/archive/plan-done/030-T41-T41.md"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -168,6 +216,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "451 T58"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "451 T87"
     },
     {
@@ -184,11 +236,23 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "467 T10"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "467 T23"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "477 T307"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "494 T41"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -205,6 +269,22 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "519 T65"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T19"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T21"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T22"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T25"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -247,6 +327,38 @@
     {
       "file": "Makefile",
       "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.told_on_read"
     },
     {
       "file": "docs/process/conversion-sites.md",

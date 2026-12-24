@@ -1,0 +1,12 @@
+# at 52a9ab7b1e, 2026-12-24
+scripts/gates/l7r-gate.sh open-features --each-state <each specs/[0-9]* directory, 438>
+#   377 closed, 1 done - GM review pending, 36 in progress, 12 planned, 12 filed
+# the closed ones not named in scripts/gates/closed-before-375.txt (250 names): 127
+# of those, no report.md: 4 - 456-feature-size-friction, 457-builder-handoff-rate, 458-second-tier-threshold (Withdrawn
+#   2026-12-22), 466-efficiency-backlog-continued (Superseded by 467-474)
+scripts/gates/l7r-gate.sh close-check --push '2cf1bd312f^...2cf1bd312f'
+#   refused: 456, 457 and 458 have no report.md
+scripts/gates/l7r-gate.sh close-check --carries
+#   4 carries, all from 375 to 374; each key is in 374's measurements.json
+scripts/gates/l7r-gate.sh measure guard-log | grep -E "closing-owes|close-ok"
+#   closing-owes 230 (225 of them 2026-11-23 to 2026-11-27, 2 on 2026-12-01, 3 on 2026-12-07); close-ok 0

@@ -202,8 +202,16 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/history.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/history.md",
+    "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
@@ -533,6 +541,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/rounded.rs"
     },
     {
@@ -691,6 +703,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {

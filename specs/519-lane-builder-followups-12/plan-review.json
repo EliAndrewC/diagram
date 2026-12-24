@@ -138,6 +138,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T61 (519 T53's conversion found the coordinator's calls-per-wake notice under no process decision)": {
+   "sha256": "db97bcebe2a05af6dd04f60e553fa4fab63a30c840b15d47e2ef97841fb0b2a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "9be9548cb5e52c6232ec01c020f856027d3fd1bbf7638b67f5305037fb2abdc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T75 (a promotion lays a box in tasks.md that the other side holds archived; found by 519 T38)": {
+   "sha256": "d4a653d731b9f891c84afdaf4e66c29540439101c83db749af735c024457a4a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "660cffeae61a0bce7d6fcaacd4ebcbd0cde6ca651f9cfdb0e9661b35eb1023cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -929,6 +953,94 @@
      "why": "The done measure is the task's outcome; a claim that it cannot be done goes to the arbiter rather than being dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T61 (519 T53's conversion found the coordinator's calls-per-wake notice under no process decision)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-owner",
+     "summary": "The notice and its log line become two rules of TOOL_CALLS_BATCHED (wake_turns_noticed, wake_count_logged), not an ident of their own",
+     "class": "within",
+     "why": "The task line offers exactly these two owners, a rule of TOOL_CALLS_BATCHED or an ident of its own, and leaves the choice to the task; FR-001 has the task worked as its line and plan section say."
+    },
+    {
+     "id": "T61-citations",
+     "summary": "The guard, its Rust tests and its suite cite the rules in comments; BAR leaves the citation baseline; the audit names its owner; reasons come from the audit, 470 T60's line and RN-069",
+     "class": "within",
+     "why": "This is what naming the owner consists of, and the audit is the source the task line names; no part of the guard's own notice is left without an owner."
+    },
+    {
+     "id": "T61-no-behavior-change",
+     "summary": "No check, message or number changes; the bar of 4 stays, stated as a guess, with the 2026-12-24 count recorded in history.md",
+     "class": "within",
+     "why": "The task line asks for an owner to be named, not for the bar or the notice to be changed; the GM's request asks for neither."
+    },
+    {
+     "id": "T61-other-notice",
+     "summary": "The same guard's other notice (a message typed mid-turn, 477 T353) is not given an owner here: its tests are listed in untested_by_design with the reason, and a task for its owner goes to the session in the report, task-add having refused at the cap",
+     "class": "within",
+     "why": "The task line names only the calls-per-wake notice, so the other notice was never asked of this task; a missing citation is no wrong outcome, and the plan states the gap and hands it on rather than hiding it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T75 (a promotion lays a box in tasks.md that the other side holds archived; found by 519 T38)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "once_filed runs last on both exits of merged; of a doubling this merge made, the archive's copy stands and tasks.md's is left out; a rolled-over part's copy is treated the same way",
+     "class": "within",
+     "why": "The task line asks for exactly this in spec_files::merged; covering parts is the same cause and widens rather than narrows."
+    },
+    {
+     "id": "2a",
+     "summary": "The archive's copy stands whatever the box's mark or the lines under it",
+     "class": "within",
+     "why": "The line says the box a side holds in its archive is to be left out, with no condition on its mark or notes."
+    },
+    {
+     "id": "2b",
+     "summary": "The merge stops, naming path and box, where the two boxes' own lines differ past the mark, or a part's block differs from tasks.md's",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's rule is for the same box held twice. Differing text may be two tasks under one id, where leaving one out would delete a filed task; the stop is loud and still leaves no doubling on develop."
+    },
+    {
+     "id": "2c",
+     "summary": "The merge stops where the tasks.md copy has a `folded in:` note the archive's copy lacks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from 2b: the note records another task's work folded into this one, so dropping it silently would lose that record. The stop is named and lays no doubling, so the line's purpose holds."
+    },
+    {
+     "id": "3",
+     "summary": "An id a side already holds twice stands; spec-lint and introduced name it",
+     "class": "within",
+     "why": "The line is about a doubling the merge lays from two sides that each hold the box once; one already on a side is another fault, and is still reported."
+    },
+    {
+     "id": "4",
+     "summary": "Filing, lay, snapshot, and the pulls and takings of main get no change of their own",
+     "class": "within",
+     "why": "The line names merged as the place of the fix; the first three already refuse such a doubling and the pulls meet only what develop held."
+    },
+    {
+     "id": "5",
+     "summary": "Tests take the seen shape with the archive on either side, a part, each stop and the promotion flow; no run on the old code",
+     "class": "within",
+     "why": "The line asks for that shape as its test, and the plan holds it and more."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1096,6 +1208,154 @@
     "format": "/diagram/.git/l7r-close-out/519-T56-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/519-T56-triage3/reply.md",
     "ruled": "ask:SPEC_REVIEWED_BEFORE_BUILD-format-close",
+    "waived": []
+   }
+  },
+  "T53": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:47:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T53-TOOL_CALLS_BATCHED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T53-triage3/reply.md",
+    "ruled": "ask:TOOL_CALLS_BATCHED-format-close",
+    "waived": []
+   }
+  },
+  "T68": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:47:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T53-TOOL_CALLS_BATCHED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T53-triage3/reply.md",
+    "ruled": "ask:TOOL_CALLS_BATCHED-format-close",
+    "waived": []
+   }
+  },
+  "T54": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:49:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T54-UNCOMMITTED_WORK_NOT_DISCARDED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:49:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T54-UNCOMMITTED_WORK_NOT_DISCARDED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T55": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T05:48:25Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T55-GUARD_EDIT_STATES_REASON-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T72": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T05:48:25Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T55-GUARD_EDIT_STATES_REASON-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T87": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T05:57:20Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T87-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T87-triage1/reply.md"
+   }
+  },
+  "T75": {
+   "section_sha256": "b3b8f85d57ec866e40e2c99db3948e84419fc9a641ea6ff8df7b945d786b676a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "once_filed runs last on both exits of merged; of a doubling this merge made, the archive's copy stands and tasks.md's is left out; a rolled-over part's copy is treated the same way",
+     "class": "within",
+     "why": "The task line asks for exactly this in spec_files::merged; covering parts is the same cause and widens rather than narrows."
+    },
+    {
+     "id": "2a",
+     "summary": "The archive's copy stands whatever the box's mark or the lines under it",
+     "class": "within",
+     "why": "The line says the box a side holds in its archive is to be left out, with no condition on its mark or notes."
+    },
+    {
+     "id": "2b",
+     "summary": "The merge stops, naming path and box, where the two boxes' own lines differ past the mark, or a part's block differs from tasks.md's",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's rule is for the same box held twice. Differing text may be two tasks under one id, where leaving one out would delete a filed task; the stop is loud and still leaves no doubling on develop."
+    },
+    {
+     "id": "2c",
+     "summary": "The merge stops where the tasks.md copy has a `folded in:` note the archive's copy lacks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from 2b: the note records another task's work folded into this one, so dropping it silently would lose that record. The stop is named and lays no doubling, so the line's purpose holds."
+    },
+    {
+     "id": "3",
+     "summary": "An id a side already holds twice stands; spec-lint and introduced name it",
+     "class": "within",
+     "why": "The line is about a doubling the merge lays from two sides that each hold the box once; one already on a side is another fault, and is still reported."
+    },
+    {
+     "id": "4",
+     "summary": "Filing, lay, snapshot, and the pulls and takings of main get no change of their own",
+     "class": "within",
+     "why": "The line names merged as the place of the fix; the first three already refuse such a doubling and the pulls meet only what develop held."
+    },
+    {
+     "id": "5",
+     "summary": "Tests take the seen shape with the archive on either side, a part, each stop and the promotion flow; no run on the old code",
+     "class": "within",
+     "why": "The line asks for that shape as its test, and the plan holds it and more."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T88": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T06:38:48Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T88-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T86": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:06:08Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T86-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T86-triage3/reply.md"
+   }
+  },
+  "T85": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:14:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T85-AGENT_WAVE_THROUGH_WORKFLOW-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md",
+    "ruled": "ask:AGENT_WAVE_THROUGH_WORKFLOW-format-close",
     "waived": []
    }
   }

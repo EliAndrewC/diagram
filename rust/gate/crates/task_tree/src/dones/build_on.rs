@@ -163,7 +163,7 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
         .args(stacked)
         .args(["", sha])
         .current_dir(tree)
-        // the tree's own gate, as the pre-warm runs it: with an inherited `L7R_GATE_TREE` it would read another tree's scripts
+        // the tree's own gate: with an inherited `L7R_GATE_TREE` it would read another tree's scripts
         .env_remove("L7R_GATE_TREE");
     let applied = l7r_base::spawn::output(&mut door)
         .map_err(|e| format!("it did not start ({program}: {e})"));

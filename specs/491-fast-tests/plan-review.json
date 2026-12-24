@@ -450,6 +450,114 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)": {
+   "sha256": "5f5ea0930811d15f195e88ff4fe41d8fba7bd58d0fdc98d3dca03e5636eaf632",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "a59ac72e1dff6e694b232cd4eeb3d6d9ac971df3afe61408a9e4e315832da75d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "e54a8622e734e5d2401aeebff519e405d3372811624cadee6f73adb1cbe3e5e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 (the knobs' list and the switch record are parsed once for each text they hold)": {
+   "sha256": "72aa0e3d5f21db4625d99b904960a662c17f83e48825bc6d8e97ce59c2fb2d9d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "e35de69f204c6e80de25f096364204e7a84bf706a2bb2b604eabcc7f54a82975",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "ea4071fdf15ba5a64e337d0c3ff42cdea6e67d762222626f2e10e97b064caaaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the lane crate's segment, end, hold and lane)": {
+   "sha256": "fc1ff7990e697aa1b387b7cbf9a3c3c514cbbd5455b5f295386fed2247b133a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "113e91f81b4e06d9e57530cd2c25ffeaa82cfd47646cb845c0b991d70239b816",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "83378c49696c4d712658008edce282abd39c3a5669cc26201c5f2a2f1099716a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 repair r706 (snapshot check-3804 red in rust/gate/crates/lane_tier test, in `snapshot::tests::edges`)": {
+   "sha256": "5dd3b9c46f4872d39c8bbebb8681529a7b6c33c5b0ec8a966c92a605de5ce3c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (task_tree's builder_tree, first half: filed, occupied, overlapping, shed and their like)": {
+   "sha256": "1c1ce0a110506b1ac9e64850a0bff7ae4310b6a2f6aeca77c1fd90d1033eeba8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "4c65cecfc73224cf2a8b3f41493b1bb80f7f0d36f8a02fe3b741f563de0ad2be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2a8197e971485d2331a389c5b1a9ff8ba5bd31ed162a4aa0902725e35f8a0b9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (land_carry's eject_revert, take_main, keep and pull_archive)": {
+   "sha256": "51538028297200e8d52aa21cf39b48994f6738c6a8d5d6c2617760f45a3c8e02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "1eb92fe85ca1527cf03fefa65e2e20064ef1a7660554dc030b615dfcf92ab7e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "4c996c2eb4608528ff9c88abfa606ee8261efcf1ffb7e7f4c8b4ca71fce02d37",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T90 (the tests T34 kept on real `git` stand where the `e2e::` filter selects them)": {
+   "sha256": "d7756d9efd694b9fa5d1bb6ef13b454e7dba2e45d1225cfa6e4b432d7e19d5e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "017c678b460f8ebd8b787600bb75e4755a80756b3588a9641cd11f03c40abed8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3233,6 +3341,579 @@
      "why": "T63 is these three crates; the others have their own tasks."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)",
+    "### T29 Approach (checklist part A)",
+    "### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-1",
+     "summary": "The line's tests keep their names and assertions and stand on T36's described repository in place of real git",
+     "class": "within",
+     "why": "The GM asked for tests over 100 ms to be rewritten and made faster 'while still accomplishing the same thing'; keeping every assertion and removing the process starts is that, and FR-001 asks for unit tests that start no git. The approach covers all of the line's tests."
+    },
+    {
+     "id": "T29-2",
+     "summary": "The described repository learns the merge, revert, pick, walk, amend and unmerged-path forms; a question or merge it cannot answer panics",
+     "class": "within",
+     "why": "It is the means of FR-001. A panic makes a gap in the description visible instead of letting a test pass on a wrong answer."
+    },
+    {
+     "id": "T29-3",
+     "summary": "World's clone is described by default; tests of the other modules that ask something not described make a real one by name and stay on real git for T31",
+     "class": "within",
+     "why": "The task line is the first half of snapshot, by module; the rest is handed to a named task, not exempted from the GM's bars."
+    },
+    {
+     "id": "T29-4",
+     "summary": "No product code changes: the described answers are given at the l7r_base::spawn seam",
+     "class": "within",
+     "why": "FR-004 requires unchanged behavior, and the unit tests run without a git process, which is what FR-001 and the GM's speed request are for. Where the seam sits is design."
+    },
+    {
+     "id": "T29-5",
+     "summary": "told::tests::e2e compares the described clone with a real one over the new forms",
+     "class": "within",
+     "why": "It checks the stand-in against git and removes nothing that was asked."
+    },
+    {
+     "id": "T29-6",
+     "summary": "One real-git test is kept in snapshot::tests::e2e, a whole bisection with repair, revert and moved develop, and the same case also runs described",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module, each with its reason; this is one, its reason is given, and the decision is also checked fast."
+    },
+    {
+     "id": "T29-7",
+     "summary": "A test left over the GM's lower bar gets a row with its reason in kept-slow/T29.tsv",
+     "class": "within",
+     "why": "The GM said definitely over 100 ms and probably over 10 ms if doable, with special circumstances the exception. All the tests are still rewritten; the row names what remains over the bar and exempts no test in advance."
+    },
+    {
+     "id": "T29-8",
+     "summary": "No map of removed tests is written, because no test is removed",
+     "class": "within",
+     "why": "FR-004 and D4 ask for a map of removed tests only."
+    },
+    {
+     "id": "T29-9",
+     "summary": "Done is measured by timing the 61 tests before and after, in turn, with the load beside each",
+     "class": "within",
+     "why": "It is FR-006's serial-seconds measure. The section does not mention FR-006's tier test minutes and Phase split, but it does not waive them either; FR-006 still applies to the module's landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)",
+    "### T29 Approach (checklist part A)",
+    "### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-1",
+     "summary": "The line's tests keep their names and assertions and stand on the described repository (told) in place of real git",
+     "class": "within",
+     "why": "This is FR-001 and the GM's ask to rewrite tests over 100 ms; nothing checked is dropped."
+    },
+    {
+     "id": "T29-2",
+     "summary": "told learns merges, merge-tree, reverts, picks, walks and unmerged sides; an unanswered question or a merge sharing a line panics",
+     "class": "within",
+     "why": "Extends the description the spec asks for; a panic is loud, so a gap cannot pass as an answer."
+    },
+    {
+     "id": "T29-3",
+     "summary": "World makes its clone described by default; other modules' tests make a real one by name where something is not described",
+     "class": "within",
+     "why": "The means of FR-001; the other modules' tests keep what they check."
+    },
+    {
+     "id": "T29-4",
+     "summary": "One product change: moot.rs drops its copy of l7r_base::spawn::fed and calls the shared one",
+     "class": "within",
+     "why": "Needed so its git can be answered in a test (FR-001); behavior is stated unchanged, as FR-004 requires. The earlier text said no product code changes; the new text discloses the one that does."
+    },
+    {
+     "id": "T29-5",
+     "summary": "The test's stand-in arbiter-ask recipe reads the .git file in place of running git",
+     "class": "within",
+     "why": "Test-side only, and removes a git start from a unit test as FR-001 asks."
+    },
+    {
+     "id": "T29-6",
+     "summary": "told::tests::e2e compares a real and a described clone over the new forms",
+     "class": "within",
+     "why": "Shows the description answers as git does; adds a check and removes none."
+    },
+    {
+     "id": "T29-7",
+     "summary": "One kept real-git test, a whole bisection, with its reason; it also runs described",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five, each named with its reason."
+    },
+    {
+     "id": "T29-8",
+     "summary": "Each test left over the lower bar gets a row with its reason in kept-slow/T29.tsv",
+     "class": "within",
+     "why": "The GM asked for anything over 100 ms definitely and over 10 ms if doable; the task line asks that a kept one be named with its reason."
+    },
+    {
+     "id": "T29-9",
+     "summary": "No map of removed tests, because no test is removed",
+     "class": "within",
+     "why": "FR-004 and SC-002 owe a map only for removed tests."
+    },
+    {
+     "id": "T29-10",
+     "summary": "The crate's other tests, and what they ask of the description, are left to T31",
+     "class": "within",
+     "why": "The task line is the first half of the snapshot; the rest is assigned to a named task, not dropped."
+    },
+    {
+     "id": "T29-11",
+     "summary": "The tier's test minutes and their split by step (FR-006) for these modules are recorded by T82, before T73, not in this section",
+     "class": "within",
+     "why": "FR-006 asks for the measurement of each landing before and after; the after side exists only once the landing has run. The whole record is still owed, by a filed task with an order; serial seconds before and after stay in this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T88 (the knobs' list and the switch record are parsed once for each text they hold)",
+    "### T88 Approach (checklist part A)",
+    "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The compiled-in rows are parsed once a process; a tree with no list takes them as they stand",
+     "class": "within",
+     "why": "It is what the task line asks, and it removes repeated work from slow tests, which is the GM's request."
+    },
+    {
+     "id": "D2",
+     "summary": "The last text read of a tree's list is kept with its parsed rows, one a thread, keyed on the whole text",
+     "class": "within",
+     "why": "It removes the repeated parse with every value and refusal unchanged; one entry a thread is a design choice, not a limit on what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "The files are still read at every call, and no list is handed down through a step",
+     "class": "within",
+     "why": "The task line asks to see whether one step can read the list once; the plan answers with a reason (a knob set mid-process must be seen) and still removes the repeated parse, the cost that was measured."
+    },
+    {
+     "id": "D4",
+     "summary": "The switch record (switches.json) is kept the same way",
+     "class": "within",
+     "why": "The same cause in the same module, read by the same asking of a setting; it serves the request to make the tests faster."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane's log and the pool's, also parsed again within a step, are left to other work",
+     "class": "within",
+     "why": "The task is the knobs' parse. Nothing the GM said requires one task to take every repeated parse, the plan names the sites openly and closes off no later work, and a slower read there is not a wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is shown by the line's own test's instruction count before and after, by callgrind, not by seconds",
+     "class": "within",
+     "why": "FR-006's serial seconds and tier minutes are owed for a refactored module's landing; this is a shared-code speed fix. The plan says the tools' gain is not measured, so it claims no time saving it has not shown."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests: same text gives the same kept rows, changed text gives new rows, broken then mended is refused then read",
+     "class": "within",
+     "why": "They check that the kept rows are used and never stale; they narrow nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the lane crate's segment, end, hold and lane)",
+    "### T33 Approach (checklist part A)",
+    "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "A trait Asks in asks.rs holds the git and date questions; the segment, lane, waits and stuck readings take it, printed words and git's questions unchanged.",
+     "class": "within",
+     "why": "This is FR-001's description of the repository's state, and the task's 'git output and clock as values'."
+    },
+    {
+     "id": "2-holder-name",
+     "summary": "hold reads the tree's top by walking up to .git in place of git rev-parse; the name is the same for a checkout and a linked tree, pinned by a test.",
+     "class": "within",
+     "why": "The result is unchanged, as FR-004 asks, and a program start goes."
+    },
+    {
+     "id": "3a-plain-dir",
+     "summary": "A test that asks git nothing gets a plain directory with an empty .git.",
+     "class": "within",
+     "why": "Removes the cause of the slowness without dropping what the test checks."
+    },
+    {
+     "id": "3b-cli-tests-start-git",
+     "summary": "Tests that pass through cli get hand-written repository entries that real git accepts, so each still starts git to find the clone; they are not among the kept tests of item 4 and no count or reason is given.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 says a refactored module's unit tests run no git subprocess, SC-001 that all but the kept end-to-end tests pass with git absent from PATH, and the task line that git's output is taken as a value. These tests would fail with git absent. The section gives no reason it is impossible, and item 1's seam and item 2's walk both show the question can be answered without git. By the section's own figures a program start comes with about 25 ms of test time on the loaded host (85.6 s over 3,434 starts, an upper bound), so the GM's 10 ms mark is not shown to be met either. Clears if cli's clone question is given as a value or read without git in these tests, or if each such test is one of the at most five a module kept with its reason."
+    },
+    {
+     "id": "4-kept-real",
+     "summary": "At most five real tests a module, each with its reason in kept-slow/T33.tsv: the line and make lane readings, lane-end's carry, kept work and freed tree, the ended runner processes, the Makefile recipe, the status line script.",
+     "class": "within",
+     "why": "FR-003 and plan D4 allow up to five a module, named with a reason; the task line allows a kept one so named."
+    },
+    {
+     "id": "5-fold-and-map",
+     "summary": "Tests asking the same wiring twice are folded, each removed or folded test mapped to the one that checks its decision; sleeps become waits or go.",
+     "class": "within",
+     "why": "FR-004 asks for exactly this map."
+    },
+    {
+     "id": "6-fixtures-repo",
+     "summary": "The shared fixtures::repo, used by every gate crate, is not changed here; filed as T87, to land before T34.",
+     "class": "within",
+     "why": "It is outside T33's modules, and it is filed to land before the next task."
+    },
+    {
+     "id": "7-flow-left-out",
+     "summary": "The lane's flow tests are not part of this task's count or rewrite.",
+     "class": "within",
+     "why": "Plan D4 puts them in no module and the task line names segment, end, hold and lane."
+    }
+   ],
+   "tasks": [
+    "T33"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the lane crate's segment, end, hold and lane)",
+    "### T33 Approach (checklist part A)",
+    "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "A trait Asks holds every git and date question of the line and make lane; printed words and git's questions do not change",
+     "class": "within",
+     "why": "FR-001: decisions made on a description of the state; FR-004: behavior unchanged."
+    },
+    {
+     "id": "2-holder-name",
+     "summary": "hold finds the tree's top by walking up to .git instead of starting git; same name for a checkout and a linked tree",
+     "class": "within",
+     "why": "Same outcome with one program start less, pinned by a test on a checkout, a directory under it and a linked tree."
+    },
+    {
+     "id": "3a-plain-fixture",
+     "summary": "A test that asks git nothing gets a plain directory with an empty .git",
+     "class": "within",
+     "why": "Removes the git starts the request and FR-001 are about."
+    },
+    {
+     "id": "3b-cli-seam",
+     "summary": "cli's question of which clone a directory is in joins the seam; tests of a verb hand the clone in, and only item 4's kept tests start git",
+     "class": "within",
+     "why": "Answers round 1's finding: no unit test starts git through cli any more, as FR-001 and SC-001 ask."
+    },
+    {
+     "id": "4-kept-real",
+     "summary": "At most five real tests a module, by named kinds, each with its reason in kept-slow/T33.tsv",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module with a reason each; the GM accepts exceptions for special circumstances."
+    },
+    {
+     "id": "5-fold-and-map",
+     "summary": "Tests that ask the same wiring twice are folded, each removed or folded one mapped to the test that checks its decision; sleeps become waits on the thing itself",
+     "class": "within",
+     "why": "FR-004 and SC-002 ask for this map; D4 allows it in a tsv."
+    },
+    {
+     "id": "6-shared-fixture-filed",
+     "summary": "fixtures::repo still starts git for other crates; filed as T87, to land before T34",
+     "class": "within",
+     "why": "T33 covers the lane crate's four modules only; the shared cause is filed ahead of the next module, not dropped."
+    },
+    {
+     "id": "7-measures",
+     "summary": "Branch coverage read from the landing tier's coverage run; serial seconds and starts measured before and after; the tier's after-minutes read from the first runs that hold the work and named as owed in the report",
+     "class": "within",
+     "why": "FR-002 and FR-006 are both taken up; the tier's after figure can only be read from runs that hold the work, and it is stated as owed."
+    },
+    {
+     "id": "8-red-exit",
+     "summary": "On failure the failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The session does not excuse itself from the task on its own word."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 Approach (checklist part A)",
+    "### T29 repair r706 (snapshot check-3804 red in rust/gate/crates/lane_tier test, in `snapshot::tests::edges`)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-describe-forms",
+     "summary": "The described repository learns the filing's standing-tree worktree add, instead of the red tests going back to real git",
+     "class": "within",
+     "why": "Keeps the tests on a description of the repository, as FR-001 and the GM's 2026-12-21 bars ask."
+    },
+    {
+     "id": "D2-other-two-forms",
+     "summary": "Also describes checkout -q --detach --force and clean -ffdxq, which no described test has reached yet",
+     "class": "within",
+     "why": "Same cause in the same file, needed by the next test that files twice; adds nothing beyond the refactor and leaves nothing out."
+    },
+    {
+     "id": "D3-stood-comparison",
+     "summary": "told::tests::e2e gains stood, which compares each answer with real git's over the standing tree's life",
+     "class": "within",
+     "why": "A real-git check of the description of the kind FR-003 keeps; it removes and weakens no check."
+    },
+    {
+     "id": "D4-no-ignored-files",
+     "summary": "The description knows no ignored files, so its clean -ffdxq removes what clean -fdq does",
+     "class": "within",
+     "why": "By the section no described test has an ignore file, so no test gets a wrong answer: a stated limit of the test description, not a wrong outcome."
+    },
+    {
+     "id": "D5-refuse-unknown",
+     "summary": "A command the description lacks is still refused in words",
+     "class": "within",
+     "why": "Keeps a gap visible as a red test; behavior unchanged."
+    },
+    {
+     "id": "D6-nothing-else-changes",
+     "summary": "No assertion of the red tests changes and neither the tier nor a filing changes what it does",
+     "class": "within",
+     "why": "FR-004 asks that behavior be unchanged."
+    },
+    {
+     "id": "D7-red-exit",
+     "summary": "On red, a further missing form is added with its comparison; otherwise the failure is recorded, the task set down, and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Drops nothing on the session's own word."
+    },
+    {
+     "id": "D8-plan-delta-filed",
+     "summary": "The make plan-delta failure is not fixed here but filed as T91, to land before T25",
+     "class": "within",
+     "why": "A plan-tool fault outside this repair and outside what the request asks of these tests; filed with a landing order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (task_tree's builder_tree, first half: filed, occupied, overlapping, shed and their like)",
+    "### T34 Approach (checklist part A)",
+    "### T34 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "way",
+     "summary": "The 13 census modules move from real clones onto T36's described repository; the code under test does not change, read through the spawn seam",
+     "class": "within",
+     "why": "FR-001: decisions on a description, no git or make subprocess; the task line asks for files and git output as values. Every module the task names is taken."
+    },
+    {
+     "id": "description-gains",
+     "summary": "The description gains changes, names, removals, held index and land doors; checked against real git by a second e2e test, an undescribed question panics",
+     "class": "within",
+     "why": "Means to FR-001; the comparison with git keeps the described answers honest."
+    },
+    {
+     "id": "sleeps",
+     "summary": "Waits are described by the lock holder's acts in place of sleeps; the real flock stays under two tests",
+     "class": "within",
+     "why": "The task asks for the clock as a value; FR-001 bars git and make, not flock, and the lock's own behavior stays tested."
+    },
+    {
+     "id": "shed-fixture",
+     "summary": "shed's held trees and registry entries are written as a take leaves them, not made by whole takes",
+     "class": "within",
+     "why": "Those tests ask the drop, not the take; no checked decision is given up."
+    },
+    {
+     "id": "renamed-test",
+     "summary": "No test removed; one renamed, its unfiled HEAD a spec commit in place of a merge",
+     "class": "within",
+     "why": "FR-004: the changed test is named, and the merge's reaching the door is named against the kept real-git test that checks it."
+    },
+    {
+     "id": "kept-real-git",
+     "summary": "Five tests stay on real git (three in filed, one in held_filing, one in rehanded), each a row with its reason",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E (5) a module, each named with its reason; five in all is inside the cap even with builder_tree counted as one module."
+    },
+    {
+     "id": "10-to-99ms-left",
+     "summary": "18 tests stay at 10 to 99 ms by least run, each a row of T34.tsv with its reason, not split further",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 10 ms bar is conditional in his own words: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already rewritten off git; what is left is whole verbs asked in sequence on one world, and a split repeats the fixture and earlier asks, adding to the total time the request exists to cut. Each is named, and the shared repeated cost is filed as T89."
+    },
+    {
+     "id": "knob-list-T89",
+     "summary": "The knob list parsed at every read is found and not fixed here, filed as T89 to land before T73",
+     "class": "within",
+     "why": "Moved to its own landing in this feature with a stated order, not dropped; a speed cost, not a wrong outcome."
+    },
+    {
+     "id": "done-measure",
+     "summary": "Done is: all pass, none but the kept past 100 ms by least run, those past 10 ms rowed, old and new binaries run in turn, none starts git or make",
+     "class": "within",
+     "why": "The GM's two bars and FR-006's before and after. The block does not state SC-001's branch-coverage half, but does not waive it: FR-002 stands as written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T37 (land_carry's eject_revert, take_main, keep and pull_archive)",
+    "### T37 Approach (checklist part A)",
+    "### T37 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-in-memory-git",
+     "summary": "The tests keep their fixture's shape, but the fixture becomes a git repository held in values, answered through l7r_base::spawn::answering, instead of each module being recast to take a description as an argument.",
+     "class": "within",
+     "why": "The GM asked for fast tests and named no code shape. The task line asks for git output taken as values and FR-001 for unit tests that start no git subprocess; both are met, and the serial time falls from about 90 s to under 8 s, which is the thing asked for and not a lookalike."
+    },
+    {
+     "id": "2-held_git-crate",
+     "summary": "The in-memory git moves whole out of l7r_base's testkit into a test-only crate, l7r_base's testkit keeping every name.",
+     "class": "within",
+     "why": "A means of reaching it from a gate crate; nothing asked for is reduced and no guard test changes."
+    },
+    {
+     "id": "3-fidelity-to-git",
+     "summary": "The in-memory git is held to real git by two compared command scripts; an unknown command stops the test; a tree's own id, a changed move's score and a directory rename carried to new files are not modeled.",
+     "class": "within",
+     "why": "The unmodeled cases are declared in the code or stopped by an assertion, so no test passes on a wrong answer unseen. A difference from git that no test relies on is not a defect."
+    },
+    {
+     "id": "4-kept-hook-tests",
+     "summary": "Four tests stay on real git, over 100 ms: eject_revert 1, pull_archive 1 and two of take_main's, because a hook of the clone's must run.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'definitely fixing anything over 100ms'. A git hook is a process git itself starts, so a repository in values cannot run it and the test's subject would be lost. The GM allowed that not every test will be that quick, and FR-003 grants up to five a module, each with its reason."
+    },
+    {
+     "id": "5-kept-refs-json-test",
+     "summary": "take_main's third kept test stays on real git because process_idents starts git grep by a bare Command, outside the seam.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the hook tests, since its reason is weaker: it is not impossible to fix, only outside the seam. It stands on the allowance and not on that difficulty: FR-003 grants a module up to five named end-to-end tests, take_main uses three, and the GM's own words are that not every test need be made fast and that most of the benefit for part of the work is the aim. One test of 119 does not defeat that purpose."
+    },
+    {
+     "id": "6-between-the-bars",
+     "summary": "44 tests stay between 10 and 100 ms, each with a row and reason in kept-slow/T37.tsv; what remains in them is the files a fixture writes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words make this bar conditional: 'probably anything over 10ms if that seems doable'. The task line carries it as 'where the fix is mechanical, a kept one named with its reason', which the section does for every one; 115 fell to 49, the five real-git tests included."
+    },
+    {
+     "id": "7-no-product-change",
+     "summary": "No product code is changed.",
+     "class": "within",
+     "why": "FR-004 asks that the module's behavior be unchanged and the GM asked for faster tests, not for product changes. Its one cost, the refs.json test, is ruled on as decision 5."
+    },
+    {
+     "id": "8-no-test-removed",
+     "summary": "No test is removed; the kept ones move into e2e modules with names and assertions kept, so no map of removed tests is owed.",
+     "class": "within",
+     "why": "FR-004 asks a map only of removed tests, and D4 asks for the e2e module. Assertions and product code both unchanged, no decision loses its check."
+    },
+    {
+     "id": "9-carry-to-T40",
+     "summary": "land_carry's carry tests, on the same fixture, are left to T40.",
+     "class": "within",
+     "why": "They are another task's by the census's division and T37's line does not name them; nothing is dropped."
+    },
+    {
+     "id": "10-two-gits-T92",
+     "summary": "task_tree's told and held_git stay two in-memory gits; merging them is filed as T92, landing before T73.",
+     "class": "within",
+     "why": "Duplication and not a wrong outcome, so no defect is left, and it is filed with an order. The GM did not ask for one helper."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T90 (the tests T34 kept on real `git` stand where the `e2e::` filter selects them)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "the-move",
+     "summary": "The five tests T34 kept on real git move, bodies unchanged, into filed/e2e.rs, held_filing/e2e.rs and rehanded/e2e.rs, giving paths tests::<file>::e2e:: rather than D4's literal tests::e2e::",
+     "class": "within",
+     "why": "D4 puts kept tests in an e2e module so that the filter e2e:: selects them; a per-file e2e module meets that purpose and is what the task line names. No test is dropped, weakened or run somewhere else, so FR-003's 'run where its tests run today' holds."
+    },
+    {
+     "id": "helpers",
+     "summary": "A helper only a moved test uses moves with it; a shared one stays in the parent",
+     "class": "within",
+     "why": "Code placement only; nothing asked for is reduced."
+    },
+    {
+     "id": "opening-comment",
+     "summary": "The reason no description stands in is given in each file's opening comment, for its tests",
+     "class": "within",
+     "why": "D4 asks that each kept test have a comment naming why. Two files hold one test each, and the third's comment is to say it for its three tests; the comment's place is a detail so long as it covers each of them."
+    },
+    {
+     "id": "cap",
+     "summary": "KEPT_E2E is said not to be reached by any module here (3, 1 and 1 tests by file)",
+     "class": "within",
+     "why": "T34 decided how many tests are kept; this move adds none, so it changes nothing against FR-003's cap. Taken as one module, the five moved tests are at the cap of 5, not over it. Whether builder_tree keeps others is not in the bundle and was not checked."
+    },
+    {
+     "id": "rows",
+     "summary": "T34.tsv rows take the new paths, their figures unchanged",
+     "class": "within",
+     "why": "The task line asks for the rename, and unchanged bodies leave the recorded timings applicable."
+    },
+    {
+     "id": "process-ident",
+     "summary": "BUILDER_TREES_FROM_POOL's untested_by_design list takes the new directories with their parents' reasons",
+     "class": "within",
+     "why": "The list follows files that moved; no rule changes and no newly untested behavior is excused."
+    },
+    {
+     "id": "other-sites",
+     "summary": "No other kept real-git test stands outside an e2e module, so the task covers these five alone",
+     "class": "within",
+     "why": "The task line names exactly these five; the wider search is extra, and is recorded with its date and method. Its result was not re-run, the bundle being the whole reading."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3821,6 +4502,358 @@
      "summary": "Other crates whose tests make real repositories are left to the census's other tasks",
      "class": "within",
      "why": "T63 is these three crates; the others have their own tasks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "ab8d96b7f043e32f42f327b463e91cb595a4de01c39ce4933c8ad36367628721",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-describe-forms",
+     "summary": "The described repository learns the filing's standing-tree worktree add, instead of the red tests going back to real git",
+     "class": "within",
+     "why": "Keeps the tests on a description of the repository, as FR-001 and the GM's 2026-12-21 bars ask."
+    },
+    {
+     "id": "D2-other-two-forms",
+     "summary": "Also describes checkout -q --detach --force and clean -ffdxq, which no described test has reached yet",
+     "class": "within",
+     "why": "Same cause in the same file, needed by the next test that files twice; adds nothing beyond the refactor and leaves nothing out."
+    },
+    {
+     "id": "D3-stood-comparison",
+     "summary": "told::tests::e2e gains stood, which compares each answer with real git's over the standing tree's life",
+     "class": "within",
+     "why": "A real-git check of the description of the kind FR-003 keeps; it removes and weakens no check."
+    },
+    {
+     "id": "D4-no-ignored-files",
+     "summary": "The description knows no ignored files, so its clean -ffdxq removes what clean -fdq does",
+     "class": "within",
+     "why": "By the section no described test has an ignore file, so no test gets a wrong answer: a stated limit of the test description, not a wrong outcome."
+    },
+    {
+     "id": "D5-refuse-unknown",
+     "summary": "A command the description lacks is still refused in words",
+     "class": "within",
+     "why": "Keeps a gap visible as a red test; behavior unchanged."
+    },
+    {
+     "id": "D6-nothing-else-changes",
+     "summary": "No assertion of the red tests changes and neither the tier nor a filing changes what it does",
+     "class": "within",
+     "why": "FR-004 asks that behavior be unchanged."
+    },
+    {
+     "id": "D7-red-exit",
+     "summary": "On red, a further missing form is added with its comparison; otherwise the failure is recorded, the task set down, and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Drops nothing on the session's own word."
+    },
+    {
+     "id": "D8-plan-delta-filed",
+     "summary": "The make plan-delta failure is not fixed here but filed as T91, to land before T25",
+     "class": "within",
+     "why": "A plan-tool fault outside this repair and outside what the request asks of these tests; filed with a landing order, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T88": {
+   "section_sha256": "1b7d7a9953612d5b238c52e3a3d4592cf660e02fcb12fcf5d3fe02b95e4b5b81",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The compiled-in rows are parsed once a process; a tree with no list takes them as they stand",
+     "class": "within",
+     "why": "It is what the task line asks, and it removes repeated work from slow tests, which is the GM's request."
+    },
+    {
+     "id": "D2",
+     "summary": "The last text read of a tree's list is kept with its parsed rows, one a thread, keyed on the whole text",
+     "class": "within",
+     "why": "It removes the repeated parse with every value and refusal unchanged; one entry a thread is a design choice, not a limit on what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "The files are still read at every call, and no list is handed down through a step",
+     "class": "within",
+     "why": "The task line asks to see whether one step can read the list once; the plan answers with a reason (a knob set mid-process must be seen) and still removes the repeated parse, the cost that was measured."
+    },
+    {
+     "id": "D4",
+     "summary": "The switch record (switches.json) is kept the same way",
+     "class": "within",
+     "why": "The same cause in the same module, read by the same asking of a setting; it serves the request to make the tests faster."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane's log and the pool's, also parsed again within a step, are left to other work",
+     "class": "within",
+     "why": "The task is the knobs' parse. Nothing the GM said requires one task to take every repeated parse, the plan names the sites openly and closes off no later work, and a slower read there is not a wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is shown by the line's own test's instruction count before and after, by callgrind, not by seconds",
+     "class": "within",
+     "why": "FR-006's serial seconds and tier minutes are owed for a refactored module's landing; this is a shared-code speed fix. The plan says the tools' gain is not measured, so it claims no time saving it has not shown."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests: same text gives the same kept rows, changed text gives new rows, broken then mended is refused then read",
+     "class": "within",
+     "why": "They check that the kept rows are used and never stale; they narrow nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "55e164f69a2a671ac5885341e385ced7902d2275095d30640f9f1b2c352a135e",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "A trait Asks holds every git and date question of the line and make lane; printed words and git's questions do not change",
+     "class": "within",
+     "why": "FR-001: decisions made on a description of the state; FR-004: behavior unchanged."
+    },
+    {
+     "id": "2-holder-name",
+     "summary": "hold finds the tree's top by walking up to .git instead of starting git; same name for a checkout and a linked tree",
+     "class": "within",
+     "why": "Same outcome with one program start less, pinned by a test on a checkout, a directory under it and a linked tree."
+    },
+    {
+     "id": "3a-plain-fixture",
+     "summary": "A test that asks git nothing gets a plain directory with an empty .git",
+     "class": "within",
+     "why": "Removes the git starts the request and FR-001 are about."
+    },
+    {
+     "id": "3b-cli-seam",
+     "summary": "cli's question of which clone a directory is in joins the seam; tests of a verb hand the clone in, and only item 4's kept tests start git",
+     "class": "within",
+     "why": "Answers round 1's finding: no unit test starts git through cli any more, as FR-001 and SC-001 ask."
+    },
+    {
+     "id": "4-kept-real",
+     "summary": "At most five real tests a module, by named kinds, each with its reason in kept-slow/T33.tsv",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module with a reason each; the GM accepts exceptions for special circumstances."
+    },
+    {
+     "id": "5-fold-and-map",
+     "summary": "Tests that ask the same wiring twice are folded, each removed or folded one mapped to the test that checks its decision; sleeps become waits on the thing itself",
+     "class": "within",
+     "why": "FR-004 and SC-002 ask for this map; D4 allows it in a tsv."
+    },
+    {
+     "id": "6-shared-fixture-filed",
+     "summary": "fixtures::repo still starts git for other crates; filed as T87, to land before T34",
+     "class": "within",
+     "why": "T33 covers the lane crate's four modules only; the shared cause is filed ahead of the next module, not dropped."
+    },
+    {
+     "id": "7-measures",
+     "summary": "Branch coverage read from the landing tier's coverage run; serial seconds and starts measured before and after; the tier's after-minutes read from the first runs that hold the work and named as owed in the report",
+     "class": "within",
+     "why": "FR-002 and FR-006 are both taken up; the tier's after figure can only be read from runs that hold the work, and it is stated as owed."
+    },
+    {
+     "id": "8-red-exit",
+     "summary": "On failure the failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The session does not excuse itself from the task on its own word."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T34": {
+   "section_sha256": "749d0a6e7355827cc11e519814240936d96975f9c281acc680fd5cc229d72925",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "way",
+     "summary": "The 13 census modules move from real clones onto T36's described repository; the code under test does not change, read through the spawn seam",
+     "class": "within",
+     "why": "FR-001: decisions on a description, no git or make subprocess; the task line asks for files and git output as values. Every module the task names is taken."
+    },
+    {
+     "id": "description-gains",
+     "summary": "The description gains changes, names, removals, held index and land doors; checked against real git by a second e2e test, an undescribed question panics",
+     "class": "within",
+     "why": "Means to FR-001; the comparison with git keeps the described answers honest."
+    },
+    {
+     "id": "sleeps",
+     "summary": "Waits are described by the lock holder's acts in place of sleeps; the real flock stays under two tests",
+     "class": "within",
+     "why": "The task asks for the clock as a value; FR-001 bars git and make, not flock, and the lock's own behavior stays tested."
+    },
+    {
+     "id": "shed-fixture",
+     "summary": "shed's held trees and registry entries are written as a take leaves them, not made by whole takes",
+     "class": "within",
+     "why": "Those tests ask the drop, not the take; no checked decision is given up."
+    },
+    {
+     "id": "renamed-test",
+     "summary": "No test removed; one renamed, its unfiled HEAD a spec commit in place of a merge",
+     "class": "within",
+     "why": "FR-004: the changed test is named, and the merge's reaching the door is named against the kept real-git test that checks it."
+    },
+    {
+     "id": "kept-real-git",
+     "summary": "Five tests stay on real git (three in filed, one in held_filing, one in rehanded), each a row with its reason",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E (5) a module, each named with its reason; five in all is inside the cap even with builder_tree counted as one module."
+    },
+    {
+     "id": "10-to-99ms-left",
+     "summary": "18 tests stay at 10 to 99 ms by least run, each a row of T34.tsv with its reason, not split further",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 10 ms bar is conditional in his own words: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. These were already rewritten off git; what is left is whole verbs asked in sequence on one world, and a split repeats the fixture and earlier asks, adding to the total time the request exists to cut. Each is named, and the shared repeated cost is filed as T89."
+    },
+    {
+     "id": "knob-list-T89",
+     "summary": "The knob list parsed at every read is found and not fixed here, filed as T89 to land before T73",
+     "class": "within",
+     "why": "Moved to its own landing in this feature with a stated order, not dropped; a speed cost, not a wrong outcome."
+    },
+    {
+     "id": "done-measure",
+     "summary": "Done is: all pass, none but the kept past 100 ms by least run, those past 10 ms rowed, old and new binaries run in turn, none starts git or make",
+     "class": "within",
+     "why": "The GM's two bars and FR-006's before and after. The block does not state SC-001's branch-coverage half, but does not waive it: FR-002 stands as written."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "36eb7842d18fb3a1dba920dee74af0d9948c056d4244d916566f30aa7af4043f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-in-memory-git",
+     "summary": "The tests keep their fixture's shape, but the fixture becomes a git repository held in values, answered through l7r_base::spawn::answering, instead of each module being recast to take a description as an argument.",
+     "class": "within",
+     "why": "The GM asked for fast tests and named no code shape. The task line asks for git output taken as values and FR-001 for unit tests that start no git subprocess; both are met, and the serial time falls from about 90 s to under 8 s, which is the thing asked for and not a lookalike."
+    },
+    {
+     "id": "2-held_git-crate",
+     "summary": "The in-memory git moves whole out of l7r_base's testkit into a test-only crate, l7r_base's testkit keeping every name.",
+     "class": "within",
+     "why": "A means of reaching it from a gate crate; nothing asked for is reduced and no guard test changes."
+    },
+    {
+     "id": "3-fidelity-to-git",
+     "summary": "The in-memory git is held to real git by two compared command scripts; an unknown command stops the test; a tree's own id, a changed move's score and a directory rename carried to new files are not modeled.",
+     "class": "within",
+     "why": "The unmodeled cases are declared in the code or stopped by an assertion, so no test passes on a wrong answer unseen. A difference from git that no test relies on is not a defect."
+    },
+    {
+     "id": "4-kept-hook-tests",
+     "summary": "Four tests stay on real git, over 100 ms: eject_revert 1, pull_archive 1 and two of take_main's, because a hook of the clone's must run.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 'definitely fixing anything over 100ms'. A git hook is a process git itself starts, so a repository in values cannot run it and the test's subject would be lost. The GM allowed that not every test will be that quick, and FR-003 grants up to five a module, each with its reason."
+    },
+    {
+     "id": "5-kept-refs-json-test",
+     "summary": "take_main's third kept test stays on real git because process_idents starts git grep by a bare Command, outside the seam.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the hook tests, since its reason is weaker: it is not impossible to fix, only outside the seam. It stands on the allowance and not on that difficulty: FR-003 grants a module up to five named end-to-end tests, take_main uses three, and the GM's own words are that not every test need be made fast and that most of the benefit for part of the work is the aim. One test of 119 does not defeat that purpose."
+    },
+    {
+     "id": "6-between-the-bars",
+     "summary": "44 tests stay between 10 and 100 ms, each with a row and reason in kept-slow/T37.tsv; what remains in them is the files a fixture writes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words make this bar conditional: 'probably anything over 10ms if that seems doable'. The task line carries it as 'where the fix is mechanical, a kept one named with its reason', which the section does for every one; 115 fell to 49, the five real-git tests included."
+    },
+    {
+     "id": "7-no-product-change",
+     "summary": "No product code is changed.",
+     "class": "within",
+     "why": "FR-004 asks that the module's behavior be unchanged and the GM asked for faster tests, not for product changes. Its one cost, the refs.json test, is ruled on as decision 5."
+    },
+    {
+     "id": "8-no-test-removed",
+     "summary": "No test is removed; the kept ones move into e2e modules with names and assertions kept, so no map of removed tests is owed.",
+     "class": "within",
+     "why": "FR-004 asks a map only of removed tests, and D4 asks for the e2e module. Assertions and product code both unchanged, no decision loses its check."
+    },
+    {
+     "id": "9-carry-to-T40",
+     "summary": "land_carry's carry tests, on the same fixture, are left to T40.",
+     "class": "within",
+     "why": "They are another task's by the census's division and T37's line does not name them; nothing is dropped."
+    },
+    {
+     "id": "10-two-gits-T92",
+     "summary": "task_tree's told and held_git stay two in-memory gits; merging them is filed as T92, landing before T73.",
+     "class": "within",
+     "why": "Duplication and not a wrong outcome, so no defect is left, and it is filed with an order. The GM did not ask for one helper."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T90": {
+   "section_sha256": "6d89f69f352914bd847fde7d712fa35d1c8d249cc836d4a0bc3e8850f94b6f78",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "the-move",
+     "summary": "The five tests T34 kept on real git move, bodies unchanged, into filed/e2e.rs, held_filing/e2e.rs and rehanded/e2e.rs, giving paths tests::<file>::e2e:: rather than D4's literal tests::e2e::",
+     "class": "within",
+     "why": "D4 puts kept tests in an e2e module so that the filter e2e:: selects them; a per-file e2e module meets that purpose and is what the task line names. No test is dropped, weakened or run somewhere else, so FR-003's 'run where its tests run today' holds."
+    },
+    {
+     "id": "helpers",
+     "summary": "A helper only a moved test uses moves with it; a shared one stays in the parent",
+     "class": "within",
+     "why": "Code placement only; nothing asked for is reduced."
+    },
+    {
+     "id": "opening-comment",
+     "summary": "The reason no description stands in is given in each file's opening comment, for its tests",
+     "class": "within",
+     "why": "D4 asks that each kept test have a comment naming why. Two files hold one test each, and the third's comment is to say it for its three tests; the comment's place is a detail so long as it covers each of them."
+    },
+    {
+     "id": "cap",
+     "summary": "KEPT_E2E is said not to be reached by any module here (3, 1 and 1 tests by file)",
+     "class": "within",
+     "why": "T34 decided how many tests are kept; this move adds none, so it changes nothing against FR-003's cap. Taken as one module, the five moved tests are at the cap of 5, not over it. Whether builder_tree keeps others is not in the bundle and was not checked."
+    },
+    {
+     "id": "rows",
+     "summary": "T34.tsv rows take the new paths, their figures unchanged",
+     "class": "within",
+     "why": "The task line asks for the rename, and unchanged bodies leave the recorded timings applicable."
+    },
+    {
+     "id": "process-ident",
+     "summary": "BUILDER_TREES_FROM_POOL's untested_by_design list takes the new directories with their parents' reasons",
+     "class": "within",
+     "why": "The list follows files that moved; no rule changes and no newly untested behavior is excused."
+    },
+    {
+     "id": "other-sites",
+     "summary": "No other kept real-git test stands outside an e2e module, so the task covers these five alone",
+     "class": "within",
+     "why": "The task line names exactly these five; the wider search is extra, and is recorded with its date and method. Its result was not re-run, the bundle being the whole reading."
     }
    ],
    "verdict": "CLEAR"

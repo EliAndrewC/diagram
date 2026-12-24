@@ -27,10 +27,7 @@ fn signed(pid: u32) -> String {
 #[test]
 fn a_signature_names_its_pid_and_a_tree_is_live_while_a_compiler_runs_in_it() {
     assert_eq!(signer(&signed(4321)), Some(4321));
-    assert_eq!(
-        signer("b2 (pid 77, pre-warm): cargo test --no-run\n"),
-        Some(77)
-    );
+    assert_eq!(signer("b2 (pid 77): cargo test --no-run\n"), Some(77));
     assert_eq!(signer("one\n"), None);
     assert_eq!(signer("x (pid none)"), None);
     let dir = scratch("hung-tree");

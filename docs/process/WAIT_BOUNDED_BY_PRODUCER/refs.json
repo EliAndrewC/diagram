@@ -87,6 +87,10 @@
     }
   ],
   "named_by": [
+    "docs/process/FINISHED_RUN_REPORTED/CLAUDE.md",
+    "docs/process/FINISHED_RUN_REPORTED/history.md",
+    "docs/process/FINISHED_RUN_REPORTED/ident.json",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
@@ -519,6 +523,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"

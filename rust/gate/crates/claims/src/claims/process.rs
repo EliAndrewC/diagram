@@ -32,6 +32,7 @@ mod bundles;
 pub mod cite;
 pub mod each;
 mod found;
+pub mod merge;
 mod owed;
 
 // Where the idents' directories live, and the process claims' records beside them.
@@ -105,19 +106,23 @@ impl World {
         if let Some(b) = blocks.and_then(Value::as_object) {
             self.store.extend(b.clone());
         }
-        let named: std::collections::HashSet<&str> = self
-            .index
-            .values()
-            .filter_map(|r| r.get("pages").and_then(Value::as_object))
-            .flat_map(|p| p.values())
-            .filter_map(|i| i["blocks"].as_array())
-            .flatten()
-            .filter_map(Value::as_str)
-            .collect();
+        let named = cited(&self.index);
         self.store.retain(|d, _| named.contains(d.as_str()));
         save_index(&root.join(INDEX), &self.index)?;
         save_store(&root.join(BLOCKS), &self.store)
     }
+}
+
+// The digests of the decision blocks that `index`'s rows cite: the ones the blocks file keeps.
+fn cited(index: &Index) -> std::collections::HashSet<&str> {
+    index
+        .values()
+        .filter_map(|r| r.get("pages").and_then(Value::as_object))
+        .flat_map(|p| p.values())
+        .filter_map(|i| i["blocks"].as_array())
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect()
 }
 
 fn out_dir(root: &Path, p: &Parsed, name: &str) -> PathBuf {

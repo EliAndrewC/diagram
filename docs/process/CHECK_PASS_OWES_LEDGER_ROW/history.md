@@ -135,3 +135,15 @@
 - **Taken**: `push_refuses`, `own_tasks_only`, `return_logged` and `row_answers_pass` stand as decided, the code's faults filed as
   502 T71, 502 T72, 502 T73 and 511 T07.
 - **Reopens**: one of the five is answered by a ruling and not by code.
+
+## 2026-12-23: the session's passes are asked at its filing (502 T71)
+
+- **Weighed**: where the session's own passes are refused, now that every push is the lane's: 111 passes tied to no open task, dated
+  2026-12-12 to 2026-12-21, had no row and no stop named them, beside 44 of 2026-12-22 and 190 of the day itself. And whether a push
+  goes on leaving another open task's pass.
+- **Taken**: `push_refuses`, the session's `make file-staged MSG=` refused on a pass older than a day (`FILING_WAIT_DAYS`, a GUESS), and
+  a push that is not the lane's on every pass, as 371 FR-004 has it; `row_from_reply`, `BEFORE=`, a write of every session's old passes;
+  `staging_row_counts`, a filing taking `staging`'s rows too. `own_tasks_only` stands: the lane's push asks for its own tasks' alone.
+- **Rejected**: every pass at the filing, the day's own too, since most are of sessions still running, which write their rows at their end.
+- **Rejected**: `COMMITTED=1` asked as well, a tool's own filing that the refusal would stop with nobody there to write the row.
+- **Reopens**: `LEDGER_ROWS_OK` used at a filing more than 2 times over the span of the last 100 landed tasks (2%, a GUESS).

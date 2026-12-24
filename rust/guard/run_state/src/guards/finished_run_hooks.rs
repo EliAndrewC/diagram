@@ -128,6 +128,8 @@ pub(crate) fn human(secs: i64) -> String {
 }
 
 // One line about the newest finished run the session has not been told about, or nothing.
+// PROCESS: FINISHED_RUN_REPORTED.told_once
+// PROCESS: FINISHED_RUN_REPORTED.own_tree_run
 pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
     // the tree's own last run is the one its gate named in its git dir (`last-run-record`, written by `l7r-gate log run`). The
     // store of run records is shared by the clone's trees, so its newest is another tree's run as often as not, and a tree that
@@ -203,6 +205,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         log::fire("finished-run", kind, detail, rule, &event.input, session);
     };
     let mut lines = Vec::new();
+    // PROCESS: FINISHED_RUN_REPORTED.told_once
+    // PROCESS: FINISHED_RUN_REPORTED.report_only
     if let Some(out) = report(&clone, true, c.now) {
         lines.push(out.clone());
         if stop {

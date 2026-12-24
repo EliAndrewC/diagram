@@ -4,6 +4,7 @@ Load this file when: you write or review Rust under `rust/` - an exception to a 
 test of an outside service, a constant, or a list that repeats what the code already says.
 
 <!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
+<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->
 Gathered here by feature 496 T09. What a check already
 refuses is named, not restated: the lint and the format (`scripts/gates/static-run.sh`), 100% coverage (`COVERAGE_FLOOR_FULL`), the file
 length (`FILE_LINE_CAP`). What each Python check became is [`rust-tooling.md`](rust-tooling.md). Where a rule below has no check, it
@@ -57,6 +58,7 @@ Tests are written with the code and both run together; the one case that runs a 
 
 (The GM's direction, 2026-08-16.)
 
+<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->
 - **When a file's bulk is a list whose rows repeat what the code declares elsewhere, derive the list; do not split the file.**
   Repeated information does not shrink by being divided.
 - **The line is information, judged fact by fact, not file by file.** A list that states real decisions - an order of execution, a

@@ -7,7 +7,8 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::cli;
-use l7r_gate_land_base::testkit::{repo, TASKS};
+use crate::held::{asked, repo};
+use l7r_gate_land_base::testkit::TASKS;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
@@ -201,11 +202,7 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
         &[(TASKS_MD, &line("T8")), ("rust/lib.rs", "fn tip() {}\n")],
         "staging's tip",
     );
-    let stopped = std::process::Command::new("git")
-        .args(["cherry-pick", "-n", &change])
-        .current_dir(&root)
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["cherry-pick", "-n", &change]);
     assert!(!stopped.status.success());
     assert_eq!(unmerged(&root), format!("rust/lib.rs\n{TASKS_MD}"));
     // the tasks.md is resolved by its rule and staged, the code is left unmerged and named, and the tree stays at the tip
@@ -263,11 +260,7 @@ fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
         ],
         "staging's tip",
     );
-    let stopped = std::process::Command::new("git")
-        .args(["cherry-pick", "-n", &change])
-        .current_dir(&root)
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["cherry-pick", "-n", &change]);
     assert!(!stopped.status.success());
     assert_eq!(unmerged(&root), format!("rust/lib.rs\n{index}"));
     let r = cli(&root, "resolve", &change);
@@ -307,11 +300,7 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     let base = commit("HEAD", "0", "the base");
     let change = commit(&base, "1", "the ejected change");
     commit(&base, "2", "staging's tip");
-    let stopped = std::process::Command::new("git")
-        .args(["cherry-pick", "-n", &change])
-        .current_dir(&root)
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["cherry-pick", "-n", &change]);
     assert!(!stopped.status.success());
     let all = "Makefile\ndocs/generated/make-targets.html\nspecs/451-x/plan-review.json\nspecs/451-x/plan.md";
     assert_eq!(unmerged(&root), all);
@@ -351,11 +340,7 @@ fn an_ident_s_refs_are_set_aside_with_its_own_file() {
     let base = commit(&laid, "0", "the base");
     let change = commit(&base, "1", "the ejected change");
     commit(&base, "2", "staging's tip");
-    let stopped = std::process::Command::new("git")
-        .args(["cherry-pick", "-n", &change])
-        .current_dir(&root)
-        .output()
-        .unwrap();
+    let stopped = asked(&root, &["cherry-pick", "-n", &change]);
     assert!(!stopped.status.success());
     let all = "docs/process/NEW_RULE/ident.json\ndocs/process/NEW_RULE/refs.json";
     assert_eq!(unmerged(&root), all);

@@ -5,9 +5,10 @@
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::segment;
+use crate::asks::tests::{repo, Told};
 use crate::lane::tests::ask;
 use crate::segment::kept;
 
@@ -29,7 +30,7 @@ fn keep(root: &Path, text: &str, age: Duration) {
         .unwrap();
 }
 
-// A stand-in for this binary: its refresh writes `line` as the kept line and leaves a mark it ran.
+// A stand-in for this binary: its refresh writes `line` as the kept line and adds a line to a mark, one a run.
 fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     let exe = dir.join("l7r-gate");
     let kept = kept_file(root);
@@ -37,7 +38,7 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     l7r_gate_core::write_executable(
         &exe,
         &format!(
-            "#!/bin/sh\n[ \"$*\" = 'lane segment --refresh' ] || exit 9\nprintf '{line}\\n' > '{}'\ntouch '{}/ran'\n",
+            "#!/bin/sh\n[ \"$*\" = 'lane segment --refresh' ] || exit 9\nprintf '{line}\\n' > '{}'\necho ran >> '{}/ran'\n",
             kept.display(),
             dir.display()
         ),
@@ -83,33 +84,24 @@ fn outside_a_repository_neither_the_redraw_nor_the_refresh_says_anything() {
 }
 
 // Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
-#[test]
-fn a_fresh_line_is_shown_and_no_refresh_started() {
-    let dir = repo("lane-segment-kept-fresh");
-    let root = dir.path();
-    let bin = scratch("lane-segment-kept-fresh-bin");
-    let exe = refresher(bin.path(), root, "new");
-    keep(root, "old\n", Duration::ZERO);
-    let said = kept::cached(root, &exe, Instant::now());
-    assert_eq!(said.stdout, "old\n");
-    std::thread::sleep(Duration::from_millis(300));
-    assert!(!bin.path().join("ran").exists());
-    // the lane's own verb, its binary absent: the kept line all the same
-    assert_eq!(ask(&["segment", "--cached"], root).stdout, "old\n");
-}
-
-// Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
 // Asserts STATUS_SEGMENT_KEPT.refresh_beside.
 #[test]
-fn an_older_line_is_shown_at_once_and_a_refresh_started_beside_it() {
+fn a_fresh_line_is_shown_with_no_refresh_and_an_older_one_at_once_with_one_beside_it() {
     let dir = repo("lane-segment-kept-older");
     let root = dir.path();
     let bin = scratch("lane-segment-kept-older-bin");
     let exe = refresher(bin.path(), root, "new");
+    keep(root, "old\n", Duration::ZERO);
+    assert_eq!(kept::cached(root, &exe, Instant::now()).stdout, "old\n");
+    // the lane's own verb, its binary absent: the kept line all the same
+    assert_eq!(ask(&["segment", "--cached"], root).stdout, "old\n");
     keep(root, "old\n", Duration::from_secs(30));
     assert_eq!(kept::cached(root, &exe, Instant::now()).stdout, "old\n");
-    assert!(appears(&bin.path().join("ran")));
+    let ran = bin.path().join("ran");
+    assert!(appears(&ran));
     assert_eq!(std::fs::read_to_string(kept_file(root)).unwrap(), "new\n");
+    // the older line's refresh alone: a fresh one's, started before it, would have left its own line here
+    assert_eq!(std::fs::read_to_string(&ran).unwrap(), "ran\n");
 }
 
 // Asserts STATUS_SEGMENT_KEPT.waits_when_empty.
@@ -173,7 +165,10 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
     std::fs::remove_file(kept_file(root)).unwrap();
     let lock = root.join(".git/l7r-lane").join(kept::LOCK);
     let _held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
-    assert_eq!(kept::made(&root.join(".git"), root), kept::Made::Locked);
+    assert_eq!(
+        kept::made(&root.join(".git"), root, &Told(root)),
+        kept::Made::Locked
+    );
     assert!(!kept_file(root).exists());
 }
 

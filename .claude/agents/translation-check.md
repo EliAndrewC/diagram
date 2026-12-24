@@ -8,7 +8,8 @@ tools: Read, Grep
 ---
 
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
-<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE -->
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen -->
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone -->
 
 ## When to dispatch this agent
 

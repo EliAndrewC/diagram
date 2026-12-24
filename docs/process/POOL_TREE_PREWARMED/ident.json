@@ -1,44 +1,21 @@
 {
-  "label": "GUESS",
-  "values": [
-    {
-      "name": "CEILING_S",
-      "value": 900,
-      "date": "2026-11-26",
-      "measurement": null,
-      "at": "rust/gate/crates/rustc/src/rustc/prewarm.rs:CEILING_S"
-    },
-    {
-      "name": "HUNG_S",
-      "value": 900,
-      "date": "2026-12-01",
-      "measurement": null,
-      "at": "rust/gate/crates/rustc/src/rustc/prewarm.rs:HUNG_S"
-    },
-    {
-      "name": "POLL",
-      "value": 500,
-      "date": "2026-11-26",
-      "measurement": null,
-      "at": "rust/gate/crates/rustc/src/rustc/prewarm.rs:POLL"
-    }
-  ],
+  "label": "RULED",
+  "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "the falsifier of docs/process/audits/builder-prewarm.md met past its threshold (a link failure after a pre-warm with no build killed, a real run's wait past 90 s behind a pre-warm's crate, a handout no faster with it, a day's slot waits higher with it on), or its 30-day audit cadence due (make audits)"
+      "case": "what would reopen it, as docs/process/audits/builder-prewarm.md states: a measurement that builders wait long on the first test build after a handout, and that a build made ahead is found warm by most of them"
     }
   ],
-  "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/prewarm.rs cites it: the spare-slot start, the build never cut, the hung bound and its knobs"
-    }
-  ],
-  "self_assessment": [
-    {
-      "kind": "tool",
-      "what": "docs/process/audits/builder-prewarm.md's audit (make audits): the event logs' prewarm, slot-wait, build and link-heal Phase lines read against its falsifier and threshold"
-    }
-  ]
+  "enforcement": {
+    "none": "retired: the pre-warm was deleted with no successor (519 T77)"
+  },
+  "self_assessment": {
+    "none": "retired: nothing runs that could be assessed (519 T77)"
+  },
+  "retired": {
+    "date": "2026-12-23",
+    "replaced_by": null,
+    "why": "taken out whole by feature 519 T77 on the GM's word (2026-12-23): on that day 155 pre-warms started and 14 built anything, and a builder's test build was seldom found warm; no tree is compiled ahead now"
+  }
 }

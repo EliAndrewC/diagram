@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use crate::asks::tests::{repo, Told};
 use l7r_base::tempdir::TempDir;
 use l7r_lane::pool_hold::run::set as set_list;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
@@ -23,7 +24,7 @@ fn run_list(common: &Path, names: &[&str], utc: &str) {
 #[test]
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     use l7r_lane::tiers::HAND_IN_BASE;
-    let t = l7r_gate_core::ci::fixtures::repo("t420-pool-run");
+    let t = repo("t420-pool-run");
     let common = t.path().join(".git");
     let exe = t.path().join("fake-l7r-gate");
     l7r_gate_core::write_executable(
@@ -35,7 +36,7 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
         stderr: String::new(),
         code: 0,
     };
-    let ask = |verb: &str, done| super::after_verb(verb, done, t.path(), &exe);
+    let ask = |verb: &str, done| super::after_in(verb, done, &exe, &Told(t.path()));
     run_list(&common, &["477 T416"], "u");
     // the knob's default: the session dispatches, so no runner is started for the list
     assert_eq!(ask("pool-run", ok()), ok());

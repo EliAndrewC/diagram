@@ -1,5 +1,5 @@
-// The replay: the telling of `rust/gate/crates/rustc/src/rustc/kept/alone.rs` replayed over a window's one-crate builds, checks and
-// pre-warm builds, each tree's contents read from its reflog (`contents.rs`), by two rules:
+// The replay: the telling of `rust/gate/crates/rustc/src/rustc/kept/alone.rs` replayed over a window's one-crate builds and checks,
+// each tree's contents read from its reflog (`contents.rs`), by two rules:
 //
 // - THE OLD RULE, kept for the comparison: a crate's own key (the workspace files, its manifest, and when either last moved), and a key
 //   for each path dependency, kept by a green build of the family. A build told wide that compiled one crate is tallied by the first
@@ -303,19 +303,14 @@ impl Replay {
             let Some(c) = st.cur.clone() else {
                 continue;
             };
-            if r.crates.len() != 1 || !matches!(r.step.as_str(), "build" | "check" | "prewarm") {
+            if r.crates.len() != 1 || !matches!(r.step.as_str(), "build" | "check") {
                 continue;
             }
             let Some(v) = st.judge(r, &c) else {
                 continue;
             };
             let near = &ev[..(i + 3).min(ev.len())];
-            if let Some(tell) = near
-                .iter()
-                .rev()
-                .find(|x| tells(x, r))
-                .filter(|_| r.step != "prewarm")
-            {
+            if let Some(tell) = near.iter().rev().find(|x| tells(x, r)) {
                 self.tally(name, ev, r, tell, &v);
             }
             st.record(r, &c, &v);

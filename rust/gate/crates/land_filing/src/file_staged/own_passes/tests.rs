@@ -1,0 +1,135 @@
+// The session's filing refused on its own old passes, and let through on a day's own, another open task's, an answered one, an escape
+// with a reason and a paperwork dispatch's tree.
+
+use std::path::Path;
+
+use l7r_base::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::{git, put};
+use serde_json::json;
+
+use super::super::super::tests::has;
+use super::super::file;
+use super::super::tests::{World, STAGED, TASKS_MD};
+use super::{days_ago, refusal};
+
+const COST: &str = "5 s | 1k in (0k cached) / 0.5k out |";
+
+fn pass(date: &str, subject: &str) -> String {
+    let p = json!({"date": date, "check": "escalation-check", "agent": subject, "subject": subject, "segment": 0,
+        "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
+    format!("{p}\n")
+}
+
+// A repository whose log holds `passes`, T02 of 900-flow open.
+fn repo(tag: &str, passes: &str) -> TempDir {
+    let dir = TempDir::new(tag);
+    git(&dir, &["init", "-q"]);
+    put(
+        &dir,
+        "specs/900-flow/tasks.md",
+        "# Tasks\n\n- [ ] T02 two\n",
+    );
+    put(&dir, ".git/check-passes.jsonl", passes);
+    dir
+}
+
+fn logged(log: &Path) -> String {
+    std::fs::read_dir(log)
+        .into_iter()
+        .flatten()
+        .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
+        .collect()
+}
+
+#[test]
+fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_its_row() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
+    let w = World::new("own-passes-filing", STAGED);
+    put(
+        &w.root,
+        ".git/check-passes.jsonl",
+        &pass("2026-11-01", "Judge this draft"),
+    );
+    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    put(&w.root, TASKS_MD, &format!("{tasks}- [ ] T77 filed\n"));
+    let (head, tip) = (w.rev("HEAD"), w.rev("refs/heads/staging"));
+    let said = file(&w.root, "a filing", &[], None);
+    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
+    has(&said.stderr, "file-staged: refused - nothing done");
+    has(&said.stderr, "Judge this draft");
+    assert_eq!(
+        (w.rev("HEAD"), w.rev("refs/heads/staging")),
+        (head, tip.clone())
+    );
+    let row = format!(
+        "| 2026-11-01 | escalation-check | s | KEEP | - | nothing | - | nothing | {COST}\n"
+    );
+    put(
+        &w.root,
+        "docs/records/review-ledger/2026-11.md",
+        &format!("## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n{row}"),
+    );
+    let said = file(&w.root, "a filing", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_ne!(w.rev("refs/heads/staging"), tip);
+    let filed = git(
+        &w.root,
+        &[
+            "show",
+            "refs/heads/staging:docs/records/review-ledger/2026-11.md",
+        ],
+    );
+    has(&filed, COST);
+}
+
+#[test]
+fn a_recent_pass_and_another_open_task_s_stop_nothing() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
+    let theirs = "MODE 4: PLAN REVIEW of one task's section - feature 900-flow, task T02 (two)";
+    // the day before the wait's end is the first left alone
+    let passes = pass(&days_ago(0), "today's")
+        + &pass(&days_ago(1), "yesterday's")
+        + &pass("2026-11-01", theirs);
+    let dir = repo("own-passes-left", &passes);
+    let log = dir.join("log");
+    assert_eq!(refusal(&dir, "", &log), None);
+    assert_eq!(logged(&log), "");
+    // two days old: refused, and it alone is named, with the write that takes it
+    let old = pass(&days_ago(2), "the old one");
+    put(&dir, ".git/check-passes.jsonl", &(passes + &old));
+    let why = refusal(&dir, "", &log).unwrap();
+    has(&why, "ledger-owed: 1 check pass(es)");
+    has(&why, "the old one");
+    has(
+        &why,
+        &format!("make ledger-owed BEFORE={} WRITE=", days_ago(1)),
+    );
+    has(&logged(&log), "session-passes-owed");
+}
+
+#[test]
+fn the_push_s_escape_lets_a_filing_through_with_a_reason_and_is_logged_either_way() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
+    let dir = repo("own-passes-escape", &pass("2026-11-01", "one"));
+    let log = dir.join("log");
+    has(
+        &refusal(&dir, "x", &log).unwrap(),
+        "LEDGER_ROWS_OK needs a REASON",
+    );
+    has(&logged(&log), "LEDGER_ROWS_OK-no-reason");
+    assert_eq!(refusal(&dir, "the transcript is gone", &log), None);
+    has(&logged(&log), "ledger-rows-ok");
+}
+
+#[test]
+fn a_paperwork_dispatch_s_tree_is_not_asked() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
+    let dir = repo("own-passes-paperwork", &pass("2026-11-01", "one"));
+    let mark = json!({"dispatch": "spec-cycle", "since": "2026-11-01T00:00:00Z"});
+    put(
+        &dir,
+        &format!(".git/{}", l7r_gate_task_base::paperwork_tree::MARK),
+        &mark.to_string(),
+    );
+    assert_eq!(refusal(&dir, "", &dir.join("log")), None);
+}

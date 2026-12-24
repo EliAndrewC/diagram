@@ -11,7 +11,7 @@
 //   standard input, a pipe its caller holds and never writes: at that pipe's end (the caller killed, or its group) it ends the group
 //   as at the bound and still writes its line, `ended: the caller went away`. The sentinel is reaped last, so the group's id is never
 //   reused while the warden can still signal it.
-// - WHAT IT DOES NOT HOLD. A CMD that starts a process group of its own (`setsid`, `timeout`, the pre-warm's cargo) leaves the group,
+// - WHAT IT DOES NOT HOLD. A CMD that starts a process group of its own (`setsid`, `timeout`) leaves the group,
 //   and that part is ended only by its own parent. A kill at the bound can cut a rustc mid-write, after which that crate may fail to
 //   link, so build first, then load: the usage says so, and `stale.rs` heals such a link once.
 // - WHAT RE-RUNS. A plain `make rust-test` runs nothing once its crate's green stands, and an `ONLY=` run reads that green, or its own

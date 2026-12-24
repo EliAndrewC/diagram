@@ -389,8 +389,7 @@ fn a_later_batch_starts_its_own_count() {
         ],
     );
     let earlier = git_out(&root, &["rev-parse", "HEAD"]);
-    // A later batch that the reflog does not reach back to (`update-ref` logs no move from `earlier`): any change of the subject between
-    // the two batches restarts the count, whoever made it.
+    // The reflog does not reach back to `earlier` (`update-ref` logs no move): any change of the subject since restarts the count.
     std::fs::create_dir_all(root.join("research/questions")).unwrap();
     std::fs::write(root.join("research/questions/0105-x.html"), "<p>A.</p>").unwrap();
     commit_all(&root);
@@ -423,6 +422,7 @@ fn a_later_batch_starts_its_own_count() {
     );
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits and CHECKS_DECIDE_THEN_FREEZE.round_not_resent.
 #[test]
 fn a_round_running_refuses_the_same_check_and_a_batch_is_one_round() {
     let mut running_state = json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": "running", "t": 1000.0, "manifest": "/m/MANIFEST.md"}}});
@@ -560,6 +560,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
 // The harness's frame line, which a workflow agent's task follows with every line indented (`l7r_base::harness`).
 const FRAME: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits.
 #[test]
 fn a_wave_agent_is_paired_by_its_prompt() {
     let d = dir("wave");
@@ -626,9 +627,8 @@ fn wave_agent(d: &Path, name: &str, prompt: &str) -> (String, Value) {
     (transcript.to_string_lossy().into_owned(), row)
 }
 
-// A wave's reading marks are applied as a single dispatch's launch applies them: its seen sentences and notes read written, its fresh
-// round's edits reset. They are applied for the whole run at its first return, so a later return of the run never wipes an earlier one's
-// edits; another run's marks are left.
+// A wave's reading marks (seen sentences and notes read written, a fresh round's edits reset) are applied as a single dispatch's launch
+// does, for the whole run at its first return, so its later returns never wipe an earlier one's edits; another run's marks are left.
 #[test]
 fn a_wave_applies_its_reading_marks_once_for_its_run() {
     let tmp = dir("wave-marks");
@@ -682,6 +682,7 @@ fn a_wave_applies_its_reading_marks_once_for_its_run() {
     assert_eq!(state["notes_read"][unit], json!(["n1", "n2", "n3"]));
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 #[test]
 fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     let root = clone_at("drop");
@@ -722,6 +723,7 @@ fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     assert_eq!(answered_count(&mut json!({}), "x", &[]), 0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen and CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn an_edit_is_frozen_while_its_checks_run() {
     let path = "research/questions/0105-x.html";
@@ -749,6 +751,7 @@ fn an_edit_is_frozen_while_its_checks_run() {
     assert!(edit_refusal(&state, path, "absent", "x", 1000.0).contains("none of the"));
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen and CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn make_apply_edits_is_read_from_its_reply() {
     let d = dir("apply");
@@ -824,6 +827,7 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     assert_eq!(changed_lines(&root, &window(&root).0), 0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn a_silent_check_is_closed_by_name_or_silence() {
     let mut state = json!({"dispatches": {
@@ -971,26 +975,5 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
 
 mod apply;
 mod continued;
+mod e2e;
 mod rounded;
-
-// The changed-line count on the real git, whose own index it must leave alone.
-mod e2e {
-    use l7r_base::testkit::clone_at;
-
-    use super::{changed_lines, commit_all, git};
-
-    // A stale entry, which a plain work-tree diff would write back, leaves the clone's index as it was.
-    #[test]
-    fn the_count_of_changed_lines_leaves_the_index_as_it_was() {
-        let root = clone_at("cascade-index");
-        std::fs::write(root.join("c.txt"), "kept\n").unwrap();
-        commit_all(&root);
-        std::fs::write(root.join("a.txt"), "1\n2\n").unwrap();
-        git(&root, &["add", "-A"]);
-        l7r_base::tool::stale(&root.join("c.txt"));
-        let index = || std::fs::read(root.join(".git/index")).unwrap();
-        let before = index();
-        assert_eq!(changed_lines(&root, "HEAD"), 2);
-        assert!(index() == before, "the count rewrote the index");
-    }
-}

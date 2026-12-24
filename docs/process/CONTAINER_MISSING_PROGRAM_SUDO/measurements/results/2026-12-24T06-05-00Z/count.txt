@@ -1,0 +1,155 @@
+notes 2026-12-17 to 2026-12-23, by what each named (count, words):
+     24 xxd
+     13 file
+      9 mutool
+      8 perf
+      7 rustc
+      5 python module fitz
+      4 gawk
+      4 cargo
+      4 again
+      3 rustfmt
+      3 python module PIL
+      3 l7r-gate
+      3 cargo, rustc
+      2 valgrind
+      2 timeout
+      2 tests
+      2 strace, >/dev/null
+      2 ssconvert, libreoffice
+      2 python module shapely
+      2 python module playwright
+      2 python module openpyxl, libreoffice
+      2 python module numpy
+      2 python module fitz, mutool
+      2 perf, valgrind
+      2 pdftoppm
+      2 ltrace, 2>&1
+      2 libreoffice, soffice, ssconvert
+      2 howell.txt
+      1 zstd
+      1 yugyo.txt, nanto.txt, minobu.txt, shichimen.txt, morita.txt
+      1 xxd, mutool, qpdf
+      1 xmu.txt
+      1 ty26.raw, ty15.raw, ty25.raw
+      1 trans1.txt, corpses.txt, halfway.txt, ae792.txt, brownart.txt
+      1 tools_closure, tools_use
+      1 tong.txt
+      1 time, /usr/bin/time
+      1 tesseract
+      1 t.txt
+      1 swu.txt
+      1 strace, perf, 2>/dev/null
+      1 strace, clang
+      1 speckit, features
+      1 snapshot
+      1 sinica.pdf, qsyj.html
+      1 shirin104.txt, shirin37.txt, nagata.txt
+      1 shi70.txt
+      1 shellcheck
+      1 sh
+      1 setsid, flock, tail, stdbuf
+      1 s.txt
+      1 rustfmt, cargo
+      1 rustc, llvm-cov, llvm-profdata
+      1 rustc, cargo
+      1 ridthesis.pdf
+      1 ridth.html
+      1 rg, >/dev/null
+      1 qpdf, >/dev/null
+      1 qpdf
+      1 python3, perl
+      1 python3, >/dev/null
+      1 python3
+      1 python module xlrd, python module openpyxl, libreoffice, soffice, ssconvert
+      1 python module xlrd
+      1 python module x
+      1 python module units
+      1 python module tree_sitter, python module tree_sitter_rust
+      1 python module pypdf, python module fitz, python module pypdfium2, mutool
+      1 python module pypdf, python module fitz, mutool
+      1 python module fitz, python module pypdf, python module pypdfium2, mutool
+      1 python module fitz, python module pypdf, python module pdfminer, python module pypdfium2, mutool
+      1 python module fitz, python module pypdf, python module pdfminer, mutool
+      1 python module fitz, python module pypdf, mutool
+      1 python module fitz, pdftotext
+      1 python module fitz, mutool, qpdf
+      1 python module ev
+      1 python module engine
+      1 python module common
+      1 python module cls
+      1 python module PIL, pillow
+      1 python module PIL, montage
+      1 python module PIL, convert
+      1 pillow
+      1 perf, ltrace
+      1 perf, eu-stack, pstack
+      1 perf, bpftrace
+      1 pdftotext, qpdf
+      1 others\\\\|Command\\\\|&\\\\[
+      1 onodera.raw
+      1 nkk26.txt, kyu2303.txt, kyu2702.txt, takahashi_rev.txt, saito89.txt, kyu2201.txt, mitsuiphd.txt
+      1 nara.txt, pref.txt
+      1 mujin1.txt
+      1 migration-plan.md, migration-plan/part-1.md, migration-plan/part-2.md, building-programs.md, building-programs/part-1.md, building-programs/part-2.md, building-programs/part-3.md, building-programs/part-4.md, building-programs/part-5.md, building-programs/part-6.md, building-programs/part-7.md, building-programs/part-8.md, usage.md, usage/part-1.md, usage/part-2.md
+      1 memguard
+      1 make-dummy
+      1 make)
+      1 ltrace, heaptrack, 2>&1
+      1 ltrace, 2>/dev/null
+      1 ltrace
+      1 low.txt, sinoss.txt
+      1 liuwb.txt
+      1 l7r-guard
+      1 kyu47.txt, feng.txt, swu.txt
+      1 kyu024.txt, kyu23.txt
+      1 kyu.txt
+      1 kyoto1.txt, hiro.txt, kyoto2.txt, shirin.txt
+      1 kn41.raw
+      1 k.txt
+      1 jq
+      1 issue_watch
+      1 isoda*
+      1 grep
+      1 google-pprof
+      1 git, make
+      1 gdb, perf, eu-stack, py-spy, strace, 2>/dev/null
+      1 gate, check, reads, spec:
+      1 fup-marseille.txt, hal.txt, smail3.txt
+      1 file, python module fitz, python module pypdf, mutool, tesseract
+      1 file)
+      1 ffmpeg, gm, vips, djpeg
+      1 eu-stack, pstack, 2>/dev/null
+      1 eu-stack, ltrace, 2>/dev/null
+      1 eu-stack
+      1 data-orig
+      1 crontab
+      1 crafts.txt
+      1 core.txt, ky28.txt
+      1 convert, magick, python3
+      1 command grep
+      1 cmem
+      1 chromium, google-chrome, firefox, 2>/dev/null
+      1 chromium, google-chrome, chromium-browser
+      1 chromium, google-chrome, chrome, 2>/dev/null
+      1 chromium, google-chrome, chrome
+      1 chromium, google-chrome, 2>/dev/null
+      1 cargo-nextest
+      1 cargo-llvm-cov
+      1 base/src/held
+      1 antiword
+      1 ama1.txt, ky143.txt, liu1.txt
+      1 akashi.raw, onodera.raw
+      1 ^rust/guard/shared/base/src/testkit\\\\|Cargo
+      1 SendMessage
+      1 >/dev/null
+      1 82
+      1 01*
+      1 0*
+      1 /usr/local/bin/l7r-gate
+      1 /usr/bin/time
+      1 --list
+      1 $t
+      1 $p
+
+missing-program-hook: 169 passed, 0 failed

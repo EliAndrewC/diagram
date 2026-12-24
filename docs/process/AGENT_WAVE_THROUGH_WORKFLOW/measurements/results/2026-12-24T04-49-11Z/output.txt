@@ -1,0 +1,4 @@
+window: the last 200 landed tasks on develop, since 2026-12-23T14:05:14 (UTC)
+hand waves refused: 4 (5 launches) (source-reader 1) (translation-check 1) (record-format 1) (quote-check 1)
+headless waves passed: 0 (0 launches)
+the Workflow guard: GUARDED 0 UNTYPED 0 UNIT 0 JOB 0 SCRIPT 0 ARGS 0 GP_OK 0

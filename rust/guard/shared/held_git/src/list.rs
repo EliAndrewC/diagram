@@ -1,0 +1,325 @@
+// What a repository in memory says of its commits and refs: `log`, `rev-list`, `for-each-ref`, `diff-tree`, `grep`, and `check-attr`'s answer from
+// `.gitattributes`.
+
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
+
+use super::read::{blob_id, listed};
+use super::state::{changes, under, Commit, Repo, Tree, Words};
+use super::write::valued;
+use super::{fails, said};
+use crate::Said;
+
+// `format` with each `%` placeholder of `git log` answered of `c`. One not known here stops the test.
+fn formatted(format: &str, c: &Commit) -> String {
+    let mut out = String::new();
+    let mut rest = format;
+    while let Some((before, after)) = rest.split_once('%') {
+        out += before;
+        let known = [
+            ("x00", "\0".to_owned()),
+            ("x09", "\t".to_owned()),
+            ("x1e", "\x1e".to_owned()),
+            ("H", c.id.clone()),
+            ("ct", c.when.to_string()),
+            ("at", c.authored.to_string()),
+            ("an", "t".to_owned()),
+            ("B", format!("{}\n", c.message.trim_end())),
+            ("s", c.message.lines().next().unwrap_or_default().to_owned()),
+        ];
+        let named = known.iter().find(|(name, _)| after.starts_with(name));
+        let Some((name, text)) = named else {
+            let start: String = after.chars().take(3).collect();
+            panic!("the test's git in memory does not know `%{start}` of a log");
+        };
+        out += text;
+        rest = &after[name.len()..];
+    }
+    out + rest
+}
+
+impl Repo {
+    // The commits `log` and `rev-list` go over by `args`: from the revisions named, without what those after `--not` or before `..` hold,
+    // the newest first, two of one second in the order git meets them. With paths, those alone that changed one. None where a revision
+    // names nothing.
+    fn walked(&self, from: &str, args: &[&str]) -> Option<Vec<&Commit>> {
+        let w = Words::of(args);
+        let specs = self.specs(from, &w.paths).unwrap();
+        let mut left: BTreeSet<&str> = BTreeSet::new();
+        let mut waiting: Vec<&Commit> = Vec::new();
+        let mut without = false;
+        for word in args.iter().take_while(|a| **a != "--") {
+            without |= *word == "--not";
+            if word.starts_with('-') {
+                continue;
+            }
+            let (past, tip) = word
+                .split_once("..")
+                .map_or((None, *word), |(p, t)| (Some(p), t));
+            let past = past.into_iter().chain(without.then_some(tip));
+            for past in past {
+                let held = self.history(self.commit_of(past)?);
+                left.extend(held.iter().map(|c| c.id.as_str()));
+            }
+            if !without {
+                waiting.push(self.commit_of(tip)?);
+            }
+        }
+        if waiting.is_empty() {
+            waiting.push(self.commit_of("HEAD")?);
+        }
+        let mut out = Vec::new();
+        while !waiting.is_empty() {
+            let newest = waiting.iter().map(|c| c.when).max();
+            let at = waiting.iter().position(|c| Some(c.when) == newest);
+            let c = waiting.remove(at.unwrap());
+            if !left.insert(&c.id) {
+                continue;
+            }
+            let alike = |p: &&Commit| self.between(Some(p), c, &specs).is_empty();
+            let mut parents: Vec<&Commit> =
+                c.parents.iter().filter_map(|p| self.commit_of(p)).collect();
+            if w.has("--first-parent") {
+                parents.truncate(1);
+            }
+            let same = parents
+                .iter()
+                .copied()
+                .find(|p| !specs.is_empty() && alike(p));
+            let bare = parents.is_empty() && !specs.is_empty();
+            let shows = same.is_none() && !(bare && self.between(None, c, &specs).is_empty());
+            let joins = c.parents.len() > 1;
+            if shows && !(w.has("--no-merges") && joins) && !(w.has("--merges") && !joins) {
+                out.push(c);
+            }
+            // where a parent holds the paths as they are, git follows that one alone
+            waiting.extend(same.map_or(parents, |p| vec![p]));
+        }
+        Some(out)
+    }
+
+    // The files `c` changes on `parent` under `specs`, or everywhere where none is named, a moved one by its new path.
+    fn between(&self, parent: Option<&Commit>, c: &Commit, specs: &[String]) -> Vec<String> {
+        let was = parent.map_or_else(Tree::new, |p| p.tree.clone());
+        let found = changes(&was, &c.tree, specs.is_empty())
+            .into_iter()
+            .map(|c| c.path);
+        found
+            .filter(|p| specs.is_empty() || under(specs, p))
+            .collect()
+    }
+
+    // `log`, and `show -s` of one commit: each commit in the format's words, and with `--name-only` the files it changed from its parent.
+    pub fn log(&self, from: &str, args: &[&str]) -> Said {
+        let w = Words::of(args);
+        let Some(mut each) = self.walked(from, args) else {
+            return fails(128);
+        };
+        let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
+        if let Some(words) = option("--grep=") {
+            each.retain(|c| c.message.contains(words));
+        }
+        if w.has("-1") || w.has("-s") {
+            each.truncate(1);
+        }
+        let mut out = String::new();
+        for c in each {
+            let _ = writeln!(out, "{}", formatted(option("--format=").unwrap(), c));
+            let was = c.parents.first().and_then(|p| self.commit_of(p));
+            let names = self.between(was, c, &[]);
+            // git names no file of a merge
+            if w.has("--name-only") && c.parents.len() < 2 && !names.is_empty() {
+                let _ = writeln!(out, "\n{}", names.join("\n"));
+            }
+        }
+        said(out)
+    }
+
+    pub fn rev_list(&self, from: &str, args: &[&str]) -> Said {
+        let w = Words::of(args);
+        let Some(mut each) = self.walked(from, args) else {
+            return fails(128);
+        };
+        if w.has("--count") {
+            return said(each.len().to_string());
+        }
+        if w.has("-n1") {
+            each.truncate(1);
+        }
+        if w.has("--reverse") {
+            each.reverse();
+        }
+        let row = |c: &&Commit| match w.has("--parents") {
+            true => [&[c.id.clone()], &c.parents[..]].concat().join(" "),
+            false => c.id.clone(),
+        };
+        said(each.iter().map(row).collect::<Vec<_>>().join("\n"))
+    }
+
+    // `for-each-ref`: each ref under one of the patterns, at `--points-at`'s commit where it is given, in the format's words.
+    pub fn refs_listed(&self, args: &[&str]) -> Said {
+        let (at, rest) = valued(args, "--points-at");
+        let w = Words::of(&rest);
+        let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let at = match at.first().map(|rev| self.commit_of(rev)) {
+            Some(None) => return fails(129),
+            at => at.flatten(),
+        };
+        let mut out = Vec::new();
+        for (name, id) in &self.refs {
+            let under = |p: &&str| {
+                let below = name.strip_prefix(p.trim_end_matches('/'));
+                below.is_some_and(|r| r.is_empty() || r.starts_with('/'))
+            };
+            let named = w.free.is_empty() || w.free.iter().any(under);
+            if !named || at.is_some_and(|c| c.id != *id) {
+                continue;
+            }
+            let stands = self.trees.iter().find(|(_, head)| head == name);
+            let format = format.unwrap_or("%(objectname) commit%09%(refname)");
+            let strip = format
+                .split_once("%(refname:lstrip=")
+                .and_then(|(_, r)| r.split_once(')'));
+            let strip = strip.map_or("0", |(n, _)| n);
+            let below: Vec<&str> = name.split('/').skip(strip.parse().unwrap()).collect();
+            let row = format
+                .replace("%(refname)", name)
+                .replace(&format!("%(refname:lstrip={strip})"), &below.join("/"))
+                .replace("%(objectname)", id)
+                .replace("%(worktreepath)", stands.map_or("", |(top, _)| top))
+                .replace("%09", "\t");
+            let known = !row.contains("%(");
+            assert!(known, "the test's git in memory does not know `{row}`");
+            out.push(row);
+        }
+        said(out.join("\n"))
+    }
+
+    // `grep -F -e <words> [<rev>] -- <paths>`: the lines that hold the words, or with `-l` the files, in a commit's tree or the tracked
+    // files on disk.
+    pub fn grep(&self, from: &str, args: &[&str]) -> Said {
+        let (words, rest) = valued(args, "-e");
+        let w = Words::of(&rest);
+        let known = w.has("-F") && w.has("-h") != w.has("-l");
+        assert!(known, "the test's git in memory greps so: {args:?}");
+        let (tree, before) = match w.free.first() {
+            None => (self.tracked(), String::new()),
+            Some(rev) => match self.commit_of(rev) {
+                Some(c) => (c.tree.clone(), format!("{rev}:")),
+                None => return fails(128),
+            },
+        };
+        let specs = self.specs(from, &w.paths).unwrap();
+        let mut out = Vec::new();
+        for (path, text) in tree
+            .iter()
+            .filter(|(p, _)| specs.is_empty() || under(&specs, p))
+        {
+            let mut lines = text.lines().filter(|l| l.contains(words[0]));
+            if w.has("-h") {
+                out.extend(lines.map(str::to_owned));
+            } else if lines.next().is_some() {
+                out.push(format!("{before}{path}"));
+            }
+        }
+        if out.is_empty() {
+            return fails(1);
+        }
+        said(out.join("\n"))
+    }
+
+    // `diff-tree`: the files a commit changed on its one parent, nothing of a merge or a first commit, or what changed between two.
+    pub fn diff_tree(&self, w: &Words) -> Said {
+        let sides = match w.free[..] {
+            [one] => {
+                let Some(c) = self.commit_of(one) else {
+                    return fails(128);
+                };
+                match &c.parents[..] {
+                    [parent] => Some((self.commit_of(parent).unwrap(), c)),
+                    _ => return said(""),
+                }
+            }
+            _ => self.commit_of(w.free[0]).zip(self.commit_of(w.free[1])),
+        };
+        let Some((a, b)) = sides else {
+            return fails(128);
+        };
+        let mut found = changes(&a.tree, &b.tree, w.has("-M"));
+        if w.has("--diff-filter=R") {
+            found.retain(|c| c.how == 'R');
+        }
+        let id = |text: Option<&String>| text.map_or_else(|| "0".repeat(40), |t| blob_id(t));
+        let mode = |text: Option<&String>| if text.is_some() { "100644" } else { "000000" };
+        let gap = if w.has("-z") { '\0' } else { '\t' };
+        let row = |c: &super::state::Change| match c.how {
+            _ if w.has("--name-only") => c.path.clone(),
+            'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
+            how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
+            how => {
+                assert!(w.has("--no-abbrev"), "an id shortened");
+                let (was, now) = (a.tree.get(&c.old), b.tree.get(&c.path));
+                let (modes, ids) = ([mode(was), mode(now)], [id(was), id(now)]);
+                format!(
+                    ":{} {} {how}{gap}{}",
+                    modes.join(" "),
+                    ids.join(" "),
+                    c.path
+                )
+            }
+        };
+        listed(w, &found.iter().map(row).collect::<Vec<_>>())
+    }
+
+    // The merge driver `.gitattributes` gives `path`, the last line that names it.
+    pub fn driver(&self, path: &str) -> Option<String> {
+        let rules = std::fs::read_to_string(self.top.join(".gitattributes")).ok()?;
+        let mut found = None;
+        for rule in rules.lines().filter(|l| !l.starts_with('#')) {
+            let mut words = rule.split_whitespace();
+            let pattern = words.next().unwrap_or_default();
+            let driver = words.find_map(|w| w.strip_prefix("merge="));
+            if let Some(driver) = driver.filter(|_| meets(pattern, path)) {
+                found = Some(driver.to_owned());
+            }
+        }
+        found
+    }
+
+    // `check-attr merge -- <path>`.
+    pub fn attribute(&self, w: &Words) -> Said {
+        assert_eq!(w.free, ["merge"], "the test's git in memory");
+        let path = w.paths[0];
+        let driver = self.driver(path);
+        said(format!(
+            "{path}: merge: {}",
+            driver.as_deref().unwrap_or("unspecified")
+        ))
+    }
+}
+
+// Whether a pattern of `.gitattributes` names `path`: one with no `/` is asked of its last part, `*` stands for any run of letters but
+// `/`, and a `**/` for any run of directories.
+fn meets(pattern: &str, path: &str) -> bool {
+    fn all(pattern: &[u8], path: &[u8]) -> bool {
+        match (pattern, path) {
+            ([], _) => path.is_empty(),
+            ([b'*', b'*', b'/', more @ ..], _) => {
+                let mut below = (0..path.len()).filter(|i| *i == 0 || path[i - 1] == b'/');
+                below.any(|i| all(more, &path[i..]))
+            }
+            ([b'*', more @ ..], _) => {
+                let end = path.iter().position(|b| *b == b'/').unwrap_or(path.len());
+                (0..=end).any(|i| all(more, &path[i..]))
+            }
+            ([p, more @ ..], [c, rest @ ..]) => p == c && all(more, rest),
+            _ => false,
+        }
+    }
+    let path = if pattern.contains('/') {
+        path
+    } else {
+        path.rsplit('/').next().unwrap_or(path)
+    };
+    all(pattern.trim_start_matches('/').as_bytes(), path.as_bytes())
+}

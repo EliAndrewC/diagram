@@ -82,6 +82,7 @@ A note is one of THREE forms:
   reason; the first use of a reason on an existing note takes a written argument at that note's page (`GROUNDS-UNARGUED`). A
   note converted from an absence note keeps its search in an HTML comment.
 
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
 The one exception, by the GM's ruling: the GM's own campaign notes are canon and keep their registry link; the registry
 entry they open cites the notes on GitHub (feature 307, GM 2026-10-02): the file at
 `https://github.com/EliAndrewC/l7r/blob/master/setting/<file>.md`, and each quoted section followed by its heading's URL,

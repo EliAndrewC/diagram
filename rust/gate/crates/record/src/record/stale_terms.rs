@@ -403,7 +403,7 @@ pub fn render(found: &[Candidate], rest: &str) -> String {
     } else {
         l7r_base::listed::capped(&blocks, "  ", rest)
     };
-    format!("stale-terms: {} candidate(s) - each names a subject whose value CHANGED and still carries the old value:\n{listed}", found.len())
+    format!("stale-terms: {} candidate(s):\n{listed}", found.len())
 }
 
 // Every text file under `root`, under a million bytes, `__pycache__` aside.
