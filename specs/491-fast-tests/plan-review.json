@@ -588,6 +588,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T42 (task_brief's builder_brief)": {
+   "sha256": "fab441cd27d7a7ce9bd6f866eeee6aa2a827486564e1ed156c003d9ad809a730",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "ae23da06cb1d661837eed82901bec03c398282ecb0485cd3ef1ea97742f10fe1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "cd5dc8ae9390019ac16a9abc15ad15bcfcfd14b2e628e3a83420bab7af552c03",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4280,6 +4298,173 @@
      "why": "FR-006 and SC-003 ask for a before and after record with its load and set no target."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T42 (task_brief's builder_brief)",
+    "### T42 Approach (checklist part A)",
+    "### T42 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "fixture",
+     "summary": "The module's tests stand on T36's described repository (told::layout_world), all 118 keeping their names and what they assert, none removed.",
+     "class": "within",
+     "why": "It is D1's struct-not-trait description and the GM's ask to rewrite tests over 100 ms; with no test removed, FR-004 has nothing to map."
+    },
+    {
+     "id": "description-grows",
+     "summary": "The description answers more git questions, any other still panics, and told::tests::e2e compares each new answer with real git.",
+     "class": "within",
+     "why": "FR-001's description needs what the module asks, and the comparison sits in an e2e module as D4 places it."
+    },
+    {
+     "id": "readers-through-seam",
+     "summary": "close_out.rs and core's record/repo.rs ask git through l7r_base::spawn::output, so a start that fails for a passing reason is now retried.",
+     "class": "within",
+     "why": "The seam FR-001 needs. The retry is a disclosed difference that leaves every answer working, not a narrowing."
+    },
+    {
+     "id": "transcripts-as-value",
+     "summary": "new_ground_run takes the transcripts' directory as a value (CLAUDE_CONFIG_DIR or ~/.claude) and passes over replies of another ident or with no finding before reading any.",
+     "class": "within",
+     "why": "The task's 'take its files as values', and it removes most of the measured time; the skipped replies answered none before, by the block."
+    },
+    {
+     "id": "real-make-kept",
+     "summary": "The tests in tests/crate_checks.rs go on running the real Makefile as ordinary tests of the module, outside any e2e module, with no count and no reason in the section; the slowest is 99 ms by the least of seven runs and the section says they pass the 100 ms bar on a more loaded host.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 says a refactored module's unit tests run no git or make subprocess, and SC-001 that they pass with make absent from PATH, kept end-to-end tests left out. The section's constraints do not name FR-001, and it neither treats these as kept tests (e2e, at most 5, each with its reason: FR-003, D4) nor says why a description of make's answer cannot stand in. They are also the tests that go over the bar the GM said to definitely fix. Either give them make's answer as a value, or name them as kept end-to-end tests, counted, with the reason, in the e2e module."
+    },
+    {
+     "id": "four-git-starts",
+     "summary": "Four git starts are left in the module's tests, each asked of a directory that is not there.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 allows none, the section's own Approach says the tests start no git, and no reason is given. An absent directory is a state the description can answer. Small to settle: describe it, or make those tests kept ones with a reason."
+    },
+    {
+     "id": "real-locks-and-doors",
+     "summary": "Tests that call real_locks hold a real lock, and the land doors that keep what they were asked are still shell scripts.",
+     "class": "within",
+     "why": "FR-001 bars git and make subprocesses, not these; those over the lower bar are listed with reasons in the kept-slow file, as the task line asks."
+    },
+    {
+     "id": "34-over-10ms",
+     "summary": "34 tests of 10 to 99 ms stay, as not mechanical: they ask whole verbs one after another, whose own reading is most of the work.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words carry it: 'probably anything over 10ms if that seems doable'. Each is to be named with its reason. This does not cover the Makefile tests, ruled on their own above."
+    },
+    {
+     "id": "least-run-measure",
+     "summary": "The after figure is each test's least of seven runs at load 65 to 70, against one pass before.",
+     "class": "within",
+     "why": "A way of measuring a test's own cost on a loaded host, and the section says the before is one pass. It does not settle the Makefile tests, ruled above."
+    },
+    {
+     "id": "no-e2e-added",
+     "summary": "No real-git end-to-end test is added to the module; builder_done's e2e holds the brief on real git.",
+     "class": "within",
+     "why": "FR-003 and D4 set a ceiling on kept tests, not a floor, and D1 leaves another module's tests its own."
+    },
+    {
+     "id": "procedure-close-to-T61",
+     "summary": "make procedure-close still finds the transcripts from HOME, and the one procedure::close test that reads them is left to T61.",
+     "class": "within",
+     "why": "FR-005 takes modules one at a time and the block says the census gives that module to T61, so the work is placed, not dropped."
+    }
+   ],
+   "tasks": [
+    "T42"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T42 (task_brief's builder_brief)",
+    "### T42 Approach (checklist part A)",
+    "### T42 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "described-repository",
+     "summary": "The module's tests stand on T36's described repository (told::layout_world), a clone given as plain values.",
+     "class": "within",
+     "why": "FR-001 and D1, and the task line's 'take its files, git output and clock as values'."
+    },
+    {
+     "id": "description-gains",
+     "summary": "The description learns the log, grep, glob, kind, untracked and diff questions a brief asks; any other question still panics.",
+     "class": "within",
+     "why": "Needed to give git's output as values; an unknown question fails loudly, so nothing goes unchecked."
+    },
+    {
+     "id": "held-to-git",
+     "summary": "told::tests::e2e asks each new question of real git and compares; it stays at two tests.",
+     "class": "within",
+     "why": "Kept end-to-end tests under FR-003, within D4's five."
+    },
+    {
+     "id": "readers-through-the-seam",
+     "summary": "close_out.rs and record/repo.rs ask git through l7r_base::spawn::output; a start failing for a passing reason is tried again.",
+     "class": "within",
+     "why": "Required for FR-001; the one change in use is stated and takes nothing away."
+    },
+    {
+     "id": "transcripts-as-a-value",
+     "summary": "new_ground_run takes the transcripts' directory as a value and passes over replies it would answer none for before reading any.",
+     "class": "within",
+     "why": "Removes 209 of the 270 s, the plain waste the GM asked to have fixed; the answers are the same."
+    },
+    {
+     "id": "three-real-make-kept",
+     "summary": "Three tests kept end to end on the real Makefile in tests/crate_checks.rs's mod e2e, each named with its reason, though they pass 100 ms in some passes.",
+     "class": "within",
+     "why": "Answers round 1's real-make-kept: they stand in the module's e2e, are counted (three of D4's five), and each has a reason about what make and the shell do with a recipe. FR-003 and the task line's 'a kept one named with its reason' provide for exactly this."
+    },
+    {
+     "id": "no-git-or-make-elsewhere",
+     "summary": "The other 115 tests start no git and no make, observed by stand-ins for both.",
+     "class": "within",
+     "why": "Answers round 1's four-git-starts: FR-001 and SC-001 are met as written."
+    },
+    {
+     "id": "locks-and-shell-doors-stay",
+     "summary": "Tests calling real_locks hold a real flock (92 starts), and the recording land doors are still shell scripts.",
+     "class": "within",
+     "why": "FR-001 bars git and make subprocesses only, and none of these tests takes 100 ms by its least run."
+    },
+    {
+     "id": "31-over-10ms",
+     "summary": "31 tests of 10 to 99 ms outside e2e stay, as not mechanical, each with its reason in kept-slow/T42.tsv.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition the lower bar ('probably anything over 10ms if that seems doable'), and the task line says 'where the fix is mechanical'. The work left is the verbs' own reading, not the fixture. Ruled the same in round 1; the three others of the 34 are now the e2e tests."
+    },
+    {
+     "id": "branch-figure-to-T82",
+     "summary": "The module's branch coverage figure (FR-002) is taken by T82 for T27 to T72 once they land.",
+     "class": "within",
+     "why": "FR-002 is owed by the feature and is not dropped: a named task measures it. T42's own line does not ask for it, and no test is removed, so no check is lost meanwhile."
+    },
+    {
+     "id": "procedure-close-to-T61",
+     "summary": "make procedure-close still finds the transcripts from HOME, with one test reading them; left to T61, whose module it is.",
+     "class": "within",
+     "why": "The census gives that module to T61, and FR-005 takes modules one at a time; the site is named, not lost."
+    },
+    {
+     "id": "no-test-removed",
+     "summary": "No test is removed; all 118 keep what they assert, and only the three moved to e2e change names.",
+     "class": "within",
+     "why": "FR-004 is met with nothing to map."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5419,6 +5604,87 @@
      "summary": "Done is the crate's serial seconds before and after on one host, a row for each test over the lower bar, no target set; a claim it cannot be done goes to the arbiter",
      "class": "within",
      "why": "FR-006 and SC-003 ask for a before and after record with its load and set no target."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T42": {
+   "section_sha256": "654d3c569c4bc3e7d3ab48bddd53e72bec57f4c6e375c3a036c0204d9efbc1c2",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "described-repository",
+     "summary": "The module's tests stand on T36's described repository (told::layout_world), a clone given as plain values.",
+     "class": "within",
+     "why": "FR-001 and D1, and the task line's 'take its files, git output and clock as values'."
+    },
+    {
+     "id": "description-gains",
+     "summary": "The description learns the log, grep, glob, kind, untracked and diff questions a brief asks; any other question still panics.",
+     "class": "within",
+     "why": "Needed to give git's output as values; an unknown question fails loudly, so nothing goes unchecked."
+    },
+    {
+     "id": "held-to-git",
+     "summary": "told::tests::e2e asks each new question of real git and compares; it stays at two tests.",
+     "class": "within",
+     "why": "Kept end-to-end tests under FR-003, within D4's five."
+    },
+    {
+     "id": "readers-through-the-seam",
+     "summary": "close_out.rs and record/repo.rs ask git through l7r_base::spawn::output; a start failing for a passing reason is tried again.",
+     "class": "within",
+     "why": "Required for FR-001; the one change in use is stated and takes nothing away."
+    },
+    {
+     "id": "transcripts-as-a-value",
+     "summary": "new_ground_run takes the transcripts' directory as a value and passes over replies it would answer none for before reading any.",
+     "class": "within",
+     "why": "Removes 209 of the 270 s, the plain waste the GM asked to have fixed; the answers are the same."
+    },
+    {
+     "id": "three-real-make-kept",
+     "summary": "Three tests kept end to end on the real Makefile in tests/crate_checks.rs's mod e2e, each named with its reason, though they pass 100 ms in some passes.",
+     "class": "within",
+     "why": "Answers round 1's real-make-kept: they stand in the module's e2e, are counted (three of D4's five), and each has a reason about what make and the shell do with a recipe. FR-003 and the task line's 'a kept one named with its reason' provide for exactly this."
+    },
+    {
+     "id": "no-git-or-make-elsewhere",
+     "summary": "The other 115 tests start no git and no make, observed by stand-ins for both.",
+     "class": "within",
+     "why": "Answers round 1's four-git-starts: FR-001 and SC-001 are met as written."
+    },
+    {
+     "id": "locks-and-shell-doors-stay",
+     "summary": "Tests calling real_locks hold a real flock (92 starts), and the recording land doors are still shell scripts.",
+     "class": "within",
+     "why": "FR-001 bars git and make subprocesses only, and none of these tests takes 100 ms by its least run."
+    },
+    {
+     "id": "31-over-10ms",
+     "summary": "31 tests of 10 to 99 ms outside e2e stay, as not mechanical, each with its reason in kept-slow/T42.tsv.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words condition the lower bar ('probably anything over 10ms if that seems doable'), and the task line says 'where the fix is mechanical'. The work left is the verbs' own reading, not the fixture. Ruled the same in round 1; the three others of the 34 are now the e2e tests."
+    },
+    {
+     "id": "branch-figure-to-T82",
+     "summary": "The module's branch coverage figure (FR-002) is taken by T82 for T27 to T72 once they land.",
+     "class": "within",
+     "why": "FR-002 is owed by the feature and is not dropped: a named task measures it. T42's own line does not ask for it, and no test is removed, so no check is lost meanwhile."
+    },
+    {
+     "id": "procedure-close-to-T61",
+     "summary": "make procedure-close still finds the transcripts from HOME, with one test reading them; left to T61, whose module it is.",
+     "class": "within",
+     "why": "The census gives that module to T61, and FR-005 takes modules one at a time; the site is named, not lost."
+    },
+    {
+     "id": "no-test-removed",
+     "summary": "No test is removed; all 118 keep what they assert, and only the three moved to e2e change names.",
+     "class": "within",
+     "why": "FR-004 is met with nothing to map."
     }
    ],
    "verdict": "CLEAR"

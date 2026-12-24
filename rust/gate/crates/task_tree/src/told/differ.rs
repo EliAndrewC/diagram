@@ -35,7 +35,9 @@ impl Repo {
             "--no-renames",
             "--find-renames",
             "--no-color",
+            "--no-ext-diff",
             "-U0",
+            "-U1",
             "--diff-filter=A",
             "--diff-filter=AM",
         ];
@@ -71,7 +73,11 @@ impl Repo {
             all.retain(|(letter, _)| only.contains(*letter));
         }
         if lines {
-            let about = if has("-U0") { 0 } else { 3 };
+            let about = match (has("-U0"), has("-U1")) {
+                (true, _) => 0,
+                (_, true) => 1,
+                _ => 3,
+            };
             let hunk = |(_, n): &(char, String)| changed_lines(n, [from.get(n), to.get(n)], about);
             return Some(said(all.iter().map(hunk).collect::<String>()));
         }

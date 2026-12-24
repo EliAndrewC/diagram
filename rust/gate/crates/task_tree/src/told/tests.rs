@@ -666,6 +666,77 @@ fn remotes(a: &mut Asked, root: &Path) {
     );
 }
 
+// What a builder's brief asks beside the pool's questions, in a tree of its own: a decision's citations and the files that hold them, the
+// commits that moved a line or a word, over a merge that moves both, a change dated by its author, and directories removed.
+fn briefed(a: &mut Asked, root: &Path) {
+    let dir = a.top.join(".worktrees/b5");
+    a.steps(root, &format!("worktree add -q --detach {}", dir.display()));
+    let start = git(&dir, &["rev-parse", "HEAD"]);
+    put(&dir, "rust/x/src/cites.rs", "// PROCESS: X_Y\n");
+    put(&dir, "docs/process/X_Y/why.md", "X_Y and X_Y\n\nno more\n");
+    put(
+        &dir,
+        "specs/9001-x/queue.txt",
+        "T01 files=rust/x/src/cites.rs\n",
+    );
+    put(
+        &dir,
+        "specs/open/features/9003-z/tasks.md",
+        "- [ ] T50 one\n",
+    );
+    a.steps(&dir, "add -A\ncommit -qm cited");
+    put(
+        &dir,
+        "specs/open/features/9003-z/tasks.md",
+        "- [x] T50 one\n",
+    );
+    put(&dir, "docs/process/X_Y/why.md", "X_Y\n\nno more\n");
+    a.steps(&dir, "add -A");
+    let dated = ["commit", "-qm", "dated", "--date", "2099-01-02T12:00:00Z"];
+    a.one(&dir, &dated, "");
+    let one = git(&dir, &["rev-parse", "HEAD"]);
+    // a merge whose two sides each moved them
+    a.steps(&dir, &format!("checkout -q --detach {start}"));
+    put(&dir, "specs/9002-y/queue.txt", "T50 X_Y\n");
+    a.steps(&dir, "add -A\ncommit -qm beside");
+    a.steps(&dir, &format!("merge -q --no-edit {one}"));
+    let asks = r"log --format=%H%x09%s -G ^-~\[.\]~T50~ @ -- specs/open/features/9003-z/tasks.md specs/none
+        log --format=%H%x09%s -G ^T[05] SINCE..HEAD -- specs
+        log --format=%H -SX_Y HEAD -- docs/process/X_Y/why.md
+        log --format=%H -SX_Y HEAD -- :(glob)specs/*/queue.txt :(glob)specs/open/features/*/queue.txt
+        log --format=%H -Srust/x/src/cites.rs HEAD -- :(glob)specs/*/queue.txt
+        log --format=%H -Snowhere HEAD -- specs
+        grep -l -F T50 HEAD -- :(glob)specs/*/tasks.md :(glob)specs/open/features/*/tasks.md
+        grep -l -F T50 HEAD -- :(glob)specs/*/tasks.md
+        grep -l -F T50 HEAD -- :(glob)specs/**/tasks.md
+        grep -I -z --no-color --no-line-number -F -e X_Y HEAD
+        grep -I -z --no-color --no-line-number -F -e X_Y_Z HEAD
+        ls-tree -r -z --name-only --full-tree HEAD
+        diff-tree --no-commit-id --name-only --diff-filter=A -r HEAD^2 -- docs/process specs
+        diff-tree --no-commit-id --name-only --diff-filter=A -r HEAD^2^ -- docs/process specs
+        diff-tree --no-commit-id --name-only --diff-filter=A -r HEAD -- docs/process specs
+        cat-file -t HEAD:docs/process/X_Y
+        cat-file -t HEAD:docs/process/X_Y/why.md
+        cat-file -t HEAD:docs/process/X
+        diff HEAD --no-color --no-ext-diff -U1 -- *.rs";
+    a.steps(&dir, &asks.replace("SINCE", &start));
+    let line = ["log", "-1", "--format=%aI %at", &one];
+    // the time alone: its zone is said as the reader's git writes UTC
+    let said = ask(&dir, &line, "").1.replace("+00:00", "Z");
+    a.out.push(("dated".to_owned(), said));
+    put(&dir, "docs/new.md", "u\n");
+    put(&dir, "docs/deep/default_1.profraw", "p\n");
+    put(&dir, "default_2.profraw", "p\n");
+    a.steps(
+        &dir,
+        "diff HEAD --no-color --no-ext-diff -U1 -- *.rs
+        ls-files -o -z -- :(glob)**/default_*.profraw
+        ls-files -o -z -- docs",
+    );
+    a.then(&dir, "rm -rq docs/process rust/x\ncommit -qm removed");
+    assert!(!dir.join("rust/x").exists() && dir.join("docs/new.md").exists());
+}
+
 // The steps the pool's tests take in the coordinator's tree `root`, every question asked after each: each with its answer.
 fn asked(root: &Path) -> Vec<(String, String)> {
     let common = root.join("../../.git").canonicalize().unwrap();
@@ -684,6 +755,7 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     merged(&mut a, root);
     stood(&mut a, root, &common);
     remotes(&mut a, root);
+    briefed(&mut a, root);
     // a directory in no repository, and one that is not there
     a.one(Path::new("/"), &["rev-parse", "HEAD"], "");
     let gone = a.top.join("gone");

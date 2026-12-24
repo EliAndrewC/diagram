@@ -38,6 +38,7 @@ struct Commit {
     message: String,
     files: Files,
     at: u64,
+    // when its author wrote it, which `--date` sets
     authored: u64,
 }
 
@@ -681,6 +682,12 @@ impl Repo {
                 let made = self.head(i)?;
                 self.commits.get_mut(&made)?.authored = authored;
             }
+            ["commit", "-qm", message, "--date", date] => {
+                self.committed(i, &[], message);
+                let id = self.head(i)?;
+                let (at, zone) = l7r_base::iso::moment(date)?;
+                self.commits.get_mut(&id)?.authored = ((at - zone?) / 1_000_000).unsigned_abs();
+            }
             ["commit", how @ .., message] => self.committed(i, how, message),
             ["mv", from, to] => {
                 let tree = &mut self.trees[i];
@@ -691,13 +698,15 @@ impl Repo {
             }
             // the repository is there from the first ([`empty`])
             ["init", "-q", "-b", "main"] => {}
-            ["rm", "-q", rest @ ..] => {
+            ["rm", how @ ("-q" | "-rq"), rest @ ..] => {
                 let tree = &mut self.trees[i];
-                let named: Vec<String> = rest
-                    .iter()
-                    .filter(|a| !a.starts_with('-'))
-                    .map(|a| (*a).to_owned())
-                    .collect();
+                let mut paths = rest.to_vec();
+                paths.retain(|a| !a.starts_with('-'));
+                let held = tree.index.keys().chain(tree.unmerged.keys());
+                let asked = held.filter(|n| {
+                    paths.contains(&n.as_str()) || *how == "-rq" && walk::asked_for(n, &paths)
+                });
+                let named: BTreeSet<String> = asked.cloned().collect();
                 gone(&tree.top, named.iter());
                 tree.index.retain(|n, _| !named.contains(n));
                 tree.unmerged.retain(|n, _| !named.contains(n));

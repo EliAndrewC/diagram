@@ -20,13 +20,40 @@ struct Asked<'a> {
     greps: Vec<&'a str>,
     any_case: bool,
     all_match: bool,
+    // `-G`'s pattern or `-S`'s words, and whether it is the pattern
+    moves: Option<(bool, &'a str)>,
     format: Option<&'a str>,
     paths: Vec<&'a str>,
 }
 
-// Whether `path` is one of `paths` or lies under one; with none named, every path is.
+// Whether the words of a `:(glob)` path name `path`'s: `**` any directories, a `*` anything within one.
+fn globbed(pattern: &[&str], path: &[&str]) -> bool {
+    match (pattern, path) {
+        (["**", rest @ ..], _) => (0..=path.len()).any(|n| globbed(rest, &path[n..])),
+        ([p, rest @ ..], [name, under @ ..]) => {
+            let named = p.split_once('*').map_or(p == name, |(a, z)| {
+                let left = name.strip_prefix(a);
+                left.is_some_and(|l| l.ends_with(z))
+            });
+            named && globbed(rest, under)
+        }
+        ([], left) => left.is_empty(),
+        _ => false,
+    }
+}
+
+// Whether `path` is one of `paths` or lies under one; with none named, every path is. One of them may be a `:(glob)` path, or a `*`
+// before an ending, which any directory's file may have.
 pub(super) fn asked_for(path: &str, paths: &[&str]) -> bool {
     let under = |p: &str| {
+        if let Some(glob) = p.strip_prefix(":(glob)") {
+            let (glob, path): (Vec<&str>, Vec<&str>) =
+                (glob.split('/').collect(), path.split('/').collect());
+            return globbed(&glob, &path);
+        }
+        if let Some(ending) = p.strip_prefix('*') {
+            return path.ends_with(ending);
+        }
         let dir = p.trim_end_matches('/');
         path == p || path.strip_prefix(dir).is_some_and(|r| r.starts_with('/'))
     };
@@ -172,6 +199,10 @@ impl Repo {
                 "-i" => a.any_case = true,
                 "--all-match" => a.all_match = true,
                 "--format" => a.format = Some(value),
+                "-G" => a.moves = Some((true, left.next()?)),
+                words if words.starts_with("-S") && words.len() > 2 => {
+                    a.moves = Some((false, &arg[2..]));
+                }
                 "--" => a.paths = left.by_ref().copied().collect(),
                 rev if rev.starts_with('-') => return None,
                 _ => {
@@ -234,7 +265,10 @@ impl Repo {
                 } else {
                     found.any(|f| f)
                 };
-            of.at >= a.since && said && !(a.merges_out && of.parents.len() > 1)
+            let merge = of.parents.len() > 1;
+            // of a merge `log` reads no lines, so neither form finds one
+            let moves = a.moves.is_none_or(|m| !merge && self.moves(c, m, &a.paths));
+            of.at >= a.since && said && moves && !(a.merges_out && merge)
         });
         all.truncate(a.most.unwrap_or(all.len()));
         if a.reverse {
@@ -245,9 +279,33 @@ impl Repo {
         Some(said(all.iter().map(line).collect::<String>()))
     }
 
+    // Whether the commit `c` adds or drops, in one of `paths`, a line the pattern `words` finds (`-G`), or changes how often a file
+    // holds `words` (`-S`).
+    fn moves(&self, c: &str, (pattern, words): (bool, &str), paths: &[&str]) -> bool {
+        let of = &self.commits[c];
+        let was = self.before(of);
+        let found = pattern.then(|| l7r_base::regex::build(words).unwrap());
+        let held = |files: &Files, path: &String| -> Vec<String> {
+            let text = files.get(path).map_or("", String::as_str);
+            found.as_ref().map_or_else(
+                || text.matches(words).map(str::to_owned).collect(),
+                |f| {
+                    let lines = text.lines().filter(|l| f.is_match(l).unwrap());
+                    lines.map(str::to_owned).collect()
+                },
+            )
+        };
+        let changed = self.changed(&was, &of.files, paths);
+        changed
+            .iter()
+            .any(|(_, n)| held(&was, n) != held(&of.files, n))
+    }
+
     // The commit `c` in the `log` format `format`.
     pub(super) fn shown(&self, c: &str, format: &str) -> String {
-        let known = ["%H", "%h", "%at", "%ct", "%an", "%x09", "%x00", "%s", "%B"];
+        let known = [
+            "%H", "%h", "%at", "%aI", "%ct", "%an", "%x09", "%x00", "%s", "%B",
+        ];
         let left = known
             .iter()
             .fold(format.to_owned(), |f, k| f.replace(k, ""));
@@ -256,6 +314,7 @@ impl Repo {
         format
             .replace("%H", c)
             .replace("%h", &c[..7])
+            .replace("%aI", &l7r_base::iso::utc(of.authored))
             .replace("%x00", "\0")
             .replace("%at", &of.authored.to_string())
             .replace("%ct", &of.at.to_string())

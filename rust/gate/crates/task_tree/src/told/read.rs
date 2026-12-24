@@ -7,6 +7,14 @@ use super::differ::changed_lines;
 use super::walk::asked_for;
 use super::{disk, ended, id_of, said, Repo};
 
+// How a `grep` prints what it finds: the files alone, each line after its file, or the two cut by a NUL.
+#[derive(Clone, Copy)]
+enum Shown {
+    Names,
+    Lines,
+    Cut,
+}
+
 impl Repo {
     // What a tree, its HEAD or a revision is named; none where the question is another.
     pub(super) fn named(&self, i: usize, args: &[&str]) -> Option<Output> {
@@ -121,6 +129,17 @@ impl Repo {
                 let all = self.changed(&self.files_of(i, from)?, &self.files_of(i, to)?, &[]);
                 said(all.iter().fold(String::new(), |all, (_, n)| all + n + "\n"))
             }
+            ["diff-tree", "--no-commit-id", "--name-only", "--diff-filter=A", "-r", rev, "--", paths @ ..] =>
+            {
+                let c = &self.commits[&self.commit(i, rev)?];
+                let one = if c.parents.len() == 1 {
+                    self.changed(&self.before(c), &c.files, paths)
+                } else {
+                    Vec::new()
+                };
+                let made = one.iter().filter(|(letter, _)| *letter == 'A');
+                said(made.fold(String::new(), |all, (_, n)| all + n + "\n"))
+            }
             ["cat-file", "-e", at] => {
                 ended(if self.object(i, at).is_some() { 0 } else { 128 }, "", "")
             }
@@ -128,6 +147,25 @@ impl Repo {
                 let mut all = self.commits.values().flat_map(|c| c.files.values());
                 let text = all.find(|t| id_of(t) == *id)?;
                 said(text.clone())
+            }
+            ["cat-file", "-t", at] => {
+                let (rev, path) = at.split_once(':')?;
+                let dir = format!("{path}/");
+                let held = self.files_of(i, rev).unwrap_or_default();
+                if held.contains_key(path) {
+                    said("blob\n")
+                } else if held.keys().any(|n| n.starts_with(&dir)) {
+                    said("tree\n")
+                } else {
+                    ended(128, "", &format!("fatal: Not a valid object name {at}"))
+                }
+            }
+            ["ls-files", "-o", "-z", "--", paths @ ..] => {
+                let tree = &self.trees[i];
+                let mut work = disk(&tree.top);
+                work.retain(|n, _| !tree.index.contains_key(n) && !tree.unmerged.contains_key(n));
+                let asked = work.keys().filter(|n| asked_for(n, paths));
+                said(asked.fold(String::new(), |all, n| all + n + "\0"))
             }
             ["ls-files", "--", paths @ ..] => {
                 let tree = &self.trees[i];
@@ -182,7 +220,17 @@ impl Repo {
             })),
             ["diff", rest @ ..] => self.differs(i, rest)?,
             ["blame", "--line-porcelain", "--", path] => self.blamed(i, path),
-            ["grep", "-I", "-F", words, rev, "--", path] => self.holding(i, words, rev, path),
+            ["grep", how @ ("-I" | "-l"), "-F", words, rev, "--", paths @ ..] => {
+                let how = if *how == "-l" {
+                    Shown::Names
+                } else {
+                    Shown::Lines
+                };
+                self.holding(i, how, (words, rev), paths)
+            }
+            ["grep", "-I", "-z", "--no-color", "--no-line-number", "-F", "-e", words, rev] => {
+                self.holding(i, Shown::Cut, (words, rev), &[])
+            }
             ["status", "--porcelain", how @ ..] => said(self.status(i, how)),
             _ => return None,
         })
@@ -272,6 +320,7 @@ impl Repo {
         // a directory's entry with all it holds, so its name moves with any file in it
         let mut entries: BTreeMap<String, (bool, String)> = BTreeMap::new();
         for (path, text) in &self.commits[&c].files {
+            // no directory named is the whole tree
             if !dirs.is_empty() && !dirs.iter().any(|d| path.starts_with(d)) {
                 continue;
             }
@@ -331,7 +380,9 @@ impl Repo {
         )
     }
 
-    fn holding(&self, i: usize, words: &str, rev: &str, under: &str) -> Output {
+    // The lines of `paths` at `rev` that hold `words`, as `how` prints them.
+    fn holding(&self, i: usize, how: Shown, of: (&str, &str), paths: &[&str]) -> Output {
+        let (words, rev) = of;
         let Some(c) = self.commit(i, rev) else {
             return ended(
                 128,
@@ -339,18 +390,17 @@ impl Repo {
                 &format!("fatal: unable to resolve revision: {rev}"),
             );
         };
-        // a directory, or every file of one name at any depth under one (`:(glob)specs/**/queue.txt`)
-        let glob = under
-            .strip_prefix(":(glob)")
-            .and_then(|g| g.split_once("/**/"));
-        let (dir, name) = glob.map_or((under, None), |(d, n)| (d, Some(n)));
-        let named = |path: &str| name.is_none_or(|n| path.rsplit('/').next() == Some(n));
         let mut out = String::new();
         for (path, text) in &self.commits[&c].files {
-            if path.starts_with(&format!("{dir}/")) && named(path) {
-                for line in text.lines().filter(|l| l.contains(words)) {
-                    out += &format!("{rev}:{path}:{line}\n");
-                }
+            if !asked_for(path, paths) {
+                continue;
+            }
+            let mut lines = text.lines().filter(|l| l.contains(words));
+            match how {
+                Shown::Names if lines.next().is_some() => out += &format!("{rev}:{path}\n"),
+                Shown::Names => {}
+                Shown::Lines => lines.for_each(|l| out += &format!("{rev}:{path}:{l}\n")),
+                Shown::Cut => lines.for_each(|l| out += &format!("{rev}:{path}\0{l}\n")),
             }
         }
         ended(i32::from(out.is_empty()), out, "")

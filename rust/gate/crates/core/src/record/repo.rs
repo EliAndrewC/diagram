@@ -5,6 +5,8 @@ use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use l7r_base::spawn::output;
+
 // Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
 
@@ -20,11 +22,7 @@ pub fn universal(text: &str) -> String {
 
 // The stdout of `git -C root args...`, or "" where it failed.
 pub fn git(root: &Path, args: &[&str]) -> String {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map_or_else(String::new, |o| {
@@ -35,11 +33,7 @@ pub fn git(root: &Path, args: &[&str]) -> String {
 // The stdout of `git -C root args...` whatever its exit: some of git's commands exit nonzero with an answer.
 #[must_use]
 pub fn git_out(root: &Path, args: &[&str]) -> String {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    output(Command::new("git").arg("-C").arg(root).args(args))
         .map(|o| universal(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default()
 }
@@ -47,12 +41,8 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
 // The text of `path` at `rev`, or None where the revision has no such file.
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["show", &format!("{rev}:{path}")])
-        .output()
-        .ok()?;
+    let at = format!("{rev}:{path}");
+    let done = output(Command::new("git").arg("-C").arg(root).args(["show", &at])).ok()?;
     done.status
         .success()
         .then(|| universal(&String::from_utf8_lossy(&done.stdout)))

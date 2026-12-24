@@ -714,6 +714,7 @@ pub(crate) fn hinted(
             kind: a.kind,
             task: a.task,
             common: &common,
+            projects: &env.config.join("projects"),
             first: repair.is_none() && sources_of(&common, &key, &bundle).is_none(),
             repair: repair.is_some(),
         };
