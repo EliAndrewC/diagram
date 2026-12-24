@@ -64,6 +64,15 @@
   session names ahead of their cap may join it.
 - **Reopens**: a batch ruling whose exceptions outnumber the units it rules alike.
 
+## A batch: every queue's rounds, or one queue's (2026-12-24, 516 T67 and three rulings' fix)
+
+- **Weighed**: every owed round trigger ruled together, against those of the ruled trigger's own feature and page queue, after
+  finished rulings were refused over other features' rounds (`ask:510c-source-reader-cap-0449`, `ask:512-stone-third-rounds` and
+  `ask:518-0547-source-reader-3`, the last over 48 of them).
+- **Taken**: `ruling_binds` by feature and page queue, a row naming its queue where a pages tree filed it; the prompt's owed line
+  leaves a running queue's rounds to it.
+- **Reopens**: one cause ruled differently in two queues' batches.
+
 ## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
 
 - **Weighed**: every quote-check pass counted (391's row 5), against the passes told apart by the kind of edit before them,

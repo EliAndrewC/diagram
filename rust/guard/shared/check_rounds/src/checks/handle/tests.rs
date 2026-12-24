@@ -640,11 +640,9 @@ fn a_record_round_follows_its_unit_across_features() {
         owed["round:record-format|q:0097@3"]["feature"],
         json!("999-x")
     );
-    // `make arbiter-bundle BATCH=1` bundles it under the active feature
-    assert_eq!(
-        crate::checks::arbiter::batch_triggers(&root, &[]),
-        ["round:record-format|q:0097@3"]
-    );
+    // the refusal's `make arbiter-bundle BATCH=1 TRIGGERS=<it>` bundles it whatever feature is active
+    let named = ["round:record-format|q:0097@3".to_owned()];
+    assert_eq!(crate::checks::arbiter::batch_triggers(&root, &named), named);
     std::fs::write(
         root.join("specs/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:record-format|q:0097@3\", \"ruling\": \"continue\"}\n",

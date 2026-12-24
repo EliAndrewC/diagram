@@ -253,6 +253,35 @@ fn a_round_owed_with_others_is_ruled_as_a_batch() {
     );
 }
 
+// The rounds of other features' pages, or of another queue of its own, refuse no finished ruling.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn a_ruling_is_refused_only_for_its_own_queue_s_rounds() {
+    let root = clone_at("batch-own");
+    let row = |feature: &str, queue: &str| json!({"kind": "round", "unit": "quote-check|q:1", "feature": feature, "queue": queue});
+    owe(
+        &root,
+        &json!({
+            "round:quote-check|q:1@3": row("999-x", "pages5"),
+            "round:quote-check|q:2@3": row("999-x", "pages"),
+            "round:quote-check|q:3@3": row("998-y", "pages5"),
+            "round:quote-check|q:4@3": row("999-x", "pages"),
+        }),
+    );
+    let rule = |t: &str| {
+        let w = json!({"ruling": "continue", "why": "w"});
+        record_ruling(&own(&root), t, &w, "round-arbiter", None, false)
+    };
+    assert_eq!(
+        rule("round:quote-check|q:1@3").unwrap()["ruling"],
+        json!("continue")
+    );
+    refused(
+        rule("round:quote-check|q:2@3"),
+        "1 other round trigger(s) of its feature and page queue are owed with it - rule them together, ONE ruling: make arbiter-bundle BATCH=1 TRIGGERS=\"round:quote-check|q:2@3\"",
+    );
+}
+
 #[test]
 fn a_batch_fix_lands_on_one_row() {
     let w = json!({"ruling": "process-fault", "why": "w", "tooling_fix": "f", "fix_minutes": 2, "triggers": ["t1", "t2", "t3"], "exceptions": {"t2": {"ruling": "continue", "why": "o"}}});

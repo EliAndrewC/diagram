@@ -497,13 +497,11 @@ fn ruling_at(
             return Err(Stop::Refused(format!("{trigger} is already ruled - one ruling per trigger, binding; the session neither re-asks nor overrules")));
         }
     }
-    let batched = core::batch_triggers_in(root, &[], root.reader());
-    let others: Vec<&String> = batched.iter().filter(|t| *t != trigger).collect();
-    let with_trigger = core::batch_triggers(root, &[trigger.to_owned()]);
-    if !batch && with_trigger.iter().any(|t| t == trigger) && !others.is_empty() {
+    let beside = core::batch_triggers_in(root, &[trigger.to_owned()], root.reader());
+    if !batch && beside.len() > 1 && beside.iter().any(|t| t == trigger) {
         return Err(Stop::Refused(format!(
-            "{} other round trigger(s) are owed with it - rule them together, ONE ruling: make arbiter-bundle BATCH=1, then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter (FR-017)",
-            others.len()
+            "{} other round trigger(s) of its feature and page queue are owed with it - rule them together, ONE ruling: make arbiter-bundle BATCH=1 TRIGGERS=\"{trigger}\", then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter (FR-017)",
+            beside.len() - 1
         )));
     }
     if let Some(why) = bundle::unowed_red_gate(root, trigger) {

@@ -258,7 +258,8 @@ fn a_batch_and_the_command_line() {
         .contains("no round trigger is owed a ruling"));
     owed(
         &root,
-        &json!({"round:quote-check|q:0094@3": {"kind": "round", "unit": "quote-check|q:0094"}, "round:building-review|building-review--x@3": {"kind": "round", "unit": "building-review|building-review--x", "feature": "999-other"}}),
+        &json!({"round:quote-check|q:0094@3": {"kind": "round", "unit": "quote-check|q:0094"}, "round:building-review|building-review--x@3": {"kind": "round", "unit": "building-review|building-review--x", "feature": "999-other"},
+            "round:quote-check|q:0095@3": {"kind": "round", "unit": "quote-check|q:0095", "feature": "999-other"}}),
     );
     let batch = bundle_cli(&root, &["--batch", "--out", &o]);
     assert_eq!(batch.code, 0);
@@ -267,7 +268,21 @@ fn a_batch_and_the_command_line() {
         text.contains(
             "- `round:quote-check|q:0094@3` - its bundle: `round-quote-check-q-0094-3/MANIFEST.md`"
         ) && text.contains("Left out - owed in another feature")
+            && text.contains(
+                "\n1 round trigger(s) of other features' or page queues' pages are left out"
+            )
+            && !text.contains("q:0095")
     );
+    // with none of its own owed, the batch says whose are
+    owed(
+        &root,
+        &json!({"round:quote-check|q:0095@3": {"kind": "round", "unit": "quote-check|q:0095", "feature": "999-other"}}),
+    );
+    assert!(bundle_cli(&root, &["--batch", "--out", &o])
+        .stderr
+        .contains(
+            "nothing to batch; 1 owed by other features' pages - name one of them: TRIGGERS="
+        ));
     // the reply form asks `reviewer` of the batch and of each exception, as `make arbiter-ruled BATCH=1` refuses a round's accept
     // without it
     let asked = text
