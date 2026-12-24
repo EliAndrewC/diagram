@@ -115,7 +115,9 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
             .split_once("specs/")
             .and_then(|(_, at)| at.split_once('/'));
         if let Some((dir, (_, line))) = at.and_then(|(d, rest)| Some((d, rest.split_once(':')?))) {
-            *features.entry(dir).or_default() += &format!("{line}\n");
+            let text = features.entry(dir).or_default();
+            text.push_str(line);
+            text.push('\n');
         }
     }
     let holds = pool_hold::read(common);

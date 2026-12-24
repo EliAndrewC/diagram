@@ -129,7 +129,7 @@ fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
     for sid in resumed(briefs) {
         if let Some(tree) = home_of(&trees, w.home, sid) {
             return match busy(tree) {
-                Some(q) => Err(format!("session {sid} ran in {}, where a queue is running - resume it once that queue has ended (ALL DONE in its run log)", q)),
+                Some(q) => Err(format!("session {sid} ran in {q}, where a queue is running - resume it once that queue has ended (ALL DONE in its run log)")),
                 None => Ok((tree.clone(), String::new())),
             };
         }
@@ -194,6 +194,7 @@ pub fn next(layout: &Layout, count: usize, proc: &Path) -> Option<PathBuf> {
 }
 
 // `l7r-gate page-session --take <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none can be taken.
+#[must_use]
 pub fn take_cli(w: &World, briefs: &[String]) -> Reply {
     match take(w, briefs) {
         Ok((tree, note)) => {
@@ -214,17 +215,20 @@ pub fn take_cli(w: &World, briefs: &[String]) -> Reply {
 
 // `l7r-gate page-session --idle`: each pages tree with no queue running, a line each on stdout, the others named on stderr; exit 2 where
 // there is none.
+#[must_use]
 pub fn idle_cli(w: &World) -> Reply {
     let trees = Layout::of(w.cwd).map(|l| made(&l)).unwrap_or_default();
     let (mut out, mut err) = (String::new(), String::new());
     for t in &trees {
         match at_work(t, w.proc) {
-            None => out += &format!("{}\n", t.display()),
+            None => {
+                out.push_str(&t.to_string_lossy());
+                out.push('\n');
+            }
             Some(q) => {
-                err += &format!(
-                    "page-session: a queue is running in {}, whose end files that tree itself\n",
-                    q
-                );
+                err.push_str("page-session: a queue is running in ");
+                err.push_str(&q);
+                err.push_str(", whose end files that tree itself\n");
             }
         }
     }

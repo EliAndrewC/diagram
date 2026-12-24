@@ -129,12 +129,12 @@ fn the_next_tree_is_an_idle_filed_one_then_one_not_made_yet() {
     let layout = l7r_base::layout::Layout::of(&s.main).unwrap();
     let named = || next(&layout, 2, &s.dir);
     assert_eq!(named(), Some(s.tree("pages")));
-    s.take(&[]);
+    let _ = s.take(&[]);
     assert_eq!(named(), Some(s.tree("pages")));
     commit(&s.tree("pages"), "a session's\n");
     assert_eq!(named(), Some(s.tree("pages2")));
     s.record("2");
-    s.take(&[]);
+    let _ = s.take(&[]);
     s.runs("pages2", 1);
     assert_eq!(named(), None);
 }
@@ -143,7 +143,7 @@ fn the_next_tree_is_an_idle_filed_one_then_one_not_made_yet() {
 fn a_tree_taken_starts_from_staging_and_one_with_unfiled_work_is_the_last_choice() {
     let s = Site::new("trees-staging");
     s.record("2");
-    s.take(&[]);
+    let _ = s.take(&[]);
     let pages = s.tree("pages");
     commit(&s.main, "two\n");
     git(&s.main, &["branch", "-f", "staging", "HEAD"]);
@@ -166,7 +166,7 @@ fn a_tree_taken_starts_from_staging_and_one_with_unfiled_work_is_the_last_choice
 #[test]
 fn a_tree_git_cannot_bring_to_staging_is_taken_as_it_stands_and_said() {
     let s = Site::new("trees-in-the-way");
-    s.take(&[]);
+    let _ = s.take(&[]);
     put(&s.tree("pages"), "new.html", "a draft\n");
     put(&s.main, "new.html", "the page\n");
     git(&s.main, &["add", "new.html"]);
@@ -181,9 +181,9 @@ fn a_tree_git_cannot_bring_to_staging_is_taken_as_it_stands_and_said() {
 #[test]
 fn a_resumed_session_goes_back_to_the_tree_it_ran_in() {
     let s = Site::new("trees-resume");
-    s.take(&[]);
+    let _ = s.take(&[]);
     s.runs("pages", 1);
-    s.take(&[]);
+    let _ = s.take(&[]);
     s.ended(1);
     let project = s.tree("pages2").to_string_lossy().replace(['/', '.'], "-");
     put(
@@ -227,7 +227,7 @@ fn a_tree_named_is_the_one_taken_and_one_a_session_stands_in_is_at_work() {
         Ok("pages2")
     );
     commit(&s.tree("pages2"), "a session's\n");
-    s.take(&["--tree", "pages"]);
+    let _ = s.take(&["--tree", "pages"]);
     let (got, said) = s.take(&["--tree", "pages2"]);
     assert_eq!(got.as_deref(), Ok("pages2"));
     assert!(said.contains("still holds work"), "{said}");

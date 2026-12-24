@@ -207,12 +207,13 @@ fn claim(lane: &Path, task: &str, tree: &str, now: &str) -> std::io::Result<()> 
     let _turn = l7r_base::tool::flock_within(&lane.join(LOCK), LOCK_S);
     let file = lane.join(TAKEN);
     let text = std::fs::read_to_string(&file).unwrap_or_default();
-    let others = text
+    let claim = format!("{task} {tree} {now}");
+    let kept: Vec<&str> = text
         .lines()
-        .filter(|l| super::claimed(l).is_none_or(|(_, t)| t != tree));
-    let mut kept: String = others.map(|l| format!("{l}\n")).collect();
-    kept += &format!("{task} {tree} {now}\n");
-    std::fs::write(file, kept)
+        .filter(|l| super::claimed(l).is_none_or(|(_, t)| t != tree))
+        .chain([claim.as_str()])
+        .collect();
+    std::fs::write(file, kept.join("\n") + "\n")
 }
 
 // `make page-session` of the brief `file` in `tree`; its last line where it started nothing.
