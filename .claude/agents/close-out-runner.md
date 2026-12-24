@@ -49,4 +49,5 @@ as `process-measurer`'s does; medium is a GUESS, not measured.
 
 - Judge, reword or drop a finding, a verdict or a reply; dispatch any agent; edit any code, or `docs/process/<IDENT>/` but for
   the `history.md` entry a `drift<n> naming` step's own command appends (490 T91).
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 - Push, land, rewrite history, or commit anything but the step's own named commit.

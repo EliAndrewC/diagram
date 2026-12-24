@@ -9,7 +9,7 @@ use super::{common_of, env, run, words, world};
 const KEY: &str = "ff8983905809d86d";
 
 // The world with feature 9002 given every builder: T05 first, its line naming a guard message key the record holds PASS, T06 after.
-fn given(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn given(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
     put(
         &root,
@@ -63,6 +63,7 @@ fn a_pick_the_brief_refuses_as_built_is_passed_over_by_the_offer_and_the_departu
 #[test]
 fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() {
     let (dir, root) = given("offered-runner");
+    dir.real_locks();
     let common = common_of(&root);
     let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
@@ -115,6 +116,7 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
 #[test]
 fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     let (dir, root) = given("offered-runner-built");
+    dir.real_locks();
     let common = common_of(&root);
     put(
         &root,

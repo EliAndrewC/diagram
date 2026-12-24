@@ -34,15 +34,18 @@ use l7r_lane::wait_for;
 
 // GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const HOLD_MINUTES: u64 = 60;
 // GUESS knob (`L7R_PROMISE_WAIT_MINUTES` overrides): how long a Stop passes for an `escalation-check` that is out over an open
 // promise before the check is taken as lost. About five times the longest run of that check found, 110 s; most take about half a
 // minute.
+// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 const WAIT_MINUTES: u64 = 10;
 // CONVENTION: how many due items the prompt's note names before `and <n> more due`.
 const NOTED: usize = 3;
 // GUESS knob: how many significant words a promise's line shares with an open item's note and trigger for the item to hold it. A
 // promise and the item that recorded it have been seen to share five.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const SHARED: usize = 3;
 // CONVENTION: words of four letters or more that say nothing of what a promise is about.
 const PLAIN: [&str; 24] = [
@@ -167,6 +170,7 @@ fn running(transcript: &str) -> Vec<String> {
 // The due open items written, or last named, a hold interval or more before `now`, but those a running agent of the session at
 // `transcript` holds ([`in_hand`]): each is marked named at `now` and returned as its line. The transcript is read only once an
 // item would be named.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     let mut items = list(clone);
     let hold = hold_minutes() * 60;
@@ -264,6 +268,7 @@ fn names(text: &str, id: usize) -> bool {
 // then, for the lines still unheld, one `message` names (a name in the final message holds any line, so it takes only what the
 // words left). Returns the indices of the lines no item holds, and how many items written at or after `start`, open or closed (an
 // item owed and done in one turn still counts), the matching did not take.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 pub(crate) fn unheld(
     clone: &Path,
     lines: &[&str],
@@ -318,17 +323,25 @@ fn open_items(clone: &Path) -> Vec<String> {
         .collect()
 }
 
-// The wait of `make wait-for` and a conditional `make owe`: [`wait_for::wait`] on `cond` by the clock, said - exit 0 where it
+// The clock a wait goes by: the time in seconds, and its sleep of so many.
+#[derive(Clone, Copy)]
+pub(crate) struct Pace<'a> {
+    clock: &'a dyn Fn() -> u64,
+    sleep: &'a dyn Fn(u64),
+}
+
+// The wait of `make wait-for` and a conditional `make owe`: [`wait_for::wait`] on `cond` by `pace`, said - exit 0 where it
 // holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
 // where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
-fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str) -> Reply {
-    let clock = || {
-        let d = SystemTime::now().duration_since(UNIX_EPOCH);
-        d.map_or(0, |d| d.as_secs())
-    };
-    let sleep = |s: u64| std::thread::sleep(std::time::Duration::from_secs(s));
-    match wait_for::wait(&dir(clone), cond, wait_for::knobs(), &clock, &sleep) {
+fn waited(
+    clone: &Path,
+    cond: &wait_for::Cond,
+    item: Option<usize>,
+    again: &str,
+    pace: Pace,
+) -> Reply {
+    match wait_for::wait(&dir(clone), cond, wait_for::knobs(), pace.clock, pace.sleep) {
         wait_for::Ended::Holds { evidence, at_once } => {
             let when = if at_once {
                 ", already as the wait started"
@@ -350,7 +363,7 @@ fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str)
 }
 
 // `make wait-for COND=<condition>` or `OWED=<id>` (the owed item's own `when`): `what` is either.
-fn wait_cmd(clone: &Path, what: &str) -> Reply {
+fn wait_cmd(clone: &Path, what: &str, pace: Pace) -> Reply {
     let what = what.trim();
     let id = what.trim_start_matches('#').parse::<usize>().ok();
     let (text, again) = match id {
@@ -367,7 +380,7 @@ fn wait_cmd(clone: &Path, what: &str) -> Reply {
         None => (what.to_owned(), format!("COND=\"{what}\"")),
     };
     match wait_for::parse(&text) {
-        Some(Ok(cond)) => waited(clone, &cond, id, &again),
+        Some(Ok(cond)) => waited(clone, &cond, id, &again, pace),
         Some(Err(e)) => no(&format!("make wait-for: {e}")),
         None => no(&format!(
             "make wait-for: COND=\"{text}\" is no condition: {}",
@@ -503,7 +516,7 @@ fn no(text: &str) -> Reply {
 }
 
 // The item recorded is WHAT= and NOTE= joined, or whichever one is given: a note alone may not say what is owed.
-fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply {
+fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str, pace: Pace) -> Reply {
     let said: Vec<&str> = [what.trim(), note]
         .into_iter()
         .filter(|s| !s.trim().is_empty())
@@ -538,7 +551,7 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
     record("owed", "owed", note, when);
     let id = items.len();
     if let Some(cond) = cond {
-        let mut r = waited(clone, &cond, Some(id), &format!("OWED={id}"));
+        let mut r = waited(clone, &cond, Some(id), &format!("OWED={id}"), pace);
         r.stdout = format!("owed #{id}: {note} (when: {when})\n{}", r.stdout);
         return r;
     }
@@ -577,6 +590,7 @@ fn done(clone: &Path, id: &str, note: &str) -> Reply {
     ok(closed)
 }
 
+// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     if !RULINGS.contains(&ruling) || promise.trim().is_empty() {
         return no(&format!(
@@ -739,6 +753,39 @@ fn scan(path: &str, day: &str) -> Reply {
 
 // The commands, each `<name> <clone> ...`; None for a word that is none of them.
 pub(crate) fn cli(args: &[String]) -> Option<Reply> {
+    let clock = || {
+        let d = SystemTime::now().duration_since(UNIX_EPOCH);
+        d.map_or(0, |d| d.as_secs())
+    };
+    let sleep = |s: u64| std::thread::sleep(std::time::Duration::from_secs(s));
+    cli_by(
+        args,
+        Pace {
+            clock: &clock,
+            sleep: &sleep,
+        },
+    )
+}
+
+// [`cli`] with a wait that takes no time: each sleep runs `meanwhile` and moves the clock on by its seconds.
+#[cfg(test)]
+pub(crate) fn cli_held(args: &[String], meanwhile: &dyn Fn()) -> Option<Reply> {
+    let at = std::cell::Cell::new(1_000);
+    let sleep = |s: u64| {
+        meanwhile();
+        at.set(at.get() + s);
+    };
+    cli_by(
+        args,
+        Pace {
+            clock: &|| at.get(),
+            sleep: &sleep,
+        },
+    )
+}
+
+// [`cli`] by the clock its waits go by.
+fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     if arg(0) == "promise-scan" {
         return Some(scan(arg(1), arg(2)));
@@ -750,10 +797,10 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
         return Some(no(&format!("{}: {} is in no git tree", arg(0), arg(1))));
     };
     Some(match arg(0) {
-        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
+        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5), pace),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
-        "wait-for" => wait_cmd(&clone, arg(2)),
+        "wait-for" => wait_cmd(&clone, arg(2), pace),
         _ => ruled(&clone, arg(2), arg(3), arg(4)),
     })
 }

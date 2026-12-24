@@ -94,6 +94,7 @@ fn at(task: Option<&str>) -> (String, Option<String>) {
 // A bundle builder's edit, made while the mark names T09, is booked by its prompt's first line, and an edit of a review that it
 // launched by its builder's. An agent for which nothing names a task carries none, never the mark's; the main session's own edit is
 // the mark's.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn an_edit_is_booked_to_its_editors_brief_not_the_mark() {
     let w = World::new("booked");
@@ -117,6 +118,7 @@ fn an_edit_is_booked_to_its_editors_brief_not_the_mark() {
 
 // A page session's lines are booked to its brief's task, never to the mark's: the one its first line names, else its file name's. A
 // session that the index does not hold carries none.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_page_sessions_edit_is_booked_to_its_brief() {
     let w = World::new("booked-page");
@@ -157,6 +159,7 @@ fn a_page_sessions_edit_is_booked_to_its_brief() {
 // A page session's line is booked by its session id in the index where its environment has no `L7R_PAGE_SESSION`. A listed session
 // whose brief names no task carries none, never the mark's; a session that the index does not list is the main session and takes
 // the mark's.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_page_sessions_line_is_booked_by_its_session_id() {
     let w = World::new("booked-sid");
@@ -189,6 +192,7 @@ fn a_page_sessions_line_is_booked_by_its_session_id() {
 
 // Everything that a page session's brief can lack: a place in the index, `specs/` in its path, a feature after that, a task in its
 // first line or its name.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     let w = World::new("booked-reader");
@@ -218,6 +222,7 @@ fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
 }
 
 // What gives no builder: a missing meta file, and one that names none.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn an_agents_builder_is_its_own_or_its_dispatchers() {
     let w = World::new("booked-builder");
@@ -235,6 +240,7 @@ fn an_agents_builder_is_its_own_or_its_dispatchers() {
 
 // A correction to a bundle builder whose description names no task is read against the task that its prompt gives it: "T07, not
 // T05" moves it, and its later lines are T07's.
+// Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
 fn a_bundle_builder_is_corrected_from_its_builder_readings_task() {
     let w = World::new("booked-corrected");
@@ -261,6 +267,7 @@ fn agent(w: &World, aid: &str, meta: &str, prompt: &str) {
 // A pool builder is read by the marker line of its brief (`BUILDER-BRIEF 451 T340 KIND=... TREE=...`), so that a check it launches
 // whose own description names no task is booked to the builder's. The description alone would not do: it may open with a word
 // (`Fix: 451 T340 orphaned sleeps`), and a description must open with its feature number to be read.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_pool_builders_check_is_booked_by_its_brief_marker() {
     let w = World::new("booked-marker");

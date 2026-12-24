@@ -6,9 +6,10 @@
 
 use std::path::Path;
 
-// The recorded plan reviews' rows no hand-in owns written into `tree`'s ledger; "" where the write ran, else its line.
+// The recorded plan reviews' rows no hand-in owns written into `tree`'s ledger; "" where the write ran, else its line; the
+// passes are priced from the transcripts under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
-pub fn written(tree: &Path) -> String {
+pub fn written(tree: &Path, home: &str) -> String {
     use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
     let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let args = [
@@ -16,12 +17,7 @@ pub fn written(tree: &Path) -> String {
         "--ledger".to_owned(),
         ledger.to_string_lossy().into_owned(),
     ];
-    let mut env = Env::of_process();
-    if std::env::var_os("L7R_GATE_TREE").is_none() {
-        env.tree = tree.to_path_buf();
-    }
-    env.cwd = tree.to_path_buf();
-    let said = cli(&args, &env);
+    let said = cli(&args, &Env::in_tree(tree, home));
     if said.code == 0 {
         return String::new();
     }
@@ -58,4 +54,4 @@ pub fn file_rows(scratch: &Path, head: &str) -> Result<Option<String>, String> {
 }
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

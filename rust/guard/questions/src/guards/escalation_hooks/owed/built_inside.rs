@@ -34,7 +34,8 @@ pub(super) fn lines(clone: &Path) -> Vec<String> {
     let plans = PLANS
         .map(l7r_records::features::spec_dir::pathspecs)
         .concat();
-    let mut grep = vec!["grep", "-lE", "Built here(\\*\\*)?: T[0-9]", DEVELOP, "--"];
+    let mut grep = vec!["grep", "-F", "-l", "-e", "Built here: T"];
+    grep.extend(["-e", "Built here**: T", DEVELOP, "--"]);
     grep.extend(plans.iter().map(String::as_str));
     let found = git(clone, &grep);
     // the files by feature key: `refs/heads/develop:specs/496-x/plan.md` is 496's

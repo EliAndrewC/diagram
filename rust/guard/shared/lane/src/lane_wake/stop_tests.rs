@@ -10,7 +10,12 @@ use serde_json::json;
 use crate::lane_log::PARSED;
 use l7r_base::tempdir::TempDir;
 
+// `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
+    if args.first() == Some(&"init") {
+        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        return String::new();
+    }
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(who).args(args))
         .unwrap();

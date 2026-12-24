@@ -283,6 +283,7 @@ fn judge_for(
                         place(name)
                     )),
                     Some(i) => {
+                        // PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.citations_moved
                         if let Some(r) = &i.retired {
                             owed.push(format!(
                                 "{}:{} cites {name}, retired {} for {} - check the citation against the new rule",

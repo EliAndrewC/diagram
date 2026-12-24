@@ -142,6 +142,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         .get("tool_input")
         .map(ToString::to_string)
         .unwrap_or_default();
+    // PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
     if prompt.contains("PAIR_OK") {
         if let Some(refused) = gate_red(cx, atype, ptext, unit) {
             return vec![refused];
@@ -235,6 +236,7 @@ fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     )))
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 // The reason an `*_OK="<why>"` escape gives, refused when it is not two words and eight characters.
 fn reasoned(
     cx: &Ctx,
@@ -255,6 +257,7 @@ fn reasoned(
 }
 
 // An owed glyph unit waits for the hour and goes out with the others, unless `GLYPH_DUE_OK="<why>"`: whether it escaped, or the refusal.
+// PROCESS: GLYPH_CHECK_HOURLY.early_refused
 fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, Answer> {
     if atype != "glyph-check" || named.is_empty() {
         return Ok(false);
@@ -477,6 +480,7 @@ fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> 
 }
 
 // Each dispatched unit recorded: its glyph hour, its dispatch (and whether the owed units went out in parallel), its round.
+// PROCESS: GLYPH_CHECK_HOURLY.batch_together
 fn dispatched(cx: &Ctx, atype: &str, named: &[String], key: &str, glyph_escaped: bool) {
     if named.is_empty() || key.is_empty() {
         return;

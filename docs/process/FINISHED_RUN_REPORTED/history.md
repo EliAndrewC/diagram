@@ -1,15 +1,58 @@
-# FINISHED_RUN_REPORTED: history
+## A missed end of a run: a report, or a refusal (2026-08-30, 170 T07)
 
-Append-only: one dated entry a change.
+- **Weighed**: a report against a turn refused, for a session that had called a gate waiting four hours after it failed (170
+  FR-004). The GM relayed the case and asked that the tooling prevent it (170's `request.md`).
+- **Rejected**: the refusal: 170's table of decisions gives the fault as a session not knowing, which a block does not mend.
+- **Taken**: `told_once` and `report_only`, for the reasons why.md gives.
+- **Reopens**: a session that reports a finished run as still going although it was told of the run.
+- **Measurements**:
+  - `measurements/results/2026-12-24T06-52-05Z/` - the guard log of 2026-11-23 to 2026-12-24: 503 reports, 59 of a failed run,
+    all of `make done`, the last on 2026-12-08; 2 of them fell within 2 s before a refusal of the same session's turn.
 
-## 2026-12-07
+## Where the mark is kept: joined onto the tree, or the tree's own git directory (2026-11-27, 451 T441)
 
-Made by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "a FINISHED background run cannot be reported as still going " (line 6), the row opening "**FEATURE 295's FIXES TO FOUR GUARDS AND THE RUNNER** (2026-" (line 10). Cited by `scripts/hooks/finished-run-hooks.sh`.
+- **Weighed**: the mark joined onto the tree's `.git`, or one file for all trees, against the tree's own git directory.
+- **Rejected**: the join: a linked worktree's `.git` is a file, so the mark was never written and the run was said at every Stop.
+- **Rejected**: one file, against `own_tree_run`'s reason in why.md. Of the live-run mark, kept per tree with it, 451 T441's plan
+  section adds that one shared file would let a Stop from one tree clear or overwrite the other's, and the reminder would
+  repeat whenever the session's directory moved between them
+  (`specs/451-time-retro-and-efficiency/archive/plan-done/049-T437-T464.md`).
+- **Taken**: the tree's own git directory, in `own_tree_run`.
+- **Reopens**: a run said again to a session already told of it.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## Which run is the tree's: the store's newest, or the one its gate named (2026-11-28, 462 T598)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 3 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-3: cited by finished-run-hooks.sh, all three: the row states all three.
+- **Weighed**: falling back to the shared store's newest record where a tree names no run, against the tree written into each
+  record and filtered on, against no fallback.
+- **Rejected**: the fallback: since 462 T595 a fresh tree could be told of another's run.
+- **Rejected**: the fallback dropped in linked worktrees alone: the coordinating session's own tree named no run either.
+- **Rejected**: the tree in each record: the name a gate leaves in its tree's git directory already tells it, with no change of
+  the record's form.
+- **Taken**: no fallback, in `own_tree_run`. Its accepted cost: a tree whose last run came before the name was kept is told of
+  none until its next (commit e9687a4ef9).
+- **Reopens**: a tree's own finished run left unsaid because no name was left for it.
 
-| guard | what it does | escape |
-|---|---|---|
-| `finished_run_hooks.rs` | a finished run is reported; a live `make` is not abandoned; a waiter on a dead producer is reported - each only for the session's own working tree | - |
+## The other rules the old text carried (2026-12-24, 522 T02)
+
+- **Weighed**: keeping here everything the old guard-table rows said, against leaving each rule to the ident that holds it. One row
+  told of feature 295's fixes to four guards and a runner; another also named the live make and the dead producer's waiter.
+- **Rejected**: keeping them: the finished-run guard's reading of a waiter is `LIVE_RUN_NOT_ABANDONED.watched_passes`, the dead
+  waiter `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`, an inserted clause's escaping for its quotes
+  `WAIT_BOUNDED_BY_PRODUCER`'s (its card does not state it yet: 523 T25), the periodic report `NO_POLLING.periodic_reports`, a
+  `sleep` being a busy-wait only inside a loop `NO_POLLING.busy_waits`, the review-round reading `LATER_ROUND_READS_DIFF`'s and
+  the page-session runner `HEADLESS_SESSION_RESUMED`'s, so a copy could drift from its owner.
+- **Taken**: each left to its owner, the split 483 T33 made of the same row in `NO_POLLING`. No rule changed.
+- **Reopens**: a rule of those rows that its owner does not state.
+
+## Where the code does less than the rule (2026-12-24, 522 T02)
+
+- **Weighed**: the text brought to the code, against the code to the text, where the report misses runs and turn ends.
+- **Rejected**: the text to the code: 170 FR-004 asks that the session be told of a finished background run at both moments, and
+  no ruling narrowed it; and it would let a failed run still be reported as going.
+- **Taken**: `told_once` stands as decided. The report lost at a turn's end is filed as 522 T52; the runs of other targets, and the
+  older of two, as 522 T53.
+- **Reopens**: a ruling that `make done` alone is owed a report.
+- **Reopens**: for 522 T52, a session shown to have read a finished run's line printed at a Stop, or named in that Stop's live-run
+  refusal, before its next prompt.
+- **Reopens**: for 522 T53, sessions told of two runs ended since their last report being misled by the older, superseded result
+  into reporting it as the tree's current state.

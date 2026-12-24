@@ -57,7 +57,7 @@ fn said(d: &Path, last: &str) -> String {
 fn run(d: &Path, words: &[&str]) -> l7r_hooks::protocol::Reply {
     let mut args = vec![words[0].to_owned(), d.to_string_lossy().into_owned()];
     args.extend(words[1..].iter().map(|w| (*w).to_owned()));
-    owed::cli(&args).unwrap()
+    owed::cli_held(&args, &|| ()).unwrap()
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.

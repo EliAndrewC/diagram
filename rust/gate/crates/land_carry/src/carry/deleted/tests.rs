@@ -2,8 +2,8 @@
 // `rust/gate/crates/land_carry/src/carry/tests/held.rs`.
 
 use super::{kept, moved_from, repathed};
+use crate::held::repo;
 use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land_base::testkit::repo;
 
 #[test]
 fn a_text_whose_paths_alone_changed_is_repathed() {

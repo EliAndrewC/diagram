@@ -250,6 +250,7 @@ const CHECKS: [Row; 31] = [
     Row("glossary", Tool::InProcess(glossary_check), &["record", "check", "glossary"], "the committed glossary differs from its per-term files (run `make glossary` at the repository root, then commit) - feature 259, spec FR-006", false, "research/sources"),
     Row("gate-stamp selftest", Tool::Gate, &["stamp", "--selftest"], "gate-stamp selftest failed - the guard itself is broken; fix rust/gate/crates/tree/src/stamp.rs before pushing", true, ""),
     Row("gate-stamp", Tool::Gate, &["stamp", "--check", "origin/main"], "push refused by the green-gate guard (above)", false, ""),
+    // PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
     Row("gm-questions", Tool::Gate, &["gm-review", "owed-check"], "a question for the GM in this push is still owed escalation-check (above) - the one door to him (feature 432, FR-002)", false, "specs"),
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape

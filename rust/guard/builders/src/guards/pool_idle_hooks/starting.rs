@@ -27,6 +27,18 @@ pub(super) const START_WAIT_S: f64 = 0.0;
 // PROCESS: NONE - How often the wait reads the lock and `/proc` again: a polling interval, UNRESEARCHED.
 const POLL: Duration = Duration::from_millis(50);
 
+// The clock a wait reads and the pause it makes between two looks: the real ones ([`REAL`]), or a test's.
+#[derive(Clone, Copy)]
+pub(super) struct Clock<'a> {
+    pub now: &'a dyn Fn() -> Instant,
+    pub pause: &'a dyn Fn(Duration),
+}
+
+pub(super) const REAL: Clock<'static> = Clock {
+    now: &Instant::now,
+    pause: &std::thread::sleep,
+};
+
 // Whether `argv` is a start of the watchdog: the restart's `l7r-hook Watchdog` (before its exec) or `--watchdog-start` (the guard
 // or its `l7r-guard.sh` launcher), `l7r-gate lane watchdog` or its `l7r-gate.sh` launcher, or `make watchdog`. An empty last
 // word, which the NUL that ends a `cmdline` leaves, changes nothing.
@@ -46,18 +58,18 @@ pub(super) fn starts_watchdog(argv: &[String]) -> bool {
 
 // Whether the clone's watchdog runs (its lock under `common` held), comes to within `wait` seconds while a starter of it lives in
 // `clone` (`/proc` at `proc`), or has a starter still alive at the bound.
-pub(super) fn watched(common: &Path, clone: &Path, proc: &Path, wait: f64) -> bool {
-    let until = Instant::now() + Duration::from_secs_f64(wait);
+pub(super) fn watched(common: &Path, clone: &Path, proc: &Path, wait: f64, clock: Clock) -> bool {
+    let until = (clock.now)() + Duration::from_secs_f64(wait);
     loop {
         // The stall watchdog's stand-in holds the lock too, but wakes no one, so it does not count.
         if lane_wake::watchdog::attended(common) {
             return true;
         }
         let starting = process(proc, clone, &starts_watchdog).is_some();
-        if Instant::now() >= until || !starting {
+        if (clock.now)() >= until || !starting {
             return starting;
         }
-        std::thread::sleep(POLL);
+        (clock.pause)(POLL);
     }
 }
 

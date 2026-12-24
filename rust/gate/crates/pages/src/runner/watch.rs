@@ -1,4 +1,4 @@
-// PROCESS: `HEADLESS_SESSION_RESUMED`
+// PROCESS: HEADLESS_SESSION_RESUMED
 //
 // The watch beside each session, and the transcript readings it rests on.
 //
@@ -31,9 +31,13 @@ use serde_json::Value;
 use super::retry::truthy;
 use crate::{py_join, read_lossy};
 
+// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
 pub const STALL_AFTER: f64 = 15.0 * 60.0;
+// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
 pub const STALL_CHECK: f64 = 60.0;
+// PROCESS: HEADLESS_SESSION_RESUMED.resumes_capped
 pub const STALL_RESUMES: u32 = 8;
+// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early
 pub const RETURNED_AFTER: f64 = 5.0 * 60.0;
 
 // The watch's three intervals and the retry's cap on one sleep, in seconds: the constants in a queue, shorter in a test.
@@ -88,6 +92,8 @@ fn is(row: &serde_json::Map<String, Value>, key: &str, value: &str) -> bool {
 
 // The task notifications queued in the session's transcript since it last took one up (each `enqueue` after the last `dequeue`) - the
 // agents' reports a headless process never read.
+// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
+// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early
 #[must_use]
 pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
     let rows: Vec<_> = entries(&transcript(projects, sid))
@@ -112,6 +118,7 @@ pub fn undelivered(projects: &str, sid: &str) -> Vec<String> {
 
 // Has the session's last turn ended (its last assistant entry stopped at `end_turn`, not at a tool call it is running)? `None` where that
 // entry's `message` is a value that is no object and not empty: a transcript of no form known here, which the watch does not judge.
+// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early
 #[must_use]
 pub fn turn_ended(projects: &str, sid: &str) -> Option<bool> {
     let rows = entries(&transcript(projects, sid));
@@ -132,6 +139,7 @@ pub fn turn_ended(projects: &str, sid: &str) -> Option<bool> {
 // # Errors
 //
 // What the write raised.
+// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
 pub fn returned_file(log: &str, reports: &[String]) -> Result<Option<String>, String> {
     if reports.is_empty() {
         return Ok(None);
@@ -163,6 +171,7 @@ fn mtime(path: &Path) -> Option<f64> {
 }
 
 // The newest write to the session's transcript or any of its subagents' transcripts, or None before the first.
+// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
 #[must_use]
 pub fn last_activity(projects: &str, sid: &str) -> Option<f64> {
     let subagents = PathBuf::from(py_join(&py_join(projects, sid), "subagents"));
@@ -239,6 +248,8 @@ impl Watch {
 
 // The watch's loop: `watch_on` waits out one check's interval and says whether to check again - a started watch's waits on its halt, a
 // test's counts its checks, so each path is taken whatever the host's scheduler does.
+// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
+// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,

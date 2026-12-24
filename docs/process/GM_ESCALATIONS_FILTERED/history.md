@@ -1,22 +1,167 @@
-# GM_ESCALATIONS_FILTERED: history
+## A review's findings are filtered (2026-09-12)
 
-Append-only: one dated entry a change.
+- **Weighed**: the rule left as text, against a mechanism, after five items off two settlement reviews reached the GM and three came back as corrections (the GM, 2026-09-12,
+  in part in `docs/gm-rulings/part-3.md`, "WHAT GOES TO THE GM, AND WHAT DOES NOT"; the rest recorded in this decision's own old text alone,
+  `docs/process/GM_ESCALATIONS_FILTERED/decision.md` at 367ce0e13e).
+- **Taken**: `review_filtered`, armed by the dispatch and disarmed by the filter's, for `why.md`'s reasons.
+- **Rejected**: the rule left in the review agent's contract and the research doctrine, where it stood and was disregarded; reading
+  the session's prose for findings, which no hook can do.
+- **Reopens**: `ESCALATION_OK` in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a
+  task of its own).
+- **Measurements**:
+  - `measurements/2026-11-26/escalation-levers/`: the filter on a cheaper model, which cut a question the recorded verdict had
+    sent to the GM in 3 of 3 runs, at 2.7 times the tokens; it stays on its pinned tier.
 
-## 2026-12-07
+## Owed only for findings left open (2026-10, 375 FR-007)
 
-Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "**FINDINGS DO NOT REACH THE GM UNFILTERED** (GM 2026-09-12)."; the row opening "**A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW** (f". Cited by `rust/guard/src/guards/escalation_hooks.rs`.
+- **Weighed**: the filter owed for every review, against one owed only for a finding that is left open (375 D16).
+- **Taken**: `disposed_review_passes`; still armed at the dispatch, so that a review whose row is never written stays armed.
+- **Rejected**: taking `nothing` in a row as a disposal whatever its verdict, which could switch off an open finding.
+- **Reopens**: a finding the GM should have had, found in a row that said it was disposed.
 
-Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "THE ESCALATION FILTER IS OWED ONLY FOR OPEN FINDINGS (feat" (line 4), and a paragraph of its decision. Its guard already cites it.
+## A question with no review behind it (2026-10-26, 429)
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+- **Weighed**: a session's memory of the rule, against a guard on the final message, after a report of 2026-10-25 put two
+  questions to the GM with no review behind it (429 `request.md`, the second guard it names).
+- **Taken**: `question_filtered`, once a message (429 FR-002), its detector measured on 1,426 past final messages before it shipped.
+- **Rejected**: the detector's first draft, which caught 5 of the 8 asks in the first labeled sample
+  (`specs/429-memory-rules-as-guards/research.md` R1).
+- **Reopens**: in the span of the last 50 landed tasks, asks that reached the GM with no filter and refusals of a message that asked him
+  nothing, counted together, in more than 2 of the 50 (4%, a GUESS that no source gives; a bound, each taken as a task of its own). The
+  guard refused about 2 questions of any kind for each 50 tasks landed since 2026-12-01
+  (`measurements/results/2026-12-24T10-09-00Z/`).
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 10 of `docs/process/guards/11-old-claude-md.md`; line 11 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-10: cited; 11-11: sorted: escalation_hooks/promise.rs and owed.rs cite no ident; escalation_hooks.rs cites GM_ESCALATIONS_FILTERED and the promise goes through escalation-check.
+## An offer is no question (2026-10-26, 429 amendment 1)
 
-| guard | what it does | escape |
-|---|---|---|
-| `escalation_hooks.rs` | a review dispatch arms, an `escalation-check` dispatch disarms, before the turn ends - or the review's own ledger rows show every finding disposed (feature 375) | `ESCALATION_OK` |
-| `escalation_hooks/promise.rs`, `owed.rs` (461 T143; the GM 2026-11-28: "any time that you say that you will do something in the future, then we ask whether or not that deserves a tooling change") | a Stop reads the whole turn for a DEFERRED ONE-OFF (`I'll file X once it lands`, a `Still to do:` list's `- File ...`), held until `make owe NOTE= WHEN=` has written an item for each such line this turn - or, for a filing, until a `make task-add`, `make claim` or `make trial` later in the same turn did it; an owed item is named only once DUE - its `WHEN` opens with a date (`YYYY-MM-DD`, optionally `THH:MM`) at or past now; an event `WHEN` is never named, only listed by `make owed` (468 T106) - a due item holding a Stop once an hour (`HOLD_MINUTES`, a GUESS) and named at each prompt, which otherwise carries one short count (`owed: N open, none due`), holding nothing (`make owed`, `make owed-done ID=`); and for a STANDING CHANGE in how the session works (`from now on`, `What I'll change`), held across turns until `escalation-check` (`MODE: PROMISE`) is dispatched and `make promise-ruled` records its ruling - a Stop passing while the check is out, for ten minutes (`WAIT_MINUTES`, a GUESS) - a NOT ENFORCED ruling owing the words "an intention and no guarantee". The next step of the work in hand is not read. Proof and its misses: `specs/461-landing-lane/plan.md`, T143 | `OWED_OK`, `PROMISE_OK` (a line of the final message) |
+- **Weighed**: offers held to a question's tests, or let through unread, against a bar of their own (the GM, 429 `request.md`,
+  amendment 1).
+- **Taken**: `offer_significant` (429 FR-006); re-measured on 181 messages, 18 of 19 asks and the one offer were read as such
+  (`specs/429-memory-rules-as-guards/research.md` R3).
+- **Rejected**: a cap on how many offers a message may hold: a pattern cannot weigh significance
+  (`specs/429-memory-rules-as-guards/plan-done.md`, T07, D172).
+- **Reopens**: the GM saying that offers are too many, or that one he wanted was cut.
 
-## 2026-12-13
+## Only the session's own review, once it is back (2026-11-23, 451 T183)
 
-Extended by feature 477 T502, its label kept: a required fix is never put to the GM (his words of 2026-12-13, answering 477#3, quoted in `decision.md`). The filter cuts an item whose only choice is whether to carry out an arbiter's `process-fault` or `continue` ruling or to fix a red the lane needs fixed, and the session carries it out. Why: on 2026-12-13 the filter KEPT 477#3 and landing stayed frozen about 2 hours waiting on him. The rubric is in `.claude/agents/escalation-check.md`.
+- **Weighed**: every review dispatch arming the filter, against the session's own alone, after 23 turns since 14:42 that day were spent
+  only answering Stop blocks while the session correctly waited, one cause being a builder's own `building-review`, which the session
+  never relays; the GM ruled on 2026-11-23 (451 `request.md`, "Stop hooks that keep the session busy") that a Stop hook blocks only
+  for what the session must do before stopping.
+- **Taken**: `review_filtered` arms on the session's own dispatch, passes a Stop while that review is out and refuses once after.
+- **Rejected**: a Stop that holds the session while it is right to wait.
+- **Reopens**: a builder's review finding that reached the GM unfiltered.
+
+## A statement is no ask (2026-11-25 to 2026-12-04, 451 T235, T272, T282, T299 and 470 T99)
+
+- **Weighed**: the false alarms borne at a filter pass each, against exceptions for the forms seen: a line saying nothing waits on
+  him (T235), a list's heading (T272), a report of an ask (T282), a figure of the time spent waiting (T299), a checklist's own
+  questions, listed under a lead-in that names the checklist and neither the GM nor the session (T299), a request that he finish a
+  message that cut off (470 T99).
+- **Taken**: `question_filtered` reads each as a statement; over the firings of 2026-11-25 and 26 the false ones fell from 6 of 18 to 1 of
+  13 with no true ask lost (T282, T299).
+- **Rejected**: excepting `for you to confirm`, a true ask (T272).
+- **Reopens**: a true ask passed as one of these forms.
+
+## Promises are held (2026-11-28, 461 T143)
+
+- **Weighed**: promises left to the session, which dropped some that day, against a tooling task for each, which the GM feared would
+  bury the work (`docs/process/reviews/escalation-check-promise.md`); the final message read alone, or the whole turn; an item
+  matched to its promise by words, or by time and count. The reasons below are 461 T143's plan section's,
+  `specs/461-landing-lane/archive/plan-done/012-T35-T153.md`.
+- **Taken**: `one_off_owed` and `standing_change_ruled`, on the whole turn, an item owed for each line; the wait for the check
+  bounded, since one that never returned would have passed every Stop (D9).
+- **Rejected**: the final message alone, two of the four promises to be caught having been said only mid-turn (D1); one `make owe`
+  answering for all of a turn's lines (D4); the open items named at every Stop (D11).
+- **Reopens**: `OWED_OK` given for a line that restates a promise the owed list already holds, in more than 5 of the last 50 landed tasks
+  (10%, a GUESS that no source gives; a bound, each escape taken as a task of its own, though one promise can be escaped at several
+  Stops). Its other uses, a step in hand or work waited on, are not counted.
+- **Measurements**:
+  - `measurements/results/2026-12-24T10-09-00Z/`: 10 of the 487 `OWED_OK` escapes since 2026-12-01 were for such a restatement, and
+    none of the 125 in the span of the last 50 landed tasks.
+
+## Next steps the promise check held, let through (2026-11-29, 461 T150)
+
+- **Weighed**: the verb `write` kept, dropped from the list or given a rule on its object, and whether a line that waits on the GM's word
+  is read, after 3 of the 11 turns held on 2026-11-27 were no one-off put off.
+- **Taken**: `one_off_owed` reads neither the writing of a task list or plan nor a deferral that waits on the GM's word.
+- **Reopens**: a one-off dropped that was put off in one of those two forms.
+
+## A task ruled FILE is ranked (2026-11-30, 461 T224)
+
+- **Weighed**: a promise ruled FILE left to the queue, where its task could wait for days unenforced, against ranking the task.
+- **Taken**: `standing_change_ruled`'s recorded FILE ruling tags its task `[bugfix]`, so that it is taken before ordinary work.
+- **Reopens**: `[bugfix]` tasks from such rulings holding back mends of real faults.
+
+## A kept question restated passes by its id (2026-12-01, 467 T22)
+
+- **Weighed**: a second check for a question or offer already kept and said again in other words, against a pass for one that names
+  its id.
+- **Taken**: in the code alone, a line naming a kept row's id passes, an offer's as a question's; what an ad hoc check keeps takes an id
+  too. No ruling was found for it: T22 names none, nor does commit 7157b64ee0 (2026-10-26), which first passed a kept question's id
+  because two Stop checks refused each other's message. The proposal the GM approved that day (432 `request.md`, B) has a question filtered
+  first and then named in that turn's final message, and says nothing of a later turn. So `question_filtered` and `offer_significant`
+  stand as they were ruled.
+- **Rejected**: the pass for questions alone, as it stood, offers being restated as well.
+- **Reopens**: a kept id named on a line that asks something else.
+
+## The lane's own sessions are passed (2026-12-02, 468 T81)
+
+- **Weighed**: a session the lane's runner started read as the coordinator, against passing it; the task asked whether any hook beyond
+  clone-sync's prompt and pool-idle's Stop did read it so. On 2026-12-21 (500 T29), the same for another session's child, a builder
+  started by `claude -p --agent builder`, which was read as the coordinator and given its wake notice and owed line.
+- **Taken**: `review_filtered` and every other rule of the card pass such a session, for `why.md`'s reason. For `review_filtered` this is
+  within the GM's ruling of 2026-11-23 (451 `request.md`, "Stop hooks that keep the session busy"), who approved that the findings
+  guard fires only for reviews the main session dispatched, once; T81's own line names no ruling. 500 T29 passes another
+  session's child too, as no more the coordinator than the runner's session is; its line names no ruling. 502 T36 (2026-12-23) has
+  the child told by its own `claude` process's environment.
+- **Rejected**: telling the child by the hook's own environment, as 500 T29 did: it named the coordinator a child as well, which
+  switched this guard off for it (502 T36).
+- **Reopens**: such a session writing to the GM.
+
+## An owed item is named only when due (2026-12-03, 468 T106, T132, T142)
+
+- **Weighed**: every open item named at each Stop, which cost a session turn and which the GM called out (T106), against the due
+  ones alone; a promise an open item already holds, held again or passed (T132); an item whose date and stated day disagree, or
+  whose work an agent has out (T142).
+- **Taken**: `one_off_owed` names a dated item once past its date and never an event in words, passes a promise that an open item
+  holds by its id or its words, and passes an item whose work a running agent holds. Where the machine date and the day stated in
+  the item disagree, the stated day is honored (T142).
+- **Rejected**: holding a Stop for an item not yet due.
+- **Reopens**: an event's item forgotten because nothing named it.
+
+## A required fix is never put to him (2026-12-13, 477 T502)
+
+- **Weighed**: a round arbiter's process-fault remedy kept as a question because it stood against an earlier instruction of the
+  GM's, against cutting it (the GM, answering 477#3, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`);
+  kept, it froze landing for about 2 hours.
+- **Taken**: `required_fix_cut`, in the filter's own rubric.
+- **Reopens**: a fix carried out under it that the GM would have stopped.
+
+## A ruling with no check behind it (2026-12-15, 477 T559)
+
+- **Weighed**: the hold's one message for a promise not ruled, against one that says a ruling was recorded with no check. The session
+  recorded two rulings and was held three times, and T559's line took the wording for the cause, the hold quoting the promise with
+  its code spans blanked. T559's plan section (`specs/477-lane-builder-followups/archive/plan-done/396-T559-T559.md`; commit
+  2517795cdb) found from the transcript and the recorded rulings that no `escalation-check` had been dispatched, and that the hold
+  reads a ruling by its time, never its words.
+- **Taken**: `standing_change_ruled` names the ruling recorded unchecked, and quotes the promise as it was said.
+- **Rejected**: matching a ruling to its promise by words, the hold reading rulings by their time.
+- **Reopens**: a hold on a promise whose check has ruled it.
+
+## The rules named (2026-12-24, 522 T07)
+
+- **Weighed**: the card stating what the code does, against what was decided, where the two differ.
+- **Taken**: the decision stands on the card, and two faults of the code are filed: `review_filtered`'s escape taken with no reason (516
+  T47), and `question_filtered` and `offer_significant` not read while a review is armed (522 T93). The pass by a kept
+  id, which no ruling allows, is filed too, to be ruled or taken out (523 T39). Four behaviors of the
+  same Stop that no decision records are filed for an owner (522 T94).
+- **Reopens**: either fault, or the pass by a kept id, ruled to be the intended behavior.
+- **Measurements**:
+  - `measurements/results/2026-12-24T08-04-11Z/`: the guard's firings since 2026-12-01.
+
+## Where the code and the text disagreed at the close-out (522 T07, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `escalation_hooks.rs` (522 T93): `stop` calls `ask_unfiltered` only where `armed.is_empty()`: with a review armed, out, already refused for, or just found disposed no question or offer is read. `ask_unfiltered` in `escalation_hooks.rs` (523 T44): the OFFER UNFILTERED refusal says only to dispatch the filter and names no significance test. `pretool` in `escalation_hooks.rs` (523 T44): `prompt.contains("ESCALATION_OK")` disarms on the bare token, with no reason, and on a prompt that only mentions it. `stop` in `escalation_hooks.rs` (523 T44): the state holds one armed review, and `arm` overwrites it, so with two reviews dispatched the first is never held for: it returns while the second is out and the Stop passes, and the second's disposed rows disarm both.
+- **Taken**: the text stands, decided before the conversion ("A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW"; "a message carrying only offers is refused once with the SIGNIFICANCE instruction"; "escape `ESCALATION_OK` with a reason"; "dispatch ARMS a requirement and an `escalation-check` dispatch DISARMS it; the turn may not close in between"), and the code is to follow, filed as 522 T93, 523 T44.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a question in the final message reaches the GM unfiltered whenever a review is pending or has just been disposed of; the session is not told that a minor offer should be dropped, so it spends a filter pass on one it could have cut; a review's findings can reach the GM unfiltered with no reason given or recorded; the first review's open findings reach the GM unfiltered.
+- **Reopens**: the GM rules that a question sent while a review is armed or just disposed of needs no filter of its own (522 T93); sessions refused over an offer drop the minor ones as often without the significance words in the refusal as with them (523 T44); a review dispatch carrying a true `ESCALATION_OK` reason is refused because the reason's form could not be read, and the bare token would have let it run (523 T44); two reviews dispatched together are each refused for, and the second refusal only repeats a filter pass that had already read both reviews' findings in one draft (523 T44).

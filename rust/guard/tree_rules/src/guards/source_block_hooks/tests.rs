@@ -40,6 +40,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept.
 #[test]
 fn an_edit_inside_a_block_and_a_write_dropping_one_are_named() {
     let path = file("report", &format!("before\n{BLOCK}\nafter\n"));
@@ -57,6 +58,8 @@ fn an_edit_inside_a_block_and_a_write_dropping_one_are_named() {
     assert_eq!(judged(&plain, "nothing", "all new"), None);
 }
 
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
 #[test]
 fn the_refusal_and_the_escape() {
     let path = file("decide", &format!("{BLOCK}\n"));
@@ -94,6 +97,7 @@ fn notes() -> String {
     )
 }
 
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds.
 #[test]
 fn an_unclosed_block_is_its_opening_and_its_quoted_lines() {
     let path = file("unclosed", &notes());
@@ -128,6 +132,7 @@ fn an_unclosed_block_is_its_opening_and_its_quoted_lines() {
     assert_eq!(judged(&trailing, OURS, ""), None);
 }
 
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds.
 #[test]
 fn the_blocks_read() {
     let text = notes();
@@ -156,6 +161,8 @@ fn the_blocks_read() {
 }
 
 // The Edit is made in memory, so where its anchor begins does not matter, only what it leaves of each block.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside.
 #[test]
 fn an_edit_is_judged_by_what_it_leaves_of_each_block() {
     let path = file(
@@ -191,6 +198,7 @@ fn an_edit_is_judged_by_what_it_leaves_of_each_block() {
     assert!(judged(&open, "", "").is_some());
 }
 
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds.
 #[test]
 fn the_marker_named_in_prose_opens_no_block() {
     let text = format!("quotes (`{OPEN}` blocks) keep theirs\nour rule\n");
@@ -199,6 +207,7 @@ fn the_marker_named_in_prose_opens_no_block() {
 }
 
 // The shell's writes, a glob's files among them; a path that is no regular file is never read.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
 #[test]
 fn a_shell_write_to_a_file_holding_a_block_is_named() {
     let path = file("shell", &format!("{BLOCK}\n"));
@@ -227,6 +236,8 @@ fn a_shell_write_to_a_file_holding_a_block_is_named() {
 
 // The Bash call's answers: a write to a file holding a block refused, its escape passed with a reason and refused without one, a
 // command that writes none let through.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
 #[test]
 fn a_shell_write_is_refused_and_its_escape_needs_a_reason() {
     let path = file("shell-decide", &format!("{BLOCK}\n"));

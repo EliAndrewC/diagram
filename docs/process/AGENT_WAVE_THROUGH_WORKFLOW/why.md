@@ -9,7 +9,8 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
   first request) and not the default subagent's 35k. It covers agents of one type: a batch of mixed types is no wave, and no
   source explains that boundary.
 - **`fourth_launch_refused`: a burst is what a wave looks like to a hook.** The guard sees one launch at a time, so it counts
-  those of the type that passed in the last 10 seconds. The window is a design number with no measurement, meant to be moved. A wave
+  those of the type that passed in the last 10 seconds. It counts by the session's id, which a subagent's call carries too, so a
+  subagent's launches count with its session's and another session's do not; no source explains that boundary. The window is a design number with no measurement, meant to be moved. A wave
   launched more slowly passes unseen. The model is not compared, since the wake is the same whatever model the agent ran on. A
   refused launch is not counted, and neither is a unit the Workflow guard puts through the `Agent` guards (`L7R_WAVE_UNIT=1`):
   it is launched by the workflow, not by hand.
@@ -32,13 +33,18 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
 - **`defined_type_outside_refused`: a script's prompts may be built as it runs, where no guard can read them.** A type computed at
   run time is refused for the same reason, and so is `check-wave` called from inside a script. The saved `close-out` workflow
   is let through because its prompts name bundles printed during the run; the stopping rule and the caps are conditions of its
-  own script. It is known by its name, its file or a file holding its exact text, which a resumed run uses. The `builder` type
-  is `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s and `docs/process/BUILDER_BRIEF_FROM_TOOLING/`'s ground.
+  own script. It is known by its name, its file or a file holding its exact text, which a resumed run uses. `spec-fidelity`
+  is on its list since a fix round's builder has no `Agent` tool inside a workflow. `builder` passes in any
+  script because it is the one defined type with no check guards (bundle, owed, round caps) that a script would skip;
+  its model is `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`, and its brief
+  `docs/process/BUILDER_BRIEF_FROM_TOOLING/`'s.
 - **`untyped_call_refused`: the default subagent loads every `CLAUDE.md` and every tool**, about 35k tokens written at its first request.
   The escape is for a stage no agent file fits. Such a stage only reads, because nobody measured which model the default
   subagent runs on; the model it must name is `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`.
+  The code falls short in one way, a fault: the pattern of `GP_OK` crosses line ends, so a bare token, or a one-word reason,
+  followed by more text passes, and an untyped stage can run with no reason stated.
 - **`wave_dispatch_waits`: a wave's agent starts late and is known only when it ends.** A long wave queues behind the workflow's cap
-  on agents at once, so its dispatch counts as running for 30 minutes, where a hand launch not yet seen counts for 2. No launch
+  on agents at once, so its dispatch counts as running for 30 minutes. No launch
   hook names a wave's agent, so it is paired with its dispatch by its prompt when it stops. Six hours is that queue plus the
   longest wave agent's run, 585 s of 362 (measured 2026-11-27), many times over; no measurement chose the figure. Without a
   bound, 14 dispatches that never got a reply made every agent's stop rewrite the whole check state, 89.6 ms of CPU where 14.1

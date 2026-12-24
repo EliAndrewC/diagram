@@ -1,0 +1,3 @@
+# at 0d910a0766
+make guard-log GUARD=repo-safety FULL=1    # 9 firings, 2026-11-26 to 2026-12-23: 0 blocked/host-git-write, 0 escaped/host-git-ok, 0 blocked/HOST_GIT_OK-no-reason
+# the 9: 8 blocked/history-rewrite, 1 blocked/force-push, HISTORY_NEVER_REWRITTEN's

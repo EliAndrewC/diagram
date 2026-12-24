@@ -1,0 +1,10 @@
+# 2026-12-24, 522 T98; the span of the last 50 landed tasks: the distinct `<feature> T<n>:` subjects on develop, newest first
+git log develop --format='%ct %s' | awk -v n=50 '$2 ~ /^[0-9][0-9][0-9]$/ && $3 ~ /^T[0-9]+:$/ && !(($2 $3) in s) {s[$2 $3]=1; t=$1; if (++c==n) exit} END {print t, c}'    # since 2026-12-24T04:53:51Z
+make -s guard-log GUARD=owed SINCE=2026-12-01 EVENT=escaped FULL=1 > L
+f() { awk -v from="$1" '/^20[0-9][0-9]-/ {at=$1; ok=/OWED_OK/; next} ok && at>=from && /^ *command:/' L; }
+R='same one-off|restat|already owed|on the owed list|said again|repeat|owed (as|item)|already holds|as #[0-9]'
+f 2026-12-01 | wc -l; f 2026-12-01 | grep -ciE "$R"    # 487; 10, each read: the reason says that an owed item holds the line
+f 2026-12-24T04:53:51 | wc -l; f 2026-12-24T04:53:51 | grep -ciE "$R"    # 125; 0
+make guard-log GUARD=escalation SINCE=2026-12-01 EVENT=blocked | grep -c question-unfiltered    # 108
+git log develop --since=2026-12-01 --format='%s' | grep -oE '^[0-9]{3} T[0-9]+:' | sort -u | wc -l    # 2535 tasks, so about 2 refusals for each 50
+# The bound: the escapes are found by the words of their reasons, so a restatement escaped in other words is missed.

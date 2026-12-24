@@ -35,6 +35,8 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   another) needs only its coverage. How the Rust is written:
   `docs/guidance/engine/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
+<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->
 - Git: never rewrite history (no rebase, squash, amend or force push); `git -C <path>` for every git call, one tree per command,
   no bare `cd`; nothing against `/host-l7r-repo`. Never append `; echo $?` to a backgrounded command or pipe a gate into `tail`
   before `&&` - both report success on failure; log to a file and read its tail.
@@ -85,6 +87,7 @@ kind that changes source stops at the FIRST TIER's checks.
   give each its own function. Once refused, it and each function split from it pass only at 70 lines or fewer, or under `// ONE STEP:
   <reason>` directly above it where it is truly one step; a function no check refused keeps 100.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->
+<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - spec-lint, process citations,
   comment form -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then your crates' tests; a crate built on them is tested at the develop-to-main gate, 516 T03)

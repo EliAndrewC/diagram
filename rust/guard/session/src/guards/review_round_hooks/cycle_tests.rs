@@ -36,10 +36,9 @@ fn round_two() -> String {
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &dir.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\ntrue\n",
-    );
+    l7r_base::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
+        l7r_base::testkit::says(0, "")
+    });
     std::fs::write(feat.join("plan.md"), "# Plan\n\nD1 stands.\n").unwrap();
     let ctx = Ctx { tree: dir.clone() };
     let transcript = dir.join("sess.jsonl").to_string_lossy().into_owned();

@@ -18,7 +18,7 @@
 // NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second (but a workspace coverage build that is asked to
 // take every slot, which takes them in one order, so no two callers each hold one the other waits for: `take_every`); the cargo it
 // starts carries `L7R_BUILD_SLOT_HELD`, so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is
-// throughput, not correctness, so a directory that cannot be made, a `flock` that cannot start and a wait past the ceiling - once
+// throughput, not correctness, so a directory that cannot be made, a slot file that cannot be locked and a wait past the ceiling - once
 // no holder is a live compile of another process, `slot/hung.rs` - each let the call run without one, said on stderr.
 // `L7R_BUILD_SLOTS=0` is no slot at all.
 //
@@ -72,7 +72,6 @@ use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
 use super::runlock::{Clock, Wall};
@@ -126,11 +125,9 @@ pub(super) const SMALL_DEFAULT: usize = 2;
 // longest coverage build measured under three-way load (589 s), and is half the run lock's 1,800 s ceiling, which a slot's waiter
 // holds its target directory under: a hung holder costs a tree a quarter hour, never a refusal.
 const CEILING_S: u64 = 900;
-// Where a holder's process tree is read past the ceiling (`hung.rs`).
-const PROC: &str = "/proc";
 // A waiter says once a minute that it waits.
 const NOTICE: Duration = Duration::from_secs(60);
-// How often a waiter looks again (GUESS: half a second, against compiles of tens of seconds; each look starts one `flock` a slot).
+// How often a waiter looks again (GUESS: half a second, against compiles of tens of seconds).
 const POLL: Duration = Duration::from_millis(500);
 
 // The machine's slots as one run reads them.
@@ -140,8 +137,8 @@ pub(super) struct Slots {
     pub(super) ceiling: Duration,
     pub(super) notice: Duration,
     pub(super) poll: Duration,
-    // The `flock` program (a test names one that cannot start).
-    pub(super) flock: String,
+    // Where a holder's process tree is read past the ceiling (`hung.rs`): `/proc`, or a test's own.
+    pub(super) proc: PathBuf,
     pub(super) clock: Box<dyn Clock>,
     // The slot files' name: `slot` the wide ones, `small` the lane's, `critical` the critical path's.
     pub(super) stem: &'static str,
@@ -177,7 +174,7 @@ impl Slots {
             ceiling: Duration::from_secs(CEILING_S),
             notice: NOTICE,
             poll: POLL,
-            flock: "flock".to_owned(),
+            proc: PathBuf::from("/proc"),
             clock: Box::new(Wall(Instant::now())),
             stem: "slot",
             knob: COUNT,
@@ -325,33 +322,24 @@ pub(super) struct Taken {
     pub(super) waited: Option<Duration>,
 }
 
-pub(super) enum Try {
-    Got,
-    Busy,
-    Broken(String),
+// A holder's exclusive lock asked of the open file at once, by flock(2) itself and no child process: the lock is the open file's, as
+// `flock(1)`'s is, so the shell's takers (`build-slot.sh`) and these see each other's. Whether it was taken: false where
+// another holds it, a wait; an error where the file cannot be locked at all, a machine with no slots.
+pub(super) fn try_lock(file: &File) -> Result<bool, String> {
+    try_lock_as(file, pool::LOCK_EX)
 }
 
-// `flock -n` on the open file, through the program as `l7r_base::tool::flock` asks it, a program that cannot start told apart from
-// a slot that is held: the first is a machine with no slots, the second a wait.
-pub(super) fn try_lock(flock: &str, file: &File) -> Try {
-    try_lock_as(flock, file, "-x")
-}
-
-// `try_lock` in a mode: `-x` a holder's exclusive lock, `-s` a look's shared one, which another look passes and only an
+// `try_lock` in a mode: `LOCK_EX` a holder's exclusive lock, `LOCK_SH` a look's shared one, which another look passes and only an
 // exclusive holder refuses (`ahead.rs`'s `look`).
-pub(super) fn try_lock_as(flock: &str, file: &File, mode: &str) -> Try {
-    let asked = file.try_clone().and_then(|f| {
-        Command::new(flock)
-            .args([mode, "-n", "0"])
-            .stdin(f)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-    });
-    match asked {
-        Ok(status) if status.success() => Try::Got,
-        Ok(_) => Try::Busy,
-        Err(e) => Try::Broken(format!("cannot run {flock}: {e}")),
+pub(super) fn try_lock_as(file: &File, mode: i32) -> Result<bool, String> {
+    if pool::locked(file, mode | pool::LOCK_NB) {
+        return Ok(true);
+    }
+    let e = std::io::Error::last_os_error();
+    if e.kind() == std::io::ErrorKind::WouldBlock {
+        Ok(false)
+    } else {
+        Err(format!("cannot lock it: {e}"))
     }
 }
 
@@ -396,15 +384,12 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
         .truncate(false)
         .open(&path)
         .map_err(|e| format!("cannot open {}: {e}", path.display()))?;
-    match try_lock(&slots.flock, &file) {
-        Try::Got => {
-            let _ = file.set_len(0);
-            let _ = (&file).write_all(who.as_bytes());
-            Ok(Some(file))
-        }
-        Try::Busy => Ok(None),
-        Try::Broken(reason) => Err(reason),
+    if !try_lock(&file)? {
+        return Ok(None);
     }
+    let _ = file.set_len(0);
+    let _ = (&file).write_all(who.as_bytes());
+    Ok(Some(file))
 }
 
 // Each slot HELD at this look, for a waiter's line: its signature after its class, since a signature alone does not say what kind
@@ -412,7 +397,7 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
 fn holders(slots: &Slots) -> String {
     (0..slots.open())
         .map(|i| slot_file(slots, i))
-        .filter(|path| File::open(path).is_ok_and(|f| ahead::look(&slots.flock, &f)))
+        .filter(|path| File::open(path).is_ok_and(|f| ahead::look(&f)))
         .filter_map(|path| std::fs::read_to_string(path).ok())
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
@@ -441,7 +426,7 @@ pub(super) fn take(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) -> Taken
 
 // `take` from `first`, or where `also` is given from it too (the lane's overflow into a free wide slot, a critical build's wait on
 // both): at each look `first` is asked, then `also`, and the first free slot of either is taken - so a wait on both is the one loop
-// of `first`'s own knobs (its ceiling, notice, poll and clock), a `flock -n` a file a look and a poll's sleep between looks, no
+// of `first`'s own knobs (its ceiling, notice, poll and clock), one lock asked of each file at a look and a poll's sleep between looks, no
 // thread and no blocking lock, and it ends at whichever frees first. `also` is only ever an extra: its error is no slot of its own,
 // never a run without. The `bool` is true where the slot taken is `also`'s.
 pub(super) fn take_or(
@@ -492,7 +477,7 @@ pub(super) fn take_or(
             waiter = critical::wait_mark(first, who);
         }
         // past the ceiling only where no holder is a live compile of another process (`hung.rs`)
-        if so_far >= first.ceiling && !hung::live(&sets, Path::new(PROC)) {
+        if so_far >= first.ceiling && !hung::live(&sets, &first.proc) {
             say(&format!(
                 "rust-checks: waited {} s on a build slot, the ceiling ({CEILING} seconds) - this cargo call runs without one; held by: {}\n",
                 so_far.as_secs(),
@@ -553,7 +538,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
                 }
             }
             waited = Some(so_far);
-            if so_far >= slots.ceiling && !hung::live(&[slots], Path::new(PROC)) {
+            if so_far >= slots.ceiling && !hung::live(&[slots], &slots.proc) {
                 say(&format!(
                     "rust-checks: waited {} s for every build slot, the ceiling ({CEILING} seconds) - this cargo call runs holding {} of the {}; held by: {}\n",
                     so_far.as_secs(),

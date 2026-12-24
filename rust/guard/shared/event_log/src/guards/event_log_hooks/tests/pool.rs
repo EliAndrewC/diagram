@@ -42,6 +42,7 @@ impl Builders {
 }
 
 // The tree's last start is T236, and no handout moves it: each handout's lines carry that handout's first task.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_second_handouts_phase_line_carries_the_second_task() {
     let b = Builders::new("pool-second-handout");
@@ -58,6 +59,7 @@ fn a_second_handouts_phase_line_carries_the_second_task() {
 // Where the pool gives no answer, the last start does: a free tree, a tree held for another feature, and one that the registry does
 // not list. And a `make task-start` that the builder ran after the handout is its own later word, such as the second task of a
 // bundle.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn the_start_in_force_stands_where_the_pool_names_no_holder_or_the_builder_started_later() {
     let b = Builders::new("pool-no-holder");
@@ -101,6 +103,7 @@ impl Builders {
 
 // A held tree's line is filed under its holder's feature, whatever the tree's own `feature.json` says. A pool tree may have no such
 // file, or one that an earlier builder left, and its lines would then be filed under no feature or the wrong one.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_held_trees_line_is_filed_under_its_holders_feature_and_task() {
     let b = Builders::new("pool-holder-feature");

@@ -884,3 +884,20 @@ fn a_split_document_s_removed_words_are_found_in_its_parts_history() {
     let got = super::section_words(&root, "docs/guidance/maps/buildings.md", "Walls", &want);
     assert_eq!(got.values().collect::<Vec<_>>(), ["Walls stand tall."]);
 }
+
+// A claim's heading may hold ` - ` itself: the reply's key is read whole, by the triage's own units, and a key that is none of them
+// is still refused.
+#[test]
+fn a_reply_names_a_claim_whose_heading_holds_a_dash() {
+    let key = "docs/loop.md::Run the WHOLE file - not a `-k` subset#RUNS_WHOLE";
+    let units = serde_json::json!({ key: {"research": "r", "pages": "p"} });
+    let units = units.as_object().unwrap();
+    for shown in [key.to_owned(), format!("`{key}`")] {
+        let reply = format!("TOUCHES {shown} - its rule - reworded\n");
+        assert_eq!(super::refused(&reply, units), None);
+        let (_, msgs) = super::record_triage(&Default::default(), units, &reply, "2026-12-24", &[]);
+        assert_eq!(msgs, [format!("touched: {key} - its rule - reworded")]);
+    }
+    let stray = super::refused("TOUCHES docs/loop.md::Run - other - words\n", units).unwrap();
+    assert!(stray.contains("`docs/loop.md::Run` is not a claim of this triage"));
+}

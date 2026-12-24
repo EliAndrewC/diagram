@@ -1,0 +1,116 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents.rs",
+      "citation": "// PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.citations_moved"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "citation": "// PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.successors_named"
+    }
+  ],
+  "named_by": [
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/process-idents/part-1.md",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/process_checks/src/checks/process_idents.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
+      "name": "docs/process/CONCERN_FITS_EXISTING_IDENT"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
+      "name": "docs/process/CONCERN_NEEDS_OWN_IDENT"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
+      "name": "docs/process/measurement.md"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+      "name": "docs/gm-rulings/part-12.md"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+      "name": "specs/479-process-idents/request.md"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+      "name": "479 T12"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+      "name": "522 T70"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+      "name": "523 T66"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",
+      "name": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",
+      "name": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",
+      "name": "docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents.rs",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.citations_moved"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.successors_named"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.citations_moved"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.successors_named"
+    }
+  ]
+}

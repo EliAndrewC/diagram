@@ -12,7 +12,7 @@ fn step_timed(w: &World, secs: &[(&str, f64)], run: &dyn Fn(&Path, &str, &Path) 
     let checks = checks();
     let at = Cell::new(100.0);
     let clock = || at.get();
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let make = |tree: &Path, target: &str, attempt: &Path| {
         let took = secs
             .iter()

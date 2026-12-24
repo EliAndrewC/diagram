@@ -204,6 +204,7 @@ fn an_agent_notice_and_a_quoted_one_write_none() {
 
 // Every `Stop` and `SubagentStop` names the background runs still going, each by its id and type, and a shell's by its make target
 // too. An empty list is written; a payload with no list writes no field.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_stop_names_the_runs_in_flight() {
     let b = Builders::new("bg-inflight");

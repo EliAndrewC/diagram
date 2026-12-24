@@ -138,6 +138,7 @@ fn any_open(rs: &[Value]) -> R<bool> {
 //
 // The file cannot be written, its bytes or the feature's tasks are not UTF-8, a row is no JSON object, or the feature's name holds no
 // number.
+// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 pub fn add_row(d: &Path, row: &Value) -> R<bool> {
     append(d, row)?;
     ensure_box(d)
@@ -145,6 +146,7 @@ pub fn add_row(d: &Path, row: &Value) -> R<bool> {
 
 // Adds the GM's review box to `tasks.md` when the feature has an open row and no box yet, or opens a ticked one again; true when it did
 // either.
+// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
 fn ensure_box(d: &Path) -> R<bool> {
     let tasks = d.join("tasks.md");
     if !tasks.is_file() || !any_open(&rows(d)?)? {
@@ -186,6 +188,7 @@ fn today() -> String {
 //
 // A question under four words is refused; otherwise as [`add_row`].
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
+// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
 pub fn question(d: &Path, question: &str, source: &str, now: Option<&str>) -> R<usize> {
     if split(question).len() < 4 {
         return Err(Raised::Refused(
@@ -220,6 +223,8 @@ fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
 // row. A kept question the GM has not reviewed is his to answer, so it is cut only as superseded by a later question row of the same
 // feature (`superseded_by`).
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
+// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
+// PROCESS: GM_REVIEW_AFTER_LANDING.kept_superseded
 fn escalated(
     d: &Path,
     row: i128,
@@ -310,6 +315,7 @@ fn status_str(r: &Value) -> R<String> {
 }
 
 // Records a finding as accepted with a reason: the work goes on, and the GM may overturn it after landing.
+// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 fn accept(d: &Path, finding: &str, reason: &str) -> R<Value> {
     if split(reason).len() < 2 {
         return Err(Raised::Refused(
@@ -362,6 +368,8 @@ fn joined(parts: &[Value]) -> R<String> {
 // feature. With `overturn`, that one row becomes an open row of the feature `to` and only it is marked; the box is then ticked only
 // where no other row still waits. `words` are the GM's, where a session marks the review for him after discussing it, and are kept on
 // each row it marks.
+// PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded
+// PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row
 fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<String>> {
     check_words(ctx.words)?;
     let mut rs = rows(d)?;
@@ -472,6 +480,7 @@ fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
 }
 
 // Marks row `row` of `d` alone as reviewed. The GM's box is left as it is, even where no row still waits.
+// PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded
 fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
     check_words(ctx.words)?;
     let mut rs = rows(d)?;
@@ -545,6 +554,7 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
 const SETTLED_ON: [&str; 2] = ["refs/heads/develop", "refs/heads/staging"];
 
 // Whether `later`, the same row of the same feature on a ref of [`SETTLED_ON`], settles `owed`: the same question, judged there.
+// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
 fn settled(later: Option<&Value>, owed: &Value) -> bool {
     let field = |r: &Value, k: &str| r.get(k).cloned();
     later.is_some_and(|l| {
@@ -621,6 +631,7 @@ fn owed_in(
 }
 
 // The questions of feature `f` still owed escalation-check in its rows at `d`, those a ref of [`SETTLED_ON`] judges left out.
+// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
 fn owed_of(f: &str, d: &Path, on_ref: &dyn Fn(&str, &str) -> Option<String>) -> R<Vec<String>> {
     let later: Vec<Vec<Value>> = SETTLED_ON
         .iter()

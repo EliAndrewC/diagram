@@ -34,6 +34,10 @@
       "why": "a parser's corner: what a command's head is read as, no rule's outcome"
     },
     {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_registry_is_parsed_once_for_each_text_it_holds",
+      "why": "the registry file's parse kept for its text, a reading's cost and no rule's outcome"
+    },
+    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
     },
@@ -58,6 +62,10 @@
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/filed/",
+      "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/git_settings.rs",
       "why": "the handout's own step (the repository's git settings, 494 T93), beside the making of a tree that made_by_pool holds"
     },
@@ -78,6 +86,10 @@
       "why": "a held tree handed out again for a repair, or left to a stopped merge (477 T491, 497 T48) - the making of a tree beside it is made_by_pool's"
     },
     {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded/",
+      "why": "a held tree handed out again for a repair, or left to a stopped merge (477 T491, 497 T48) - the making of a tree beside it is made_by_pool's"
+    },
+    {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs",
       "why": "where a repair's tree starts and what is applied in it (464 T139, 468 T51) - the handout's own steps, no tree made by hand or removed"
     },
@@ -90,7 +102,7 @@
       "why": "the overlap a handout says (451 T408, 470 T30), a notice of the handout's - no tree made or removed"
     },
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing.rs",
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing/",
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {

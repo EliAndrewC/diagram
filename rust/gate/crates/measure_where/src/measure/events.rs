@@ -376,6 +376,7 @@ pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
 
 // The event log of the feature directory `name`, where there is one. Every tree of the repository shares the root's git common directory,
 // so this one log holds the lines of them all.
+// PROCESS: HOOK_EVENTS_LOGGED.report_reads_log
 #[must_use]
 pub fn event_logs(root: &Path, name: &str) -> Vec<PathBuf> {
     common_of(root)

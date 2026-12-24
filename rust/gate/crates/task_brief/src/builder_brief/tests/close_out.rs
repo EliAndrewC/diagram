@@ -149,7 +149,7 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
 // findings it applied; a round's tree without those commits has its builder redo them, and its hand-in then conflicts when the
 // close-out takes it in. Start-base is `develop`: the round filed and promoted, `staging` one commit ahead of `develop`, the clone
 // on `develop`'s line; the land doors a script that logs each ask (its words and where it was asked) and exits `code`.
-fn staged_world(tag: &str, code: u8) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, Env) {
+fn staged_world(tag: &str, code: u8) -> (crate::told::Told, std::path::PathBuf, Env) {
     let (dir, root) = world(tag);
     closing(&root);
     git(&root, &["add", "-A"]);
@@ -188,7 +188,7 @@ fn staged_world(tag: &str, code: u8) -> (l7r_base::tempdir::TempDir, std::path::
     (dir, root, e)
 }
 
-fn doors_asked(dir: &l7r_base::tempdir::TempDir) -> String {
+fn doors_asked(dir: &crate::told::Told) -> String {
     std::fs::read_to_string(dir.path().join("doors.log")).unwrap_or_default()
 }
 
@@ -364,12 +364,7 @@ fn a_task_that_stands_in_the_asking_tree_alone_is_filed_or_said_to_stand_there()
     assert!(r.stderr.starts_with(&stands), "{}", r.stderr);
     assert_eq!(doors_asked(&dir).lines().count(), 1);
     // the door that files: the round is briefed
-    let files = dir.path().join("files");
-    l7r_gate_core::write_executable(
-        &files,
-        "#!/bin/sh\ngit update-ref refs/heads/staging HEAD && echo filed\n",
-    );
-    e.land = vec![files.to_string_lossy().into_owned()];
+    e.land = crate::told::doors("no rule/");
     let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(

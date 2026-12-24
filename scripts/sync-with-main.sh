@@ -316,6 +316,7 @@ sync_in() { # [--hook]
       GIT_CONFIG_KEY_1=merge.tasks.driver GIT_CONFIG_VALUE_1="$TASKS_BY_BLOCK" built_only "$take" origin/main \
       || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
   else
+    # PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     # a hook's run merges the ref at hand, never a pull: its fetch would ask GitHub again, with no bound (494 T45)
     local from=(pull --no-rebase origin main); [ -z "$HOOK_RUN" ] || from=(merge --no-edit origin/main)
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
@@ -541,6 +542,7 @@ push_cmd() {
     if [ -n "$seams" ] && [ -n "${CI_MERGE:-}" ]; then bash -c "$CI_MERGE"; else ( cd "$ROOT" && make --no-print-directory gated-check ); fi \
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
   fi
+  # PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
   flock "$LOCK" sh -c 'pre=$(git rev-parse HEAD) && { git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin main || eval "$3"; } && { eval "$4 $pre" || :; } && git push origin HEAD:main' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE" "$PULL_STUBS"
   # A HOLD THIS PUSH LANDED IS NAMED (461 T174, 468 T168): a builder's pool tree whose work origin/main now holds is named with its
   # release, one line a tree, and left held - its builder may still be running; it never fails the push (nothing held: silent)
@@ -552,6 +554,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the work has landed: review-gate.sh's landing mark (glyph units due at once) ends
   # in the git COMMON directory, where `reviews::gitdir` writes it (476 T56: a tree's own git directory held none, so the mark outlived
   # the landing in the develop branch layout, where every tree's `.git` is a file)
+  # PROCESS: GLYPH_CHECK_HOURLY.landing_due
   rm -f "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/glyph-landing"
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then

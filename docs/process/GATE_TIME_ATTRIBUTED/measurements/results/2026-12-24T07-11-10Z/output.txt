@@ -1,0 +1,10 @@
+lines 29872; naming no crate 0; naming no task 9502
+with no count 747, of a failed run 747, under 1.0 s 20
+with a count: compiled something under 1.0 s 46, nothing at 1.0 s or more 2727
+2026-12-17: 2641 with a count, 315 disagree, 11.9%
+2026-12-18: 3073 with a count, 310 disagree, 10.1%
+2026-12-19: 4020 with a count, 137 disagree, 3.4%
+2026-12-20: 4585 with a count, 153 disagree, 3.3%
+2026-12-21: 5518 with a count, 257 disagree, 4.7%
+2026-12-22: 4762 with a count, 756 disagree, 15.9%
+2026-12-23: 4526 with a count, 845 disagree, 18.7%

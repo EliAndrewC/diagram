@@ -5,7 +5,7 @@
 // more as the logs grew.
 //
 // It is off by default. A short-lived process (a guard, `make lane`) reads each log a few times and exits, so a kept copy beside the one
-// its caller holds would only raise its peak memory; there every reading parses the whole file.
+// its caller holds would only raise its peak memory; there every reading parses the whole file, but for a short log ([`whole`]).
 //
 // A rewritten file is read afresh. A file of another device or inode, one shorter than the kept offset, or one whose first 64 bytes, or the
 // 64 before that offset, hash otherwise is parsed again from its start; a missing file drops what was kept. A last line with no `\n` yet (a
@@ -15,6 +15,7 @@
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -144,10 +145,7 @@ fn kept_here(file: &Path) -> bool {
 #[must_use]
 pub fn rows(file: &Path) -> Arc<Rows> {
     if !kept_here(file) {
-        return Arc::new(Rows {
-            values: super::parse_lines(&std::fs::read_to_string(file).unwrap_or_default()),
-            texts: Vec::new(),
-        });
+        return whole(file);
     }
     let (rows, unended) = read(file);
     if unended.values.is_empty() {
@@ -157,6 +155,44 @@ pub fn rows(file: &Path) -> Arc<Rows> {
     all.values.extend(unended.values);
     all.texts.extend(unended.texts);
     Arc::new(all)
+}
+
+// The most bytes of a log that [`whole`] keeps parsed: a log that [`super::parse_lines`] parses on one thread. A longer one, as a working
+// clone's are, would hold megabytes for a process that reads it a few times.
+// PROCESS: GUESS
+const SHORT: usize = 2 * super::PART_BYTES;
+
+thread_local! {
+    // The last text [`whole`] read of each of [`KEPT_LOGS`], where it was a short one, and its rows.
+    static LAST: RefCell<[(String, Arc<Rows>); 2]> = RefCell::default();
+}
+
+// While off, `file`'s objects in order, the file read whole at every call. A short log's rows are kept for the text they came from: the
+// same text gives them again, and a text that begins with it has only the rest parsed. The text itself is compared, so a log rewritten
+// in place is never read stale.
+fn whole(file: &Path) -> Arc<Rows> {
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let log = KEPT_LOGS.iter().position(|n| file.ends_with(n));
+    let Some(log) = log.filter(|_| text.len() < SHORT) else {
+        return Arc::new(Rows {
+            values: super::parse_lines(&text),
+            texts: Vec::new(),
+        });
+    };
+    LAST.with_borrow_mut(|last| {
+        let (was, rows) = &mut last[log];
+        if *was != text {
+            // an unended last line may have grown since, so its text is no start to add to
+            if !(was.ends_with('\n') && text.starts_with(was.as_str())) {
+                was.clear();
+                *rows = Arc::default();
+            }
+            let added = super::parse_lines(&text[was.len()..]);
+            Arc::make_mut(rows).values.extend(added);
+            *was = text;
+        }
+        Arc::clone(rows)
+    })
 }
 
 // While on, [`super::lines_of`]'s reading of `file`: its objects in order, copied out of the kept rows; None while off.

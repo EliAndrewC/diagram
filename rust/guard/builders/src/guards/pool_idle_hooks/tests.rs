@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 
 use super::{judge_lane, lane_refusal, Lane, GUARD};
 use l7r_base::tempdir::TempDir;
+use l7r_base::testkit::git::{dated, run as git_run};
 use l7r_hooks::protocol::{run, Event};
 
 fn put(path: &Path, text: &str) {
@@ -25,6 +26,7 @@ fn world(tag: &str, queue: &str) -> (TempDir, PathBuf) {
         {"tree": dir.join("c-b0"), "feature": "451", "tasks": ["T5"], "since": ""},
         {"tree": dir.join("c-b1"), "feature": "", "tasks": [], "since": ""},
     ]});
+    git_run(&clone.to_string_lossy(), &["init", "-q"]);
     put(&clone.join(".git/builder-pool.json"), &pool.to_string());
     (dir, clone)
 }
@@ -38,6 +40,8 @@ fn lane_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-lane-{tag}"));
     let clone = dir.join("c");
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
+    std::fs::create_dir_all(&clone).unwrap();
+    git_run(&clone.to_string_lossy(), &["init", "-q"]);
     put(
         &clone.join(".git/l7r-lane/lane.jsonl"),
         &format!("{batch}\n"),
@@ -136,6 +140,8 @@ fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     l7r_base::log::quiet();
     let (_dir, clone) = world("both", "T3 fix crates=rust/guard files=-\n");
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
+    std::fs::create_dir_all(&clone).unwrap();
+    git_run(&clone.to_string_lossy(), &["init", "-q"]);
     put(
         &clone.join(".git/l7r-lane/lane.jsonl"),
         &format!("{batch}\n"),
@@ -168,18 +174,12 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(args)
-            .output()
-            .unwrap();
-        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+        let said = git_run(&clone.to_string_lossy(), args);
+        assert!(said.ok(), "{args:?}");
+        said.out
     };
     git(&["init", "-q"]);
-    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let what = ["commit", "-q", "--allow-empty", "-m", "one"];
-    git(&[&who[..], &what[..]].concat());
+    git(&["commit", "-q", "--allow-empty", "-m", "one"]);
     let sha = git(&["rev-parse", "HEAD"]);
     if waiting {
         git(&["update-ref", "refs/l7r/done/461-T12", &sha]);
@@ -440,20 +440,14 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
 // commit ahead of main. Its `staging` is one commit ahead of `develop`, made then: a promotion not taken. The lane's log is
 // empty, and `/proc` has no process.
 fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
+    let date = date.and_then(|d| u64::try_from(l7r_base::iso::moment(d)?.0 / 1_000_000).ok());
     let dir = TempDir::new(&format!("guard-pool-idle-stall-{tag}"));
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     let git = |args: &[&str]| {
-        let mut c = std::process::Command::new("git");
-        c.arg("-C")
-            .arg(&clone)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args);
-        if let Some(d) = date {
-            c.env("GIT_COMMITTER_DATE", d).env("GIT_AUTHOR_DATE", d);
-        }
-        let out = c.output().unwrap();
-        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+        let said = dated(date, || git_run(&clone.to_string_lossy(), args));
+        assert!(said.ok(), "{args:?}");
+        said.out
     };
     git(&["init", "-q"]);
     git(&["commit", "-q", "--allow-empty", "-m", "main"]);
@@ -517,13 +511,8 @@ fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs
     assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);
     // `staging` taken: an `origin/main` long unmoved behind a `develop` ahead of it holds nothing.
     let (_d3, level, proc3) = stalled_world("level", Some("2026-11-30T12:26:00Z"));
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&level)
-        .args(["update-ref", "refs/heads/staging", "refs/heads/develop"])
-        .output()
-        .unwrap();
-    assert!(out.status.success());
+    let taken = ["update-ref", "refs/heads/staging", "refs/heads/develop"];
+    assert!(git_run(&level.to_string_lossy(), &taken).ok());
     assert_eq!(judge_lane(&stop("done"), Some(&level), &proc3), Lane::Quiet);
 }
 

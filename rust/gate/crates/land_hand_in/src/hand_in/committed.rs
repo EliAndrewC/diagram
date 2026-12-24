@@ -114,7 +114,12 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;
     // its ledger rows are written into the tree before the first pass reads the ledger, and committed with the work
-    let rows = rows::written(&hand.tree, hand.f.feature(), hand.f.tasks());
+    let rows = rows::written(
+        &hand.tree,
+        hand.f.feature(),
+        hand.f.tasks(),
+        hand.named.home,
+    );
     // the commit is marked where every such write ran, so that the landing files none for it (`rows_filed.rs`)
     let message = rows::stamped(&message, rows.is_empty());
     Ok(Written {

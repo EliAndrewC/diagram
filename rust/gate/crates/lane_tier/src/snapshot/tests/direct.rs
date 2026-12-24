@@ -12,7 +12,10 @@ use super::*;
 
 // The clone with a bare `origin` holding its `main`, fetched into `origin/main`.
 pub(super) fn world(tag: &str) -> (World, PathBuf) {
-    let w = World::real(tag);
+    with_origin(World::new(tag))
+}
+
+fn with_origin(w: World) -> (World, PathBuf) {
     let origin = w.root.with_file_name("origin.git");
     git(
         &w.root,
@@ -100,7 +103,7 @@ pub(super) fn stepped(
 ) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let m = |tree: &Path, target: &str, attempt: &Path| {
         let text = std::fs::read_to_string(attempt).unwrap_or_default();
         std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
@@ -160,7 +163,11 @@ fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mir
 // Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone() {
-    let (w, origin) = world("direct-alone");
+    reaches_main_alone(World::new("direct-alone"));
+}
+
+pub(super) fn reaches_main_alone(w: World) {
+    let (w, origin) = with_origin(w);
     let before = bare_main(&origin);
     // the non-blocking change: on develop by a move of its own, which writes no direct line and pushes nothing
     let ahead = handed_in_to(
@@ -222,21 +229,18 @@ fn a_move_with_no_blocking_hand_in_pushes_nothing_and_writes_no_line() {
     assert!(of(&w, direct::EVENT).is_empty());
 }
 
-// A clone of `origin` beside the world's, committing as the fixtures do.
-fn other_clone(w: &World, origin: &Path) -> PathBuf {
+// Another writer of `origin`'s main: a tree beside the world's at the main it holds.
+fn another(w: &World) -> PathBuf {
     let other = w.root.with_file_name("other");
-    git(
-        &w.root,
-        &[
-            "clone",
-            "-q",
-            &origin.to_string_lossy(),
-            &other.to_string_lossy(),
-        ],
-    );
-    git(&other, &["config", "user.email", "t@t"]);
-    git(&other, &["config", "user.name", "t"]);
+    let at = other.to_string_lossy();
+    git(&w.root, &["worktree", "add", "-q", "--detach", &at, MAIN]);
     other
+}
+
+// The other writer's work pushed to `origin`, by its path: the world's own `origin/main` stays where it was.
+fn pushed_by(other: &Path, origin: &Path) {
+    let to = origin.to_string_lossy();
+    git(other, &["push", "-q", &to, "HEAD:refs/heads/main"]);
 }
 
 // Main moved since `staging` took it: it is no ancestor of the tip, so nothing can be fast-forwarded, and it takes a pick of the
@@ -252,12 +256,12 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
         "fix.txt",
     );
     // while the checks run, another writer moves main on origin
-    let other = other_clone(&w, &origin);
+    let other = another(&w);
     let moved = Cell::new(String::new());
     let make = |_: &Path, _: &str| {
         if moved.take().is_empty() {
             commit(&other, "moved.txt", "m\n");
-            git(&other, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+            pushed_by(&other, &origin);
         }
         moved.set(git(&other, &["rev-parse", "HEAD"]));
         0
@@ -316,14 +320,14 @@ fn a_blocking_change_main_holds_by_a_pick_is_nothing_to_do() {
     let (w, origin) = world("direct-held-pick");
     let next = handed_in(&w, "T05", "- [ ] T05 [blocking] again", "next.txt");
     let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
-    let other = other_clone(&w, &origin);
+    let other = another(&w);
     let make = |_: &Path, _: &str| {
-        git(&other, &["fetch", "-q", &w.root.to_string_lossy(), STAGING]);
         if git(&other, &["log", "-1", "--format=%s"]) != "77 T05 handed in" {
             // main moved first, so the pick is a copy (an identical commit would be the tip itself)
             commit(&other, "moved.txt", "m\n");
-            git(&other, &["cherry-pick", &next]);
-            git(&other, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+            git(&other, &["cherry-pick", "--no-commit", &next]);
+            git(&other, &["commit", "-q", "-C", &next]);
+            pushed_by(&other, &origin);
         }
         0
     };
@@ -464,39 +468,3 @@ mod ticks;
 
 // A picked hand-in whose box main lacks: picked, and ticked by no one but its own hand-in.
 mod carried;
-
-// The blocking changes' pick onto main lays no box main holds again. Main holds T27 mid-file; picked onto it, a filing (T26
-// appended) and then the change (T27 appended after it) would merge cleanly in git and leave T27 a second time at the end. So
-// `pick` goes through `land`'s `pick_copy`, as the lane does when it picks a batch again without a red change; the change's subject
-// is kept.
-// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
-#[test]
-fn the_blocking_pick_lays_no_box_main_already_holds_again() {
-    let dir = l7r_gate_core::ci::fixtures::repo("direct-pick-box");
-    let rel = "specs/484-x/tasks.md";
-    let at = |text: &str| {
-        commit(&dir, rel, text);
-        git(&dir, &["rev-parse", "HEAD"])
-    };
-    let b0 = at("- [ ] T01 one\n- [ ] T02 two\n");
-    let boxed = "- [ ] T27 three\n      research: rendering\n";
-    let main = at(&format!("- [ ] T01 one\n{boxed}- [ ] T02 two\n"));
-    git(&dir, &["checkout", "-q", "--detach", &b0]);
-    let filed = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T26 four\n";
-    let filing = at(filed);
-    let change = at(&format!("{filed}{boxed}"));
-    let of = |sha: &str| crate::log::HandIn {
-        feature: "484".to_owned(),
-        tasks: vec!["T27".to_owned()],
-        commit: sha.to_owned(),
-        at: String::new(),
-        repair_of: None,
-        build_half: false,
-    };
-    let (f, c) = (of(&filing), of(&change));
-    let tip = direct::pick(&dir, &main, &[&f, &c]).unwrap();
-    let text = git(&dir, &["show", &format!("{tip}:{rel}")]);
-    assert_eq!(text.matches("T27").count(), 1, "{text}");
-    let subject = |s: &str| git(&dir, &["log", "-1", "--format=%s%x00%at", s]);
-    assert_eq!(subject(&tip), subject(&change));
-}

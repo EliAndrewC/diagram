@@ -18,6 +18,7 @@
 // The pass is left to that task only where the task is started (`task-starts.jsonl`) or held the tree, has an open line in its
 // feature's `tasks.md`, and is not one this landing lands. In every other case the pass is not left to another task.
 //
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The guard's `check_bundle_hooks/own.rs` reads the same of a live dispatch, from a hook's payload. It is written again here, after
 // the fact, because `own.rs` is in a guard crate, which no gate crate may depend on (`l7r-gate check guard-deps`).
 

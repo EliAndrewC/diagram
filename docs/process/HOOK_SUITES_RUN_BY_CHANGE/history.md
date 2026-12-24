@@ -1,11 +1,100 @@
-# HOOK_SUITES_RUN_BY_CHANGE: history
+## Derived dependencies and a parallel run (2026-08-30, feature 172)
 
-Append-only: one dated entry a change.
+- **Weighed**: the skip of an unchanged suite existed, but each suite was held to all four shared helpers. The GM asked for the
+  dependencies to be refined (172 `request.md`). Measured first, the refinement saved little on the two helpers edited most: 20 and 19
+  of 21 suites depended on them all the same. The GM was told so and accepted three parts together: the derivation, a parallel run and
+  a split of the largest helper.
+- **Taken**: `affected_alone`, `derived_from_code`, `doubt_runs_it`, `derivation_tested` and `suites_in_parallel`, for `why.md`'s
+  reasons. A change to one helper went from 21 suites to 4, and one to the make and rewrite helper from 21 to 5; the whole run went from
+  194 s to 63 s on the same content.
+- **Rejected**: following direct references alone, which would skip a suite that a change had broken; a list of the shared helpers in
+  the code, which did not know the helpers the split itself made; one file a function in the split, since past three files the shared
+  parts still tie every guard together; holding `review-gate.sh`'s suite to the whole of `scripts/`, as it reached two scripts, both seen
+  by the derivation; a retry of a suite that fails at times.
+- **Reopens**: a suite skipped on content that breaks it.
 
-## 2026-12-07
+## A suite is judged by what it read (2026-10-17, feature 383 amendment 3, 383 T28)
 
-Made by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "`hooks-test` COSTS WHAT IT SHOULD (GM 2026-08-30: *"could we" (line 4). Cited by `rust/guard/src/suite_tools/deps.rs`.
+- **Weighed**: the 44 landings of tooling since 2026-10-03 reached a median of 5 suites, but the two held to all of `scripts/` ran on
+  42 of them. The GM agreed that a suite whose inputs had not changed was worth leaving out (383 `request.md`, Amendment 3).
+- **Taken**: `read_when_green`. 38 of the 44 suites could be recorded; the other six kept the derived answer.
+- **Rejected**: splitting `review-gate` and `entry-gate`, whose parts would each need a clone of their own.
+- **Reopens**: a suite skipped although something it depends on, and the recorder did not see, had changed.
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+## Long suites in shards (2026-11-20, 451 D17, 451 T20, 451 T21)
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `SHARD_BAR_S` (line 16). No constant holds `SHARD_BAR_S` (a measured bar, never a gate), so no file gained a `PROCESS:` citation and `ident.json` gained no `values` entry. No knob's value moved.
+- **Weighed**: three suites set the length of every full run. Each split was timed against the whole suite, in a full run and after one
+  edit.
+- **Taken**: `long_suite_split`, the bar of about 20 s a GUESS and never a gate. The `l7r-gate` suite was split.
+- **Rejected**: splitting the `sync-with-main` and `entry-gate` suites, which made neither run shorter: after an edit of
+  `entry-gate.sh`, 23.1 s and 23.3 s split against 22.4 s and 22.8 s whole.
+- **Reopens**: a suite past the bar that sets the length of the full run and that a split would shorten.
+
+## Several greens a suite (2026-11-27, 451 T304)
+
+- **Weighed**: a suite's one green, shared by all trees, was replaced by each tree in turn: 60 of 63 were rewritten within an hour with
+  three builders at work.
+- **Taken**: `green_kept_by_content`, 6 a suite, a GUESS. Of 1,072 suite runs, 194 (18%, an upper bound) had followed another tree's
+  green.
+- **Reopens**: more than 6 trees writing one suite's greens, or a suite run again on content whose green is among those kept.
+
+## The correctness tier runs the changed hooks' suites (2026-11-29, 461 T182)
+
+- **Weighed**: nearly every suite depends on the guard's or the gate's binary, so a promotion ran 34 to 136 suites in a ten-minute span.
+  The GM ruled that a changed hook calls for that hook's tests and not for all of them (461 T182).
+- **Taken**: `own_hook_at_tier`, every suite left to the promotion to `main`. Over the tier's snapshots 7 to 20 it picks 0 to 3 suites.
+- **Rejected**: counting the Rust behind a launcher as the launcher's own source, since the crates' tests judge it at that tier.
+- **Reopens**: a full run red in a suite that the tier left out.
+
+## What a held suite and the tier's choice take in (2026-11-29, 464 T74, 464 T79)
+
+- **Weighed**: any edit of a shell file moved the inputs of the `l7r-gate` and `sync-with-main` suites while the tier chose neither, and
+  an edit of a settings file that `sync-with-main`'s suite copies moved nothing, so the suite stayed unrun.
+- **Taken**: under `doubt_runs_it`, `sync-with-main`'s suite is held to every file of `scripts/`, the `Makefile` and what it reaches, and
+  no longer to the other suites (165 files to 39, then 52). Under `derived_from_code`, a file read from the real tree by a path from the
+  suite's directory counts. Under `own_hook_at_tier`, a suite is also chosen by the shell files it depends on.
+- **Rejected**: teaching the derivation to pass over quoted text, as a quoted string can be code that runs; naming the one settings file
+  in the code, where a pattern finds the next one too.
+- **Reopens**: a file that a suite reads by another form of path, changed with the suite unrun.
+
+## A shared module chooses its direct readers (2026-12-01, 467 T38; kept 2026-12-02, 467 T49)
+
+- **Weighed**: a change to a shared module of the guards chose none of the four guards that read it. Following the readers of readers
+  would choose 55 of 60 guards.
+- **Taken**: in `own_hook_at_tier`, the guards whose own module reads the shared one directly. Of 115 promotions since 2026-11-29, none
+  was red in a guard's suite that the choice had left out.
+- **Rejected**: the readers of readers, which is the full run again; one step of them without the three most-read modules, 23 to 44
+  guards, with no miss to answer.
+- **Reopens**: a promotion's full run red in the suite of a guard that reaches the changed module only through another.
+
+## The tier counts its own greens (2026-12-07, 477 T84)
+
+- **Weighed**: the tier passed over the `l7r-guard` suite on a green from a builder's tree, while each of its own runs of the same
+  content had been red.
+- **Taken**: in `own_hook_at_tier`, a suite the tier chooses is skipped only on a green of the tier's. One it does not choose may stand
+  on any green, or the tier could never report all suites green.
+- **Rejected**: asking the same of every other run, which was not where the fault lay.
+- **Reopens**: a suite red in one tree and green in another on the same content, outside the tier.
+
+## One suite by name (2026-12-08, 477 T182)
+
+- **Weighed**: `SUITE=` was passed over in silence and nothing ran, though builders had been told to use it. Either refuse it or run it.
+- **Taken**: in `affected_alone`, `SUITE=<guard>` runs that suite, every shard, even where it is green already.
+- **Rejected**: a refusal naming another variable, as the one suite is what its caller wants.
+- **Reopens**: a run of one suite taken for a run of them all.
+
+## The tier runs the suites it was red in (2026-12-21, 499 T04; 2026-12-22, 501 T60)
+
+- **Weighed**: the search for the change behind a red ran a suite only where its hook had changed, so it blamed a change that had merely
+  touched the hook, and that change was put out of the batch.
+- **Taken**: `HOOKS_NAMED` in `own_hook_at_tier`: the suites that were red are run by name, and on no earlier green.
+- **Reopens**: a change put out for a suite's red that stood before it.
+
+## The rules named, and one test found empty (2026-12-24, 522 T66)
+
+- **Weighed**: whether the card says what the tests now hold, or what was decided. The test that should notice the derivation losing a
+  widely shared helper reads one guard, and passes even where none reaches it.
+- **Taken**: `derivation_tested` stands as feature 172 decided it, and the test is a fault of the code, filed as 523 T57.
+- **Reopens**: a test of the derivation that would pass on a derivation that follows nothing.
+- **Measurements**: of the full gates that ran suites, how many they ran again.
+  - `2026-12-24T11-15-49Z`: 53 green runs with nothing kept across a fix-up ran a median of 63 suites, 76 at most.

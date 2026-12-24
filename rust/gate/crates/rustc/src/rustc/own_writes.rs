@@ -21,7 +21,7 @@ use super::World;
 // The variable naming the file, set by `last-run.sh` alone.
 pub(super) const STATE: &str = "L7R_LAST_RUN_STATE";
 // The variable naming the paths, one a line, that `--state` leaves out of the code.
-const BESIDE: &str = "L7R_LAST_RUN_BESIDE";
+pub(super) const BESIDE: &str = "L7R_LAST_RUN_BESIDE";
 // What the file says once the code could not be read, `last-run.sh`'s word too.
 const UNREAD: &str = "unread";
 // Where a crate keeps the sources a pass may rewrite; a crate nested beside them is another's.
@@ -33,16 +33,17 @@ pub(super) fn state(world: &World) -> String {
 }
 
 // [`state`] with the paths `but` left out besides, one a line.
-fn state_but(world: &World, but: &str) -> String {
+pub(super) fn state_but(world: &World, but: &str) -> String {
     let script = world.root.join("scripts/gates/last-run.sh");
     let beside = [&world.root.var(BESIDE), but].join("\n");
-    let said = Command::new("bash")
+    let mut asked = Command::new("bash");
+    asked
         .arg(script)
         .arg("--state")
         .env(BESIDE, beside)
-        .current_dir(&*world.root)
-        .output();
-    said.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .current_dir(&*world.root);
+    l7r_base::spawn::output(&mut asked)
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }
 
@@ -104,7 +105,7 @@ impl Began {
 
 // Whether what a pass that ended with `code` did stands, from the code beside its crates and the whole of it, as each was when it
 // `began` and is `now`; nothing where a reading it turns on could not be made.
-fn stands(began: &(String, String), now: &(String, String), code: i32) -> Option<bool> {
+pub(super) fn stands(began: &(String, String), now: &(String, String), code: i32) -> Option<bool> {
     let beside = same(&began.0, &now.0)?;
     if !beside || code == 0 {
         return Some(beside);

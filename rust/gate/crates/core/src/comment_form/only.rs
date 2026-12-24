@@ -4,13 +4,13 @@
 // (`rust/gate/crates/land_hand_in/src/hand_in/light.rs`).
 
 use std::path::Path;
-use std::process::Command;
 
 use l7r_base::builder_pool;
 use l7r_base::names::own;
 
 use super::{opener, strip};
 use crate::plan::git_line;
+use crate::record::repo::cat_blobs;
 
 // Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it.
 pub const HAND_IN_REFS: &str = "refs/l7r/hand-in/";
@@ -113,32 +113,26 @@ pub fn same_code(path: &str, old: &str, new: &str) -> bool {
 }
 
 // The paths of `files` whose change in the tree at `root` since commit `from` is more than comments or documents, in their order; a
-// file that is no text is one.
+// file that is no text is one. The old texts are read by one git process: a hand-in asks this of a tree's kept greens in turn, and one a
+// file held 491 T32's for 26 minutes over some 57,000 files (2026-12-24).
 pub fn more_than<'a>(
     root: &Path,
     from: &str,
     files: impl IntoIterator<Item = &'a str>,
 ) -> Vec<String> {
-    let plain = |path: &str| {
-        let old = Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["show", &format!("{from}:{path}")])
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| o.stdout)
-            .unwrap_or_default();
+    let files: Vec<&str> = files.into_iter().collect();
+    let objects: Vec<String> = files.iter().map(|p| format!("{from}:{p}")).collect();
+    let plain = |path: &str, old: &str| {
         let new = std::fs::read(root.join(path)).unwrap_or_default();
-        match (String::from_utf8(old), String::from_utf8(new)) {
-            (Ok(old), Ok(new)) => comments_only(path, &old, &new),
-            _ => false,
-        }
+        // what is no text is read with this mark in place of its bytes
+        !old.contains(char::REPLACEMENT_CHARACTER)
+            && String::from_utf8(new).is_ok_and(|new| comments_only(path, old, &new))
     };
     files
-        .into_iter()
-        .filter(|p| !plain(p))
-        .map(str::to_owned)
+        .iter()
+        .zip(cat_blobs(root, &objects))
+        .filter(|(p, old)| !plain(p, old))
+        .map(|(p, _)| (*p).to_owned())
         .collect()
 }
 

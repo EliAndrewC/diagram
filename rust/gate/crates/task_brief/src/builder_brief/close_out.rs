@@ -19,8 +19,10 @@
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use l7r_base::builder_pool;
+use l7r_base::spawn::output;
 
 use super::{spec_of, task_line, STAGING};
 use crate::builder_tree::Env;
@@ -93,10 +95,7 @@ pub fn asked(
 // the door said, or the refusal where it could not file, no tree being taken then.
 pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
     let git = |args: &[&str]| {
-        std::process::Command::new("git")
-            .args(args)
-            .current_dir(cwd)
-            .output()
+        output(Command::new("git").args(args).current_dir(cwd))
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
@@ -110,11 +109,12 @@ pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
         return Ok(String::new());
     }
     let ran = env.land.split_first().map(|(exe, first)| {
-        std::process::Command::new(exe)
-            .args(first)
-            .args(["--file-onto-staging", "HEAD"])
-            .current_dir(cwd)
-            .output()
+        output(
+            Command::new(exe)
+                .args(first)
+                .args(["--file-onto-staging", "HEAD"])
+                .current_dir(cwd),
+        )
     });
     match ran {
         Some(Ok(o)) if o.status.success() => Ok(format!(

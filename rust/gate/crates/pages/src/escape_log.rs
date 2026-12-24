@@ -44,6 +44,8 @@ fn no_reason(token: &str) -> String {
     )
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 // True when `token` is set in the environment with a reason, having logged it; false when it is not set.
 //
 // # Errors

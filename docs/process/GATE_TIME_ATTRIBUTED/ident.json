@@ -1,27 +1,57 @@
 {
   "label": "GUESS",
+  "summary": "A feature's time is booked to its tasks by piece, and a check's compile time to what it compiled",
   "values": [
     {
       "name": "NOOP_BELOW_S",
       "value": 1,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs:NOOP_BELOW_S"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+      "case": "cargo's count and the span disagree on more than a tenth of a task's compile lines in more than 20 of the last 200 landed tasks (10%, a GUESS), or a misbooked figure is filed as a bug"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs cites it at its knob constant(s)"
+      "what": "rust/gate/crates/measure_where/src/measure/where_time.rs and its columns.rs and columns/ran.rs cite it: the tables make where-time prints"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs cites it: the compiles make task-time lists under a task"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/phase.rs cites it: cargo's count written on each compile line"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "a run's commands.sh over the last seven days of the event logs, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+      "why": "how a window, a row of no event, a start undone and a dead run's end are read from the log, which no rule of the card states"
+    },
+    {
+      "tests": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
+      "why": "how a command line, a transcript's rows and a run's end are read, and the arithmetic of spans"
+    },
+    {
+      "tests": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
+      "why": "which run or task a build-slot wait is told under, the slot's own record, and what a line's search costs"
+    },
+    {
+      "tests": "rust/gate/crates/measure_where/src/measure/where_time/columns/flight/tests.rs",
+      "why": "how an agent's spans are read where its start or stop line is missing"
+    }
+  ]
 }

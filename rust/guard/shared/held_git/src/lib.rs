@@ -7,31 +7,91 @@
 // gives [`output`] to `l7r_base::spawn::answering`. This is a crate of its own, naming none of ours, so that both can reach it.
 //
 // A test thread with no such repository asks the real git. A subcommand not known here goes to the real git where it is started through
-// `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` runs two
-// scripts of these commands on both and compares each answer.
+// `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` runs three
+// scripts of these commands on both and compares each answer, and `rust/gate/crates/task_tree/src/told/tests.rs` two more on a pool's layout.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
+use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+mod dates;
+mod extended;
 mod lines;
 mod list;
 mod merge;
 mod pick;
 mod read;
+mod remote;
+mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
 mod state;
+mod trees;
+mod walk;
 mod write;
 
-use merge::let_go;
 use state::Repo;
 
+type Repos = Arc<Mutex<Vec<Repo>>>;
+
 thread_local! {
-    // The repositories this test thread made.
-    static REPOS: RefCell<Vec<Repo>> = const { RefCell::new(Vec::new()) };
+    // The repositories this test thread made, or was given by [`sharing`].
+    static REPOS: RefCell<Repos> = RefCell::default();
+    // The time a command's `GIT_COMMITTER_DATE` gives, while that command is answered, or [`dated`] a run of them.
+    static GIVEN: Cell<Option<u64>> = const { Cell::new(None) };
+}
+
+// `make` run with each commit it makes dated `when`, as `GIT_COMMITTER_DATE` and `GIT_AUTHOR_DATE` date the real git's; none is now.
+pub fn dated<T>(when: Option<u64>, make: impl FnOnce() -> T) -> T {
+    let before = GIVEN.replace(when);
+    let made = make();
+    GIVEN.set(before);
+    made
+}
+
+// The time a commit or a ref's move is made at, in seconds: the one its command gives, else the clock's.
+fn now() -> u64 {
+    let clock = || std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
+    GIVEN.get().unwrap_or_else(|| clock().as_secs())
+}
+
+// The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>`; None where it sets none.
+fn date_of(cmd: &Command) -> Option<u64> {
+    let mut set = cmd.get_envs().filter(|(k, _)| *k == "GIT_COMMITTER_DATE");
+    let date = set.next()?.1?.to_str()?;
+    date.strip_prefix('@')?.split(' ').next()?.parse().ok()
+}
+
+// `repos` themselves, also after a command they do not know stopped a test while they were held.
+fn held(repos: &Repos) -> MutexGuard<'_, Vec<Repo>> {
+    repos.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+// This thread's repositories given to a thread the test starts, for that thread to call.
+#[must_use]
+pub fn sharing() -> impl FnOnce() + Send {
+    let repos = REPOS.with_borrow(Arc::clone);
+    move || REPOS.set(repos)
+}
+
+// The repository at `repo` has its refs and each tree's HEAD written in its git directory from here on, as git leaves them: for code that
+// reads those files itself.
+//
+// # Panics
+//
+// Where no repository of this thread is at `repo`: a test's setup.
+pub fn mirrored(repo: &Path) {
+    let top = repo.canonicalize().unwrap();
+    let repos = REPOS.with_borrow(Arc::clone);
+    let mut repos = held(&repos);
+    let repo = innermost(&mut repos, &top).unwrap();
+    repo.mirrored = true;
+    repo.mirror(&BTreeMap::new(), "");
 }
 
 // What git answered.
@@ -43,10 +103,23 @@ pub struct Said {
 }
 
 impl Said {
+    // The same exit with `out` printed.
+    fn saying(self, out: String) -> Self {
+        Self { out, ..self }
+    }
+
     // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {
         self.code == 0
+    }
+}
+
+// A refusal: the exit `code` and git's words for it.
+fn refused(code: i32, why: impl Into<String>) -> Said {
+    Said {
+        err: why.into(),
+        ..fails(code)
     }
 }
 
@@ -61,6 +134,8 @@ pub fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::create_dir_all(&gd).unwrap();
     std::fs::create_dir_all(tree).unwrap();
     std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    let back = format!("{}\n", tree.join(".git").display());
+    std::fs::write(gd.join("gitdir"), back).unwrap();
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
@@ -80,12 +155,12 @@ fn fails(code: i32) -> Said {
     }
 }
 
-// Git's own options read past: the directory its `-C`s end at, and the words from its subcommand on.
+// Git's own options read past: the directory its `-C`s, or its `--git-dir`, end at, and the words from its subcommand on.
 fn placed<'a>(dir: &Path, args: &'a [&'a str]) -> (PathBuf, &'a [&'a str]) {
     let (mut at, mut rest) = (dir.to_path_buf(), args);
     loop {
         rest = match rest {
-            ["-C", value, more @ ..] => {
+            ["-C" | "--git-dir", value, more @ ..] => {
                 at.push(value);
                 more
             }
@@ -104,82 +179,128 @@ pub fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
     Some(said)
 }
 
-// [`answer`]'s, as git prints it but for a list's last newline. A repository whose directory is gone is let go first, so a later test of
-// the same thread meets nothing of it.
+// Whether any of `repos` still stands. One whose directory is gone is let go, so a later test of the same thread meets nothing of it.
+fn standing(repos: &mut Vec<Repo>) -> bool {
+    let checkouts = repos.iter().filter(|r| r.own == r.common);
+    let gone = checkouts.filter(|r| !r.own.exists());
+    let gone: Vec<PathBuf> = gone.map(|r| r.common.clone()).collect();
+    if !gone.is_empty() {
+        repos.retain(|r| !gone.contains(&r.common));
+    }
+    !repos.is_empty()
+}
+
+// What `then` answers of this thread's repositories, the directory `args` are asked in and the words from their subcommand on; None where
+// the thread holds no repository.
+fn placed_in(
+    dir: &Path,
+    args: &[&str],
+    then: impl FnOnce(&mut Vec<Repo>, &Path, &[&str]) -> Said,
+) -> Option<Said> {
+    let repos = REPOS.with_borrow(Arc::clone);
+    let mut repos = held(&repos);
+    let (at, words) = placed(dir, args);
+    if !standing(&mut repos) || words.is_empty() {
+        return None;
+    }
+    let Ok(at) = at.canonicalize() else {
+        let why = format!("fatal: cannot change to '{}'", at.display());
+        return Some(refused(128, why));
+    };
+    Some(then(&mut repos, &at, words))
+}
+
+// [`answer`]'s, as git prints it but for a list's last newline.
 fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
-    REPOS.with_borrow_mut(|repos| {
-        repos.retain(|r| r.own.exists());
-        if repos.is_empty() {
-            return None;
-        }
-        let (at, words) = placed(dir, args);
-        let Ok(at) = at.canonicalize() else {
-            return Some(fails(128));
-        };
-        let trees = repos.iter().map(|r| {
+    placed_in(dir, args, |repos, at, words| {
+        let options = &args[..args.len() - words.len()];
+        told(repos, at, options, words)
+    })
+}
+
+// The answer of `repos` to `words` asked in `at`, git's own `options` before them.
+fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> Said {
+    let sub = words[0];
+    if sub == "worktree" {
+        return trees::worktree(repos, at, words);
+    }
+    let trees = ["for-each-ref", "gc"].contains(&sub).then(|| {
+        let each = repos.iter();
+        let each = each.map(|r| {
             (
                 r.common.clone(),
                 r.top.display().to_string(),
                 r.head.clone(),
             )
         });
-        let trees: Vec<_> = trees.collect();
-        let Some(repo) = innermost(repos, &at) else {
-            return Some(fails(128));
-        };
-        let ours = trees
-            .into_iter()
-            .filter(|(common, ..)| *common == repo.common);
-        repo.trees = ours.map(|(_, top, head)| (top, head)).collect();
-        if words.starts_with(&["worktree", "add"]) {
-            let tree = repo.linked(&at, words);
-            let top = tree.top.clone();
-            repos.push(tree);
-            shared(repos, &top);
-            return Some(fails(0));
-        }
-        if words.starts_with(&["worktree", "remove"]) {
-            let before = repos.len();
-            repos.retain(|r| !let_go(r, words));
-            return Some(fails(if repos.len() < before { 0 } else { 128 }));
-        }
-        if words.starts_with(&["worktree", "list"]) {
-            let common = repo.common.clone();
-            let ours = repos.iter().filter(|r| r.common == common);
-            return Some(said(ours.map(Repo::listed_tree).collect::<String>()));
-        }
-        let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
-        let from = from.to_string_lossy().into_owned();
-        repo.failing = args[..args.len() - words.len()]
-            .iter()
-            .filter_map(|o| o.strip_prefix("merge.")?.strip_suffix(".driver=false"))
-            .map(str::to_owned)
-            .collect();
-        let said = repo.git(&from, words);
-        shared(repos, &at);
-        Some(said)
-    })
+        each.collect::<Vec<_>>()
+    });
+    let Some(repo) = innermost(repos, at) else {
+        return outside();
+    };
+    let ours = trees.into_iter().flatten();
+    let ours = ours.filter(|(common, ..)| *common == repo.common);
+    repo.trees = ours.map(|(_, top, head)| (top, head)).collect();
+    let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
+    let from = from.to_string_lossy().into_owned();
+    repo.failing = options
+        .iter()
+        .filter_map(|o| o.strip_prefix("merge.")?.strip_suffix(".driver=false"))
+        .map(str::to_owned)
+        .collect();
+    if state::READS.contains(&sub) {
+        return repo.git(&from, words);
+    }
+    let (refs, head) = (repo.refs.clone(), repo.head.clone());
+    let held = (repo.commits.len(), repo.written.len());
+    let said = repo.git(&from, words);
+    repo.moves(&refs);
+    if repo.mirrored {
+        repo.mirror(&refs, &head);
+    }
+    let same = held == (repo.commits.len(), repo.written.len()) && refs == repo.refs;
+    if !same || sub == "config" {
+        shared(repos, at);
+    }
+    said
 }
 
-// The commits and refs of the repository `at` stands in given to every other tree of it: a linked tree shares them.
+// The refusal of a directory that stands in no repository.
+fn outside() -> Said {
+    let why = "fatal: not a git repository (or any of the parent directories): .git";
+    refused(128, why)
+}
+
+// What every tree of a repository holds in common, given by the tree `at` stands in to each other one.
 fn shared(repos: &mut [Repo], at: &Path) {
-    if repos.len() > 1 {
-        let from = innermost(repos, at).unwrap().clone();
-        for tree in repos.iter_mut().filter(|r| r.common == from.common) {
-            tree.commits.clone_from(&from.commits);
-            tree.refs.clone_from(&from.refs);
-        }
+    let from = innermost(repos, at).unwrap();
+    let (own, common) = (from.own.clone(), from.common.clone());
+    let (commits, refs) = (from.commits.clone(), from.refs.clone());
+    let (written, config) = (from.written.clone(), from.config.clone());
+    let moved = from.moved.clone();
+    let others = repos.iter_mut();
+    for tree in others.filter(|r| r.common == common && r.own != own) {
+        tree.commits.clone_from(&commits);
+        tree.refs.clone_from(&refs);
+        tree.moved.clone_from(&moved);
+        tree.written.clone_from(&written);
+        tree.config.clone_from(&config);
     }
 }
 
 // The repository `at` stands in, the innermost: a linked tree may stand inside its checkout.
 fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
-    let holds = repos.iter_mut().filter(|r| at.starts_with(&r.top));
+    // by their bytes, both being real paths: a walk of each one's parts took much of a test's time
+    let at = at.as_os_str().as_bytes();
+    let holds = repos.iter_mut().filter(|r| {
+        let below = at.strip_prefix(r.top.as_os_str().as_bytes());
+        below.is_some_and(|b| b.is_empty() || b[0] == b'/')
+    });
     holds.max_by_key(|r| r.top.as_os_str().len())
 }
 
 // What `cmd`, a git command made by hand and started through `l7r_base::spawn` with `input` on its stdin, prints by [`asked`]. None where
-// this thread holds no repository, or for a subcommand not known here (`fetch`): that goes to the real git.
+// this thread holds no repository, or for a subcommand not known here (`bisect`): that goes to the real git.
 pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     if cmd.get_program() != "git" {
         return None;
@@ -187,17 +308,41 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<_> = cmd.get_args().map(OsStr::to_string_lossy).collect();
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
-    let rest = placed(dir, &words).1;
-    state::known(rest.first()?)?;
-    let said = if rest == ["cat-file", "--batch"] {
-        batch(dir, &words, input)?
-    } else {
-        asked(dir, &words)?
+    let when = date_of(cmd).or(GIVEN.get());
+    dated(when, || given(dir, &words, input))
+}
+
+// [`output`]'s answer to `git <words>` started in `dir`.
+#[must_use]
+pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
+    let rest = placed(dir, words).1;
+    let said = match rest {
+        // a thread that holds a repository makes each other one in memory too
+        ["init", ..] => {
+            let repos = REPOS.with_borrow(Arc::clone);
+            standing(&mut held(&repos)).then_some(())?;
+            run(&dir.to_string_lossy(), words)
+        }
+        ["remote", "add", _, _] | ["push" | "fetch", "-q", _, _] | ["fetch", "-q", _] => {
+            placed_in(dir, words, remote::remote)?
+        }
+        ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
+        | ["hash-object", "--stdin-paths"]
+        | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
+        // the revisions on its stdin are read as those it names
+        ["rev-list", "--stdin", ..] => {
+            let named = words.iter().copied().filter(|w| *w != "--stdin");
+            asked(dir, &named.chain(input.lines()).collect::<Vec<_>>())?
+        }
+        _ => {
+            state::known(rest.first()?)?;
+            asked(dir, words)?
+        }
     };
     let mut out = said.out;
     // a file's text stands as it is; the rest is lines
-    let text =
-        matches!(rest, ["merge-file", ..]) || matches!(rest, ["show", spec] if spec.contains(':'));
+    let text = matches!(rest, ["merge-file", ..] | ["cat-file", "blob", _])
+        || matches!(rest, ["show", spec] if spec.contains(':'));
     if !text && !out.is_empty() && !out.ends_with(['\n', '\0']) {
         out.push('\n');
     }
@@ -208,15 +353,21 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     })
 }
 
-// `cat-file --batch`'s answer to `asks`, as [`asked`] gives another command's.
-fn batch(dir: &Path, words: &[&str], asks: &str) -> Option<Said> {
-    REPOS.with_borrow_mut(|repos| {
-        if repos.is_empty() {
-            return None;
+// The answer of a command that reads `input` on its stdin, as [`asked`] gives another command's.
+fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
+    placed_in(dir, words, |repos, at, words| {
+        let Some(repo) = innermost(repos, at) else {
+            return outside();
+        };
+        // a git directory asked from lies outside the files
+        let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
+        let from = from.to_string_lossy().into_owned();
+        match words[0] {
+            "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
+            "cat-file" => said(repo.batch_check(input)),
+            "hash-object" => repo.hash_each(&from, input),
+            _ => repo.index_info(input),
         }
-        let at = placed(dir, words).0.canonicalize().ok();
-        let repo = at.and_then(|at| innermost(repos, &at));
-        Some(repo.map_or_else(|| fails(128), |r| said(r.batch(asks))))
     })
 }
 
@@ -228,11 +379,43 @@ fn batch(dir: &Path, words: &[&str], asks: &str) -> Option<Said> {
 // Where no repository of this thread is at `repo`: a test's setup.
 pub fn stage(repo: &Path, path: &str, stages: [Option<&str>; 3]) {
     let top = repo.canonicalize().unwrap();
-    REPOS.with_borrow_mut(|repos| {
-        let repo = innermost(repos, &top).unwrap();
-        repo.index.remove(path);
-        let stages = stages.map(|s| s.map(str::to_owned));
-        repo.stages.insert(path.to_owned(), stages);
+    let repos = REPOS.with_borrow(Arc::clone);
+    let mut repos = held(&repos);
+    let repo = innermost(&mut repos, &top).unwrap();
+    repo.index.remove(path);
+    let stages = stages.map(|s| s.map(str::to_owned));
+    repo.stages.insert(path.to_owned(), stages);
+}
+
+// `init [--bare] [<directory, named whole>]` in `at`: the repository made, or left as it is where this thread holds it already.
+fn init(mut at: PathBuf, words: &[&str]) {
+    if let Some(named) = words.last().filter(|w| w.starts_with('/')) {
+        at = PathBuf::from(named);
+    }
+    let bare = words.contains(&"--bare");
+    let own = if bare {
+        at.join("HEAD")
+    } else {
+        at.join(".git")
+    };
+    // a linked tree's `.git` file stands as the fixture wrote it
+    let new = !own.exists();
+    if new {
+        std::fs::create_dir_all(if bare { &at } else { &own }).unwrap();
+    }
+    let top = at.canonicalize().unwrap();
+    let repos = REPOS.with_borrow(Arc::clone);
+    let mut repos = held(&repos);
+    if new {
+        repos.retain(|r| r.top != top);
+    }
+    if repos.iter().any(|r| r.top == top) {
+        return;
+    }
+    repos.push(if bare {
+        Repo::bare(top)
+    } else {
+        Repo::new(top)
     });
 }
 
@@ -242,18 +425,9 @@ pub fn stage(repo: &Path, path: &str, stages: [Option<&str>; 3]) {
 //
 // Where the repository cannot be made, or the command is one this does not know: a test's setup.
 pub fn run(repo: &str, args: &[&str]) -> Said {
-    let (mut at, words) = placed(Path::new(repo), args);
+    let (at, words) = placed(Path::new(repo), args);
     if words.first() == Some(&"init") {
-        // `init <directory>`, named whole
-        if let Some(named) = words.last().filter(|w| w.starts_with('/')) {
-            at = PathBuf::from(named);
-        }
-        // a linked tree's `.git` file stands as the fixture wrote it
-        if !at.join(".git").exists() {
-            std::fs::create_dir_all(at.join(".git")).unwrap();
-        }
-        let made = Repo::new(at.canonicalize().unwrap());
-        REPOS.with_borrow_mut(|repos| repos.push(made));
+        init(at, words);
         return fails(0);
     }
     answer(Path::new("/"), &[&["-C", repo], args].concat()).unwrap()

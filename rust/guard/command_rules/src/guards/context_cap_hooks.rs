@@ -47,8 +47,6 @@ use l7r_event_log::guards::event_log_hooks::filed_at;
 use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::context::{builder_transcript, context, own_transcript};
-#[cfg(test)]
-use l7r_lane::context::{usage_of, TAIL_BYTES};
 use l7r_lane::lane_wake::agent::{headless_by, ENV as LANE_ENV};
 use l7r_records::features::tasks::{all_text, archived};
 

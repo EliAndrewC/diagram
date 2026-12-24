@@ -1,9 +1,12 @@
 ## No close without the report and the carried keys (375 FR-009, FR-014, 375 D13)
 
-- **Weighed**: which routes ask, and what the features already closed owe.
+- **Weighed**: one check asked by every closing route, against a check at some of them; the features closed at its landing asked
+  too, against listed once and exempt; a push with an escape, against one with none.
 - **Taken**: one check asked by every closing route, `every_route_asks`, for the report, `report_stands`, and the carried keys,
   `carried_key_held`; the features closed at its landing listed once, `earlier_closed_exempt`, and nothing else exempt.
-- **Taken**: `CLOSE_OK` at the push alone, `push_escape`, its reason held to the floor and recorded (375 amendment 2).
+- **Taken**: `CLOSE_OK` at the push alone, `push_escape`, its reason held to the floor and recorded
+  (`specs/375-enforced-wave-process/plan.md`, the paragraph opening `Amendment 2 (2026-10-10, batch 4, as built)`, not that
+  plan's later section `Amendment 2 (FR-017, FR-018)`).
 - **Reopens**: `CLOSE_OK` used in more than 10% of the last 50 landed tasks (each escape counted as a task of its own, so an upper
   bound; `make guard-log`, rule `close-ok`), or a feature found closed with no report or without a carried key. The share and the
   window are a GUESS.
@@ -11,6 +14,15 @@
   - `measurements/results/2026-12-24T06-14-10Z/` - 127 of 377 closed features are asked by the check: 123 have a report, and
     456, 457, 458 and 466 have none, so this entry's second Reopens case is met (filed as 522 T36). The 4 carried keys all stand.
     `CLOSE_OK` was never recorded.
+
+## `make land` asks the closing check before its gate, and takes `CLOSE_OK` (filed as 451 T307 part 2, closed by 461 T06, 461 D4)
+
+- **Weighed**: the push's checks asked before the landing's gate, against a check of the push first met after it, which costs the
+  gate's minutes. No source records an alternative for the escape.
+- **Taken**: `make land`'s first pass asks the push's own table, the closing check in it, and skips that check under a `CLOSE_OK`
+  that states a reason, as the push skips it, `push_escape`.
+- **Reopens**: the first pass's call of that table past 60 s, or none of the last 50 landed tasks refused by it, both a GUESS
+  (`docs/process/audits/landing-first-pass-push-table.md`; the window here is counted in landed tasks, whatever span that file keeps).
 
 ## A large report cut into an index and parts (462 T555)
 

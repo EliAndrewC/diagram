@@ -493,6 +493,10 @@ fn the_log_and_the_kept_costs_follow_the_working_directory() {
     );
     let process = Env::of_process();
     assert!(process.cwd.is_absolute());
+    // an in-process caller's tree and home are its own, whatever the process's are
+    let own = Env::in_tree(&d, "/no/home");
+    assert_eq!(own.cwd, d.to_path_buf());
+    assert_eq!(own.default_root(), "/no/home/.claude/projects");
 }
 
 #[test]

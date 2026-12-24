@@ -29,6 +29,7 @@ const BACKOFF: [i64; 3] = [15 * 60, 30 * 60, 60 * 60];
 pub const RESET_BOUND: f64 = 6.0 * 3600.0;
 const RESUME: &str = "Continue the work of the brief you were given, from where you stopped - an error or the usage limit ended your last turn.";
 // The resume's words when its agents' reports were written to a file (`{path}`, `returned_file`); why in `watch.rs`.
+// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
 const RETURNED: &str = " Your background agents returned while you waited - a headless session is not woken by them, and the notice that they did not finish is wrong. Every report is in {path}: read it, record each check from it, and do not dispatch them again.";
 
 // the digits are ASCII alone: a reset time in other digits is a message no service writes
@@ -180,6 +181,7 @@ pub fn wait_for(text: &str, attempt: u32, now: f64) -> i64 {
 
 // The same session's command, resumed: `--session-id <sid>` becomes `--resume <sid>`, the prompt a continue - naming the file of its
 // agents' reports where the runner wrote one.
+// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
 #[must_use]
 pub fn resume_command(cmd: &[String], sid: &str, returned: Option<&str>) -> Vec<String> {
     let mut out = cmd.to_vec();

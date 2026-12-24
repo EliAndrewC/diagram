@@ -1,0 +1,22 @@
+# 523-lane-builder-followups-14 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T01 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T10, the conversion of `GUARD_CRATE_NOT_DEPENDED_ON`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T19 [kind: local/tooling] a conversion of a feature at its task cap files its findings in the successor by `make task-add`, whose section in the successor's plan.md the hand-in then refuses as out of scope: rust/gate/crates/plan_procedure/src/procedure/close/scope.rs `successors` takes the successor's tasks.md alone; take its plan.md too, as the feature's own is taken; met 2026-12-24 by 522 T61, one refused hand-in Withdrawn 2026-12-24: done by hand in d07133c079, the successor's records taken by the feature's own list and CONFLICT cited
+      research: rendering
+- [x] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T61, the conversion of `HEADLESS_SESSION_RESUMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T26 [bugfix] [kind: local/tooling] make doc-checks is red on develop 0796aea8b1: check process-idents refuses the setting CONFLICT (3) at rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs line 27, which cites no process decision; staging's copy lacks the citation too (found 2026-12-24 by 522 T62's builder, whose own files are clean) Withdrawn 2026-12-24: done by hand in d07133c079, the successor's records taken by the feature's own list and CONFLICT cited
+      research: rendering
+- [x] T27 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T60, the conversion of `GUARD_FIRINGS_LOGGED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T33 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T62, the conversion of `HISTORY_NEVER_REWRITTEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T42 [bugfix] [kind: local/tooling] the close-out workflow asks the round arbiter twice under one trigger and can never record: in .claude/workflows/close-out.js claimsPass(2) and claimsPass(3), the pass after a closing run that wrote (511 T13), both call arbiter with the subject <IDENT>-drift, so a finding on the text the arbiter accepted in pass 2, still standing as it ruled, is asked again in pass 3, refused as already ruled (rust/gate/crates/arbiter/src/arbiter/commands.rs:211), and the printed rerun asks the same subject again; seen in 522 T09's close-out (522 T99, 2026-12-24, GM_SOURCE_BLOCKS_UNEDITABLE, written.rs::changes): let pass 3 take pass 2's accept for a claim key it ruled on and ask under a subject of its own for any other, and let the resume of a run stopped there go on to the record step Withdrawn 2026-12-24: done by hand on staging: a text claim the arbiter accepted is not asked again
+      research: rendering
+- [x] T48 [kind: local/tooling] GUARD_FIRINGS_LOGGED: the code disagrees with the decision's text, which stands (process-drift in 522 T60's close-out): rust/guard/shared/base/src/log.rs::write_entry#GUARD_FIRINGS_LOGGED@2 - if e.rule.is_empty() { e.event } records a branch that gives no rule under its event's name, so the entry names no rule; decided: writes an entry to the guard log naming the guard and the RULE that acted; fix: code; effect: the census cannot say which rule of such a guard carries the cost, and nothing tells the guard's author that the rule is missing Withdrawn 2026-12-24: the same fault as 523 T46, filed twice by one close-out
+      research: rendering

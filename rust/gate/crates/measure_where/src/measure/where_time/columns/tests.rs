@@ -14,6 +14,7 @@ fn ev(v: &Value) -> Event {
     v.as_object().unwrap().clone()
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn a_line_is_booked_by_its_make_else_its_frozen_cat() {
     for (cat, want) in [
@@ -113,6 +114,7 @@ fn the_enqueue_row_names_a_runs_end() {
 
 // A phase inside two runs of its session and target goes to the run of its own task, else to the one started last; a phase of another
 // step is no compile; one in no run's span is loose.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_phase_goes_to_its_tasks_run_then_the_latest() {
     let pre = |t: &str, id: &str, task: &str| {
@@ -224,6 +226,7 @@ fn a_task_stop_names_the_run_it_ended() {
 // Landings are often launched behind review targets, as `make claims-owed F=451 ...; make ledger-owed; make land F=451 T=T33`, and
 // booked by their first target they would go to review. A line is booked by whichever of its targets comes first in `PRECEDENCE`, where
 // land is first; a landing's `gate` and `cohort` phases are gate, its compile still compile.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_landing_is_booked_land_and_its_gate_split_out() {
     let makes = |m: &[&str]| line_bucket(&ev(&json!({"make": m[0], "makes": m})), "done");
@@ -304,6 +307,7 @@ fn a_span_less_its_cuts() {
 // Each phase's minutes go to its category - a `make done` run's compile, its hook suites (run side by side, their union once), its seeds
 // (map generation) and its counters (tests), each carved out in order so no second is booked twice, the rest of the run its own bucket;
 // a `make map`'s steps map generation; a page session, held by no run, booked under its task; a container step (`static`) none.
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn each_phase_is_booked_to_its_category() {
     let call = |id: &str, ev_: &str, t: &str, make: &str| {
@@ -379,6 +383,7 @@ fn each_phase_is_booked_to_its_category() {
 
 // A page session's line that names no task is booked under the task started before it, a task no run of the window holds getting its
 // own row.
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn a_task_less_page_session_is_booked_under_the_task_then_active() {
     let line = json!({"ev": "Phase", "src": "page-session", "sid": "s", "step": "write", "t0": at("10:00:00"), "t1": at("10:20:00")});
@@ -400,6 +405,7 @@ fn a_task_less_page_session_is_booked_under_the_task_then_active() {
     assert_eq!(got, [("T7", 1200.0)]);
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
 #[test]
 fn a_phase_s_category_by_its_tool_and_step() {
     let of = |src: &str, step: &str| category(&ev(&json!({"src": src, "step": step})));

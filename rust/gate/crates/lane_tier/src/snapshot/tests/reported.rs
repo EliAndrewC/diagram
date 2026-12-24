@@ -9,7 +9,7 @@ fn step_with(w: &World, m: &Make, seen: &mut Option<Seen>) -> bool {
         .map(str::to_owned)
         .to_vec();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let make = |tree: &Path, target: &str, attempt: &Path| m.run(tree, target, attempt);
     let tier = Tier {
         common: &w.common,

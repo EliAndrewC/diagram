@@ -453,16 +453,20 @@ fn listed(dir: &Path, task: &str) -> Vec<String> {
         .collect()
 }
 
-// The `tasks.md` of each successor that the spec of the feature directory named `feature` names, by its path in the tree `root`:
-// where the feature is at its task cap, a conversion's hand-in files its close-out task there, so that file is a record of it as
-// the feature's own `tasks.md` is.
+// The directory name of each successor that the spec of the feature directory named `feature` names, in the tree `root`: where the
+// feature is at its task cap, a conversion's hand-in files its close-out task and its findings there.
 fn successors(root: &Path, feature: &str) -> Vec<String> {
     let number = feature.split('-').next().unwrap_or_default();
     let homes = l7r_records::procedure::close_out::homes(root, number);
-    let tasks = homes.iter().skip(1).map(|(_, d)| d.join("tasks.md"));
-    tasks
-        .filter_map(|t| Some(t.strip_prefix(root).ok()?.display().to_string()))
-        .collect()
+    let names = homes.iter().skip(1).filter_map(|(_, d)| d.file_name());
+    names.map(|n| n.to_string_lossy().into_owned()).collect()
+}
+
+// Whether `path` is a record of one of the successors `next`, taken by the same list as the feature's own (`make task-add` writes a
+// section of `plan.md` with each task).
+fn of_successor(next: &[String], path: &str) -> bool {
+    next.iter()
+        .any(|f| l7r_records::procedure::is_conversion_record(f, path))
 }
 
 // One change of a conversion's, read for its scope: the two revisions it lies between, its ident, its feature directory's name and
@@ -510,7 +514,7 @@ impl Work<'_> {
             &|p| same.as_ref().is_none_or(|s| s.iter().any(|x| x == p)),
             session,
         );
-        out.retain(|(path, _)| !next.contains(path));
+        out.retain(|(path, _)| !of_successor(&next, path));
         Some(out)
     }
 }

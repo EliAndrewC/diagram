@@ -1,13 +1,21 @@
-// `make tiers` on a real repository: the record shown; a set written in the coordinator's tree with its `knob` line on the lane's
+// `make tiers` on a repository described (`task_tree`'s `told`): the record shown; a set written in the coordinator's tree with its `knob` line on the lane's
 // log; each refusal, nothing written. Every world is in the develop branch layout: the main checkout holding the common directory,
 // the coordinator's tree under its `.worktrees/` named in the registry.
 
-use l7r_gate_core::ci::fixtures::{git, repo};
+use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_task_tree::told::repo;
 use serde_json::json;
 
 use crate::log;
 
 const NOW: &str = "2026-11-28T20:00:00Z";
+
+// A repository of real `git` with nothing in it, for the recipes `make` runs: they ask its top.
+fn made(tag: &str) -> l7r_base::tempdir::TempDir {
+    let dir = l7r_base::tempdir::TempDir::new(tag);
+    git(dir.path(), &["init", "-q"]);
+    dir
+}
 
 // Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
 fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
@@ -158,7 +166,7 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
 #[test]
 fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     use l7r_lane::tiers::{knob, CHECK_TIER_CHECKS};
-    let dir = repo("lane-check-tier-lint");
+    let dir = made("lane-check-tier-lint");
     let root = dir.path();
     let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
     std::fs::copy(&makefile, root.join("Makefile")).unwrap();
@@ -184,11 +192,10 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     let default = knob(root, CHECK_TIER_CHECKS).unwrap().default;
     let targets: Vec<&str> = default.split(' ').collect();
     assert!(targets.contains(&"lint-changed"), "{default}");
-    for t in &targets {
-        let dry = make(&["-n", "check-tier", t]);
-        let (code, err) = (dry.status.code(), String::from_utf8_lossy(&dry.stderr));
-        assert_eq!(code, Some(0), "{t}: {err}");
-    }
+    // one start for them all: a target with no rule is named by `make` itself
+    let dry = make(&[&["-n", "check-tier"][..], &targets].concat());
+    let (code, err) = (dry.status.code(), String::from_utf8_lossy(&dry.stderr));
+    assert_eq!(code, Some(0), "{targets:?}: {err}");
     let ran = make(&["--no-print-directory", "check-tier", "lint-changed"]);
     let (code, err) = (ran.status.code(), String::from_utf8_lossy(&ran.stderr));
     assert_eq!(code, Some(0), "{err}");
@@ -204,7 +211,7 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
 // real recipes over a gate that notes its calls.
 #[test]
 fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows() {
-    let dir = repo("lane-cover-next");
+    let dir = made("lane-cover-next");
     let root = dir.path();
     let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
     std::fs::copy(&makefile, root.join("Makefile")).unwrap();

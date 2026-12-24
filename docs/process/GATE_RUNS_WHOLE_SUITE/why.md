@@ -1,0 +1,34 @@
+A filter picks the tests its writer was thinking of, and the test a change breaks is often one they were not. A run of the picked
+tests before the gate therefore passes while the gate goes red, and the gate has to be run again.
+
+- **`whole_before_gate`: the line is drawn at the whole unit the change touched, not at the whole suite.** A test a
+  filter misses tends to stand in the same unit as those it picked, and the crate is the unit `make rust-test CRATE=` runs whole.
+  The gate itself runs every test, so nothing wider is asked before it. A builder's `make builder-checks` runs less than the
+  crate, the tests that reach its change, and is its run before the lane's gate: the tests are not picked by hand, which
+  is what the rule is against. The rule is about the last run
+  before the gate; a selected run between edits is not what it is against.
+  The code falls short of the rule: no guard reads `ONLY=`, so a `make rust-test` with `ONLY=` followed by `make done` goes
+  through with nothing said, and no guard reads `GATE_OK` for this rule. The rule and its escape stand all the same; that is a
+  fault of the code.
+- **`quick_folded`: `make done` is meant to do all that `make quick` does, so the two together pay for `quick` twice.** The
+  rewrite runs what the session needs in the same call and drops only the work paid for twice. The order of the two does not
+  matter, nor whether they stand in one `make` call or in two; a `make quick` is dropped with its own arguments and the pipe or
+  redirect it carries, the rest of the command kept. Two commands sent apart are
+  not joined: the guard sees one command at a time. It reads the Bash calls that reach the project's hooks and does not ask who
+  made them, so a main session's, a subagent's and a builder's are treated alike; `unsure_left_alone` and `reasoned_escape` have
+  the same reach. Why the line is drawn at the Bash tool, and why no caller is left out, is unexplained: no source gives a reason.
+  The code falls short here too: `make done` does not run seven of the text and ident checks `make quick` runs, so the notice that
+  nothing asked has gone unasked is wrong for those. Until that is mended, run `make quick` in a command of its own where its own
+  answer is wanted.
+- **`unsure_left_alone`: a wrong rewrite costs the session its command, and letting it through costs one warm `quick`.** So the
+  guard rewrites only what it can take apart and check: it leaves a command with a heredoc, one that puts a run in the background
+  with `&`, a `make quick` started by another program (`timeout 5 make quick`), and one whose brackets or quotes do not close. A
+  command that only mentions the two, in a quoted string or a search, runs neither and is left too.
+- **`reasoned_escape`: it turns off the rewrite, the one thing the guard still does.** The floor of two words and eight characters is
+  `docs/process/GUARD_ESCAPE_STATES_REASON/`'s, every guard's alike. It was reasoned from examples, with no measurement behind it:
+  it shuts out `GATE_OK: ok` and lets a true short reason such as `CI is down` through. The guard looks for the letters of
+  its token, not the whole word, so `REVIEW_GATE_OK=`, another gate's escape, opens it as well: a fault of the code.
+  The guard reads the token before it looks for the two targets, so a use with no reason is refused on any Bash command,
+  `make done` alone among them. That every command guard refuses a bare token is
+  `GUARD_ESCAPE_STATES_REASON`'s; why this one refuses it where there is no rewrite to turn off is unexplained: no source gives a
+  reason.

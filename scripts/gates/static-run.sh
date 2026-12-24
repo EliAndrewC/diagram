@@ -70,6 +70,7 @@ step "check audit-register --delta"   "$G" check audit-register --delta "$ROOT"
 # PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
 step "check conflict --selftest"      "$G" check conflict --selftest
 step "check conflict --tracked"       "$G" check conflict --tracked .
+# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 step "check guard-deps"               "$G" check guard-deps --root "$ROOT"
 # PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 step "check coverage-marks"           "$G" check coverage-marks --root "$ROOT"

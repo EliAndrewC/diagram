@@ -285,6 +285,8 @@ fn revert_repair() -> Repair {
 // The other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's carry back.
 #[test]
 fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
+    // the tree is looked for in a described world, which holds none there
+    let (_told, _) = world("brief-staged-lines");
     let revert = revert_repair();
     assert_eq!(super::super::repair_line(&revert, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
     assert_eq!(

@@ -32,7 +32,7 @@ use l7r_base::env::Rooted;
 // the mark the lane's runners set, named in a crate that both they and this one build on
 pub(in crate::rustc) use l7r_gate_rustc_base::BUILD_CRITICAL as MARK;
 
-use super::{ahead, try_lock, Slots, Try};
+use super::{ahead, try_lock, Slots};
 use crate::Reply;
 
 // The file a critical build holds while it waits, beside the slot files (`build-slot.sh` names the same).
@@ -127,7 +127,7 @@ pub(in crate::rustc) fn waiting(slots: &Slots) -> bool {
             .read(true)
             .write(true)
             .open(slots.dir.join(WAIT))
-            .is_ok_and(|f| ahead::look(&slots.flock, &f))
+            .is_ok_and(|f| ahead::look(&f))
 }
 
 // The wait mark taken and signed by `who`, a critical set's waiter, held until the file returned drops; none where another
@@ -141,7 +141,7 @@ pub(in crate::rustc) fn wait_mark(slots: &Slots, who: &str) -> Option<File> {
         .truncate(false)
         .open(&path)
         .ok()?;
-    if !matches!(try_lock(&slots.flock, &file), Try::Got) {
+    if try_lock(&file) != Ok(true) {
         return None;
     }
     let _ = std::fs::write(&path, who);

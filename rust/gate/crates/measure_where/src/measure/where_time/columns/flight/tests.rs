@@ -62,6 +62,7 @@ fn the_flight() -> Flight {
     f
 }
 
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn each_second_goes_to_the_run_of_highest_rank() {
     let f = the_flight();
@@ -101,6 +102,7 @@ fn each_second_goes_to_the_run_of_highest_rank() {
 
 // A `Stop` with no `inflight`, as an old log has: the session's own runs whose span holds the wait, a subagent's own run (`x`, a
 // landing) not among them; a run's compile and a landing's gate split out of its seconds.
+// Asserts GATE_TIME_ATTRIBUTED.between_turns_apart.
 #[test]
 fn a_stop_naming_none_books_the_sessions_own_runs() {
     let mut f = the_flight();

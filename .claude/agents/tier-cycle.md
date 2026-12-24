@@ -106,4 +106,5 @@ tier-cycle <BATCH> <review|check>: STOPPED at <step> - <the refusal or error, ve
 - Judge the batch, edit the reply, or add a finding of your own.
 - Dispatch any agent but `spec-fidelity`, or more than two.
 - Start, step or resume the lane (`make lane-start`): its runner takes the batch at its next poll.
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 - Push, land or rewrite history, or commit but through step 5's `COMMIT=` and step 6's filing.

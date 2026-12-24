@@ -1,0 +1,204 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.two_routes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "citation": "// PROCESS: `GM_ASSISTANT_TREE_UNWRITTEN`"
+    }
+  ],
+  "named_by": [
+    "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
+    "docs/process/audits/citation-trials/522-T06.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+    "docs/records/review-ledger/2026-12-108.md",
+    "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+    "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+    "tests/hooks/test-gm-tree-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/CLAUDE.md",
+      "name": "docs/process/HOST_REPO_NO_GIT_WRITES"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "specs/429-memory-rules-as-guards/request.md"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "429 T03"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "451 T31"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "451 T42"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "463 T019"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "485 T157"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "522 T06"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "522 T74"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
+      "name": "522 T75"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/measurements/results/2026-12-24T07-33-09Z/firings.tsv",
+      "name": "522 T06"
+    },
+    {
+      "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/why.md",
+      "name": "scripts/sync-with-main.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.two_routes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.two_routes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.two_routes"
+    },
+    {
+      "file": "tests/hooks/test-gm-tree-hooks.sh",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only"
+    },
+    {
+      "file": "tests/hooks/test-gm-tree-hooks.sh",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing"
+    },
+    {
+      "file": "tests/hooks/test-gm-tree-hooks.sh",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write"
+    },
+    {
+      "file": "tests/hooks/test-gm-tree-hooks.sh",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass"
+    },
+    {
+      "file": "tests/hooks/test-gm-tree-hooks.sh",
+      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.two_routes"
+    }
+  ]
+}

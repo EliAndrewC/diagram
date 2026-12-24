@@ -9,7 +9,7 @@ use super::{common_of, env, pool_of, run, words, world};
 const KEY: &str = "ff8983905809d86d";
 
 // The world's 9001 with T22 and T07a as filed, the repair's and the fix-up's done lines, the key reviewed, `staging` at HEAD.
-fn filed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+fn filed(tag: &str) -> (crate::told::Told, std::path::PathBuf, String) {
     let (dir, root) = world(tag);
     put(
         &root,
