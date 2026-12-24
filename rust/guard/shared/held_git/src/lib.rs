@@ -26,6 +26,7 @@ mod index;
 mod lines;
 mod list;
 mod merge;
+mod moved;
 mod names;
 mod pick;
 mod read;
@@ -33,6 +34,7 @@ mod remote;
 mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
+mod stash;
 mod state;
 mod store;
 mod trees;
@@ -181,7 +183,12 @@ pub fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
 // Whether any of `repos` still stands. One whose directory is gone is let go, so a later test of the same thread meets nothing of it.
 fn standing(repos: &mut Vec<Repo>) -> bool {
     let checkouts = repos.iter().filter(|r| r.own == r.common);
-    let gone = checkouts.filter(|r| !r.own.exists());
+    // one inside another's files may only have had its git directory moved ([`moved::found`])
+    let inside = |r: &Repo| {
+        let mut others = repos.iter().filter(|o| o.top != r.top && o.own.exists());
+        others.any(|o| r.top.starts_with(&o.top))
+    };
+    let gone = checkouts.filter(|r| !r.own.exists() && !inside(r));
     let gone: Vec<PathBuf> = gone.map(|r| r.common.clone()).collect();
     if !gone.is_empty() {
         repos.retain(|r| !gone.contains(&r.common));
@@ -206,6 +213,7 @@ fn placed_in(
         let why = format!("fatal: cannot change to '{}'", at.display());
         return Some(refused(128, why));
     };
+    moved::found(&mut repos, &at);
     Some(then(&mut repos, &at, words))
 }
 
@@ -219,13 +227,13 @@ fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
 
 // Whether `words` ask of a second repository in a form [`remote::remote`] answers.
 fn between(words: &[&str]) -> bool {
-    matches!(
-        words,
+    match words {
         ["remote", "add" | "set-url", _, _]
-            | ["clone", "-q", "--bare", _, _]
-            | ["push" | "fetch", "-q", _, _]
-            | ["fetch", "-q", _]
-    )
+        | ["clone", "-q", _, _]
+        | ["clone", "-q", "--bare", _, _] => true,
+        ["push" | "fetch", "-q", asked @ ..] => remote::knows(words[0], asked),
+        _ => false,
+    }
 }
 
 // Where `at` lies under `repo`'s top. Asked in the git directory, or by it, a path is read from the top itself.
@@ -267,7 +275,7 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
     let below = below.map(|p| p.to_string_lossy().into_owned());
     repo.empty = below.filter(|p| !p.is_empty()).collect();
     // a tree whose HEAD file is gone is no repository to git
-    if repo.mirrored && !repo.own.join("HEAD").exists() {
+    if (repo.mirrored && !repo.own.join("HEAD").exists()) || repo.points_away() {
         return outside();
     }
     let ours = trees.into_iter().flatten();
@@ -310,7 +318,8 @@ fn shared(repos: &mut [Repo], at: &Path) {
     let (commits, refs) = (from.commits.clone(), from.refs.clone());
     let (written, config) = (from.written.clone(), from.config.clone());
     let files = from.files.clone();
-    let moved = from.moved.clone();
+    let (moved, tagged) = (from.moved.clone(), from.tagged.clone());
+    let stashed = from.stashed.clone();
     // but for the refs each tree has of its own
     let own_ref = |name: &str| name.starts_with(state::OF_ONE_TREE);
     let others = repos.iter_mut();
@@ -321,21 +330,28 @@ fn shared(repos: &mut [Repo], at: &Path) {
         tree.refs.retain(|name, _| own_ref(name));
         tree.refs.append(&mut kept);
         tree.moved.clone_from(&moved);
+        tree.tagged.clone_from(&tagged);
+        tree.stashed.clone_from(&stashed);
         tree.written.clone_from(&written);
         tree.files.clone_from(&files);
         tree.config.clone_from(&config);
     }
 }
 
-// The repository `at` stands in, the innermost: a linked tree may stand inside its checkout.
+// The repository `at` stands in, the innermost: a linked tree may stand inside its checkout, and a git directory apart from its files.
 fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
     // by their bytes, both being real paths: a walk of each one's parts took much of a test's time
     let at = at.as_os_str().as_bytes();
-    let holds = repos.iter_mut().filter(|r| {
-        let below = at.strip_prefix(r.top.as_os_str().as_bytes());
-        below.is_some_and(|b| b.is_empty() || b[0] == b'/')
+    let within = |dir: &Path| {
+        let dir = dir.as_os_str().as_bytes();
+        let below = at.strip_prefix(dir)?;
+        (below.is_empty() || below[0] == b'/').then_some(dir.len())
+    };
+    let holds = repos.iter_mut().filter_map(|r| {
+        let top = within(&r.top).filter(|_| !r.apart());
+        Some((top.max(within(&r.own))?, r))
     });
-    holds.max_by_key(|r| r.top.as_os_str().len())
+    holds.max_by_key(|(deep, _)| *deep).map(|(_, r)| r)
 }
 
 // What `cmd`, a git command made by hand and started through `l7r_base::spawn` with `input` on its stdin, prints by [`asked`]. None where

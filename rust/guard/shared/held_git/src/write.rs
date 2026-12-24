@@ -218,7 +218,7 @@ impl Repo {
     }
 
     // A commit of `tree` on `parents`, no ref moved: its id. Its time is [`crate::dated`]'s, or now.
-    fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
+    pub fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
         // no two are alike in any repository: a fetch tells the commits of two apart by their ids
         let id = id_of(&MADE.fetch_add(1, Ordering::Relaxed));
         let when = super::now();
@@ -331,7 +331,9 @@ impl Repo {
         if self.barred(name).is_some() {
             return fails(128);
         }
-        let Some(id) = self.commit_of(w.free[1]).map(|c| c.id.clone()) else {
+        let file = self.files.get_key_value(w.free[1]).map(|(id, _)| id);
+        let id = file.or_else(|| self.commit_of(w.free[1]).map(|c| &c.id));
+        let Some(id) = id.cloned() else {
             return refused(128, format!("fatal: {}: not a valid SHA1", w.free[1]));
         };
         // a third word is what the ref must hold now, all zeros where it must not stand

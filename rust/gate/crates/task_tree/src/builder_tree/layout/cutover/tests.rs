@@ -20,7 +20,8 @@ use l7r_records::ledger::MEASURED_HEADING;
 use super::super::tests::{files, has, ready};
 use super::PAGES_REF;
 use crate::builder_tree::run;
-use crate::world::{env, words, world};
+use crate::told::world;
+use crate::world::{env, words};
 
 pub(super) fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
     run(&words(&["layout", verb, step]), at, &env(dir))
@@ -181,6 +182,7 @@ pub(super) fn read_only(p: &Path) -> bool {
 #[test]
 fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
     let (dir, root) = world("cutover-grounds");
+    dir.real_locks();
     let clone = today(&root, &dir);
     let common = clone.join(".git");
     // the lane not held, a batch open, the tier's runner alive, a tree held, the clone dirty, one of the new trees gone, a ref

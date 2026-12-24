@@ -306,6 +306,11 @@ impl Repo {
     // `for-each-ref`: each ref under one of the patterns, at `--points-at`'s commit where it is given, in the format's words.
     pub fn refs_listed(&self, args: &[&str]) -> Said {
         let (at, rest) = valued(args, "--points-at");
+        let (held, rest) = valued(&rest, "--contains");
+        let held = match held.first().map(|rev| self.commit_of(rev)) {
+            Some(None) => return fails(129),
+            held => held.flatten(),
+        };
         let w = Words::of(&rest);
         let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
         let at = match at.first().map(|rev| self.commit_of(rev)) {
@@ -322,7 +327,18 @@ impl Repo {
             if !named || at.is_some_and(|c| c.id != *id) {
                 continue;
             }
-            let made = self.commit_of(id).unwrap();
+            // a ref on a file names no commit
+            let (made, tag) = (self.commit_of(id), self.tagged.get(id));
+            let kind = match (made, tag) {
+                (None, _) => "blob",
+                (_, None) => "commit",
+                _ => "tag",
+            };
+            let when = made.map_or_else(String::new, |c| c.authored.to_string());
+            let subject = made.and_then(|c| c.message.lines().next());
+            if held.is_some_and(|h| !made.is_some_and(|c| self.within(h, c))) {
+                continue;
+            }
             let stands = self.trees.iter().find(|(_, head)| head == name);
             let format = format.unwrap_or("%(objectname) commit%09%(refname)");
             let strip = format
@@ -334,16 +350,18 @@ impl Repo {
                 .replace("%(refname)", name)
                 .replace(&format!("%(refname:lstrip={strip})"), &below.join("/"))
                 .replace("%(objectname)", id)
-                .replace("%(authordate:unix)", &made.authored.to_string())
-                .replace(
-                    "%(subject)",
-                    made.message.lines().next().unwrap_or_default(),
-                )
+                .replace("%(*objectname)", tag.map_or("", String::as_str))
+                .replace("%(objecttype)", kind)
+                .replace("%(authordate:unix)", &when)
+                .replace("%(subject)", subject.unwrap_or_default())
                 .replace("%(worktreepath)", stands.map_or("", |(top, _)| top))
                 .replace("%09", "\t");
             let known = !row.contains("%(");
             assert!(known, "the test's git in memory does not know `{row}`");
             out.push(row);
+        }
+        if w.has("--count=1") {
+            out.truncate(1);
         }
         said(out.join("\n"))
     }

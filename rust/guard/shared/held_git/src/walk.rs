@@ -69,6 +69,17 @@ impl Repo {
         let (mut without, mut named) = (false, false);
         for word in args.iter().take_while(|a| **a != "--") {
             without ^= *word == "--not";
+            if *word == "--glob=refs/*" {
+                named = true;
+                let every = self.refs.values().filter_map(|id| self.commit_of(id));
+                if without {
+                    let past = every.flat_map(|c| self.history(c));
+                    left.extend(past.map(|c| &c.id[..]));
+                } else {
+                    tips.extend(every);
+                }
+                continue;
+            }
             if word.starts_with('-') {
                 continue;
             }

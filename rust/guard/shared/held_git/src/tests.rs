@@ -164,6 +164,22 @@ fn a_held_index_lock_refuses_the_writes() {
     assert_eq!(run(at, &["status", "--porcelain"]).out, "?? f.md");
 }
 
+// An index file written here, or by a real git as a fixture's kept files hold it, is read past; any other is one git cannot read.
+#[test]
+fn an_index_file_is_corrupt_only_where_no_git_wrote_it() {
+    let held = top("indexed");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    let index = Path::new(at).join(".git/index");
+    let id = "a".repeat(40);
+    for (holds, code) in [("DIRC\0\0\0\u{2}", 0), (&id, 0), ("garbled", 128)] {
+        std::fs::write(&index, holds).unwrap();
+        assert_eq!(run(at, &["add", "-A"]).code, code, "{holds}");
+    }
+    std::fs::remove_file(&index).unwrap();
+    assert!(run(at, &["add", "-A"]).ok());
+}
+
 // A stage set by hand is the one read, and leaves the path unmerged with no other side to take.
 #[test]
 fn a_stage_set_by_hand_leaves_its_path_unmerged() {

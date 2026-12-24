@@ -966,6 +966,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T52 (task_tree's layout and dones)": {
+   "sha256": "db983684767235601ae8406677d9ad5d54127dbf05a3126c5653de544e58e196",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "3c8991a153e1e31b989bcc590543c3de23b989ad6720fb5ad087f829669fa75e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "9cf56bf60acea0f7f8c7e9f0bc4899537444d7d1fd89f72b328d6330f0e3954c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6751,6 +6769,89 @@
      "why": "T57 is lane_dispatch's dispatch; the others are assigned to their own tasks, and FR-005 takes modules one at a time."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T52 (task_tree's layout and dones)",
+    "### T52 Approach (checklist part A)",
+    "### T52 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cause-and-scope",
+     "summary": "The slow tests are those that make real clones and start git and shell scripts; all remaining ones in task_tree (builder_tree::layout, dones, the one test of tasks_of) are moved here, none deferred",
+     "class": "within",
+     "why": "The GM asked for anything over 100 ms to be rewritten, and not only the slowest; the section takes every remaining site."
+    },
+    {
+     "id": "described-repository",
+     "summary": "told::layout_world and a new told::world stand in for the real repository",
+     "class": "within",
+     "why": "FR-001: decisions made on a description of the repository's state, unit tests running no git."
+    },
+    {
+     "id": "restore-spawn",
+     "summary": "layout/cutover/restore.rs starts lane start through l7r_base::spawn so a test can answer it; what it runs and says is unchanged",
+     "class": "within",
+     "why": "A seam the rewrite needs; FR-004 asks that behavior stay unchanged and the section holds that."
+    },
+    {
+     "id": "held-git-gains",
+     "summary": "The git in memory learns the operations these tests ask, refusals of an unreadable index or .git file included",
+     "class": "within",
+     "why": "The means of FR-001; the refusal cases are kept rather than dropped."
+    },
+    {
+     "id": "held-git-e2e",
+     "summary": "held_git's own tests/e2e ask the same of real git and compare the answers",
+     "class": "within",
+     "why": "Shows the stand-in answers as git does, so the moved tests still check what they checked. It holds a test double to its subject and is no exactness standard on a port."
+    },
+    {
+     "id": "told-door-and-lane-start",
+     "summary": "told.rs answers the carry's door and lane start by a given exit and reads back the words asked, in place of shell scripts",
+     "class": "within",
+     "why": "Removes the other process starts, with the words asked still asserted."
+    },
+    {
+     "id": "no-test-dropped-split",
+     "summary": "No test is dropped, each keeps its assertions; one still over the upper bar without git is split by what it asserts",
+     "class": "within",
+     "why": "FR-004 is met with nothing removed. The split comes only after the process starts are gone, so it is not a substitute for the rewrite."
+    },
+    {
+     "id": "kept-real-git",
+     "summary": "No test is planned to stay on real git; one only real git can answer goes to its module's e2e with its reason, within D4's cap",
+     "class": "within",
+     "why": "FR-003 and D4 as accepted, and the GM's own 'without extremely special circumstances'."
+    },
+    {
+     "id": "bars-at-done",
+     "summary": "No test past 100 ms by its least run; each past 10 ms is a row of kept-slow/T52.tsv with its reason",
+     "class": "within",
+     "why": "The GM: definitely anything over 100 ms, 'probably anything over 10ms if that seems doable'. A stated reason for each remaining one answers that. The least run is a way of measuring on a shared, loaded host and moves neither bar."
+    },
+    {
+     "id": "no-git-check",
+     "summary": "Shown by running the modules' tests with a git first on PATH that logs its start and fails",
+     "class": "within",
+     "why": "Shows FR-001's git half. SC-001 also names make and branch coverage; the section does not decide against either, it does not mention them, so they stay owed as the spec states them."
+    },
+    {
+     "id": "red-exit",
+     "summary": "On red, what failed is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Leaves no way for the builder to narrow the work on its own word."
+    },
+    {
+     "id": "before-after",
+     "summary": "Serial seconds before and after by the census's command, with the load, in kept-slow/T52.tsv and the commit message",
+     "class": "within",
+     "why": "The before and after measurement FR-006 asks for; the section sets no target that would stop or excuse the work."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9327,6 +9428,86 @@
      "summary": "lane, lane_batch and the other lane crates' tests are left to the tasks that hold them",
      "class": "within",
      "why": "T57 is lane_dispatch's dispatch; the others are assigned to their own tasks, and FR-005 takes modules one at a time."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T52": {
+   "section_sha256": "b771cc5440a75fa4aca2e28ce94717cd16915f5e588bc244f2636d7466592974",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "cause-and-scope",
+     "summary": "The slow tests are those that make real clones and start git and shell scripts; all remaining ones in task_tree (builder_tree::layout, dones, the one test of tasks_of) are moved here, none deferred",
+     "class": "within",
+     "why": "The GM asked for anything over 100 ms to be rewritten, and not only the slowest; the section takes every remaining site."
+    },
+    {
+     "id": "described-repository",
+     "summary": "told::layout_world and a new told::world stand in for the real repository",
+     "class": "within",
+     "why": "FR-001: decisions made on a description of the repository's state, unit tests running no git."
+    },
+    {
+     "id": "restore-spawn",
+     "summary": "layout/cutover/restore.rs starts lane start through l7r_base::spawn so a test can answer it; what it runs and says is unchanged",
+     "class": "within",
+     "why": "A seam the rewrite needs; FR-004 asks that behavior stay unchanged and the section holds that."
+    },
+    {
+     "id": "held-git-gains",
+     "summary": "The git in memory learns the operations these tests ask, refusals of an unreadable index or .git file included",
+     "class": "within",
+     "why": "The means of FR-001; the refusal cases are kept rather than dropped."
+    },
+    {
+     "id": "held-git-e2e",
+     "summary": "held_git's own tests/e2e ask the same of real git and compare the answers",
+     "class": "within",
+     "why": "Shows the stand-in answers as git does, so the moved tests still check what they checked. It holds a test double to its subject and is no exactness standard on a port."
+    },
+    {
+     "id": "told-door-and-lane-start",
+     "summary": "told.rs answers the carry's door and lane start by a given exit and reads back the words asked, in place of shell scripts",
+     "class": "within",
+     "why": "Removes the other process starts, with the words asked still asserted."
+    },
+    {
+     "id": "no-test-dropped-split",
+     "summary": "No test is dropped, each keeps its assertions; one still over the upper bar without git is split by what it asserts",
+     "class": "within",
+     "why": "FR-004 is met with nothing removed. The split comes only after the process starts are gone, so it is not a substitute for the rewrite."
+    },
+    {
+     "id": "kept-real-git",
+     "summary": "No test is planned to stay on real git; one only real git can answer goes to its module's e2e with its reason, within D4's cap",
+     "class": "within",
+     "why": "FR-003 and D4 as accepted, and the GM's own 'without extremely special circumstances'."
+    },
+    {
+     "id": "bars-at-done",
+     "summary": "No test past 100 ms by its least run; each past 10 ms is a row of kept-slow/T52.tsv with its reason",
+     "class": "within",
+     "why": "The GM: definitely anything over 100 ms, 'probably anything over 10ms if that seems doable'. A stated reason for each remaining one answers that. The least run is a way of measuring on a shared, loaded host and moves neither bar."
+    },
+    {
+     "id": "no-git-check",
+     "summary": "Shown by running the modules' tests with a git first on PATH that logs its start and fails",
+     "class": "within",
+     "why": "Shows FR-001's git half. SC-001 also names make and branch coverage; the section does not decide against either, it does not mention them, so they stay owed as the spec states them."
+    },
+    {
+     "id": "red-exit",
+     "summary": "On red, what failed is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Leaves no way for the builder to narrow the work on its own word."
+    },
+    {
+     "id": "before-after",
+     "summary": "Serial seconds before and after by the census's command, with the load, in kept-slow/T52.tsv and the commit message",
+     "class": "within",
+     "why": "The before and after measurement FR-006 asks for; the section sets no target that would stop or excuse the work."
     }
    ],
    "verdict": "CLEAR"

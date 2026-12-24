@@ -63,7 +63,7 @@ mod tests {
     // Catches a feature found where it stands nowhere, missed where it stands, or a `main` repair read from a feature.
     #[test]
     fn a_feature_s_directory_is_found_in_the_clone_and_a_main_repair_reads_none() {
-        let (_dir, root) = crate::world::layout_world("tasks-of-dir");
+        let (_dir, root) = crate::told::layout_world("tasks-of-dir");
         let dir = super::feature_dir(&root, "9001").unwrap();
         assert!(dir.ends_with("specs/9001-x"), "{}", dir.display());
         assert_eq!(super::feature_dir(&root, "9999"), None);

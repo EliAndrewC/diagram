@@ -182,9 +182,7 @@ impl Repo {
             "detached".to_owned()
         };
         let locked = if self.locked() { "locked\n" } else { "" };
-        format!(
-            "worktree {}\nHEAD {head}\n{on}\n{locked}\n",
-            self.top.display()
-        )
+        let at = if self.apart() { &self.own } else { &self.top };
+        format!("worktree {}\nHEAD {head}\n{on}\n{locked}\n", at.display())
     }
 }

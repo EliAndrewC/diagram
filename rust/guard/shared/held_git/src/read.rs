@@ -263,7 +263,10 @@ impl Repo {
         if rev.ends_with("^{tree}") {
             return self.files_of(rev).map(|t| tree_id(&t));
         }
-        self.commit_of(rev).map(|c| c.id.clone())
+        // a ref on a tag of its own, or on a file, names that and not a commit
+        let other = |id: &&String| self.tagged.contains_key(*id) || self.files.contains_key(*id);
+        let other = self.ref_of(rev).filter(other).cloned();
+        other.or_else(|| self.commit_of(rev).map(|c| c.id.clone()))
     }
 
     // The two trees a `diff` compares: HEAD and the index, the index and the disk, a revision and the disk, or two revisions.

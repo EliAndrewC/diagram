@@ -59,6 +59,11 @@ pub(super) struct Repo {
     pub written: BTreeMap<String, Arc<Tree>>,
     // the files `hash-object -w` wrote, each by its id
     pub files: BTreeMap<String, String>,
+    // the commit each annotated tag names, by the tag's own id, and the stash's commits, the newest first
+    pub tagged: BTreeMap<String, String>,
+    pub stashed: Vec<String>,
+    // what the disk knows the git directory by, wherever it is moved
+    pub inode: u64,
     // each index of a command's own (`GIT_INDEX_FILE`) that was left with a path unmerged, by the words its file holds
     pub aside: BTreeMap<String, Aside>,
     // what moved this tree's HEAD, the oldest first, in the reflog's words
@@ -380,6 +385,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--right-only",
             "--count",
             "--first-parent",
+            "--glob=refs/*",
             "--ignore-missing",
             "--max-parents=0",
             "--merges",
@@ -431,7 +437,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-r",
             "-z",
         ],
-        "for-each-ref" => &["--points-at"],
+        "for-each-ref" => &["--contains", "--count=1", "--points-at"],
         "grep" => &[
             "--no-color",
             "--no-line-number",
@@ -463,7 +469,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-p",
             "-s",
         ],
-        "branch" => &["-f"],
+        "branch" => &["--show-current", "-f", "-q"],
         "gc" => &["--prune=now", "-q"],
         "reflog" => &["--all", "--expire=now", "--format=%gs"],
         "read-tree" => &["--empty", "--reset"],
@@ -471,7 +477,9 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "update-index" => &["--add", "--cacheinfo"],
         "hash-object" => &["-w"],
         "config" => &["--get", "--get-all", "--local", "--unset"],
+        "stash" => &["-m", "-q"],
         "symbolic-ref" => &["--short", "-q"],
+        "tag" => &["-a", "-m"],
         "check-attr" | "mv" | "write-tree" => &[],
         _ => return None,
     })
@@ -482,7 +490,6 @@ impl Repo {
         Self {
             own: top.join(".git"),
             common: top.join(".git"),
-            top,
             commits: Vec::new(),
             refs: BTreeMap::new(),
             moved: BTreeMap::new(),
@@ -492,6 +499,9 @@ impl Repo {
             stages: BTreeMap::new(),
             written: BTreeMap::new(),
             files: BTreeMap::new(),
+            tagged: BTreeMap::new(),
+            stashed: Vec::new(),
+            inode: super::moved::inode(&top.join(".git")),
             aside: BTreeMap::new(),
             logged: Vec::new(),
             config: BTreeMap::new(),
@@ -499,6 +509,7 @@ impl Repo {
             failing: Vec::new(),
             trees: Vec::new(),
             empty: Vec::new(),
+            top,
         }
     }
 
@@ -556,6 +567,9 @@ impl Repo {
             let why = format!("fatal: Unable to create '{}': File exists.", lock.display());
             return refused(128, why);
         }
+        if (writes.contains(sub) || *sub == "status") && self.index_corrupt() {
+            return refused(128, "error: bad signature\nfatal: index file corrupt");
+        }
         self.answered(from, words, &w)
     }
 
@@ -572,7 +586,10 @@ impl Repo {
                 self.names_of(w.free[0])
             }
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
+            "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
             "log" if w.has("-g") => self.last_move(w.free[0]),
+            "stash" => self.stash(args),
+            "tag" => self.tag(args),
             "log" => self.log(from, args),
             "show" if w.has("-s") || w.has("--name-only") || w.has("--numstat") => {
                 self.log(from, &[&["-1"], args].concat())
@@ -613,7 +630,9 @@ impl Repo {
             "ls-tree" => self.ls_tree(&w),
             "merge-base" => self.merge_base(&w),
             "ls-files" => self.ls_files(from, &w),
-            "hash-object" if w.has("-w") => self.keep_file(from, w.paths[0]),
+            "hash-object" if w.has("-w") => {
+                self.keep_file(from, w.free.iter().chain(&w.paths).next().unwrap())
+            }
             "hash-object" => self.hash_object(from, w.paths[0]),
             "add" => self.add(from, &w),
             "commit" => self.commit(from, args),
@@ -622,6 +641,9 @@ impl Repo {
             "rm" if w.has("--cached") => self.drop_staged(from, w),
             "rm" => self.remove(from, &w),
             "mv" => self.rename(from, w),
+            "branch" if w.has("--show-current") => {
+                said(self.head.strip_prefix("refs/heads/").unwrap_or_default())
+            }
             "branch" => {
                 // the branch checked out is not moved by force either
                 let force = w.has("-f") && self.head != format!("refs/heads/{}", w.free[0]);
@@ -707,17 +729,24 @@ impl Repo {
             "CHERRY_PICK_HEAD" | "MERGE_HEAD" | "REVERT_HEAD" => {
                 std::fs::read_to_string(self.own.join(rev)).ok()?
             }
-            _ => ["", "refs/", "refs/tags/", "refs/heads/", "refs/remotes/"]
-                .iter()
-                .find_map(|p| self.refs.get(&format!("{p}{rev}")))
-                .map_or(rev, String::as_str)
-                .to_owned(),
+            _ => {
+                let held = self.stash_at(rev).or_else(|| self.ref_of(rev));
+                held.map_or(rev, String::as_str).to_owned()
+            }
         };
         let id = named.trim();
+        let id = self.tagged.get(id).map_or(id, String::as_str);
         self.commits
             .iter()
             .find(|c| id.len() >= 4 && c.id.starts_with(id))
             .map(Arc::as_ref)
+    }
+
+    // What the ref `rev` names, by any of its names, holds.
+    pub fn ref_of(&self, rev: &str) -> Option<&String> {
+        ["", "refs/", "refs/tags/", "refs/heads/", "refs/remotes/"]
+            .iter()
+            .find_map(|p| self.refs.get(&format!("{p}{rev}")))
     }
 
     // Every file of the commit or the tree `rev` names.

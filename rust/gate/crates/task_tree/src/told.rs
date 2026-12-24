@@ -35,6 +35,12 @@ struct Asides {
     fails: String,
     // the words of the last keep asked of a [`keeping`] door
     kept: String,
+    // the place and the words each [`carrying`] door and `lane start` was asked with
+    doored: Vec<String>,
+    // how that carry ends once its pick is made ([`Told::carried`]); None, as the pick does
+    carry: Option<(i32, String, String)>,
+    // the exit of `lane start` ([`Told::starting`])
+    starts: i32,
     // whether `flock` is started ([`Told::real_locks`])
     locks: bool,
     // the holder of the lock a test describes ([`Told::held_lock`])
@@ -137,6 +143,18 @@ fn asked(asides: &mut Asides, cwd: &Path, words: &[&str]) -> Option<Output> {
             let git = |w: &[&str]| given(cwd, &[place, w].concat());
             Some(door(&git, under, form))
         }
+        ["land", "--carry", "--no-commit", .., rev] => {
+            asides
+                .doored
+                .push(format!("{}: {}", cwd.display(), rest.join(" ")));
+            let picked = given(cwd, &[place, &["cherry-pick", "-n", rev]].concat());
+            let end = asides.carry.as_ref();
+            Some(end.map_or(picked, |(code, out, err)| ended(*code, out.as_str(), err)))
+        }
+        ["lane", "start"] => {
+            asides.doored.push(format!("{}: lane start", cwd.display()));
+            Some(ended(asides.starts, "runner started\n", ""))
+        }
         ["cherry-pick", "-n", .., rev] if *rev == asides.refused => {
             Some(ended(1, "", "error: could not apply it"))
         }
@@ -211,6 +229,22 @@ impl Told {
         held(&self.asides).kept.clone()
     }
 
+    // What each [`carrying`] door and each `lane start` was asked, `<directory>: <words>`, the oldest first.
+    #[must_use]
+    pub fn doored(&self) -> Vec<String> {
+        held(&self.asides).doored.clone()
+    }
+
+    // Ends every later carry of a [`carrying`] door with the exit `code` and these words, its pick made all the same.
+    pub fn carried(&self, code: i32, out: &str, err: &str) {
+        held(&self.asides).carry = Some((code, out.to_owned(), err.to_owned()));
+    }
+
+    // Ends every later `git lane start`, a gate binary's own words, with the exit `code`.
+    pub fn starting(&self, code: i32) {
+        held(&self.asides).starts = code;
+    }
+
     // Starts a real `flock` for every later lock, for a test in which one is held: a described lock is always free.
     pub fn real_locks(&self) {
         held(&self.asides).locks = true;
@@ -261,6 +295,20 @@ pub fn repo(tag: &str) -> Told {
 // guard wrapper, the one file of that fixture a take runs.
 #[must_use]
 pub fn layout_world(tag: &str) -> (Told, PathBuf) {
+    let (told, root) = checkout(tag);
+    let coordinator = crate::world::into_layout(&root);
+    (told, coordinator)
+}
+
+// [`crate::world::world`]'s checkout, described, before the layout: on `main`, one commit past `origin/main`, its `origin` beside it.
+#[must_use]
+pub fn world(tag: &str) -> (Told, PathBuf) {
+    let (told, root) = checkout(tag);
+    origin(&told, &root);
+    (told, root)
+}
+
+fn checkout(tag: &str) -> (Told, PathBuf) {
     let dir = scratch(&format!("told-{tag}"));
     let root = root_of(&dir);
     let told = empty(dir, &root);
@@ -273,7 +321,7 @@ pub fn layout_world(tag: &str) -> (Told, PathBuf) {
         &root,
         &["commit", "--allow-empty", "-qm", "the guard wrapper"],
     );
-    (told, crate::world::into_layout(&root))
+    (told, root)
 }
 
 fn said(text: impl Into<Vec<u8>>) -> Output {
@@ -326,6 +374,14 @@ pub fn doors(under: &str) -> Vec<String> {
 // The [`doors`] whose `--file-onto-staging` moves nothing: every change held back, exit 0, or the filing refused, exit 1.
 pub const HOLDING: &str = "holding";
 pub const REFUSING: &str = "refusing";
+
+// The no-commit carry's door, its words for the `Env`: it picks its last word uncommitted, and [`Told::doored`] reads its words back.
+#[must_use]
+pub fn carrying() -> Vec<String> {
+    ["git", "land", "--carry", "--no-commit"]
+        .map(str::to_owned)
+        .to_vec()
+}
 
 // The [`doors`] that answer any keep with the path `rust/lib.rs`, a word on stderr and the exit `code`, the words asked read back by
 // [`Told::kept`].

@@ -144,9 +144,10 @@ fn each_odd_change_is_staged_as_the_walk_stages_it() {
 #[test]
 fn a_path_git_refuses_by_name_is_staged_by_the_walk() {
     same_as_the_walk("staging-ignored-edit", &|t| {
-        put(t, "ign/held.md", "b\n");
+        // of another size: git reads an edit of the same size in the same clock tick as none, the index being a copy newer than it
+        put(t, "ign/held.md", "edited\n");
         put(t, "ign/new.md", "ignored\n");
-        put(t, "edited.md", "b\n");
+        put(t, "edited.md", "edited\n");
     });
     same_as_the_walk("staging-ignored-gone", &|t| {
         std::fs::remove_file(t.join("ign/held.md")).unwrap();
