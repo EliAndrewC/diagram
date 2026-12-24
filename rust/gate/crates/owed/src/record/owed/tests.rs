@@ -52,6 +52,7 @@ fn listed_edits(root: &Path) {
     put(root, "entry-lines.json", "[\"notakind - 0094-trade.html 0094-trade.drawing.html x.html - prose at x\\n      read: a\", \"privy - 0095-other.html - prose\", \"well - 0094-trade.html - prose\", \"nodash\"]");
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
 #[test]
 fn the_listing_names_each_unit_and_its_command() {
     let root = record("owed-listing");
@@ -132,6 +133,7 @@ mod between;
 mod ruled;
 use layout::checkout_at;
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
 #[test]
 fn the_store_keeps_every_answer_and_settles() {
     let root = record("owed-store");
@@ -718,6 +720,7 @@ fn quotation_changed(root: &Path, s: &Path) {
 
 // What a source-reader read is kept, and where its note changed by nothing but passages that reader quoted itself, it is not owed
 // again.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn what_a_source_reader_read_is_kept_and_netted() {
     let root = record("owed-parts");
@@ -727,6 +730,7 @@ fn what_a_source_reader_read_is_kept_and_netted() {
 }
 
 // A passage the reader never quoted, added to the note: the reader is owed again.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn a_reader_whose_note_gained_a_passage_it_never_quoted_is_owed_again() {
     let root = record("owed-parts-gained");
@@ -750,6 +754,7 @@ fn a_reader_that_kept_nothing_it_read_is_owed_again() {
     assert!(unanswered(&root).unwrap().iter().any(|u| u.slug == n));
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
 #[test]
 fn an_answered_listing_and_a_docstring_modal_then() {
     let root = record("owed-listed");
@@ -862,6 +867,7 @@ fn a_translated_pair_and_a_gloss_are_owed_units() {
 // Each answer records the build that judged it, a settled one keeps its judge's, and a landing alone re-owes an answer whose build
 // held an uncommitted file other than the landing's own, naming it (a file deleted then and absent from the landing is as landed);
 // outside a landing, or with the build's files as landed, it stands.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
 #[test]
 fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
     use l7r_gate_core::build::with;
@@ -962,6 +968,7 @@ fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
 
 // A landing alone re-owes a record answer only for uncommitted code that the record commands themselves can run: the claims crate's
 // files and a Markdown doc do not count, the check bundle's builder does.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
 #[test]
 fn a_record_answer_is_mixed_only_by_code_that_builds_or_records_it() {
     use l7r_gate_core::build::with;

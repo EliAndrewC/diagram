@@ -251,6 +251,7 @@ impl Round {
 
     // Each owed unit the blocks alone moved, settled with its answer or left for `make record-checked` to record. A
     // record-format unit whose prepass raises a new word stays owed.
+    // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle
     fn settle(&self, root: &Rooted) -> Result<Vec<String>, String> {
         let all: Vec<String> = self.checks.iter().chain(&self.earlier).cloned().collect();
         let after = if self.wide {

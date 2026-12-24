@@ -527,6 +527,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
 // The queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last session has ended, before
 // `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree alone. A filing that fails, or a
 // gate that cannot start, is said and the queue still ends.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
 #[test]
 fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     let w = world("work-file-pages");

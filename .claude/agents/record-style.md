@@ -27,6 +27,7 @@ guide cuts, terms left to the glossary. Use on every section rewritten in the st
 
 ## What you are handed
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 A check BUNDLE: its `MANIFEST.md` lists the files. Read them from the bundle; open nothing else.
 
 - The section (`NNNN-<id>.html`), and for a merge its notes (`.notes.html`). A reference in the prose is

@@ -482,6 +482,7 @@ pub fn end_gate(exe: &Path, root: &str) -> PathBuf {
 // record-checked REASON=` answers one, and one it cannot answer is named and left owed
 // (`rust/gate/crates/owed/src/record/owed/ruled.rs`). Its words go on one `ruled rc=<code>` line. WHY: left unanswered, those units make
 // the lane's RECORD GATE refuse the next batch until each is recorded by hand.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers
 fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
     let since = format!("{began_at:.3}");
     let args = [

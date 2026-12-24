@@ -9,6 +9,7 @@ use crate::record::testkit::{edit_everything, put, record};
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn answers_are_recorded_and_refused_as_the_python_did() {
     let root = record("owed-answers");
@@ -81,6 +82,7 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
 }
 
 // A source-reader answer needs its reply, keeps what it read and quoted, and files what the reply found outside the change.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change() {
     let root = record("owed-answers-reader");
@@ -132,6 +134,7 @@ fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change()
 
 // An answer with a bundle answers the units its manifest names, given its directory or the manifest itself, and a bundle that is not
 // there is refused.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_bundle_answers_the_units_its_manifest_names() {
     let root = record("owed-answers-bundle");
@@ -189,6 +192,7 @@ fn a_bundle_answers_the_units_its_manifest_names() {
 }
 
 // A modal check's answer names its kinds, a write-up check's its key.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_kind_or_a_key_answers_its_own_units() {
     let root = record("owed-answers-kind");

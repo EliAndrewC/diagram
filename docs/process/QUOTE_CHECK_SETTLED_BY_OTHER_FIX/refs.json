@@ -48,6 +48,9 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",

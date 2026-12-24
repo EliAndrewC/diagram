@@ -70,6 +70,7 @@ readable part, recorded in `research/partial-confirmations.jsonl` - the push and
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen -->
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone -->
 <!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
 **A check round, as the tooling holds it (feature 375).** A pop-up owed only because a page it names moved is TRIAGED first
 (`make modal-triage`, one ad-hoc opus agent, `make modal-triaged`), as claims are (`make claims-triage`). While a check on a
 page or pop-up runs, the page is frozen; when the round returns, its EDIT blocks go in (`make apply-edits`) and nothing
@@ -124,6 +125,7 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
    historical record holds instead. It cites nothing and adds no claim the findings below do not carry. The rule and its
    form: `STYLE.md` section 2; the **`intro-check`** agent judges it.
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
 The **`record-format`** agent (after
 `make record-prepass`) holds these - VOCABULARY, SESSION NOTE, HISTORY - on the questions whose visible words
 `make record-owed` says changed. The registry is not under rules 2 and 3.
