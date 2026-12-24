@@ -80,3 +80,68 @@ FOR THE MERGE:
 WAITS ON: nothing. None of the keys other trees held was needed.
 
 FOR A CORRECTION TASK: 0369 says no price was found for a farm ox in China and that Osaka's 250 monme has no year; 0582 now gives both, so 0369 could point to it. 0372 could point to 0582 for who hired out oxen. 0101 and 0174 could point to 0581 for the sums.
+
+## Session S5b, write: DONE 2026-12-24 (nothing left for a continuation)
+
+**Sections written**: two extended, two new, both split from 0581 (Osaka took it over the 20,000-byte cap; nothing was trimmed).
+
+- SECTION=0581/what-did-farmers-pay-for-a-towns-night-soil (Edo alone now, with pointers to 0583 and 0584)
+- SECTION=0582/what-did-an-ox-cost-to-buy-keep-or-hire
+- SECTION=0583/what-did-a-towns-night-soil-bring-in-china
+- SECTION=0584/what-did-night-soil-bring-in-kyoto-osaka-and-the-castle-towns
+
+**Verdicts, diagram#64 Q2**, what S5b adds (S5's stand; Kyoto, Matsue and Kanazawa are in 0584, China in 0583):
+
+- Osaka, a village's contract: ATTESTED ONLY FOR Hashiramoto about 1800, 25 monme a year with 45 landlords; each or in all is not said. In all, about 27 to 29 days' pay.
+- Osaka, a household's year: ATTESTED only as a historian's undated round figure for ten households, its silver and gold halves not agreeing. Our reading, gold bu: 3 to 4.5 monme a household, 4 to 5 days' pay.
+- Osaka, a load: ATTESTED ONLY FOR Shimeno, before 1794, 3.33 monme, about four days' pay; load size and year not given.
+- Osaka, by the head or the boat: SILENT.
+- Who took it, Osaka: ATTESTED. The landlord for the solids, the tenant for the urine, in kind (radishes, later cotton yarn and fine rice). Street tubs: Watanabe village, whose takings in 1776 it put at 300 koku of rice. Urine by the load or the household: SILENT.
+- A lord's mansion at Edo, 1742 (0581): 2 ryo, or 1,500 large or 2,000 middling radishes, about 140 days' pay; put out to bid each year.
+
+**Verdicts, diagram#65 Q1**, what S5b adds (0582):
+
+- Water buffalo, price: ATTESTED for the late Qing. Swatow about 1890, 20 dollars, 200 to 250 days' pay in coin; Nanjing by 1909, about 30 dollars, about 230 days' pay. The Ming table stays a legal value.
+- Buffalo or ox, a year's keep on a farm: still SILENT. The nearest is a Sichuan salt well's picked buffalo, 1883: 40 to 50 taels, 300 cash a day to feed and tend, about 7 days of a workman's pay (with board).
+
+**The canon beside the history**, where the new figures bear on it:
+
+- E0452, a household's night soil a year, 10-40 sen: Osaka's 4 to 5 days is about 50 to 65 sen, so nearer the canon than Edo's 90 to 180, and still above it.
+- E0455, a plow ox, 3,000-8,000 sen: the late Qing buffalo at 200 to 250 days is about 2,400 to 3,250, at and below its low end.
+
+**Source 6 of the brief, not used**: the popular page on Zhili 1743 (25 cash a mu lent to hire an ox) gives no citation, and a web search for the relief record behind it (賑紀, by Fang Guancheng) found no page to read. King's buffalo are used, with Hosie, the account they come from, beside them.
+
+**New keys, six**: `howell-2012-night-soil`, `hanley-1987-urban-sanitation`, `shimeno-monjo-kobe`, `shina-keizai-zensho-8-ndl`, `fielde-1894-corner-of-cathay` (the book, which names the place; the magazine page of 1889 does not), `hosie-1890-western-china`. **Entry extended**: `king-1911-farmers-forty-centuries`.
+
+**Checks run**: `source-reader`, 2026-12-24, 11 bundles, one reading each: S5's six owed second readings, the new notes, and Hosie as a NEW claim. CONTRADICTED or NOT-FOUND, all fixed: urine at Osaka does have a worth on record; "much of" the urine; the year 1909; "all a farm needed"; "missionary"; "stall-fed"; and `qingdai-niuzu-4`, whose translation had owner and renter reversed.
+
+**Hand edits after that round**, each passage reported verbatim by a reader or read on the image by me, new notes: 0584 `howell-2012-4` (p. 11); 0582 `hosie-1890` (pp. 78, 81), `sakai-1961-7` (p. 57), and the harvest wage added to `fielde-1894`.
+
+**source-reader, NOT RUN**: 0581 `nerima-rekishihen`, `-2`, `-3`: this tree still lacks develop's version of the entry, so the bundle is still refused. Run it after the merge.
+
+**Round-arbiter**, 2026-12-24: the Adachi bundle was refused at the cap of 0577 and then of 0578, which cite the same source. Both rulings: continue, one reading of 0584's notes only, which was done. The batch ruling also covered 0550 and 0575 of other queues (accept). The arbiter names notes the record still owes a first reading: 0577 `nerima-kushi`, `-2`, `shirakawabe-2023-hiryo`, `-2`, `osaka-shi-shi-1`; 0578 `nerima-kushi`, `-2`, `shirakawabe-2023-hiryo`, `tokuno-yoryaku`, `-2`.
+
+**FREEZE_OK used once**, on `make apply-edits`: the guard's record had lost edits of replies that came back at the same moment (Shimeno's, the Qing essay's; Hanley's filed under 0581 alone). Every block was compared with the readers' transcripts and was theirs word for word.
+
+**Checks owed**: quote-check, record-format, intro-check and translation-check on 0581 to 0584; source-applicability on the six new entries, `king-1911-farmers-forty-centuries`, and S5's.
+
+**Scans and PDFs a check must see** (images made: /tmp/l7r-check/521c5b-images):
+
+- `howell-2012-night-soil` = ce/cedc900621ba, PDF pages 8, 10, 11; `hanley-1987-urban-sanitation` = f6/f6379d193ffa, PDF pages 9, 10, 12
+- `shina-keizai-zensho-8-ndl` = 80/807e167756fb, frame 84 (pp. 128-129); the title page is frame 4
+- `sakai-hajime-1961-kinai-ushi`, part 2 = b9/b9b67e8c42e3, p. 57 is PDF page 17 (p. n is PDF page n - 40)
+
+**`make quote-verbatim`** was not run on its own: expect NOT-ON-PAGE for `shina-keizai-8` (a scan) and NOT-CHECKED for Howell, Hanley and `sakai-1961-7` (PDFs).
+
+**Leads not followed**: Aratake's own study of Hashiramoto, for whether 25 monme is each or in all; Watanabe Minoru 1965, p. 297, for the ten households' price and its year; Shimeno papers 145 and 20-51 for the load's year; Hosie's report of 1904 on Sichuan (Wellcome, b31365395).
+
+IMPLEMENTATION-CHECK LINES (0581's and 0582's are in S5's section):
+
+- 0583: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'night.?soil (price|contract)' l7r pool
+- 0584: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'night.?soil (price|contract)|urine (price|dealer)' l7r pool
+
+FOR THE MERGE: S5's note on `nerima-rekishihen-noka-keiei` stands. No other tree held `king-1911-farmers-forty-centuries` when it was edited.
+
+WAITS ON: nothing.
+
+FOR A CORRECTION TASK: S5's pointers from 0101 and 0174 should name 0584 for Kyoto, Osaka and the castle towns, and 0581 for Edo. For tooling: the check-rounds guard (`rust/guard/shared/check_rounds`) loses proposed edits when several replies return together, and then refuses `make apply-edits`.
