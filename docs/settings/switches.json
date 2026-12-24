@@ -106,5 +106,11 @@
     "why": "the GM, 2026-12-20, knowing a restart closes an attached terminal: 'I want to use this as an opportunity to test the process'",
     "who": "Eli Courtwright",
     "utc": "2026-12-20T20:37:30Z"
+  },
+  "compiler-places": {
+    "state": "10",
+    "why": "the GM, 2026-12-23: inch up toward 12 places and 9 builders, a look after each step",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-24T00:21:48Z"
   }
 }
