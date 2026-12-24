@@ -202,6 +202,138 @@
     "format": "/diagram/.git/l7r-close-out/523-T78-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/523-T78-triage3/reply.md"
    }
+  },
+  "T34": {
+   "section_sha256": "4591d56498640e16e982d787106d2d4afa8f751f5b5945edf281c78a049f79fa",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Every static pattern of the guard becomes regex::Lazy with a could check, not only the twelve heaviest",
+     "class": "within",
+     "why": "The task line's first named way (regex::Lazy's could), applied to all of the patterns it names."
+    },
+    {
+     "id": "A2",
+     "summary": "owed/filing.rs and unfiled are converted too, beyond the files the task line names",
+     "class": "within",
+     "why": "Sites of the same cause in the same crate; it widens the coverage and leaves nothing asked undone."
+    },
+    {
+     "id": "A3",
+     "summary": "Four other shapes of the cause: escape answers none first without the token, the duplicate ITEMs become one, ITEM_BIDS read only under a to-do heading, awaited splits only lines that name a task and could hold a landing or a wait",
+     "class": "within",
+     "why": "The same work not done where the message cannot match; the plan holds each to unchanged verdicts and tests old against new on real messages."
+    },
+    {
+     "id": "D1",
+     "summary": "Each could check is a necessary condition: it may pass a text its pattern does not match, never refuse one it does; the long s and the Kelvin sign pass every check",
+     "class": "within",
+     "why": "This is what 'only where its trigger words stand in the text' needs for the guards to go on doing their job."
+    },
+    {
+     "id": "D1b",
+     "summary": "A pattern with no word common to its matches (SENTENCE, OWN, empty-tail ones) says |_| true and has no trigger-word check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is impossible here, not awkward: a pattern no word is common to has no trigger words to ask for. The purpose holds, since such a pattern is reached only after another pattern matched, so a message that triggers nothing does not build it."
+    },
+    {
+     "id": "D2",
+     "summary": "The ON_THE_GM and GM_BACK blankings are skipped where the later pattern's check refuses the line as written",
+     "class": "within",
+     "why": "It builds fewer patterns, which is the task; taking whole sentences out can only remove words, so a line the later check refuses could not match after blanking either."
+    },
+    {
+     "id": "D3",
+     "summary": "Word lists in place of the heaviest patterns are declined",
+     "class": "within",
+     "why": "The task line offers the two ways with 'or'; taking the first for every pattern does what was asked."
+    },
+    {
+     "id": "A4",
+     "summary": "Exit and proof: the same answers on real past messages, a check that changes an answer is widened; tests per branch and a count of patterns built in a process of its own",
+     "class": "within",
+     "why": "It shows the guards still do their job after a change meant to alter time only; not an output-exactness standard, as an answer lost to a too-narrow check would be a rule failing to catch what it is for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
- }
+ },
+ "blocks": {
+  "### T34 (the Stop rules' patterns are built only for a text that could match them)": {
+   "sha256": "dface873c295e5c89ac5fd4f4e219f90b3bb813b1be0093b02ed9c7658f228f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "88e0151741230fedc89bc2a60f46325b909f245e4f47ceb78467cbe0c2636c74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (the Stop rules' patterns are built only for a text that could match them)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Every static pattern of the guard becomes regex::Lazy with a could check, not only the twelve heaviest",
+     "class": "within",
+     "why": "The task line's first named way (regex::Lazy's could), applied to all of the patterns it names."
+    },
+    {
+     "id": "A2",
+     "summary": "owed/filing.rs and unfiled are converted too, beyond the files the task line names",
+     "class": "within",
+     "why": "Sites of the same cause in the same crate; it widens the coverage and leaves nothing asked undone."
+    },
+    {
+     "id": "A3",
+     "summary": "Four other shapes of the cause: escape answers none first without the token, the duplicate ITEMs become one, ITEM_BIDS read only under a to-do heading, awaited splits only lines that name a task and could hold a landing or a wait",
+     "class": "within",
+     "why": "The same work not done where the message cannot match; the plan holds each to unchanged verdicts and tests old against new on real messages."
+    },
+    {
+     "id": "D1",
+     "summary": "Each could check is a necessary condition: it may pass a text its pattern does not match, never refuse one it does; the long s and the Kelvin sign pass every check",
+     "class": "within",
+     "why": "This is what 'only where its trigger words stand in the text' needs for the guards to go on doing their job."
+    },
+    {
+     "id": "D1b",
+     "summary": "A pattern with no word common to its matches (SENTENCE, OWN, empty-tail ones) says |_| true and has no trigger-word check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is impossible here, not awkward: a pattern no word is common to has no trigger words to ask for. The purpose holds, since such a pattern is reached only after another pattern matched, so a message that triggers nothing does not build it."
+    },
+    {
+     "id": "D2",
+     "summary": "The ON_THE_GM and GM_BACK blankings are skipped where the later pattern's check refuses the line as written",
+     "class": "within",
+     "why": "It builds fewer patterns, which is the task; taking whole sentences out can only remove words, so a line the later check refuses could not match after blanking either."
+    },
+    {
+     "id": "D3",
+     "summary": "Word lists in place of the heaviest patterns are declined",
+     "class": "within",
+     "why": "The task line offers the two ways with 'or'; taking the first for every pattern does what was asked."
+    },
+    {
+     "id": "A4",
+     "summary": "Exit and proof: the same answers on real past messages, a check that changes an answer is widened; tests per branch and a count of patterns built in a process of its own",
+     "class": "within",
+     "why": "It shows the guards still do their job after a change meant to alter time only; not an output-exactness standard, as an answer lost to a too-narrow check would be a rule failing to catch what it is for."
+    }
+   ]
+  }
+ ]
 }

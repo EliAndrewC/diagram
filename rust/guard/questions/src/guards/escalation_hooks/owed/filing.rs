@@ -8,9 +8,7 @@
 // whose WHEN= says a landing in words passes this rule too, and `make owe` then refuses it with the condition to write. The
 // escape is `FILING_WAITS_OK="<reason>"` on the make call, two words or more, recorded.
 
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
+use l7r_base::regex::Lazy;
 
 use super::{landing, record, wait_for};
 use crate::guards::escalation_hooks::re;
@@ -20,12 +18,15 @@ const TOKEN: &str = "FILING_WAITS_OK";
 const TICK: &str = "tick";
 
 // A filing's make call: its options, its target, then the variables that follow, quoted or bare.
-static FILING: LazyLock<Regex> = LazyLock::new(|| {
-    re(concat!(
-        r"\bmake(?:\s+-C\s+\S+|\s+-\S+)*\s+(task-add|file-staged|tick)\b(?!['\u{2019}-])",
-        r#"((?:\s+[A-Z][A-Z_]*=(?:"[^"]*"|'[^']*'|[^\s;,()"']+))*)"#
-    ))
-});
+static FILING: Lazy = Lazy::new(
+    |t| t.contains("make"),
+    || {
+        re(concat!(
+            r"\bmake(?:\s+-C\s+\S+|\s+-\S+)*\s+(task-add|file-staged|tick)\b(?!['\u{2019}-])",
+            r#"((?:\s+[A-Z][A-Z_]*=(?:"[^"]*"|'[^']*'|[^\s;,()"']+))*)"#
+        ))
+    },
+);
 
 // Each filing `text` names: its target, and its command as it would be run in the session's tree.
 fn filings(text: &str) -> Vec<(String, String)> {
