@@ -56,7 +56,7 @@ which also read `git -C <dir> commit` as no commit, 456 real calls in the week, 
 **A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_base::testkit::git::run(<dir>, &["init"])`
 and the rest with git's own words, and every `git` the guard then asks through `l7r_base::tool` is answered from memory; a gate
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
-git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs` or `e2e/picks.rs`,
+git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs`, `e2e/picks.rs` or `e2e/pool.rs`,
 which hold both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->

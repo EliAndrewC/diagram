@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_base::tempdir::{Held, TempDir};
 
-use super::{answer, output, run, stage};
+use super::{answer, given, mirrored, output, run, sharing, stage};
 
 mod e2e;
 
@@ -75,6 +75,36 @@ fn the_linked_trees_are_listed_until_they_are_removed() {
     assert_eq!(list(), first.trim_end());
     assert!(!Path::new(&w2).exists());
     assert!(!run(at, &["worktree", "remove", "--force", &w2]).ok());
+}
+
+// `worktree add -b` stands the new tree on the new branch, whatever its directory is called; a name already taken is refused.
+#[test]
+fn a_linked_tree_is_added_on_a_new_branch() {
+    let held = top("branched");
+    let at = held.as_str();
+    run(at, &["init", "-q", "-b", "main"]);
+    run(at, &["commit", "-q", "--allow-empty", "-m", "one"]);
+    let add = |branch: &str, dir: &str| run(at, &["worktree", "add", "-q", "-b", branch, dir]);
+    assert!(add("fresh", "w1").ok());
+    let on = run(&format!("{at}/w1"), &["symbolic-ref", "HEAD"]).out;
+    assert_eq!(on, "refs/heads/fresh");
+    let taken = add("main", "w2");
+    let why = "fatal: a branch named 'main' already exists";
+    assert_eq!((taken.code, taken.err.as_str()), (255, why));
+    assert!(!Path::new(&format!("{at}/w2")).exists());
+}
+
+// A commit's time is shown as git words it in UTC, over the turn of a year, a leap day and a day's last second.
+#[test]
+fn a_commit_s_time_is_shown_as_it_was_given() {
+    for at in [
+        "1970-01-01T00:00:00Z",
+        "2000-02-29T12:30:01Z",
+        "2100-12-31T23:59:59Z",
+    ] {
+        assert_eq!(super::dates::shown(super::dates::seconds(at)), at);
+    }
+    assert_eq!(super::dates::seconds("2026-12-24T09:21:28Z"), 1_798_104_088);
 }
 
 // A held index lock refuses what would write the index, in git's words, and nothing that only reads it.
@@ -158,7 +188,12 @@ fn what_it_does_not_work_out_stops_the_test() {
     };
     assert!(stops("apart", "merge -q --no-edit side"));
     assert!(stops("log-atom", "log --format=%ae"));
-    assert!(stops("ref-atom", "for-each-ref --format=%(subject)"));
+    assert!(stops("ref-atom", "for-each-ref --format=%(authorname)"));
+    assert!(stops("date", "commit -q --allow-empty -m x --date today"));
+    assert!(stops("abort", "revert --abort"));
+    assert!(stops("pattern", "grep f HEAD"));
+    assert!(stops("size", "cat-file -s HEAD"));
+    assert!(stops("patch", "show --format=%s -p HEAD"));
     assert!(!stops("known", "log --format=%s"));
 }
 
@@ -239,4 +274,157 @@ fn it_answers_git_alone_and_while_its_repository_stands() {
     assert!(output(git("git").args(["-C", held.as_str(), "fetch"]), "").is_none());
     drop(held);
     assert!(answer(Path::new("/"), &["status"]).is_none());
+}
+
+// A linked tree stands on the branch named or on a new one of its directory's name, and the add is refused where the place or the branch
+// is not free.
+#[test]
+fn a_linked_tree_is_added_where_git_would_add_it() {
+    let held = top("added");
+    let at = held.as_str();
+    let ask = |words: &str| run(at, &words.split(' ').collect::<Vec<_>>());
+    ask("init -q -b main");
+    ask("commit -q --allow-empty -m one");
+    ask("branch side");
+    assert!(ask("worktree add -q trees/w side").ok());
+    let on = |tree: &str| {
+        run(
+            &format!("{at}/{tree}"),
+            &["rev-parse", "--abbrev-ref", "HEAD"],
+        )
+        .out
+    };
+    assert_eq!(on("trees/w"), "side");
+    assert!(ask("worktree add -q trees/at HEAD^{commit}").ok());
+    assert_eq!(on("trees/at"), "HEAD");
+    // a second directory of one name has an entry of its own
+    assert!(ask("worktree add -q --detach other/w").ok());
+    let own = run(
+        &format!("{at}/other/w"),
+        &["rev-parse", "--absolute-git-dir"],
+    )
+    .out;
+    assert_eq!(own, format!("{at}/.git/worktrees/w1"));
+    assert!(!ask("worktree add -q --detach none nowhere").ok());
+    std::fs::write(format!("{at}/other/w/f.md"), "f\n").unwrap();
+    assert!(!ask("worktree add -q --detach other/w").ok());
+    // one gone from disk keeps its place until it is pruned or the add is forced
+    std::fs::remove_dir_all(format!("{at}/other/w")).unwrap();
+    assert!(!ask("worktree add -q --detach other/w").ok());
+    assert!(ask("worktree add -q -f -f --detach other/w").ok());
+    std::fs::remove_dir_all(format!("{at}/other/w")).unwrap();
+    assert!(ask("worktree prune").ok());
+    assert!(ask("worktree add -q --detach other/w").ok());
+}
+
+// A tree locked or changed is not removed, and one outside every repository has none.
+#[test]
+fn a_linked_tree_locked_or_changed_is_kept() {
+    let held = top("kept");
+    let at = held.as_str();
+    let ask = |words: &str| run(at, &words.split(' ').collect::<Vec<_>>());
+    ask("init -q -b main");
+    ask("commit -q --allow-empty -m one");
+    ask("worktree add -q --detach w");
+    ask("worktree add -q --detach v");
+    std::fs::write(format!("{at}/v/f.md"), "f\n").unwrap();
+    assert!(!ask("worktree remove v").ok());
+    assert!(ask("worktree remove --force v").ok());
+    assert!(ask("worktree lock w").ok());
+    assert!(ask("worktree list --porcelain")
+        .out
+        .ends_with("detached\nlocked"));
+    assert!(!ask("worktree remove --force w").ok());
+    assert!(!ask("worktree lock nowhere").ok());
+    assert!(!run("/", &["worktree", "list"]).ok());
+    for words in ["worktree add --track w", "worktree move w v"] {
+        let ask = std::panic::AssertUnwindSafe(|| ask(words));
+        assert!(std::panic::catch_unwind(ask).is_err(), "{words}");
+    }
+}
+
+// The refs and each tree's HEAD stand as files where they are asked for, and follow every move.
+#[test]
+fn a_mirrored_repository_keeps_its_refs_on_disk() {
+    let held = top("mirrored");
+    let at = held.as_str();
+    let ask = |of: &str, words: &str| run(of, &words.split(' ').collect::<Vec<_>>());
+    let read = |path: &str| std::fs::read_to_string(format!("{at}/.git/{path}")).ok();
+    ask(at, "init -q -b main");
+    mirrored(Path::new(at));
+    assert_eq!(read("HEAD").unwrap(), "ref: refs/heads/main\n");
+    ask(at, "commit -q --allow-empty -m one");
+    let id = ask(at, "rev-parse HEAD").out + "\n";
+    assert_eq!(read("refs/heads/main").unwrap(), id);
+    ask(at, "worktree add -q --detach w");
+    assert_eq!(read("worktrees/w/HEAD").unwrap(), id);
+    ask(&format!("{at}/w"), "checkout -q -b side");
+    assert_eq!(read("worktrees/w/HEAD").unwrap(), "ref: refs/heads/side\n");
+    ask(at, "update-ref -d refs/heads/side");
+    assert_eq!(read("refs/heads/side"), None);
+}
+
+// A thread given the repositories asks and changes the same ones.
+#[test]
+fn a_second_thread_shares_the_repository() {
+    let held = top("threads");
+    let at = held.as_str().to_owned();
+    run(&at, &["init", "-q", "-b", "main"]);
+    let (share, there) = (sharing(), at.clone());
+    let made = std::thread::spawn(move || {
+        share();
+        run(&there, &["commit", "-q", "--allow-empty", "-m", "there"]).ok()
+    });
+    assert!(made.join().unwrap());
+    assert_eq!(run(&at, &["log", "-1", "--format=%s"]).out, "there");
+}
+
+// Each line by the oldest commit that has held it since, one not committed by no commit; a file's text by its id, byte for byte.
+#[test]
+fn a_line_is_blamed_on_the_commit_it_came_with() {
+    let held = top("blamed");
+    let at = held.as_str();
+    let ask = |words: &str| run(at, &words.split(' ').collect::<Vec<_>>());
+    let write = |text: &str| std::fs::write(format!("{at}/f.md"), text).unwrap();
+    ask("init -q -b main");
+    write("a\n");
+    assert!(!ask("blame --line-porcelain -- f.md").ok());
+    ask("add -A");
+    ask("commit -qm one");
+    let one = ask("rev-parse --short=12 HEAD").out;
+    write("a\nb\n");
+    ask("commit -qam two");
+    let two = ask("rev-parse --short=12 HEAD").out;
+    write("a\nb\nc\n");
+    let said = ask("blame --line-porcelain -- f.md").out;
+    let first = said.lines().step_by(3).map(|l| l[..12].to_owned());
+    assert_eq!(first.collect::<Vec<_>>(), [one, two, "0".repeat(12)]);
+    let blob = ask("rev-parse HEAD:f.md").out;
+    let text = given(Path::new(at), &["cat-file", "blob", &blob], "").unwrap();
+    assert_eq!(text.stdout, b"a\nb\n");
+}
+
+// A merge listed by its place and a path reset stop the test.
+#[test]
+fn a_history_it_does_not_work_out_stops_the_test() {
+    let held = top("crossed");
+    let at = held.as_str();
+    let ask = |words: &str| run(at, &words.split(' ').collect::<Vec<_>>());
+    let write = |text: &str| std::fs::write(format!("{at}/f.md"), text).unwrap();
+    let stops = |words: &str| {
+        let ask = std::panic::AssertUnwindSafe(|| ask(words));
+        assert!(std::panic::catch_unwind(ask).is_err(), "{words}");
+    };
+    ask("init -q -b main");
+    write("base\n");
+    ask("add -A");
+    ask("commit -qm base");
+    for side in ["left", "right"] {
+        ask(&format!("checkout -q -B {side} main"));
+        write(&format!("{side}\n"));
+        ask(&format!("commit -qam {side}"));
+    }
+    ask("merge -q -s ours --no-edit left");
+    stops("rev-list --topo-order HEAD");
+    stops("reset -q -- f.md");
 }

@@ -744,6 +744,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T92 (T37's \"Found and left\": two gits in memory answer the same questions)": {
+   "sha256": "f3729ae74cc15395a1c634fe593ef948ea9c4bb911c80a113730372e8915ac9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "9ea5f2a460167e248616a079b0be5d93aa63ad239cccd5428319fff9190190dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5269,6 +5281,70 @@
      "why": "The task's own measure. FR-006's seconds and tier minutes are owed by a refactored module's landing, which this is not."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T92 (T37's \"Found and left\": two gits in memory answer the same questions)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "one-git",
+     "summary": "held_git is the one git in memory; told's own git answers and writes are deleted and held_git learns what told alone answered",
+     "class": "within",
+     "why": "It is what the task asks; tests stay off real git as FR-001 wants, and no answer told gave is dropped."
+    },
+    {
+     "id": "told-names-stay",
+     "summary": "told.rs keeps the names its tests call, and what is not git (flock answer, land doors, a pick the test has refused), handing git questions to held_git",
+     "class": "within",
+     "why": "The tests are asked of held_git through told, so the duplicate answers go, which is the task's object; what stays answers no git question twice."
+    },
+    {
+     "id": "unknown-command-stops",
+     "summary": "A git command held_git does not know still stops a test on told, while the guards' tests pass it to the real git",
+     "class": "within",
+     "why": "Both behaviors are kept as they are; on told no test falls back silently to a git subprocess (FR-001)."
+    },
+    {
+     "id": "mirrored-on-request",
+     "summary": "held_git writes HEAD and the refs to files only where a fixture asks for it",
+     "class": "within",
+     "why": "A means for the pool's code to read what it reads today; it leaves out nothing asked for."
+    },
+    {
+     "id": "sharing-lock",
+     "summary": "held_git's repositories stand behind a lock so a test can hand one to a second thread",
+     "class": "within",
+     "why": "Keeps what Told::sharing does today; the times are compared after it."
+    },
+    {
+     "id": "held-git-defects-fixed",
+     "summary": "Four or more wrong answers found in held_git are fixed in this task",
+     "class": "within",
+     "why": "Wrong answers of the double are defects, and known defects are fixed as found; none is left."
+    },
+    {
+     "id": "real-git-scripts-stay",
+     "summary": "told's two scripts and held_git's two that compare with real git stay, held_git's gaining a step; no test is removed",
+     "class": "within",
+     "why": "They already exist and are what shows the double answers as git does; the plan adds a step, not a new real-git test, so FR-003's limit is not widened."
+    },
+    {
+     "id": "bars-and-done",
+     "summary": "Moved tests stay within the GM's time bars, and done also needs no slowdown beyond the spread of repeated runs, figures in the report",
+     "class": "within",
+     "why": "The no-slowdown measure stands beside the 2026-12-21 bars, stated as a constraint, and does not replace them."
+    },
+    {
+     "id": "no-product-or-guard-test-change",
+     "summary": "No product code and no guard's test is changed",
+     "class": "within",
+     "why": "The task concerns the tests' git in memory only; FR-004 wants behavior unchanged."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6989,6 +7065,68 @@
      "summary": "Done is shown by the same test's instructions under callgrind, before and after",
      "class": "within",
      "why": "The task's own measure. FR-006's seconds and tier minutes are owed by a refactored module's landing, which this is not."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "4bc5d38e6a8cac9f880060f799a246dd897d06f40ef22c09bfafbe00bef15ed4",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "one-git",
+     "summary": "held_git is the one git in memory; told's own git answers and writes are deleted and held_git learns what told alone answered",
+     "class": "within",
+     "why": "It is what the task asks; tests stay off real git as FR-001 wants, and no answer told gave is dropped."
+    },
+    {
+     "id": "told-names-stay",
+     "summary": "told.rs keeps the names its tests call, and what is not git (flock answer, land doors, a pick the test has refused), handing git questions to held_git",
+     "class": "within",
+     "why": "The tests are asked of held_git through told, so the duplicate answers go, which is the task's object; what stays answers no git question twice."
+    },
+    {
+     "id": "unknown-command-stops",
+     "summary": "A git command held_git does not know still stops a test on told, while the guards' tests pass it to the real git",
+     "class": "within",
+     "why": "Both behaviors are kept as they are; on told no test falls back silently to a git subprocess (FR-001)."
+    },
+    {
+     "id": "mirrored-on-request",
+     "summary": "held_git writes HEAD and the refs to files only where a fixture asks for it",
+     "class": "within",
+     "why": "A means for the pool's code to read what it reads today; it leaves out nothing asked for."
+    },
+    {
+     "id": "sharing-lock",
+     "summary": "held_git's repositories stand behind a lock so a test can hand one to a second thread",
+     "class": "within",
+     "why": "Keeps what Told::sharing does today; the times are compared after it."
+    },
+    {
+     "id": "held-git-defects-fixed",
+     "summary": "Four or more wrong answers found in held_git are fixed in this task",
+     "class": "within",
+     "why": "Wrong answers of the double are defects, and known defects are fixed as found; none is left."
+    },
+    {
+     "id": "real-git-scripts-stay",
+     "summary": "told's two scripts and held_git's two that compare with real git stay, held_git's gaining a step; no test is removed",
+     "class": "within",
+     "why": "They already exist and are what shows the double answers as git does; the plan adds a step, not a new real-git test, so FR-003's limit is not widened."
+    },
+    {
+     "id": "bars-and-done",
+     "summary": "Moved tests stay within the GM's time bars, and done also needs no slowdown beyond the spread of repeated runs, figures in the report",
+     "class": "within",
+     "why": "The no-slowdown measure stands beside the 2026-12-21 bars, stated as a constraint, and does not replace them."
+    },
+    {
+     "id": "no-product-or-guard-test-change",
+     "summary": "No product code and no guard's test is changed",
+     "class": "within",
+     "why": "The task concerns the tests' git in memory only; FR-004 wants behavior unchanged."
     }
    ],
    "verdict": "CLEAR"

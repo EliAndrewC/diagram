@@ -9,6 +9,8 @@ use crate::{output, run, Said};
 
 mod carries;
 mod picks;
+mod pool;
+mod remotes;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.
 enum Step {
@@ -92,6 +94,9 @@ const SCRIPT: &[Step] = &[
     Git("ls-files -co --exclude-standard --"),
     Git("ls-files -coz --exclude-standard -- sub/*.md *resh*.m* a.md"),
     Git("ls-files -z --cached -- *.md"),
+    Git("ls-files -- :(glob)sub/** :(glob)a.*"),
+    Git("ls-files --others -- sub"),
+    Git("cat-file -t HEAD"),
     Git("cat-file -t HEAD:a.md"),
     Git("cat-file -s HEAD:a.md"),
     Git("cat-file -t HEAD:none.md"),
@@ -394,13 +399,14 @@ fn compared(script: &[Step]) {
             Git(words) => {
                 let mut ours = run(&held, &words.split(' ').collect::<Vec<_>>());
                 let theirs = asked.next().unwrap();
-                // why a commit was refused, or where a merge stopped, is prose no guard reads
+                // why a commit was refused, or where a merge stopped, is prose no guard reads; a tree's id is not git's
                 if [
                     "commit -",
                     "merge ",
                     "merge-tree ",
                     "revert ",
                     "cherry-pick ",
+                    "write-tree",
                 ]
                 .iter()
                 .any(|w| words.contains(w))

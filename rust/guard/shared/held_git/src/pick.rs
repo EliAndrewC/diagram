@@ -1,13 +1,13 @@
 // Two sides' trees joined over their base, and what stands on it: `merge`, `revert`, `cherry-pick -n` and `merge-file`.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use super::lines::{joined, written, Style};
 use super::runs::{merged_runs, runs};
 use super::state::{changes, Repo, Stages, Tree, Words};
-use super::write::{refused, valued, UNSIGNED};
-use super::{fails, Said};
+use super::write::{valued, UNSIGNED};
+use super::{fails, refused, Said};
 
 // What two sides come to: the files settled, and each path left unmerged with its three texts and what stands on disk for it.
 pub(super) struct Union {
@@ -27,8 +27,8 @@ fn moved(base: &Tree, side: &Tree) -> BTreeMap<String, String> {
 }
 
 impl Repo {
-    // `base`, `ours` and `theirs` joined, a stop marked with the two sides' `names`. A file one side moved is joined where it stands now.
-    pub fn union(&self, [base, ours, theirs]: [&Tree; 3], names: [&str; 2]) -> Union {
+    // `base`, `ours` and `theirs` joined, a stop written in `style`, marked with the two sides' `names`. A file one side moved is joined where it stands now.
+    pub fn union(&self, [base, ours, theirs]: [&Tree; 3], names: [&str; 2], style: Style) -> Union {
         let [mut base, mut ours, mut theirs] = [base, ours, theirs].map(Clone::clone);
         let (mine, other) = (moved(&base, &ours), moved(&base, &theirs));
         for (was, now) in mine.iter().chain(&other) {
@@ -69,7 +69,7 @@ impl Repo {
                 }
                 (None, Some(o), Some(t)) => {
                     let (text, stops) =
-                        self.both(path, [b.map_or("", String::as_str), o, t], names);
+                        self.both(path, [b.map_or("", String::as_str), o, t], names, style);
                     if stops == 0 {
                         out.tree.insert(path.clone(), text);
                         continue;
@@ -85,7 +85,13 @@ impl Repo {
     }
 
     // The two sides of `path` by its merge driver: a driver the command has set to fail leaves our side and a stop.
-    fn both(&self, path: &str, [base, ours, theirs]: [&str; 3], names: [&str; 2]) -> (String, i32) {
+    fn both(
+        &self,
+        path: &str,
+        [base, ours, theirs]: [&str; 3],
+        names: [&str; 2],
+        style: Style,
+    ) -> (String, i32) {
         let driver = self.driver(path);
         if driver.as_ref().is_some_and(|d| self.failing.contains(d)) {
             return (ours.to_owned(), 1);
@@ -93,7 +99,7 @@ impl Repo {
         let style = match driver.as_deref() {
             Some("union") => Style::Union,
             // a driver no fixture configures is the text one
-            _ => Style::Marks,
+            _ => style,
         };
         let parts = joined([base, ours, theirs], style, merged_runs);
         written(&parts, style, [names[0], "", names[1]])
@@ -130,11 +136,19 @@ impl Repo {
         })
     }
 
-    // `cherry-pick -n [-m <n>] <rev>`: its change on its parent, a merge's on the parent `-m` names, laid over the index.
+    // `cherry-pick -n [-m <n>] [-X theirs] <rev>`: its change on its parent, a merge's on the parent `-m` names, laid over the index; with
+    // `-X theirs` its own lines stand where both sides changed the same ones.
     pub fn pick(&mut self, args: &[&str]) -> Said {
         let (on, rest) = valued(args, "-m");
         let on = on.first().map(|n| n.parse::<usize>().unwrap() - 1);
-        self.laid(Words::of(&rest).free[0], on, false)
+        let (side, rest) = valued(&rest, "-X");
+        assert!(matches!(side[..], [] | ["theirs"]), "-X {side:?}");
+        let style = if side.is_empty() {
+            Style::Marks
+        } else {
+            Style::Theirs
+        };
+        self.laid(Words::of(&rest).free[0], on, false, style)
     }
 
     // `cherry-pick [-m <n>] <rev>`: its change committed on HEAD in its words and at its author's time. Where it stops, or changes nothing
@@ -208,7 +222,7 @@ impl Repo {
         let head = self.commit_of("HEAD").unwrap().id.clone();
         self.quit();
         self.committed(vec![head], self.index.clone(), words);
-        Rc::make_mut(self.commits.last_mut().unwrap()).authored = c.authored;
+        Arc::make_mut(self.commits.last_mut().unwrap()).authored = c.authored;
         fails(0)
     }
 
@@ -230,23 +244,44 @@ impl Repo {
         fails(0)
     }
 
-    // `revert --no-commit <rev>`: its change on its parent taken back out of the index.
-    pub fn revert(&mut self, rev: &str) -> Said {
-        self.laid(rev, None, true)
+    // `revert <rev>`: its change on its parent taken back out of the index, and committed unless `--no-commit` is given.
+    pub fn revert(&mut self, w: &Words) -> Said {
+        let laid = self.laid(w.free[0], None, true, Style::Marks);
+        if !laid.ok() || w.has("--no-commit") {
+            return laid;
+        }
+        if self.index == self.head_tree() {
+            self.quit();
+            return refused(1, "nothing to commit");
+        }
+        let c = self.commit_of(w.free[0]).unwrap();
+        let subject = c.message.lines().next().unwrap_or_default();
+        let message = format!("Revert \"{subject}\"\n\nThis reverts commit {}.", c.id);
+        let onto = self.commit_of("HEAD").unwrap().id.clone();
+        self.quit();
+        self.committed(vec![onto], self.index.clone(), message);
+        fails(0)
     }
 
-    fn laid(&mut self, rev: &str, on: Option<usize>, back: bool) -> Said {
+    fn laid(&mut self, rev: &str, on: Option<usize>, back: bool, style: Style) -> Said {
         let Some(c) = self.commit_of(rev) else {
             return fails(128);
         };
-        if (c.parents.len() > 1 && on.is_none()) || !self.stages.is_empty() {
-            return Said {
-                err: format!(
-                    "error: commit {} is a merge but no -m option was given.\nfatal: revert failed",
-                    c.id
-                ),
-                ..fails(128)
-            };
+        let (doing, what) = if back {
+            ("Reverting", "revert")
+        } else {
+            ("Cherry-picking", "cherry-pick")
+        };
+        if !self.stages.is_empty() {
+            let why = format!("error: {doing} is not possible because you have unmerged files.");
+            return refused(128, why);
+        }
+        if c.parents.len() > 1 && on.is_none() {
+            let why = format!(
+                "error: commit {} is a merge but no -m option was given.",
+                c.id
+            );
+            return refused(128, format!("{why}\nfatal: {what} failed"));
         }
         let parent = c
             .parents
@@ -258,7 +293,7 @@ impl Repo {
         let of = if back { "parent of " } else { "" };
         let name = format!("{of}{} ({subject})", &c.id[..7]);
         let (base, theirs) = if back { (now, was) } else { (was, now) };
-        let union = self.union([&base, &self.index, &theirs], ["HEAD", &name]);
+        let union = self.union([&base, &self.index, &theirs], ["HEAD", &name], style);
         let stops = !union.stopped.is_empty();
         if !self.take(union) {
             return refused(1, "error: The following untracked working tree files would be overwritten by merge:\nAborting\nfatal: cherry-pick failed");
@@ -266,7 +301,10 @@ impl Repo {
         if back {
             std::fs::write(self.own.join("REVERT_HEAD"), format!("{id}\n")).unwrap();
         }
-        fails(i32::from(stops))
+        if stops {
+            return refused(1, format!("error: could not apply {name}"));
+        }
+        fails(0)
     }
 
     // `revert --quit`, and the end of every commit: no merge or revert stands any more, the tree and the index as they are.

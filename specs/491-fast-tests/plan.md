@@ -135,7 +135,6 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/27-t88-to-t93.md`
 - `plan/28-t29-to-t91.md`
 - `plan/29-t89.md`
-- `plan/30-t90-to-t94.md`
 - `plan/31-t95-to-t96.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
