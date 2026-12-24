@@ -36,10 +36,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#60, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, each art by the month, the head's share of a license and an artist's standing, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: the reply is on diagram#60
-- [ ] T08 [kind: docs/map] What of diagram#61 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+- [x] T08 [kind: docs/map] What of diagram#61 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. nothing of diagram#61 waited: every WAITS ON and FOR THE MERGE line of queue C's three handoffs reads none; make record-owed names no unit of 0555, 0556, 0558, 0559, 0560, 0563 or 0571
 - [ ] T09 [kind: docs/map] The reply on diagram#61, after T03 and T08: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a book of thirty leaves, a registered seal and a copyist's speed, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-014)
       research: rendering
       verify: the reply is on diagram#61
