@@ -19,7 +19,7 @@ use l7r_base::layout::Layout;
 use l7r_gate_core::page_queue::occupied;
 use l7r_gate_pages::trees;
 use l7r_lane::pool_hold;
-use l7r_queue::builder_queue::{policy, readings};
+use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
 
 // The record of the tasks taken, in the lane's directory: a line each, `<feature> <task> <pages tree> <UTC time>`.
 pub const TAKEN: &str = "research-taken.txt";
@@ -161,9 +161,9 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
     ranked.into_iter().map(|r| r.work.name()).collect()
 }
 
-// Whether a task's `title` says it is research: its kind tag `docs/map`.
+// Whether a task's `title` says it is research: its kind tag ([`RESEARCH`]).
 fn research(title: &str) -> bool {
-    matches!(l7r_base::change_kind::of(title), Some(Ok(t)) if t.written() == "docs/map")
+    matches!(l7r_base::change_kind::of(title), Some(Ok(t)) if t.written() == RESEARCH)
 }
 
 // The words of `text`, each run of letters and digits.
