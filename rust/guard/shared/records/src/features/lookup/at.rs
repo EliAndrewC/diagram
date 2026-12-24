@@ -47,8 +47,11 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
         .args(["ls-tree", "-z", "--full-tree"])
         .args(words);
     // its start retried, as the revision's other reads are
-    let out =
-        l7r_base::spawn::output(&mut git).map_err(|e| format!("git cannot list {rev}: {e}"))?;
+    let out = l7r_base::spawn::output(&mut git);
+    if !out.as_ref().is_ok_and(|o| o.status.success()) {
+        crate::features::tasks::listed::failed();
+    }
+    let out = out.map_err(|e| format!("git cannot list {rev}: {e}"))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr).trim().to_owned();
         return Err(format!("git cannot list {rev}: {why}"));
