@@ -2,9 +2,10 @@ A push to main carries only code that a green gate has seen
 
 - `stamped_on_green`: a gate that goes green keeps a stamp of what it ran over, an area at a time. A red one keeps none.
 - `unstamped_refused`: the push refuses each area whose files changed since `origin/main` with no stamp of their content. Run the gate
-  it names, then push again: `make done` for the engine and the pool, `make hooks-test` for the guards and their tools, `make
-  page-check` for the page's assets.
-- `ungated_owes_nothing`: a change to docs, specs, research or `tests/` outside the hook suites owes no stamp.
+  it names, then push again: `make done` for engine code, `make hooks-test` for the guards and their tools, `make page-check` for
+  the page's assets.
+- `ungated_owes_nothing`: a change to docs, specs, research or `tests/` outside the hook suites owes no stamp. Markdown under
+  `scripts/` is no doc here: it owes `make hooks-test`.
 - `stamp_escape`: `GATE_STAMP_OK="<reason>"` on `scripts/sync-with-main.sh done` lets one push by unstamped, and is logged. It is for
   code whose green gate the stamp cannot show, and for an expedite the GM called.
 - `comments_move_nothing`: Rust is stamped by its code, so an edit of a comment or of layout owes no new gate. Any other file is stamped

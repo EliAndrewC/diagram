@@ -154,6 +154,17 @@
     "format": "/diagram/.git/l7r-close-out/523-T82-format3.md",
     "triage": "/diagram/.git/l7r-close-out/523-T82-triage2/reply.md"
    }
+  },
+  "T39": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:33:49Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T83-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T83-triage3/reply.md",
+    "ruled": "ask:PUSH_NEEDS_GREEN_GATE-format-close",
+    "waived": []
+   }
   }
  }
 }

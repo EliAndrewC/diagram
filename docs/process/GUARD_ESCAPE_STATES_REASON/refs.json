@@ -144,6 +144,8 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/README_WRITTEN_BY_GM/why.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
