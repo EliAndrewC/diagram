@@ -42,3 +42,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [x] T40 [kind: local/tooling] make arbiter-bundle leaves staged edits out of its diffs: edits_part (rust/gate/crates/arbiter/src/arbiter/bundle.rs) and capped_round_cause's owes-round.diff (bundle/sections.rs) run git diff against the index, so a builder's staged edits are missing and on 2026-12-23 an accept recorded 501 T32's changed plan section CLEAR unread; the fix reads git diff HEAD in both, with a test that stages an edit; the tooling fix of the ruling ask:501-T32-third-plan-round, so its hand-in names ARBITER_FIX Withdrawn 2026-12-24: built in 501 T32, whose hand-in the ruling held
       research: rendering
+- [ ] T53 [kind: local/tooling] [procedure: process-decision-conversion] conversion 29 of the rollout: `TOOL_CALLS_BATCHED` (the GM, 2026-12-22, approving the full rollout: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
