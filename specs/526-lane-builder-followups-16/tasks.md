@@ -78,7 +78,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [bugfix] [kind: local/tooling] an unfinished-work refusal over more than 6 paths prints a command that does not run: shown() in rust/gate/crates/land_base/src/unfinished.rs ends its list with 'and <n> more', and asked_sparing puts that text inside the printed git add and git restore --staged commands, so UNFINISHED_CARRY_LANDS_NOTHING.finishing_command is not met past SHOWN = 6 paths; print the command with every path (or a form that takes them all), the count kept to the prose; found by 526 T53's conversion
       research: rendering
-- [ ] T82 [kind: docs/tooling] make doc-checks is red on develop (93ebc8ce55): check-measurement-doc finds the Makefile target watchdog-restart neither a measurement target nor ruled out - add its row to docs/records/measurement-ruled-out.jsonl (it restarts the watchdog and reports no figure); found by 526 T53, outside a conversion's scope
+- [x] T82 [kind: docs/tooling] make doc-checks is red on develop (93ebc8ce55): check-measurement-doc finds the Makefile target watchdog-restart neither a measurement target nor ruled out - add its row to docs/records/measurement-ruled-out.jsonl (it restarts the watchdog and reports no figure); found by 526 T53, outside a conversion's scope Withdrawn 2026-12-24: already built - 1fbe164652 (526 T72, on staging): the watchdog-restart row stands at docs/records/measurement-ruled-out.jsonl:260
       research: rendering
 - [ ] T87 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T53, the conversion of `UNFINISHED_CARRY_LANDS_NOTHING`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
