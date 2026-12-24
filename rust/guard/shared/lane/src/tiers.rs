@@ -272,7 +272,7 @@ pub fn clone_of(common: &Path) -> PathBuf {
 }
 
 thread_local! {
-    // The record's last text and its entries ([`knobs::kept`]).
+    // The record's last text and its entries ([`l7r_base::kept_text`]).
     static RECORD: knobs::Last = const { RefCell::new(None) };
 }
 
@@ -286,7 +286,7 @@ fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     let Ok(body) = std::fs::read_to_string(&path) else {
         return Ok(Arc::default());
     };
-    let entries = RECORD.with(|last| knobs::kept(last, body, knobs::rows));
+    let entries = RECORD.with(|last| l7r_base::kept_text::kept(last, body, knobs::rows));
     entries.ok_or_else(|| {
         format!(
             "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",

@@ -726,6 +726,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T93 (the pool's registry and a short log are parsed once for each text they hold)": {
+   "sha256": "66a0ab191b888e7d964a0dadc7dc6cbfadfac2d76dd8b0a02496d30a810e20b3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "2c3a51598597d33167f3bf414aff2a860e9b9288a9d566d1ee604dcb0a565178",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "c791dba51ca7f37be4cde99e511def935aee8a2b7e4c2ecf4f745b289669676a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5186,6 +5204,71 @@
      "why": "The GM's words (2026-12-21) are definitely anything over 100 ms and probably anything over 10 ms if that seems doable. The first is a hard exit; for the second the plan looks at what the tests still do in-process after the starts are gone and owes a written reason per test. That carries out his own condition, provided the reason says why going lower is not doable, not merely that the test is under the upper bar."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T93 (the pool's registry and a short log are parsed once for each text they hold)",
+    "### T93 Approach (checklist part A)",
+    "### T93 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-shared-keep",
+     "summary": "T88's keep moves to a shared module, kept_text.rs, used by every reader",
+     "class": "within",
+     "why": "The task line asks for the parse kept as T88's knobs::kept does; one home for it narrows nothing."
+    },
+    {
+     "id": "T93-registry",
+     "summary": "The pool registry's parse is kept for read_all and for the readers of its entries",
+     "class": "within",
+     "why": "The first site the task line names, covered whole and for every tool, not only tests."
+    },
+    {
+     "id": "T93-rows",
+     "summary": "rows keeps the shared rows of the lane's log and of the pool's log",
+     "class": "within",
+     "why": "The second site the task line names, by the caller that carries 21 of its 24.6 million instructions."
+    },
+    {
+     "id": "T93-still-read",
+     "summary": "Files are still read at every call and the whole text compared",
+     "class": "within",
+     "why": "The task asks for the parse to be kept for its text, not for the read to go; it keeps every value as it is."
+    },
+    {
+     "id": "T93-grown-log",
+     "summary": "A text that begins with the kept one, where that ended in a newline, has only the rest parsed",
+     "class": "within",
+     "why": "It removes more of the repeated parsing the task is about; any other text is parsed whole."
+    },
+    {
+     "id": "T93-short-log",
+     "summary": "Only a log under 256 KiB is kept; a working clone's log of megabytes is not",
+     "class": "within",
+     "why": "The GM's request here is the speed of tests, whose logs are short, and he also asked for less RAM. The task line asks for the keep or the reason why not, and the reason is given: the copy would raise a short process's peak memory."
+    },
+    {
+     "id": "T93-runner-reader",
+     "summary": "The runners' own appended-bytes reader stays off in tests and is not used instead",
+     "class": "within",
+     "why": "A choice between two means to the same saving; the one chosen still delivers it to the tests."
+    },
+    {
+     "id": "T93-lines-left",
+     "summary": "lines_of and lines_with, 3 of the 24.6 million instructions, are left",
+     "class": "within",
+     "why": "They return an owned list that would be copied at each call. The task line allows a site to be left with its reason, no wrong outcome is left, and the request does not ask for every repeated parse to go."
+    },
+    {
+     "id": "T93-measure",
+     "summary": "Done is shown by the same test's instructions under callgrind, before and after",
+     "class": "within",
+     "why": "The task's own measure. FR-006's seconds and tier minutes are owed by a refactored module's landing, which this is not."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6844,6 +6927,68 @@
      "summary": "green is no program started and each named test under the GM's upper bar at its least pass; kept-slow/T99.tsv records why each stays over the lower bar",
      "class": "within",
      "why": "The GM's words (2026-12-21) are definitely anything over 100 ms and probably anything over 10 ms if that seems doable. The first is a hard exit; for the second the plan looks at what the tests still do in-process after the starts are gone and owes a written reason per test. That carries out his own condition, provided the reason says why going lower is not doable, not merely that the test is under the upper bar."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "e16fd2a194637d9d7a036da90b2ad19154bce0904337ae5f7fbb378635c57de9",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T93-shared-keep",
+     "summary": "T88's keep moves to a shared module, kept_text.rs, used by every reader",
+     "class": "within",
+     "why": "The task line asks for the parse kept as T88's knobs::kept does; one home for it narrows nothing."
+    },
+    {
+     "id": "T93-registry",
+     "summary": "The pool registry's parse is kept for read_all and for the readers of its entries",
+     "class": "within",
+     "why": "The first site the task line names, covered whole and for every tool, not only tests."
+    },
+    {
+     "id": "T93-rows",
+     "summary": "rows keeps the shared rows of the lane's log and of the pool's log",
+     "class": "within",
+     "why": "The second site the task line names, by the caller that carries 21 of its 24.6 million instructions."
+    },
+    {
+     "id": "T93-still-read",
+     "summary": "Files are still read at every call and the whole text compared",
+     "class": "within",
+     "why": "The task asks for the parse to be kept for its text, not for the read to go; it keeps every value as it is."
+    },
+    {
+     "id": "T93-grown-log",
+     "summary": "A text that begins with the kept one, where that ended in a newline, has only the rest parsed",
+     "class": "within",
+     "why": "It removes more of the repeated parsing the task is about; any other text is parsed whole."
+    },
+    {
+     "id": "T93-short-log",
+     "summary": "Only a log under 256 KiB is kept; a working clone's log of megabytes is not",
+     "class": "within",
+     "why": "The GM's request here is the speed of tests, whose logs are short, and he also asked for less RAM. The task line asks for the keep or the reason why not, and the reason is given: the copy would raise a short process's peak memory."
+    },
+    {
+     "id": "T93-runner-reader",
+     "summary": "The runners' own appended-bytes reader stays off in tests and is not used instead",
+     "class": "within",
+     "why": "A choice between two means to the same saving; the one chosen still delivers it to the tests."
+    },
+    {
+     "id": "T93-lines-left",
+     "summary": "lines_of and lines_with, 3 of the 24.6 million instructions, are left",
+     "class": "within",
+     "why": "They return an owned list that would be copied at each call. The task line allows a site to be left with its reason, no wrong outcome is left, and the request does not ask for every repeated parse to go."
+    },
+    {
+     "id": "T93-measure",
+     "summary": "Done is shown by the same test's instructions under callgrind, before and after",
+     "class": "within",
+     "why": "The task's own measure. FR-006's seconds and tier minutes are owed by a refactored module's landing, which this is not."
     }
    ],
    "verdict": "CLEAR"

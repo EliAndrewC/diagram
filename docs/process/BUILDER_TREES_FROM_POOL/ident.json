@@ -34,6 +34,10 @@
       "why": "a parser's corner: what a command's head is read as, no rule's outcome"
     },
     {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_registry_is_parsed_once_for_each_text_it_holds",
+      "why": "the registry file's parse kept for its text, a reading's cost and no rule's outcome"
+    },
+    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
     },
