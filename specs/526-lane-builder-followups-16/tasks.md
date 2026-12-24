@@ -48,3 +48,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T95 [perf] [kind: speed/tooling] [benefit: 1 min/day, 24.5 M of the 164 M instructions of a plain ls's 91 ms check (callgrind, 491 T86), at an assumed 5,000 commands a day] every guarded tool call reads and parses every task start of the clone to name its event line's task: starts_where in rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs; read the starts from their end, or pass over a line that names another tree before parsing it (found by 491 T86, 2026-12-24)
       research: rendering
+- [ ] T96 [bugfix] [kind: local/tooling] a test of the compile places can fail by chance: rustc::tests::pool::the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns read no byte where one was due (pool.rs line 173) once in 40 runs beside the target_lock and ticket tests at load 37, and not in 800 later runs; an untested guess is that a child another test forks keeps a copy of a token's lock, so a token counted is never offered; show the cause, 519 T13's change among the suspects (found by 519 T13, 2026-12-24)
+      research: rendering
