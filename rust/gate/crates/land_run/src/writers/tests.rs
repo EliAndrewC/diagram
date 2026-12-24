@@ -22,13 +22,10 @@ fn left(fx: &Fx) -> (String, String, String, String) {
     )
 }
 
-// The gate's stamp check (pass 2, after the first pass) runs `sh` in the clone: a writer arriving there.
-fn writer_during_the_gate(fx: &Fx, sh: &str) {
-    fx.answer(
-        &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),
-        "sh",
-        sh,
-    );
+// The gate's stamp check (pass 2, after the first pass) does `act`: a writer arriving there.
+fn writer_during_the_gate(fx: &Fx, act: impl Fn() + 'static) {
+    let line = format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh"));
+    fx.acts(&line, act);
 }
 
 #[test]
@@ -36,7 +33,8 @@ fn a_writer_arriving_during_the_gate_ticks_nothing() {
     // the clone clean at the first pass, another writer's file there by the push: the claims wait, which waits for a clean tree,
     // meets it first, and nothing is ticked or staged
     let fx = fx("writers-mid");
-    writer_during_the_gate(&fx, "printf 'x\\n' > foreign.rs\n");
+    let foreign = fx.root.join("foreign.rs");
+    writer_during_the_gate(&fx, move || std::fs::write(&foreign, "x\n").unwrap());
     assert_eq!(land(&fx), Ok(2));
     has(
         &fx.said().1,

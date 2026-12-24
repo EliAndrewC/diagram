@@ -1,9 +1,9 @@
 // The times a commit is given and shown by, as `YYYY-MM-DDTHH:MM:SSZ`. This crate names none of ours, so it cannot ask `l7r_base::iso`.
 
-// The seconds since 1970 of `text`, or of `@<seconds>`. One in another form stops the test.
+// The seconds since 1970 of `text`, which `@<seconds>` names outright. One in another form stops the test.
 pub(super) fn seconds(text: &str) -> u64 {
-    if let Some(given) = text.strip_prefix('@') {
-        return given.parse().unwrap();
+    if let Some(Ok(at)) = text.strip_prefix('@').map(str::parse) {
+        return at;
     }
     let fields: Vec<u64> = text
         .split(['-', 'T', ':', 'Z'])

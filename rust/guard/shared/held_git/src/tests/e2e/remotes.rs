@@ -54,7 +54,16 @@ b for-each-ref --format=%(refname)%09%(subject) refs/heads refs/remotes/origin/m
 b fetch -q @/a main
 . remote add far @/far.git
 b remote get-url --push origin
-b remote get-url --push none";
+b remote get-url --push none
+a push -q far main
+a commit -q --allow-empty -m three
+a push -q far HEAD:main
+a push -q far HEAD:kept
+far.git for-each-ref --format=%(refname)%09%(subject)
+a remote remove none
+a remote remove far
+a for-each-ref --format=%(refname)%09%(subject)
+a fetch -q far";
 
 #[test]
 fn it_pushes_and_fetches_as_the_real_git_does() {

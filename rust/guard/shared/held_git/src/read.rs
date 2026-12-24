@@ -386,7 +386,8 @@ impl Repo {
 
     // `ls-files`, each tracked file - with `-s`, its blob too; with `--modified`, those edited or gone from the disk - or
     // `ls-files --others`, each untracked one, but with `--exclude-standard` none git ignores, or with `-co` those and then the tracked;
-    // the ones under the paths named, or the directory asked from, each as it is named there.
+    // the ones under the paths named, or the directory asked from, each as it is named there, or with
+    // `--full-name` from the top.
     pub fn ls_files(&self, from: &str, w: &Words) -> Said {
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
         let Some(mut specs) = self.specs(from, &words) else {

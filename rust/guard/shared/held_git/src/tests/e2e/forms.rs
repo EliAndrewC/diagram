@@ -38,6 +38,8 @@ const SCRIPT: &[Step] = &[
     Git("log -1 --format=%B HEAD"),
     Git("log -1 --format=%b HEAD"),
     Git("show --name-only --format= HEAD"),
+    Git("-C docs ls-files --full-name -- a.md"),
+    Git("-C docs ls-files -- a.md"),
     Git("show --numstat --format= HEAD"),
     Git("show --name-only --format=%s HEAD"),
     Git("rev-parse --is-inside-work-tree"),
@@ -64,6 +66,8 @@ const SCRIPT: &[Step] = &[
     Git("grep -F -e RULE nowhere"),
     Git("grep -h RULE HEAD -- docs"),
     // a time given, each side of a year's end and of a leap day
+    Git("commit -q --allow-empty -m dated --date=@1600000000"),
+    Git("log -1 --format=%at"),
     Git("commit -q --allow-empty -m dated --date=2024-02-29T23:30:00Z"),
     Git("log -1 --format=%aI HEAD"),
     Git("log -1 --format=%b HEAD"),

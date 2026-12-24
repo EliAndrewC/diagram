@@ -1,6 +1,6 @@
 // The second pass: the gates the stamp names, the cohort beside them, the work-budget run.
 
-use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, tool};
 use super::{gate_machinery, stop_cohort};
@@ -159,11 +159,12 @@ fn a_green_gate_s_regenerated_maps_are_filed_onto_staging_and_its_records_stay_i
     let fx = fx("long-records");
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
     fx.answer(&stamp(), "rcs", "1\n0\n");
-    fx.answer(
-        "make --no-print-directory done NO_CUTOFF=1",
-        "sh",
-        "s=\"$(git rev-parse --git-common-dir)/l7r-records\" && mkdir -p \"$s/run-log\" \"$s/cohort-log\" pool && echo r > \"$s/run-log/r.json\" && echo c > \"$s/cohort-log/c.json\" && echo m > pool/m.json\n",
-    );
+    let root = fx.root.clone();
+    fx.acts("make --no-print-directory done NO_CUTOFF=1", move || {
+        put(&root, ".git/l7r-records/run-log/r.json", "r\n");
+        put(&root, ".git/l7r-records/cohort-log/c.json", "c\n");
+        put(&root, "pool/m.json", "m\n");
+    });
     assert_eq!(fx.land.long_runs(), Ok(0));
     let subjects = fx.subjects();
     assert!(!subjects.contains("the run records (make land)"));
@@ -191,11 +192,10 @@ fn an_engine_delta_with_no_cohort_owes_make_cohort_landing() {
         .said()
         .1
         .contains("land: the landing cohort refused - nothing landed (above)"));
-    fx.answer(
-        "make --no-print-directory cohort-landing",
-        "sh",
-        "echo m > pool/b.json\n",
-    );
+    let root = fx.root.clone();
+    fx.acts("make --no-print-directory cohort-landing", move || {
+        put(&root, "pool/b.json", "m\n");
+    });
     fx.answer("make --no-print-directory cohort-landing", "rc", "0");
     assert_eq!(fx.land.long_runs(), Ok(0));
     assert!(fx.said().1.contains(
@@ -230,7 +230,7 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     let note = dir.path().join("member");
     let ready = dir.path().join("ready");
     let script = format!(
-        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.05; done",
+        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
         note.display(),
         ready.display(),
         l7r_base::poll::stands(dir.path())
@@ -271,14 +271,15 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     assert!(ended);
 }
 
-// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out.
+// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out: three here, never the
+// hundred (1 s) a landing sends.
 #[test]
 fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     use std::os::unix::process::CommandExt;
     let dir = super::super::tests::fx("long-deaf").dir;
     let note = dir.path().join("member");
     let script = format!(
-        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 30) & echo $! > {}; while {}; do sleep 0.05; done",
+        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 30) & echo $! > {}; while {}; do sleep 0.01; done",
         note.display(),
         l7r_base::poll::stands(dir.path())
     );
@@ -304,7 +305,9 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
         std::fs::read_to_string(format!("/proc/{member}/comm")).is_ok_and(|c| c.trim() == "sleep")
     });
     assert!(deaf);
-    stop_cohort(Some(&mut cohort));
+    assert!(super::super::stop::kill_group(cohort.id()));
+    assert_eq!(cohort.wait().unwrap().code(), Some(143));
+    super::end_group(cohort.id(), 3);
     let gone = (0..400).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
         !std::fs::read_to_string(format!("/proc/{member}/stat"))

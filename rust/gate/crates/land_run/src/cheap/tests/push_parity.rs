@@ -222,11 +222,7 @@ fn reviewed_plan(fx: &Fx) {
     let d = fx.root.join("specs/449-x");
     let plan = "# Plan\n\nThe fixture's plan.\n\n## T1 one\n\n- one decided\n\n## T2 two\n\n- two decided\n";
     put(&d, "plan.md", plan);
-    let sum = std::process::Command::new("sha256sum")
-        .arg(d.join("plan.md"))
-        .output()
-        .unwrap();
-    let sha = String::from_utf8_lossy(&sum.stdout)[..64].to_owned();
+    let sha = l7r_base::sha256::hex(plan.as_bytes());
     let review = format!("{{\"plan_sha256\": \"{sha}\", \"decisions\": []}}");
     put(&fx.root, "review-in.json", &review);
     let src = fx
