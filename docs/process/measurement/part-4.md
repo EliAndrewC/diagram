@@ -19,6 +19,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
 | `make guard-log` | the guard firings, listed and filtered | `rust/gate/crates/measure_session/src/measure/guard_log.rs` |
 | `make watchdog-report` | does the coordinator watchdog wake the session when it should: the share of its wakes the session acted on within `LANE_WATCHDOG_ACT_S` (an owed item closed, a builder briefed, a filing, or the owed dispatch made), by condition (477 T398) | `rust/gate/crates/lane_watch/src/watchdog/judge.rs` |
+| `make builder-steps-cost DAY=` | what did each step every builder pays for take on a day, all builders together, against what its row states (516 T08) | `rust/gate/crates/checks/src/checks/builder_steps/cost.rs` |
 | `make restart-reviews` | does the restart reviewer stop the right tasks: how many reviews of a run-list task's restart gave each verdict, how many the session overrode, and each one's reasons (489 T98) | `rust/gate/crates/lane_dispatch/src/dispatch/run/restart/over.rs` |
 | `make audit` | how the gate has actually been used: every gate run and bypass, the guard firings with their escape rates, the claimed feature numbers | `rust/gate/crates/measure/src/measure/audit.rs` |
 
@@ -43,8 +44,8 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make slot-tell` | the slot telling of the pool trees' one-crate builds and checks over a window, by telling and crates compiled with their slot-wait minutes, the told-wide-compiled-one by the reasons the `wide` field names; `REPLAY=1` the telling replayed from each tree's reflog, as told before 497 T46 and by its rule (499 T46) | `rust/gate/crates/measure_lane/src/measure/slot_tell.rs` |
 | `make holder-peaks` | each build-slot holder kind's memory over its base, read alone, beside no other wide holder, and as an upper bound | `rust/gate/crates/measure_lane/src/measure/holders.rs` |
 | `make census` | a live census of every compiler process for some seconds: each one's tree, profile, crate, build slot and origin | `rust/gate/crates/measure_lane/src/measure/census.rs` |
-| `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/l7r-events/samples/`), stop it | `rust/gate/crates/measure_time/src/measure/sampler.rs` |
-| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills | `rust/gate/crates/measure_time/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_time/src/measure/sampler/report.rs`) |
+| `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/l7r-events/samples/`), stop it | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` |
+| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs`) |
 | `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/measure/callgrind.sh` |
 | `make inline-census` | every inline Python site left under the hook scripts and tests, each under a named group | `scripts/measure/inline-census.sh` |
 
@@ -100,10 +101,11 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
 `make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
 (`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
 
-**Helpers the reports share** (no command of their own): `rust/gate/crates/measure_time/src/measure/events.rs` (the event log for
+**Helpers the reports share** (no command of their own): `rust/gate/crates/measure_where/src/measure/events.rs` (the event log for
 a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time
-order), `rust/gate/crates/measure_time/src/measure/lean.rs` (reads a few fields of a JSON line without building the whole value, for
-transcripts and event logs), `rust/gate/crates/measure_time/src/measure/task_phases.rs` (tells the session's
+order), `rust/gate/crates/measure_where/src/measure/lean.rs` (reads a few fields of a JSON line without building the whole value, for
+transcripts and event logs), `rust/gate/crates/measure_where/src/measure/task_phases.rs` (tells the session's
 tool calls from its subagents', for `make feature-report` and `make where-time`), and
-`rust/gate/crates/measure_time/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
-`make task-time` and `make feature-report`).
+`rust/gate/crates/measure_where/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
+`make task-time` and `make feature-report`). `rust/gate/crates/measure_where/src/measure/shared.rs` holds what the task times share with
+the other reports: the categories, the pool's holds, the ticks, the `SINCE=last` marker and the samples' files.

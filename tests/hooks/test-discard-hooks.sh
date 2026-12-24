@@ -49,6 +49,8 @@ mrun() {  # the same shape as run(), against the merge fixture
 mblock() { mrun "$1"; if [ "$RC" -eq 2 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK, got rc=$RC for: $1"; fi; }
 mallow() { mrun "$1"; if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi; }
 
+# --- a merge's own sides
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
 # OUTSIDE a merge the flags mean something else and are refused exactly as before
 mblock 'git checkout --ours -- mine.txt'
 git -C "$MRG" merge side >/dev/null 2>&1 || true
@@ -63,6 +65,7 @@ mblock 'git checkout -- mine.txt'
 rm -rf "$MRG"
 
 # --- blocked: every spelling that discards a MODIFIED file
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 expect_block 'git checkout -- dirty.py'
 expect_block 'git checkout dirty.py'
 expect_block 'git checkout HEAD -- dirty.py'
@@ -75,6 +78,8 @@ expect_block 'echo measuring; git checkout -- dirty.py 2>/dev/null; echo "(check
 expect_block 'git checkout -- clean.py dirty.py'
 
 # --- allowed: nothing is lost
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 expect_allow 'git checkout -- clean.py'
 expect_allow 'git restore clean.py'
 expect_allow 'git checkout main'
@@ -87,6 +92,8 @@ expect_allow 'git checkout -- dirty.py   # DISCARD_OK reverting the experiment o
 
 # --- 467 T05: a worktree removal deletes the tree's modified AND untracked files (found 2026-11-21: a forced removal of
 # /tmp/t114/wt, holding changed and new files, ran with no DISCARD_OK asked). Real worktrees under the new layout's .worktrees/.
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 printf '.worktrees/\n' > "$TMP/.git/info/exclude"
 for n in held clean; do git -C "$TMP" worktree add -q --detach ".worktrees/$n"; done
 printf 'probe\n' > "$TMP/.worktrees/held/probe.rs"

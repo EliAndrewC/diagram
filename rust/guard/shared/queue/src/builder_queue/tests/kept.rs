@@ -70,10 +70,9 @@ fn a_kept_ranking_is_served_until_an_input_changes() {
     assert_eq!(policy::kept::made(), made + 3);
 }
 
-// A ranking is not kept where a printed file was written within the racy bound, or where its reading read an event
-// log for a landing's day.
+// A ranking is not kept where a printed file was written within the racy bound.
 #[test]
-fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
+fn a_ranking_over_a_file_just_written_is_not_kept() {
     let (_dir, clone) = world(
         "kept-racy",
         "T3 fix jobs=1 crates=rust/guard files=a\n",
@@ -83,25 +82,192 @@ fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
     let _ = idle(&clone, 3);
     assert!(!file.exists(), "every file was written just now");
     age(&clone);
+    let _ = idle(&clone, 3);
+    assert!(file.is_file());
+}
+
+// A task waiting a day after a landing leaves the ranking kept: till the day ends, or till the feature's event log says another landing.
+// The log's other lines, one a tool call, move nothing.
+// Would catch: one open task with such a wait having every reader rank afresh for as long as it stands open.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
+    let (_dir, clone) = world("kept-lands", "T3 fix files=a\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
+    );
     let common = clone.join(".git");
-    let r = policy::kept::ranked_by(&clone, || {
-        policy::kept::unkept();
-        policy::ranked_in(
-            &clone,
-            "",
-            &l7r_lane::lane_wake::Reading::new(common.clone()),
-        )
-    });
-    assert!(!r.work.is_empty());
-    assert!(!file.exists(), "an event log was read");
-    let _ = policy::kept::ranked_by(&clone, || {
-        policy::ranked_in(
-            &clone,
-            "",
-            &l7r_lane::lane_wake::Reading::new(common.clone()),
-        )
-    });
-    assert!(file.is_file(), "the flag lasts one ranking");
+    let log = common.join("l7r-events/451-x.jsonl");
+    let land = |at: u64| {
+        let at = l7r_base::iso::utc(at);
+        format!("{{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"{at}\",\"tasks\":[\"T4\"]}}\n")
+    };
+    let add = |line: &str| {
+        let text = std::fs::read_to_string(&log).unwrap_or_default();
+        put(&log, &(text + line));
+    };
+    // two days on, the wait over
+    add(&land(now() - 2 * 86_400));
+    age(&clone);
+    let ranked = || {
+        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let before = policy::kept::made();
+        let _ = policy::kept::ranked(&clone, &logs);
+        policy::kept::made() - before
+    };
+    assert_eq!((ranked(), ranked()), (1, 0), "kept though it read the log");
+    add("{\"src\":\"tool\"}\n");
+    assert_eq!(ranked(), 0, "a tool call's line");
+    let at = now() - 60;
+    add(&land(at));
+    assert_eq!((ranked(), ranked()), (1, 0), "a landing");
+    let print = std::fs::read_to_string(common.join(policy::kept::FILE)).unwrap();
+    let print: serde_json::Value = serde_json::from_str(print.lines().next().unwrap()).unwrap();
+    assert_eq!(print["lapses"].as_u64(), Some(at + 86_400), "the day's end");
+}
+
+// A lane's runner keeps its ranking in memory: served while nothing changes and made again on a change, the file the guards share
+// neither written nor read.
+#[test]
+fn a_runner_keeps_its_ranking_in_memory_and_leaves_the_file_alone() {
+    let (_dir, clone) = world("kept-held", "T3 fix files=a\n", POOL);
+    age(&clone);
+    let file = clone.join(".git").join(policy::kept::FILE);
+    let ranked = || {
+        let before = policy::kept::made();
+        let r = policy::kept::ranked_by_as(&clone, true, || policy::Ranking {
+            unread: vec!["one".to_owned()],
+            ..policy::Ranking::default()
+        });
+        assert_eq!(r.unread, ["one"]);
+        policy::kept::made() - before
+    };
+    assert_eq!((ranked(), ranked()), (1, 0));
+    assert!(!file.exists());
+    put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n");
+    assert_eq!(ranked(), 1, "a queue changed");
+}
+
+// The runner's walk is given again while the ranking's print and the walk's own ground read the same, and made again when either
+// moves; one that read no kept ranking is never kept.
+// Would catch: a builder's end, a held-back task or a new hand-in met by the last poll's answer.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
+    let (_dir, clone) = world("kept-walk", "T3 fix files=a\n", POOL);
+    age(&clone);
+    let walks = std::cell::Cell::new(0);
+    let walk = |ground: &str, ranks: bool| {
+        let before = walks.get();
+        let v = policy::kept::verdict(&clone, ground, || {
+            walks.set(walks.get() + 1);
+            if ranks {
+                let _ = policy::kept::ranked_by_as(&clone, true, policy::Ranking::default);
+            }
+            Some(Verdict::Quiet)
+        });
+        assert_eq!(v, Some(Verdict::Quiet));
+        walks.get() - before
+    };
+    assert_eq!((walk("a", false), walk("a", false)), (1, 1), "no ranking");
+    assert_eq!((walk("a", true), walk("a", true)), (1, 0), "kept");
+    assert_eq!((walk("b", true), walk("b", true)), (1, 0), "its ground");
+    put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n");
+    assert_eq!((walk("b", true), walk("b", true)), (1, 1), "just written");
+    age(&clone);
+    assert_eq!(
+        (walk("b", true), walk("b", true)),
+        (1, 0),
+        "a queue changed"
+    );
+    // a walk that ends before it ranks leaves the last one's answer
+    assert_eq!((walk("c", false), walk("c", false)), (1, 1));
+}
+
+// A feature with no event log yet: the first landing, which makes the log, ranks afresh.
+// Would catch: a task waiting a day after a landing handed out on that landing's heels, its first log unseen by the kept ranking.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_first_event_log_moves_a_ranking_that_found_none() {
+    let (_dir, clone) = world("kept-first-land", "T3 fix files=a\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
+    );
+    let common = clone.join(".git");
+    age(&clone);
+    let ranked = || {
+        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let before = policy::kept::made();
+        let _ = policy::kept::ranked(&clone, &logs);
+        policy::kept::made() - before
+    };
+    assert_eq!((ranked(), ranked()), (1, 0), "kept with no log");
+    let at = l7r_base::iso::utc(now() - 60);
+    put(
+        &common.join("l7r-events/451-x.jsonl"),
+        &format!("{{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"{at}\",\"tasks\":[\"T4\"]}}\n"),
+    );
+    assert_eq!(ranked(), 1, "the first landing");
+}
+
+// What a runner keeps lapses a minute after its ranking was made, though no input moved: a ranking and a walk built on a `git` read that
+// failed, empty, are made again. The walk is dated by its ranking, never from its own making; and one that ends before it ranks, as with
+// no tree free, makes no ranking for the lapse.
+// Would catch: trees idle on one failed read till something else moved.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_runner_s_kept_answer_lapses_though_nothing_moved() {
+    let (_dir, clone) = world("kept-lapse", "T3 fix files=a\n", POOL);
+    age(&clone);
+    let rank = |found: &str| {
+        policy::kept::ranked_by_as(&clone, true, || policy::Ranking {
+            unread: vec![found.to_owned()],
+            ..policy::Ranking::default()
+        })
+        .unread
+    };
+    let walk = |found: &str| {
+        let v = policy::kept::verdict(&clone, "a", || Some(Verdict::Unread(rank(found).concat())));
+        let Some(Verdict::Unread(said)) = v else {
+            panic!("{v:?}");
+        };
+        said
+    };
+    assert_eq!(rank("failed"), ["failed"]);
+    policy::kept::date_back(policy::kept::HELD_SECS - 10);
+    assert_eq!(rank("read"), ["failed"], "within the minute");
+    assert_eq!(walk("read"), "failed");
+    // ten seconds after the walk, a minute after its ranking
+    policy::kept::date_back(10);
+    let made = policy::kept::made();
+    let no_room = policy::kept::verdict(&clone, "a", || None);
+    assert_eq!(
+        (no_room, policy::kept::made()),
+        (None, made),
+        "no tree free"
+    );
+    assert_eq!(walk("read"), "read", "the walk lapsed, its ranking with it");
+    assert_eq!(walk("later"), "read", "kept again");
+    policy::kept::date_back(policy::kept::HELD_SECS);
+    assert_eq!(rank("later"), ["later"], "the ranking lapsed");
+}
+
+// A repair's brief under way moves the print, since no log says it ended.
+#[test]
+fn a_brief_under_way_moves_the_print() {
+    let (_dir, clone) = world("kept-briefing", "T3 fix files=a\n", POOL);
+    let common = clone.join(".git");
+    let at = l7r_lane::lane_wake::briefing::path(&common, "r7");
+    put(&at, "x");
+    age(&clone);
+    let print = policy::kept::Print::take(&clone, &common, now());
+    assert!(print.still(&clone, &common, now()));
+    let held = l7r_base::tool::flock_within(&at, 1.0).unwrap().unwrap();
+    assert!(!print.still(&clone, &common, now()));
+    assert!(l7r_base::tool::flock(&held, "-u"));
+    drop(held);
 }
 
 // The print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
@@ -212,6 +378,7 @@ fn a_change_to_any_input_moves_the_print() {
         l7r_lane::lane_wake::RUNNER_LOCK,
         l7r_lane::lane_wake::CHECK_LOCK,
         "supervise-lane.lock",
+        "supervise-check.lock",
     ] {
         let held = l7r_base::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
             .unwrap()
@@ -273,4 +440,32 @@ fn a_ranking_holding_a_task_off_till_a_time_is_kept_only_till_then() {
     std::thread::sleep(std::time::Duration::from_secs(4));
     let _ = policy::kept::ranked_by(&clone, rank);
     assert_eq!(policy::kept::made(), made + 2);
+}
+
+// A hold until a time, and a task line's own, each end the kept ranking when they come, though no file it reads changes.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_ranking_under_a_hold_or_a_line_until_a_time_is_kept_only_till_then() {
+    let (_dir, clone) = world("kept-until", "T3 fix files=a\n", POOL);
+    let common = clone.join(".git");
+    let file = common.join(policy::kept::FILE);
+    let lapses = || {
+        age(&clone);
+        let _ = std::fs::remove_file(&file);
+        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let _ = policy::kept::ranked(&clone, &logs);
+        let print = std::fs::read_to_string(&file).unwrap();
+        let print: serde_json::Value = serde_json::from_str(print.lines().next().unwrap()).unwrap();
+        print["lapses"].as_u64()
+    };
+    assert_eq!(lapses(), None);
+    let (held, lined) = (32_472_144_000, 32_472_144_060);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 (waits: 2999-01-01T00:01Z) the cap\n",
+    );
+    assert_eq!(lapses(), Some(lined));
+    let names = ["451 T3".to_owned()];
+    l7r_lane::pool_hold::set_until(&common, &names, ("the days", "t"), Some(held)).unwrap();
+    assert_eq!(lapses(), Some(held));
 }

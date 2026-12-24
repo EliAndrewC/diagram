@@ -142,14 +142,16 @@ each says what breaks it.
   stood at the conversion's base commit, and the agent rules each old rule KEPT, CHANGED (its condition, its reach, its figure or
   its escape is another) or LOST (no file states it); a CHANGED or LOST one is BROKEN unless a `history.md` entry records the
   ruling that changed it, a task counting only where the entry gives the ruling it carried out. That the code does otherwise changes no rule: the card keeps the old rule, `why.md` says where
-  the code falls short, and the fault is filed. An ident first written in the new layout replaced none and holds. Scenario: the
+  the code falls short, and the fault is filed. An ident first written in the new layout replaced none and holds: its bundle says so.
+  Where git cannot give the old text no bundle is written, and a bundle that says neither is BROKEN. Scenario: the
   old decision lets "an engine edit or a commit" reset a streak and the card says an edit of a `.py` file does, the code never
   having been moved to the Rust engine; four runs passed it, none holding the old text (500 T85, from
   500 T58). The converting builder's half is `decision_as_decided` in `docs/process/conversion-content-rules.md` (500 T84).
 - `reasons_sourced` (judged): each entry's reasons are taken from the source it names - the feature and task, the ruling, the
-  GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the task line of
-  each `<feature> T<n>` it names and the ruling of each `ask:` trigger (or that none was found), and the agent judges each reason
-  against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
+  GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the text of
+  each source it names (or that none was found): `<feature> T<n>`'s task line, `<feature> D<n>`, `<feature> research R<n>`, `<feature>
+  amendment <n>`, `<feature> T<n>'s plan section` or `brief`, `RN-<n>`, an `ask:` ruling. A converted ident's old `history.md` follows
+  them, a source of any entry's reason. The agent judges each reason against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
   the Edit tool's permit does not cover; the agent quotes both (US8 scenario 5).
 - `rules_testable` (judged): each named rule gives, on the card or in `why.md`, what happens when it fires, its escape (or that
   it has none), the case each escape is for - the situation it is meant to pass, not only the rule it opens - and what to do

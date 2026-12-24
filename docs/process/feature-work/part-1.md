@@ -35,33 +35,12 @@ incidents behind them.*
 <!-- PROCESS: FEATURE_RUN_UNATTENDED.blocked_part_passed -->
 - **THE GM STARTS WORK AND LEAVES** (GM 2026-08-23, NON-NEGOTIABLE). His words: `specs/503-top-level-tidy/rulings-2026-08-23.md`, "THE GM STARTS WORK AND LEAVES (2026-08-23)". Stopping to ask "which of these should I do?" does not cost seconds of their attention - it costs the whole span until they return, and they come back to find the work where they left it. When a path forward exists, TAKE it; if one avenue is blocked, work the parts that are not. The only reason to stop is a belief, resting on evidence, that no approach is likely to do the thing at all - not that it is hard, that it is taking longer than expected, or that there are several ways to do it and one is nicer. The GM is not asked to choose among options: if the options list contains "fix it and make it work", that is the answer and it does not need confirming. Two limits: this is never a license to exceed ordinary authorized work or to reach for access, systems or actions not granted, and persistence means continuing to make PROGRESS, not continuing to make CHANGES - when stuck, the next step is a MEASUREMENT, not another speculative edit.
 - **DO THE LITERAL THING; AN EXCEPTION IS NOT YOURS TO APPROVE** (GM 2026-08-24, NON-NEGOTIABLE). Asked for X, build X - never "X except where Y". This is the exact tension the project's own answer to a stage's open questions creates: sessions are told to answer their own questions rather than stop constantly, and the failure mode of that instruction is a session quietly resolving a question the GM had already answered. **The resolution is that exceptions are presumed wrong**: a good argument for one can always be made, and is no evidence that it is wanted. If one still looks necessary, an independent Opus subagent decides - given the GM's request VERBATIM - and the honest question to put to it is "am I carving out a case contrary to what I was told?". If it agrees, carry on and raise it with the GM once the implementation WORKS; the GM starts long work and comes back to a finished thing, so a mid-flight question costs them the whole span. The motivating case is a spec that said "farmhouses before lanes EXCEPT the connector and the field spur" when the GM had said "farmhouses before lanes".
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
 - **A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE** (the same rule). Before implementation, hand the finished `spec.md` and the GM's request AS WRITTEN to an independent subagent: does this specify what was asked, and does it add anything that was not? Not the plan - a spec graded against its own plan is being checked for self-consistency, which a wrong spec passes. **The review ends at the first FAITHFUL**: there is no quota of rounds, and a spec already passed is not reviewed again until it is amended. **"This spec does more than was asked" is a finding like any other** (GM 2026-08-24, declining a tighter rule a session proposed): revised and reviewed again, with no stop of its own. Adjust and re-review up to **five** times; if the FIFTH round still returns changes, the round arbiter rules before a sixth (feature 379: never the GM first; its `accept` stands as the verdict at the review gate), because that many failures means a persistent misunderstanding another attempt will not find. The cap exists to end an argument going nowhere, NOT to cut off a review still finding new, smaller things each round. **Watch the number**: if features start hitting five, the drafting is the problem, not the cap. **THE CAP COUNTS THE INITIAL REVIEW ONLY** (GM 2026-09-12, `specs/503-top-level-tidy/rulings-2026-09-12.md`, "A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE (2026-09-12)"): the five rounds are the spec's first acceptance; a spec amended AFTER it was accepted - mid-implementation, because the design changed under measurement, or later - is re-reviewed on a counter reset to zero, five rounds again from the amendment, numbered as their own series in the spec's Review history.
 - **A domain's rules live with the domain** (GM 2026-08-15): each domain's working doctrine is in the `CLAUDE.md` of its directory, which loads itself there (`l7r/diagram/CLAUDE.md` is the example), and a rule that binds one domain alone belongs there, never in a document every session reads.
 
-## The trial form (feature 438)
+## The trial form, dropped (438; dropped by 502 T20)
 
-A TRIAL is a question a measurement answers, asked before any decision to build - "would arrays make the geometry faster?",
-"does fewer candidates cut the search's time?". Start one with `make trial SLUG=<slug>`: it claims the number as `make claim`
-does and writes a trial brief (`spec.md`, `**Form**: trial`, from `.tooling/templates/trial-template.md`) - the question, the
-GM's words, the measurement, the trial's own decision rule, the evidence, the time.
-
-- **Measure first.** The brief is not reviewed before the measurement: while the trial runs (its status not `Done`) its pushes
-  go through with no fidelity verdict, so its evidence is committed and pushed as it is measured.
-- **Review once.** When the evidence is fixed and the status turns `Done`, the brief takes its one review (spec-fidelity,
-  MODE 2, on the brief with its evidence) - feature 437's spec, reviewed while its evidence changed beside it, took three
-  rounds and a round-arbiter ruling (`specs/437-array-geometry-trial/report-trial.md`).
-- **No engine code while running.** A spike is committed, measured and reverted, so a running trial's pushes change nothing
-  under `l7r/` on net. A push that does change the engine - a spike that won and lands - owes the brief's verdict first, and
-  lands as any engine change does.
-- **Its verdict names its branch**: the brief states which branch of its own rule was taken and the measurement that took
-  it, and the review checks the verdict against the rule (feature 440; trial 439's verdict misread its own rule).
-- **Its time** is reported as feature 437's was: `make feature-report F=<n>`'s split and a per-step breakdown.
-- `make trial SLUG=<slug> APPROVED="<the GM's words>"` writes the approval line, so the brief's first commit passes the
-  approval guard.
-- `make trial-review F=<n>` bundles the Done brief, its request and research for its one review and prints the dispatch. For a
-  trial that landed no engine code (its Status: set down, or stopped at the measurement) it asks the reviewer to check each figure
-  against the command output recorded beside it (a fenced block, which the trial writes) and re-run only what has none; a trial
-  whose spike lands gets the ordinary full review (feature 442).
-
-The review gate holds the first and third rules (`scripts/gates/review-gate.sh`, its trial clause). For where the time is
-before a performance trial, `make work-budget` reads each stage's counted operations by function.
+A question a measurement answers is a measurement task, whose list ([measurements.md](../question-lists/measurements.md)) opens by
+asking what will be decided from it. The form's three last trials (456, 457, 458) were withdrawn unmeasured on 2026-12-22 on the GM's
+sign-off (`specs/495-task-procedures-by-kind-3/question-lists/checklists-in-use.md`, "Trial"). For where the time is before a performance measurement, `make work-budget` reads each stage's counted operations by function.

@@ -1,0 +1,310 @@
+// Where hand-ins land on `staging`, promotion's runner starts the pool's builders beside its checks, from the ranking itself with no run
+// list standing, and validation's starts none: validation can be held or switched off for days, and the trees would stand empty with it.
+// The programs are stand-ins: a brief that prints the block of the task it is asked for, and a builder that sleeps.
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use l7r_base::builder_pool::{self, Tree};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::record::repo::utc_now;
+use l7r_lane::tiers::{set, By, BUILDER_COUNT, HAND_IN_BASE, RUN_DISPATCH};
+use serde_json::{json, Value};
+
+use super::{World, SPEC, STAGING};
+use crate::dispatch::builder::SHELL;
+use crate::dispatch::run::{handouts, handouts_until, pick, with_beside_as, DISPATCHED, REFUSED};
+use crate::dispatch::PROGRAM;
+use crate::log;
+use crate::supervised::Which;
+
+// A [`World`] with the runner to start the builders, T01's tree and a second one, both free, and the stand-ins.
+struct Promoting {
+    w: World,
+    second: PathBuf,
+}
+
+impl Promoting {
+    fn new(tag: &str) -> Self {
+        let w = World::new(tag);
+        let second = w.root.parent().unwrap().join("t02");
+        std::fs::create_dir_all(&second).unwrap();
+        // T01 and T02 are briefed; `refuse` in the root names a task whose brief is refused
+        let script = format!(
+            "#!/bin/sh\nfor t in T01 T02; do\ncase \"$2\" in *\"T=$t \"*)\n[ -e '{0}/refuse-'$t ] && {{ echo 'builder-brief: refused - its opening check'; exit 2; }}\n[ $t = T01 ] && d='{1}' || d='{2}'\necho \"BUILDER-BRIEF 900 $t KIND=fix JOBS=1 TREE=$d\"; exit 0;;\nesac; done\nexit 1\n",
+            w.root.display(),
+            w.tree.display(),
+            second.display()
+        );
+        l7r_gate_core::write_executable(&w.root.join("shell"), &script);
+        l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nsleep 30\n");
+        // the flow's feature is a Draft, of which the ranking offers no task: here it is open, in the coordinator's tree, where the
+        // ranking reads it, as at `staging`'s tip
+        let open = super::SPEC_MD.replace("**Status**: Draft", "**Status**: In progress");
+        put(&w.coordinator, &format!("{SPEC}/spec.md"), &open);
+        git(&w.coordinator, &["commit", "-qam", "900: its spec open"]);
+        let to = git(&w.coordinator, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &to]);
+        let p = Self { w, second };
+        p.knob(RUN_DISPATCH, "runner");
+        p.trees(&[("", ""), ("", "")]);
+        p
+    }
+
+    fn knob(&self, knob: &str, to: &str) {
+        let by = By {
+            why: "511 T23",
+            who: "test",
+            utc: "2026-12-23T12:00:00Z",
+        };
+        set(&l7r_lane::tiers::clone_of(&self.w.common), knob, to, by).unwrap();
+    }
+
+    // The two trees held by `held`, each a task and since when, free where empty.
+    fn trees(&self, held: &[(&str, &str)]) {
+        let mut all = builder_pool::read_all(&self.w.common);
+        all.retain(|t| t.tree != self.w.tree && t.tree != self.second);
+        for (tree, (task, since)) in [&self.w.tree, &self.second].into_iter().zip(held) {
+            let tasks: Vec<String> = task.split_whitespace().map(str::to_owned).collect();
+            let feature = if tasks.is_empty() { "" } else { super::FEATURE };
+            all.push(Tree {
+                tree: tree.clone(),
+                feature: feature.to_owned(),
+                tasks,
+                since: (*since).to_owned(),
+            });
+        }
+        builder_pool::write(&self.w.common, &all).unwrap();
+    }
+
+    fn env(&self, k: &str) -> Option<String> {
+        let at = |name: &str| Some(self.w.root.join(name).to_string_lossy().into_owned());
+        match k {
+            PROGRAM => at("claude"),
+            SHELL => at("shell"),
+            _ => None,
+        }
+    }
+
+    // The tasks of the runner's moves named `m`, in order.
+    fn moved(&self, m: &str) -> Vec<String> {
+        let lines = log::read(&self.w.common);
+        let named = lines.iter().filter(|l| l["move"] == m);
+        named
+            .map(|l| l["task"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    fn handouts(&self) {
+        let _ = handouts(&self.w.common, &|k| self.env(k), &utc_now());
+    }
+
+    // The runner `which` at a step of its own until `done` holds, for at most `s` seconds: whether it held.
+    fn beside(&self, which: Which, s: u64, done: impl Fn() -> bool) -> bool {
+        with_beside_as(&self.w.common, which, &|k: &str| self.env(k), 0.05, || {
+            l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
+        })
+    }
+
+    // The pool's log: a hand's brief of `task` in `tree` at `utc`, and its builder's end where `ended`.
+    fn hand(&self, briefs: &[(&Path, &str, &str, bool)]) {
+        let mut text = String::new();
+        for (tree, task, utc, ended) in briefs {
+            let brief = json!({"utc": utc, "event": "brief", "tree": tree, "detail": format!("900 {task}"), "kind": "fix", "hand": true});
+            text.push_str(&format!("{brief}\n"));
+            if *ended {
+                let end = json!({"utc": "2026-12-22T03:18:00Z", "event": "builder-ended", "tree": tree, "started": utc, "transcript": "/no/such.jsonl"});
+                text.push_str(&format!("{end}\n"));
+            }
+        }
+        std::fs::write(self.w.common.join(l7r_base::names::POOL_LOG), text).unwrap();
+    }
+}
+
+impl Drop for Promoting {
+    fn drop(&mut self) {
+        for d in log::read(&self.w.common)
+            .iter()
+            .filter(|l| l["move"] == DISPATCHED)
+        {
+            if let Some(pid) = d["pid"]
+                .as_u64()
+                .and_then(|p| u32::try_from(p).ok())
+                .filter(|p| *p > 1)
+            {
+                let group = l7r_base::signal::Target::Group(pid);
+                l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
+            }
+        }
+    }
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn at_staged_the_check_runner_s_threads_start_a_builder_while_its_step_runs() {
+    let p = Promoting::new("flow-promo-starts");
+    // a hold on validation, which stops this runner's work in nothing
+    let hold = l7r_lane::lane_hold::Hold {
+        utc: "2026-12-23T05:00:00Z".to_owned(),
+        reason: "validation held".to_owned(),
+        who: "test".to_owned(),
+        wind_down: false,
+    };
+    l7r_lane::lane_hold::write(&p.w.common, &hold).unwrap();
+    assert!(p.beside(Which::Check, 60, || p.moved(DISPATCHED).len() == 2));
+    // one builder a task, though both trees read as free all the while and the sweep ran on
+    assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED).len(), 2);
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn with_no_run_list_the_ranking_s_first_pick_is_briefed() {
+    let p = Promoting::new("flow-promo-first");
+    let first = || pick(&p.w.common, &[], false).map(|(n, _)| n);
+    assert_eq!(first().as_deref(), Some("900 T01"));
+    l7r_lane::pool_hold::run::write_priority(&p.w.common, &["900 T02".to_owned()], "t").unwrap();
+    assert_eq!(first().as_deref(), Some("900 T02"));
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED)[0], "900 T02");
+}
+
+// Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_sweep_told_to_stop_begins_no_further_brief() {
+    let p = Promoting::new("flow-promo-stopping");
+    let sweep = |stopping: &dyn Fn() -> bool| {
+        let _ = handouts_until(&p.w.common, &|k| p.env(k), &utc_now(), stopping);
+    };
+    sweep(&|| true);
+    assert!(p.moved(DISPATCHED).is_empty());
+    sweep(&|| !p.moved(DISPATCHED).is_empty());
+    assert_eq!(p.moved(DISPATCHED), ["900 T01"]);
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
+}
+
+// A pick whose brief is refused ends its sweep; the next one passes it over.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_pick_held_back_lets_the_next_be_taken() {
+    let p = Promoting::new("flow-promo-refused");
+    std::fs::write(p.w.root.join("refuse-T01"), "").unwrap();
+    p.handouts();
+    assert_eq!((p.moved(REFUSED).len(), p.moved(DISPATCHED).len()), (1, 0));
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T02"]);
+    assert_eq!(p.moved(REFUSED), ["900 T01"]);
+}
+
+// Validation's runner at `staged`: no builder of the pool's, whatever is free, while its own batch's fix-up is still looked after.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {
+    let p = Promoting::new("flow-promo-lane");
+    let put = |event: &str, v: Value| {
+        log::append(&p.w.common, "2026-12-23T00:00:00Z", event, &v).unwrap()
+    };
+    put("batch", json!({"batch": "lane-9", "changes": ["a"]}));
+    let base = p.w.tip(super::STAGING);
+    put(
+        "fixup",
+        json!({"batch": "lane-9", "n": 1, "repair": "r644", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+    );
+    let gone = 4_294_967_000_u64;
+    put(
+        "owed",
+        json!({"batch": "lane-9", "repair": "r644", "line": "lane-9 red", "moved": true, "pid": gone, "agent_log": "/a/9.log", "builder": "/pool/t9"}),
+    );
+    let woke = || {
+        let lines = log::read(&p.w.common);
+        let own = lines
+            .iter()
+            .any(|l| l["event"] == "owed" && l["moved"].is_null() && l["repair"] == "r644");
+        own
+    };
+    // promotion's leaves validation's fix-up alone; validation's own runner looks after it, and starts nothing else
+    p.trees(&[
+        ("T01", "2026-12-23T00:00:00Z"),
+        ("T02", "2026-12-23T00:00:00Z"),
+    ]);
+    assert!(!p.beside(Which::Check, 1, woke));
+    p.trees(&[("", ""), ("", "")]);
+    assert!(p.beside(Which::Lane, 60, woke));
+    assert!(!p.beside(Which::Lane, 1, || !p.moved(DISPATCHED).is_empty()));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn at_another_base_validation_s_runner_dispatches() {
+    let p = Promoting::new("flow-promo-origin");
+    p.knob(HAND_IN_BASE, "origin");
+    assert!(!p.beside(Which::Check, 1, || !p.moved(DISPATCHED).is_empty()));
+    assert!(p.beside(Which::Lane, 60, || !p.moved(DISPATCHED).is_empty()));
+}
+
+// Catches a builder past the recorded count: a stopped builder's tree is held idle, outside the handout's count, so a new task would take
+// its place while its own waits to be briefed again.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn no_builder_is_started_past_the_recorded_count_nor_two_stopped_ones_in_one_place() {
+    let p = Promoting::new("flow-promo-count");
+    let since = "2026-12-22T01:00:00Z";
+    p.trees(&[("T01", since), ("", "")]);
+    p.hand(&[(&p.w.tree, "T01", since, true)]);
+    let picked = || pick(&p.w.common, &[], false).map(|(n, _)| n);
+    p.knob(BUILDER_COUNT, "1");
+    assert_eq!(picked(), None, "T01's place is its own");
+    p.knob(BUILDER_COUNT, "2");
+    assert_eq!(picked().as_deref(), Some("900 T02"));
+    // both stopped, one place: the first alone is briefed again, and the second only with a place of its own
+    p.knob(BUILDER_COUNT, "1");
+    p.trees(&[("T01", since), ("T02", "2026-12-22T02:00:00Z")]);
+    p.hand(&[
+        (&p.w.tree, "T01", since, true),
+        (&p.second, "T02", "2026-12-22T02:00:00Z", true),
+    ]);
+    p.handouts();
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T01"]);
+    p.knob(BUILDER_COUNT, "2");
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
+}
+
+// Catches a task started twice while a launcher beside the runner starts builders by hand: it briefs, waits, and only then starts its
+// builder, whose tree has no process in it meanwhile. And a documentation builder's tree, stopped, is not the runner's: it would start the
+// next one with its scripts' memory uncapped.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_just_briefed_by_hand_and_a_stopped_light_tree_are_left_alone() {
+    let p = Promoting::new("flow-promo-apart");
+    let now = utc_now();
+    p.trees(&[("T01", &now), ("", "")]);
+    p.hand(&[(&p.w.tree, "T01", &now, false)]);
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T02"]);
+    // T01 stopped long since, in a light tree
+    let p = Promoting::new("flow-promo-light");
+    let since = "2026-12-22T01:00:00Z";
+    p.trees(&[("T01", since), ("T02", since)]);
+    let light = p.w.root.parent().unwrap().join("light1");
+    std::fs::create_dir_all(&light).unwrap();
+    let mut all = builder_pool::read_all(&p.w.common);
+    for t in all.iter_mut().filter(|t| t.tree == p.w.tree) {
+        t.tree.clone_from(&light);
+    }
+    builder_pool::write(&p.w.common, &all).unwrap();
+    p.hand(&[
+        (&light, "T01", since, true),
+        (&p.second, "T02", since, true),
+    ]);
+    let proc = Path::new("/proc");
+    let at = std::time::SystemTime::now();
+    let stopped = l7r_queue::handout::idle::stopped::stopped(&p.w.common, proc, at);
+    assert_eq!(stopped.len(), 2, "both stopped");
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T02"]);
+}

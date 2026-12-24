@@ -1,8 +1,9 @@
-// Where the check state is kept (502 T44): the open checks in `checks-open.json`, and beside it what no open check needs - the plan
-// reviews' holds in [`HOLDS`], each page's earlier texts in a file of its own under [`VERSIONS`], the ended checks' records in [`ENDED`].
-// WHY: every Bash, Write and Edit call of every tree under a plan hold took one lock on one file of 10 MB, `versions` 6.2 MB of it and
-// ended checks most of the rest. Eight calls in eight trees, each saving, took 10.5 s at the median and 18 s at the most, one alone
-// 2.3 s (`docs/records/measurements/2026-12-22/502-t44-checks-state-lock/results.md`).
+// Where the check state is kept: the open checks in `checks-open.json`, and beside it what no open check needs - the plan reviews' holds
+// in [`HOLDS`], each page's earlier texts in a file of its own under [`VERSIONS`], the ended checks' records in [`ENDED`].
+//
+// They are kept apart because the calls of every tree read this state, and one that changes it takes its file's lock. In one file, the
+// earlier texts and the ended checks would make up nearly the whole of it, and calls in a few trees at once would wait many seconds on
+// each other while it is read and saved.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,18 +16,19 @@ use l7r_base::pyjson::falsy;
 // The plan reviews' holds and the texts kept for them: read by every Bash call while it is there, so kept small and under its own lock.
 pub const HOLDS: &str = "plan-holds.json";
 const HOLD_KEYS: [&str; 2] = ["plan_holds", "plan_snaps"];
-// The ended checks' records, a `{"tid", "row"}` line each, which no hook parses but a cascade count reaching past [`KEPT_S`].
+// The ended checks' records, a `{"tid", "row"}` line each. Only two hook paths parse them: a cascade count reaching past [`KEPT_S`], and
+// the event log's check of an Edit that puts an earlier text back.
 pub const ENDED: &str = "checks-ended.jsonl";
 // The directory of each page's last texts, a file a page.
 pub const VERSIONS: &str = "check-versions";
-// How long an ended check's record stays in the state, for a late return of its agent: two days, a knob never measured, past the
+// How long an ended check's record stays in the state, for a late return of its agent: two days, a knob never measured, well past the
 // `WAVE_WAIT_S` of `rounds.rs` that a wave row waits.
 // PROCESS: GUESS
 pub const KEPT_S: f64 = 2.0 * 86400.0;
 
-// The holds' file beside the state at `path`, every reader's and writer's one way to it: where it is not there yet, the holds a build
-// before 502 T44 kept in the state are carried into it first, so a review in flight as this build takes over keeps its hold. That is
-// once a clone: the file stands from then on, with no hold too.
+// The holds' file beside the state at `path`, every reader's and writer's one way to it. Where it is not there yet, the holds that an
+// earlier build kept in the state are carried into it first, so a review in flight as this build takes over keeps its hold. That happens
+// once a clone: from then on the file stands, even with no hold in it.
 #[must_use]
 pub fn holds_path(path: &Path) -> PathBuf {
     let file = path.with_file_name(HOLDS);
@@ -61,7 +63,7 @@ pub(crate) fn versions_path(path: &Path, subject: &str) -> PathBuf {
     path.with_file_name(VERSIONS).join(format!("{name}.json"))
 }
 
-// `subject`'s earlier texts, oldest first: its file's, or the state's where a build before 502 T44 wrote them there.
+// `subject`'s earlier texts, oldest first: its file's, or the state's where an earlier build wrote them there.
 pub(crate) fn versions_of(path: &Path, state: &Value, subject: &str) -> Vec<Value> {
     let file = versions_path(path, subject);
     let kept = if file.is_file() {

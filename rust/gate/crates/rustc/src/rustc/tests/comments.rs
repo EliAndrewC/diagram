@@ -65,7 +65,13 @@ fn the_verdict_reads_the_tree_s_delta() {
     assert_eq!(line, "code");
     assert!(why.contains("1 of 11 changed file(s)"), "{why}");
     std::fs::remove_file(saved.join("count.rs")).unwrap();
-    std::fs::write(root.join("docs/process/ident.json"), "{}\n").unwrap();
+    // a record no list names is a document by its place; a setting is code
+    std::fs::write(root.join("docs/process/new-record.json"), "{}\n").unwrap();
+    let (line, why) = verdict(root, "base");
+    assert_eq!(line, "comments", "{why}");
+    std::fs::remove_file(root.join("docs/process/new-record.json")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::write(root.join("docs/settings/knobs.json"), "{}\n").unwrap();
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "code");
     assert!(why.contains("1 of 11 changed file(s)"), "{why}");

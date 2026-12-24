@@ -1,6 +1,6 @@
 // Which part's red is the whole's, over a real snapshot's own words.
 
-use super::{another, another_of, tests_alone};
+use super::{another, another_of, shown, tests_alone};
 
 // A failing test's line, as cargo writes it.
 fn panicked(test: &str, file: &str) -> String {
@@ -96,4 +96,17 @@ fn an_output_of_failing_tests_alone_is_told_from_a_suite_s_and_from_none() {
         "{}HOOK TESTS FAILED: a-hooks.sh\nFAIL: x\n",
         stall()
     )));
+}
+
+// A change is spared only a red the run without it shows: the same test, or a run that names no test. A sibling test's red, or
+// another file's in the same crate, leaves the red the change's.
+#[test]
+fn a_red_is_there_without_its_changes_where_a_case_of_it_is_shared_or_it_names_none() {
+    let sibling = stall().replace("each_mode", "one_mode");
+    assert!(shown(&stall(), &format!("{sibling}{}", stall()), STALL));
+    assert!(!shown(&stall(), &sibling, STALL));
+    let whole = format!("{}{}", stall(), notes());
+    assert!(!shown(&whole, &stall(), NOTES));
+    assert!(shown(&stall(), "error: could not compile\n", STALL));
+    assert!(!shown("error: could not compile\n", &sibling, STALL));
 }

@@ -20,16 +20,16 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
 use super::reply;
+pub use super::shared::{asked, held, iso_of, program, since_of, ticked};
+use super::shared::{bases, repos};
 use super::where_time::columns;
 use crate::Reply;
 
-pub mod asked;
 pub mod beside;
 pub mod book;
 pub mod compare;
@@ -37,16 +37,13 @@ pub mod cross;
 mod gathered;
 pub mod handed;
 pub mod headless;
-pub mod held;
 pub mod lints;
 mod listed;
 pub mod models;
-pub mod program;
 pub mod progress;
 pub mod reuse;
 pub mod sized;
 mod slots;
-pub mod ticked;
 pub mod tiers;
 mod top;
 pub mod turns;
@@ -80,21 +77,6 @@ pub fn all_logs(root: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-// The trees whose logs are read. That is `root` alone: every tree of the repository shares one git common directory, so its log holds the
-// lines of them all.
-fn bases(root: &Path) -> Vec<PathBuf> {
-    repos(root).into_iter().map(|(tree, _)| tree).collect()
-}
-
-// [`bases`], each with its git common directory; none where `root` stands in no repository. The directory is resolved and not taken to be
-// `<root>/.git`, which is a file in a linked worktree.
-fn repos(root: &Path) -> Vec<(PathBuf, PathBuf)> {
-    layout::common_dir(root)
-        .map(|c| (root.to_path_buf(), c))
-        .into_iter()
-        .collect()
-}
-
 // Each task's FIRST start, from the lines `make task-start` writes to `task-starts.jsonl`.
 #[must_use]
 pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
@@ -123,34 +105,6 @@ pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
         }
     }
     out
-}
-
-// The start of the window: `<N>h` is that many hours before `now`, anything else is taken as an ISO time.
-//
-// # Errors
-//
-// The hour count is no number.
-pub fn since_of(text: &str, now: f64) -> Result<String, Raised> {
-    match text.strip_suffix('h') {
-        Some(n) => {
-            let h: f64 = n
-                .parse()
-                .map_err(|_| format!("task-time: SINCE={text}: <N>h or an ISO time"))?;
-            Ok(iso_of(now - h * 3600.0))
-        }
-        None => Ok(text.to_owned()),
-    }
-}
-
-#[must_use]
-pub fn iso_of(t: f64) -> String {
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "seconds since the epoch, after it"
-    )]
-    let (y, mo, d, h, mi, sec) = l7r_base::log::civil(t.max(0.0) as u64);
-    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
 }
 
 // The lines the report reads.
@@ -264,7 +218,7 @@ pub fn landed(
 // The key of a task a landing names. `<number>:T<n>` belongs to the feature of that number: the landing's own, else the one a line of
 // `aside` names, else the bare number. A plain id belongs to the landing's feature.
 fn own_key(aside: &[Event], feature: &str, task: &str) -> Key {
-    let Some((number, id)) = book::tier::split_own(task) else {
+    let Some((number, id)) = super::shared::split_own(task) else {
         return (feature.to_owned(), task.to_owned());
     };
     let of = |f: &str| f.split('-').next() == Some(number);

@@ -315,12 +315,9 @@ fn both_builds_of_a_test_run_take_the_lane_they_were_told() {
     assert!(!slots.contains(&"slot-small 0".to_owned()), "{slots:?}");
     // the crate's own edit: the binary key's build takes the lane and waits on no wide slot
     assert_eq!(run("two"), (0, lines(&["slot-tell 0", "slot-small 0"])));
-    // a red build is asked twice (the binary key's, then `stepped`'s in cargo's own words), both in the lane
+    // a red build is asked twice (the binary key's, then again in cargo's own words), both on one place in the lane
     std::fs::write(world.target.join("nobuild"), "").unwrap();
-    assert_eq!(
-        run("three"),
-        (1, lines(&["slot-tell 0", "slot-small 0", "slot-small 0"]))
-    );
+    assert_eq!(run("three"), (1, lines(&["slot-tell 0", "slot-small 0"])));
     // and the run after a red one is told alone still
     std::fs::remove_file(world.target.join("nobuild")).unwrap();
     assert_eq!(run("four"), (0, lines(&["slot-tell 0", "slot-small 0"])));

@@ -18,8 +18,20 @@
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/priority.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
@@ -66,8 +78,20 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
+      "file": "rust/guard/shared/lane/src/class_tags.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
       "file": "rust/guard/shared/lane/src/pool_hold/detection.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/first.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/first.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -176,10 +200,14 @@
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/first.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
+    "rust/gate/crates/task_add/src/task_add/priority.rs",
     "rust/gate/crates/task_add/src/task_add/rank.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
@@ -190,7 +218,11 @@
     "rust/gate/crates/task_tick/src/task_start.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
     "rust/guard/shared/base/src/change_kind.rs",
+    "rust/guard/shared/lane/src/class_tags.rs",
+    "rust/guard/shared/lane/src/class_tags/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/detection.rs",
+    "rust/guard/shared/lane/src/pool_hold/first.rs",
+    "rust/guard/shared/lane/src/pool_hold/first/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/run.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
@@ -207,6 +239,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/remember.rs",
     "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
@@ -226,6 +259,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "name": "511 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -337,7 +374,23 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "502 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "502 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "511 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "516 T01"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -458,6 +511,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
       "name": "477 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/priority.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -698,6 +755,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/lane/src/pool_hold/detection/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/shared/lane/src/pool_hold/first.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -2778,6 +2839,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
+      "file": "Makefile",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -2810,8 +2875,20 @@
       "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/first.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/priority.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
@@ -2820,6 +2897,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
@@ -2858,8 +2939,24 @@
       "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
+      "file": "rust/guard/shared/lane/src/class_tags.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/class_tags/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
       "file": "rust/guard/shared/lane/src/pool_hold/detection.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/first.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/first/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -2944,6 +3041,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",

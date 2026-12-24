@@ -73,7 +73,7 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     put(&root, "specs/9001-x/plan.md", "");
     landed(&root);
     let add = |title: &str, env: &[(&str, &str)]| {
-        super::super::cli_kind_with(&words(&["9001"]), &root, title, &env_of(env))
+        super::cli_no_priority(&words(&["9001"]), &root, title, &env_of(env))
     };
     let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     // none given: refused, nothing written, the form named

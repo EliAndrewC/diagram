@@ -8,9 +8,10 @@ use std::time::{Duration, Instant};
 use super::in_memory;
 use super::{command, hook_query};
 
-// [`ask_gate_built`] by a child of its own session (`setsid`), whose answer is waited for at most `limit`: what it printed, or None where
-// it goes on past the limit. It writes into `into` whole, by a rename at its end, so a later call reads that file and never half an
-// answer. The child holds none of the caller's pipes: a hook is over for the harness only once every holder of its output has closed it.
+// [`ask_gate_built`] by a child of its own session (`setsid`), whose answer is waited for at most `limit`: what it printed, nothing where
+// no child could be started, or None where it goes on past the limit. It writes into `into` whole, by a rename at its end, so a later call
+// reads that file and never half an answer. The child holds none of the caller's pipes: a hook is over for Claude Code only once every
+// holder of its output has closed it.
 #[must_use]
 pub fn ask_gate_apart(
     dir: &Path,

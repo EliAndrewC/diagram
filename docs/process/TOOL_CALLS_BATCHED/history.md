@@ -1,16 +1,89 @@
-# TOOL_CALLS_BATCHED: history
+## 2026-07-22: a map's regions cropped and read together (commit 37c83d3ead)
 
-Append-only: one dated entry a change.
+- **Weighed**: looking at a drawn map one crop a turn, or cropping every region first.
+- **Taken**: `regions_together` (`why.md`), about 2 turns of imagery for a review of 3 maps and not about 10. It stood in
+  `docs/guidance/engine/diagnostics.md`; the sorting of 503 T44 joins it to this decision.
+- **Reopens**: a tool that shows several regions of a sheet in one call.
 
-## 2026-12-07
+## 2026-07-25: batching held by a guard (commit 8fd5e882c6)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "batching: a run of single-call recon turns" (line 58) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `rust/guard/src/guards/batching_hooks.rs`.
+- **Weighed**: the written advice alone, or a guard that refuses.
+- **Taken**: `lookups_together` and `run_refused`, at first on 6 quick single calls in a row; `bare_read_counted`'s 2 s and 3 s; no
+  escape (`why.md`).
+- **Rejected**: the advice alone: five days old, it was followed in none of 139 calls.
+- **Rejected**: sorting calls by guesswork: how far apart calls arrive and how long they take tell a batch from a run.
+- **Reopens**: a refusal of a lookup that depended on the one before it in over 5 of the last 100 landed tasks (a GUESS).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-08-08: a rolling window in place of a streak (commits 7308a9b025, 84fb20dabe)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 30 of `docs/process/guards/10-old-claude-md.md`; line 5 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 10-30: sorted: wake_calls_hooks.rs cites no ident; its notice asks the one-call batch; 11-5: cited.
+- **Weighed**: a streak any batched or slow turn resets, or a count over the last turns; and whether a background launch counts.
+- **Taken**: `run_refused` at 3 of the last 6 turns, and `bare_read_counted` leaving out a background launch (`why.md`).
+- **Rejected**: the streak: 15 batched turns scattered through 147 single-call ones each wiped it, and the guard fired twice.
+- **Reopens**: over half of the last 100 refusals falling on a session that had batched in the turn before (a GUESS).
 
-| guard | what it does | escape |
-|---|---|---|
-| `wake_calls_hooks.rs` (470 T60) | nothing refused: the coordinating session's tool-calling turns since its last wake (a task-notification, a GM message, a Stop re-prompt), read back from its transcript, past `WAKE_CALLS_BAR` (4, a GUESS) get a notice on a turn's first call naming the count and the one-call batch; each wake's turns and calls written at its Stop as a `Phase` line of `src` `coordinator-wake` in the event log; [`tests/hooks/test-wake-calls-hooks.sh`](../../../tests/hooks/test-wake-calls-hooks.sh) (9 cases) | none (a notice) |
-| `batching_hooks.rs` | blocks a run of single-call recon turns, warning on every loaded turn before it | - |
+## 2026-08-10: only a lookup is refused, and the bar backs off (commit 61d60fc39b)
+
+- **Weighed**: refusing any quick single call at the bar, or only one shaped like a lookup; and a fixed bar or one that rises.
+- **Taken**: the shapes of `bare_read_counted`, and `bar_rearmed` (`why.md`).
+- **Rejected**: refusing every shape: of 52 refusals in 752 turns, 21 fell on heredoc patch scripts and 28 on folded commands, and
+  one led the session to pad with an empty turn.
+- **Reopens**: a session refused more than once in over 10 of the last 100 landed tasks (a GUESS).
+
+## 2026-08-26: an image is no lookup (commit cf6569dc0c)
+
+- **Weighed**: whether reading an image counts as any other Read does.
+- **Taken**: `bare_read_counted` leaves images out (`why.md`).
+- **Reopens**: a run of one-image turns found in over 10 of the last 100 landed tasks that looked at a map (a GUESS).
+
+## 2026-08-30: a notice one turn before the refusal (feature 164 FR-006)
+
+- **Weighed**: the refusal alone, or its advice said first on a call that is allowed.
+- **Taken**: `notice_first`, the refusal, window and back-off kept (`why.md`).
+- **Rejected**: the refusal alone: at 127 firings this was the loudest guard.
+- **Reopens**: a refusal following a notice as often as not over the last 100 landed tasks (a GUESS).
+
+## 2026-09-14: the notice speaks on any single call (feature 249 FR-001)
+
+- **Weighed**: the notice keeping the refusal's test of shape, or dropping it.
+- **Taken**: `notice_first` on folded and background calls too; the refusal keeps its test (`why.md`).
+- **Rejected**: the shared test: a session looking things up by folded commands reached the bar with no notice.
+- **Reopens**: the GM ruling the notice too loud.
+
+## 2026-09-19: the line in the reviewers' instructions (feature 255 FR-004)
+
+- **Weighed**: telling a checking agent to send its known lookups in one message, or leaving its instructions as they were.
+- **Taken**: `lookups_together` said in seven agent files: about a quarter less weight on a later review round, nothing missed
+  (255 `research.md` R3).
+- **Reopens**: a recorded finding missed in a run with the line and found in one without it.
+
+## 2026-09-26: the notice on every turn at the bar or near it (commit fa462eb384)
+
+- **Weighed**: the notice at exactly one turn below the bar, or there and at every turn above.
+- **Taken**: `notice_first` from one below the bar up (`why.md`).
+- **Rejected**: exactly one below: 29 of 42 refusals came 3 turns or more after the last notice.
+- **Reopens**: the GM ruling the notice too loud.
+
+## 2026-09-26: a folded command does not fill the window (commit f353e848a5)
+
+- **Weighed**: counting any quick single call, or only a bare read. The GM ruled for the second, his option A; no feature or task
+  records the ruling, that commit does.
+- **Taken**: `bare_read_counted` leaves a folded, heredoc or test-run command out of the count as well as out of the refusal
+  (`why.md`).
+- **Rejected**: counting them: a session that folded as asked filled the window and had its next bare read refused.
+- **Reopens**: runs of folded lookups that one message could have held, in over 10 of the last 100 landed tasks (a GUESS).
+
+## 2026-12-24: how the decision is measured (519 T53)
+
+- **Weighed**: no measure, as the decision stood, or the guard's own log of notices and refusals.
+- **Taken**: the log, read by `make guard-log GUARD=batching`; a refusal judged wrong is read from its session.
+- **Reopens**: the log no longer naming the turns a refusal counted.
+- **Measurements**:
+  - `measurements/results/2026-12-24T03-24-00Z/`: 2026-12-10 to 2026-12-24, 677 notices and 32 refusals; no refusal was read for a misfire.
+
+## 2026-12-24: two readings of the guard put to tasks (519 T59, T60)
+
+- **Weighed**: writing the guard's reading as the rule, or keeping the rule as decided and filing the code.
+- **Taken**: `bare_read_counted` kept as decided, the words it looks for outside the command filed as 519 T59; whether an agent's
+  reads get a window of their own under `window_per_session` filed as 519 T60.
+- **Rejected**: the reading as the rule: no ruling left out a lookup for the length of its output.
+- **Reopens**: 519 T60's decision.

@@ -1,7 +1,7 @@
 // A program read by its name through each spelling, and a name that only ends in it left alone.
 
 use super::options;
-use super::{before, command_at, name_of, names, program_of, WRAPPER_WORDS};
+use super::{before, command_at, name_of, names, program_of, script_at, WRAPPER_WORDS};
 
 #[test]
 fn a_word_names_its_program_by_its_last_path_part() {
@@ -150,5 +150,27 @@ fn flock_runs_the_program_after_its_lock_file_and_time_reads_its_format() {
         "xargs -o git x",
     ] {
         assert!(re.is_match(cmd).unwrap(), "{cmd}");
+    }
+}
+
+#[test]
+fn a_script_is_found_as_the_command_and_as_a_shell_s_file() {
+    let run = |cmd: &str| -> String {
+        let words: Vec<&str> = cmd.split_whitespace().collect();
+        words[script_at(&words)..].join(" ")
+    };
+    for (cmd, want) in [
+        ("scripts/a.sh push", "scripts/a.sh push"),
+        ("A=1 timeout 600 scripts/a.sh push", "scripts/a.sh push"),
+        ("/bin/bash scripts/a.sh push", "scripts/a.sh push"),
+        ("env B=2 bash -eo pipefail +x a.sh push", "a.sh push"),
+        ("bash --norc --rcfile f a.sh", "a.sh"),
+        (". a.sh", "a.sh"),
+        // no script file: a string, a shell's stdin, an option with no value
+        ("bash -xc a.sh", ""),
+        ("bash", ""),
+        ("bash -o", ""),
+    ] {
+        assert_eq!(run(cmd), want, "{cmd}");
     }
 }

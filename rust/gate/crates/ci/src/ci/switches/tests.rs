@@ -244,6 +244,18 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert_eq!(now["research"]["state"], "deferred");
     // a key no reader names is dropped
     assert!(now.get("scope").is_none());
+    // a knob the tree's own list alone names is kept; and where that list does not read, every key is
+    for (list, kept) in [("{\"later\": {}}", false), ("{", true)] {
+        let d = repo("tiers-kept-listed");
+        let record = "{\"later\": {\"state\": \"1\"}, \"scope\": {\"state\": \"locked\"}}";
+        put(&d, "docs/settings/switches.json", record);
+        put(&d, "docs/settings/knobs.json", list);
+        sets(&d, "research", "deferred");
+        let text = std::fs::read_to_string(d.join("docs/settings/switches.json")).unwrap();
+        let now: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(now["later"]["state"], "1");
+        assert_eq!(now.get("scope").is_some(), kept, "{list}");
+    }
     let shown = ask(&dir, &["show"]).stdout;
     assert!(shown.contains("\ntiers (the coordinator's tree's docs/settings/switches.json;"));
     assert!(shown.contains("  hand-in-base       clone                  since t by E: w\n"));

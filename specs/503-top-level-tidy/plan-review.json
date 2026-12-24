@@ -164,9 +164,9 @@
    "declared": "spec-fidelity"
   },
   "### T14 (the last reader)": {
-   "sha256": "289ba4b1b8fdf2c4b489e7e34ef7daefc69d3b341ad0641c6aeddbc1baceebc4",
+   "sha256": "b8aab5259e723cbd0898e2839b9e8e9ae246a980b6608d884ad578de477dcc47",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)": {
@@ -591,12 +591,6 @@
   },
   "### T45 (guidance moved: maps)": {
    "sha256": "423dce2a113bb94cc6edd53fd6cb48e0e562bd1bfd6941bde91f2ab35deeb844",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "spec-fidelity"
-  },
-  "### T46 (guidance moved: research)": {
-   "sha256": "dd1a9733b2b03263017cfe323ffd075331cffafc28214ad59b85af19e026e9f1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -2935,6 +2929,144 @@
      "summary": "His words in a passage that becomes a decision go whole to the feature's dated rulings file, named by the decision's history; in reference they move with it",
      "class": "within",
      "why": "Keeps his words, as he asked that nothing be lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T14 (the last reader)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T14 no third reading",
+     "summary": "No third whole reading; an independent reader checks the correction's diff and reads whole the l7r files no reading named, in place of a CLEAN verdict on the whole sweep",
+     "class": "within",
+     "why": "ask:503-T14-sweep rules exactly this; the GM's adversarial check still ends the sweep, by a reader who wrote none of it (SC-006)."
+    },
+    {
+     "id": "T14 rewritten for the Rust",
+     "summary": "The l7r files are rewritten for the Rust, text serving only the deleted Python cut, cache_audit's lessons with it",
+     "class": "within",
+     "why": "The GM asked for CLAUDE.md files that describe the project accurately and efficiently; the ruling's item 1 says to cut this."
+    },
+    {
+     "id": "T14 a GM clause not kept",
+     "summary": "The GM's quoted words are kept but for one clause, on when to skip browser tests that no longer exist",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ruling the block carries out says keep the GM's quoted words, by the spec's rule on moved or deleted passages, with no exception; that rule (SC-003) has his words found character for character in a recorded place. The block drops a clause and names no place for it. Keeping it is not impossible and does not defeat the purpose: the clause can leave the CLAUDE.md and stand whole in the feature's dated rulings file, named in the block."
+    },
+    {
+     "id": "T14 other places",
+     "summary": "Every CLAUDE.md searched; docs/guidance, its maps and the legacy pool's shiro_daika CLAUDE.md corrected too, the legacy maps untouched",
+     "class": "within",
+     "why": "The GM: 'any other CLAUDE.md files'. The ruling's item 2 asks for this search."
+    },
+    {
+     "id": "T14 not waiting for T57",
+     "summary": "The text is corrected now, not after the move of l7r/",
+     "class": "within",
+     "why": "The ruling's item 3, the move not being built."
+    },
+    {
+     "id": "T14 seeds left alone",
+     "summary": "Whether seeds is skipped while map-work is off is left",
+     "class": "within",
+     "why": "A question about code; the ruling says it is no part of this."
+    },
+    {
+     "id": "T14 other guidance files reported",
+     "summary": "Guidance files that are no CLAUDE.md and hold the same fault are named in the report, not corrected here",
+     "class": "within",
+     "why": "The sweep asked for is of CLAUDE.md files; docs/guidance/ is dissolved by its own part of the feature."
+    },
+    {
+     "id": "T14 stays one open task",
+     "summary": "The correction and its check stay T14, its box open until the check is done",
+     "class": "within",
+     "why": "The ruling's item 5; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "(removed) ### T46 (guidance moved: research)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T46 removed",
+     "summary": "The block that moves, converts or deletes the files of docs/guidance/research/ is taken out of the plan",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM settled that docs/guidance/ goes, and SC-001 still requires docs/ to hold no guidance/. The block carried the research part of that, with its safeguard that his quoted words are not lost, and nothing in the bundle says the work is finished or which task now carries it. If either is so, the plan needs to say it in a line; as shown, the removal leaves asked work unplanned."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T14 (the last reader)",
+    "(removed) ### T46 (guidance moved: research)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14 clause on skipping browser tests",
+     "summary": "One quoted GM clause leaves the CLAUDE.md with the deleted tests it was about; the block names where it stands whole, feature 206's request.md lines 24 and 25",
+     "class": "within",
+     "why": "The GM asked for no words lost and SC-003 asks that a passage from a moved or deleted text be found character for character in the place the record names. The bundle's verbatim copy of 206's request holds the memory-not-time passage in its full context at that place, so the loss the last round blocked is gone."
+    },
+    {
+     "id": "T14 rewrite, not patch",
+     "summary": "The l7r/ files written for the Python engine are rewritten for the Rust; what served only the deleted Python is cut, cache_audit's lessons with it",
+     "class": "within",
+     "why": "The GM asked for a thorough review of whether each file accurately and efficiently describes the project, and for dead text to go; the arbiter's ruling says the same."
+    },
+    {
+     "id": "T14 other places",
+     "summary": "Every CLAUDE.md searched for the same cause; docs/guidance, its maps and the legacy pool's shiro_daika CLAUDE.md corrected, the frozen maps untouched",
+     "class": "within",
+     "why": "The request reaches any other CLAUDE.md files; correcting an index of deleted files changes no map."
+    },
+    {
+     "id": "T14 no third reading",
+     "summary": "In place of a third whole reading, a reader who wrote none of it checks the correction's diff and reads whole the l7r/ files no reading named; findings fixed and confirmed there",
+     "class": "within",
+     "why": "The GM asked for an adversarial check by someone other than the author, and that is kept; ask:503-T14-sweep rules this form."
+    },
+    {
+     "id": "T14 T57 not waited for",
+     "summary": "The text is corrected now, not held for the l7r/ move",
+     "class": "within",
+     "why": "The arbiter's item 3 says to correct now unless the move is being built; the GM wants documentation changes landed soon."
+    },
+    {
+     "id": "T14 seeds question left",
+     "summary": "Whether seeds should be skipped while map-work is off is left alone",
+     "class": "within",
+     "why": "A question about code, not part of the CLAUDE.md sweep; the arbiter ruled it no part of this."
+    },
+    {
+     "id": "T14 other guidance files named",
+     "summary": "Guidance files that are no CLAUDE.md and hold the same fault are named in the report, not corrected here",
+     "class": "within",
+     "why": "This task is the CLAUDE.md sweep; the GM's settled order for docs/guidance/ is that it is dissolved, dead text deleted, by the feature's other tasks."
+    },
+    {
+     "id": "T14 box stays open",
+     "summary": "At the cap of tasks the correction stays T14, handed in with Leaves open: T14",
+     "class": "within",
+     "why": "Bookkeeping; the final check is still owed before the box is ticked."
+    },
+    {
+     "id": "T46 removed",
+     "summary": "T46's section leaves the live plan because the task landed (cf3f1150da) and its section is archived whole",
+     "class": "within",
+     "why": "The block states T14 drops none of its work, only that a finished section is archived; nothing the GM asked for is withdrawn. The landing and the archive are the block's own statement, not checked, since the bundle holds neither."
     }
    ]
   }

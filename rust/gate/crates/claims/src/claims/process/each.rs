@@ -1,10 +1,10 @@
 // Many files read side by side, their answers in the files' order. A check that reads the whole tree spends its time in the regexes it
-// runs over each file, one file's answer never needing another's; one after another they took a builder ten seconds and more on a
-// busy machine.
+// runs over each file, one file's answer never needing another's; one after another they take ten seconds and more on a busy
+// machine.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-// The threads at most: past a few the reads wait on the machine's other builders, not on each other.
+// The threads at most: past a few they wait for processors that the machine's other builders hold.
 // PROCESS: GUESS
 const THREADS: usize = 8;
 

@@ -4,9 +4,9 @@
 use std::path::Path;
 
 use super::super::events::ts;
-use super::super::feature_report::tests::{git, put};
 use super::tests::{args, world};
 use super::*;
+use l7r_gate_core::ci::fixtures::{git_at as git, put};
 
 fn commit(root: &Path, when: &str, subject: &str, files: &[(&str, &str)]) {
     for (p, text) in files {

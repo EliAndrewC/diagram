@@ -51,7 +51,7 @@ pub(super) fn followed(f: &Found, knob: Base) -> Base {
 }
 
 // [`followed`]'s rule over the start the registry records.
-fn from_start(started: Option<builder_pool::Started>, knob: Base) -> Base {
+pub(super) fn from_start(started: Option<builder_pool::Started>, knob: Base) -> Base {
     match started {
         Some(at) if at.start == "develop" || at.start == "staging" => Base::Staged,
         _ => knob,

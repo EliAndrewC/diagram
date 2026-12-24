@@ -11,8 +11,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
-use l7r_gate_core::build::TREE;
-use l7r_gate_core::program::{answering_in, LAND};
+use l7r_gate_core::program::is_gate;
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
@@ -30,8 +29,7 @@ pub struct Run<'a> {
     // `/proc`, where a stalled session's processes are found.
     pub proc: PathBuf,
     pub times: Times,
-    // This gate binary, which the queue's end runs: `record record-owed`, and `land --file-pages` where it answers `land` (else the
-    // tree's launcher does). A stand-in in a test.
+    // What the queue's end runs for `record record-owed` and `land --file-pages` ([`end_gate`]). A stand-in in a test.
     pub gate: PathBuf,
 }
 
@@ -456,8 +454,19 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         }
     }
     ruled(run, &mut log, began_at)?;
-    filed(run, &mut log)?;
-    say(&mut log, "ALL DONE")
+    let end = filed(run, &mut log)?;
+    say(&mut log, &end)
+}
+
+// The gate the end of a queue in the tree `root` runs, its runner being `exe`: the tree's launcher, which finds the tools' build that
+// stands then ([`gate_line`]), or `exe` itself where it is no gate (a test's stand-in). WHY never the gate's own binary: a queue runs
+// for hours, and by its end the kept build it started on is old, or removed, and its commits then stay unfiled.
+#[must_use]
+pub fn end_gate(exe: &Path, root: &str) -> PathBuf {
+    if is_gate(exe) {
+        return Path::new(root).join("scripts/gates/l7r-gate.sh");
+    }
+    exe.to_path_buf()
 }
 
 // THE UNITS THE QUEUE'S ARBITER RULINGS CLOSED, ANSWERED AT ITS END: the gate's `record record-owed --ruled-since <its start>`, run in
@@ -475,37 +484,40 @@ fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
         "--ruled-since",
         &since,
     ];
-    say(log, &gate_line(run, &args, "ruled", false))
+    say(log, &gate_line(run, &args, "ruled", false).0)
 }
 
 // THE QUEUE'S END FILES ITS TREE: once its last session has ended, the gate's `land --file-pages` is run in the tree - its commits filed
 // onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one `filed rc=<code>` line
-// before `ALL DONE`; a gate that cannot start is said too, and the queue ends either way. WHY: a queue's commits would otherwise sit in
+// before the log's last; a gate that cannot start is said too, and the queue ends either way. The last line is returned: `ALL DONE`, and
+// after it, where the filing did not go through, that and why, for a reader of that line alone. WHY: a queue's commits would otherwise sit in
 // the pages tree alone, since `make file-staged` refuses that tree. The end, not a hand filing: no session runs in the tree then, and a
 // filing moves its checkout.
-fn filed(run: &Run, log: &mut File) -> Result<(), String> {
-    say(
-        log,
-        &gate_line(run, &["land", "--file-pages"], "filed", true),
-    )
+fn filed(run: &Run, log: &mut File) -> Result<String, String> {
+    let (line, went) = gate_line(run, &["land", "--file-pages"], "filed", true);
+    say(log, &line)?;
+    if went {
+        return Ok("ALL DONE".to_owned());
+    }
+    let why: String = line.chars().take(WHY_CHARS).collect();
+    Ok(format!("ALL DONE - NOT FILED: {why}"))
 }
 
-// The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line; `end` carries `L7R_PAGE_QUEUE_END`,
+// The most characters of the `filed` line that the log's last line repeats: its code and a refusal's first clause.
+// PROCESS: GUESS
+const WHY_CHARS: usize = 200;
+
+// The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line, and whether it ended 0. It is
+// asked for the tools' build that stands now (`L7R_GATE_TOOLS`), never the one the runner's own start named (`L7R_GATE_FRESH`). `end` carries `L7R_PAGE_QUEUE_END`,
 // the runner's pid, so that `land --file-pages`, which refuses a hand filing while the queue's mark stands, lets the queue's own through.
-fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> String {
-    // the page session's program (`l7r-gate-rest`) answers `record` itself and has no `land`
-    let gate = if args.first() == Some(&"land") {
-        let tree = run.environ.iter().find(|(k, _)| k == TREE);
-        let tree = tree.map_or(run.ctx.root.as_str(), |(_, v)| v);
-        answering_in(&run.gate, LAND, Path::new(tree))
-    } else {
-        run.gate.clone()
-    };
-    let mut cmd = std::process::Command::new(&gate);
+fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool) {
+    let mut cmd = std::process::Command::new(&run.gate);
     cmd.args(args)
         .current_dir(&run.ctx.root)
         .env_clear()
         .envs(run.environ.iter().map(|(k, v)| (k, v)))
+        .env_remove("L7R_GATE_FRESH")
+        .env("L7R_GATE_TOOLS", "1")
         .stdin(std::process::Stdio::null());
     if end {
         // the queue's own filing, let through its mark
@@ -529,13 +541,17 @@ fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> String {
                 .collect::<Vec<_>>()
                 .join(" | ");
             let rc = code_of(o.status);
-            if words.is_empty() {
+            let line = if words.is_empty() {
                 format!("{label} rc={rc}")
             } else {
                 format!("{label} rc={rc}: {words}")
-            }
+            };
+            (line, rc == 0)
         }
-        Err(e) => format!("{label}: not run - {}: {e}", gate.display()),
+        Err(e) => (
+            format!("{label}: not run - {}: {e}", run.gate.display()),
+            false,
+        ),
     }
 }
 

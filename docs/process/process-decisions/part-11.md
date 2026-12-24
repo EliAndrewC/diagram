@@ -74,7 +74,7 @@ transcripts' reading (`read_subagents`, 10.97 G in the change's own profile,
 472 T26's profile of `make task-time` put 3.74 G of its 38.06 G instructions in `book::tier::Batch::listed`, called from
 `Ix::tiered` for every run and agent over every batch's tasks, and 2.90 G in `held::retask`, which scanned every pool hold, with a
 `format!` per hold of the line's tree, for each `Phase` line. Indexing the batches' listings by (feature number, task) once
-(`tier::listings`, kept on `Ix`) and the holds by tree once (`rust/gate/crates/measure_time/src/measure/task_time/held.rs`) cut the
+(`tier::listings`, kept on `Ix`) and the holds by tree once (`rust/gate/crates/measure_where/src/measure/shared/held.rs`) cut the
 whole run from 38,218,154,101 to 32,536,909,175 instructions (-14.9%): `Ix::tiered` from 3.92 G to 0.13 G inclusive, `retask`
 from 2.95 G to 1.04 G, the listings' build 2.3 M; the two reports are byte-identical (output sha256 21985e537d...)
 (`make callgrind CMD="measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h"`, REF 66981284ad

@@ -4,7 +4,9 @@
 // would stand empty until someone noticed; where the task is a batch's fix-up, the landing would wait with it.
 //
 // WHOSE: every brief but the runner's own run-list ones, which it briefs again itself (the lane crate's `dispatch::run::resume`): a hand
-// or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. NOT YET where the last
+// or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. A run-list brief too, once
+// it is [`GRACE_S`] old, whose builder the lane's log holds no start of ([`launched`]): its runner was killed between the two, and
+// `resume` knows a builder by its start alone, so the tree would be held empty for good. NOT YET where the last
 // brief is under [`GRACE_S`] old with no end recorded since: its builder is being started; nor while the tree's own hand-in or filing
 // still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
 // hand-in was refused (that is the session's to answer, as `resume` leaves it) or the task is held (`make pool-hold`).
@@ -110,6 +112,16 @@ impl Stopped {
 // The held trees under `common` whose builder stopped, oldest hold first (the module's doc), read at `now` with `proc` (`/proc`).
 #[must_use]
 pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
+    let mut out = standing(common, proc, now);
+    out.retain(|s| (marked(&s.brief) || !launched(common, s)) && !refused(common, s));
+    out
+}
+
+// The held trees with no builder in them, oldest hold first, whoever is to brief them again: [`stopped`]'s, with those left to the
+// runner's `resume` and those whose hand-in was refused. The wait names a repair among them that stands too long (the lane_watch
+// crate's `wake::promotion`).
+#[must_use]
+pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let mut held = l7r_base::builder_pool::read(common);
     held.retain(|t| !t.free() && !t.reserved());
     if held.is_empty() {
@@ -134,14 +146,34 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
             let ended = ends.iter().find(|(e, _)| *e == t.tree);
             of(t, &pool, ended.map(|(_, at)| at.clone()), secs)
         })
-        .filter(|s| !refused(common, s) && !kept_back(&on_hold, s))
+        .filter(|s| !kept_back(&on_hold, s))
         .collect();
     out.sort_by(|a, b| a.tree.since.cmp(&b.tree.since));
     out
 }
 
-// The hold `t` as a stopped one by the pool's log's brief lines `pool`, at `now`; none where the brief is the runner's of a run-list
-// task, or one just made.
+// GUARD_EDIT_OK: feature 511 T23 - adding an operation, a run-list brief whose runner was killed before its builder's start
+// Whether the pool's log marks the brief line `l` as a hand's, or the runner's of a repair or fix-up: a run-list brief has neither.
+fn marked(l: &Value) -> bool {
+    l["hand"] == true || l["runner"] == true
+}
+
+// Whether a run-list builder was started in `s`'s tree since its last brief and the lane's log holds its start. The time is the launch
+// record's (`l7r_lane::lane_wake::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
+// brief.
+fn launched(common: &Path, s: &Stopped) -> bool {
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let record = l7r_lane::lane_wake::launched::path(common);
+    let mut starts = l7r_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
+    starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
+    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let logged = l7r_lane::lane_log::lines_with(&log, &["\"run-dispatch\""]);
+    let known = |l: &Value| logged.iter().any(|d| d["agent_log"] == l["agent_log"]);
+    starts.iter().any(known)
+}
+
+// The hold `t` as a stopped one by the pool's log's brief lines `pool`, at `now`; none where its last brief was just made, or is a
+// run-list one under [`GRACE_S`] old.
 fn of(t: &Tree, pool: &[Value], ended: Option<String>, now: f64) -> Option<Stopped> {
     let since = l7r_base::iso::parse(&t.since)?;
     let tree = t.tree.display().to_string();
@@ -152,9 +184,8 @@ fn of(t: &Tree, pool: &[Value], ended: Option<String>, now: f64) -> Option<Stopp
         .filter(|l| at(l).is_some_and(|b| b >= since))
         .collect();
     let last = *briefs.last()?;
-    let ours = last["hand"] == true || last["runner"] == true;
     let old = at(last).is_some_and(|b| now - b >= GRACE_S);
-    (ours && (ended.is_some() || old)).then(|| Stopped {
+    (old || (marked(last) && ended.is_some())).then(|| Stopped {
         tree: t.clone(),
         brief: last.clone(),
         briefs: briefs.len(),

@@ -811,6 +811,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_event_log",
  "l7r_gate_claims",
  "l7r_gate_core",
  "l7r_gate_downloads",
@@ -818,9 +819,11 @@ dependencies = [
  "l7r_gate_process_checks",
  "l7r_gate_registry",
  "l7r_gate_research",
+ "l7r_gate_rustc_base",
  "l7r_gate_tree",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_records",
  "serde",
  "serde_json",
@@ -949,7 +952,6 @@ dependencies = [
  "l7r_gate_task_base",
  "l7r_gate_task_tree",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde_json",
 ]
@@ -975,7 +977,6 @@ dependencies = [
  "l7r_gate_task_brief",
  "l7r_gate_task_tree",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde_json",
 ]
@@ -984,6 +985,7 @@ dependencies = [
 name = "l7r_gate_land_filing"
 version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "l7r_base",
  "l7r_gate_arbiter",
  "l7r_gate_checks",
@@ -1002,6 +1004,7 @@ dependencies = [
  "l7r_gate_task_tick",
  "l7r_gate_task_tree",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "serde_json",
@@ -1021,9 +1024,11 @@ dependencies = [
  "l7r_gate_land_carry",
  "l7r_gate_land_filing",
  "l7r_gate_land_run",
- "l7r_gate_measure_time",
+ "l7r_gate_measure_usage",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_plan",
+ "l7r_gate_plan_procedure",
  "l7r_gate_process_checks",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1124,6 +1129,7 @@ dependencies = [
  "l7r_gate_task_base",
  "l7r_gate_task_tree",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "serde_json",
@@ -1301,8 +1307,11 @@ dependencies = [
  "l7r_gate_cohort",
  "l7r_gate_core",
  "l7r_gate_measure_lane",
+ "l7r_gate_measure_sampler",
  "l7r_gate_measure_session",
  "l7r_gate_measure_time",
+ "l7r_gate_measure_usage",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_pool",
  "l7r_gate_registry",
@@ -1324,6 +1333,7 @@ dependencies = [
  "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_measure_time",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1331,6 +1341,22 @@ dependencies = [
  "l7r_lane",
  "l7r_tree_walk",
  "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_measure_sampler"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_gate_core",
+ "l7r_gate_measure_usage",
+ "l7r_gate_measure_where",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_lane",
  "serde_json",
 ]
 
@@ -1344,7 +1370,7 @@ dependencies = [
  "l7r_event_log",
  "l7r_gate_cohort",
  "l7r_gate_core",
- "l7r_gate_measure_time",
+ "l7r_gate_measure_where",
  "l7r_gate_owed",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1352,7 +1378,6 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_gate_trials",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde",
  "serde_json",
@@ -1365,6 +1390,40 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_gate_core",
+ "l7r_gate_measure_where",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_gate_tree",
+ "l7r_gate_trials",
+ "l7r_lane",
+ "l7r_records",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_measure_usage"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
+ "l7r_event_log",
+ "l7r_gate_core",
+ "l7r_gate_measure_where",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_lane",
+ "l7r_records",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_measure_where"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
  "l7r_event_log",
  "l7r_gate_core",
  "l7r_gate_owed",
@@ -1372,9 +1431,7 @@ dependencies = [
  "l7r_gate_research",
  "l7r_gate_reviews",
  "l7r_gate_tree",
- "l7r_gate_trials",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "memchr",
  "serde",
@@ -1424,9 +1481,22 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_hooks",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_plan_procedure"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_gate_core",
+ "l7r_gate_plan",
+ "l7r_lane",
+ "l7r_records",
  "serde_json",
 ]
 
@@ -1562,6 +1632,7 @@ dependencies = [
  "l7r_gate_owed",
  "l7r_gate_pages",
  "l7r_gate_plan",
+ "l7r_gate_plan_procedure",
  "l7r_gate_pool",
  "l7r_gate_program",
  "l7r_gate_record",
@@ -1681,7 +1752,6 @@ dependencies = [
  "l7r_gate_rustc_base",
  "l7r_gate_tree",
  "l7r_lane",
- "l7r_queue",
  "serde_json",
 ]
 
@@ -1775,6 +1845,7 @@ dependencies = [
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",
+ "l7r_gate_plan_procedure",
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_reviews",
@@ -1783,6 +1854,7 @@ dependencies = [
  "l7r_gate_task_tree",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "serde_json",
@@ -1828,6 +1900,7 @@ dependencies = [
  "l7r_gate_task_tree",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "l7r_set_down",
@@ -1907,6 +1980,7 @@ dependencies = [
  "l7r_guard_upkeep",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "l7r_set_down",
@@ -1944,6 +2018,7 @@ dependencies = [
  "l7r_guard_run_state",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "l7r_tree_walk",
@@ -1961,6 +2036,7 @@ dependencies = [
  "l7r_guard_run_state",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_queue",
  "l7r_records",
  "l7r_set_down",
@@ -1995,6 +2071,7 @@ dependencies = [
  "l7r_check_rounds",
  "l7r_hooks",
  "l7r_lane",
+ "l7r_paths",
  "l7r_records",
  "l7r_tree_walk",
  "serde",
@@ -2077,6 +2154,18 @@ dependencies = [
  "roxmltree 0.20.0",
  "serde_json",
  "tiff",
+]
+
+[[package]]
+name = "l7r_paths"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_paths",
+ "l7r_records",
+ "l7r_tree_walk",
 ]
 
 [[package]]

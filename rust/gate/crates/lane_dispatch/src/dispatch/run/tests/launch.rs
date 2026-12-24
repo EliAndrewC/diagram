@@ -188,7 +188,7 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     let tree = t.path().join("b2");
     std::fs::create_dir_all(&tree).unwrap();
     let stub = t.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let cmd = [program.clone()];
     let worker = crate::dispatch::alone::start(

@@ -7,6 +7,9 @@
 // (`Leaves open: T148 -> T206`), which carries the work the tick would otherwise lose. A task on neither line, or a `Leaves open:`
 // line naming no open task beside it, refuses the hand-in, nothing committed.
 //
+// A task whose procedure replaces the plan review is not asked: its recorded close-out completes it, which its tick asks, so a
+// conversion may say that it filed a code fault it found.
+//
 // A decision: the account is asked of the message, and which tasks a tree holds stays as it is. A rest filed as its own task is the
 // easier route, and it loses no work. Whether a `Completes:` is true is the tier review's to judge, since that reads the record.
 
@@ -34,6 +37,7 @@ fn filed_as(message: &str) -> Option<String> {
 
 // Why `message` does not account for each of `tasks`; none where it does. It is asked of a measurement, and of another kind only
 // where its message says work was filed as a task, since a fix whose rest was filed elsewhere may not have completed its own.
+// `closed_out` says whether a task's procedure closes it out, which leaves it out of the account.
 // `open` says whether a task id is open in its own feature's tasks.md. Each id is read with its own feature (`feature`'s where
 // bare), as the tick ([`ticked`]) reads it: `Completes: T5` accounts for the 462 T5 of a `462 T5,464:T5` hand-in alone.
 pub(super) fn refusal_of(
@@ -41,6 +45,7 @@ pub(super) fn refusal_of(
     feature: &str,
     tasks: &[String],
     message: &str,
+    closed_out: &dyn Fn(&Task) -> bool,
     open: &dyn Fn(&Task) -> bool,
 ) -> Option<String> {
     let filed = filed_as(message);
@@ -53,10 +58,11 @@ pub(super) fn refusal_of(
             done.extend(owned(rest, feature));
         } else if let Some(rest) = line.strip_prefix(LEAVES) {
             let named = owned(rest, feature);
-            let Some(((_, task), filed)) = named.split_first() else {
+            let Some((own, filed)) = named.split_first() else {
                 continue;
             };
-            if !filed.iter().any(open) {
+            let task = &own.1;
+            if !closed_out(own) && !filed.iter().any(open) {
                 whys.push(format!("its `{LEAVES}` line for {task} names no open task its rest was filed as - make task-add F=<feature> TITLE=\"<the rest of {task}>\", then `{LEAVES} {task} -> T<the id it printed>`"));
             }
             left.extend(owned(rest, feature).into_iter().take(1));
@@ -67,7 +73,7 @@ pub(super) fn refusal_of(
         .filter(|t| {
             let (f, id) = own(feature, t);
             let t = (f.to_owned(), id.to_owned());
-            !done.contains(&t) && !left.contains(&t)
+            !done.contains(&t) && !left.contains(&t) && !closed_out(&t)
         })
         .cloned()
         .collect();
@@ -101,7 +107,12 @@ pub fn refusal(asked: &Asked) -> Option<String> {
             .lines()
             .any(|l| l.starts_with(&format!("- [ ] {t} ")))
     };
-    refusal_of(asked.kind, asked.feature, asked.tasks, asked.message, &open)
+    let closed_out = |(f, t): &Task| {
+        l7r_gate_task_base::place::spec_dir(asked.tree, f)
+            .is_some_and(|d| l7r_gate_plan::plan::replaces_plan_review(&d, t))
+    };
+    let (kind, tasks, message) = (asked.kind, asked.tasks, asked.message);
+    refusal_of(kind, asked.feature, tasks, message, &closed_out, &open)
 }
 
 #[cfg(test)]

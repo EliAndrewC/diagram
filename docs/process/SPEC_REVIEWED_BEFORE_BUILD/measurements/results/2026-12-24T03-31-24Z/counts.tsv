@@ -1,0 +1,5 @@
+source	case	all	last 50 landed tasks
+guard-log	blocked/spec-no-verdict	9	0
+guard-log	blocked/spec-and-map	0	0
+guard-log	escaped/review-gate-ok	13	0
+guard-log	escaped, citing a spec	1	0

@@ -954,10 +954,11 @@ pub fn record_answer(root: &Path, check: &str, slugs: &[String]) {
 }
 
 mod cap;
-pub use cap::batch_of;
 use cap::cap_refusal;
+pub(super) use cap::home_rulings;
 #[cfg(test)]
 use cap::record_store;
+pub use cap::{batch_of, unit_rulings};
 mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;

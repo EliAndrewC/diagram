@@ -1,19 +1,18 @@
 {
-  "label": "CONVENTION",
+  "summary": "A git command that would throw uncommitted work away is refused until the session says it means it",
+  "label": "RULED",
   "values": [],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "uncommitted work is lost to a git command the guard let through, or the guard refuses a command that would have lost nothing"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/tree_rules/src/guards/discard_hooks.rs cites it: a checkout or restore of a modified path is refused"
-    }
+    {"kind": "tool", "what": "the hook discard-hooks (rust/guard/tree_rules/src/guards/discard_hooks.rs) refuses the command before it runs"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "the guard's refusals and escapes, counted from its log by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "tests/hooks/test-discard-hooks.sh::posttool mode should be a no-op", "why": "the hook's call before a command alone is judged: the hook event, no rule of the card"},
+    {"tests": "tests/hooks/test-discard-hooks.sh::empty input should be a no-op", "why": "a call holding no command: the hook's input, no rule of the card"}
+  ]
 }

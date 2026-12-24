@@ -1,0 +1,201 @@
+// Which runs answer a repair's reds, and when nothing is run and the builder is started.
+
+use std::cell::RefCell;
+use std::path::PathBuf;
+
+use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_lane::lane_log::write;
+
+use super::*;
+use crate::log;
+
+struct World {
+    dir: l7r_base::tempdir::TempDir,
+    attempt: PathBuf,
+}
+
+// A repository of one commit holding `crate_b`, a package, and `output` as the snapshot's attempt file.
+fn world(tag: &str, output: &str) -> World {
+    let dir = l7r_base::tempdir::TempDir::new(tag);
+    git(dir.path(), &["init", "-q", "-b", "main"]);
+    git(dir.path(), &["config", "user.email", "t@t"]);
+    git(dir.path(), &["config", "user.name", "t"]);
+    commit(dir.path(), "rust/crate_b/Cargo.toml", "[package]\n");
+    let attempts = dir.join(".git/l7r-lane/attempts");
+    std::fs::create_dir_all(&attempts).unwrap();
+    let attempt = attempts.join("check-1.log");
+    std::fs::write(&attempt, output).unwrap();
+    World { dir, attempt }
+}
+
+impl World {
+    fn common(&self) -> PathBuf {
+        self.dir.join(".git")
+    }
+
+    fn snap<'a>(&'a self, red: &'a [String]) -> Snap<'a> {
+        Snap {
+            id: "check-1",
+            s: "5a5a5a5a5a",
+            d: "d0d0d0d0d0",
+            tree: self.dir.path(),
+            attempt: &self.attempt,
+            span: ("", ""),
+            red,
+            chain: &[],
+        }
+    }
+
+    // A `develop` repair of `units`, filed.
+    fn filed(&self, units: &[String]) -> String {
+        let entry = write::Entry {
+            feature: String::new(),
+            tasks: Vec::new(),
+            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+            ejected: Vec::new(),
+            batch: "check-1".to_owned(),
+            why: crate::tier::DEVELOP_RED.to_owned(),
+            units: units.to_vec(),
+            attempt: String::new(),
+        };
+        write::file(&self.common(), "2026-12-22T00:00:00Z", &entry).unwrap()
+    }
+
+    // [`owe`] of repair `repair` of `units`, the tier's tree as `brought` and each run's exit from `code`: the targets run and the
+    // `owed` line written.
+    fn owed(
+        &self,
+        repair: &str,
+        units: &[String],
+        brought: &Result<PathBuf, String>,
+        code: &dyn Fn(&str) -> i32,
+    ) -> (Vec<String>, Value) {
+        let ran = RefCell::new(Vec::new());
+        let make = |_: &Path, target: &str, _: &Path| {
+            ran.borrow_mut().push(target.to_owned());
+            code(target)
+        };
+        let common = self.common();
+        let t = Tier {
+            common: &common,
+            now: &|| 100.0,
+            wait_s: 0.0,
+            checks: &[],
+            tree: &|_: &str| brought.clone(),
+            make: &make,
+            push: &|_: &Path, _: &str| Ok(()),
+            mirror: &|_: &Path| Ok(()),
+            refresh: &|_: &Path| {},
+            env: &|_: &str| None,
+        };
+        let fields = json!({"id": "check-1", "repair": repair, "line": "red"});
+        owe(&t, &self.snap(&words(&["rust-changed"])), units, &fields).unwrap();
+        let line = log::read(&common)
+            .iter()
+            .rfind(|l| l["event"] == "owed")
+            .cloned()
+            .unwrap();
+        (ran.into_inner(), line)
+    }
+}
+
+fn words(all: &[&str]) -> Vec<String> {
+    all.iter().map(|w| (*w).to_owned()).collect()
+}
+
+const PANIC: &str = "thread 'a::b' panicked at crate_b/src/a.rs:3:5:\nrust/x.rs is wrong\n\n";
+const TEST: &str = "rust/crate_b/src/a.rs test";
+const RUN: &str = "rust-test CRATE=rust/crate_b L7R_RUST_FRESH=1";
+
+#[test]
+fn a_repair_s_reds_are_run_by_crate_and_by_suite_each_once() {
+    let suite = "HOOK TESTS FAILED: l7r-gate.sh.5 (whole log kept: /x)\n";
+    let w = world("tip-targets", &format!("{PANIC}{suite}"));
+    let hooks = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=l7r-gate.sh";
+    let both = words(&["rust-changed", "hooks-changed"]);
+    let of = |red: &[String], units: &[&str]| {
+        afresh(&w.common(), &w.snap(red), &words(units)).map(|a| a.targets())
+    };
+    // a unit of its own, then a whole target: every red read of the snapshot
+    assert_eq!(of(&both, &[TEST]), Some(words(&[RUN])));
+    assert_eq!(of(&both, &["hooks l7r-gate.sh"]), Some(words(&[hooks])));
+    assert_eq!(
+        of(&both, &["rust-changed", "hooks-changed"]),
+        Some(words(&[RUN, hooks]))
+    );
+    // a unit read as no red, and no unit at all
+    assert_eq!(of(&both, &["docs/a.md"]), None);
+    assert_eq!(of(&both, &[]), None);
+}
+
+#[test]
+fn a_target_none_of_whose_reds_was_read_or_a_red_no_run_answers_runs_nothing() {
+    let w = world("tip-unread", PANIC);
+    let red = words(&["rust-changed", "hooks-changed"]);
+    let of = |w: &World, units: &[&str]| {
+        afresh(&w.common(), &w.snap(&red), &words(units)).map(|a| a.targets())
+    };
+    // the suites were red and none is named
+    assert_eq!(of(&w, &["hooks-changed"]), None);
+    // a failing test of no crate the tree holds
+    let w = world(
+        "tip-no-crate",
+        "thread 'a' panicked at gone/src/a.rs:3:5:\n\n",
+    );
+    assert_eq!(of(&w, &["rust-changed"]), None);
+}
+
+#[test]
+fn a_develop_repair_green_on_the_tip_is_closed_on_the_run_and_one_red_there_is_owed() {
+    let w = world("tip-develop", PANIC);
+    let units = words(&[TEST]);
+    let r = w.filed(&units);
+    let here = || Ok(w.dir.path().to_path_buf());
+    // red at the first: the builder's line stands
+    let (ran, line) = w.owed(&r, &units, &here(), &|_| 2);
+    assert_eq!(ran, [RUN]);
+    assert_eq!(
+        (&line["line"], &line["info"]),
+        (&json!("red"), &json!(null))
+    );
+    let (ran, line) = w.owed(&r, &units, &here(), &|_| 0);
+    assert_eq!(ran, [RUN]);
+    assert_eq!(line["info"], true, "{line}");
+    let pool = log::pool(&w.common());
+    let moot = pool.iter().find(|l| l["event"] == "moot").unwrap();
+    assert_eq!(moot["on_main"][0]["on"], "staging");
+    // answered already, so the moot is refused and the line is written as it was given
+    let (_, line) = w.owed(&r, &units, &here(), &|_| 0);
+    assert_eq!(line["info"], json!(null));
+}
+
+#[test]
+fn a_taken_turn_or_a_tree_that_cannot_be_read_runs_nothing() {
+    let w = world("tip-turn", PANIC);
+    let units = words(&[TEST]);
+    let r = w.filed(&units);
+    let (ran, line) = w.owed(&r, &units, &Err("no tree".to_owned()), &|_| 0);
+    assert_eq!((ran.len(), &line["info"]), (0, &json!(null)));
+    let nowhere = l7r_base::tempdir::TempDir::new("tip-nowhere");
+    let (ran, _) = w.owed(&r, &units, &Ok(nowhere.path().to_path_buf()), &|_| 0);
+    assert!(ran.is_empty());
+    let (ran, _) = w.owed(&r, &words(&["docs/a.md"]), &Err(String::new()), &|_| 0);
+    assert!(ran.is_empty());
+    // the run list briefs it now
+    let turn = one_path::turn(&w.common(), &r, 0.0);
+    let common = w.common();
+    let t = Tier {
+        common: &common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &[],
+        tree: &|_: &str| Err("not asked".to_owned()),
+        make: &|_: &Path, _: &str, _: &Path| 0,
+        push: &|_: &Path, _: &str| Ok(()),
+        mirror: &|_: &Path| Ok(()),
+        refresh: &|_: &Path| {},
+        env: &|_: &str| None,
+    };
+    assert_eq!(answered(&t, &w.snap(&units), &units, &r), Ok(None));
+    drop(turn);
+}

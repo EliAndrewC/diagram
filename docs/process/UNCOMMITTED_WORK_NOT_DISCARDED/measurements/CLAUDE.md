@@ -1,0 +1,3 @@
+- The guard's refusals and its uses of `DISCARD_OK`, from `make guard-log GUARD=discard`: a run's `commands.txt`.
+- The escapes are an upper bound: the token is logged before the guard asks whether the command would have lost anything (483 T68).
+- The log cannot show a discard the guard let through. That is found by running the commands `why.md` names against it.

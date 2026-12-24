@@ -63,24 +63,24 @@ with no bundle ever written for it, so its close-out judged the old text with th
 - Write each part of the directory as soon as its sources are read, a file a command, before opening the next part's sources
   (495 T25); each source is read once:
   1. `decision.md` and the rulings it cites: write `CLAUDE.md`, `why.md`, `history.md` and `ident.json` from them, delete
-     `decision.md`, and run `make process-refs IDENT=<IDENT>`, which takes the new layout alone.
+     `decision.md`. Leave `refs.json` to `make builder-checks` and the hand-in, which write it (516 T19).
   2. The rule sites, one file at a time: `grep -n` the file for the rule's words and the commands it names, read about
      15 lines around each hit and not the whole file, cite the site, add to `why.md` the limit it shows - or, where the code does less or other
      than the old `decision.md` says, the fault it is (`decision_as_decided`, `conversion-content-rules.md`) -, note it, and only then open the
-     next; `make process-refs` after each file.
+     next.
   3. `make process-history-gaps IDENT=<IDENT>`, which reads the citations step 2 wrote: an entry for each task that changed a rule.
   4. `make process-untested-fold IDENT=<IDENT>` once `untested_by_design` is written: one entry for a test file or `tests/` directory
      of one reason (495 T29), never one a test.
   - Pitfall: trial 6's first builder (495 T23) read for 5 minutes, 98 result blocks in batches of up to 30 KB, three source
     files and the 449 plan sections whole, reached 318,876 tokens and lost the one command that would have written the
     directory; a second builder started from its handoff.
-- Run the cheap checks first: `make process-refs IDENT=<IDENT>` after each edit to the directory (`refs_generated` is checked),
-  then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
-  process-idents`) and the engine build last, so a red on them comes back in seconds (477 T409). Where a citing comment in a
+- Run the cheap checks first: `scripts/gates/l7r-gate.sh check process-idents --delta .`, which writes a missing or stale
+  `refs.json` itself (516 T19), then `make doc-checks`: every check of quick but its engine build, which a light tree refuses, its text, size and
+  ident checks first, so a red on them comes back in seconds (477 T409, 500 T35). Where a citing comment in a
   crate changed, `make builder-checks CRATE="<that crate>"` after.
   <!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->
-  - Pitfall: `make quick` went red on cheap text checks (`escapes_backticked`, md-size) after about 100 s, twice in the
-    trial's conversion and once in its fix round 1 (477 T409's line); make quick, process-refs and builder-checks took 8.6
+  - Pitfall: quick, then run whole, went red on cheap text checks (`escapes_backticked`, md-size) after about 100 s, twice in the
+    trial's conversion and once in its fix round 1 (477 T409's line); quick, process-refs and builder-checks took 8.6
     of its minutes (17%).
 - Take every reason from the source it names - the feature and task's line, the ruling, the GM's words by feature and task -
   and write it from that text open beside you, never restated from memory (process-format.md's `reasons_sourced`); where no
@@ -148,6 +148,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   text (spec US2 scenario 3).
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
+  - The reply is saved with its bundle's `triage.json` beside it (511 T13): `make procedure-close` reads there which claims the triage
+    showed, so a reply that names only other decisions' claims stands with that file and is refused without it.
 - The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT> OLD=<IDENT>` bundles every claim citing the ident
   that owes `process-drift` (new, or its unit moved), one `process-drift` dispatch on its MANIFEST, its reply recorded by
   `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`; it prints that none is owed where none is (485 T28).
@@ -163,6 +165,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
     it, and each entry of the run's `filed` that matched no claim.
 - The closing run (process-format.md's `closing_run`, 495 T22): what was written after the last format run judged once, on its
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
+  - Where it changed the decision's text, the triage and the citations' judging run once more before the record (511 T13), a claim
+    whose fix is the text going to the arbiter.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
   `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
   and the trial's line in a file of its own under `docs/process/audits/citation-trials/`, committed apart from the hand-in.

@@ -16,8 +16,13 @@ covers: ASK_S
 ---
 
 477 T104 (`rust/gate/crates/lane_watch/src/wake/promotion.rs`, asked by `rust/gate/crates/lane_watch/src/wake.rs` after the heartbeat).
-FROZEN_S (`LANE_TIER_FROZEN_S`) and UNHELD_S (`LANE_REPAIR_UNHELD_S`), 30 minutes each, are GUESS knobs, three times the measured
-95th percentile of a snapshot's run and of a repair's filing-to-brief lag; the 2026-12-07 freeze would have been said at 14:21Z.
-ASK_S (60 s, a GUESS) bounds how often the open repairs are read: a repair waits its 30 minutes anyway. The freeze's clock is the
+FROZEN_S (`LANE_TIER_FROZEN_S`, 30 minutes) and UNHELD_S (`LANE_REPAIR_UNHELD_S`, 15) are GUESS knobs, the first three times the measured
+95th percentile of a snapshot's run; the 2026-12-07 freeze would have been said at 14:21Z.
+ASK_S (60 s, a GUESS) bounds how often the open repairs are read: a repair waits its UNHELD_S anyway. The freeze's clock is the
 later of the tier's last snapshot and the oldest waiting change's commit time (the heartbeat's 468 T145 reading: a wake early, never
-one missed), said once a ceiling; an unheld repair is said once, the lane runner's own repairs left to the runner's own wake.
+one missed), said once a ceiling; an unheld repair is said once a stall, the lane runner's own repairs left to the runner's own wake.
+
+501 T71 (2026-12-23): a repair whose tree is held with no builder in it is said too, the clock runs from the last sign of a builder on the
+repair, and UNHELD_S went from 30 to 15 minutes. Of the 193 repairs filed since 2026-12-14, the first brief or the end came a median 1.3
+minutes after the filing; 21 waited 15 minutes or more, 9 waited 30 (`repairs.jsonl` against `builder-pool.log`). Asked for by
+`docs/records/measurements/2026-12-22/501-t58-repair-minutes/results.md`, whose seven repairs stood 1,073 minutes with no builder.

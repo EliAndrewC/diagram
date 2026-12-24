@@ -479,7 +479,8 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
         .unwrap();
     assert!(fx.log().contains("--skip ledger-owed --skip closing\n"));
     // the rows left to the push are rows of its table, and only the gate's own stamp and the ledger's
-    let listed = l7r_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true).stdout;
+    let listed =
+        l7r_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, |_| None).stdout;
     let skipped: Vec<&str> = super::AFTER_GATE
         .iter()
         .chain(&super::OWN_FORM)

@@ -1,6 +1,6 @@
 // A run's words read: the commands, and each flag with the command it belongs to.
 
-use super::{changed, dependents, kept, lint, only, reaching};
+use super::{changed, kept, lint, only, reaching};
 
 pub(super) const COMMANDS: [&str; 10] = [
     "lint",
@@ -12,7 +12,7 @@ pub(super) const COMMANDS: [&str; 10] = [
     "cover",
     "dead",
     "uncovered",
-    // the crates built on the named ones, compiled (`dependents.rs`)
+    // a builder's own crates none of whose tests reaches the change, compiled (`reaching.rs`)
     "check",
 ];
 
@@ -45,9 +45,6 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             changed::FLAG if cmd == "test" || cmd == "lint" => {
                 (!rest.next()?.trim().is_empty()).then_some(())?;
             }
-            // the crates built on the named ones in their place (`dependents.rs`): a `check` run's, and a `test` run's of their tests
-            // reaching the change
-            dependents::FLAG if cmd == "check" || cmd == "test" => {}
             // a `test` run of the named crates' tests that reach their change (`reaching.rs`), and a `test` run whose crates a
             // coverage run follows (`kept/part.rs`)
             reaching::FLAG | kept::part::FLAG if cmd == "test" => {}
@@ -68,7 +65,7 @@ pub(super) fn fix_for(cmd: &str) -> &'static str {
         "dead" => "delete the pub fn it names, or call it",
         "hamlet" => "fix the stage or the spec the driver names above",
         "test-no-counters" => "fix the test whose result hangs on the counters",
-        "check" => "a crate you changed, or one built on it, no longer compiles: fix the line the compiler names, in this task (477 T281)",
+        "check" => "a crate you changed no longer compiles: fix the line the compiler names, in this task (477 T281)",
         _ => "fix the test the counting build fails: a count's assertion, or a result the counters change",
     }
 }

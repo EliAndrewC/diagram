@@ -1,0 +1,168 @@
+since 2026-12-20 00:00 at 0c81341e4f: 541 commits to rust/, 411 that change code; 81 crates
+today, every commit: 541 commits, crates stale quartiles [5.0, 18.0, 60.0], mean 31.2, total 16854; 188.77 M lines; 73.3 h modeled
+today, every commit, code alone: 411 commits, crates stale quartiles [5.0, 19.0, 63.0], mean 32.1, total 13188; 148.44 M lines; 58.3 h modeled
+today, l7r_base: 44 commits, crates stale quartiles [78.0, 78.0, 78.0], mean 78.1, total 3437; 39.06 M lines; 16.2 h modeled
+today, l7r_base, code alone: 38 commits, crates stale quartiles [78.0, 78.0, 78.0], mean 78.1, total 2968; 33.71 M lines; 14.0 h modeled
+today, l7r_lane: 63 commits, crates stale quartiles [63.0, 63.0, 74.0], mean 66.7, total 4204; 49.29 M lines; 21.1 h modeled
+today, l7r_lane, code alone: 55 commits, crates stale quartiles [63.0, 63.0, 74.0], mean 66.7, total 3669; 42.99 M lines; 18.4 h modeled
+today, l7r_queue: 58 commits, crates stale quartiles [47.0, 63.0, 78.0], mean 63.0, total 3652; 42.30 M lines; 17.7 h modeled
+today, l7r_queue, code alone: 55 commits, crates stale quartiles [47.0, 63.0, 78.0], mean 62.4, total 3433; 39.77 M lines; 16.6 h modeled
+
+== bound: base, every module a crate
+   arena 0.3k, 80 above; pyjson 0.4k, 82 above; signal 0.1k, 78 above; plan_text 0.3k, 76 above; layout 0.7k, 82 above; pids 0.2k, 23 above; untracked 0.3k, 68 above; html_text 0.2k, 77 above; spelled 0.3k, 76 above; log 0.5k, 79 above; sha1 0.1k, 76 above; mem_limit 0.3k, 19 above; shape 0.7k, 79 above; tool 1.1k, 77 above; listed 0.2k, 75 above; tempdir 0.8k, 82 above; url_host 0.3k, 77 above; session 1.0k, 79 above; change_kind 0.3k, 76 above; escape 0.3k, 73 above; usage 0.1k, 74 above; guard_files 0.1k, 24 above; transcript 0.8k, 80 above; iso 0.5k, 76 above; regex 0.2k, 90 above; kept_file 0.5k, 81 above; held 0.1k, 36 above; once 0.2k, 26 above; memuse 0.4k, 15 above; env 0.2k, 85 above; wait 1.3k, 74 above; harness 0.1k, 74 above; tooling_home 0.1k, 76 above; poll 0.1k, 0 above; state 0.1k, 67 above; settings 0.1k, 73 above; difflib 0.2k, 2 above; make 0.5k, 74 above; py_text 0.5k, 85 above; names 0.1k, 83 above; spawn 0.3k, 79 above; sha256 0.3k, 78 above; soft_cap 0.2k, 63 above; cited_url 0.1k, 52 above; builder_pool 0.8k, 82 above; blocked 0.3k, 76 above; suite_tools 0.8k, 0 above; l7r_base 1.7k, 0 above
+   every commit: crates stale median 18 (was 18), mean 30.9 (was 31.2); saved 114 crate builds, 3.80 M lines (2.0%), 1.53 h modeled; 44 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 31.8 (was 32.1); saved 121 crate builds, 3.35 M lines (2.3%), 1.31 h modeled; 38 commits lighter
+   l7r_base: crates stale median 79 (was 78), mean 75.5 (was 78.1); saved 114 crate builds, 3.80 M lines (9.7%), 1.53 h modeled; 44 commits lighter
+   l7r_base, code alone: crates stale median 80 (was 78), mean 74.9 (was 78.1); saved 121 crate builds, 3.35 M lines (9.9%), 1.31 h modeled; 38 commits lighter
+   CYCLE log <-> session
+   CYCLE builder_pool <-> layout
+     log -> session: 1: log.rs: session::Session
+     session -> log: 1: session.rs: log::surrogate_escaped
+     builder_pool -> layout: 1: builder_pool.rs: layout::common_dir
+     layout -> builder_pool: 2: layout.rs: builder_pool::Tree::coordinator | layout.rs: builder_pool::read_all
+
+== bound: lane, every module a crate
+   lane_hold 0.4k, 55 above; handover 0.2k, 14 above; lane_log 3.6k, 61 above; tiers 1.7k, 68 above; wait_for 0.8k, 9 above; owed_due 0.2k, 7 above; repair_type 0.6k, 62 above; map_work 0.1k, 20 above; context 0.4k, 58 above; validation 0.1k, 62 above; builder_auto 0.2k, 47 above; task_refs 0.5k, 64 above; fix_task 0.2k, 51 above; deliberate 0.2k, 6 above; switches 0.2k, 69 above; respawn 0.2k, 11 above; clone_refused 0.2k, 47 above; builder_brief 0.7k, 69 above; lane_wake 4.5k, 55 above; behind 0.1k, 14 above; coordinator 0.2k, 22 above; pool_hold 2.6k, 60 above; l7r_lane 0.0k, 0 above
+   every commit: crates stale median 18 (was 18), mean 32.8 (was 31.2); saved -900 crate builds, 5.11 M lines (2.7%), 1.83 h modeled; 121 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 33.9 (was 32.1); saved -739 crate builds, 4.64 M lines (3.1%), 1.66 h modeled; 101 commits lighter
+   l7r_lane: crates stale median 65 (was 63), mean 69.4 (was 66.7); saved -170 crate builds, 4.74 M lines (9.6%), 1.86 h modeled; 63 commits lighter
+   l7r_lane, code alone: crates stale median 65 (was 63), mean 69.2 (was 66.7); saved -135 crate builds, 4.38 M lines (10.2%), 1.72 h modeled; 55 commits lighter
+   CYCLE lane_hold <-> lane_wake
+     lane_wake -> lane_hold: 1: lane_wake/heartbeat.rs: lane_hold::standing_in
+     lane_hold -> lane_wake: 2: lane_hold.rs: lane_wake::Reading | lane_hold.rs: lane_wake::Reading::new
+
+== bound: queue, every module a crate
+   handout 0.5k, 62 above; sched_pass 0.3k, 63 above; sched_escape 0.1k, 63 above; builder_queue 3.9k, 62 above; builder_queue/memo 0.1k, 63 above; builder_queue/idle 0.4k, 62 above; builder_queue/unqueued 0.2k, 62 above; builder_queue/staging_start 0.6k, 62 above; builder_queue/gm 0.2k, 62 above; builder_queue/policy 11.1k, 62 above; builder_queue/lane 0.1k, 62 above; builder_queue/elsewhere 0.1k, 62 above; builder_queue/flags 0.1k, 62 above; builder_queue/lined 0.1k, 62 above; builder_queue/readings 1.2k, 62 above; builder_queue/light 0.3k, 62 above; builder_queue/facts 1.2k, 62 above; builder_queue/perf 0.0k, 63 above; builder_queue/branches 0.0k, 63 above; builder_queue/task_index 0.3k, 62 above; builder_queue/repairs 5.0k, 62 above; builder_queue/remember 0.4k, 62 above; handout/idle 1.6k, 63 above; l7r_queue 0.0k, 0 above
+   every commit: crates stale median 18 (was 18), mean 36.5 (was 31.2); saved -2896 crate builds, 0.12 M lines (0.1%), -0.73 h modeled; 155 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 38.0 (was 32.1); saved -2448 crate builds, 0.11 M lines (0.1%), -0.62 h modeled; 131 commits lighter
+   l7r_queue: crates stale median 81 (was 63), mean 81.4 (was 63.0); saved -1067 crate builds, 0.06 M lines (0.1%), -0.26 h modeled; 57 commits lighter
+   l7r_queue, code alone: crates stale median 81 (was 63), mean 80.7 (was 62.4); saved -1007 crate builds, 0.06 M lines (0.2%), -0.25 h modeled; 54 commits lighter
+   136 pairs of modules in cycles: not buildable
+
+== bound: all three
+   lane_hold 0.4k, 72 above; handover 0.2k, 14 above; lane_log 3.6k, 78 above; tiers 1.7k, 86 above; wait_for 0.8k, 9 above; owed_due 0.2k, 7 above; repair_type 0.6k, 79 above; map_work 0.1k, 20 above; context 0.4k, 75 above; validation 0.1k, 79 above; builder_auto 0.2k, 63 above; task_refs 0.5k, 81 above; fix_task 0.2k, 67 above; deliberate 0.2k, 6 above; switches 0.2k, 87 above; respawn 0.2k, 11 above; clone_refused 0.2k, 63 above; builder_brief 0.7k, 86 above; lane_wake 4.5k, 72 above; behind 0.1k, 14 above; coordinator 0.2k, 22 above; pool_hold 2.6k, 77 above; arena 0.3k, 110 above; pyjson 0.4k, 112 above; signal 0.1k, 106 above; plan_text 0.3k, 103 above; layout 0.7k, 115 above; pids 0.2k, 23 above; untracked 0.3k, 58 above; html_text 0.2k, 104 above; spelled 0.3k, 93 above; log 0.5k, 109 above; sha1 0.1k, 103 above; mem_limit 0.3k, 19 above; shape 0.7k, 97 above; tool 1.1k, 105 above; listed 0.2k, 92 above; tempdir 0.8k, 112 above; url_host 0.3k, 104 above; session 1.0k, 109 above; change_kind 0.3k, 103 above; escape 0.3k, 90 above; usage 0.1k, 90 above; guard_files 0.1k, 24 above; transcript 0.8k, 110 above; iso 0.5k, 106 above; regex 0.2k, 121 above; kept_file 0.5k, 111 above; held 0.1k, 36 above; once 0.2k, 26 above; memuse 0.4k, 15 above; env 0.2k, 118 above; wait 1.3k, 90 above; harness 0.1k, 90 above; tooling_home 0.1k, 103 above; poll 0.1k, 0 above; state 0.1k, 82 above; settings 0.1k, 100 above; difflib 0.2k, 2 above; make 0.5k, 91 above; py_text 0.5k, 116 above; names 0.1k, 121 above; spawn 0.3k, 109 above; sha256 0.3k, 95 above; soft_cap 0.2k, 83 above; cited_url 0.1k, 52 above; builder_pool 0.8k, 115 above; blocked 0.3k, 103 above; suite_tools 0.8k, 0 above; handout 0.5k, 62 above; sched_pass 0.3k, 63 above; sched_escape 0.1k, 63 above; builder_queue 3.9k, 62 above; builder_queue/memo 0.1k, 63 above; builder_queue/idle 0.4k, 62 above; builder_queue/unqueued 0.2k, 62 above; builder_queue/staging_start 0.6k, 62 above; builder_queue/gm 0.2k, 62 above; builder_queue/policy 11.1k, 62 above; builder_queue/lane 0.1k, 62 above; builder_queue/elsewhere 0.1k, 62 above; builder_queue/flags 0.1k, 62 above; builder_queue/lined 0.1k, 62 above; builder_queue/readings 1.2k, 62 above; builder_queue/light 0.3k, 62 above; builder_queue/facts 1.2k, 62 above; builder_queue/perf 0.0k, 63 above; builder_queue/branches 0.0k, 63 above; builder_queue/task_index 0.3k, 62 above; builder_queue/repairs 5.0k, 62 above; builder_queue/remember 0.4k, 62 above; handout/idle 1.6k, 63 above; l7r_base 1.7k, 0 above; l7r_lane 0.0k, 0 above; l7r_queue 0.0k, 0 above
+   every commit: crates stale median 18 (was 18), mean 36.5 (was 31.2); saved -2910 crate builds, 9.43 M lines (5.0%), 2.97 h modeled; 157 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 37.9 (was 32.1); saved -2395 crate builds, 8.40 M lines (5.7%), 2.65 h modeled; 133 commits lighter
+   139 pairs of modules in cycles: not buildable
+
+== base: its rarely named leaves out
+   b_leaves 2.3k, 48 above; l7r_base 16.3k, 78 above
+   every commit: crates stale median 18 (was 18), mean 31.0 (was 31.2); saved 68 crate builds, 1.18 M lines (0.6%), 0.38 h modeled; 7 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 31.9 (was 32.1); saved 59 crate builds, 1.05 M lines (0.7%), 0.34 h modeled; 6 commits lighter
+   l7r_base: crates stale median 79 (was 78), mean 76.6 (was 78.1); saved 68 crate builds, 1.18 M lines (3.0%), 0.38 h modeled; 7 commits lighter
+   l7r_base, code alone: crates stale median 79 (was 78), mean 76.6 (was 78.1); saved 59 crate builds, 1.05 M lines (3.1%), 0.34 h modeled; 6 commits lighter
+
+== base: guard_files alone out
+   b_guard_files 0.1k, 24 above; l7r_base 18.5k, 78 above
+   every commit: crates stale median 18 (was 18), mean 31.2 (was 31.2); saved -3 crate builds, 0.44 M lines (0.2%), 0.19 h modeled; 4 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.1 (was 32.1); saved 3 crate builds, 0.44 M lines (0.3%), 0.19 h modeled; 4 commits lighter
+   l7r_base: crates stale median 79 (was 78), mean 78.2 (was 78.1); saved -3 crate builds, 0.44 M lines (1.1%), 0.19 h modeled; 4 commits lighter
+   l7r_base, code alone: crates stale median 79 (was 78), mean 78.0 (was 78.1); saved 3 crate builds, 0.44 M lines (1.3%), 0.19 h modeled; 4 commits lighter
+
+== base: the pool's registry and the running of tools out
+   b_tool 1.3k, 76 above; b_pool 0.8k, 79 above; l7r_base 16.6k, 79 above
+   every commit: crates stale median 18 (was 18), mean 31.3 (was 31.2); saved -67 crate builds, 0.19 M lines (0.1%), 0.04 h modeled; 8 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.2 (was 32.1); saved -58 crate builds, 0.16 M lines (0.1%), 0.03 h modeled; 7 commits lighter
+   l7r_base: crates stale median 80 (was 78), mean 79.6 (was 78.1); saved -67 crate builds, 0.19 M lines (0.5%), 0.04 h modeled; 8 commits lighter
+   l7r_base, code alone: crates stale median 80 (was 78), mean 79.6 (was 78.1); saved -58 crate builds, 0.16 M lines (0.5%), 0.03 h modeled; 7 commits lighter
+   CYCLE b_pool <-> l7r_base
+     l7r_base -> b_pool: 2: layout.rs: builder_pool::Tree::coordinator | layout.rs: builder_pool::read_all
+     b_pool -> l7r_base: 3: builder_pool.rs: layout::common_dir | builder_pool.rs: names::branch_of | builder_pool.rs: names::own
+
+== lane: the leaves out
+   l_leaves 2.0k, 33 above; l7r_lane 15.8k, 63 above
+   every commit: crates stale median 18 (was 18), mean 31.2 (was 31.2); saved -43 crate builds, 1.00 M lines (0.5%), 0.39 h modeled; 5 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.1 (was 32.1); saved -23 crate builds, 1.00 M lines (0.7%), 0.40 h modeled; 5 commits lighter
+   l7r_lane: crates stale median 64 (was 63), mean 66.5 (was 66.7); saved 15 crate builds, 1.00 M lines (2.0%), 0.41 h modeled; 5 commits lighter
+   l7r_lane, code alone: crates stale median 64 (was 63), mean 66.3 (was 66.7); saved 23 crate builds, 1.00 M lines (2.3%), 0.41 h modeled; 5 commits lighter
+
+== lane: coordinator and behind out
+   l_coord 0.3k, 22 above; l7r_lane 17.5k, 62 above
+   every commit: crates stale median 18 (was 18), mean 31.1 (was 31.2); saved 20 crate builds, 1.28 M lines (0.7%), 0.56 h modeled; 46 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.0 (was 32.1); saved 34 crate builds, 1.28 M lines (0.9%), 0.57 h modeled; 40 commits lighter
+   l7r_lane: crates stale median 63 (was 63), mean 65.5 (was 66.7); saved 78 crate builds, 1.28 M lines (2.6%), 0.58 h modeled; 46 commits lighter
+   l7r_lane, code alone: crates stale median 63 (was 63), mean 65.3 (was 66.7); saved 80 crate builds, 1.28 M lines (3.0%), 0.58 h modeled; 40 commits lighter
+
+== lane: the wake out
+   l_wake 5.1k, 53 above; l7r_lane 12.8k, 63 above
+   every commit: crates stale median 18 (was 18), mean 31.2 (was 31.2); saved -40 crate builds, 1.06 M lines (0.6%), 0.38 h modeled; 9 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.2 (was 32.1); saved -40 crate builds, 0.80 M lines (0.5%), 0.28 h modeled; 7 commits lighter
+   l7r_lane: crates stale median 64 (was 63), mean 66.4 (was 66.7); saved 18 crate builds, 1.06 M lines (2.1%), 0.39 h modeled; 9 commits lighter
+   l7r_lane, code alone: crates stale median 64 (was 63), mean 66.6 (was 66.7); saved 6 crate builds, 0.80 M lines (1.9%), 0.29 h modeled; 7 commits lighter
+
+== lane: the leaves and the wake out
+   l_wake 5.1k, 53 above; l_leaves 1.8k, 33 above; l7r_lane 10.9k, 64 above
+   every commit: crates stale median 18 (was 18), mean 31.3 (was 31.2); saved -71 crate builds, 2.05 M lines (1.1%), 0.77 h modeled; 13 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.2 (was 32.1); saved -53 crate builds, 1.79 M lines (1.2%), 0.68 h modeled; 11 commits lighter
+   l7r_lane: crates stale median 65 (was 63), mean 66.0 (was 66.7); saved 45 crate builds, 2.05 M lines (4.2%), 0.80 h modeled; 13 commits lighter
+   l7r_lane, code alone: crates stale median 65 (was 63), mean 66.0 (was 66.7); saved 39 crate builds, 1.79 M lines (4.2%), 0.71 h modeled; 11 commits lighter
+
+== lane: the log and wake above tiers, brief, refs
+   l_log 9.7k, 56 above; l7r_lane 8.2k, 63 above
+   every commit: crates stale median 18 (was 18), mean 31.1 (was 31.2); saved 8 crate builds, 1.57 M lines (0.8%), 0.66 h modeled; 20 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.1 (was 32.1); saved 14 crate builds, 1.40 M lines (0.9%), 0.59 h modeled; 18 commits lighter
+   l7r_lane: crates stale median 64 (was 63), mean 65.7 (was 66.7); saved 66 crate builds, 1.57 M lines (3.2%), 0.67 h modeled; 20 commits lighter
+   l7r_lane, code alone: crates stale median 64 (was 63), mean 65.6 (was 66.7); saved 60 crate builds, 1.40 M lines (3.3%), 0.60 h modeled; 18 commits lighter
+
+== lane: what the event log names below the rest
+   l_rest 16.2k, 58 above; l7r_lane 1.7k, 63 above
+   every commit: crates stale median 18 (was 18), mean 31.1 (was 31.2); saved 46 crate builds, 2.01 M lines (1.1%), 0.56 h modeled; 42 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.0 (was 32.1); saved 50 crate builds, 1.86 M lines (1.3%), 0.52 h modeled; 37 commits lighter
+   l7r_lane: crates stale median 61 (was 63), mean 65.2 (was 66.7); saved 96 crate builds, 2.00 M lines (4.1%), 0.57 h modeled; 34 commits lighter
+   l7r_lane, code alone: crates stale median 59 (was 63), mean 65.1 (was 66.7); saved 90 crate builds, 1.85 M lines (4.3%), 0.53 h modeled; 31 commits lighter
+
+== lane: the knobs' list a settings file
+
+   every commit: crates stale median 18 (was 18), mean 30.5 (was 31.2); saved 365 crate builds, 4.38 M lines (2.3%), 1.94 h modeled; 7 commits lighter
+   every commit, code alone: crates stale median 18 (was 19), mean 31.2 (was 32.1); saved 365 crate builds, 4.38 M lines (3.0%), 1.94 h modeled; 7 commits lighter
+
+== lane: the knobs' list in a crate above
+   l7r_lane 17.8k, 62 above
+   every commit: crates stale median 18 (was 18), mean 30.7 (was 31.2); saved 222 crate builds, 3.07 M lines (1.6%), 1.54 h modeled; 7 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 31.5 (was 32.1); saved 222 crate builds, 3.07 M lines (2.1%), 1.54 h modeled; 7 commits lighter
+
+== queue: the repairs' words read from the lane
+   l7r_queue 27.9k, 45 above
+   every commit: crates stale median 18 (was 18), mean 31.1 (was 31.2); saved 19 crate builds, 0.68 M lines (0.4%), 0.19 h modeled; 19 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 32.0 (was 32.1); saved 19 crate builds, 0.68 M lines (0.5%), 0.19 h modeled; 19 commits lighter
+   l7r_queue: crates stale median 63 (was 63), mean 62.6 (was 63.0); saved 19 crate builds, 0.68 M lines (1.6%), 0.19 h modeled; 19 commits lighter
+   l7r_queue, code alone: crates stale median 63 (was 63), mean 62.1 (was 62.4); saved 19 crate builds, 0.68 M lines (1.7%), 0.19 h modeled; 19 commits lighter
+
+== queue: those, and a task's class and the builder count moved below
+   l7r_queue 27.9k, 43 above
+   every commit: crates stale median 18 (was 18), mean 31.0 (was 31.2); saved 59 crate builds, 1.80 M lines (1.0%), 0.50 h modeled; 20 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 31.9 (was 32.1); saved 59 crate builds, 1.80 M lines (1.2%), 0.50 h modeled; 20 commits lighter
+   l7r_queue: crates stale median 63 (was 63), mean 61.9 (was 63.0); saved 59 crate builds, 1.80 M lines (4.2%), 0.50 h modeled; 20 commits lighter
+   l7r_queue, code alone: crates stale median 63 (was 63), mean 61.3 (was 62.4); saved 59 crate builds, 1.80 M lines (4.5%), 0.50 h modeled; 20 commits lighter
+
+== queue: those, and the queue line's reading moved below
+   l7r_queue 27.9k, 27 above
+   every commit: crates stale median 18 (was 18), mean 30.4 (was 31.2); saved 388 crate builds, 4.99 M lines (2.6%), 1.46 h modeled; 21 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 31.1 (was 32.1); saved 388 crate builds, 4.99 M lines (3.4%), 1.46 h modeled; 21 commits lighter
+   l7r_queue: crates stale median 63 (was 63), mean 56.3 (was 63.0); saved 388 crate builds, 4.99 M lines (11.8%), 1.46 h modeled; 21 commits lighter
+   l7r_queue, code alone: crates stale median 63 (was 63), mean 55.4 (was 62.4); saved 388 crate builds, 4.99 M lines (12.6%), 1.46 h modeled; 21 commits lighter
+
+== paths: coordinator, behind and base's guard_files in one crate
+   paths 0.4k, 27 above; l7r_lane 17.5k, 62 above; l7r_base 18.5k, 78 above
+   every commit: crates stale median 18 (was 18), mean 31.1 (was 31.2); saved 47 crate builds, 1.59 M lines (0.8%), 0.64 h modeled; 49 commits lighter
+   every commit, code alone: crates stale median 19 (was 19), mean 31.9 (was 32.1); saved 61 crate builds, 1.59 M lines (1.1%), 0.65 h modeled; 43 commits lighter
+
+== both: the queue's three and the knobs a settings file
+   l7r_queue 27.9k, 27 above
+   every commit: crates stale median 18 (was 18), mean 29.8 (was 31.2); saved 753 crate builds, 9.38 M lines (5.0%), 3.40 h modeled; 28 commits lighter
+   every commit, code alone: crates stale median 18 (was 19), mean 30.3 (was 32.1); saved 753 crate builds, 9.38 M lines (6.3%), 3.40 h modeled; 28 commits lighter
+
+== all: those, and the paths crate
+   paths 0.4k, 27 above; l7r_queue 27.9k, 27 above; l7r_lane 17.5k, 62 above; l7r_base 18.5k, 78 above
+   every commit: crates stale median 18 (was 18), mean 29.6 (was 31.2); saved 816 crate builds, 11.20 M lines (5.9%), 4.11 h modeled; 70 commits lighter
+   every commit, code alone: crates stale median 18 (was 19), mean 30.1 (was 32.1); saved 830 crate builds, 11.20 M lines (7.5%), 4.12 h modeled; 64 commits lighter
+
+== all, and the wake out
+   l_wake 5.1k, 53 above; paths 0.4k, 27 above; l7r_queue 27.9k, 27 above; l7r_lane 12.4k, 63 above; l7r_base 18.5k, 79 above
+   every commit: crates stale median 18 (was 18), mean 29.7 (was 31.2); saved 789 crate builds, 12.28 M lines (6.5%), 4.50 h modeled; 70 commits lighter
+   every commit, code alone: crates stale median 18 (was 19), mean 30.1 (was 32.1); saved 803 crate builds, 12.02 M lines (8.1%), 4.41 h modeled; 64 commits lighter
+
+== all, and what the event log names below
+   l_rest 15.9k, 58 above; paths 0.4k, 27 above; l7r_queue 27.9k, 27 above; l7r_lane 1.7k, 63 above; l7r_base 18.5k, 79 above
+   every commit: crates stale median 18 (was 18), mean 29.6 (was 31.2); saved 827 crate builds, 12.63 M lines (6.7%), 4.51 h modeled; 78 commits lighter
+   every commit, code alone: crates stale median 18 (was 19), mean 30.0 (was 32.1); saved 845 crate builds, 12.47 M lines (8.4%), 4.47 h modeled; 70 commits lighter

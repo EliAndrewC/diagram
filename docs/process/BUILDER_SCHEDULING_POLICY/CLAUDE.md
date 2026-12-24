@@ -13,6 +13,11 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `departure_refused`: `make builder-brief` refuses work below the pick, `make task-start` below the class pick, each naming
   the pick's command, a light tree's work held to the first light work of the ranking and Rust work to the first Rust work; a start of the task its own pool tree is held for passes. Each refusal names `make prioritize`, the one way to put a task first.
 - `pass_kept`: nothing records a pass now; one already kept passes its pick over to its end.
+- `first_at_every_wait`: the first 8 names of `make prioritize`'s list go first past the ranking too: the tree starts at `staging`'s tip,
+  waiting for no promotion of its filing, and its long builds take the next compiler place, behind critical and short ones; a hand-in
+  that ticks a task takes it off the list.
+- `priority_asked`: `make task-add` refuses a filing that does not say whether the GM's words call it a priority: `PRIORITY=first` heads
+  the list, `last: <reason>` ends it, `no` gives no place and is refused where the title quotes him saying so.
 - `follow_by_kind`: under `make pool-run FOLLOW=1` a task's kind sets its follow depth and cap, `run-follow-depth` and
   `run-follow-cap` with no kind, its own `:<n>` over either.
 

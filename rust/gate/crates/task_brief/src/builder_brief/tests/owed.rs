@@ -106,7 +106,7 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     assert!(task, "{unfiled}");
     let r = ask("T01,9002:T07");
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let held = r.stdout.contains("Tree (held for T01,9002:T07)");
+    let held = r.stdout.contains("Tree (held for r1)");
     assert!(held, "{}", r.stdout);
     drop(dir);
 }

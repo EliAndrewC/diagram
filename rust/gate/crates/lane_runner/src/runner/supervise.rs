@@ -186,11 +186,16 @@ pub fn lane_work(common: &Path) -> Option<String> {
     (ahead > 0).then(|| format!("develop {ahead} commit(s) ahead of origin/main"))
 }
 
-// What waits for the correctness tier's runner: changes on `staging` not promoted to `develop`.
+// What waits for the correctness tier's runner: changes on `staging` not promoted to `develop`, else the pool's builders where this
+// runner starts them, since every free tree waits on it while it is dead.
 #[must_use]
 pub fn check_work(common: &Path) -> Option<String> {
-    let (_, changes) = crate::waiting::ahead(common)?;
-    (!changes.is_empty()).then(|| format!("{} change(s) on staging not promoted", changes.len()))
+    let changes = crate::waiting::ahead(common).map_or(0, |(_, c)| c.len());
+    if changes > 0 {
+        return Some(format!("{changes} change(s) on staging not promoted"));
+    }
+    let starts = l7r_lane::lane_wake::promotion_dispatches(common);
+    starts.then(|| "the pool's builders are its to start".to_owned())
 }
 
 // What one supervisor reads and calls, handed in so that a test drives it with a child and a clock of its own.

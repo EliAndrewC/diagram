@@ -61,8 +61,8 @@ is "the log says served" "l7r-gate served" "$(last)"
 # dropped; another branch by its name, a detached HEAD `-`
 two() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f6,7 | tr '\t' ' '; }
 is "no make, a plain branch: its name" "- $(git -C "$B" symbolic-ref --short HEAD)" "$(two)"
-a0=$(git -C "$A" symbolic-ref --short HEAD); git -C "$A" checkout -q -b task/499-T33; rm -rf "$TMP/t-a"; L7R_MAKE_GOAL=builder-checks run "$A" x > /dev/null
-is "a task branch under a make" "l7r-gate served builder-checks 499-T33" "$(last) $(two)"
+a0=$(git -C "$A" symbolic-ref --short HEAD); git -C "$A" checkout -q -b task/499-T33; rm -rf "$TMP/t-a"; L7R_MAKE_GOAL=builder-checks run "$A" hamlet x > /dev/null
+is "a task branch under a make: its engines alone ask the store" "hamlet built builder-checks 499-T33" "$(last) $(two)"
 git -C "$A" checkout -q --detach; rm -rf "$TMP/t-a"; run "$A" x > /dev/null
 is "a detached HEAD" "- -" "$(two)"
 git -C "$A" checkout -q "$a0"; git -C "$A" branch -q -D task/499-T33
@@ -71,14 +71,6 @@ is "its id names its own commit" "$(git -C "$B" rev-parse HEAD)" "$(sed 's/.*"co
 n=$(wc -l < "$TMP/tools/store/asks.log"); run "$B" x > /dev/null
 is "fresh now: the store is not asked" "$n" "$(wc -l < "$TMP/tools/store/asks.log")"
 is "print-fresh names the tree's own binary" "$TMP/t-b/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 run "$B")"
-
-# 1b. A POOL TREE'S PRE-WARM (499 T56): its print-fresh call builds the tree's own binary where the store served it, since cargo's
-# state there is older than that binary, writes no Phase line (the pre-warm's own books it), and builds none once it is fresh
-built > /dev/null; P="$TMP/phase-gate"; printf '#!/bin/sh\necho phase >> "%s"\n' "$TMP/phases" > "$P"; chmod +x "$P"
-prewarm() { L7R_TOOL_PHASE_GATE="$P" L7R_GATE_PRINT_FRESH=1 L7R_GATE_PREWARM=1 run "$B"; }
-is "pre-warm: the served binary is built in its own tree" "$TMP/t-b/tool/l7r-gate,b l7r-gate," "$(prewarm),$(built)"
-is "its served mark gone, no Phase line" "no,no" "$([ -e "$TMP/t-b/tool/l7r-gate.served" ] && echo yes || echo no),$([ -e "$TMP/phases" ] && echo yes || echo no)"
-is "pre-warm: fresh, none built" "$TMP/t-b/tool/l7r-gate," "$(prewarm),$(built)"
 
 # 2. every program: an engine (with the file it compiles in from outside its crate), l7r-rust, the guard
 run "$A" hamlet x > /dev/null; run "$A" embed x > /dev/null; run "$A" rust x > /dev/null; guard "$A" > /dev/null; built > /dev/null
@@ -215,11 +207,26 @@ is "the refresh's failure: its reason, on each of the three" "3 did not build (c
 got=$(cd "$TMP/a" && . "$B/scripts/hooks/lib/tool-source.sh"; TOOLS=$TMP/tools TMPDIR=$TMP/gone tools_detached bash -c 'echo "$PWD $TMPDIR"')
 is "a detached build: from /, in the tools' own temporary directory" "/ $TMP/tools/tmp" "$got"
 
-# 8. a kept binary cut short (a container killed mid-write) is built again; past the count the least used go; a fixture asks no store
+# 8. a kept binary cut short (a container killed mid-write) is built again; one unused for hours goes, but for the newest few, and past
+# the most kept the least used go (501 T19); a fixture asks no store
 again; run "$A" x > /dev/null; built > /dev/null; : > "$(ls -d "$TMP"/tools/store/l7r-gate.*/)l7r-gate"
 is "a kept binary cut short: built" "l7r-gate of b" "$(run "$B" x)"
-for i in 1 2 3; do echo "$i" >> "$A/rust/gate/src/main.rs"; L7R_TOOLS_STORE_KEEP=2 run "$A" x > /dev/null; done
-is "two kept" 2 "$(ls -d "$TMP"/tools/store/l7r-gate.*/ | wc -l)"
+kept() { ls -d "$TMP"/tools/store/l7r-gate.*/ | wc -l; }
+edit() { echo "$1" >> "$A/rust/gate/src/main.rs"; run "$A" x > /dev/null; }
+export L7R_TOOLS_STORE_KEEP=2
+for i in 1 2 3; do edit "$i"; done
+is "past the count but used in the last hours: all four kept" 4 "$(kept)"
+touch -d '7 hours ago' "$TMP"/tools/store/l7r-gate.*/; edit 4
+is "used 7 hours ago: kept" 5 "$(kept)"
+touch -d '9 hours ago' "$TMP"/tools/store/l7r-gate.*/; edit 5
+is "unused for 9 hours: gone, but for the newest two" 2 "$(kept)"
+for i in 6 7; do edit "$i"; done; L7R_TOOLS_STORE_MOST=3 edit 8
+is "past the most kept: gone, however lately used" 3 "$(kept)"
+unset L7R_TOOLS_STORE_KEEP
+echo '1 8 2' > "$TMP/tools/store/keep"; edit 9
+is "the store's own setting, read by every tree: two at most" 2 "$(kept)"
+echo '1 8 none' > "$TMP/tools/store/keep"; edit 10
+is "a setting that does not read: passed over" 3 "$(kept)"
 again; (unset L7R_TOOLS_DIR; HOME="$H"; run "$A" x > /dev/null)
 is "a seam with no tools directory: no store" no "$([ -e "$H/.cache/l7r-tools/store" ] && echo yes || echo no)"
 

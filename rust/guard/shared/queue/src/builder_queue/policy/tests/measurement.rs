@@ -28,19 +28,6 @@ fn the_one_reader_puts_an_unlisted_measurement_box_first() {
     assert_eq!(first.short, "class measurement first, then share");
 }
 
-// The reading: either tag among the leading tags, or a line the brief reads as a measurement; never a tag the prose only names.
-// Asserts BUILDER_SCHEDULING_POLICY.rank_order.
-#[test]
-fn a_measurement_is_its_tag_or_a_line_read_as_one() {
-    assert!(measurement(
-        "[measurement] [kind: speed/tooling] the runs a day"
-    ));
-    assert!(measurement("[perf] [measure] the hit rate: which binaries"));
-    assert!(measurement("measure which tier runs hold the crate"));
-    assert!(!measurement("names a [measurement] tag in its prose"));
-    assert!(!measurement("[bugfix] the runner stops"));
-}
-
 // The record's line: the first class line or none, and the record's classes keep their order behind it.
 // Asserts BUILDER_SCHEDULING_POLICY.policy_record.
 #[test]

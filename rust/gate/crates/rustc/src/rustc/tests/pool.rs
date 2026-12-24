@@ -40,6 +40,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         lent: None,
         kept: 0,
         ninth: false,
+        first: false,
     }
 }
 
@@ -310,6 +311,7 @@ fn the_pool_comes_from_its_knobs() {
         lent: Some((2, 4)),
         kept: 2,
         ninth: true,
+        first: false,
         ..pool_at(&dir, 8, 4)
     };
     assert_eq!(Pool::of(&none, &dir, false), Some(plain));
@@ -317,6 +319,7 @@ fn the_pool_comes_from_its_knobs() {
         lent: Some((2, 4)),
         kept: 0,
         ninth: true,
+        first: false,
         ..pool_at(&dir, 8, 0)
     };
     assert_eq!(Pool::of(&none, &dir, true), Some(critical));
@@ -330,6 +333,7 @@ fn the_pool_comes_from_its_knobs() {
         lent: Some((2, 2)),
         kept: 2,
         ninth: true,
+        first: false,
         ..pool_at(&dir, 3, 2)
     };
     assert_eq!(Pool::of(&set, &dir, false), Some(last));
@@ -344,6 +348,24 @@ fn the_pool_comes_from_its_knobs() {
     assert_eq!(shares("99", true), (0, 0));
     let off = |k: &str| (k == TOKENS).then(|| "0".to_owned());
     assert_eq!(Pool::of(&off, &dir, false), None);
+    // the machine's setting is the count, every place it adds a common one, and the memory limit's scaling stands over it; the
+    // run's own variable stands over the setting, and a word that is no count is none
+    let laid = |text: &str| std::fs::write(dir.join("compiler-places"), text).unwrap();
+    for n in [9, 10, 12] {
+        laid(&format!("{n}\n"));
+        let ordinary = Pool::of(&none, &dir, false).unwrap();
+        assert_eq!((ordinary.range(), ordinary.lent), (4..n, Some((2, 4))));
+        assert_eq!(Pool::of(&none, &dir, true).unwrap().range(), 0..n);
+        assert_eq!(Pool::of(&set, &dir, false).unwrap().count, 3);
+    }
+    std::fs::write(dir.join("memory.max"), format!("{}\n", 8u64 << 30)).unwrap();
+    let limited = Pool {
+        cgroup: Some(dir.to_path_buf()),
+        ..Pool::of(&none, &dir, false).unwrap()
+    };
+    assert_eq!((limited.count, limited.range()), (12, 3..4));
+    laid("many");
+    assert_eq!(Pool::of(&none, &dir, false).unwrap().count, 8);
     // the flags a hold joined carry to a further cargo under it; none where none were set
     let env = BTreeMap::from([
         (FLAGS[0].to_owned(), "f".to_owned()),

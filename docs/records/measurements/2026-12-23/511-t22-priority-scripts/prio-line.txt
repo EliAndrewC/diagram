@@ -1,0 +1,17 @@
+08:00:11 ('T86', '502') goes on without a turn
+08:17:56 ('T86', '502') goes on without a turn
+08:18:57 ('T09', '511') goes on without a turn
+08:25:21 ('T86', '502') goes on without a turn
+09:49:46 ('T44', '502') goes on without a turn
+09:53:33 ('T44', '502') goes on without a turn
+09:57:10 ('T26', '502') goes on without a turn
+10:18:43 ('T26', '502') goes on without a turn
+10:19:59 ('T26', '502') goes on without a turn
+10:53:22 ('T44', '502') goes on without a turn
+10:56:39 ('T26', '502') goes on without a turn
+12:00:04 ('T67', '502') goes on without a turn
+12:27:27 ('T14', '511') goes on without a turn
+14:05:44 ('T26', '511') goes on without a turn
+14:06:30 ('T37', '511') goes on without a turn
+14:08:16 ('T37', '511') goes on without a turn
+16:56:10 ('T26', '516') goes on without a turn

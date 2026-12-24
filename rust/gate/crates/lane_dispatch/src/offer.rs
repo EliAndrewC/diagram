@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::{Idle, Verdict, Walk};
+use l7r_queue::builder_queue::{policy, Idle, Verdict, Walk};
 use l7r_queue::handout;
 
 // What the wait asks for this wake, handed in so a test drives it.
@@ -183,7 +183,8 @@ pub fn runner_pause(common: &Path, keyed: bool) -> Option<l7r_lane::pool_hold::P
     l7r_lane::pool_hold::paused(common).filter(|z| !(keyed && z.soft_cap.is_some()))
 }
 
-// [`free_verdict`]'s walk (`runner`, the picks it holds back; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none).
+// [`free_verdict`]'s walk (`runner`, the picks it holds back; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none). The runner counts
+// the places it is about to fill again as taken (`crate::dispatch::run::places`).
 fn free_walk(
     common: &Path,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
@@ -206,6 +207,9 @@ fn free_walk(
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let count = |read: &l7r_lane::lane_wake::Reading, builders: usize| {
+        if runner.is_some() {
+            return crate::dispatch::run::places::taken(read, &trees, builders);
+        }
         l7r_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
     let back = |p: &handout::Pick| runner.is_some_and(|r| r(p)) || (repairs_only && !p.repair);
@@ -217,7 +221,9 @@ fn free_walk(
 // The ranking walked in the coordinator's tree ([`crate::git::pool_tree`]) over the pool's `held` trees, their count by `counted`, given
 // the walk's reading and the builder count. Each pick is asked of the handout's own refusal (shared by [`pick`] and [`free_pick`]). It
 // is walked as the session's offer, the run list's picks the lane's runner takes passed over, or as that `runner` walks it. A pick the
-// runner holds back, or one built already, is refused as `Some(None)`, a handout refusal as `Some(Some(_))`.
+// runner holds back, one built already or, in the runner's walk, one that only ticks others is refused as `Some(None)`, a handout refusal
+// as `Some(Some(_))`. A light task the runner leaves (`policy::run::left_light`) is refused as the light handout refuses one, so that it
+// is never named in the ground a Rust task is briefed on: the two sets rank apart, and the brief asks no ground for the other's.
 fn walked(
     common: &Path,
     held: &[l7r_base::builder_pool::Tree],
@@ -242,13 +248,23 @@ fn walked(
     // A pick the brief refuses as built already is passed over, as `make builder-next` passes it (`offered.rs`).
     let staged = l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
     let mut specs = std::collections::BTreeMap::new();
+    let run = runner.and_then(|_| l7r_lane::pool_hold::run::dispatching(common));
+    let left = |p: &handout::Pick| {
+        let light = |r| policy::run::left_light(r, pool.lights, &p.key, &p.tasks);
+        !p.repair && run.as_ref().is_some_and(light)
+    };
+    let ticks =
+        |p: &handout::Pick| !p.repair && runner.is_some() && pool.lights.ticks(&p.key, &p.tasks);
     let refused = |p: &handout::Pick| {
+        if left(p) {
+            return Some(Some(handout::Refusal::Light { held: 0, lights }));
+        }
         let built = |specs: &mut _| {
             l7r_gate_task_brief::builder_brief::offered::built(
                 &tree, common, &p.key, &p.tasks, staged, specs,
             )
         };
-        if back(p) || (!p.repair && built(&mut specs).is_some()) {
+        if back(p) || ticks(p) || (!p.repair && built(&mut specs).is_some()) {
             return Some(None);
         }
         handout::refusal_in(&pool, p, &mut owed).map(Some)

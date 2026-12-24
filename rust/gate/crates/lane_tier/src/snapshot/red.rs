@@ -75,6 +75,9 @@
 //    rests on a green `develop`. Only a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as
 //    in step 1), and only a crate `develop` holds.
 //
+// 5. Before the builder of a repair whose red code stands on `staging` is started (a revert that could not be made, develop's own red, the
+//    hand-ins' red), its red tests are run afresh on `staging`'s tip, and the repair is answered moot where they pass (`red/tip.rs`).
+//
 // After an ejection the caller runs the snapshot again over `staging` as it now stands, without the change (`super::step`).
 
 use std::path::{Path, PathBuf};
@@ -86,6 +89,7 @@ use serde_json::{json, Value};
 
 use super::waits::{self, Repair};
 use super::{unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
+use crate::attribute::afresh::probe;
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 use crate::place::Place;
@@ -358,7 +362,8 @@ type Placed = Vec<(usize, Vec<String>)>;
 // Step 1's charge: each change the record `placed` its units on is ejected for them (`one`), with two exceptions. A change that
 // waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a hook suite's red that stands on the prefix
 // before the change too, each suite run by name (`named.rs`): that unit is spared, a `spared` line says so, and the change is
-// ejected for its other units alone. It gives whether `staging` moved, and the spared units by their change's chain index.
+// ejected for its other units alone. Before the first ejection `staging`'s tip is asked whether it mends the red already (`red/tip.rs`),
+// and then nothing is ejected or spared. It gives whether `staging` moved, and the spared units by their change's chain index.
 fn charge(
     t: &Tier,
     snap: &Snap,
@@ -385,6 +390,10 @@ fn charge(
             spared.push((i, before));
         }
         if !units.is_empty() {
+            if let Some(f) = (!moved).then(|| tip::mends(t, snap)).transpose()?.flatten() {
+                fixed::said(t, snap, &f)?;
+                return Ok((false, Vec::new()));
+            }
             moved |= one(t, snap, ctx.1, &snap.chain[i], &units, snap.d)?;
         }
     }
@@ -411,17 +420,10 @@ struct Own {
     stands: Option<stands::Stands>,
 }
 
-// The probe's target for the crate at `dir`, run fresh (`L7R_RUST_FRESH`): it asks whether `develop` is red now, on this machine,
-// and a kept green cannot answer that. A green is keyed by what the crate builds from and declares it reads, which holds nothing
-// of the host, so a test that reads the host's `/proc` may be red here while its kept green stands, and the bisection would then
-// blame the batch for develop's red.
-fn probe(dir: &str) -> String {
-    format!("rust-test CRATE={dir} L7R_RUST_FRESH=1")
-}
-
 // Step 4's probe: the red `test` units of the snapshot whose every crate is red on `develop` alone too, asked before placement
 // and bisection alike. None where there is no such unit: a unit of no crate's `test`, a crate `develop` does not hold, a probe
-// green. Each crate is probed once a snapshot, in one tree brought once.
+// green. Each crate is probed once a snapshot, in one tree brought once, and afresh ([`probe`]): it asks whether `develop` is red
+// now, on this machine, which no kept green says.
 fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
     let attempt = snap
         .attempt
@@ -527,12 +529,12 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
         "{head} - filed as develop's ONE repair {repair}: its builder fixes the cause and hands it in on staging, and the next snapshot holds it with every staging change; its output {}",
         snap.attempt.display()
     );
-    crate::dispatch::builder::tier::owe(
-        t.common,
-        t.env,
+    tip::owe(
+        t,
+        snap,
+        &own.units,
         &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
     )
-    .map(|_| ())
 }
 
 // A merge that took main found red (step 3): one `integrate` entry `why` `main` and its owed line.
@@ -714,7 +716,8 @@ pub(super) fn one(
             return Ok(false);
         }
     };
-    owe_ejected(t, snap, sha, &said, repair)?;
+    // not moved: the change stands on `staging`, its revert not made
+    owe_ejected(t, snap, sha, &said, repair, (!moved).then_some(units))?;
     Ok(moved)
 }
 
@@ -755,20 +758,25 @@ fn join(
 }
 
 // The owed line of change `sha`'s ejection, `said`. A repair it filed is named by its id, and its builder started by the runner
-// at lane-dispatch=runner.
+// at lane-dispatch=runner. `stands` holds its units where the change still stands on `staging`, its revert not made: its red tests are
+// then run on the tip first (`tip.rs`).
 fn owe_ejected(
     t: &Tier,
     snap: &Snap,
     sha: &str,
     said: &str,
     repair: Option<String>,
+    stands: Option<&[String]>,
 ) -> Result<(), String> {
     let mut fields =
         json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said});
     if let Some(r) = repair {
         fields["repair"] = json!(r);
     }
-    crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
+    match stands {
+        Some(units) => tip::owe(t, snap, units, &fields),
+        None => crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ()),
+    }
 }
 
 // A change the tripwire holds: what [`held`] says and asks of it.
@@ -832,11 +840,13 @@ mod bisect;
 mod contested;
 mod fixed;
 mod hand_ins;
+mod known;
 mod named;
 mod on_top;
 mod stands;
 mod stray;
 pub(crate) mod stuck;
+mod tip;
 mod unnamed;
 
 #[cfg(test)]

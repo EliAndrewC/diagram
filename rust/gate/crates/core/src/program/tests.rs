@@ -1,7 +1,7 @@
 use super::{answering, answering_in, is_gate, LAND, MEASURE};
 use std::path::Path;
 
-// 502 T64: a verb of another area is asked through the launcher, never of the program that has no such subcommand.
+// A verb of another area is asked through the launcher, never of the program that has no such subcommand.
 #[test]
 fn another_area_s_verb_goes_through_the_launcher() {
     let of = |exe: &str, area: &str| {

@@ -1,9 +1,7 @@
-// The lane router and the clearance tests it asks (feature 444 T30): the ground a way may not stand on filed by grid cell once
-// and asked per point (`hamletgen/clearance.py` `FabricIndex`), a link walkable where a clear run along it is long enough
-// (`ways/clearance.py` `_clear_link`, `link_survives`, `_clear_touch`, `clear_runs`, `clip_to_clear`), and the route itself -
-// Dijkstra on a lattice, string-pulled, its jogs taken out (`ways/route.py` `_route`, `lattice_search`, `_unjog`,
-// `_ease_corner`). The lattice is the index and decides nothing: every shortcut is asked of the real geometry before it is
-// taken.
+// The lane router and the clearance tests it asks: the ground a way may not stand on filed by grid cell once and asked per point,
+// a link walkable where a clear run along it is long enough, and the route itself - Dijkstra on a lattice, string-pulled, its
+// jogs taken out. The lattice only proposes: every shortcut is asked of the real geometry before it is taken, and a lattice step
+// that no shortcut replaces is asked of the outline of any crop that carries its own margin.
 //
 // Research:
 //     routing machinery - NONE
@@ -63,7 +61,7 @@ pub const ROUTE_CELL: f64 = 10.0;
 //     zigzag run - research/questions/0081-village-lanes.drawing.html: within 40 ft of path
 pub const BENDS: (f64, f64, f64) = (140.0, 50.0, 40.0);
 
-// How far a blocked corner is eased off its apex (ft), in so many steps.
+// How far off the middle of its chord a corner is set where the chord is blocked (ft), and in how many steps that is tried.
 //
 // Research:
 //     how far a corner is eased - CONVENTION: a drawing smoothing of the map's - Smith (1899) has village streets turning suddenly, (feature 417 T29 pass E2, 2026-10-25); up to 24 ft off its apex
@@ -75,8 +73,8 @@ pub const EASE: (f64, u32) = (24.0, 6);
 //     shortest arm - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass A1, 2026-10-25); under 70 ft is not drawn
 pub const SHORTEST_ARM_FT: f64 = 70.0;
 
-// A polygon a way may not stand on, carrying its own margin where it has one (the crop at a lane's half-tread, the toe and the
-// marsh at the hard gap); one with a margin of its own is a crop the lattice's steps may not cross.
+// A polygon a way may not stand on. One given a margin of its own (`gap`) is taken for crop, whose outline the lattice's steps may
+// not cross; one without is kept off at the margin the asker names.
 #[derive(Clone, Debug)]
 pub struct Ground {
     // Its ring.
@@ -611,8 +609,8 @@ pub fn crosses_the_crop(a: Pt, b: Pt, hard: &[Ground]) -> bool {
 }
 
 // A walkable route from `start` to `goal` threading the steadings: Dijkstra on a lattice over a box padded about the two,
-// then string-pulled over links the real geometry clears, then its jogs taken out; nothing where there is no way through, or
-// the box is past the lattice's budget.
+// then string-pulled over links the real geometry clears, then its jogs taken out; nothing where there is no way through, where a
+// lattice step it must keep crosses a crop's outline, or where the box is past the lattice's budget.
 #[must_use]
 pub fn route(
     start: Pt,
@@ -689,8 +687,8 @@ pub fn route(
     unjog(out, grounds, tests)
 }
 
-// The lattice's jogs taken out of a routed path where the chord clears the fabric at a lane's gap: a hairpin chorded or eased, a
-// zigzag chorded, kneed or eased.
+// The lattice's jogs taken out of a routed path where the new legs clear the fabric at a lane's gap: a hairpin cut by its chord or
+// eased (`ease_corner`); a zigzag cut by its chord, else bent once at the middle of its two corners, else eased.
 //
 // Research:
 //     no hairpin - research/questions/0081-village-lanes.drawing.html: a turn of 140 degrees chorded or eased
@@ -746,8 +744,8 @@ pub fn unjog(mut out: Vec<Pt>, grounds: &Grounds, tests: &mut Counts) -> Vec<Pt>
     out
 }
 
-// A hairpin or zigzag whose chord is blocked, walked round instead: the corner slid off its apex across the chord, both ways,
-// the nearest place whose legs clear and whose turn is no hairpin.
+// A hairpin or zigzag whose chord is blocked, walked round instead: the corner set off the middle of the chord, the apex's side
+// tried before the other at each step, at the place nearest the chord whose legs clear and whose turn is no hairpin.
 //
 // Research:
 //     a path goes round what stands - research/questions/0081-village-lanes.drawing.html: no hairpin, the apex's side

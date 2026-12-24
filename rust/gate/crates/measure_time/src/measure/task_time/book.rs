@@ -34,9 +34,6 @@ use super::super::events::{get, is, or_s, Event, Raised, IDLE_CAP_S};
 use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
 use super::program;
 
-// (feature, task), since two features can both have a task of the same number.
-pub type Key = (String, String);
-
 // The time booked to one (key, category, target).
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Cell {
@@ -874,7 +871,6 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
 }
 
 pub(super) mod capped;
-mod cats;
 mod clue;
 mod gates;
 pub mod loops;
@@ -882,7 +878,8 @@ pub use loops::Loop;
 pub mod lane;
 pub mod memheld;
 pub mod tier;
-pub use cats::*;
+pub use super::super::shared::cats::*;
+pub use super::super::shared::Key;
 mod segments;
 mod window;
 use tier::Blocks;

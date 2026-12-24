@@ -40,11 +40,13 @@ fn run(e: &Event, s: &Seams) -> Vec<Answer> {
     judge(e, &Session::from_input(&json!({})), s)
 }
 
-// A run record of `target` ending at `end` with `result`.
+// A run record of `target`, begun at `start`, made in the tree at `d`.
 fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, result: &str) {
     let month = l7r_records::records::log_dir(d, "run-log").join("2026-11");
     std::fs::create_dir_all(&month).unwrap();
-    let r = json!({"target": target, "utc": start, "seconds": seconds, "result": result});
+    let tree = std::fs::canonicalize(d).unwrap();
+    let r =
+        json!({"target": target, "utc": start, "seconds": seconds, "result": result, "tree": tree});
     std::fs::write(month.join(name), r.to_string()).unwrap();
 }
 
@@ -94,10 +96,30 @@ fn an_engine_edit_and_a_commit_reset_the_streak_and_a_test_edit_does_not() {
         run(&edit("/r/tests/l7r/test_x.py"), &s).is_empty()
             && std::fs::read_to_string(&s.streak).unwrap() == "1"
     );
-    assert!(
-        run(&edit("/r/l7r/diagram/x.py"), &s).is_empty()
-            && std::fs::read_to_string(&s.streak).unwrap().is_empty()
-    );
+    for test in [
+        "/r/rust/phases/src/ways/tests.rs",
+        "/r/rust/phases/src/ways/tests/bends.rs",
+        "/r/docs/rust/x.md",
+        "/r/x.rs",
+    ] {
+        assert!(run(&edit(test), &s).is_empty());
+        assert_eq!(super::count(&s.streak), 1, "{test}");
+    }
+    for engine in ["/r/rust/phases/src/ways.rs", "/r/rust/mode_a/Cargo.toml"] {
+        std::fs::write(&s.streak, "1").unwrap();
+        assert!(run(&edit(engine), &s).is_empty());
+        assert_eq!(super::count(&s.streak), 0, "{engine}");
+    }
+    // the same edit made from the shell
+    for (cmd, left) in [
+        ("sed -i s/a/b/ rust/phases/src/ways.rs", 0),
+        ("sed -i s/a/b/ rust/phases/src/ways/tests.rs", 1),
+        ("cat rust/phases/src/ways.rs", 1),
+    ] {
+        std::fs::write(&s.streak, "1").unwrap();
+        assert!(run(&bash(cmd, &root), &s).is_empty());
+        assert_eq!(super::count(&s.streak), left, "{cmd}");
+    }
     std::fs::write(&s.streak, "1").unwrap();
     assert!(
         run(&bash("git commit -q -F -", &root), &s).is_empty()
@@ -168,6 +190,7 @@ fn the_gate_is_a_make_done_the_command_runs() {
     // a fresh tree each, since the cadence refuses once a green run
     let first = |cmd: &str| {
         let (root, s) = tree("cadence-call");
+        std::fs::create_dir_all(root.join("wt")).unwrap();
         record(
             &root,
             "a.json",
@@ -360,4 +383,152 @@ fn the_median_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     assert!(
         matches!(&run(&bash("make done FULL=1", &root), &s)[..], [Answer::Notice(n)] if n.contains("median of 71 s"))
     );
+}
+
+// The streak is told by the calls the command runs: a dry run is no measurement, and `FULL=1` counts on either side of the goal and
+// before the make.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
+#[test]
+fn the_streak_counts_the_full_gates_a_command_runs_however_they_are_spelled() {
+    for (cmd, counted) in [
+        ("make -n done FULL=1", 0),
+        ("make done FULL=1 --dry-run", 0),
+        ("make done FULL=", 0),
+        ("make done; echo FULL=1", 0),
+        ("make quick FULL=1 && make done", 0),
+        ("make FULL=1 done", 1),
+        ("FULL=1 make done", 1),
+        ("make --no-print-directory done INCREMENTAL=0 FULL=1", 1),
+        ("make -n done FULL=1 && make done FULL=1", 1),
+        ("bash -c 'make done FULL=1'", 1),
+        ("bash -c 'make -n done FULL=1'", 0),
+    ] {
+        let (root, s) = tree("spelled");
+        run(&bash(cmd, &root), &s);
+        assert_eq!(super::count(&s.streak), counted, "{cmd}");
+    }
+}
+
+// Two trees of one repository, each with its own git directory and one store between them: the first gated green 45 minutes ago.
+fn two_trees(tag: &str) -> (l7r_base::tempdir::TempDir, Seams, PathBuf, PathBuf) {
+    let (d, s) = tree(tag);
+    let root = std::fs::canonicalize(d.path()).unwrap();
+    let made = ["a", "b"].map(|name| {
+        let (at, private) = (
+            root.join(".worktrees").join(name),
+            root.join(".git/worktrees").join(name),
+        );
+        std::fs::create_dir_all(&at).unwrap();
+        std::fs::create_dir_all(&private).unwrap();
+        std::fs::write(private.join("commondir"), "../..\n").unwrap();
+        std::fs::write(at.join(".git"), format!("gitdir: {}\n", private.display())).unwrap();
+        at
+    });
+    let [a, b] = made;
+    record(
+        &a,
+        "a.json",
+        "done",
+        "1970-01-12T13:00:00Z",
+        &json!(60),
+        "green",
+    );
+    (d, s, a, b)
+}
+
+fn held(answers: &[Answer]) -> bool {
+    matches!(answers, [Answer::Refuse(r)] if r.contains("GREEN 45 min ago"))
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+#[test]
+fn the_green_gate_that_holds_is_the_gated_trees_own() {
+    let from = |tag: &str, cmd: &dyn Fn(&Path, &Path) -> String, in_a: bool| {
+        let (_d, s, a, b) = two_trees(tag);
+        held(&run(&bash(&cmd(&a, &b), if in_a { &a } else { &b }), &s))
+    };
+    assert!(from("own", &|_, _| "make done".to_owned(), true));
+    assert!(!from("other", &|_, _| "make done".to_owned(), false));
+    // the tree is the one the call gates, not the one the session stands in
+    let into_a = |a: &Path, _: &Path| format!("make -C {} done", a.display());
+    assert!(from("into", &into_a, false));
+    let out_of_a = |_: &Path, b: &Path| format!("cd {} && make done", b.display());
+    assert!(!from("out", &out_of_a, true));
+    // a tree the command does not tell is held for no gate
+    assert!(!from(
+        "untold",
+        &|_, _| "make -C $WHERE done".to_owned(),
+        true
+    ));
+    let quoted = |_: &Path, _: &Path| "make -C \"$WHERE\" done".to_owned();
+    assert!(!from("untold-quoted", &quoted, true));
+    // each call of a command is judged in its own tree
+    let both = |a: &Path, _: &Path| format!("make done && make -C {} done", a.display());
+    assert!(from("both", &both, false));
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+#[test]
+fn two_trees_gated_by_turns_are_refused_once_each() {
+    let (_d, s, a, b) = two_trees("turns");
+    record(
+        &b,
+        "b.json",
+        "done",
+        "1970-01-12T13:00:00Z",
+        &json!(60),
+        "green",
+    );
+    let gate = |t: &Path| held(&run(&bash("make done", t), &s));
+    assert!(gate(&a) && gate(&b));
+    assert!(!gate(&a) && !gate(&b));
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+#[test]
+fn a_reused_verdict_neither_lifts_the_hold_nor_makes_one_and_a_record_naming_no_tree_is_no_trees() {
+    let (_d, s, a, b) = two_trees("reused");
+    for t in [&a, &b] {
+        record(
+            t,
+            &format!("{}-later.json", t.file_name().unwrap().to_string_lossy()),
+            "done",
+            "1970-01-12T13:40:00Z",
+            &json!(0),
+            "already-verified",
+        );
+    }
+    let month = l7r_records::records::log_dir(&a, "run-log").join("2026-11");
+    let old =
+        json!({"target": "done", "utc": "1970-01-12T13:41:00Z", "seconds": 1, "result": "green"});
+    std::fs::write(month.join("old.json"), old.to_string()).unwrap();
+    assert!(!held(&run(&bash("make done", &b), &s)));
+    assert!(held(&run(&bash("make done", &a), &s)));
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free.
+#[test]
+fn a_red_preflight_is_looked_for_in_the_tree_the_command_gates() {
+    let (_d, s, a, b) = two_trees("red-gated");
+    let cmd = format!("make -C {} done", a.display());
+    std::fs::write(tree_of(&b).1.join("gate-preflight-red"), "").unwrap();
+    assert!(held(&run(&bash(&cmd, &b), &s)));
+    let (_d, s, a, b) = two_trees("red-gated-own");
+    let cmd = format!("cd {} && make done", a.display());
+    std::fs::write(tree_of(&a).1.join("gate-preflight-red"), "").unwrap();
+    assert!(run(&bash(&cmd, &b), &s).is_empty());
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
+#[test]
+fn a_dry_run_frees_itself_alone_and_not_the_gate_beside_it() {
+    for (cmd, refused) in [
+        ("make -n done && make done", true),
+        ("make -n static; make done", true),
+        ("make done && make -n done", true),
+        ("make -n done && make --dry-run done", false),
+    ] {
+        let (_d, s, a, _b) = two_trees("dry-beside");
+        assert_eq!(held(&run(&bash(cmd, &a), &s)), refused, "{cmd}");
+    }
 }

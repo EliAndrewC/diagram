@@ -88,6 +88,12 @@ the tree's base and the idle tests to `l7r_guard_upkeep` (12.2k), keeping 14.7k.
 recompile 20.7k lines against 43.3k, and with what is built on them 38.7k against 76.1k, because `l7r_guard_session` (28.7k) builds on
 `run_state` alone. The last crate, `l7r_gate_measure_time`, is filed as its own task. Compile memory and seconds were not measured.
 
+The last crate, `l7r_gate_measure_time` (41.1k lines), cut in four by who uses each part, built by 501 T56
+(`docs/records/measurements/2026-12-23/501-t56-measure-time-split/results.md`, 2026-12-23): `measure_where` (12.9k), `measure_time` (16.9k),
+`measure_usage` (5.0k) and `measure_sampler` (6.6k). The hand-in and the sessions' reports build on neither the task times nor the sampler.
+1.32M lines a week not recompiled; a commit to the four rebuilds 18.4k of their lines against 41.1k. Declined: the event lines as a fifth
+crate (0.10M lines more). Compile memory and seconds were not measured.
+
 Four crates no split list named, measured by 501 T90
 (`docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md`, 2026-12-22): the 694 commits to `rust/` since 2026-12-15 replayed
 over candidate cuts, nothing compiled. Decided: `l7r_gate_reviews` (32.5k lines) gives `wait_reply` to a crate above it (8.94M lines a week
@@ -111,6 +117,22 @@ The guard's `session` family cut in three, weighed again and built by 501 T94
 the pool's guards to `l7r_guard_builders` (11.0k) and the questions to `l7r_guard_questions` (7.7k), keeping 10.5k. None of the three builds on
 another, where 501 T90's cut had the questions build on `session` (1.48M lines a week not recompiled, against 1.35M). Over 48 commits a
 commit's own crates recompile 13.7k lines against 29.2k. Compile memory and seconds were not measured.
+
+What to move out of the three shared crates under nearly every other, measured by 519 T23
+(`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`, 2026-12-23): the 541 commits to `rust/` since 2026-12-20
+replayed over candidate cuts, nothing compiled. Declined: a split of `shared/base`, `shared/lane` or `shared/queue` into modules. With
+every module of the three a crate, 5.0% of the lines recompiled are saved, since the crates in the middle name the modules edited most.
+Decided, 5.9% together: six crates stop naming `shared/queue`, so 27 stand above it, not 46 (4.99M lines, T26); the list of knobs in
+`tiers.rs` becomes a settings file (4.38M, T27); `coordinator`, `behind` and `guard_files` make one small crate (1.59M, T28; built 2026-12-23 as `l7r_paths`). What would
+reopen it: `modules.txt` rerun over a later week, showing a module edited often with few crates above it. Compile hours are modeled.
+
+The `plan` cut is built (501 T96, 2026-12-22): `procedure-close`, `procedure-take` and `procedure-apply` are the crate
+`plan_procedure` (4.2k lines), above `plan` (24.2k). It answers `l7r-gate plan <verb>` for its three verbs and hands every other to
+`plan`'s own command line. T90's `replay.py` run again on `7694d380ca` (707 commits, 89 of them to `plan`; its cut of `reviews`, by
+then built, left out) still names the cut: 6.26M lines a week not recompiled, a commit to either crate rebuilding 243.1k lines against
+286.1k. Declined: parting the bundle, the record and the approach gate from `plan` as well (1.11M lines more, with 13 references to
+mend). Run once more at `97db32cab0` before the hand-in, the replay still names it: 6.03M lines over the 821 commits since 2026-12-16 18:00
+-0500, 73 of them to `plan`, and 1.02M more for the further parting (measured 2026-12-23, replay.py). Compile seconds after the cut were not measured.
 
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
@@ -175,3 +197,5 @@ Nothing is decided here. T65's before is now 113 builds and 11,625 s, read by T6
 
 499 T68 read T57's trial (`docs/records/measurements/2026-12-21/499-t68-gate-first-trial/results.md`, 2026-12-21) 15 minutes after
 it landed, with no builder gate build under it yet. Nothing is decided. The trial stays on, and its day is measured by 499 T72.
+
+**The guard crates' tests at opt-level 0, declined 2026-12-23** (rust/Cargo.toml keeps the eight at 2; the change stands at 3420751df6, `refs/l7r/keep/guard-profile`). In processor seconds, one run at 2 (load 30-50) against two at 0 (load 48-102): the test build from nothing 899 against 171 and 203; after a line in `shared/base` 50 against 40; after a line in `run_state` 18 against 27; the eight suites 190 against 278 and 346. A tree keeps its build, so the usual round is an edit and the suites, where 0 costs about 80 to 145 s more; a build from nothing saves about 700 s. What would reopen it: guard crates built from nothing more often than about once in five to nine full suite runs.

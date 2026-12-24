@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:46:42+00:00",
+ "final_url": "https://nagaoka-id.repo.nii.ac.jp/record/216/files/p65-70.pdf",
+ "first": "4d/4ddd9e2526a2/20261223T154640Z",
+ "gm_copies": [],
+ "keys": [
+  "hirayama-2017-kaichi-nails"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "4d/4ddd9e2526a2/20261223T154640Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f3f3a2b772fc88392c6efc02d9c01c222d22aea9c87dbcf32ee591d8beaa2ae9",
+ "url": "https://nagaoka-id.repo.nii.ac.jp/record/216/files/p65-70.pdf"
+}

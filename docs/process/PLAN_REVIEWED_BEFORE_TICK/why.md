@@ -28,7 +28,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   cites. A bundle's one section (`### T05, T06, T07`) is each member's, and its one verdict each member's; `make decide`
   refuses a member that keeps a section of its own, naming the bundle's command. A push answers for what it lands and what it
   changes; a block it leaves as it was is the tick's to name and `make plan-delta`'s to bundle. A push that only rewords an
-  open task's line, files a task whose section is still the stub, or moves text unchanged between `plan.md`, its parts and
+  open task's line, files a task whose section is still the stub, withdraws a task, or moves text unchanged between `plan.md`, its parts and
   the archive decides nothing, so it asks no review, even of a feature that never had one; a push that takes the record
   away is asked it. The hand-in names each feature it touches that has ticked tasks and no record, and says whether the
   push would be held for it. An open task's section is
@@ -63,6 +63,9 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   withdrawn (`make task-withdraw`'s dated box) or built inside another's, or it was an unfilled stub a CLEAR had read and a
   block somebody wrote under its task's heading still stands: the template's words decide nothing, so a reviewer asked again
   has nothing to rule on. A filled block removed is owed whatever its box says.
+  A section rewritten after its CLEAR and then archived reads as removed too, since the archive holds no reviewed text of it. It
+  is owed where its own task is decided alone: that task's tick, the push that lands it, and `make plan-delta` in a tree held
+  for it, for a repair, or by no builder. A sibling's reviewer handed it has nothing to judge it by, and one was BLOCKED so.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A

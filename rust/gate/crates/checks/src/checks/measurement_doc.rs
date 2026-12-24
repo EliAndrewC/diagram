@@ -39,11 +39,14 @@ const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 const CRATE: &str = "rust/gate/crates/measure";
 // The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, their modules kept under
 // `src/measure/`.
-const MODULES: [&str; 4] = [
+const MODULES: [&str; 7] = [
     "rust/gate/crates/measure/src/measure",
     "rust/gate/crates/measure_lane/src/measure",
+    "rust/gate/crates/measure_sampler/src/measure",
     "rust/gate/crates/measure_session/src/measure",
     "rust/gate/crates/measure_time/src/measure",
+    "rust/gate/crates/measure_usage/src/measure",
+    "rust/gate/crates/measure_where/src/measure",
 ];
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
 // Rule 1's two recipe patterns.
@@ -69,13 +72,15 @@ pub(super) enum Entry {
 }
 
 // Rule 2's entries: the reports that rule 1's two patterns miss.
-pub(super) const NAMED: [Entry; 8] = [
+pub(super) const NAMED: [Entry; 9] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
     Entry::Subcommand("reviews census"),
     Entry::Subcommand("reviews review-cost"),
     Entry::Subcommand("reviews calibration"),
     Entry::Subcommand("rust test-times"),
+    // what each step of a builder cost on a day
+    Entry::Name("builder-steps-cost"),
     // the share of the coordinator watchdog's wakes the session acted on
     Entry::Subcommand("lane watchdog report"),
     // the restart reviews by verdict, and how many the session overrode

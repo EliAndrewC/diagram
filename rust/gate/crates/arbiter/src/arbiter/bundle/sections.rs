@@ -256,7 +256,8 @@ pub fn capped_round_cause(
             ),
         )
     };
-    let diff = hunks + &g(root, &with_files(vec!["diff"], files));
+    // against HEAD, not the index: a builder's staged edits are edits too
+    let diff = hunks + &g(root, &with_files(vec!["diff", "HEAD"], files));
     write(
         &out.join("owes-round.diff"),
         if diff.is_empty() {

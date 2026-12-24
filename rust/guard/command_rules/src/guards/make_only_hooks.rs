@@ -266,6 +266,8 @@ fn script_names(cmd: &str, here: &str, names: &dyn Fn(&str) -> bool) -> bool {
         .any(|t| t.program.as_deref().is_some_and(names))
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
 // What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through the command's
 // own `cd`s - judged by the one guard file list (`guard_file_hooks::held`). Three answers:
 //
@@ -910,6 +912,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             Err(why) => refuse(&verdict, &format!("an engine entry point run outside make - {why}."), "make <target>   (make help lists the operations)"),
         },
         "inline-override" => refuse(&verdict, "an override supplied on the command line, which skips the prompt whose default answer is CANCEL. That prompt is the whole mechanism: it exists to be answered, not pre-empted.", "make <target>   without the override, and answer the prompt if it appears"),
+        // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE
+        // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
         // This text gives the escape itself, as a trailing comment, so it takes no "If this fired" line from `block`, which would give it
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {

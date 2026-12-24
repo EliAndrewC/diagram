@@ -233,3 +233,25 @@ fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_f
         Some("make builder-brief T=T90 F=461 KIND=fix")
     );
 }
+
+// A task filed onto `staging` alone and put first is offered at once: its tree starts at `staging`'s tip, which holds its line. One off
+// the list still waits.
+// Asserts BUILDER_SCHEDULING_POLICY.first_at_every_wait.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_prioritized_task_develop_lacks_is_offered_and_one_not_on_the_list_still_waits() {
+    let (_dir, clone) = world("unpromoted-first", &format!("461 all{WORDS}\n"));
+    answered(&clone);
+    let filings = [
+        ("file-staged: one", "- [ ] T90 [bugfix] filed onto staging"),
+        ("file-staged: two", "- [ ] T91 [bugfix] filed onto staging"),
+    ];
+    tiers(&clone, "develop", &filings);
+    let common = super::super::super::common_of(&clone);
+    l7r_lane::pool_hold::run::write_priority(&common, &["461 T90".to_owned()], "u").unwrap();
+    let r = ranked(&clone, "");
+    let offered = names(&r.work);
+    assert_eq!(offered.first().map(String::as_str), Some("461 T90"));
+    assert!(!offered.contains(&"461 T91".to_owned()), "{offered:?}");
+    assert!(why_of(&r, "461 T91").is_some_and(|w| w.contains("waits for the correctness tier")));
+}

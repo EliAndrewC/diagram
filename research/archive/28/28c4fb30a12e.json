@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:29:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000024/full/2400,/0/default.jpg",
+ "first": "28/28c4fb30a12e/20261223T172934Z",
+ "gm_copies": [],
+ "keys": [
+  "sakai-nesage-1842-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "28/28c4fb30a12e/20261223T172934Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "10d45f29eab363cde63652b55da003f03440ddbbaf8d98a12cfadccbe4ac477d",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000024/full/2400,/0/default.jpg"
+}

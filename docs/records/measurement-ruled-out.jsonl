@@ -243,8 +243,6 @@
 {"target":"tiers-origin","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"tiers-staged","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"translation-owed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"trial","reason":"a trial started or bundled for its review, not a figure of work"}
-{"target":"trial-review","reason":"a trial started or bundled for its review, not a figure of work"}
 {"target":"tunables","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
 {"target":"uncited","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"under-load","reason":"a test, a test harness or a replay, not a figure of work"}
@@ -272,3 +270,6 @@
 {"target":"procedure-free","reason":"drops a close-out's hold of its pool tree (500 T06), no figure"}
 {"target":"task-files","reason":"lists the tasks that are files of their own, each with its title or what is malformed (498 T06), no figure of work"}
 {"target":"status-line","reason":"prints the status line a draft of its format would give now (502 T02), no figure of work"}
+{"target":"builder-steps","reason":"checks the list of a builder's steps at a promotion (516 T08); its figures are make builder-steps-cost's"}
+{"target":"builder-step-judged","reason":"records a reader's verdict on a builder's step (516 T08), no figure of work"}
+{"target": "doc-checks", "reason": "make quick without its engine build: checks of the tree, green or red, no figure (500 T35)"}

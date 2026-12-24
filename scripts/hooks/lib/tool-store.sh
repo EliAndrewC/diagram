@@ -301,11 +301,24 @@ tool_store_fail() {
   done
 }
 
-# tool_store_prune <binary>: its kept builds past the newest L7R_TOOLS_STORE_KEEP by last use removed, and its locks unused for a day
+# tool_store_prune <binary>: its kept builds unused for L7R_TOOLS_STORE_HOURS removed, but never the newest L7R_TOOLS_STORE_KEEP by last
+# use, and always those past the newest L7R_TOOLS_STORE_MOST; and its locks unused for a day. WHY BY AGE (501 T19): a count alone, 12,
+# removed 32 builds asked again within 7 hours (3.44 days to 2026-12-23), up to 61 builds of their program later on a busy day.
+# SET FOR EVERY TREE AT ONCE, no commit (the GM's RN-222): `echo '6 8 64' > ~/.cache/l7r-tools/store/keep`, the newest, the hours and the
+# most; a file that is not three whole numbers from 1 up is passed over, and a variable of a call's own stands over it
 tool_store_prune() {
-  # PROCESS: GUESS - 12 a binary, about 1.3 GB over the seven (62 MB the largest, 2026-12-20)
-  local keep=${L7R_TOOLS_STORE_KEEP:-12} d n=0
-  while IFS= read -r d; do n=$((n + 1)); [ "$n" -le "$keep" ] || rm -rf "$d"; done < <(ls -1dt "$STORE/$1".*/ 2>/dev/null)
+  # replayed on asks.log, the three avoid those 32 and hold 7.8 GB at the busiest, against 3.5 for the count of 12
+  # PROCESS: GUESS - all three (docs/process/audits/build-slot/part-7.md, "The tool store keeps by last use")
+  local keep=${L7R_TOOLS_STORE_KEEP:-6} hours=${L7R_TOOLS_STORE_HOURS:-8} most=${L7R_TOOLS_STORE_MOST:-64} at d n=0 old set=
+  { read -r set < "$STORE/keep"; } 2>/dev/null
+  if [[ $set =~ ^([1-9][0-9]*)\ ([1-9][0-9]*)\ ([1-9][0-9]*)$ ]]; then
+    keep=${L7R_TOOLS_STORE_KEEP:-${BASH_REMATCH[1]}} hours=${L7R_TOOLS_STORE_HOURS:-${BASH_REMATCH[2]}} most=${L7R_TOOLS_STORE_MOST:-${BASH_REMATCH[3]}}
+  fi
+  old=$((EPOCHSECONDS - hours * 3600))
+  while read -r at d; do
+    n=$((n + 1))
+    [ "$n" -le "$keep" ] || { [ "$n" -le "$most" ] && [ "$at" -ge "$old" ]; } || rm -rf "$d"
+  done < <(stat -c '%Y %n' "$STORE/$1".*/ 2>/dev/null | sort -rn)
   find "$STORE" -maxdepth 1 -name "$1.*.lock" -mtime +0 -delete 2>/dev/null
   return 0
 }

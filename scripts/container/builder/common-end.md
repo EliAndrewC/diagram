@@ -22,6 +22,8 @@ bar split before the conversion rollout). Every builder reads both.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
     where none stands. Anything written since the last green, your plan section too, wants `make builder-checks` once more just before the
     hand-in, with no `CRATE=` where no code moved: that compiles nothing. After a conflict you resolved in code, the refusal names its crates.
+  - `make builder-checks CRATE=` asks for that conflict before it compiles, and refuses naming the files: run the command it prints
+    (`ONTO_STAGING=1`), resolve, `git add` them, run that command again, then `make builder-checks`.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).
@@ -37,15 +39,21 @@ bar split before the conversion rollout). Every builder reads both.
   - After `handed in` it never lands or pushes and touches the tree no more; it reports the outcome, the task branch and the next
     dispatch. Never a hand `git commit` in a pool tree. WHY: when the session ran the hand-in, every conflict and refusal reached
     the coordinator, who re-read what the builder already knew (461 T08).
+<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->
 - A TASK FOUND ALREADY BUILT (468 T104): before building, check `develop` and `staging` (`git -C <tree> log`) for a commit doing
   the task's work. Where one does, change NOTHING in the tree and end with `make builder-done T=<task> F=<feature>
   ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`: it withdraws the task onto `staging`, frees the tree and
-  prints one line; report `stopped before building: already built (<evidence>)`. The feature's last open box it ticks instead; a
+  prints one line (a commit of the task's own on `staging` is no refusal: the box names it, 519 T37); report `stopped before building: already built (<evidence>)`. The feature's last open box it ticks instead; a
   lane repair (`T=r<n> F=main`) it answers as `make repair-moot` does (468 T143). It refuses a tree carrying any change (hand that
   work in with `MSG=`) or a base off `staging` (it names the steps by hand). `make task-add` leaves the tree a change, so a task
   found to file there is NOT filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files
   it (477 T20); a put-back `git checkout -- specs/` over the changed `tasks.md` carries `DISCARD_OK="<reason>"`. WHY: on
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
+- A TASK THAT MUST WAIT ON ANOTHER (501 T81): once you know no part of your task can go on before another lands, end with `make
+  builder-done T=<task> F=<feature> WAITS="T<n>"` (another feature's: `<feature>:T<n>`) in place of `MSG=`. It writes the wait on the task's
+  queue line on `staging`, keeps your work so far for the task's next tree, frees yours and prints one line. Where a part can be built, build
+  and hand it in, the rest filed. Your STATE says `stopped before building: waits on <feature> T<n>, until <feature> T<n> lands`, for the time
+  before `staging` is read again. A wait on the GM, the lane or the session, or a lane repair's, it refuses: say it in FOR THE SESSION.
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
   T<n> - <what was built>` on a line of its own in its own plan section, before its plan review, and leaves T<n>'s stub unfilled
@@ -55,8 +63,8 @@ bar split before the conversion rollout). Every builder reads both.
   open for 5 h 26 min on 2026-12-19.
 <!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->
-- A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> TITLE="<title,
-  its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
+- A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> PRIORITY=no TITLE="<title,
+  its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (`PRIORITY=no`: the GM's words do not call it a priority; where they do, `first`, 511 T22) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and
   tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, or `LANDS_CODE=`, 489 T89); list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan

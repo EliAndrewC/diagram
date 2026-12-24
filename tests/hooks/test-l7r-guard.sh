@@ -30,9 +30,9 @@ T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/l7r-guard.sh" "$T/scripts/hooks/"
 cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh}.sh "$T/scripts/hooks/lib/"
 # the guard log's entry is the gate's `log guard` (feature 449 T143), reached through the tree's `l7r-gate.sh`: here the real one, as the
-# other suites' fixture trees stand it in, so the no-binary path's entry is written by the binary this tree built
+# other suites' fixture trees stand it in, with this machine's tools and never a case's (L7R_TOOLS_DIR), which hold no gate
 mkdir -p "$T/scripts/gates"
-printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$ROOT/scripts/gates/l7r-gate.sh" > "$T/scripts/gates/l7r-gate.sh"; chmod +x "$T/scripts/gates/l7r-gate.sh"
+printf '#!/usr/bin/env bash\nunset L7R_TOOLS_DIR; exec "%s" "$@"\n' "$ROOT/scripts/gates/l7r-gate.sh" > "$T/scripts/gates/l7r-gate.sh"; chmod +x "$T/scripts/gates/l7r-gate.sh"
 printf 'fn main() {}\n' > "$T/rust/guard/src/main.rs"; : > "$T/rust/Cargo.toml"; : > "$T/rust/Cargo.lock"
 
 # the fake cargo: BUILD=ok writes a stub answering with $VERSION, BUILD=broken fails to compile, BUILD=unchecked writes one whose
@@ -277,7 +277,7 @@ grep -Eq '^DISK_FLOOR = .*L7R_GUARD_COLD_SECS=' "$ROOT/Makefile" && ok || bad "t
 TD="$W/target/tool"
 seed_bad() {
   mkdir -p "$TD/deps" "$TD/.fingerprint/serde-0ok" "$TD/incremental/serde-0ok"
-  for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_queue; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
+  for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_paths l7r_event_log l7r_queue l7r_set_down; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
   : > "$TD/deps/libserde-0ok.rlib"
 }
 left() { ( cd "$TD" && ls -d deps/* .fingerprint/* incremental/* 2>/dev/null | grep -v '^deps/l7r-guard' | tr '\n' ' ' ); }
@@ -591,7 +591,7 @@ want=$(for ev in PostToolUse PostToolUseFailure PreToolUse SessionStart Stop Sub
   printf 'Stop: tree --watchdog-start|{"e": "Stop"}\n')  # the watchdog restarted at each Stop (477 T515) GUARD_EDIT_OK: 477 T515 adding an operation
 check "settings: each entry reaches the dispatcher by its event, or the setup (write it as $LAUNCH <event>)" "$fired" "$(printf '%s\n' "$want" | sort)"
 # ...each dispatcher entry's timeout above the wrapper's build limit, so a bounded build ends before the harness kills the hook (449 T005)
-limit=$(grep -o 'L7R_GUARD_BUILD_SECS:-[0-9]*' "$ROOT/scripts/hooks/l7r-guard.sh" | head -1 | cut -d- -f2)
+limit=$(grep -o 'L7R_GUARD_BUILD_SECS:-[0-9][0-9]*' "$ROOT/scripts/hooks/l7r-guard.sh" | head -1 | cut -d- -f2)
 short=$(printf '%s\n' "$entries" | awk -F'\t' -v l="${limit:-45}" '$3 !~ / setup$/ && $2 + 0 <= l + 0 { printf "%s: %s s\n", $1, $2 }')
 check "settings: every dispatcher entry's timeout above the wrapper's ${limit:-?} s build limit" "$short" ""
 # 8b. THE LAUNCHER: the mirror's copy where it is executable (its setup where it is a file), else the tree's own - stdin, the event,
@@ -633,19 +633,21 @@ if [ -n "$CARGO_BIN" ]; then
   # (a real cargo takes the machine's slot and token though its target and cargo are named: 470 T44 for this case, 497 T54 for every one)
   out=$(env -u L7R_GUARD_FRESH L7R_GUARD_BUILD_SECS=600 L7R_GUARD_TARGET="$RT" L7R_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/l7r-guard.sh" --version < /dev/null 2>&1)
   case "$out" in "l7r-guard "*) ok ;; *) bad "real build: --version [$out]" ;; esac
-  [ -x "$RT/l7r-guard.good" ] && ok || bad "real build: the self-checked binary kept"
+  # the binary that call ran, as print-fresh names it: this tree's own, or in a builder's tree a kept one or its cheap one
+  RG=$(env -u L7R_GUARD_FRESH L7R_GUARD_PRINT_FRESH=1 L7R_GUARD_BUILD_SECS=600 L7R_GUARD_TARGET="$RT" L7R_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/l7r-guard.sh" < /dev/null 2>/dev/null)
+  [ -x "$RG" ] && ok || bad "real build: the self-checked binary kept"
   # the self-check touches nothing: run in the coordinator's tree with a feature (the new shape, 476 T62: a checkout, the tree under
   # its .worktrees/, the registry naming it), it writes no event log into the common directory, where the event log lives (T012)
   SC="$W/sc"; git init -q "$SC" && git -C "$SC" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
     && git -C "$SC" worktree add -q --detach "$SC/.worktrees/coordinator" && printf '.worktrees/\n' >> "$SC/.git/info/exclude"
   printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$SC/.worktrees/coordinator" > "$SC/.git/builder-pool.json"
   mkdir -p "$SC/.worktrees/coordinator/.tooling"; printf '{"feature_directory": "specs/1-x"}' > "$SC/.worktrees/coordinator/.tooling/feature.json"
-  ( cd "$SC/.worktrees/coordinator" && "$RT/l7r-guard.good" --self-check >/dev/null 2>&1 )
+  ( cd "$SC/.worktrees/coordinator" && "$RG" --self-check >/dev/null 2>&1 )
   [ ! -e "$SC/.git/l7r-events" ] && [ ! -e "$SC/.git/worktrees/coordinator/l7r-events" ] && ok || bad "real build: the self-check wrote into the tree it ran in"
   # a tool verb reads no stdin: under `make` it inherits one that never closes, and `read_to_string` waited on it for ever (T050, a window target hung 590 s)
   # stdin from a process substitution, not a pipe: a pipeline waits for its `sleep` (30 s on every run until 449 T94), and its right
   # side ran in a subshell, so this case's ok/bad never reached the counts
-  timeout 10 "$RT/l7r-guard.good" deps --bogus >/dev/null 2>&1 < <(sleep 30)
+  timeout 10 "$RG" deps --bogus >/dev/null 2>&1 < <(sleep 30)
   [ $? -ne 124 ] && ok || bad "real build: a tool verb waited on an open stdin"
   awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "real build through the wrapper: %.1f s\n", b - a }'
 else

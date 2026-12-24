@@ -82,7 +82,7 @@ line comes when the limit is raised.
 
 | | at 10 GiB | at 8 GiB |
 |---|---|---|
-| builders | the recorded count | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
+| builders | the recorded count, back in one step once the limit has been whole for 10 minutes (the knob `step-up-builders`) | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
 | wide build slots | 2 and the 14 room slots (2 at the build policy `places`) | 1 |
 | compiler tokens | 8 | 4 |
 

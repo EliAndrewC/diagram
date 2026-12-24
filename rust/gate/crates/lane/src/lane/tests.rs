@@ -719,6 +719,36 @@ fn the_moot_and_review_verbs_are_asked_of_the_clone() {
     assert_eq!(owed.code, 3, "{}{}", owed.stdout, owed.stderr);
 }
 
+// The session's word over a restart review and the count of the reviews reach their own replies from the clone: a STOP on record whose
+// tree its task no longer holds is not overruled, and it is counted.
+#[test]
+fn the_restart_override_and_the_restart_reviews_are_asked_of_the_clone() {
+    let dir = repo("lane-restart-verbs");
+    let common = dir.path().join(".git");
+    let verdict = json!({"move": "restart-verdict", "task": "900 T01", "verdict": "STOP", "why": "nothing moved"});
+    log::append(
+        &common,
+        "2026-12-18T09:05:00Z",
+        crate::moves::MOVE,
+        &verdict,
+    )
+    .unwrap();
+    let env = |k: &str| match k {
+        "T" => Some("T01".to_owned()),
+        "F" => Some("900".to_owned()),
+        "REASON" => Some("the outage stopped it".to_owned()),
+        _ => None,
+    };
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let said = |verb: &str| cli(&words(&[verb]), dir.path(), exe, &env);
+    let r = said("restart-override");
+    assert_eq!(r.code, 1, "{}", r.stdout);
+    assert!(r.stderr.contains("is no longer its task's"), "{}", r.stderr);
+    let r = said("restart-reviews");
+    let counted = r.stdout.contains("1 STOP") && r.stdout.contains("0 overridden");
+    assert!(counted, "{}", r.stdout);
+}
+
 // Under the staged tiers the tools follow `develop`, read among the one listing's refs.
 #[test]
 fn the_status_under_the_staged_tiers_reads_develop_s_tip_for_the_tools() {

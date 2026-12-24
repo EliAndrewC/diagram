@@ -13,7 +13,7 @@
 // built on this one ask the same check. It is not in `core`, where an edit would rebuild every gate crate.
 //
 // The implementation check lives in the `claims` crate, which is built on this one, so each caller hands it in as a function
-// ([`ImplCheck`]).
+// ([`ImplCheck`]): the binary for `l7r-gate close-check` and `l7r-gate gm-review`, and `task`, which builds on `claims`, for the tick.
 
 pub mod landing;
 #[cfg(test)]

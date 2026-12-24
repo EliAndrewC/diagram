@@ -1,22 +1,20 @@
-// THE TESTS OF THE CRATES BUILT ON A CHANGED CRATE THAT REACH ITS CHANGE: `make builder-checks`' step after the dependents' compile,
-// `l7r-gate rust test --dependents --crate <dirs>` (`dependents.rs`). A change can break a test of a crate built on the changed one
-// while the crate's own tests pass and every dependent compiles. Running every dependent's whole suite would find it at a high cost;
-// this picks the tests that can see the change.
+// THE TESTS OF THE CHANGED CRATES THAT REACH THEIR CHANGE: what `test --reaching` picks (`reaching.rs`). Running every test of each changed
+// crate would find what a change breaks at a high cost; this picks the tests that can see the change ([`own`]).
 //
 // What a change reaches, read by the readers scan's lines (`readers.rs`'s [`Source`]: strings, characters and comments blanked, a
-// function ended at its closing brace): the functions of the named crates holding a line the delta changed - `git diff` against
+// function ended at its closing brace): the functions of the named crates, tests among them, holding a line the delta changed - `git diff` against
 // the merge base, the work tree included, and the untracked files - the start. Each crate is closed over its own functions - one
 // is reached where a call of its body resolves to a reached function (`scope.rs`: by its module, its `use` declarations and its `impl`
 // blocks, never by a bare name) or it names a changed item - and passes on to the crates built on it only the names they can call: its
 // reached `pub` functions and the changed `pub` items, met there through a method (`.x`, only for a function taking `self`), or for a
 // function a path or its module's `use` naming where it is - a segment of its module path or its crate's name - and for an item a path
-// or any `use` naming the crate. The dependents' tests among the reached are what runs.
+// or any `use` naming the crate. The tests among the reached are what runs.
 //
 // Label: the algorithmically easier route - modules, imports and blocks read by lines, not a type-checked call graph: a method call
 // reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a
 // test is reached by any static call path, whether or not its run takes that branch. What it can miss is a test reaching the change
 // only through a function passed by name uncalled, a trait's function the language calls (`Display::fmt`, `Drop::drop`), a non-function
-// item of a dependent (a `static` calling it), a re-export under another name or into a module outside its own path (an `x` of
+// item of a crate built on the changed one (a `static` calling it), a re-export under another name or into a module outside its own path (an `x` of
 // `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met), a call `scope.rs` names as missed, or a test
 // outside `src/`. The landing's gate still runs every crate whole.
 //
@@ -24,12 +22,10 @@
 // nearest above; an attribute's is the item below it, the type holding the field or variant below it, or the one item in the
 // macro's block below it (`thread_local! { static X .. }`); a `use` (every line of it, and an attribute above it), a `mod x;`, a
 // brace, an `impl` line or a crate attribute changes no behavior the compile has not already checked. A line none of these names - an
-// attribute above an `impl` is one - makes the run every dependent's whole suite, said why.
-// The named crates' own test modules (a module path holding `tests`) start nothing and pass nothing on: no dependent calls them.
+// attribute above an `impl` is one - makes the run every crate's whole suite, said why.
 //
-// THE NAMED CRATES' OWN TESTS ([`own`], `reaching.rs`): the same closure over the named crates alone, their test modules read too - a
-// changed test is reached itself, a changed helper or item of a test module reaches the tests that use it - and still passed to no
-// other crate.
+// A changed test is reached itself, and a changed helper or item of a test module (a module path holding `tests`) reaches the tests that
+// use it; neither passes to another crate, as none calls them.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -38,7 +34,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::re;
-use super::readers::{fn_end, joined, module_of, modules_in, Func, Source};
+use super::readers::{fn_end, joined, modules_in, Func, Source};
 
 mod scope;
 
@@ -80,14 +76,6 @@ static PUB_ROOT: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*pub\s+(?:mod|use)\s
 static INERT: LazyLock<Regex> = LazyLock::new(|| {
     re(r"^\s*(?:(?:pub(?:\([^)]*\))?\s+)?(?:use\s|mod\s+\w+\s*;)|impl\b|#!\[|[{}()\];,]*\s*$)")
 });
-
-// What a change of the named crates reaches: the changed names, and each dependent's tests reaching them.
-pub(in super::super) struct Reached {
-    // The names the delta changed, the closure's start.
-    pub(in super::super) changed: Vec<String>,
-    // Each dependent's manifest with the test paths, from its crate's root as libtest names them, that reach a changed name.
-    pub(in super::super) each: Vec<(PathBuf, Vec<String>)>,
-}
 
 // The source files of a crate's `src/`, each read with its module path.
 fn sources(manifest: &Path) -> Vec<Source> {
@@ -236,23 +224,19 @@ fn block_s_item(source: &Source, j: usize, from: usize) -> Option<Name> {
 
 // The name a changed line `i` of `source` changes: its function's, the item's it lies in, or for an attribute the item below it, else
 // the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the
-// compile, or a named crate's test where its `own` tests are not asked for; `Err` for a line no rule names.
-fn changed_name(source: &Source, i: usize, own: bool) -> Result<Option<Name>, ()> {
+// compile; `Err` for a line no rule names.
+fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
     let code = &source.code[i];
     if code.trim().is_empty() {
         return Ok(None);
     }
     if let Some(func) = source.owner(i) {
-        let test = !own && (in_tests(&func.module) || source.is_test(func.start));
         let kind = Kind {
             public: public(source, func.start),
             func: true,
             selfless: false,
         };
-        return Ok((!test).then(|| (func.name.clone(), kind, func.module.clone())));
-    }
-    if !own && in_tests(&source.modules[i]) {
-        return Ok(None);
+        return Ok(Some((func.name.clone(), kind, func.module.clone())));
     }
     let attribute = code.trim_start().starts_with("#[");
     if INERT.is_match(code).unwrap_or(false) && !attribute {
@@ -423,36 +407,30 @@ struct Outside<'a> {
     named_by: &'a BTreeMap<String, BTreeSet<String>>,
 }
 
-// The names the delta changed in the named crates' sources, each with its kind, their test modules' too where their `own` tests are
-// asked for (a name there is no other crate's to call); `Err` the line no rule names, `<file>:<line>`.
-fn changed_in(
-    root: &Path,
-    named: &[PathBuf],
-    base: &str,
-    own: bool,
-) -> Result<(BTreeMap<String, Kind>, BTreeSet<Id>), String> {
-    let src_of = |m: &PathBuf| m.parent().unwrap_or(Path::new(".")).join("src");
+// What the delta changed: each name with its kind, and each named crate's own changed functions, in the crates' order. Kept by crate,
+// as two crates can each hold a function of one module path and name, and a change of the one is none of the other's.
+type Changed = (BTreeMap<String, Kind>, Vec<BTreeSet<Id>>);
+
+// What the delta changed in the named crates' sources, their test modules' too; `Err` the line no rule names, `<file>:<line>`.
+fn changed_in(root: &Path, named: &[PathBuf], base: &str) -> Result<Changed, String> {
     let dirs: Vec<String> = named
         .iter()
         .map(|m| format!("{}src", super::rel_dir(m, root)))
         .collect();
-    let (mut changed, mut fns): (BTreeMap<String, Kind>, BTreeSet<Id>) = Default::default();
-    let modules: BTreeMap<PathBuf, String> =
-        named.iter().flat_map(|m| modules_in(&src_of(m))).collect();
+    let mut changed: BTreeMap<String, Kind> = BTreeMap::new();
+    let mut fns: Vec<BTreeSet<Id>> = vec![BTreeSet::new(); named.len()];
+    let mut modules: BTreeMap<PathBuf, (usize, String)> = BTreeMap::new();
+    for (k, m) in named.iter().enumerate() {
+        let src = m.parent().unwrap_or(Path::new(".")).join("src");
+        modules.extend(modules_in(&src).into_iter().map(|(f, name)| (f, (k, name))));
+    }
     for (path, lines) in changed_lines(root, base, &dirs) {
         let file = root.join(&path);
         // a file that is no Rust source makes its own crate's run whole (`reaching.rs`)
-        if own && !modules.contains_key(&file) {
+        let Some((k, module)) = modules.get(&file) else {
             continue;
-        }
-        // the delta is taken under the named crates' `src/` alone, and a removed file is no hunk's (`+++ /dev/null`)
-        let src = named
-            .iter()
-            .map(src_of)
-            .find(|s| file.starts_with(s))
-            .unwrap_or_default();
-        let module = modules.get(&file).cloned();
-        let source = Source::read(&file, &module.unwrap_or_else(|| module_of(&file, &src)));
+        };
+        let source = Source::read(&file, module);
         let picked: Vec<usize> = if lines.contains(&usize::MAX) {
             (0..source.code.len()).collect()
         } else {
@@ -462,11 +440,11 @@ fn changed_in(
                 .collect()
         };
         for i in picked {
-            match changed_name(&source, i, own) {
+            match changed_name(&source, i) {
                 Ok(Some((name, mut kind, module))) => {
                     kind.public &= !in_tests(&module);
                     if kind.func {
-                        fns.insert((module, name.clone()));
+                        fns[*k].insert((module, name.clone()));
                     }
                     let was = changed.entry(name).or_default();
                     was.public |= kind.public;
@@ -536,12 +514,10 @@ fn names_of(manifest: &Path) -> BTreeSet<String> {
 }
 
 impl Unit {
-    // A crate's unit; a named crate's test modules left out, as no other crate calls them. Each function's calls are resolved
-    // against the crate's modules and `use` declarations (`scope.rs`), every file read first - into the crates it builds on by the
+    // A crate's unit. Each function's calls are resolved against the crate's modules and `use` declarations (`scope.rs`), every file read first - into the crates it builds on by the
     // words they are named by, `upstream`.
     fn of(
         manifest: &Path,
-        named: bool,
         ups: Vec<usize>,
         quals: BTreeSet<String>,
         upstream: &BTreeSet<String>,
@@ -584,9 +560,6 @@ impl Unit {
         let mut fns = Vec::new();
         for (s, members) in sources.iter().zip(&members) {
             for (f, member) in s.fns.iter().zip(members) {
-                if named && in_tests(&f.module) {
-                    continue;
-                }
                 let said = Said::of(&s.code[f.start..=f.end]);
                 let own = member.as_ref().map(|(names, _)| names.as_slice());
                 let callees = said
@@ -683,9 +656,12 @@ fn named_by_of(
     named_by
 }
 
-// What the delta since `base` of the crates `named` reaches in each of `dependents` (manifests): `Err` the line no rule names,
-// `<file>:<line>`, where every dependent runs whole. Five narrowings, without which a small change reaches a large part of the tests
-// above it through names that only look alike:
+// The changed names, and each crate's every test with whether it is reached.
+type Closed = (Vec<String>, Vec<(PathBuf, Vec<(String, bool)>)>);
+
+// The names the delta since `base` changed in the crates `named` (manifests), their tests' too, and each one's every test with whether it
+// reaches a changed name; `Err` the line no rule names, `<file>:<line>`, where every crate runs whole. Five narrowings, without which a
+// small change reaches a large part of the tests above it through names that only look alike:
 //
 // - A function's name is reached where it is called, never where a local or a field bears it (`at`, `notes`).
 // - Only a crate's reached `pub` functions and changed `pub` items pass to the crates built on it.
@@ -694,60 +670,26 @@ fn named_by_of(
 // - A call inside a crate is the function its module, imports and blocks name (`scope.rs`).
 // - A passed function is met by a path or an import naming where it is, a bare call only through its own module's `use`; met by any
 //   word of any `use` naming the crate, it would be each module's own function of that name.
-pub(in super::super) fn reached(
-    root: &Path,
-    named: &[PathBuf],
-    dependents: &[PathBuf],
-    base: &str,
-) -> Result<Reached, String> {
-    let (changed, mut each) = closed(root, named, dependents, base, false)?;
-    let each = each
-        .split_off(named.len())
-        .into_iter()
-        .map(|(m, tests)| (m, tests.into_iter().filter(|t| t.1).map(|t| t.0).collect()))
-        .collect();
-    Ok(Reached { changed, each })
-}
-
-// The names the delta since `base` changed in the crates `named`, their tests' too, and each one's every test with whether it reaches
-// a changed name; `Err` as [`reached`]'s.
 pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Result<Closed, String> {
-    closed(root, named, &[], base, true)
-}
-
-// The changed names, and each crate's tests - none of a named crate's where they are not asked for - with whether each is reached.
-type Closed = (Vec<String>, Vec<(PathBuf, Vec<(String, bool)>)>);
-
-// The closure of [`reached`] and [`own`]: the named crates first, then the dependents.
-fn closed(
-    root: &Path,
-    named: &[PathBuf],
-    dependents: &[PathBuf],
-    base: &str,
-    own_tests: bool,
-) -> Result<Closed, String> {
-    let (changed, changed_fns) = changed_in(root, named, base, own_tests)?;
+    let (changed, changed_fns) = changed_in(root, named, base)?;
     let items: BTreeMap<String, Kind> = changed
         .iter()
         .filter(|(_, k)| !k.func)
         .map(|(n, k)| (n.clone(), *k))
         .collect();
-    let all: Vec<PathBuf> = named.iter().chain(dependents).cloned().collect();
-    let quals: Vec<BTreeSet<String>> = all.iter().map(|m| quals_of(m)).collect();
-    let units: Vec<Unit> = all
+    let quals: Vec<BTreeSet<String>> = named.iter().map(|m| quals_of(m)).collect();
+    let units: Vec<Unit> = named
         .iter()
         .enumerate()
         .map(|(k, m)| {
-            let ups: Vec<usize> = super::depended(root, m, &all)
+            let ups: Vec<usize> = super::depended(root, m, named)
                 .into_iter()
-                .filter_map(|d| all.iter().position(|a| a == d))
+                .filter_map(|d| named.iter().position(|a| a == d))
                 .collect();
             let upstream = ups.iter().flat_map(|u| quals[*u].iter().cloned()).collect();
-            let untested = k < named.len() && !own_tests;
-            Unit::of(m, untested, ups, quals[k].clone(), &upstream)
+            Unit::of(m, ups, quals[k].clone(), &upstream)
         })
         .collect();
-    let (no_fns, no_items) = (BTreeSet::new(), BTreeMap::new());
     let mut passed: Vec<BTreeMap<String, Kind>> = vec![BTreeMap::new(); units.len()];
     let mut passed_by: Vec<BTreeMap<String, BTreeSet<String>>> = vec![BTreeMap::new(); units.len()];
     let mut reach: Vec<BTreeSet<Id>> = vec![BTreeSet::new(); units.len()];
@@ -756,7 +698,6 @@ fn closed(
     loop {
         let mut moved = false;
         for (k, unit) in units.iter().enumerate() {
-            let own = k < named.len();
             let upstream: BTreeMap<String, Kind> =
                 unit.ups.iter().flat_map(|u| passed[*u].clone()).collect();
             let named_by = named_by_of(&unit.ups, &passed_by);
@@ -765,12 +706,7 @@ fn closed(
                 .iter()
                 .flat_map(|u| units[*u].quals.iter().cloned())
                 .collect();
-            let seed = if own {
-                (&changed_fns, &items)
-            } else {
-                (&no_fns, &no_items)
-            };
-            let got = unit.close(seed, (&upstream, &named_by, &quals));
+            let got = unit.close((&changed_fns[k], &items), (&upstream, &named_by, &quals));
             // a name passes as selfless only where every reached function bearing it takes no `self`, named by the words of where each
             // such function is
             let mut on: BTreeMap<String, Kind> = BTreeMap::new();
@@ -795,7 +731,7 @@ fn closed(
             on.extend(
                 changed
                     .iter()
-                    .filter(|(_, kind)| own && kind.public)
+                    .filter(|(_, kind)| kind.public)
                     .map(|(name, kind)| (name.clone(), *kind)),
             );
             if got != reach[k] || on.keys().ne(passed[k].keys()) {
@@ -806,8 +742,9 @@ fn closed(
             break;
         }
     }
-    let each = all
-        .into_iter()
+    let each = named
+        .iter()
+        .cloned()
         .zip(units.iter().zip(&reach))
         .map(|(m, (unit, reach))| {
             let mut tests: BTreeMap<String, bool> = BTreeMap::new();

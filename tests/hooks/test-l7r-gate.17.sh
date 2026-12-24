@@ -35,11 +35,45 @@ suite() {
 ran='kept l7r-gate x,kept l7r-mode-a z,kept l7r-guard w'
 is "staging's newer Rust, not built: the kept programs, no cargo, and the runner told to stamp nothing" "$ran||other" "$(suite "$B")"
 is "L7R_SUITE_BUILD=own, the whole hooks-test's: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own)"
-is "a fixture's seams and no word: its own build" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=)"
+is "a fixture's seams and no word, no suite's call: a builder's tree builds the engine alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=)"
 is "the correctness tier's tree: what it promotes is built" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$K")"
 echo 'fn c() {}' >> "$B/rust/gate/src/lib.rs"
 is "an uncommitted edit of the gate: the gate built, the others kept" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
 git -C "$B" commit -qam own; is "its commit, on neither branch: built" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
+git -C "$B" checkout -q --detach staging; mkdir -p "$B/rust/guard/shared/base/src"; echo '"x" "w"' > "$B/rust/guard/shared/base/src/new.rs"
+is "an uncommitted edit of a shared crate: every program kept" "$ran||other" "$(suite "$B")"
+rm -r "$B/rust/guard/shared"; mkdir -p "$B/rust/guard/questions/src/guards"; echo 'fn g() {}' > "$B/rust/guard/questions/src/guards/a_hooks.rs"
+printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\nfor g in $GUARDS; do "$T/scripts/hooks/l7r-guard.sh" --only "$g" PostToolUse < /dev/null; done; "$T/scripts/hooks/l7r-guard.sh" messages store\n' > "$B/tests/hooks/test-fake.sh"
+is "a suite over another guard's edit: the kept guard, its store of messages too" "kept l7r-guard --only b-hooks PostToolUse,kept l7r-guard messages store||other" "$(suite "$B" GUARDS=b-hooks)"
+is "a suite over that guard's edit: the guard built" "kept l7r-guard messages store|l7r_guard|other" "$(suite "$B" GUARDS=a-hooks)"
+# OUTSIDE A SUITE NO CALL OF A BUILDER'S TREE BUILDS THE GUARD, whatever it edited (the GM, 2026-12-23), but a print-fresh call after an edit
+# of its own code: that build is the cheap one, of a name nothing stores or shares, and its failure holds no other call back
+guard() { "$B/scripts/hooks/l7r-guard.sh" "$@" 2> "$TMP/err" < /dev/null; }
+rm -rf "$TMP/target" "$TMP/built"
+is "over an edit of a guard, an unmarked call: the kept guard, said, none built" "kept l7r-guard w,1," "$(guard w),$(grep -c '^l7r-guard: a kept build, ' "$TMP/err"),$(cat "$TMP/built" 2>/dev/null)"
+L7R_GUARD_PRINT_FRESH=1 guard > /dev/null
+is "its own build failed: the next call still runs the kept guard" "l7r_guard,kept l7r-guard w" "$(cat "$TMP/built"),$(guard w)"
+cat > "$TMP/cargo-ok" <<'EOC'
+#!/usr/bin/env bash
+echo "$2 $3" >> "$CARGO_TARGET_DIR/asked"; mkdir -p "$CARGO_TARGET_DIR/debug"
+printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] || echo "cheap $*"\n' > "$CARGO_TARGET_DIR/debug/l7r-guard"; chmod +x "$CARGO_TARGET_DIR/debug/l7r-guard"
+EOC
+chmod +x "$TMP/cargo-ok"; rm -rf "$TMP/target"
+fresh=$(L7R_GUARD_CARGO="$TMP/cargo-ok" L7R_GUARD_PRINT_FRESH=1 guard)
+is "a print-fresh call: the cheap build, of the dev profile" "$TMP/target/l7r-guard.cheap,--profile dev" "$fresh,$(cat "$TMP/target/asked" 2>/dev/null)"
+is "none under the tree's shared name, none in the store" "no,0" "$([ -e "$TMP/target/l7r-guard.good" ] && echo yes || echo no),$(ls "$TOOLS"/store/l7r-guard.*/l7r-guard 2>/dev/null | wc -l)"
+is "the run that names it runs it" "cheap w" "$(L7R_GUARD_FRESH="$fresh" guard w)"
+is "the setting its line names: the tree's own, the cheap one" "yes,cheap w" "$(guard w > /dev/null; grep -q "L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" "$TMP/err" && echo yes),$(rm "$fresh"; L7R_GUARD_OWN_BUILD=1 L7R_GUARD_CARGO="$TMP/cargo-ok" guard w)"
+is "a call that names none: the kept guard still" "kept l7r-guard w" "$(guard w)"
+rm -f "$TMP/built"; touch -d '+1 hour' "$TMP/target/guard.failed"
+is "a failed build stamped in the tree's target: the kept guard still, not unguarded" "kept l7r-guard w," "$(guard w),$(cat "$TMP/built" 2>/dev/null)"
+# a suite's fixture: a copy of the scripts with no rust/, handed the real tree's target
+F="$TMP/fx"; R="$HOME/.cache/l7r-cargo-target/b1"; mkdir -p "$F/scripts/hooks" "$R"; cp -r "$B/scripts/hooks/lib" "$B/scripts/hooks/l7r-guard.sh" "$F/scripts/hooks/"
+fx() { L7R_GUARD_TARGET="$R" "$F/scripts/hooks/l7r-guard.sh" --only a-hooks Stop 2>&1 < /dev/null; }
+is "a fixture with no crate: the kept guard, none built, none stamped failed" "kept l7r-guard --only a-hooks Stop,,no" "$(fx),$(cat "$TMP/built" 2>/dev/null),$([ -e "$R/guard.failed" ] && echo yes || echo no)"
+printf '#!/usr/bin/env bash\necho "cheap $*"\n' > "$R/l7r-guard.cheap"; chmod +x "$R/l7r-guard.cheap"; touch -d '+1 hour' "$R/l7r-guard.cheap"
+is "its real tree's own guard, built later: that one" "cheap --only a-hooks Stop" "$(fx)"
+rm -r "$B/rust/guard/questions"; git -C "$B" checkout -q -- .
 git -C "$B" checkout -q --detach develop; is "a kept build of the tree's own code: the engine alone is other code" "$ran||other" "$(suite "$B")"
 git -C "$B" checkout -q --detach staging; rm -rf "$TMP/target" "$TMP/built"
 is "L7R_GATE_STALE_OK with no binary, under no suite: a kept build" "kept l7r-gate x," "$(L7R_GATE_STALE_OK=1 "$B/scripts/gates/l7r-gate.sh" x 2>&1),$(cat "$TMP/built" 2>/dev/null)"

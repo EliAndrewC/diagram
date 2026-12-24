@@ -28,15 +28,14 @@ use l7r_tree_walk::tree::{command_head, commands, shown, walk};
 // PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
 pub const CEILING_TOKENS: u64 = 340_000;
 
-// The make targets of a stop point: the decision and its review, the wait for that review's reply, the claims triage
-// and its list, filing and withdrawing a task found, a builder's own checks (`builder-checks`), and the hand-in.
-pub(super) const MAKE: [&str; 10] = [
+// The make targets of a stop point: the decision and its review, the wait for that review's reply, filing and
+// withdrawing a task found, a builder's own checks (`builder-checks`), and the hand-in. No claims command: the promotion
+// asks them (516 T19).
+pub(super) const MAKE: [&str; 8] = [
     "decide",
     "plan-delta",
     "wait-reply",
     "plan-verdict",
-    "claims-triage",
-    "claims-owed",
     "task-add",
     "task-withdraw",
     "builder-checks",

@@ -425,6 +425,29 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
+// A finished session's directory holding a pipe stays, its other scratchpad entries judged one by one; so does a loose entry of the root.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
+#[test]
+fn a_finished_session_s_scratch_holding_a_pipe_stays_and_the_rest_of_it_goes() {
+    let (base, mut c) = world("piped");
+    std::fs::create_dir_all(base.join("proc/1")).unwrap();
+    c.proc = base.join("proc");
+    super::sweep::fixture::pipe(&c.root.join("server/p"), 0);
+    for session in ["with", "without"] {
+        let pad = c.root.join("-proj").join(session).join("scratchpad");
+        super::sweep::fixture::pipe(&pad.join("srv/p"), 0);
+        put(&pad.join("old.txt"), false);
+    }
+    put(&c.projects.join("-proj/with.jsonl"), false);
+    assert_eq!(
+        names(&plan(&c, now(), 0), &c),
+        [
+            "-proj/with/scratchpad/old.txt",
+            "-proj/without/scratchpad/old.txt"
+        ]
+    );
+}
+
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_idle_output() {

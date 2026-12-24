@@ -3,7 +3,7 @@ The build cache and the scratch go once proven dead, once idle past their age, o
 No rule refuses anything, so none has an escape. To keep an entry judged by age, write in it; to keep any, have a process hold
 it. To free space now, run `make cache-clean` (`HOURS=<idle hours>`, `DRY=1` to list) or `make scratch-sweep`.
 
-- `live_kept`: nothing a live process holds, or a running session's directory (but by `landed_scratch`), is taken, nor a credential file.
+- `live_kept`: nothing a live process holds, or a running session's directory (but by `landed_scratch`, and its idle task outputs), is taken, nor a credential file.
 - `swept_at_prompt`: a prompt starts one detached sweep a day, and a session's first prompt one of its own.
 - `scratch_by_age`: scratch goes idle 24 h (`/tmp/t<N>`, `/tmp/tmp.*`, task outputs, clean worktrees) or 3 days (the rest); loose cache files, 12 h.
 - `snapshots_by_age`: a review snapshot goes idle 7 days, unless it carries the verdict of a unit some tree but the main checkout still owes.

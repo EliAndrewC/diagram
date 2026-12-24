@@ -177,6 +177,7 @@ pub fn redden(reds: &[Red], changes: &[Change]) -> Redden {
         n: 1,
         attempt: "/a/lane-9-1.log".to_owned(),
         units: reds.iter().map(|r| r.unit.clone()).collect(),
+        reds: reds.to_vec(),
         one_pass: one_pass(reds),
         verdict: attribute::attribute(reds, changes),
         review: Vec::new(),

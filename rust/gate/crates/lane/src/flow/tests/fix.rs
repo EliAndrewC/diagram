@@ -4,6 +4,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
@@ -45,19 +46,50 @@ fn hand_in_fix(w: &World) -> Reply {
     l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
+// The one walk of a fix. Handed in, its work and its done row are one commit on `staging`; promoted, it is done in `develop`'s
+// `arbiter.jsonl` with no landing, and a tick of the feature judged at `develop` is not held by it, while on main, which lacks the hand-in,
+// its row is open still. Ejecting the promoted hand-in from `develop` reverts it whole in one commit, which leaves the fix open again.
 #[test]
-fn a_fix_s_hand_in_puts_its_work_and_its_done_row_on_staging_in_one_commit() {
+fn a_fix_is_done_where_its_hand_in_is_and_ejecting_it_from_develop_reverts_it_whole_and_reopens_it()
+{
     let w = World::new("flow-fix");
     ruled(&w);
+    let main = format!("{STAGING}:refs/heads/main");
+    git(&w.root, &["push", "-q", "origin", &main]);
+    git(&w.root, &["fetch", "-q", "origin"]);
+    w.review_t01();
     let was = w.tip(STAGING);
     handed(&hand_in_fix(&w));
-    let tip = w.tip(STAGING);
-    assert_eq!(w.tip(&format!("{tip}^")), was);
-    let changed = w.changed(&tip);
+    let change = w.tip(STAGING);
+    assert_eq!(w.tip(&format!("{change}^")), was);
+    done_in_its_one_commit(&w, &change);
+    // the hand-in carried T01's plan review row
+    let carried = w.ledger_at(&change);
+    assert!(carried.contains("task T01"), "{carried}");
+    assert!(w.promote());
+    assert!(w.ticked_at(DEVELOP, "T01"));
+    done_on_develop_and_open_on_main(&w);
+    // on develop alone: staging is never reverted of what develop holds
+    let tip = ejected_from_develop(&w, change);
+    reverted_whole(&w, &tip);
+    let reverted = rows_at(&w, &tip);
+    let open = open_fixes_in(&reverted);
+    assert_eq!(open.len(), 1, "{reverted}");
+    assert_eq!(open[0].0, TRIGGER, "{reverted}");
+}
+
+// The feature's `arbiter.jsonl` as `rev` holds it.
+fn rows_at(w: &World, rev: &str) -> String {
+    git(&w.root, &["show", &format!("{rev}:{SPEC}/arbiter.jsonl")])
+}
+
+// The hand-in's commit holds the work and the fix's done row, naming its task and its test.
+fn done_in_its_one_commit(w: &World, tip: &str) {
+    let changed = w.changed(tip);
     let log = format!("{SPEC}/arbiter.jsonl");
     assert!(changed.contains(&WORK.to_owned()), "{changed:?}");
     assert!(changed.contains(&log), "{changed:?}");
-    let rows = git(&w.root, &["show", &format!("{tip}:{log}")]);
+    let rows = rows_at(w, tip);
     let done = rows
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
@@ -66,40 +98,15 @@ fn a_fix_s_hand_in_puts_its_work_and_its_done_row_on_staging_in_one_commit() {
     assert_eq!(done["task"], "900 T01", "{rows}");
     assert_eq!(done["test"], TEST, "{rows}");
     // the fix closed where its hand-in is: no open fix on staging, and nothing kept pending in the git directory
-    let open = l7r_gate_reviews::reviews::closing::open_fixes_in(&rows);
+    let open = open_fixes_in(&rows);
     assert!(open.is_empty(), "{open:?}");
     assert!(!w.common.join("arbiter-fix-landing.json").exists());
 }
 
-// The fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no landing, and a tick of the feature judged at
-// `develop` is not held by it; on main, which lacks the fix's hand-in, its row is open still; and ejecting the hand-in from `develop`
-// leaves the fix open again in the revert commit.
-#[test]
-fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
-    use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
-    use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
-
-    let w = World::new("flow-fix-state");
-    ruled(&w);
-    git(
-        &w.root,
-        &[
-            "push",
-            "-q",
-            "origin",
-            &format!("{STAGING}:refs/heads/main"),
-        ],
-    );
-    git(&w.root, &["fetch", "-q", "origin"]);
-    handed(&hand_in_fix(&w));
-    let change = w.tip(STAGING);
-    assert!(w.promote());
-    let log = format!("{SPEC}/arbiter.jsonl");
-    let rows_at = |rev: &str| git(&w.root, &["show", &format!("{rev}:{log}")]);
-    // done on develop with no landing
-    let on_develop = rows_at(DEVELOP);
+// The fix done on `develop` with no landing: a tick of T02 judged there is not held by it, and one judged at main, which lacks the hand-in, is.
+fn done_on_develop_and_open_on_main(w: &World) {
+    let on_develop = rows_at(w, DEVELOP);
     assert!(open_fixes_in(&on_develop).is_empty(), "{on_develop}");
-    // a tick of T02 judged at develop is not held by it; one judged at main, which lacks the hand-in, is
     let lane = w.lane();
     let tasks = landing::of(&lane.join(SPEC), &["T02".to_owned()]);
     let hold_at = |rev: &str| {
@@ -109,9 +116,13 @@ fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
     assert_eq!(hold_at(DEVELOP), "");
     let on_main = hold_at("origin/main");
     assert!(on_main.contains(TRIGGER), "{on_main}");
-    assert_eq!(open_fixes_in(&rows_at("origin/main")).len(), 1);
-    // the eject of the fix's hand-in from develop reopens it in the revert commit
-    let was = w.tip(DEVELOP);
+    assert_eq!(open_fixes_in(&rows_at(w, "origin/main")).len(), 1);
+}
+
+// T01's promoted `change` ejected from `develop`, as a snapshot's candidate holds its line: the revert, one commit on the tip it found.
+fn ejected_from_develop(w: &World, change: String) -> String {
+    use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
+    let (lane, was) = (w.lane(), w.tip(DEVELOP));
     git(&lane, &["checkout", "-q", "--detach", &was]);
     let e = Ejection {
         branch: DEVELOP.to_owned(),
@@ -122,17 +133,29 @@ fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
         batch: "lane-1".to_owned(),
         why: "red".to_owned(),
         units: vec![WORK.to_owned()],
-        attempt: String::new(),
-        record_red: Vec::new(),
-        hold: None,
-        repair: None,
+        ..Ejection::default()
     };
     let ejected = eject(&lane, "2026-12-14T00:00:00Z", &e).unwrap();
     assert!(matches!(ejected, Ejected::Reverted { .. }), "{ejected:?}");
     let tip = w.tip(DEVELOP);
     assert_eq!(w.tip(&format!("{tip}^")), was);
-    let reverted = rows_at(&tip);
-    let open = open_fixes_in(&reverted);
-    assert_eq!(open.len(), 1, "{reverted}");
-    assert_eq!(open[0].0, TRIGGER, "{reverted}");
+    tip
+}
+
+// The revert `tip` takes back T01's work, its tick and its archive move - its box open again and no archive part naming it - and the rest
+// of the record stands: T02's line, T01's plan review record, and its ledger row.
+fn reverted_whole(w: &World, tip: &str) {
+    let changed = w.changed(tip);
+    assert!(changed.contains(&WORK.to_owned()), "{changed:?}");
+    let tasks = w.tasks_at(tip);
+    assert!(tasks.contains("- [ ] T01 "), "{tasks}");
+    assert!(!w.ticked_at(tip, "T01"), "{tasks}");
+    assert!(tasks.contains("- [ ] T02 "), "{tasks}");
+    let record = git(
+        &w.root,
+        &["show", &format!("{tip}:{SPEC}/plan-review.json")],
+    );
+    assert!(record.contains("CLEAR"), "{record}");
+    let rows = w.ledger_at(tip);
+    assert!(rows.contains("task T01"), "{rows}");
 }

@@ -19,6 +19,7 @@
 use std::path::Path;
 
 use l7r_gate_core::quoted;
+use l7r_gate_core::spec_dir::found;
 
 use super::Row;
 
@@ -147,7 +148,7 @@ pub(super) fn of_source(root: &Path, row: &Row) -> Words {
         under: None,
         text: Err(why),
     };
-    let Ok(text) = std::fs::read_to_string(root.join(&row.source)) else {
+    let Ok(text) = std::fs::read_to_string(root.join(found(root, &row.source))) else {
         return none(format!("{} cannot be read", row.source));
     };
     let lines: Vec<&str> = text.lines().collect();

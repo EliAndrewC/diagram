@@ -74,6 +74,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   registry entry takes its source tags too: `TAGS="period=..; region=..; kind=.."` (values and cut-offs in
   `research/source-tags.json`; period follows the evidence, not the publication), and its limits paragraph states only
   what is specific to the work - its labels carry the category's standard limits (feature 305).
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 - Send the lookups you already know you need in one message.
 - Scratch files go in the scratchpad directory your system prompt names, never a named `/tmp` path (`/tmp/owed.txt`): page
   sessions run side by side, and of 547 `/tmp` names 201 sessions wrote, 33 were written by more than one, 26 on the same day

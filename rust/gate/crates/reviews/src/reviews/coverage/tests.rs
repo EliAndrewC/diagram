@@ -121,7 +121,10 @@ fn an_item_outside_the_notes_is_read_by_its_anchor() {
         "r.jsonl",
         "{\"q\": \"one\"}\n{\"q\": \"Start the run now\"}\n",
     );
+    put(&d, "specs/498-x/r.md", "# T\n\n## Why\nhis words\n");
     let of = |source: &str, anchor: &str| words::of_source(&d, &row("RN-200", source, anchor)).text;
+    // a feature's file named by its number
+    assert_eq!(of("F498/r.md", "Why").unwrap(), "## Why\nhis words");
     assert_eq!(
         of("a.md", "line 7: \"second para ...\"").unwrap(),
         "first para line\nsecond para line"
@@ -539,6 +542,11 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     assert_eq!(of("RN-001").text.unwrap(), words("RN-001"));
     assert_eq!(of("RN-001").under.as_deref(), Some("## First message"));
     assert_eq!(of("RN-002").text.unwrap(), words("RN-002"));
+    // the same words in a feature's file, named by its number
+    put(&d, "specs/498-x/request.md", MOVED);
+    let notes = notes.replace("docs/gm-rulings/part-9.md", "F498/request.md");
+    let got = words_of(&d, &notes, &row("RN-001", NOTES, "a"));
+    assert_eq!(got.text.unwrap(), words("RN-001"));
 }
 
 #[test]

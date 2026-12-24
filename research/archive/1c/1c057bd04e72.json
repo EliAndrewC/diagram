@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:54:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1463881/R0000110/full/2400,/0/default.jpg",
+ "first": "1c/1c057bd04e72/20261223T175402Z",
+ "gm_copies": [],
+ "keys": [
+  "shinkoku-gyoseiho-4-ndl-1463881"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "1c/1c057bd04e72/20261223T175402Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "59487ef1ed63c6474b8b262cf90db96ba0d2dbccf172e05eb7a8f71b46954131",
+ "url": "https://dl.ndl.go.jp/api/iiif/1463881/R0000110/full/2400,/0/default.jpg"
+}

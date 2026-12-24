@@ -8,6 +8,7 @@ use crate::Reply;
 // A fake cargo whose build names one binary a crate, its library's tests.
 const ONE_EACH: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
 case "$1 $2" in
+  "check --all-targets") [ -f "$d/red-$c" ] && { echo 'error[E0425]: not found' >&2; exit 101; };;
   "test --no-run") echo '{"executable":"'"$d/$c"'-lib","target":{"kind":["lib"],"name":"x"}}';;
 esac
 exit 0"#;
@@ -189,15 +190,48 @@ fn outside_a_repository_every_crate_runs_whole() {
     assert!(done.stdout.starts_with("rust-checks: test over the 1 crate(s) named, whole (489 T80): no commit to take the change from\n"), "{}", done.stdout);
 }
 
+// Catches a compile left out of the tests' run, or its red: the crate no test reaches is compiled beside the other's tests, once.
+#[test]
+fn a_crate_with_no_test_to_run_is_compiled_beside_the_others_tests() {
+    let shaped = || {
+        let (root, world) = shape();
+        edit(&root, "rust/b/src/lib.rs", "    2\n", "    1 + 1\n");
+        let lib = format!("use std::fmt as _;\n{LIB_A}");
+        write(&root, "rust/a/src/lib.rs", &lib);
+        (root, world)
+    };
+    let (root, world) = shaped();
+    let (done, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!((done.code, compiled), (0, 1), "{}", done.stderr);
+    assert_eq!(exes, ["b-lib tests::owns"]);
+    let ends = "rust-checks: test clean on 1 crate(s)\nrust-checks: check clean on 1 crate(s)\n";
+    assert!(done.stdout.ends_with(ends), "{}", done.stdout);
+    let (_, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!((exes.len(), compiled), (0, 0));
+    let (root, world) = shaped();
+    std::fs::write(world.target.join("red-a"), "").unwrap();
+    let (done, exes, _) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!((done.code, exes.len()), (1, 1));
+    let why = done.stderr;
+    assert!(why.contains("check FAILED on rust/a\n"), "{why}");
+    assert!(
+        why.contains("E0425") && !why.contains("FAILED on rust/b"),
+        "{why}"
+    );
+}
+
 // Two crates named run in one run, each its own tests; one named whose dependency changed, named or not, is reached through it.
 #[test]
 fn a_changed_dependency_reaches_the_named_crate_s_tests() {
     let (root, world) = shape();
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
-    let both = "tests::holds tests::through_a";
     let (done, exes, _) = reaching(&root, &world, "rust/a rust/b");
     assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(exes, [format!("a-lib {both}"), format!("b-lib {both}")]);
+    assert_eq!(exes, ["a-lib tests::holds", "b-lib tests::through_a"]);
+    // `b`'s own filters are its key's, so its green stands in a run of it alone
+    let (_, exes, _) = reaching(&root, &world, "rust/b");
+    assert!(exes.is_empty(), "{exes:?}");
+    edit(&root, "rust/a/src/lib.rs", "x > 0", "x > 1 - 1");
     let (_, exes, _) = reaching(&root, &world, "rust/b");
     assert_eq!(exes, ["b-lib tests::through_a"]);
     // its data file can be followed into neither

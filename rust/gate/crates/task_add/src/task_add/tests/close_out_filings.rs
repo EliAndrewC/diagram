@@ -116,7 +116,10 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         assert!(ran, "{site}: {commands:?}");
     }
     // both ranks a code fault is filed with
-    for rank in [" BLOCKING=0 TITLE=\"X: ", " DETECTION=1 TITLE=\"X: "] {
+    for rank in [
+        " BLOCKING=0 PRIORITY=no TITLE=\"X: ",
+        " DETECTION=1 PRIORITY=no TITLE=\"X: ",
+    ] {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }
     let (_dir, root) = quick_repo("task-add-close-out-filings");

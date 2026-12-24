@@ -1,0 +1,173 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/builder-step-check.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "docs/process/builder-step-checklist.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/builder-step-check.md",
+    "Makefile",
+    "docs/process/audits/builder-steps.md",
+    "docs/process/builder-step-checklist.md",
+    "rust/gate/crates/checks/src/checks/builder_steps.rs",
+    "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+    "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+    "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/check.rs",
+    "rust/gate/crates/lane_runner/src/runner/check/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+      "name": "docs/process/builder-step-checklist.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+      "name": "docs/settings/builder-steps.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+      "name": "scripts/container/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "scripts/gates/meets-staging.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/process/builder-step-checklist.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps/list.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/builder-step-check.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "docs/process/builder-step-checklist.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "rule": "BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.taken_out_stays_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.waits_apart"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    }
+  ]
+}

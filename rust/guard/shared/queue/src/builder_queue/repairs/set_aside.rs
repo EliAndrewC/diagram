@@ -54,7 +54,7 @@ impl<'a> Reader<'a> {
     pub(in crate::builder_queue) fn new(common: &'a Path) -> Self {
         Self {
             common,
-            hold: pool_hold::read(common),
+            hold: crate::builder_queue::policy::passed::holds(common),
             passes: sched_pass::read(common),
             open: BTreeMap::new(),
             rows: BTreeMap::new(),
@@ -83,10 +83,7 @@ impl<'a> Reader<'a> {
     // Why `r` is passed over as held, set aside or waiting on a tooling fix; none where it is not.
     pub(super) fn why(&mut self, r: &Repair) -> Option<String> {
         if let Some(h) = pool_hold::holding(&self.hold, &r.id) {
-            return Some(format!(
-                "held, make pool-hold ({}; make pool-hold CLEAR=1 TASKS=\"{}\" lifts it)",
-                h.reason, r.id
-            ));
+            return Some(h.said("held", &format!(" TASKS=\"{}\"", r.id)));
         }
         // a run list is not asked here: a lane repair it does not list is still the lane's owed work, and passed over it would
         // stand with nobody sent to it

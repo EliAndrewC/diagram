@@ -639,7 +639,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         }
     };
     let filing = || {
-        format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in specs/{f}-*/tasks.md): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
+        format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
     let found = l7r_records::features::spec_dir::matching(clone, f);
     let Some(dir) = found.iter().find(|p| p.join("tasks.md").is_file()) else {

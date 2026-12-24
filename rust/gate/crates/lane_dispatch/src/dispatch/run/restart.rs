@@ -88,9 +88,14 @@ pub(super) fn feature_ids(name: &str) -> (&str, &str) {
 
 // Every builder of `d`'s task, oldest first: the dispatches of its name under its run list and, where the first of them resumed a
 // builder of an earlier list (an override's), those of that list too. One that the session stopped is left out, since that is no
-// stop of the builder's own.
+// stop of the builder's own. Under the stand-in for a list, which is never set anew, the builders before the task's last hand-in are left
+// out too: a task turned back or opened again starts its count afresh.
 #[must_use]
 pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
+    let handed = |l: &Value| is(l, ENDED) && l["task"] == d["task"] && l["owes"] == false;
+    let stands_in = d["run"] == l7r_lane::pool_hold::run::STAND_IN;
+    let from = lines.iter().rposition(|l| stands_in && handed(l));
+    let lines = &lines[from.map_or(0, |i| i + 1)..];
     let under = |run: &Value| -> Vec<&'a Value> {
         lines
             .iter()
@@ -333,15 +338,7 @@ pub fn verdict_of(reply: &str) -> Option<(&'static str, String)> {
 
 // The reviews asked that no verdict answers.
 fn open(lines: &[Value]) -> Vec<&Value> {
-    let answered = |a: &Value| {
-        lines
-            .iter()
-            .any(|v| is(v, VERDICT) && v["agent_log"] == a["agent_log"])
-    };
-    lines
-        .iter()
-        .filter(|a| is(a, ASKED) && !answered(a))
-        .collect()
+    super::unanswered(lines, ASKED, VERDICT)
 }
 
 // Whether a reviewer still lives (`proc` is the `/proc` read): the runner does not count as idle while one does.
@@ -487,10 +484,15 @@ fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usiz
         .iter()
         .find(|l| is(l, DISPATCHED) && l["agent_log"] == g["of"])
         .ok_or("the lane's log holds no dispatch of it")?;
-    let run = l7r_lane::pool_hold::run::read(at.common).ok_or("no run list stands")?;
+    let run = l7r_lane::pool_hold::run::dispatching(at.common).ok_or("no run list stands")?;
     let over = is(g, OVERRIDE);
     if !over && d["run"] != run.utc.as_str() {
-        return Err("the run list was set again while it was reviewed".to_owned());
+        let why = if run.stands_in() {
+            "no run list stands any longer"
+        } else {
+            "the run list was set again while it was reviewed"
+        };
+        return Err(why.to_owned());
     }
     let tree = text(d, FIELD);
     if !resume::holds(at.common, d) {
