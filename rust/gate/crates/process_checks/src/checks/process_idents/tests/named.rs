@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use super::super::capture::sources;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 const DIR: &str = "specs/243-some-feature";
 

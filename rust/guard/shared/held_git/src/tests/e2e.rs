@@ -559,6 +559,12 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
                 "",
             ),
             given(at, 1, &["log", "--format=%ct", "side..develop", "--"], ""),
+            given(
+                at,
+                1,
+                &["log", "--format=@@commit %cs", "develop", "--"],
+                "",
+            ),
             given(at, 1, &moved("refs/heads/develop"), ""),
             given(at, 1, &moved("refs/remotes/origin/main"), ""),
             given(at, 1, &moved("refs/heads/none"), ""),

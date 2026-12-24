@@ -1528,6 +1528,7 @@ dependencies = [
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_tree",
+ "l7r_held_git",
  "l7r_records",
  "serde_json",
 ]

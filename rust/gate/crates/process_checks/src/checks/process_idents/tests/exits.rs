@@ -9,7 +9,7 @@ use super::super::exits::{changed, owed};
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held as repo, put};
 
 const CODE: &str = "rust/gate/x.rs";
 

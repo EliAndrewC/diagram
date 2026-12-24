@@ -344,16 +344,20 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--cherry-pick",
             "--date=unix",
             "--diff-filter=A",
+            "--diff-filter=D",
             "--diff-filter=R",
             "--first-parent",
             "--ignore-missing",
             "--name-only",
             "--name-status",
             "--no-abbrev",
+            "--no-color",
             "--no-merges",
+            "--no-renames",
             "--no-walk",
             "--no-walk=unsorted",
             "--not",
+            "--pickaxe-regex",
             "--raw",
             "--reverse",
             "--right-only",
@@ -364,10 +368,13 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-F",
             "-G",
             "-M",
+            "-U0",
             "-g",
             "-i",
+            "-p",
         ],
         "rev-list" => &[
+            "--all",
             "--cherry-pick",
             "--right-only",
             "--count",
@@ -381,6 +388,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--parents",
             "--reverse",
             "--topo-order",
+            "-n",
             "-n1",
         ],
         "merge" => &[
@@ -507,7 +515,7 @@ impl Repo {
         let Some(options) = known(sub) else {
             panic!("the test's git in memory does not know `git {words:?}`");
         };
-        // every commit here is made as the test runs, so `log`'s window in days holds them all
+        // every commit here is made as the test runs, so `log`'s window in days, unlike its day or its second, holds them all
         let worded = |f: &str| match *sub {
             "log" => ["--since=", "--format=", "--grep=", "-G", "-S"]
                 .iter()

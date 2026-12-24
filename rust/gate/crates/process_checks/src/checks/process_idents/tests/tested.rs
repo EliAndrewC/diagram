@@ -8,7 +8,7 @@ use super::super::tested::{listed, BASELINE};
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, run};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 // The test ident's name, which no real ident has, so no real ident's `named_by` lists this file for it.
 const ID: &str = "NEW_RULE";

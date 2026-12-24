@@ -5,7 +5,7 @@
 use super::super::DIR;
 use super::layouts::{new_ident, new_json};
 use super::{cite, ident, refused, refused_for, run, with, GOOD};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 const SAYS: &str = "builders wait four minutes";
 

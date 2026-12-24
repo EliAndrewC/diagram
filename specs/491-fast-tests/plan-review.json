@@ -918,6 +918,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T56 (process_checks' process_idents)": {
+   "sha256": "37d7063b8f29cad724589f268256bc53eecb1db56f73b2d48fc937fffe13f707",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "4935b38a9e15406926d3c233661fc06c4ab6f11b3afba16907d96e4babe5b598",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "13bc0dc904716a7f3767b4d70d6cb2796f1d86414061240b8b589aa06c333f29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6326,6 +6344,128 @@
      "why": "A statement of the present state, not work declined."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T56 (process_checks' process_idents)",
+    "### T56 Approach (checklist part A)",
+    "### T56 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-1",
+     "summary": "Change the shared fixture: process_idents tests (settings and checklist included) take their repository from `held`, a git in memory, with the check's files still written to disk",
+     "class": "within",
+     "why": "The GM asked for tests over 100 ms, and over 10 ms where doable, to be made fast; this removes the git processes that are the measured cause for every test in the task, and FR-001 asks for no git or make subprocess. Files on disk differ from the task line's 'files as values', but that line is the session's wording, and any test the files keep over 10 ms must still get a row and reason."
+    },
+    {
+     "id": "T56-2",
+     "summary": "Three product starts of git go through l7r_base::spawn so a test can answer them; a start failing for a passing reason is retried",
+     "class": "within",
+     "why": "The commands are unchanged and the seam is what lets the tests stop starting git; the retry changes no verdict of the check, so FR-004's unchanged behavior holds in substance."
+    },
+    {
+     "id": "T56-3",
+     "summary": "Questions held_git lacks are added there, each with an e2e step compared against real git; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the fast tests checking what they checked; drops nothing asked for."
+    },
+    {
+     "id": "T56-4",
+     "summary": "The unreadable-old-decision test is given a failing git answer instead of objects deleted from a store on disk",
+     "class": "within",
+     "why": "The decision under test is the refusal on git's failure, which is still checked; FR-001 asks for decisions tested on a description."
+    },
+    {
+     "id": "T56-5",
+     "summary": "No test removed, names and assertions stand; a test left over 10 ms or on a real program gets a row and reason in kept-slow/T56.tsv, real-git ones capped at KEPT_E2E",
+     "class": "within",
+     "why": "The GM's bars are both kept: the row is owed from the lower bar, not only from 100 ms, and a claim that a test cannot be made fast goes to the arbiter. FR-003 and D4 allow kept tests with a reason, up to the cap; D4's e2e placement is not waived by this section."
+    },
+    {
+     "id": "T56-6",
+     "summary": "decision_quiz, process_coverage and process_self_assessment stay on the old fixture, left to T66",
+     "class": "within",
+     "why": "T56's line covers process_idents only; the section states these modules are another task's, so the work is divided, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T56 (process_checks' process_idents)",
+    "### T56 Approach (checklist part A)",
+    "### T56 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "held-fixture",
+     "summary": "The process_idents tests take their repository from `held`, a git in memory, files still on disk; one helper serves both fixtures",
+     "class": "within",
+     "why": "The rewrite the GM asked for of slow tests (2026-12-21), by the cause shared by them all."
+    },
+    {
+     "id": "product-spawns",
+     "summary": "Three starts of git in product code go through l7r_base::spawn, a passing start failure now retried",
+     "class": "within",
+     "why": "Same commands, needed for a test to answer them; the retry takes nothing away from what was asked."
+    },
+    {
+     "id": "held-git-additions",
+     "summary": "Questions held_git lacks are added with an e2e step compared against real git; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the tests' answers true to git; nothing asked is dropped."
+    },
+    {
+     "id": "failure-described",
+     "summary": "The unreadable-old-decision test is given a described git failure in place of deleted objects",
+     "class": "within",
+     "why": "The decision is still checked (FR-004)."
+    },
+    {
+     "id": "kept-tests",
+     "summary": "No test removed; one still over the lower bar or on a real program gets a row and reason in kept-slow/T56.tsv",
+     "class": "within",
+     "why": "For 10 to 99 ms the GM said 'probably ... if that seems doable', and the task line allows a kept test with its reason. Tests over 100 ms are ruled on separately."
+    },
+    {
+     "id": "other-modules-T66",
+     "summary": "decision_quiz, process_coverage and process_self_assessment stay on the disk fixture for T66",
+     "class": "within",
+     "why": "Sequencing: a named task holds them, and T56's line covers process_idents alone."
+    },
+    {
+     "id": "found-and-left-two-over-100ms",
+     "summary": "Two process_idents tests are left over the 100 ms bar (loaded host), the remaining cost not told apart, with no task holding them",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM: 'definitely fixing anything over 100ms' and 'without extremely special circumstances' (2026-12-21). The section shows no such circumstance: it says the cause 'was not told apart', so that the fix lies in other crates is a supposition. Its own stated cause, that each test runs the whole check many times, is in this module's tests, and the `date` start is the clock T56's line says to take as a value. No impossibility is claimed, and a full TASK_CAP is not a reason from the request; with no task holding them, they are dropped, not sequenced."
+    }
+   ],
+   "tasks": [
+    "T56"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T56 (process_checks' process_idents)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:491-fast-tests#T56@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T56's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T56"
+   ]
   }
  ],
  "tasks": {
@@ -8692,6 +8832,70 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T56": {
+   "section_sha256": "612ce7549db12c6dee8f223aae79385380e405193ba74f58f002240123ac837b",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:491-fast-tests#T56@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T56's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "af06c8a5fa562684f224c1085797b4bed20d2190efb7852b44398b6c72782592",
+    "reviewed": "2026-12-24",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "held-fixture",
+      "summary": "The process_idents tests take their repository from `held`, a git in memory, files still on disk; one helper serves both fixtures",
+      "class": "within",
+      "why": "The rewrite the GM asked for of slow tests (2026-12-21), by the cause shared by them all."
+     },
+     {
+      "id": "product-spawns",
+      "summary": "Three starts of git in product code go through l7r_base::spawn, a passing start failure now retried",
+      "class": "within",
+      "why": "Same commands, needed for a test to answer them; the retry takes nothing away from what was asked."
+     },
+     {
+      "id": "held-git-additions",
+      "summary": "Questions held_git lacks are added with an e2e step compared against real git; an unknown command stops the test",
+      "class": "within",
+      "why": "Keeps the tests' answers true to git; nothing asked is dropped."
+     },
+     {
+      "id": "failure-described",
+      "summary": "The unreadable-old-decision test is given a described git failure in place of deleted objects",
+      "class": "within",
+      "why": "The decision is still checked (FR-004)."
+     },
+     {
+      "id": "kept-tests",
+      "summary": "No test removed; one still over the lower bar or on a real program gets a row and reason in kept-slow/T56.tsv",
+      "class": "within",
+      "why": "For 10 to 99 ms the GM said 'probably ... if that seems doable', and the task line allows a kept test with its reason. Tests over 100 ms are ruled on separately."
+     },
+     {
+      "id": "other-modules-T66",
+      "summary": "decision_quiz, process_coverage and process_self_assessment stay on the disk fixture for T66",
+      "class": "within",
+      "why": "Sequencing: a named task holds them, and T56's line covers process_idents alone."
+     },
+     {
+      "id": "found-and-left-two-over-100ms",
+      "summary": "Two process_idents tests are left over the 100 ms bar (loaded host), the remaining cost not told apart, with no task holding them",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "The GM: 'definitely fixing anything over 100ms' and 'without extremely special circumstances' (2026-12-21). The section shows no such circumstance: it says the cause 'was not told apart', so that the fix lies in other crates is a supposition. Its own stated cause, that each test runs the whole check many times, is in this module's tests, and the `date` start is the clock T56's line says to take as a value. No impossibility is claimed, and a full TASK_CAP is not a reason from the request; with no task holding them, they are dropped, not sequenced."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  }
 }

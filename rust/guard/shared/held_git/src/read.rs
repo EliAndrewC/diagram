@@ -112,7 +112,7 @@ pub(super) fn changes_id(a: &Tree, b: &Tree) -> String {
 }
 
 // How many lines `w` asks a diff to show around a change.
-fn about(w: &Words) -> usize {
+pub(super) fn about(w: &Words) -> usize {
     let asked = w.flags.iter().find_map(|f| f.strip_prefix("-U"));
     asked.map_or(3, |n| n.parse().unwrap())
 }
@@ -130,7 +130,7 @@ pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
 }
 
 // One file's part of a patch, `around` lines shown on each side of a change.
-fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
+pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
     let named = |side: &str, path: &str, there: bool| {
         if there {
             format!("{side}/{path}")
