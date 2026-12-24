@@ -31,6 +31,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
       "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
     },
     {
@@ -124,6 +128,7 @@
     "rust/gate/crates/checks/src/checks/audit_register.rs",
     "rust/gate/crates/checks/src/checks/audit_register/detect.rs",
     "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/detect/tests.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_base/src/unfinished.rs",
@@ -414,6 +419,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect/tests.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
     },
     {

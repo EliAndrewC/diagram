@@ -73,27 +73,27 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
     out
 }
 
+// How a line of the recipe calls the gate's binary, up to the words it is given.
+const GATE_CALL: &str = "l7r-gate.sh\" ";
+
 // PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`
 // The engine check runs last. `mode-a ...` first builds `l7r-mode-a` where it is stale, which took 342 s from nothing, and every other line
 // of `_quick` takes seconds at most, so a cheap check placed after it would report its fault only once the build was done. Each cheap check
-// line after an engine line is named.
+// line after an engine line is named. A recipe with no engine line this can read is named too: a call written in a form it does not know
+// would otherwise leave the order unchecked in silence.
 fn order_problems(makefile: &str) -> Vec<String> {
-    let quick = quick_lines(makefile);
-    let checks: Vec<&str> = quick
-        .lines()
-        .filter(|l| l.contains("l7r-gate.sh\" "))
-        .collect();
-    let Some(first_engine) = checks
-        .iter()
-        .position(|l| l.contains("l7r-gate.sh\" mode-a "))
-    else {
-        return Vec::new();
+    // a line may keep the gate's path in `g` and call it as `"$$g"`: the same call
+    let quick = quick_lines(makefile).replace("\"$$g\" ", GATE_CALL);
+    let engine = format!("{GATE_CALL}mode-a ");
+    let checks: Vec<&str> = quick.lines().filter(|l| l.contains(GATE_CALL)).collect();
+    let Some(first_engine) = checks.iter().position(|l| l.contains(&engine)) else {
+        return vec!["no line of `_quick:` in the Makefile reads as the engine build, so its order is not checked - call it as `l7r-gate.sh\" mode-a ...` or `\"$$g\" mode-a ...`, or teach `order_problems` in derived_quick.rs the new form".to_owned()];
     };
     checks[first_engine..]
         .iter()
-        .filter(|l| !l.contains("l7r-gate.sh\" mode-a "))
+        .filter(|l| !l.contains(&engine))
         .map(|l| {
-            let what = l.rsplit("l7r-gate.sh\" ").next().unwrap_or(l);
+            let what = l.rsplit(GATE_CALL).next().unwrap_or(l);
             format!("make quick runs the cheap `{what}` after an engine build (`mode-a`, 342 s cold) - move the `mode-a` line below it, last in `_quick:` in the Makefile")
         })
         .collect()
@@ -136,7 +136,19 @@ mod tests {
         assert!(order_problems(&apart)[0].contains("the cheap `check md-size` after"));
         let last = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n");
         assert!(order_problems(&last).is_empty());
-        assert!(order_problems(&format!("_quick:\n{g} check md-size\n")).is_empty());
+        // the engine line as the Makefile writes it: the gate's path held in `g`, its skip switch before it
+        let held = "\t@g=\"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\"; \"$$g\" switches map-skip \"make quick's mode-a building-programs --check\" || \"$$g\" mode-a building-programs --check";
+        let docs = "\t@$(MAKE) --no-print-directory _doc-checks";
+        let after = format!("\n_doc-checks:\n{g} check md-size\n");
+        let said = order_problems(&format!("_quick:\n{held}\n{docs}\n{after}"));
+        assert_eq!(said.len(), 1);
+        assert!(said[0].contains("the cheap `check md-size` after"));
+        assert!(order_problems(&format!("_quick:\n{docs}\n{held}\n{after}")).is_empty());
+        // an engine line in a form this does not read is said, never passed
+        let unread = order_problems(&format!(
+            "_quick:\n{g} check md-size\n\t@$(GATE) mode-a x\n"
+        ));
+        assert!(unread[0].contains("reads as the engine build"));
     }
 
     // Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
