@@ -343,6 +343,17 @@
     "format": "/diagram/.git/l7r-close-out/522-T72-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/522-T72-triage3/reply.md"
    }
+  },
+  "T71": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T13:45:13Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T71-IDLE_SESSION_RUNS_TESTS-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T71-triage1/reply.md",
+    "ruled": "ask:IDLE_SESSION_RUNS_TESTS-drift-d10",
+    "waived": []
+   }
   }
  },
  "blocks": {

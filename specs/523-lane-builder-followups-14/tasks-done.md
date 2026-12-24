@@ -46,6 +46,9 @@
 - [x] T74 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T72, the conversion of `LANE_STOPPED_BY_COMMAND`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T75 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T71, the conversion of `IDLE_SESSION_RUNS_TESTS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T89 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T05, the conversion of `LARGE_FILE_EDITED_BY_TOOL`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

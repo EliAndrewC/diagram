@@ -11,8 +11,9 @@ An idle session runs the expensive tests unattended, staggered and one at a time
 - `whole_gate`: the run is `make idle-tests`, the whole `done` gate, never the FULL sweep.
 - `own_record`: a run the timer started is recorded as `idle-done`, never `done`, so it neither grants nor revokes a push.
 - `once_an_idle`: a run uses up its arming; the timer never arms itself again.
-- `unchanged_skipped`: a tree unchanged since its last green idle run is recorded as skipped, and nothing runs; after a red run,
-  the next waits for a change.
+- `unchanged_skipped`: a tree unchanged since its last green idle run (the same commit and a clean tree: no uncommitted change
+  and no new file git does not track, ignored files aside) is recorded as skipped, and nothing runs; after a red run, the next
+  waits for a change.
 - `prompt_ends_it`: a prompt disarms the timer and kills a run in progress, recorded as aborted.
 - `verdict_told`: the next prompt says the last verdict once, in one line; its record is in the run records' `idle-log/`.
 - `main_never`: nothing arms or runs in the main checkout.

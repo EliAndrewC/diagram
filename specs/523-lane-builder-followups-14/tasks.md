@@ -20,8 +20,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T73 [kind: local/tooling] docs/settings/process-citation-baseline.jsonl holds a stale row: rust/gate/crates/task/src/builder_done/trailer.rs TAIL (4 << 20), whose file 497 T92 moved to rust/gate/crates/task_brief/ on 2026-12-20; check process-idents is red on it outside a delta read and make doc-checks fails for every tree, and a conversion's hand-in refuses the prune (522 T71, 2026-12-24): drop the row with scripts/gates/l7r-gate.sh check process-idents --prune
       research: rendering
-- [ ] T75 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T71, the conversion of `IDLE_SESSION_RUNS_TESTS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T78 [kind: local/tooling] [procedure: process-decision-conversion] conversion 71 of the rollout: `PLAN_READ_BY_SECTION` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
 - [ ] T79 [kind: local/tooling] [procedure: process-decision-conversion] conversion 72 of the rollout: `POOL_TREE_PREWARMED` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
