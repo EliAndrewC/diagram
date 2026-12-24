@@ -566,7 +566,7 @@ fn where_found(found: &[Value]) -> String {
 }
 
 // One line appended to the pool's log under `common`: the error's words where it cannot be written.
-fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
+pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
     let file = common.join(l7r_base::names::POOL_LOG);
     std::fs::OpenOptions::new()
         .create(true)

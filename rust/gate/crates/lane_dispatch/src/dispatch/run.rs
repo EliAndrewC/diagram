@@ -819,6 +819,8 @@ pub fn ends(
 // may brief it again.
 #[must_use]
 pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
+    // develop's shared tools that do not build open one repair, ahead of the picks below; a look that fails is made again next time
+    let _ = tools_red::look(common, env, now);
     let mut made = super::builder::tier::unheld(common, env);
     if !l7r_lane::tiers::run_dispatches(common) {
         return made;
@@ -975,6 +977,8 @@ pub mod resume;
 pub mod stopped;
 // the pool paused by the runner at the weekly soft cap
 pub mod soft_cap;
+// develop's shared tools that do not build, one repair opened
+pub mod tools_red;
 // the run list's landing said
 pub mod landing;
 pub use landing::{landed, lists, ticked_on};

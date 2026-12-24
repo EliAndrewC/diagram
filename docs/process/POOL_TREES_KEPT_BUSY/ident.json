@@ -12,6 +12,7 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "make watchdog-report judges the watchdog's pick wakes (the share the session acted on), and the held Stops and what followed each, 2026-12-10 to 2026-12-17, are recorded under measurements/results/2026-12-17T02-45-00Z/"}],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs", "why": "the one repair opened where develop's shared tools do not build (the GM, 2026-12-23), docs/process/worktrees/part-4.md's; the run list hands it out as any owed repair, and no rule of this card is asserted"},
     {"tests": "tests/hooks/test-pool-idle-hooks.sh::a second make watchdog is not refused, got rc=$RC: $OUT", "why": "a hand start of make watchdog beside a running one refused (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
     {"tests": "tests/hooks/test-pool-idle-hooks.sh::make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT", "why": "make watchdog-stop passing beside a running watchdog (494 T44), COORDINATOR_KEPT_AWAKE.one_wake_up's, stated in its section; no rule of this card"},
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs::the_session_is_restarted_only_where_the_record_says_on", "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"},

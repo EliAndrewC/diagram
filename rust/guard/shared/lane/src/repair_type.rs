@@ -36,6 +36,9 @@ pub const MAIN_KEY: &str = "main";
 // snapshot batch's red that names no unit (`whole` in `rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs`). Filed with no
 // `eject` line and no task, held and briefed as a red merge's `why` `main` entry is.
 pub const WHY_DEVELOP: &str = "develop";
+// The opening of a [`WHY_DEVELOP`] entry's batch where `develop`'s shared tools do not build, the failing tip after it
+// (`rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs`). Its reading names its units, so its brief says what failed.
+pub const TOOLS_BATCH: &str = "tools-";
 // The `why` of a snapshot batch's repair of the stopping tier-review findings that its spent fix-up left on a commit no ejection
 // takes out (`rust/gate/crates/lane_snapshot/src/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and
 // briefed as a red merge's `why` `main` entry is, open until a done line answers it.
@@ -273,6 +276,14 @@ impl Repair {
         // be made from its revert, each with its stopping paths as a carry's conflict is
         let log = match self.why.as_str() {
             "main" if self.main.is_empty() => return format!("the gate's output {}", self.attempt),
+            WHY_DEVELOP if self.batch.starts_with(TOOLS_BATCH) => {
+                let shown = self.units.iter().take(NAMED).cloned().collect::<Vec<_>>();
+                return format!(
+                    "develop's shared tools' failed build {}: {}",
+                    self.attempt,
+                    shown.join("; ")
+                );
+            }
             // each of these is a red, so its attempt is, or opens with, the output of the gate that found it
             WHY_DEVELOP | WHY_HAND_INS | WHY_ON_TOP | WHY_UNNAMED => {
                 return format!("the gate's output {}", self.attempt)
