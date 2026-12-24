@@ -201,6 +201,7 @@ fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
         row("2026-12-19T01:00:00Z", "494 T8"),
         row("2026-12-19T02:00:00Z", "480 480:T07,494:T86"),
         row("2026-12-19T03:00:00Z", "494 T86,T87"),
+        json!({"utc": "2026-12-19T04:00:00Z", "event": "done", "detail": "494 T89"}).to_string(),
     ];
     put(&dir.join(l7r_base::names::POOL_LOG), &log.join("\n"));
     let at = |t: &[&str]| briefed(&dir, "494", &tasks(t));
@@ -210,6 +211,8 @@ fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
         (&["T87"], hour("03")),
         (&["T87", "494:T86"], hour("02")),
         (&["T86", "T88"], 0.0),
+        // named by its hand-in alone
+        (&["T89"], 0.0),
         (&[], 0.0),
     ] {
         assert!((at(asked) - want).abs() < 0.5, "{asked:?}");
