@@ -12,7 +12,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::spec_dir;
 
-use super::super::unfinished::{git, lines, merge_tree};
+use super::super::unfinished::{lines, merge_tree};
 use super::staged::HAND_IN_TRIES;
 use super::{must, stepped, Hand};
 
