@@ -122,7 +122,6 @@ impl RunEnv {
 }
 
 // `log run <target> <scope> <seconds> <result> [cache]`: the record of a gate run, and the git directory's pointer to it.
-// PROCESS: FINISHED_RUN_REPORTED.own_tree_run
 fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> {
     let [target, scope, seconds, result, rest @ ..] = args else {
         return Err(

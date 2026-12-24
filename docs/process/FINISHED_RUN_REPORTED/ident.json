@@ -1,45 +1,7 @@
 {
   "label": "CONVENTION",
-  "summary": "A background run that has finished is reported to the session once, so it is never described as still going",
   "values": [],
-  "triggers": [
-    {
-      "kind": "event",
-      "case": "a session that reports a finished run as still going, or a run that ended with its session never told"
-    }
-  ],
-  "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/finished_run_hooks.rs says the tree's last finished run at a prompt and at a Stop, and marks it told"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/gate/crates/core/src/logs.rs leaves the name of each recorded run in its tree's git directory"
-    }
-  ],
-  "self_assessment": [
-    {
-      "kind": "tool",
-      "what": "the guard log's finished-not-running reports, live and archived, counted by day, target and result, those lost to a refusal, and the recorded runs since the last report, recorded under measurements/results/"
-    }
-  ],
-  "untested_by_design": [
-    {
-      "tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
-      "why": "a run still going (LIVE_RUN_NOT_ABANDONED), a waiter on a dead producer (WAIT_BOUNDED_BY_PRODUCER), or the readings' plumbing; no rule of this card"
-    },
-    {
-      "tests": "tests/hooks/test-finished-run-hooks.sh",
-      "why": "a run still going (LIVE_RUN_NOT_ABANDONED) or a waiter on a dead producer (WAIT_BOUNDED_BY_PRODUCER); no rule of this card"
-    },
-    {
-      "tests": "rust/gate/crates/core/src/logs/tests.rs",
-      "why": "the records' own form and the logs of bypasses and landings; the test of the run's name left in its tree cites own_tree_run"
-    },
-    {
-      "tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/",
-      "why": "whose a run still going is and what will wake the session for it, LIVE_RUN_NOT_ABANDONED's; no rule of this card"
-    }
-  ]
+  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
+  "enforcement": [{"kind": "tool", "what": "scripts/hooks/finished-run-hooks.sh cites it"}],
+  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
 }

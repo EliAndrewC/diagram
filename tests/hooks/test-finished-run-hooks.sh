@@ -52,11 +52,9 @@ settle() { local i; for ((i = 0; i < SETTLE_S * 20; i++)); do eval "$1" && retur
   printf 'FAIL  settle: never held in %s s: %s\n' "$SETTLE_S" "$1"; FAIL=$((FAIL+1)); return 1; }
 
 echo "1. nothing to say when there is no run at all"
-# Asserts FINISHED_RUN_REPORTED.own_tree_run.
 check "no run-log, silent" "" "$(say prompt)"
 
 echo "2. THE REPORTED DEFECT: a run that failed hours ago is surfaced, with its age"
-# Asserts FINISHED_RUN_REPORTED.told_once.
 rec 20260830T000000 "$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" done failed 212
 OUT=$(say prompt)
 check "a failed run four hours old is surfaced" yes "$(has "$OUT" 'finished-run:')"
@@ -65,12 +63,10 @@ check "...and names the result" yes "$(has "$OUT" failed)"
 check "...and gives the age in hours" yes "$(has "$OUT" '4 h')"
 
 echo "3. surfaced ONCE - a session is not nagged about a run it has been told about"
-# Asserts FINISHED_RUN_REPORTED.told_once.
 check "the same run is not surfaced again" "" "$(say prompt)"
 check "...nor at turn end" "" "$(say stop)"
 
 echo "4. a NEW run is surfaced again, and a green one reads differently"
-# Asserts FINISHED_RUN_REPORTED.told_once.
 rec 20260830T120000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done green 47
 OUT=$(say stop)
 check "a new finished run is surfaced" yes "$(has "$OUT" 'finished-run:')"
@@ -81,15 +77,12 @@ rec 20260830T121000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" quick green 12
 check "...and at a prompt a green one says it is not running" yes "$(has "$(say prompt)" 'green (12s). It is NOT still running.')"
 
 echo "5. it reports, it never blocks"
-# Asserts FINISHED_RUN_REPORTED.report_only.
 say stop >/dev/null; check "stop exits 0 even with a red run" 0 "$?"
 
 echo "6. outside a working tree it says nothing"
-# Asserts FINISHED_RUN_REPORTED.own_tree_run.
 check "no tree, silent" "" "$(printf '{"session_id":"t","cwd":"/nonexistent"}' | "$HOOK" prompt 2>&1)"
 
 echo "7. it records, with a rule slug (feature 168)"
-# Asserts FINISHED_RUN_REPORTED.told_once.
 rec 20260830T130000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" test-full failed 900
 say prompt >/dev/null
 rules=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)

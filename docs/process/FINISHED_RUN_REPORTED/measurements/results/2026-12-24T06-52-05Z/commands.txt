@@ -1,9 +1,0 @@
-A=~/.claude/guard-log/archive    # 30 archives, 2026-11-23 to 2026-12-22
-S='select(.guard=="finished-run")'; D='select(.rule=="finished-not-running")'
-(for f in $A/*.tar.gz; do tar -xzOf "$f" | jq -c "$S"; done; find ~/.claude/guard-log -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -c "$S") > fr.jsonl    # 9,473 entries, not kept
-jq -r '[.event,.rule]|join("/")' fr.jsonl | sort | uniq -c
-jq -r "$D|.utc[0:10]" fr.jsonl | sort | uniq -c
-jq -r "$D|.detail" fr.jsonl | grep -oE '`make [^`]*`' | sort | uniq -c
-jq -r "$D|.detail" fr.jsonl | sed -E 's/.* ago( and it is)?:? ?//; s/[:( ].*//' | sort | uniq -c
-jq -rs '[.[]|select(.rule=="finished-not-running")] as $r | [.[]|select(.rule=="run-still-going")] as $b | [$r[] as $x | $b[] | select(.session==$x.session and ((.utc|fromdate)-($x.utc|fromdate)|(.>=0 and .<=2))) | $x.utc] | .[]' fr.jsonl
-ls <common git dir>/l7r-records/run-log/2026-12 | sed 's/T.*//' | awk '$1>20261208' | wc -l
