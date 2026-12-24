@@ -1,0 +1,26 @@
+A mechanism that costs time or tokens lands with an audit entry: why it exists, its measurement and its falsifier
+
+An entry is `docs/process/audits/<slug>.md`; its `covers:` lines name the mechanisms it answers for.
+
+**Refused where no `covers:` line names it.** Instead: write the entry, whose fields the refusal prints, or add the line to the entry
+the thing belongs to.
+
+- `guard_module`: a new guard, `<name>_hooks.rs` or `<name>_gate.rs` in a guard crate's `guards/`.
+- `threshold_constant`: a new module-level number in the tooling's crates whose name reads as a cap, wait, count or budget.
+- `chain_target`: a make target newly reached from the gate and landing chain.
+- `landing_step`: a new push check, `make land` phase, landing gate or landing refusal, or a script newly called on a landing's way.
+- `agent_file`: a new `.claude/agents/<name>.md`.
+
+**Refused whatever the work adds:**
+
+- `entry_whole`: an entry with a field missing, or a date, kind or cadence that does not read. Instead: mend the line named.
+
+**Escape** for all six: `AUDIT_ENTRY_OK="<reason>"` before the command, two words and eight characters or more, for a thing the check
+misreads as a mechanism; recorded in the guard log.
+
+- `delta_alone`: only what the work adds to its base is judged; a rename, or a constant or call moved, adds nothing.
+- `asked_at_landing`: `make static` and the push ask it. A builder's checks and the hand-in do not.
+- `filing_asked`: `make file-staged` asks it before `staging` moves, unless the filing stays under `specs/`.
+- `adder_named_last`: a refusal ends with each thing's name and the file adding it.
+- `prose_by_hand`: a rule written in prose is not detected; its entry is written when the rule is, or when someone finds it missing.
+- `overdue_listed`: `make audits` lists every entry, the longest overdue first, then the mechanisms no entry names.

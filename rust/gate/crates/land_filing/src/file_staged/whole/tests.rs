@@ -160,6 +160,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_measurement_no_entry_of_develop_names_is_refused_there_alone() {
     let (root, start) = world("whole-register", &[("docs/a.md", "a\n")]);

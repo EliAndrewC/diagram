@@ -560,6 +560,7 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 # PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a build directory proven dead (no code path builds into its name, every tree its dep-info names gone), what at its root is no build directory once idle (a loose file, a shell of cargo's markers alone; 451 T523), past the budget (L7R_CACHE_BUDGET_GB, 100) live trees' profiles idle HOURS (12), an idle tree's first, and a crate's variants past its newest 16, never while a build runs; and inside every live profile no process holds, a crate's incremental directories unwritten L7R_CACHE_STALE_HOURS (48) before the profile's last build, its newest kept while a manifest names the crate, a build elsewhere or not (451 T515); and first the builds a tree's own Cargo.lock says no code there can use (494 T97); names the scratch worktrees to remove (451 T158, T245)   [DRY=1] [HOURS=<n>]
 	@$(if $(HOURS),L7R_CACHE_IDLE_HOURS="$(HOURS)" ,)"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),cache-dry,cache) </dev/null
+# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed
 # THE AUDIT REGISTER (451 T259): one entry per optimization or procedure that costs time or tokens, each with its measurement and its
 # falsifier; `make static` and the push refuse a new guard module, threshold, gate-chain target or agent file that no entry names.
 audits:         ## [project] the audit register (docs/process/audits/): every entry, the overdue first by its cadence, each with its falsifier, threshold and last audit (451 T259)
@@ -2009,6 +2010,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # citations at the end of a run of over 20 min. So the format (first, as it rewrites what the rest read), the
 # audit register on its knob, spec-lint, process-idents and the comment form all run, each red printed, and one red or more ends it
 # there: no test, no compile, no build slot.
+# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 # THE HAND-IN'S DELTA CHECKS ARE ASKED HERE ALONE (516 T01; the GM, 2026-12-23: "why any testing is happening at hand-in at all"):
 # spec-lint, md-size, comment-form and process-idents, the last over the refs.json lists written first; audit-register is the landing
 # tier's (462 T592). The green is kept for exactly the files it read (scripts/gates/builder-green.sh), and make builder-done confirms it and

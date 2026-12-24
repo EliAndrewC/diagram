@@ -238,6 +238,7 @@ const CHECKS: [Row; 31] = [
     Row("spec-lint", Tool::Gate, &["check", "spec-lint", "--delta", "{root}"], "spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply", false, ""),
     Row("spec-paths", Tool::Gate, &["check", "spec-paths", "--delta", "{root}"], "spec-paths found a new reference to a feature or a task by its path (above) - 498 FR-007; write each by its number, as its line says", false, ""),
     Row("audit-register selftest", Tool::Gate, &["check", "audit-register", "--selftest"], "audit-register selftest failed - the check itself is broken; fix rust/gate/crates/checks/src/checks/audit_register.rs before pushing", true, "docs/process/audits"),
+    // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
     Row("audit-register", Tool::Gate, &["check", "audit-register", "--delta", "{root}"], "a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (docs/process/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)", false, "docs/process/audits"),
     // an eject keeps the review ledger's rows, harmless while no reader takes one for a task's state
     Row("ledger-readers", Tool::Gate, &["check", "ledger-readers", "{root}"], "a reader of the review ledger is not listed, or a listed one reads it no longer (above) - each line above says the fix", false, "docs/settings/ledger-readers.jsonl"),

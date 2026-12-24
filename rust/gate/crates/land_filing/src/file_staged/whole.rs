@@ -253,6 +253,7 @@ pub(super) fn brought(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, 
     )
 }
 
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked
 // [`brought`] of a move of `develop`, the audit register asked too: an entry may stand on `staging` alone.
 pub(super) fn brought_to_develop(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
     let rows = [Row::Idents, Row::Attributions, Row::Money, Row::Register];

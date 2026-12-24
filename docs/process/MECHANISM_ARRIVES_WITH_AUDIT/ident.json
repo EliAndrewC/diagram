@@ -1,7 +1,41 @@
 {
   "label": "RULED",
+  "summary": "A mechanism that costs time or tokens lands with an audit entry: why it exists, its measurement and its falsifier",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/checks/src/checks/audit_register.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "over the last 50 landed tasks, more than 1 in 20 is refused falsely or more than 1 in 5 of the refusals is escaped (both a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate check audit-register --delta (rust/gate/crates/checks/src/checks/audit_register.rs), in make static, at the push and at make file-staged"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate check audit-register --range over the landings and make guard-log GUARD=audit-register, read as measurements/CLAUDE.md says"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+      "why": "the reading of git's output, the command line and the replay, or a saved measurement's entry, whose rule is DECISION_RECORDED_WHERE_MADE's"
+    },
+    {
+      "tests": "rust/gate/crates/cohort/src/push/tests.rs",
+      "why": "how the push runs and keeps its rows; that this row stands among them is the table's"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "why": "the refusals of an unfinished carry-over themselves; that each one owes an entry is tested with the check"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+      "why": "the other checks of the whole tree that a filing is asked, none of them this decision's"
+    }
+  ]
 }
