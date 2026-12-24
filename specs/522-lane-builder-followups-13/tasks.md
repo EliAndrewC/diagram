@@ -57,3 +57,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T41 [detection] [bugfix] [kind: local/tooling] download-copy-hooks misses shell writes that DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes refuses: truncate, dd of=, sed -E -i, perl -pi, cp of two files, rsync, >|, rm, and a redirect named in 519 T92's report (/diagram/.git/l7r-reports/519-T92.md, CANDIDATES)
       research: rendering
+- [ ] T42 [kind: docs/tooling] both links on every download-list entry (drafts() in rust/gate/crates/downloads/src/record/downloads/add.rs; 242 D6) has no rule on any process card: find the card that owns it, or give it its own (519 T92's report, 2026-12-24)
+      research: rendering
