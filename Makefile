@@ -1,5 +1,6 @@
 # The diagram project's operations: `make help` lists them, `make docs` writes docs/generated/make-targets.html from the `##` lines.
 # A target's `##` line is published help text: keep notes and escape markers off it.
+# PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 # Comments go above a target as `#` lines. A recipe's `: "..."` string is shell, so a backtick or $$( in it RUNS.
 # A .PHONY name with no rule still exits 0, a caller passing having run nothing: retire a target's .PHONY entry with its rule
 # (tests/hooks/test-make-only-hooks.sh section 7 fails on one, feature 449 T223).

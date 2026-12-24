@@ -117,6 +117,9 @@ fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
 
 #[test]
 fn a_recipe_comment_that_would_run_is_refused_on_any_makefile() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.no_escape.
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass.
     let d = world("hazard");
     let sub = p(&d, "specs/x/Makefile");
     assert!(refused(
@@ -232,6 +235,7 @@ fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
 
 #[test]
 fn no_recipe_comment_in_the_repository_would_run() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.tree_scanned.
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
     let tracked = std::process::Command::new("git")
         .args(["-C", root, "ls-files", "--", "Makefile", "*/Makefile"])
@@ -250,6 +254,8 @@ fn no_recipe_comment_in_the_repository_would_run() {
 
 #[test]
 fn the_recipe_detector_fires_on_each_hazard_and_passes_each_safe_form() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass.
     let fires = [
         "\t: \"GUARD_EDIT_OK: feature 207 - `make test-full` is the gate's test phase\" ; \\",
         "\t@: \"see `make help`\"",

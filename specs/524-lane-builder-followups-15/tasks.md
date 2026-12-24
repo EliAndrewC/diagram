@@ -68,3 +68,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T56 [kind: local/tooling] [procedure: process-decision-conversion] conversion 88 of the rollout: `SESSION_WRITES_IN_OWN_TREE` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T44 [detection] [kind: local/tooling] a recipe comment that would run passes the guard and the tree scan where its double-quoted string closes on a later line (RECIPE_COMMENT in rust/guard/command_rules/src/guards/guard_file_hooks.rs wants the closing quote on the comment's own line), and the scan of the tracked Makefiles (no_recipe_comment_in_the_repository_would_run in guard_file_hooks/tests.rs) lists no *.mk, which the guard itself holds; found reading for the conversion of RECIPE_COMMENT_NEVER_RUNS (523 T88)
+      research: rendering
+- [ ] T57 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T88, the conversion of `RECIPE_COMMENT_NEVER_RUNS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

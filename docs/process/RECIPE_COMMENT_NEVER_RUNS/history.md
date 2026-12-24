@@ -1,15 +1,29 @@
-# RECIPE_COMMENT_NEVER_RUNS: history
+## 2026-09-07: refused at the edit, with no escape (212 T10)
 
-Append-only: one dated entry a change.
+- **Weighed**: the ruling recorded in 212's `request.md`, that a note saying not to do it again does not reliably prevent it, against
+  three incidents that had each ended in a note (212 research R4, features 185, 188 and 207). Where to check: at the edit, in a phase of
+  the gate, or both. Whether the guard's marker opens it.
+- **Taken**: `comment_runs_nothing` at the edit, `no_escape`, `safe_forms_pass`, and `tree_scanned` behind them; their reasons are in
+  `why.md`. 212 FR-010 names `$${` beside the `$$(` of the request.
+- **Rejected**: a reworded line and a note, as 207 D13 had left it: the third note for one hazard. A gate phase alone: it runs only
+  inside a target that includes it, and the 207 recursion began from a bare `make test-full`. The marker as an escape: a reason
+  cannot argue past what the shell does.
+- **Reopens**: a recipe comment that ran a command by a route neither the guard nor the scan reads.
 
-## 2026-12-07
+## 2026-10-13: the scan reads tracked Makefiles alone (383 T21)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "a recipe comment must not RUN: an" (line 50) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `RULED`; cited by `rust/guard/src/guards/guard_file_hooks.rs`.
+- **Weighed**: the scan also read the Makefiles of stale agent worktrees under `.claude/worktrees/` (383 D20).
+- **Taken**: `tree_scanned` lists its files from git.
+- **Rejected**: reading every Makefile under the checkout: those copies are no part of the repository.
+- **Reopens**: a Makefile that make runs from the project and git does not track.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-12-24: the rules as decided, two faults of the code filed (523 T88)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 22 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-22: cited, both: the row states both.
-
-| guard | what it does | escape |
-|---|---|---|
-| `guard_file_hooks.rs` | a guard-file edit carries `GUARD_EDIT_OK` and a reason, or follows `make guard-edit` (the root Makefile: only that); a Makefile recipe comment must not run. The guard files (`held`, read by `make_only_hooks.rs` for the shell route too): any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`, `docs/settings/switches.json`, `docs/settings/work-budget.json`, and (T229, ask:449-guard-sources-held) the guards' own sources: every file under `rust/guard/src/` (the `.rs` and the data files the guards read, `agent_model_rule.txt`, `house_style_words.tsv`) but the test files (`tests.rs`, anything under a `tests/` directory), `rust/guard/Cargo.toml`, `scripts/hooks/l7r-guard.sh` and (451 T169) the hook entries' launcher `scripts/hooks/l7r-hook` - `make guard-edit` grants these too; not the gate scripts (`scripts/gates/review-gate.sh`), the suites (`tests/hooks/`) or the Rust guard test files (T227); and not such a name in scratch (451 T87, found by T79: a builder's fixture `Makefile`, a `docs/settings/work-budget.json` copied into a `$(mktemp -d)` preview, a scratch copy of a guard source were refused): a path whose real path lies under `/tmp` or `$TMPDIR` and in no project tree (`/diagram`, `/host-l7r-repo`; `CLONE_MAIN` names a test's world), nor in a git worktree of one (its `.git` pointer's common git dir in a project tree, its commits reaching that repository: T87 review round 2, 43 of the 110 logged let-throughs), is no guard file, so a scratch link into a clone is the clone's; every other place keeps the reading by name - `/Makefile`, where the walk puts `$UNSET/Makefile` and `$CLAUDE_PROJECT_DIR/Makefile`, and `~/.claude/settings.json`, which registers the GM's own hooks | - |
+- **Weighed**: the guard and the scan miss a comment whose string closes on a later line, and the scan lists no `.mk`. Either the
+  rules are narrowed to what the code reads, or the code is at fault.
+- **Taken**: `comment_runs_nothing` and `tree_scanned` stay as 212 T10 decided them; the code is at fault, filed as 524 T44.
+- **Rejected**: narrowing the rules: no ruling changed them, and such a comment runs as any other does.
+- **Reopens**: 524 T44 finding that a form cannot be read without refusing a safe comment.
+- **Measurements**:
+  - `measurements/results/2026-12-24T15-28-16Z`: no refusal in the 7,726 firings of the guard from 2026-11-24 to 2026-12-23; the one
+    tracked Makefile holds 43 double-quoted recipe comments, none that would run and none closing on a later line.
