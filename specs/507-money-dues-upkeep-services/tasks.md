@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T06 [kind: docs/map] The reply on diagram#38, after queue C lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; Q4's rates answered whole, for diagram#50 to cite (D4, D7; FR-001, FR-002, FR-006, FR-009 to FR-011, FR-013)
-      research: rendering
-      verify: DONE. the reply posted on diagram#38 on 2026-12-23 (issuecomment-8009233647), taken in by gm-assistant
 - [ ] T07 [kind: docs/map] 0315's bath fee, outside the queues and waiting for none: read first the trade's handbook of 1851 and Morisada's own page on their images, then set what 0315 says of the order of 1841 beside what they bear, a conflict shown as one; nothing else in 0315 moves (D8; FR-007, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited

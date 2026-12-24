@@ -18,6 +18,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0495 to 0498, 0511, 0516 and 0521 on staging, their checks in briefs/c3-checks.md; make record CHECK=1 passes, 2026-12-24. make record-owed names one unit, source-reader on 0516's doolittle-1865-social-life-1: the round arbiter accepted queue C's shared-source notes unread by it (ask:507c-source-reader-shared-keys)
+- [x] T06 [kind: docs/map] The reply on diagram#38, after queue C lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; Q4's rates answered whole, for diagram#50 to cite (D4, D7; FR-001, FR-002, FR-006, FR-009 to FR-011, FR-013)
+      research: rendering
+      verify: DONE. the reply posted on diagram#38 on 2026-12-23 (issuecomment-8009233647), taken in by gm-assistant
 - [x] T08 [kind: docs/map] The standing silences of 0256, 0261, 0264, 0268 and 0307, once all three queues have landed and outside them: read the source behind each figure first; where it bears it and a new question now gives the figure one of them says was not found, its sentence points to that question's file; nothing else in the five moves (D8; FR-007, FR-009)
       research: physical
       - [x] research pass  - [x] source passages read on the page images by the session (no source-reader unit was owed)  - [x] quote-check confirmed  - [x] source-applicability: no write-up changed, none owed  - [x] recorded and cited
