@@ -95,3 +95,10 @@ The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: a
 A crate is worth splitting where its parts have different users: halves used by separate crates, or a few items only a few crates use. That holds even for a small crate. Where the same crates use everything in it, a split saves little, and its size in lines is no reason for one.
 **What stood on 2026-12-23**: 519 T23 looked at three crates (`base`, `lane`, `queue`), mostly by whole module, and found little to gain. Who uses which item had not been asked of the other crates.
 **The reviewer's look**: whether a proposed split names the separate groups of users, or only a line count; whether edits fall in the part some crates do not use, without which nothing is saved; whether a crate in the middle still ties the groups together; whether builds after a split got shorter as predicted.
+
+<!-- item: RN-252 -->
+The GM's words: `specs/519-lane-builder-followups-12/request.md`, "2026-12-23: more builders than compiler places, so that waiting for one costs little (RN-252)", from "Okay, but the thing that's pegging the processor is the number".
+
+The builder count is judged by the work finished in an hour, never by the wait for a compiler place. The places cap the compiles; a builder beyond them reads, writes and reviews while another compiles, so a longer average wait is no fault while more tasks finish.
+**What stood on 2026-12-23**: the session held the count at 7 because the processor averaged 78% and a crate took 11 s in place of 7, though tasks finished per builder-hour had gone from 1.3 to 2.2 (5 tasks in 20 minutes, a small sample) and 22 of 51 compile steps waited at all.
+**The reviewer's look**: whether tasks finished per hour rose after each step up; whether the places are full all the time, past which one more builder only lengthens the line; what else uses the processor beside compiles (tests, hooks); whether memory, or more hand-ins sent back for conflicts, became the limit.
