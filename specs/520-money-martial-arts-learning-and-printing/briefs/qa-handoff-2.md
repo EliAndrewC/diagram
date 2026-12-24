@@ -101,3 +101,56 @@ FOR A CORRECTION TASK:
 - Tokai City's PDF holds Heishu's passage as typed text, printed p. 476: https://www.city.tokai.aichi.jp/_res/projects/default_project/_page_/001/004/710/isou-06.pdf
 - Fujizane's study of the 1860 manuscript: https://kokubunken.repo.nii.ac.jp/record/4197/files/KA1701.pdf
 - Morioka craftsmen's stipends, in `komonjokan-shokunin-sho`.
+
+## Session S2b (write: Q3 and Q4 again), 2026-12-24
+
+- SECTION=0564/sword-care-polish, sword-care-mounting, sword-care-upkeep, sword-care-china
+- SECTION=0565/armor-repair-cost, armor-repair-interval, armor-repair-china
+
+### Verdicts, S2b (no price SILENT of S2's is lifted)
+
+| Q | Part | Verdict |
+|---|---|---|
+| 3 | polish after a beheading | ATTESTED ONLY FOR sums the authorities gave: Edo 1835, 1 bu each to two headsmen; Edo 1849, 3 bu to one; Tango, 1 bu |
+| 3 | guard | ATTESTED ONLY FOR fine commissioned work, Edo: 8 ryo 2 bu (1861), 5 ryo (spring 1863, our dating). Ordinary: SILENT |
+| 3 | airing | ATTESTED ONLY FOR one lord's castle store, Tsuchiura, 1857 |
+| 4 | years between, Japan | ATTESTED ONLY FOR state stores before 1603: three years, if damaged (commentary of 833, edict of 780); fifty suits a year (927) |
+| 4 | China, years between | ATTESTED: cotton armor due at 10, 13 or 15 years by place, and in the provinces mended only if damaged (1816); sabers at 20, Chengdu |
+| 4 | Hiroshima 1853 | a used suit, 5 ryo 2 shu; the repair's cost SILENT |
+
+Grid, newly found: Japan 780, 833, 1717, 1731, 1820, 1835, 1849, 1850s, 1861-63; Qing 1816. The empty cells are S2's. Canon: S2's stands. Searches: none run, none owed.
+
+### New keys and images, S2b
+
+Ten, the cap. Each image is https://dl.ndl.go.jp/pid/PID/1/IMAGE; the hash is its folder in the source archive.
+
+- `koji-ruien-897645-ndl` 897645/112 (f089a33d4084); `shochokushu-1916-ndl-945316` 945316/176 (c4b8864f4a13); `nikko-gobansho-nikki-6-ndl-1207801` 1207801/184, 185, 218 (517c5d3fd11f, 5be5351137a1, de7011bab74b); `murakami-kyodoshi-1931-ndl-1178732` 1178732/58 (e475403871a4)
+- `nanajussatsu-ruishu-ndl-2548586` 2548586/156 (e38e97c2e0ca); `kumano-gunshi-1923-ndl-925932` 925932/73 (d9cdea22542a); and, S2's key, `horimono-saiku-hikae-1862-ndl` 2560700/8, 2560710/18 (fac3e397ed97, 3141e041f8bb)
+- PDF pages: `nijo-zaiban-tedome-1820` 48, 56, 57 (45e4dcc47254); `murakami-kajo-hiroshima-1853` shiryoshu12 7, 136, 137, 169, 204 (c134259c2227), shiryoshu11 32, 38 (291051965916); `junqi-zeli-1816-cadal` 02089771 5, 42, 55, 122, 126, 137 (f58bba970534), 02089769 19, 70, 88 (66671ebd0d21); `nishiguchi-2021-tsuchiura-swords` 5, 13 (1c0af0602718)
+- NOT-CHECKED by machine: every NDL scan above and both CADAL scans, which have no text to match. Read them on the image.
+
+### Traps, S2b
+
+- Hiroshima: armor went to Watanabe on 9/11 of 1853 and came back 12/29 and 1/21, the pass's "four months". The talk of the 11th month was of Fukae's armor. Neither suit is said to be the bought one.
+- Nikko: three entries, perhaps one suit. The shrine first said that it did not know.
+- A Qing term is when repair fell due, not how often it was done. 1816 is the year of issue; the book was presented in January 1815.
+- 俄に is "suddenly", not "in haste". 大坂廻 is a label; no route is stated. Tango's list is dated 1852 by its book, but says "tiger year" (1854).
+- Two Edo wages disagree: 1 bu is 16 days of a Mitsui laborer, under 6 of a scaffolder.
+
+### Checks and builds, S2b
+
+- `make record`, `make record CHECK=1`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`: all clean. The implementation greps find only glossary entries: S2's two lines stand.
+- source-reader: one pass over the NEW notes alone, five readers, 66 claims, 40 READ, 16 CONTRADICTED, 7 NOT-FOUND, 3 read with a wording fault; all mended (the RESULT words on the two records, 40 and 22 claims, were a miscount). Recorded on `520a-s2b-0564-source-reader` and `520a-s2b-0565-source-reader`, whose bundles hold both pages whole, so the older notes were marked again too: S2's readers read those, not mine.
+- The round cap had stopped that pass; the round arbiter ruled `continue` for both pages (`ask:520-s2b-0564-0565-source-reader`). `make arbiter-ruled` on one trigger is refused while other sessions' triggers are owed; `make arbiter-ask` is not.
+- Added AFTER the readers, read by this session on the page images: 0564 `junqi-zeli-1816-cadal-3` and 0565 `-5` (the readers' own finds). quote-check should look at them first, with 0565 `murakami-kajo-hiroshima-1853-2` and `-4`.
+- OWED: quote-check, translation-check, record-format, intro-check on both questions; source-applicability on the ten entries.
+- Develop was merged in locally (331cee89b7), for `make check-bundle`. Commit a784c40129 also carries 13 rows of `docs/records/review-ledger/2026-12-102.md` that were pending in the tree and are not this session's.
+
+### Leads not followed, S2b
+
+- Loan armor of 1791 (2548882/138), 1843 (2572453/80) and 1857 (2562206/152): estimates and rewards, no sum. Edo 1848, 100 hiki (2548647/255). Seppuku second, 1845, 500 hiki "polishing money" (2548586/155, a reader's find). Guards at 4 ryo 2 bu and 6 ryo 2 bu (2560701/11, /17), undated volume.
+- No wage for Tango in the 1850s or Edo after 1859.
+
+FOR THE MERGE (S2's lines stand, Bakin's among them): `horimono-saiku-hikae-1862-ndl`, held by other trees: add https://dl.ndl.go.jp/pid/2560700/1/8 and https://dl.ndl.go.jp/pid/2560710/1/18 to its citation line; to Used for, "what fine sword guards cost in Edo in the 1860s". This settles S2's guard item.
+
+WAITS ON: none new. FOR A CORRECTION TASK: S2's stand.
