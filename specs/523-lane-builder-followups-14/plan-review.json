@@ -48,6 +48,55 @@
     "ruled": "ask:GUARD_ESCAPE_STATES_REASON-format-close",
     "waived": []
    }
+  },
+  "T43": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:47:38Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T64-HOOK_EVENTS_LOGGED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T64-triage3/reply.md",
+    "ruled": "ask:HOOK_EVENTS_LOGGED-format-close",
+    "waived": []
+   }
+  },
+  "T64": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:15:39Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T67-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:18:51Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T70-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T62": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:20:55Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T66-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T66-triage3/reply.md",
+    "ruled": "ask:HOOK_SUITES_RUN_BY_CHANGE-format-close",
+    "waived": []
+   }
+  },
+  "T74": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:44:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T72-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T72-triage3/reply.md"
+   }
   }
  }
 }

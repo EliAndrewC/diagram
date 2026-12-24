@@ -32,7 +32,9 @@
   ],
   "named_by": [
     "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
     "docs/process/audits/citation-trials/522-T06.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -40,6 +42,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+    "docs/records/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
     "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",

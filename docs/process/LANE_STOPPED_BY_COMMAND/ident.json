@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a hand kill ends a runner or its gate again, or, once 523 T67 has landed, in the span of the last 50 landed tasks more than 1 (a GUESS) met a refusal of a kill that could not have reached either"
+      "case": "a hand kill ends a runner or its gate again, or, once 523 T67 has landed, more than 1 in 50 landed tasks (a GUESS) met a refusal of a kill that could not have reached either, over the span of the last 50 landed; an upper bound, each refusal taken as a task of its own"
     }
   ],
   "enforcement": [

@@ -12,9 +12,11 @@ one of the three.
   the check reads one successor, as a single name, so a list of several is taken as none, no check asks that each has a
   directory, and the citers are told the ident was retired for no ident. That is a fault of the code, not a limit of the rule.
   Until it is mended, whoever splits a decision names every new ident in the `why` of `retired` too, which nothing checks.
-- `citations_moved`: a citation left on the old ident points at rules no longer kept there. The listing reads the `PROCESS:` citations
-  of any retired ident, split or not, and refuses nothing; which new ident a citation goes to is read from the rule it carries. No
-  source says why it lists and does not refuse.
+- `citations_moved`: a citation left on the old ident points at rules no longer kept there. The rule stops at `PROCESS:` citations, the
+  only form the process-ident convention calls a citation: a plain mention of the old ident, as where another card points to its
+  directory, need not be moved, and the listing does not show it. No source says why the rule stops there. The listing reads the
+  `PROCESS:` citations of any retired ident, split or not, and refuses nothing; which new ident a citation goes to is read from the
+  rule it carries. No source says why it lists and does not refuse.
 - `session_judges`: the GM accepted starting with no process because none would be needed at first. It holds until a procedure stands.
   Someone who finds a decision overgrown before then writes in the case's task what it has come to involve, and either the idents
   it is split into or why it stays whole; nothing checks that they did.

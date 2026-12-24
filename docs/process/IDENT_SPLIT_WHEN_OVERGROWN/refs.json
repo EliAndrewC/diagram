@@ -24,11 +24,15 @@
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/audits/citation-trials/522-T70.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/process-idents/part-1.md",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/IDENT_SPLIT_WHEN_OVERGROWN.md",
+    "docs/records/review-ledger/2026-12-108.md",
     "rust/gate/crates/process_checks/src/checks/process_idents.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
@@ -92,6 +96,18 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.citations_moved"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "IDENT_SPLIT_WHEN_OVERGROWN.successors_named"
+    },
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure"

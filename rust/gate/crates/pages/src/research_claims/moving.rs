@@ -135,6 +135,7 @@ fn handed(groups: &Held, from: &str, to: &str, why: &str, today: &str) -> Vec<St
 
 // The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the move fail after them: a
 // failure leaves the old sheet live, so its claims must stay those of FROM, the tree that still reads it.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved
 fn reown_at(
     sheet: &Path,
     bytes: &mut Vec<u8>,
@@ -177,6 +178,7 @@ fn switch(then: Option<&str>) -> Result<Option<std::process::ExitStatus>, String
 }
 
 // `undo` (a reown's give-back) appended to the still-live `sheet`, and a copy at `dest` placed again equal to it; what to say of it.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved
 fn give_back(sheet: &Path, dest: &Path, undo: &[String]) -> Result<String, String> {
     if undo.is_empty() {
         return Ok(String::new());
@@ -249,6 +251,7 @@ fn already_sealed(sheet: &Path, dest: &Path, equal: bool) -> Moved {
 // # Errors
 //
 // What a directory, the lock, a write, the read-back or the seal raised.
+// PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock
 pub fn relocate(
     sheet: &Path,
     to: &Path,

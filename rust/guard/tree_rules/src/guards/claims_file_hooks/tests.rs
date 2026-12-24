@@ -19,6 +19,7 @@ fn bash(cmd: &str) -> Option<String> {
     hit(&event("Bash", &json!({"command": cmd})))
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
 #[test]
 fn a_file_tool_on_the_sheet_is_a_hit() {
     assert_eq!(
@@ -43,6 +44,8 @@ fn a_file_tool_on_the_sheet_is_a_hit() {
     );
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn a_bash_command_that_touches_the_file_is_a_hit_and_a_mention_is_not() {
     assert_eq!(bash(&format!("cat {F}")).as_deref(), Some("Bash"));
@@ -63,6 +66,8 @@ fn a_bash_command_that_touches_the_file_is_a_hit_and_a_mention_is_not() {
     assert_eq!(bash("echo RESEARCH-CLAIMS"), None);
 }
 
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn the_refusal_names_the_tools_and_nothing_else_is_read() {
     l7r_base::log::quiet();
@@ -78,6 +83,7 @@ fn the_refusal_names_the_tools_and_nothing_else_is_read() {
 }
 
 // A git command is no touch of the sheet however git is spelled, as the bare `git` is not.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     for s in ["", "\\", "/usr/bin/", "command ", "env -i "] {
@@ -88,6 +94,7 @@ fn git_is_read_however_it_is_spelled() {
 }
 
 // `make lines` or `make append` touches the sheet only as a call (`l7r_base::make::invoked`), not where a script quotes one.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn a_quoted_make_lines_is_no_touch() {
     let script = "cd x && python3 - <<'EOF'\np='Makefile'\ns=open(p).read()\nold='e.g. make lines FILE=/diagram/.clones/RESEARCH-CLAIMS.md KEY=\"^- 269\"'\nassert old in s\nEOF\nmake lines 2>&1 | head -2";
@@ -105,6 +112,7 @@ fn a_quoted_make_lines_is_no_touch() {
 
 // A quoted argument of several words is a mention, never a touch, such as a `make task-add` TITLE naming the sheet's file and the word
 // cp; a quoted lone path, and a `-c` script, are still read.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn a_quoted_title_naming_the_sheet_is_a_mention() {
     let title =
@@ -126,6 +134,8 @@ fn a_quoted_title_naming_the_sheet_is_a_mention() {
 
 // A multi-word quoted program is a script, never a mention, judged by the pipeline segment the quote stands in (after the last `|`,
 // `(` or backtick), not by the piece's first word; a double quote holding `$(` or a backtick runs a command.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn a_quoted_script_is_a_touch_wherever_it_stands() {
     let touch = |cmd: String| assert_eq!(bash(&cmd).as_deref(), Some("Bash"), "{cmd}");

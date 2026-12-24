@@ -6,7 +6,7 @@
   a split of the largest helper.
 - **Taken**: `affected_alone`, `derived_from_code`, `doubt_runs_it`, `derivation_tested` and `suites_in_parallel`, for `why.md`'s
   reasons. A change to one helper went from 21 suites to 4, and one to the make and rewrite helper from 21 to 5; the whole run went from
-  194 s to 63 s on the same content.
+  194 s to 63 s on the same content. All the suites were checked, and none needed to be taken out of the parallel run.
 - **Rejected**: following direct references alone, which would skip a suite that a change had broken; a list of the shared helpers in
   the code, which did not know the helpers the split itself made; one file a function in the split, since past three files the shared
   parts still tie every guard together; holding `review-gate.sh`'s suite to the whole of `scripts/`, as it reached two scripts, both seen
@@ -43,7 +43,8 @@
 - **Weighed**: nearly every suite depends on the guard's or the gate's binary, so a promotion ran 34 to 136 suites in a ten-minute span.
   The GM ruled that a changed hook calls for that hook's tests and not for all of them (461 T182).
 - **Taken**: `own_hook_at_tier`, every suite left to the promotion to `main`. Over the tier's snapshots 7 to 20 it picks 0 to 3 suites.
-- **Rejected**: counting the Rust behind a launcher as the launcher's own source, since the crates' tests judge it at that tier.
+- **Rejected**: counting the Rust behind a launcher as the launcher's own source, since the crates' tests judge it at that tier (commit
+  e64a9f7c7e, its Decisions list).
 - **Reopens**: a full run red in a suite that the tier left out.
 
 ## What a held suite and the tier's choice take in (2026-11-29, 464 T74, 464 T79)
@@ -53,8 +54,10 @@
 - **Taken**: under `doubt_runs_it`, `sync-with-main`'s suite is held to every file of `scripts/`, the `Makefile` and what it reaches, and
   no longer to the other suites (165 files to 39, then 52). Under `derived_from_code`, a file read from the real tree by a path from the
   suite's directory counts. Under `own_hook_at_tier`, a suite is also chosen by the shell files it depends on.
-- **Rejected**: teaching the derivation to pass over quoted text, as a quoted string can be code that runs; naming the one settings file
-  in the code, where a pattern finds the next one too.
+- **Rejected**: teaching the derivation to pass over quoted text, as a quoted string can be code that runs (commit cd456abb88); choosing
+  `sync-with-main`'s suite from its recorded reads, as it reads git and cannot be recorded; making the two suites a special case at the
+  tier, since any suite whose shell files moved would run at the full run anyway (both cd456abb88); naming the one settings file in the
+  code, where a pattern finds the next one too (commit 0d02fe598d).
 - **Reopens**: a file that a suite reads by another form of path, changed with the suite unrun.
 
 ## A shared module chooses its direct readers (2026-12-01, 467 T38; kept 2026-12-02, 467 T49)
@@ -62,7 +65,8 @@
 - **Weighed**: a change to a shared module of the guards chose none of the four guards that read it. Following the readers of readers
   would choose 55 of 60 guards.
 - **Taken**: in `own_hook_at_tier`, the guards whose own module reads the shared one directly. Of 115 promotions since 2026-11-29, none
-  was red in a guard's suite that the choice had left out.
+  was red in a guard's suite that the choice had left out (counted 2026-12-02 from the lane's log of its runs:
+  `docs/process/process-decisions/part-6.md`, "make hooks-changed keeps a shared module's direct readers").
 - **Rejected**: the readers of readers, which is the full run again; one step of them without the three most-read modules, 23 to 44
   guards, with no miss to answer.
 - **Reopens**: a promotion's full run red in the suite of a guard that reaches the changed module only through another.
@@ -73,7 +77,8 @@
   content had been red.
 - **Taken**: in `own_hook_at_tier`, a suite the tier chooses is skipped only on a green of the tier's. One it does not choose may stand
   on any green, or the tier could never report all suites green.
-- **Rejected**: asking the same of every other run, which was not where the fault lay.
+- **Rejected**: asking the same of every other run, which was not where the fault lay: the tier is the stricter place, so its green
+  still counts for them (commit 539767b299, its Decisions list).
 - **Reopens**: a suite red in one tree and green in another on the same content, outside the tier.
 
 ## One suite by name (2026-12-08, 477 T182)
@@ -86,15 +91,33 @@
 ## The tier runs the suites it was red in (2026-12-21, 499 T04; 2026-12-22, 501 T60)
 
 - **Weighed**: the search for the change behind a red ran a suite only where its hook had changed, so it blamed a change that had merely
-  touched the hook, and that change was put out of the batch.
+  touched the hook, and that change was put out of the batch. `develop` was then read as green on a test's green of about 7 hours
+  before, though a fresh run of that test was red (501 T60). The test read the host's `/proc`, so its result hung on the state of the
+  machine (`specs/501-lane-builder-followups-8/archive/plan-done/025-T60-T60.md`, "THE CAUSE"). A suite's kept green could mislead
+  the search in the same way.
 - **Taken**: `HOOKS_NAMED` in `own_hook_at_tier`: the suites that were red are run by name, and on no earlier green.
+- **Rejected**: a key of everything the test depends on, which 501 T60's line asked for: the plan found that the key already
+  held what the test took from the tree, not the test's own file alone, and that no key over the tree can hold the machine's state
+  (`specs/501-lane-builder-followups-8/archive/plan-done/025-T60-T60.md`, "THE CAUSE").
 - **Reopens**: a change put out for a suite's red that stood before it.
 
 ## The rules named, and one test found empty (2026-12-24, 522 T66)
 
-- **Weighed**: whether the card says what the tests now hold, or what was decided. The test that should notice the derivation losing a
-  widely shared helper reads one guard, and passes even where none reaches it.
+- **Weighed**: whether the card says what the tests now hold, or what was decided, where the two differ (`why.md`,
+  `derivation_tested`).
 - **Taken**: `derivation_tested` stands as feature 172 decided it, and the test is a fault of the code, filed as 523 T57.
-- **Reopens**: a test of the derivation that would pass on a derivation that follows nothing.
+- **Reopens**: 523 T57 closed with no floor that can be held over the real roster.
 - **Measurements**: of the full gates that ran suites, how many they ran again.
   - `2026-12-24T11-15-49Z`: 53 green runs with nothing kept across a fix-up ran a median of 63 suites, 76 at most.
+
+## Where the code and the text disagreed at the close-out (522 T66, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `deps.rs` finds a suite that
+  drives the Rust guard by searching the raw text, so a comment naming `l7r-guard` or `l7r-gate` counts and a binary driven only through
+  a helper is missed. Its helper filter also drops the files directly in `scripts/` or `scripts/hooks/` and every `*-gate.sh`, though a
+  suite's code names them.
+- **Taken**: `derived_from_code` stands as decided, and the code is to follow, filed as 523 T76.
+- **Rejected**: the text brought to the code, which would accept what the faults do: a suite that reaches the binary only through a
+  helper, or whose code names a script directly in `scripts/` or `scripts/hooks/` or a `*-gate.sh`, keeps its key when that source
+  changes and is skipped as green.
+- **Reopens**: an edit of the guard's Rust turns red a suite that names l7r-guard or l7r-gate only in a comment, so the comment was the one sign of a real dependency (523 T76).

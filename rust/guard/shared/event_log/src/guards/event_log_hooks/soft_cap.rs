@@ -54,6 +54,7 @@ fn row(at: SystemTime, sid: &str, step: &str, fields: [(&str, Value); 3]) -> Map
 }
 
 // Write to `log` the stop and the caps set that are not yet recorded beside it. It never fails.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) {
     let Some(dir) = cap_dir(env) else { return };
     let seen_path = log.with_file_name("soft-cap-seen.json");

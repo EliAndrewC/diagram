@@ -21,7 +21,22 @@
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T42 [bugfix] [kind: local/tooling] the close-out workflow asks the round arbiter twice under one trigger and can never record: in .claude/workflows/close-out.js claimsPass(2) and claimsPass(3), the pass after a closing run that wrote (511 T13), both call arbiter with the subject <IDENT>-drift, so a finding on the text the arbiter accepted in pass 2, still standing as it ruled, is asked again in pass 3, refused as already ruled (rust/gate/crates/arbiter/src/arbiter/commands.rs:211), and the printed rerun asks the same subject again; seen in 522 T09's close-out (522 T99, 2026-12-24, GM_SOURCE_BLOCKS_UNEDITABLE, written.rs::changes): let pass 3 take pass 2's accept for a claim key it ruled on and ask under a subject of its own for any other, and let the resume of a run stopped there go on to the record step Withdrawn 2026-12-24: done by hand on staging: a text claim the arbiter accepted is not asked again
       research: rendering
+- [x] T43 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T64, the conversion of `HOOK_EVENTS_LOGGED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T48 [kind: local/tooling] GUARD_FIRINGS_LOGGED: the code disagrees with the decision's text, which stands (process-drift in 522 T60's close-out): rust/guard/shared/base/src/log.rs::write_entry#GUARD_FIRINGS_LOGGED@2 - if e.rule.is_empty() { e.event } records a branch that gives no rule under its event's name, so the entry names no rule; decided: writes an entry to the guard log naming the guard and the RULE that acted; fix: code; effect: the census cannot say which rule of such a guard carries the cost, and nothing tells the guard's author that the rule is missing Withdrawn 2026-12-24: the same fault as 523 T46, filed twice by one close-out
       research: rendering
 - [x] T61 [kind: local/tooling] make doc-checks is red on develop at 0d910a0766: docs/settings/process-citation-baseline.jsonl line 280 lists rust/gate/crates/task/src/builder_done/trailer.rs TAIL (4 << 20), and the file now stands at rust/gate/crates/task_brief/src/builder_done/trailer.rs - prune the row (scripts/gates/l7r-gate.sh check process-idents --prune), so a conversion's builder can run doc-checks past process-idents; found by 522 T67 Withdrawn 2026-12-24: done by hand: the stale row pruned
       research: rendering
+- [x] T62 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T66, the conversion of `HOOK_SUITES_RUN_BY_CHANGE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T64 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T67, the conversion of `HOST_REPO_NO_GIT_WRITES`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T70 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T70, the conversion of `IDENT_SPLIT_WHEN_OVERGROWN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T74 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T72, the conversion of `LANE_STOPPED_BY_COMMAND`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

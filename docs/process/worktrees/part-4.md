@@ -76,7 +76,7 @@ higher level of enforcement in validation to go to main."). A builder and a prom
 stops another crate from compiling is first met here. Promotion's runner looks at the tools' files at every poll, beside its loop, and
 where `develop`'s tip failed for its code writes one `owed` line, which wakes the session, and files one `integrate` repair `why`
 `develop`, batch `tools-<tip>`, handed out before every other pick. A later failing tip joins it; one that builds closes it unless a
-builder holds it. A build killed or out of disk or memory opens nothing: it is built again after ten minutes. The rules are the
+builder holds it. A build killed or out of disk or memory, its linker included, opens nothing: it is built again after ten minutes. The rules are the
 head comment of `rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs`.
 
 - **How often it happens**: `grep '"tools-red"' /diagram/.git/l7r-lane/lane.jsonl | grep -vc '"closed"'` counts the failing tips, and
