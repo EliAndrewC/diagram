@@ -41,3 +41,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T26 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T88, the conversion of `CONCERN_NEEDS_OWN_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T30 [bugfix] [kind: local/tooling] a conversion whose feature is at its task cap cannot file what it finds: make task-add sends it to the successor, and the hand-in's scope (rust/gate/crates/plan_procedure/src/procedure/close/scope.rs) refuses the successor's plan.md and queue.txt, taking its tasks.md alone; met by 519 T85, T87 and T88 (2026-12-24), whose findings the session filed by hand
+      research: rendering
+- [ ] T31 [bugfix] [kind: docs/tooling] two documents disagree on a changed rule: docs/process/process-idents/part-1.md (479 FR-007, CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident) makes it a new ident and retires the old one, docs/process/process-format.md (history_on_change) records it as an entry in the same ident's history; settle it on the GM's words and what the 161 idents did (519 T88's report, 2026-12-24)
+      research: rendering
+- [ ] T32 [bugfix] [kind: local/tooling] check process-idents --delta counts another change's problem as the builder's own where the delta holds a file under docs/process/process-idents/: named (rust/gate/crates/process_checks/src/checks/process_idents.rs) takes the directory's name as an ident and finds it in the problem's own fix command (519 T88's report, 2026-12-24)
+      research: rendering
