@@ -23,6 +23,10 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.property_traced -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->"
     },
     {
@@ -156,9 +160,9 @@
   ],
   "named_by": [
     "Makefile",
-    "docs/guidance/engine/decisions.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
     "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
@@ -167,6 +171,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/audits/doc-rules-engine-and-map-steps.md",
@@ -177,6 +182,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "l7r/diagram/CLAUDE.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/cohort/src/cohort/known.rs",
     "rust/gate/crates/cohort/src/cohort/tests.rs",
@@ -298,6 +304,10 @@
       "name": "526 T78"
     },
     {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "526 T92"
+    },
+    {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "docs/process/approach-checklist.md"
     },
@@ -377,6 +387,10 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.property_traced"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
     },
     {
@@ -390,6 +404,10 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TASK_APPROACH_ANSWERED.property_traced"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
