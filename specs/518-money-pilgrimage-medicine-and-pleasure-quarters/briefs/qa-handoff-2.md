@@ -108,3 +108,4 @@ STILL OWED:
 - **Done:** S1b's whole brief. 0531, 0532, 0539 and 0540 are written, with ten new registry entries; the record builds; `make question-sizes` and `make money-candidates CHECK=1` are clean. All ten source readings are back, applied and recorded with `make record-checked`. No check is running.
 - **Half done:** nothing. Item 1 (Okura, and Tanaka's heads) waits on `pages6`, under `WAITS ON:` above. What the checks still owe is under `STILL OWED:` above.
 - **Next action:** no S1b continuation. A fresh session starts the queue's next brief, `s2-write.md` (Q3 and Q4), from its step 1; `c1-check.md` comes after it and covers all four questions here.
+Session S2's section, later than all above, is in `qa-handoff-3.md` beside this file: 0541, 0542 and 0543, for Q3 and Q4.
