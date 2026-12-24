@@ -25,3 +25,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T11 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T86, the conversion of `CHECKS_DECIDE_THEN_FREEZE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T13 [bugfix] [kind: local/tooling] the close-out's held-faults check misses a fault an open task holds: .claude/workflows/close-out.js (openTasks) greps a task's own box line alone, so a fault folded in under the box is judged not held, and it reads only the closing feature's tasks, not its successors' (519 T70's report, 2026-12-24)
+      research: rendering
