@@ -29,7 +29,12 @@ The second and last pass (2026-12-23) looked only for what the first left SILENT
 - **Official plaint-writers, late Qing** (date likewise): 方大湜, 平平言. https://zh.wikisource.org/wiki/平平言. Read by the session. 「官代書領戳差役保正點卯亦閒有送陋規者如此之類萬不可受」 (translation) "When official plaint-writers receive their stamps, and runners and headmen answer the roll, some also send customary payments; such things must never be accepted."
 - 1901, Nanchang, the same custom, with no sum: 申報 31 October 1901. Its 170 cash of 戳記錢 is for each plaint.
 
-## Japan: no price
+## Japan: no price, but a rule on changing a seal
+
+- **E1. Changing a registered seal, 1737. From the archive search 520c-2.** The five-household register (五人組帳) of Kogure village, Musashi, 1737 (Genbun 2), printed whole on Nerima ward's history page: `nerima-rekishihen-noka-keiei`, STANDING; archive hash `9e/9edf91a65f1c`; https://www2.i-repository.net/contents/myc/text_2rekishihen/rekishihen_honcho4.xhtml. An office's rule read out to the village. Read by the session in the archived text.
+  - 「名主百姓印形之儀、自分ニて替申間敷、若取落シ候歟、又ハ替候て不叶儀候ハヾ、名主改候印鑑差出シ御役所江訴御帳ニ附、年寄并百姓ハ名主ニ見セ候て、名主方ニて帳ニ付其印形用可申候」
+  - (translation) "Neither headman nor peasant shall change a seal on their own account. If one is lost, or has to be changed, the headman is to hand in an impression of the new seal, report it to the office and have it entered in the register; elders and peasants are to show theirs to the headman, who enters it in the book, and then use that seal."
+  - It names NO payment. That is not evidence that there was none.
 
 - **Why the early village record may be empty**: 笹本正治, 「近世百姓印章の一考察」, 『史学雑誌』 89-7 (1980), p. 56, https://www.jstage.jst.go.jp/article/shigaku/89/7/89_KJ00003650015/_article/-char/ja. Image read by the pass agent, not by the session. A modern scholar's inference from impressions, largely Mino papers.
   - 「しかしこの時期百姓達の印章は、名主のものすら印影からして百姓自身が作製したもので、判子屋の作ったものはまだ百姓にまで及んでいない。しかし寛文頃になると村方三役を中心に、明らかに判子屋の作ったと思われるものを用いるようになる。」
@@ -46,3 +51,9 @@ The second and last pass (2026-12-23) looked only for what the first left SILENT
 ## Not reached
 
 Lu Liuliang's own text (the list of about 1660 is still known only through an essay); Chiba's book, her 2016 article and her dissertation; 中谷哲二, 「大阪の印判師長尾の引札」, an Osaka cutter's handbill and the likeliest price outside Edo; Wu Peilin on plaint-writers; 朱琪, 『小道可觀』, appendix.
+
+## Verdicts after both
+
+Search 520c-2 was run 2026-12-23: 171 of 171 sources printed and sifted; E1 is its one find. No verdict is provisional now.
+- **Japan**: wood and horn, and a business seal, ATTESTED ONLY FOR the late Edo period, from Edo cutters. Stone and ivory carving SILENT. Any price before 1800, or from a cutter outside Edo, SILENT. Entering or changing a registered seal: the procedure ATTESTED (1737), a fee SILENT.
+- **China**: stone and ivory carving ATTESTED (about 1660; 1882 on). Wood ATTESTED ONLY FOR named cutters' lists, 1881 to 1892. Raw stone ATTESTED, the finest by weight. A shop's or broker's seal from an office: a payment ATTESTED ONLY FOR Taiwan's head tenants and the plaint-writers, its sum SILENT.
