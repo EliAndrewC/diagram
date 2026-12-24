@@ -776,6 +776,56 @@
     "ruled": "ask:ARCHIVE_READ_BEFORE_WEB-format-close",
     "waived": []
    }
+  },
+  "T99": {
+   "section_sha256": "30ab05337307ca46b2f097904164bd363d16c8848fb0b3059ed4e10fcbb10ca7",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep the coverage note's escape until EDITS is read, so a measurement brief that orders a fix is refused with or without it; an unescaped coverage note is still refused first",
+     "class": "within",
+     "why": "Exactly the fault and the fix (code) T99's line names; the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "No other site of the escape's early return is changed: builder_agent already holds an escaped note, the earlier rules are asked before the escape",
+     "class": "within",
+     "why": "Bounds the fix by its cause and leaves no named site unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "no_build_on counts a git command only where the line orders it; a reported command, bare verb or HEAD passes",
+     "class": "within",
+     "why": "Not on T99's line, which names the escape alone; the section attributes it to the same process-drift findings. It adds a fix for true notes being refused. Neither the request nor FR-001 to FR-003 asks for this rule's reach, so nothing asked is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "Accepted cost: an order in a form the word lists do not hold (it is best to git merge <sha>) now passes, where any git command was refused; a prohibition passes",
+     "class": "within",
+     "why": "Reduces the guard's reach, stated openly, but no words of the request or the spec require every phrasing be caught; the hand-in's check of foreign commits and history.md's Reopens stand behind it."
+    },
+    {
+     "id": "D5",
+     "summary": "git -C <tree> merge <sha> is now read as an order",
+     "class": "within",
+     "why": "Widens the rule to a form it missed."
+    },
+    {
+     "id": "D6",
+     "summary": "why.md loses the two sentences naming the faults, history.md gains an entry; the decision's text is unchanged",
+     "class": "within",
+     "why": "Records the fix; the task line says the text stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests written on the old code first, no live refusal or passed brief looked up",
+     "class": "within",
+     "why": "Method and evidence, declared; narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1017,6 +1067,18 @@
    "sha256": "74e7b08a047ebf903d93d486f66391ee5fb455525d579aec75be253d8cf6e6a9",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T99 (process-drift in T63's close-out: the brief guard's code against two rules of BUILDER_BRIEF_FROM_TOOLING, whose text stands)": {
+   "sha256": "f4a987b239d45d4819a18b811f93e9f745ebfb9eedd296a634f8c98b4600957f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "fcf22be044c68ea26896feb55af91ad0974b33fc3696f75e6dde0a3c81dae7a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   }
  },
@@ -2772,6 +2834,58 @@
      "summary": "Tests: a running brief of the old form owes its verdict, in spec_owes and in the gate's suite; deleted verbs leave the suites' lists",
      "class": "within",
      "why": "Shows the removal took effect; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T99 (process-drift in T63's close-out: the brief guard's code against two rules of BUILDER_BRIEF_FROM_TOOLING, whose text stands)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep the coverage note's escape until EDITS is read, so a measurement brief that orders a fix is refused with or without it; an unescaped coverage note is still refused first",
+     "class": "within",
+     "why": "Exactly the fault and the fix (code) T99's line names; the decision's text stands."
+    },
+    {
+     "id": "D2",
+     "summary": "No other site of the escape's early return is changed: builder_agent already holds an escaped note, the earlier rules are asked before the escape",
+     "class": "within",
+     "why": "Bounds the fix by its cause and leaves no named site unfixed."
+    },
+    {
+     "id": "D3",
+     "summary": "no_build_on counts a git command only where the line orders it; a reported command, bare verb or HEAD passes",
+     "class": "within",
+     "why": "Not on T99's line, which names the escape alone; the section attributes it to the same process-drift findings. It adds a fix for true notes being refused. Neither the request nor FR-001 to FR-003 asks for this rule's reach, so nothing asked is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "Accepted cost: an order in a form the word lists do not hold (it is best to git merge <sha>) now passes, where any git command was refused; a prohibition passes",
+     "class": "within",
+     "why": "Reduces the guard's reach, stated openly, but no words of the request or the spec require every phrasing be caught; the hand-in's check of foreign commits and history.md's Reopens stand behind it."
+    },
+    {
+     "id": "D5",
+     "summary": "git -C <tree> merge <sha> is now read as an order",
+     "class": "within",
+     "why": "Widens the rule to a form it missed."
+    },
+    {
+     "id": "D6",
+     "summary": "why.md loses the two sentences naming the faults, history.md gains an entry; the decision's text is unchanged",
+     "class": "within",
+     "why": "Records the fix; the task line says the text stands."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests written on the old code first, no live refusal or passed brief looked up",
+     "class": "within",
+     "why": "Method and evidence, declared; narrows nothing asked."
     }
    ]
   }
