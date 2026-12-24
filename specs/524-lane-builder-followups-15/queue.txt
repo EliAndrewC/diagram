@@ -12,3 +12,4 @@ T51 fix crates=- files=docs/process/REVIEW_ON_GREEN_GATE procedure=process-decis
 T53 fix crates=- files=docs/process/SESSION_SET_DOWN_CHECKED procedure=process-decision-conversion
 T56 fix crates=- files=docs/process/SESSION_WRITES_IN_OWN_TREE procedure=process-decision-conversion
 T58 fix crates=- files=docs/process/SHELL_COMMAND_CHECKED_FIRST procedure=process-decision-conversion
+T59 fix crates=- files=docs/process/SPEC_VERDICT_READ_ONCE procedure=process-decision-conversion
