@@ -54,3 +54,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T39 [blocking] [kind: docs/tooling] [procedure: close-out] the close-out of 502 T61, the conversion of `ARCHIVE_READ_BEFORE_WEB`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T42 [kind: local/tooling] a task that corrects a word in a guard's message checks the messages whose own words it changed and trims no other. 500 T39 (one stale name in one printed line) spent about 32 of its first 47 minutes on message checks, 2026-12-24 01:12Z to 01:45Z: make guard-messages run and run again over whole suites, and messages the task never named trimmed and judged again, on common.md's A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER and the guide's Trim a message whenever you touch its guard. A trim is owed where the guard's behavior or that message's sense changes, never for a renamed file; a message whose only change is a name or a path is checked by the grep that found it and owes no message-check. Measure guard-messages' minutes a task before and after
+      research: rendering
