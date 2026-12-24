@@ -55,7 +55,8 @@ pub fn file_rel(root: &Path, name: &str, file: &str) -> String {
 }
 
 // The file a path from the root names, written in today's layout (`specs/312-x/kept.jsonl`, a constant's): read by the feature's
-// name in it ([`read`]) wherever that feature stands now; any other path joined to `root` as it is.
+// name in it ([`read`]) wherever that feature stands now, or by its number (`F312/kept.jsonl`); any other path joined to `root` as
+// it is.
 #[must_use]
 pub fn resolve(root: &Path, rel: &str) -> PathBuf {
     root.join(found(root, rel))
@@ -64,6 +65,10 @@ pub fn resolve(root: &Path, rel: &str) -> PathBuf {
 // [`resolve`]'s path from `root`, `/`-joined.
 #[must_use]
 pub fn found(root: &Path, rel: &str) -> String {
+    if let Some((number, file)) = lookup::in_numbered(rel) {
+        return lookup::feature(At::Tree(root), number)
+            .map_or_else(|_| rel.to_owned(), |f| format!("{}/{file}", f.path));
+    }
     match feature_of(rel) {
         Some((name, file)) if !file.is_empty() && lookup::dir_named(root, name).is_some() => {
             file_rel(root, name, file)

@@ -22,6 +22,7 @@ use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::template::PERFORMANCE;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
+use l7r_records::features::task_turned::{known, tags};
 use l7r_records::features::{task_file, waits};
 
 use super::id::{free, next_id, next_standalone, release, reserve};
@@ -30,19 +31,6 @@ use super::{checked, flags, in_flight, lock, marked, Put, USAGE};
 use crate::insert::PHYSICAL;
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
-
-// The fields a filing writes beside the known ones: each is a tag on a line but the last, which is a line's research line.
-const TAGS: [&str; 9] = [
-    "kind",
-    "bugfix",
-    "blocking",
-    "detection",
-    "perf",
-    "benefit",
-    "procedure",
-    "regresses",
-    "research",
-];
 
 fn refusal(why: &str) -> Reply {
     reply(
@@ -64,33 +52,6 @@ pub(super) fn form(words: &[String]) -> Result<Option<Vec<String>>, Reply> {
             given.unwrap_or_default()
         ))),
     }
-}
-
-// Every field a filing writes, to tell a misspelled one by.
-fn known() -> Vec<&'static str> {
-    [&task_file::KNOWN[..], &TAGS[..]].concat()
-}
-
-// The tags among the brackets `title` opens with, as fields; the title without them; and the warnings. A bracket that is no tag's form,
-// or one that would give a field twice, stays in the title. It is warned of where it looks like a misspelled tag, which would else be
-// lost with nobody told.
-fn tags(title: &str) -> (Vec<(String, String)>, String, String) {
-    let mut fields: Vec<(String, String)> = Vec::new();
-    let (mut kept, mut warned) = (String::new(), String::new());
-    let mut rest = title;
-    while let Some((tag, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
-        let (name, value) = tag.split_once(':').unwrap_or((tag, "yes"));
-        if !TAGS.contains(&name) || fields.iter().any(|(n, _)| n == name) {
-            kept.extend(["[", tag, "] "]);
-            if let Some(like) = task_file::misspelled(name, &known()) {
-                let _ = writeln!(warned, "task-add: no tool reads the tag `[{tag}]`: `{like}` misspelled? Left in the title as written");
-            }
-        } else {
-            fields.push((name.to_owned(), value.trim().to_owned()));
-        }
-        rest = after.trim_start();
-    }
-    (fields, kept + rest, warned)
 }
 
 // Where the task goes: its feature's number (none for a standalone one), the directory its lock and its reservations are kept under, and

@@ -91,6 +91,7 @@ pub mod pick;
 pub mod pull_stubs;
 pub mod pull_tasks;
 mod records;
+pub mod relaid;
 mod resolve;
 mod reviewed;
 pub mod rolled;
@@ -528,6 +529,8 @@ pub fn missing(
     kept: &[String],
     form: Form,
 ) -> Result<(usize, Vec<String>), String> {
+    // a commit cut before the features moved is asked as it was picked
+    let sha = &*relaid::onto(root, sha, before)?;
     let names = lines(
         &git(
             root,

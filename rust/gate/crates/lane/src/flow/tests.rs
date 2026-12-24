@@ -46,6 +46,7 @@ mod onto_staging;
 mod parked;
 mod priority;
 mod promotion;
+mod relaid;
 mod repair;
 mod replay;
 mod restart;

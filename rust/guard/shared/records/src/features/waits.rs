@@ -125,6 +125,21 @@ pub fn landing(title: &str) -> Option<(bool, impl Fn(&str) -> bool)> {
     Some((c.get(1).is_some(), named))
 }
 
+// `title` without its clause, and the test of a task id the clause names, where it is a landing and no day after one ([`landing`]): what a
+// task's file says in a field of its own. None for a title with no such clause.
+#[must_use]
+pub fn cut(title: &str) -> Option<(String, impl Fn(&str) -> bool)> {
+    let (_, named) = landing(title).filter(|(day_after, _)| !day_after)?;
+    let c = WAITS.captures(title).ok().flatten()?;
+    let when = c.get(1).or_else(|| c.get(2))?;
+    let (before, after) = (
+        title[..when.start()].strip_suffix("(waits: ")?,
+        &title[when.end() + 1..],
+    );
+    let left = format!("{} {}", before.trim_end(), after.trim_start());
+    Some((left.trim().to_owned(), named))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

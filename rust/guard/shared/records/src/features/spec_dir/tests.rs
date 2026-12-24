@@ -74,6 +74,12 @@ fn a_feature_is_found_in_either_layout() {
         "specs/open/features/498-y/a/b.md"
     );
     assert_eq!(found(root, "specs/498-y"), "specs/498-y");
+    // by its number, wherever it stands
+    assert_eq!(
+        found(root, "F498/a/b.md"),
+        "specs/open/features/498-y/a/b.md"
+    );
+    assert_eq!(found(root, "F7/k"), "F7/k");
 }
 
 // Catches a revision read with today's layout alone.
