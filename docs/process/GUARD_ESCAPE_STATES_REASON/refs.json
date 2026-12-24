@@ -112,6 +112,8 @@
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/why.md",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/why.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/why.md",
