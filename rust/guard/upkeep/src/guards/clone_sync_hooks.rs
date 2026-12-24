@@ -107,6 +107,7 @@ impl Ctx<'_> {
 
     // A make run in `clone` (`l7r-gate own-make`), asked through this tree's launcher by the binary there is and never a build:
     // rebuilding a stale gate here would run the hook past its timeout.
+    // PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
     fn making(&self, clone: &Path) -> bool {
         let gate = self.tree.join("scripts/gates/l7r-gate.sh");
         ask_gate_built(clone, &gate, &["own-make", ""]).ok()
@@ -340,7 +341,7 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
 
 // The seconds an edit's automatic sync-in may take in all, a GUESS: past them it is ended and the edit refused as on a stale base. The
 // script's own waits under `--hook`, `SYNC_FETCH_SECS` and `SYNC_HOOK_LOCK_WAIT`, must end inside it with room for the merge.
-// PROCESS: GUESS
+// PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 const SYNC_BOUND_S: u64 = 25;
 
 // A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
@@ -351,6 +352,7 @@ const SYNC_BOUND_S: u64 = 25;
 // start on it, so a tree holding main but not `develop`'s tip edits a stale `tasks.md`, while main alone is almost never ahead of the
 // tree. Its sync-in takes `develop`, so the rule asks nothing the sync could not mend. A clone's sync-in takes main alone, and so a
 // clone is judged by main alone.
+// PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<Answer> {
     let Some((b, tip)) = base else {
         return Vec::new();
@@ -459,6 +461,7 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
 // There the tree files onto `staging`, and promotion's integrate step is what brings main in. Main merged straight into the tree
 // would give it commits `staging` does not hold, and `make file-staged` and the lane's handouts then stop. A tree judged against a
 // main its sync never takes would be refused at every edit, so the guard and the sync must answer this question alike.
+// PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
 fn staged(cx: &Ctx) -> bool {
     Layout::of(&cx.main).is_some_and(|l| {
         l.shape() == Shape::Layout

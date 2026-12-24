@@ -41,6 +41,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git check
 # asked in the tree, answers `/diagram` for a tree under `/diagram/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
+# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
 # A HOOK'S RUN BUILDS NO GATE (477 T184, T189; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is loosened):
 # the edit-time stale-base sync-in passes `--hook` (clone_sync_hooks.rs, `behind`, bounded to 25 s), is logged `hook` and asks every
 # gate query of the binary there is, stale or not, building none (L7R_GATE_STALE_OK, L7R_GATE_NO_BUILD; with no binary the query fails
@@ -242,6 +243,7 @@ then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD -
 # the registry's coordinator tree: another tree takes main alone, and the guard judges it against main alone.
 coordinator_tree() { [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ]; }
 
+# PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
 # UNDER THE STAGED TIERS THE COORDINATOR'S TREE TAKES NO GITHUB MAIN (477 T452): it files onto staging and takes develop's tip; the
 # correctness tier's promotion brings main in by its integrate. WHY: on 2026-12-13 this sync-in merged GitHub main into the tree
 # (7e997e81f6), giving it an archive staging did not hold, so every later `make file-staged` stopped on 477's archive and the runner's

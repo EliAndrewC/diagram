@@ -103,6 +103,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 
 // An edit in the registry's coordinator tree is routed as a session clone's is: claimed, and a clean tree behind main fast-forwarded
 // first, though its path is under no `.clones/`.
+// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
     let w = World::new("layout-edit");
@@ -129,6 +130,7 @@ fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded
 }
 
 // A clean coordinator tree behind main that its sync cannot fast-forward is refused, as a stale clone is.
+// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
     let w = World::new("layout-stale");
@@ -189,6 +191,7 @@ pub(super) fn developed(w: &World, tree: &Path) -> String {
 
 // The coordinator's tree tracks `develop`, which the tools are built from and builders start on, so a clean tree holding main but not
 // `develop`'s tip is stale, and its sync-in, which takes `develop` there, is run first.
+// Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 #[test]
 fn a_coordinators_tree_behind_develop_is_brought_to_it() {
     let w = World::new("layout-develop");
@@ -207,6 +210,7 @@ fn a_coordinators_tree_behind_develop_is_brought_to_it() {
 }
 
 // A clean coordinator tree behind `develop` that its sync cannot move is refused, naming `develop`.
+// Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 #[test]
 fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     let w = World::new("layout-develop-stale");
@@ -231,6 +235,7 @@ fn staged(tree: &Path) {
 // Under the staged tiers the coordinator's tree takes `develop` (its filings go onto `staging`), never GitHub main, whose commits
 // promotion's integrate brings - so a clean tree holding `develop` but not main's newest commit is no stale base: its edit is let
 // through, nothing merged; and a dirty tree's test run is told nothing of main. `develop` still binds it.
+// Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 #[test]
 fn a_staged_coordinators_tree_is_never_judged_against_main() {
     let w = World::new("layout-staged");

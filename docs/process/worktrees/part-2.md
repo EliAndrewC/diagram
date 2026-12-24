@@ -4,6 +4,8 @@ Part 2 of [worktrees.md](../worktrees.md), which lists every part; split by its 
 
 ## The stop-work procedure and render-sync
 
+<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first -->
+<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop -->
 - **No new work on a stale base - ENFORCED at the edit** (GM 2026-07-21, [`rust/guard/upkeep/src/guards/clone_sync_hooks.rs`](../../../rust/guard/upkeep/src/guards/clone_sync_hooks.rs)): a PreToolUse hook brings a clean tree whose HEAD is behind its base up to it before an edit proceeds, by `scripts/sync-with-main.sh sync-in --hook` (a fast-forward of about a second, under a 25 s bound), and refuses the edit where that sync cannot. The staged coordinator's tree takes `develop`'s tip and never GitHub main (463 T100, 477 T452); any other takes `origin/main`. A dirty tree is never touched or blocked: mid-task work is sacred.
 <!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->
 - **A prompt syncs nothing** (494 T93; the GM 2026-12-19: "can't we just completely get rid of the sync that happens on user prompts now"): the every-prompt sync dated from one clone a session. The coordinator's tree takes `develop` at `make file-staged`, at an edit on a stale base and at a `sync-in` by hand. The push that moves main also moves `origin/main`, fast-forwards `/diagram` and starts its render (494 T45).

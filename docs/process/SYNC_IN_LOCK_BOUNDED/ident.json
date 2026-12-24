@@ -22,12 +22,19 @@
       "date": "2026-12-18",
       "measurement": 2,
       "at": "scripts/sync-with-main.sh:SYNC_FETCH_SECS"
+    },
+    {
+      "name": "SYNC_BOUND_S",
+      "value": 25,
+      "date": "2026-09-08",
+      "measurement": null,
+      "at": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs:SYNC_BOUND_S"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "in the span of the last 50 landed tasks, more than 2 sync-in runs whose step=mirror reached its bound (SYNC_LOCK_WAIT by hand, SYNC_HOOK_LOCK_WAIT for a hook's), or more than 2 hook fetches cut at SYNC_FETCH_SECS (each 4%, a GUESS), each run taken as a task of its own, an upper bound, as .sync-in.steps.log shows"
+      "case": "in the span of the last 50 landed tasks, more than 2 sync-in runs whose step=mirror reached its bound (SYNC_LOCK_WAIT by hand, SYNC_HOOK_LOCK_WAIT for a hook's), more than 2 hook fetches cut at SYNC_FETCH_SECS, or more than 2 hook runs ended at SYNC_BOUND_S (each 4%, a GUESS), each run taken as a task of its own, an upper bound, as .sync-in.steps.log shows"
     }
   ],
   "enforcement": [
@@ -37,7 +44,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs starts no sync at a prompt and marks the edit's sync --hook"
+      "what": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs starts no sync at a prompt, runs the edit's sync --hook within SYNC_BOUND_S and refuses an edit still on a stale base"
     },
     {
       "kind": "tool",
@@ -53,11 +60,11 @@
   "untested_by_design": [
     {
       "tests": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
-      "why": "the clone-sync hook's edit routing, claims, stale-base refusals and prompt lines, asserting no rule of this card but where a test names one"
+      "why": "the clone-sync hook's edit routing, claims, behind-main notices and prompt lines, asserting no rule of this card but where a test names one"
     },
     {
       "tests": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/",
-      "why": "the clone-sync hook's edit routing, claims, stale-base refusals and prompt lines, asserting no rule of this card but where a test names one"
+      "why": "the clone-sync hook's edit routing, claims, behind-main notices and prompt lines, asserting no rule of this card but where a test names one"
     },
     {
       "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",

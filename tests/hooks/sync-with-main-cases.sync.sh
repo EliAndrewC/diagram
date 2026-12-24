@@ -511,6 +511,7 @@ p=$(git -C "$D/github.git" show main:specs/468-x/plan.md) && seen p -q 'T68' && 
 
 case_42() {  # 463 T100: not yet measured
 echo "42. sync-in in the coordinator's tree takes develop's tip after GitHub main; another tree takes main alone (463 T100)"
+# Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 # the coordinator's tree tracks develop (the tools build from it, its builders start at it, 464 T62), and clone-sync judges it stale
 # against develop's tip - so its sync must take develop, or the guard refuses what the sync cannot mend. red before T100: the sync took
 # GitHub main alone, and develop's promoted commit stayed outside the tree. (476 T56: the old shape's clone, which took main alone, gone;
@@ -531,6 +532,7 @@ git -C "$M/.worktrees/b1" merge-base --is-ancestor "$dv" HEAD && no_ "a tree not
 
 case_43() {  # 477 T184: not yet measured
 echo "43. the edit hook's sync-in asks every gate query of the binary there is and builds none, and times its steps (477 T184)"
+# Asserts SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate.
 # red before T184: take_develop's `layout coordinator`, the pool index's fallback and state-sync's layout queries ran with neither
 # L7R_GATE_STALE_OK nor L7R_GATE_NO_BUILD, so a stale gate was rebuilt behind a build slot inside the 60 s UserPromptSubmit hook
 # (2026-12-08 12:43:58Z and 12:44:58Z, 477 T180's report). The tree runs its own copy of the script, so its own gate is this logging
@@ -569,6 +571,7 @@ grep -Eq ' hand end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "the hand
 
 case_44() {  # 477 T188: not yet measured
 echo "44. the edit hook's sync-in takes main through take-tip with its archive's gate calls building none (477 T188)"
+# Asserts SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate.
 # red before T188: sync_in ran take-tip.sh outside built_only, so where the clone's uncommitted work sent the take there and only the
 # archive conflicted, archive_merge asked `layout common` with neither L7R_GATE_STALE_OK nor L7R_GATE_NO_BUILD and `land
 # --merge-archive` with STALE_OK alone - either could build the gate inside the hook's 60 s (477 T184's tier review, finding f390).
@@ -605,6 +608,7 @@ grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's take could
 
 case_45() {  # 477 T452: not yet measured
 echo "45. under the staged tiers the coordinator's tree takes develop, never GitHub main; another tree still takes main (477 T452)"
+# Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 # red before T452: the prompt hook's sync-in merged GitHub main into the coordinator's tree (7e997e81f6, 2026-12-13), an archive
 # staging did not hold, and every later make file-staged stopped on it; promotion's integrate brings main, never this sync
 D=$(topology staged-main)

@@ -94,3 +94,18 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T00-28-01Z/`: the step log of every `sync-in` since 2026-12-08. Of 1,117 hook lock steps 2 passed
     5 s, at 13.3 s and 30.1 s; a hook run's other steps summed took 0.954 s at the median and passed 10 s in 25 of 1,118 runs.
+
+## 2026-12-23: three standing behaviors of the sync given rules here (feature 500 T74)
+
+- **Weighed**: an owner for three behaviors the sync's code explained in comments alone. The edit's sync dates from 2026-07-21 (commit
+  69c91d5b68, a refusal alone) and from feature 212 (commit 1571a196ca, the sync run by the hook within 25 s). The staged tree's base
+  dates from 463 T100, which had the tree take `develop` after main, and 477 T452, which ended its taking main after such a merge
+  stopped every filing. The hook's gate queries were kept from building by 477 T184, T188 and T189, after a stale gate was rebuilt
+  behind a held build slot, past the hook's bound.
+- **Taken**: `stale_base_synced_first`, `staged_tree_takes_develop` and `hook_builds_no_gate`, as the code has them; `SYNC_BOUND_S`, 25 s,
+  joins the values unchanged.
+- **Rejected**: an ident of their own: two of them bound or avoid a wait of the same sync, and `hook_fetch_bounded` cannot be read
+  without the third.
+- **Reopens**: the 25 s, where edits are refused at it often: past 2 of the last 50 landed tasks (4%, a GUESS), each hook run ended
+  there taken as a task of its own, so an upper bound. `staged_tree_takes_develop`, where the coordinator's tree files onto a branch
+  other than `staging`; `hook_builds_no_gate`, where an old binary answers one of the hook's queries wrongly.

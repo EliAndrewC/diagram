@@ -480,6 +480,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T74 (three behaviors of the sync that no process decision names, found by 500 T50's conversion)": {
+   "sha256": "6395e4644b7714409585f9989e83c375e91d50d913be3d1657a7d0cc54c7c34c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "24cdac71ec12a009879b7acb611f7763b9a7f0e1f7c21fa581705ee9bf7d763d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2940,6 +2952,52 @@
      "summary": "Built before the conversion rollout, in one landing; a claim that something cannot be done goes to the arbiter",
      "class": "within",
      "why": "RN-229: such faults are good to fix 'before we do the rollout'. Read as the priority of this task, not as a new hold on the rollout the GM approved on 2026-12-22 under his own condition."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T74 (three behaviors of the sync that no process decision names, found by 500 T50's conversion)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T74-D1",
+     "summary": "Each of the three behaviors becomes a named rule of SYNC_IN_LOCK_BOUNDED, cited at its code and asserted by its existing tests",
+     "class": "within",
+     "why": "T74 asks for each behavior to be given its rule or its owner; all three get a rule and none is dropped."
+    },
+    {
+     "id": "T74-D2",
+     "summary": "One existing decision owns all three; no new ident",
+     "class": "within",
+     "why": "The task leaves the owner open. The plan names the owner and why, and no behavior goes without one."
+    },
+    {
+     "id": "T74-D3",
+     "summary": "Comments and documents only; no behavior changes",
+     "class": "within",
+     "why": "The task asks for behaviors to be recorded, not altered, and names no wrong outcome in them."
+    },
+    {
+     "id": "T74-D4",
+     "summary": "The 25 s SYNC_BOUND_S joins the decision's values as a GUESS, unchanged, under the decision's existing trigger",
+     "class": "within",
+     "why": "The task names the 25 s as part of the behavior. It is recorded as it stands, with its lack of a source stated."
+    },
+    {
+     "id": "T74-D5",
+     "summary": "No search beyond the sync script and its hook for other behaviors no decision names",
+     "class": "within",
+     "why": "The task is the three behaviors T50 found on reading that script and hook whole. The GM's words on causes (2026-12-21) do not ask this task for a wider sweep, and the plan states the limit openly; the approved rollout goes on converting the other decisions."
+    },
+    {
+     "id": "T74-D6",
+     "summary": "500 T91 and T92 stay open with their own text",
+     "class": "within",
+     "why": "Neither is part of T74 and nothing of theirs is closed or absorbed."
     }
    ]
   }
