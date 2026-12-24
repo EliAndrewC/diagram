@@ -66,3 +66,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T85 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T55, the conversion of `UNRELATED_HISTORY_REFUSED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T77 [bugfix] [kind: local/tooling] wakeup-hooks names a CronCreate reminder as a stale wakeup when its prompt is that of a ScheduleWakeup call the guard refused: absorb_block (rust/guard/tree_rules/src/guards/wakeup_hooks.rs) keeps the prompt of every ScheduleWakeup call, refused ones included, and the refusal itself sends the session to CronCreate, so the same words sent there hold every turn end; WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named says a reminder is never named; keep the prompt only of a call whose tool_result is no error (found by reading the code, 526 T56)
+      research: rendering
+- [ ] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T56, the conversion of `WAKEUP_ONLY_FOR_LIVE_LOOP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
