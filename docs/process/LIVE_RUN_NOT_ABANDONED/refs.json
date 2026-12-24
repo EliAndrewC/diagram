@@ -75,6 +75,10 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
     },
     {
@@ -141,6 +145,7 @@
     "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
@@ -246,6 +251,10 @@
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
       "name": "499 T64"
+    },
+    {
+      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
+      "name": "526 T20"
     },
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
@@ -399,6 +408,10 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
     },
     {
@@ -455,6 +468,14 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.pass_silent"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
     },
     {
