@@ -76,7 +76,7 @@ use serde_json::Value;
 
 use crate::place::{package_of, Place};
 
-pub use another::{another, another_of, tests_alone};
+pub use another::{another, another_of, shown, tests_alone};
 pub use cases::{cases, suites, Case};
 pub use contested::{contested, Contested};
 

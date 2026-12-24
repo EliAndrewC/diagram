@@ -24,7 +24,8 @@ use super::{another, clean, judged_as};
 use crate::log;
 use crate::place::Place;
 use crate::run::seam::{drive, Action};
-use crate::run::{attempt_file, git, in_tree, spec_of, HandIn, Lane, Redden};
+use crate::run::snapshot::red::spec_named;
+use crate::run::{attempt_file, git, in_tree, HandIn, Lane, Redden};
 
 // What a run of `make done` came to, as [`Judged`] reads it, owned.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -223,7 +224,7 @@ fn made(
 fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, String> {
     let (id, tree) = (p.id, p.tree);
     let feature = p.todo.first().map_or("", |h| h.feature.as_str());
-    let spec = spec_of(tree, id, feature)?;
+    let spec = spec_named(tree, id, feature)?;
     let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
     let (attempt, file, err) = attempt_file(l, id, p.n)?;
     let env = [

@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T31 (the filing's reading of the code: the landing tier ejects a placed red and never asks `origin/main`; not seen to happen)": {
+   "sha256": "d20901102cdb66ca8c8b6a28852e25affae625c4a2097fee58dee37b47600942",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "0a119108675ad3f5189cf4768ceb7a3c08836a7a5edf9ffde40d721d63670459",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -721,6 +733,126 @@
      "why": "Order and proof of the asked change."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T31 (the filing's reading of the code: the landing tier ejects a placed red and never asks `origin/main`; not seen to happen)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-D1",
+     "summary": "Before a placed red is ejected, origin/main alone is asked for it afresh over the red's own crates and hook suites, on no kept green, never make done and never pushed.",
+     "class": "within",
+     "why": "The task line's own words: ask the base afresh, over the red's crates and suites alone (501 T78's afresh runs), before a placed red is ejected."
+    },
+    {
+     "id": "T31-D2",
+     "summary": "Units a crate or suite run cannot answer (a lint, a coverage gap, a review's finding, a crate origin/main does not hold) stay the change's; where no placed unit can be asked, nothing is run and the change is ejected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged case by case. A crate origin/main does not hold and a review's finding cannot be asked of the base by any run. A lint and a coverage gap are not answered by the instrument the task line fixes ('over the red's crates and suites alone', 501 T78's afresh runs), so the line itself implies the limit; neither is the red it is for, a test red from the host's state. Askable units beside them are still asked."
+    },
+    {
+     "id": "T31-D3",
+     "summary": "Each placed change is asked for apart; a unit is the base's only where the base's run is red with the same failing case, or one of the two outputs names no case; another test red on the base leaves the unit the change's.",
+     "class": "within",
+     "why": "How the base's answer is read, which the task line leaves open; it keeps a red a change causes on that change and takes a red the base shares off it."
+    },
+    {
+     "id": "T31-D4",
+     "summary": "Changes with a unit left are ejected with what is left; where nothing is left no change is ejected and the existing base_red ends the batch with one repair keyed to main's tip.",
+     "class": "within",
+     "why": "The outcome the task line asks for: a red not the change's is no longer charged to it. It reuses the bisection's existing answer."
+    },
+    {
+     "id": "T31-D5",
+     "summary": "The question is asked after the last re-check on staging's tip and before any ejection; a run refused by the gate lock or disk floor is answered as a prefix's is.",
+     "class": "within",
+     "why": "Order and failure handling; every ejection of an askable placed red still follows the question."
+    },
+    {
+     "id": "T31-D6",
+     "summary": "The batch carried change by change (lane_batch/src/run/red.rs, Fin::Eject) is left as it is, since no such batch forms with hand-in-base staged.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names the site it asks to be fixed, the snapshot batch's step.rs step 6 'placed', and that is fixed. The other route forms no batch under the present setting by the plan's dated reading of lane.jsonl, so no wrong outcome is left, and the plan states it openly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T31 (the filing's reading of the code: the landing tier ejects a placed red and never asks `origin/main`; not seen to happen)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T31-D1",
+     "summary": "Before a placed red is ejected, origin/main alone is asked for it, over that red's own crates and hook suites, on no kept green, for each placed change apart; never make done, never pushed.",
+     "class": "within",
+     "why": "This is what the task line asks: ask the base afresh, over the red's crates and suites alone, before a placed red is ejected."
+    },
+    {
+     "id": "T31-D2",
+     "summary": "Units a crate or suite run cannot answer (a lint, a coverage gap, a review's finding, a crate origin/main does not hold) stay the change's; where no placed unit can be asked, nothing is run and the change is ejected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The task line limits the ask to the red's crates and suites; such a run gives no answer on these units, and a crate origin/main does not hold cannot be red there."
+    },
+    {
+     "id": "T31-D3",
+     "summary": "A unit is the base's where the base's run is red with the same failing case, or names no case; another test red on the base, or any test the base names where the batch's red names none, leaves the unit the change's.",
+     "class": "within",
+     "why": "It settles what counts as the base's answer. Where the batch's crate does not build and the base's runs tests, the base shows the crate builds without the change, so charging the change is right; it no longer excuses a build failure for an unrelated base red."
+    },
+    {
+     "id": "T31-D4",
+     "summary": "Changes with a unit left are ejected and the rest runs again; where nothing is left no change is ejected and the existing base_red ends the batch with one integrate repair keyed main-<tip>.",
+     "class": "within",
+     "why": "It is the purpose of the task: a red of the base is not charged to a change. It reuses the bisection's outcome."
+    },
+    {
+     "id": "T31-D5",
+     "summary": "A run refused by the tree's gate lock or the disk floor is answered as a bisection prefix's is.",
+     "class": "within",
+     "why": "A refused run is no answer about the base; the existing handling is reused and nothing asked is dropped."
+    },
+    {
+     "id": "T31-D6",
+     "summary": "The batch carried change by change (lane_batch/src/run/red.rs, Fin::Eject) is left as it is, since no such batch forms with hand-in-base staged.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The task line names the snapshot batch's step 6 alone, and the block records that the other route forms no batch under the present setting."
+    },
+    {
+     "id": "T31-D7",
+     "summary": "Where origin/main holds no spec directory of the batch's first feature, the base is not asked and the placed change is ejected as today; the bisection's base is read the same way.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ground given is where the run's events and the repair are filed, not that origin/main cannot answer: it holds the red's crates and suites, and the ask is over those alone. So it is not impossible, only awkward under one choice of filing feature. The result is the very outcome the task removes, a change ejected for a red of the base with the base never asked. It also turns on the batch's FIRST feature, so it covers changes of other features whose directories origin/main does hold, and the block does not say the case is rare or never arises. Keeping today's behavior is no ground. The ask must be made in this case too, its events and repair filed somewhere origin/main can take them; or the block must show that no such run is possible."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T31 (the filing's reading of the code: the landing tier ejects a placed red and never asks `origin/main`; not seen to happen)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:519-lane-builder-followups-12#T31@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T31's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T31"
+   ]
   }
  ],
  "tasks": {
@@ -841,6 +973,19 @@
      "summary": "Tests in task_withdraw, land_hand_in (a filled section ticked and kept among them) and the lane's flow tests, and the two documents describing the refusal updated, in one landing",
      "class": "within",
      "why": "Order and proof of the asked change."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "1c133a5b86f8aed6c728b4ebbe15163e8fe6cf317a73d2395a2103a436692f57",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:519-lane-builder-followups-12#T31@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T31's section as it stands"
     }
    ],
    "verdict": "CLEAR"

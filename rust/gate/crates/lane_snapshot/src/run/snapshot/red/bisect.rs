@@ -223,7 +223,7 @@ fn cannot(s: &Snap, r: &Redden, bad: &str) -> String {
 // this files one `integrate` repair, `why` `main`, keyed `main-<that tip>`, and the batch's end line says so, no change ejected or
 // blamed. That is a red merge's key, so that a later batch's repair for the same tip is withdrawn as its duplicate, and a green run
 // that holds the tip answers it.
-fn base_red(
+pub(super) fn base_red(
     l: &Lane,
     s: &Snap,
     todo: &[&HandIn],

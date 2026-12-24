@@ -10,6 +10,7 @@ fn on(i: usize, units: &[&str]) -> On {
 fn placed_on(o: On) -> Placement {
     Placement {
         placed: Some(o),
+        asks: false,
         review: Vec::new(),
     }
 }
@@ -136,6 +137,7 @@ fn a_red_the_fix_up_fixed_ends_the_batch_with_no_change_blamed() {
 fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
     let at = Placement {
         placed: Some(on(1, &["test"])),
+        asks: false,
         review: on(0, &["review"]),
     };
     let outs = [
@@ -153,6 +155,7 @@ fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
 fn a_red_placed_on_no_change_ejects_a_red_review_s_changes_first() {
     let at = Placement {
         placed: None,
+        asks: false,
         review: on(2, &["review"]),
     };
     let outs = [
@@ -210,6 +213,82 @@ fn a_red_that_names_no_unit_files_one_repair_on_the_whole_candidate_and_is_not_b
     let said = || "re-formed".to_owned();
     let foreign = next(&unnamed, &[Outcome::Foreign(Some(said()))]);
     assert_eq!(foreign, Action::End(Fin::Said(said())));
+}
+
+// The walk's outcomes up to step 6 for a red placed `on` that a run of its crates answers.
+fn asking(on: On) -> Vec<Outcome> {
+    let at = Placement {
+        asks: true,
+        ..placed_on(on)
+    };
+    vec![
+        Outcome::Flaky(false),
+        Outcome::Own(None),
+        Outcome::Recheck(None),
+        not_owed(at),
+        Outcome::Unblamed(None),
+        Outcome::Recheck(None),
+    ]
+}
+
+fn units(of: &[&str]) -> Vec<String> {
+    of.iter().map(|u| (*u).to_owned()).collect()
+}
+
+fn ask(of: &[&str]) -> Do {
+    Do::Ask {
+        main: "m".to_owned(),
+        units: units(of),
+    }
+}
+
+// A change is not ejected for a red `origin/main` has without it: each placed change is asked of in turn, and where the base is red
+// in every unit the batch ends with main's repair over them, nothing ejected.
+#[test]
+fn a_placed_red_the_base_has_too_files_main_s_repair_and_ejects_nothing() {
+    let mut script = asking(vec![(0, units(&["a test"])), (2, units(&["b test"]))]);
+    script.extend([
+        Outcome::Base("m".to_owned()),
+        Outcome::Asked(units(&["a test"])),
+        Outcome::Asked(units(&["b test"])),
+        Outcome::Main("filed".to_owned()),
+    ]);
+    let (asked, end) = walk(&Desc::default(), script);
+    let main = Do::Main {
+        main: "m".to_owned(),
+        units: units(&["a test", "b test"]),
+    };
+    assert_eq!(
+        asked[6..],
+        [Do::Base, ask(&["a test"]), ask(&["b test"]), main]
+    );
+    assert_eq!(end, Fin::Said("filed".to_owned()));
+}
+
+// A red the base does not have still ejects its change, and a unit the base is red in is taken off a change that has another.
+#[test]
+fn what_the_base_does_not_have_of_a_placed_red_is_ejected() {
+    let on = || vec![(0, units(&["a test"])), (1, units(&["b lint", "b test"]))];
+    let after = |more: Vec<Outcome>| {
+        let outs: Vec<Outcome> = asking(on()).into_iter().chain(more).collect();
+        next(&Desc::default(), &outs)
+    };
+    let main = || Outcome::Base("m".to_owned());
+    let none = || Outcome::Asked(Vec::new());
+    let all = Action::Do(Do::Eject(on()));
+    assert_eq!(after(vec![main(), none(), none()]), all);
+    let of_b = || Outcome::Asked(units(&["b test"]));
+    let left = vec![(0, units(&["a test"])), (1, units(&["b lint"]))];
+    assert_eq!(
+        after(vec![main(), none(), of_b()]),
+        Action::Do(Do::Eject(left))
+    );
+    let of_a = Outcome::Asked(units(&["a test"]));
+    let left = vec![(1, units(&["b lint"]))];
+    assert_eq!(
+        after(vec![main(), of_a, of_b()]),
+        Action::Do(Do::Eject(left))
+    );
 }
 
 // `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
@@ -295,7 +374,7 @@ fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
             (Some(2), "c".to_owned()),
         ],
     );
-    let at = placement_of(&r);
+    let at = placement_of(&r, Path::new("/nonexistent"));
     assert_eq!(at.placed, Some(on(1, &["t"])));
     assert_eq!(
         at.review,
@@ -305,7 +384,10 @@ fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
         ]
     );
     for verdict in [Verdict::Unplaced, Verdict::Candidates(vec![0, 1])] {
-        assert_eq!(placement_of(&red_of(verdict, Vec::new())).placed, None);
+        assert_eq!(
+            placement_of(&red_of(verdict, Vec::new()), Path::new("/nonexistent")).placed,
+            None
+        );
     }
 }
 

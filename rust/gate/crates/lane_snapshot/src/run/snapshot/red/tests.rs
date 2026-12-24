@@ -54,6 +54,17 @@ fn red_of(units: &[&str]) -> Redden {
     }
 }
 
+// A feature's directory is read from a tree's listing in either layout, by its number or whole name; none where two answer.
+#[test]
+fn a_feature_main_does_not_hold_is_named_as_the_candidate_names_it() {
+    let dirs =
+        "specs\nspecs/46-w\nspecs/461-x\nspecs/461-x/archive\nspecs/open/features/462-y\nlib/two\n";
+    assert_eq!(named_in(dirs, "461").as_deref(), Some("461-x"));
+    assert_eq!(named_in(dirs, "462-y").as_deref(), Some("462-y"));
+    assert_eq!(named_in(dirs, "463"), None);
+    assert_eq!(named_in(&format!("{dirs}specs/461-z\n"), "461"), None);
+}
+
 // The knob `lane-dispatch` set to `runner` in `b`'s clone.
 fn runner_dispatches(b: &Bare) {
     use l7r_lane::tiers::{set, By, LANE_DISPATCH};

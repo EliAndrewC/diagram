@@ -56,5 +56,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T39 [blocking] [kind: docs/tooling] [procedure: close-out] the close-out of 502 T61, the conversion of `ARCHIVE_READ_BEFORE_WEB`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
-- [ ] T31 [kind: mechanism/tooling] a red the landing tier places on one change by its files is ejected with origin/main never asked: a crate one change of the batch touched, red from the host's state alone (a test reading /proc), is charged to that change (rust/gate/crates/lane_snapshot/src/run/snapshot/red/step.rs, step 6's 'placed'), where the correctness tier probes develop fresh before placement (rust/gate/crates/lane_tier/src/snapshot/red.rs, develops); ask the base afresh, over the red's crates and suites alone (501 T78's afresh runs), before a placed red is ejected; found by reading, not seen to happen
-      research: rendering
