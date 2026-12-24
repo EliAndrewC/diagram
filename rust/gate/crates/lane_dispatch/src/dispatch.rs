@@ -29,6 +29,7 @@ use crate::{log, moves};
 pub mod account;
 pub mod alone;
 pub mod builder;
+pub mod disk;
 pub mod finished;
 pub mod reap;
 pub mod respawn;
