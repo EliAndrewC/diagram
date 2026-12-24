@@ -18,3 +18,6 @@
 - [x] T05 [kind: docs/map] The reply on diagram#49, after queue C lands: each figure and term the issue lists, its fragment file and verdict, or named as already held, misread by the lead or not reached; queue A's question on London named beside the pay and fares if it stands, else that it waits; the canon beside (D4, D7; FR-001, FR-002, FR-006, FR-007, FR-009, FR-011)
       research: rendering
       verify: DONE. the reply posted on diagram#49 on 2026-12-23 (issuecomment-7990452235), taken in by gm-assistant
+- [x] T06 [kind: docs/map] The close, once all three queues have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=513 reports nothing missing (D1, D7; FR-005)
+      research: rendering
+      verify: DONE. implementation-check.md joined from the queues' handoffs (0a1334e273), make impl-check F=513 names nothing missing. The archive searches: all eight keys ran in their word half on 2026-12-24, over all 7,175 archived texts, and added nothing; their meaning half is still owed and was not run, held for memory, by the close's brief (briefs/launch.md)
