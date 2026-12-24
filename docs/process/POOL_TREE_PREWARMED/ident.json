@@ -1,18 +1,22 @@
 {
   "label": "RULED",
+  "summary": "A builder's tree had the crates others moved compiled ahead of its builder's first run of the checks",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "what would reopen it, as docs/process/audits/builder-prewarm.md states: a measurement that builders wait long on the first test build after a handout, and that a build made ahead is found warm by most of them"
+      "case": "builders are measured waiting long on the first test build after a handout, and a trial finds more than half of those builds warm (docs/process/audits/builder-prewarm.md)"
     }
   ],
   "enforcement": {
     "none": "retired: the pre-warm was deleted with no successor (519 T77)"
   },
-  "self_assessment": {
-    "none": "retired: nothing runs that could be assessed (519 T77)"
-  },
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "whether code, a make target or a document still names the pre-warm, and when the event logs last show one, by the commands in a run's commands.txt; recorded under measurements/results/"
+    }
+  ],
   "retired": {
     "date": "2026-12-23",
     "replaced_by": null,

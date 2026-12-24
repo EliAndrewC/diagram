@@ -27,6 +27,7 @@
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/citation-trials/519-T87.md",
