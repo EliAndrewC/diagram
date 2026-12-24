@@ -66,3 +66,26 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1, D2, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-012.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D8 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After T01 and T05, whatever the other issues' tasks do.
+6. **The exits.** Green: the reply posted on #62. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001 for #62: every part and figure with a fragment file, a verdict and what is still open; a verdict for each thing the issue names, a day chosen apart from a reading, the go-between's share of the dowry and the broker's share of the wage among them; the periods, places, grades and kinds found and empty.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task answers the issue.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
