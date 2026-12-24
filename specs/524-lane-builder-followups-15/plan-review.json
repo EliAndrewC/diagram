@@ -379,6 +379,28 @@
     "format": "/diagram/.git/l7r-close-out/524-T46-RESEARCH_POINTER_NAMES_FRAGMENT-format-close-ruling.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T45": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:45:43Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T45-RESEARCH_CLAIMS_CHECKED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
+    "ruled": "ask:RESEARCH_CLAIMS_CHECKED-format-close",
+    "waived": []
+   }
+  },
+  "T75": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T18:45:43Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T45-RESEARCH_CLAIMS_CHECKED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md",
+    "ruled": "ask:RESEARCH_CLAIMS_CHECKED-format-close",
+    "waived": []
+   }
   }
  },
  "blocks": {
