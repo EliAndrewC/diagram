@@ -17,34 +17,17 @@ const DEVELOP: &str = "refs/heads/develop";
 const MAIN: &str = "refs/remotes/origin/main";
 
 struct World {
-    _dir: Box<dyn std::any::Any>,
+    _dir: l7r_base::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
 }
 
 impl World {
-    // The world on a repository described, no `git` started (`task_tree`'s `told`, which a test there holds to `git`).
     fn new(tag: &str) -> Self {
-        let (dir, root) = Self::place(tag);
-        let told = l7r_gate_task_tree::told::empty(dir, &root);
-        Self::made(Box::new(told), root)
-    }
-
-    // The same world on real `git`, for a test that asks what the description does not answer.
-    fn real(tag: &str) -> Self {
-        let (dir, root) = Self::place(tag);
-        Self::made(Box::new(dir), root)
-    }
-
-    // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
-    fn place(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+        // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
         let dir = l7r_base::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
-        (dir, root)
-    }
-
-    fn made(dir: Box<dyn std::any::Any>, root: PathBuf) -> Self {
         git(&root, &["init", "-q", "-b", "main"]);
         git(&root, &["config", "user.email", "t@t"]);
         git(&root, &["config", "user.name", "t"]);
@@ -330,7 +313,7 @@ fn main_is_taken_into_staging_before_the_snapshot() {
 // at `lane-dispatch=runner` its builder starts headless; and it is not owed again while the conflict stands.
 #[test]
 fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
-    let w = World::real("check-take-main-conflict");
+    let w = World::new("check-take-main-conflict");
     let m = Make {
         codes: Vec::new(),
         calls: RefCell::new(Vec::new()),
@@ -816,7 +799,6 @@ mod carry;
 mod contested;
 mod develop;
 mod direct;
-mod e2e;
 mod edges;
 mod first;
 mod hand_ins;

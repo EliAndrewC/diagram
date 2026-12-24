@@ -124,10 +124,8 @@ impl Asked {
         let (code, text) = ask(dir, args, input);
         let text = match args[0] {
             "blame" => read_of_blame(&text),
-            // what a pick, a revert or a merge says of its files, read by no one: the code after it asks which paths are unmerged
-            "cherry-pick" | "merge" | "revert" => String::new(),
-            // the messages after the blank line are read by no one
-            "merge-tree" => conflicts(&text),
+            // what a stopped pick says of its merge, read by no one: the code after it asks which paths are unmerged
+            "cherry-pick" => String::new(),
             _ => text,
         };
         let question = plain(&args.join(" "), &self.top, &mut self.seen);
@@ -227,10 +225,6 @@ fn carried(a: &mut Asked, b1: &Path) {
     let tree = a.one(b1, &["write-tree"], "");
     let kept = a.one(b1, &["commit-tree", &tree, "-p", &start, "-m", "kept"], "");
     a.then(b1, &format!("reset -q --hard {kept}"));
-    a.then(
-        b1,
-        &format!("cherry-pick -n -m 1 {change}\nreset -q --hard"),
-    );
     a.then(b1, &format!("reset -q {start}"));
     a.then(b1, "add -A\nreset -q");
     a.then(b1, "clean -fdq\ncheckout -q -b task/9001-T02");
@@ -277,226 +271,6 @@ fn clashed(a: &mut Asked, b1: &Path) {
     );
 }
 
-// A `merge-tree`'s answer without its messages, nor the name of a tree in conflict: nothing reads that tree's marks.
-fn conflicts(text: &str) -> String {
-    let (info, _) = text.split_once("\n\n").unwrap_or((text, ""));
-    let named = info.contains('\t');
-    let lines = info.lines().skip(usize::from(named));
-    lines.fold(String::new(), |all, l| all + l + "\n")
-}
-
-// What is asked of the commits `a` and `b` that differ: what each holds of the other, and what lies between them.
-fn between(a: &mut Asked, dir: &Path, [x, y]: [&str; 2]) {
-    a.steps(
-        dir,
-        &format!(
-            "merge-base {x} {y}
-            merge-base --is-ancestor {x} {y}
-            rev-list {x}..{y}
-            rev-list --first-parent --reverse {x}..{y}
-            rev-list --count {y}..{x}
-            log --format=%H~%s {x}..{y}
-            log -1 --format=%B {y}
-            log --first-parent --format=%s {y}
-            log --no-merges --format=%H%x09%an%x09%s {y} --not {x}
-            log -1 --format=%H {x}..{y} -- side.txt
-            log --format=%H {y} -- specs/
-            log --first-parent -F --grep=side --format=%H {x}..{y}
-            log --no-walk --ignore-missing --format=%s {y} {y}
-            log --format=%s none
-            merge-tree --write-tree {x} {y}
-            diff --no-renames --name-only {x} {y}
-            diff --name-only {y} {x} -- specs/ side.txt
-            diff --name-only {x} HEAD -- side.txt
-            diff --name-only none {y}
-            diff-tree --no-commit-id --name-only -r {y}
-            diff-tree --no-commit-id --name-only -r {x}
-            rev-parse -q --verify {y}^2
-            rev-parse -q --verify {y}^1^{{commit}}
-            rev-parse -q --verify {y}^2^{{commit}}
-            rev-parse {y}^
-            ls-tree -z --full-tree --name-only -r {y} specs/
-            ls-tree -z --full-tree --name-only {y}^1 specs/
-            cat-file -e {y}:side.txt
-            cat-file -e {y}:none.txt"
-        ),
-    );
-}
-
-// In a tree of its own: a side commit merged clean, by a fast-forward and past a conflict of two commits; a commit amended; a change
-// undone and picked uncommitted, in conflict with a text, with a removal and taking the change's side; and a ref swapped.
-fn merged(a: &mut Asked, root: &Path) {
-    let dir = a.top.join(".worktrees/b2");
-    a.steps(root, &format!("worktree add -q --detach {}", dir.display()));
-    let start = git(&dir, &["rev-parse", "HEAD"]);
-    let made = |a: &mut Asked, on: &str, files: &[(&str, &str)], message: &str| {
-        a.steps(&dir, &format!("checkout -q --detach {on}"));
-        for (path, text) in files {
-            put(&dir, path, text);
-        }
-        a.steps(&dir, "add -A");
-        a.one(&dir, &["commit", "-qm", message], "");
-        git(&dir, &["rev-parse", "HEAD"])
-    };
-    let one = made(
-        a,
-        &start,
-        &[("one.txt", "1\n"), ("specs/one.txt", "1\n")],
-        "one",
-    );
-    let side = made(a, &start, &[("side.txt", "s\n")], "the side");
-    let other = made(a, &start, &[("side.txt", "other\n")], "another side");
-    a.then(
-        &dir,
-        &format!("checkout -q --detach {one}\nmerge -q --no-edit {side}"),
-    );
-    let both = git(&dir, &["rev-parse", "HEAD"]);
-    between(a, &dir, [&one, &both]);
-    between(a, &dir, [&side, &both]);
-    between(a, &dir, [&both, &other]);
-    a.then(
-        &dir,
-        &format!("checkout -q --detach {start}\nmerge -q --ff-only {one}"),
-    );
-    a.then(&dir, &format!("merge -q --no-edit {start}"));
-    a.one(
-        &dir,
-        &["merge", "--no-ff", "--no-edit", "-m", "taken", &side],
-        "",
-    );
-    a.steps(&dir, "log --format=%s HEAD^..HEAD");
-    let since = ["log", "--first-parent", "--format=%s", "--since=@1", &both];
-    a.one(&dir, &since, "");
-    // a tree named, and a commit of it written on two parents
-    a.steps(&dir, &format!("rev-parse {both}^{{tree}}"));
-    let of = format!("{both}^{{tree}}");
-    let kept = ["commit-tree", &of, "-p", &one, "-p", &other, "-m", "joined"];
-    let joined = a.one(&dir, &kept, "");
-    between(a, &dir, [&other, &joined]);
-    // two sides that each took the other's first commit: git merges their two merge bases first
-    let crossed = made(a, &both, &[("left.txt", "l\n")], "left");
-    a.steps(
-        &dir,
-        &format!("checkout -q --detach {side}\nmerge -q --no-edit {one}"),
-    );
-    let back = git(&dir, &["rev-parse", "HEAD"]);
-    a.then(&dir, &format!("merge -q --no-edit {crossed}"));
-    a.steps(&dir, &format!("merge-tree --write-tree {crossed} {back}"));
-    a.steps(
-        &dir,
-        &format!("rev-list --topo-order --reverse {start}..{one}"),
-    );
-    a.steps(
-        &dir,
-        "rev-parse --verify none\nrev-parse --verify HEAD^{commit}",
-    );
-    a.then(&dir, "reset -q --soft HEAD^\nreset -q --hard");
-    // a commit made again with more in it, and one of every tracked change
-    let last = made(a, &start, &[("last.txt", "l\n")], "last");
-    put(&dir, "more.txt", "m\n");
-    a.steps(&dir, "add -A\ncommit -q --amend -m again");
-    put(&dir, "last.txt", "changed\n");
-    put(&dir, "untracked.txt", "u\n");
-    a.then(&dir, "commit -qam tracked\nlog --format=%s HEAD^^..HEAD");
-    a.steps(&dir, "status --porcelain --untracked-files=no\nclean -fdq");
-    laid(a, &dir, [&last, &other, &side]);
-    // a ref moved only from where it is said to stand
-    a.steps(
-        &dir,
-        &format!(
-            "update-ref refs/heads/swap {one}
-            update-ref refs/heads/swap {side} {one}
-            rev-parse -q --verify refs/heads/swap"
-        ),
-    );
-    for name in ["swap", "gone"] {
-        let at = format!("refs/heads/{name}");
-        let (code, _) = ask(&dir, &["update-ref", &at, &one, &one], "");
-        a.out.push((format!("lost {name}"), format!("{code:?}")));
-    }
-}
-
-// In `dir`: a change undone and one picked, uncommitted, over a tree that stands as the change left it, that changed the same file
-// and that lacks it; what the index, its sides and its files then hold.
-fn laid(a: &mut Asked, dir: &Path, [last, other, side]: [&str; 3]) {
-    let tried = |a: &mut Asked, on: &str, step: &str, path: &str| {
-        a.then(dir, &format!("checkout -q --detach {on}\n{step}"));
-        a.steps(
-            dir,
-            &format!(
-                "show :1:{path}
-                show :2:{path}
-                show :3:{path}
-                diff --cached --name-status --no-renames
-                diff --cached --name-status --find-renames HEAD
-                diff --cached --name-only --no-renames HEAD
-                diff --name-only --no-renames --cached HEAD^
-                diff --cached --quiet HEAD
-                ls-files -- {path} specs
-                {step}
-                revert --quit
-                cherry-pick --abort
-                reset -q --hard"
-            ),
-        );
-        let there = std::fs::read_to_string(dir.join(path)).ok();
-        a.out.push((path.to_owned(), format!("{there:?}")));
-    };
-    let gone = |a: &mut Asked| {
-        a.steps(
-            dir,
-            &format!("checkout -q --detach {last}\nrm -q last.txt\ncommit -qm removed"),
-        );
-        git(dir, &["rev-parse", "HEAD"])
-    };
-    tried(a, last, &format!("revert --no-commit {last}"), "last.txt");
-    a.steps(dir, &format!("checkout -q --detach {last}"));
-    put(dir, "last.txt", "since\n");
-    a.steps(dir, "commit -qam since");
-    let since = git(dir, &["rev-parse", "HEAD"]);
-    // changed since: undone, it would be a removal of what was changed
-    tried(a, &since, &format!("revert --no-commit {last}"), "last.txt");
-    // removed since: the change of it has nothing to go to
-    let removed = gone(a);
-    tried(
-        a,
-        &removed,
-        &format!("cherry-pick --no-commit {since}"),
-        "last.txt",
-    );
-    tried(
-        a,
-        &removed,
-        &format!("revert --no-commit {since}"),
-        "last.txt",
-    );
-    tried(
-        a,
-        other,
-        &format!("cherry-pick --no-commit {side}"),
-        "side.txt",
-    );
-    let theirs = format!("cherry-pick --no-commit -X theirs {side}");
-    a.then(dir, &format!("checkout -q --detach {other}\n{theirs}"));
-    let there = std::fs::read_to_string(dir.join("side.txt")).unwrap();
-    a.out.push(("side.txt".to_owned(), there));
-    a.then(
-        dir,
-        &format!("checkout {last} -- last.txt\nreset -q --hard"),
-    );
-    // a file moved whole
-    a.steps(dir, &format!("checkout -q --detach {last}\nrm -q last.txt"));
-    put(dir, "specs/moved.txt", "l\n");
-    a.steps(
-        dir,
-        "add -A
-        diff --cached --name-status --find-renames HEAD
-        diff --cached --name-only HEAD
-        diff --cached --name-status --no-renames HEAD
-        reset -q --hard",
-    );
-}
-
 // The steps the pool's tests take in the coordinator's tree `root`, every question asked after each: each with its answer.
 fn asked(root: &Path) -> Vec<(String, String)> {
     let common = root.join("../../.git").canonicalize().unwrap();
@@ -512,7 +286,6 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     let b1 = taken(&mut a, root);
     carried(&mut a, &b1);
     clashed(&mut a, &b1);
-    merged(&mut a, root);
     // a directory in no repository, and one that is not there
     a.one(Path::new("/"), &["rev-parse", "HEAD"], "");
     let gone = a.top.join("gone");
